@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d760673-d7e-1",
+ "label": "f29-red-c4c8dc6-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "f29-red-c4c8dc6-A",
+  "--",
+  "tests/unit/deploy",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-07T06:23:58Z",
+  "head": "c4c8dc65ea7eca05ccbd69210a04d6950b7a0db7",
+  "tree": "0b05f6353cd54a034dee9c2a33e832b9c8175084",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "b29215f0783763d9039548e91f700d330bd3cb6a6a98f2205ac51c6e75aea9a7"
+ },
+ "after": {
+  "utc": "2026-11-07T06:36:56Z",
+  "head": "c4c8dc65ea7eca05ccbd69210a04d6950b7a0db7",
+  "tree": "0b05f6353cd54a034dee9c2a33e832b9c8175084",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "b29215f0783763d9039548e91f700d330bd3cb6a6a98f2205ac51c6e75aea9a7"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[33188-0-1]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[33024-0-1]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[41471-0-1]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[4480-0-1]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[33152-1000-1]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[33152-0-2]",
+  "  - failed: tests/unit/deploy/test_brain_startup_coordinator.py::test_provider_lease_custody_is_the_root_helper_lock_rule[33152-0-0]",
+  "  - failed: tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed",
+  "  - failed: tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+  "  - failed: tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+  "  - failed: tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+  "RED f29-red-c4c8dc6-A: pytest-A: 27 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,88 @@
+{
+  "src/trader/sys/control/authority.py": {
+    "modified": [
+      "AuthorityState.go_live",
+      "AuthorityState.restore"
+    ],
+    "missing": [],
+    "new": [
+      "SafetyFallback.prefix_snapshot",
+      "SafetyFallback.prefix_suffix",
+      "SafetyFallback.prefix_guard",
+      "AuthorityState._own_grant_prefix"
+    ],
+    "original_named_count": 39
+  },
+  "src/trader/sys/service/control_fallback.py": {
+    "modified": [],
+    "missing": [],
+    "new": [
+      "ControlFallback.prefix_snapshot",
+      "ControlFallback.prefix_suffix",
+      "ControlFallback.prefix_guard"
+    ],
+    "original_named_count": 6
+  },
+  "src/trader/sys/service/control_fallback_files.py": {
+    "modified": [],
+    "missing": [],
+    "new": [
+      "ControlFiles.verified_prefix"
+    ],
+    "original_named_count": 13
+  },
+  "src/trader/sys/service/admin_wiring.py": {
+    "modified": [],
+    "missing": [],
+    "new": [],
+    "original_named_count": 5
+  },
+  "tests/unit/control/test_authority.py": {
+    "modified": [
+      "test_amendment3_restore_only_after_the_start_recovery_passed",
+      "test_restore_is_refused_after_stop_live_or_an_audit_failure",
+      "test_an_older_void_does_not_block_a_newer_lva"
+    ],
+    "missing": [],
+    "new": [
+      "test_restore_requires_exact_actual_committed_grant_prefix",
+      "test_recovered_clock_cannot_hide_physical_fallback_suffix",
+      "test_unknown_actual_grant_commit_never_publishes_ram_permission",
+      "test_retirement_during_actual_grant_readback_cannot_publish_permission",
+      "test_physical_global_reducing_suffix_refuses_old_grant_regardless_of_utc",
+      "test_actual_venue_only_audit_does_not_void_global_prefix_grant",
+      "test_ambiguous_venue_fallback_suffix_keeps_original_global_hold"
+    ],
+    "original_named_count": 35
+  },
+  "tests/unit/control/support.py": {
+    "modified": [],
+    "missing": [],
+    "new": [
+      "RecordingFallback.prefix_snapshot",
+      "RecordingFallback.prefix_suffix",
+      "RecordingFallback.prefix_guard"
+    ],
+    "original_named_count": 25
+  },
+  "tests/unit/service/test_control_runtime.py": {
+    "modified": [
+      "test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent"
+    ],
+    "missing": [],
+    "new": [
+      "test_native_prefix_custody_or_chain_damage_never_restores",
+      "test_actual_stop_remains_writable_while_native_grant_database_callback_is_blocked",
+      "test_physically_closed_native_prefix_owner_cannot_publish_permission"
+    ],
+    "original_named_count": 17
+  },
+  "tests/unit/service/test_admin_live_status.py": {
+    "modified": [
+      "test_restored_actual_lva_is_observed_as_authorized_without_projecting_it"
+    ],
+    "missing": [],
+    "new": [],
+    "original_named_count": 13
+  }
+}

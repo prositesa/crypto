@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train6d",
+ "label": "GATE6H-A-36cf25e34",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "GATE6H-A-36cf25e34",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T07:11:22Z",
+  "head": "36cf25e34a209b39ee68d3622be3febda6b09f6d",
+  "tree": "4ddeac166566746b718809c9a16d847bd276a602",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "e1a4d03717c5423a5585380216419cc7e847af139f1309ed8117edae46dbb94c"
+ },
+ "after": {
+  "utc": "2026-11-07T07:11:28Z",
+  "head": "36cf25e34a209b39ee68d3622be3febda6b09f6d",
+  "tree": "4ddeac166566746b718809c9a16d847bd276a602",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "e1a4d03717c5423a5585380216419cc7e847af139f1309ed8117edae46dbb94c"
+ },
+ "exit": 3,
+ "result_lines": [
+  "RED GATE6H-A-36cf25e34: pytest-A: no result line (exit 1; C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-train6d\\.cache\\linux-gate\\GATE6H-A-36cf25e34\\run-0001\\pytest-A.log)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

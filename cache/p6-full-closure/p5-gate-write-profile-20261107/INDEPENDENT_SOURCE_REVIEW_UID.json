@@ -1,0 +1,73 @@
+{
+  "reviewer": "UID / independent nonauthor under Root delegated source review",
+  "head": "374ffc54434ac9f6982a9adc1a3f64a090456a9c",
+  "basis": "a74eb7203aa731a18ab6bff031a74eb96b8559dd",
+  "source_sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+  "test_sha256": "09325a01d0a45a511040a6eda80049fec80399f584d20674c21d0f8b384cd08b",
+  "disposition": "CLOSED0_SOURCE",
+  "findings": [],
+  "scope": "Whole new NativeGateWriteProfile and WHOLE new test module; original module inverse and consumed SignedVenueClient/metadata ownership contract reused",
+  "independent_inverse_AST": "EXACT after removing one new class and one import name",
+  "functions_and_cases": [
+    {
+      "function": "test_only_the_same_actual_metadata_settings_and_clock_are_borrowed",
+      "literal_cases": 3
+    },
+    {
+      "function": "test_write_budget_uses_same_original_worker_and_keeps_read_policy_exact",
+      "literal_cases": 1
+    },
+    {
+      "function": "test_absent_or_foreign_metadata_never_becomes_a_write_profile",
+      "literal_cases": 4
+    },
+    {
+      "function": "test_malformed_deadline_allocates_no_native_worker",
+      "literal_cases": 4
+    },
+    {
+      "function": "test_expired_send_cutoff_allocates_nothing",
+      "literal_cases": 1
+    },
+    {
+      "function": "test_cancelled_write_metadata_observer_reuses_original_worker_retirement",
+      "literal_cases": 1
+    },
+    {
+      "function": "test_owner_change_or_expiry_during_native_observation_is_not_donated",
+      "literal_cases": 3
+    },
+    {
+      "function": "test_original_signed_client_stays_closed_without_actual_software_lock",
+      "literal_cases": 1
+    }
+  ],
+  "reviewed": [
+    "strict actual same metadata/Settings/Clock constructor binding and post-await metadata revocation",
+    "actual registered write timeout for connect, caller deadline minimum, original stricter read observation preserved",
+    "original native metadata pool/lock/late-result retirement reused; no second executor/file/publisher",
+    "actual original peer pin/frame limits only, not slot/software/Guard/consent approval",
+    "original policy bytes/read parser/NativeReadOpener untouched; original read-purpose refusal remains",
+    "original SignedVenueClient remains software-lock closed, and still authenticates peer before frame",
+    "DATA test callback boundaries honestly labelled, cancellation/error/expired/foreign identity negatives, original worker physically reaped"
+  ],
+  "original_protected_bytes": {
+    "src/trader/adapters/base/sbox_client.py": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+    "src/trader/adapters/base/license.py": "969747c250d59a09d5b2ee0b92fdcedcd105e45db74de96d1dd0ee7b23947b9d",
+    "src/trader/adapters/binance/license.py": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e",
+    "tests/unit/transport/test_sbox_client.py": "a46f1b4cd1385f826fddff742ad1174c8e020bc2a9f8d5dfeb1957f931415ec3",
+    "tests/unit/service/test_sbox_channel.py": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+    "deploy/router/supervisor_image.py": "5f2c322435d6b6ef31c87717511501298b586ba5b3362b0b029c72d548f45274"
+  },
+  "execution": {
+    "project_tests": false,
+    "imports": false,
+    "native": false,
+    "merge": false
+  },
+  "limits": [
+    "new18 native result is Root-owned and not inferred from static/source review",
+    "actual installed Root policy custody, full default factory/slot/phase approval remain separate",
+    "this view does not implement an authority/phase publisher; missing PassedPhaseSource stays closed"
+  ]
+}

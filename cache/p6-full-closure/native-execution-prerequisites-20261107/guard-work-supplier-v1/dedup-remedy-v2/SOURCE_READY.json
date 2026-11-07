@@ -1,0 +1,20 @@
+{
+  "head": "6f43d1e13c1c46787077a51ba2045fcacea062ae",
+  "pins": {
+    "src/trader/execution/guard.py": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+    "tests/unit/execution/test_guard_jobs.py": "870ae12d52a29057846fa29742ff3997bfec3ebd0956ef71f0ae251ac6ded078"
+  },
+  "statics": "two-file Ruff/format/strict mypy PASS",
+  "imports": "32 PASS on696; exact import AST unchanged",
+  "native": "UNRUN",
+  "literal_scope": [
+    "tests/unit/execution/test_guard_jobs.py",
+    "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+    "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+  ],
+  "literal_cases": 32,
+  "scope_count": "Guard old23 + new7 + actual H3/H5 two",
+  "finding": "Root duplicate identical known poll fault metadata repaired; original696 retained",
+  "semantics": "only exact same Task/job identities/trade IDs deduplicated; strong values retain identities; every distinct work/uncertainty stays",
+  "no_ready_or_debt_clear": true
+}

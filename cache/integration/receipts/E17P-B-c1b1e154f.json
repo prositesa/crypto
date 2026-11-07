@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_0a3f7f98-324-2",
+ "label": "E17P-B-c1b1e154f",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "E17P-B-c1b1e154f",
+  "--",
+  "tests/unit/store",
+  "tests/unit/service",
+  "tests/unit/paper",
+  "tests/unit/ctl/test_risk_engine_native_paper.py",
+  "tests/unit/ctl/test_risk_engine_wiring.py",
+  "tests/unit/control/test_actions.py",
+  "tests/unit/risk/test_paper_native_inputs.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-07T07:50:35Z",
+  "head": "c1b1e154fd65830106a1ef0ad80dc64fdc5f95d8",
+  "tree": "74df092075cf4ff09035614a56a49a4204f9fefb",
+  "status_porcelain": [],
+  "tracked_files": 2217,
+  "tracked_index_sha256": "ba6b0d533ac25261da633adc48f1f250fc9c6590e062387102897c3c57c5d392"
+ },
+ "after": {
+  "utc": "2026-11-07T08:09:36Z",
+  "head": "c1b1e154fd65830106a1ef0ad80dc64fdc5f95d8",
+  "tree": "74df092075cf4ff09035614a56a49a4204f9fefb",
+  "status_porcelain": [],
+  "tracked_files": 2217,
+  "tracked_index_sha256": "ba6b0d533ac25261da633adc48f1f250fc9c6590e062387102897c3c57c5d392"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+  "RED E17P-B-c1b1e154f: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

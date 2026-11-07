@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d760673-d7e-1",
+ "label": "f29-fix-3523229-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "f29-fix-3523229-A",
+  "--",
+  "tests/unit/deploy",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-07T06:38:24Z",
+  "head": "3523229c58a8442f601c5c80f1fd8af1a7f21ade",
+  "tree": "968fd7952f4f6f6cb5e2a918085eb225dc5a2c65",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "b937af2b63b9a38b9dfcf4805b5da05dcff223ed4bca44ab7b6bc52e12f59018"
+ },
+ "after": {
+  "utc": "2026-11-07T06:49:21Z",
+  "head": "3523229c58a8442f601c5c80f1fd8af1a7f21ade",
+  "tree": "968fd7952f4f6f6cb5e2a918085eb225dc5a2c65",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "b937af2b63b9a38b9dfcf4805b5da05dcff223ed4bca44ab7b6bc52e12f59018"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/deploy/test_brain_root_policy.py::test_login_does_not_require_an_auth_file_and_cannot_override_home",
+  "  - failed: tests/unit/deploy/test_brain_root_policy.py::test_uncaptured_device_login_and_menu_logout_remain_held",
+  "  - failed: tests/unit/deploy/test_brain_root_policy.py::test_render_uses_frozen_rows_and_literal_json_braces",
+  "  - failed: tests/unit/deploy/test_brain_root_policy.py::test_login_render_uses_pty_term_and_frozen_command",
+  "  - failed: tests/unit/deploy/test_brain_root_policy.py::test_forged_launch_binary_never_passes_table_binding",
+  "  - failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn",
+  "  - failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_mutation_during_sweep_refuses_before_render_or_stage",
+  "  - failed: tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed",
+  "  - failed: tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+  "  - failed: tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+  "  - failed: tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+  "RED f29-fix-3523229-A: pytest-A: 13 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

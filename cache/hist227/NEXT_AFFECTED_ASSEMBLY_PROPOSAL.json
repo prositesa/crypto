@@ -1,0 +1,39 @@
+{
+  "head": "48795f338b128dd1df8bdcb0baef437e4b6094c7",
+  "product_source": "227893f40c40c670464ae1bd258ec646410ecbaf",
+  "proposed_assembly_scope": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_composed_native_publication_serves_risk_status_on_the_same_store",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_hub_start_failure_closes_runtime_store_and_vault",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+      "literal_cases": 3
+    }
+  ],
+  "literal_cases": 15,
+  "reason": "These exercise the genuinely new union of Root Brain/Safety/deferred factory and delivered async resource/reader/publication lifetimes. Parent AST preservation does not prove this composed behaviour. No unchanged source Root/manual/status/history19 replay.",
+  "native": "UNRUN; Root coordination before dispatch",
+  "full_gate_released": false,
+  "phase_accepted": false
+}

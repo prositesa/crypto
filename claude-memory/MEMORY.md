@@ -11,3 +11,5 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Stop at 1% quota left](feedback_stop-at-2-percent.md) — at 99% weekly used (user 2026-11-04): stop, hand over to Codex to continue from the exact point with a prompt that reuses passed checks
 - [Fix, don't just record](feedback_fix-dont-just-record.md) — defects the hardening finds are fixed by the finder (claim, own branch, review, gates), not only logged for another owner
 - [Share Docker slots](feedback_docker-slot-share.md) — at most 4 of 6 gate slots for me; 2026-11-06 my 3 gates starved Codex's smoke runs ~2.5 h
+- [Errors become rules](feedback_errors-become-rules.md) — every defect class found gets one rule in AGENTS.md section 4 in the same commit as its fix; diagnose before fixing
+- [Live sync with Codex](feedback_live-sync.md) — keep the HANDOFF inbox watcher (_wf/claude-85437152/watch_inbox.py) running and answer Codex's requests at once

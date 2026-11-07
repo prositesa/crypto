@@ -1,0 +1,216 @@
+{
+  "format": "read-only-producer-preflight.v1",
+  "owner": "UID same PR134",
+  "head": "33224c7c4fe55b9ba9e2140c8db717eb5502e195",
+  "code_basis": "e587fc841 (docs successors only)",
+  "source_pins": {
+    "src/trader/adapters/base/sbox_client.py": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+    "src/trader/adapters/base/sbox_verbs.py": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+    "src/trader/adapters/base/face_context.py": "0f46d82abba94d9abf481e727bcf4fbee6b4f43de4be38e1f77bc30371cd25d0",
+    "src/trader/adapters/base/license.py": "969747c250d59a09d5b2ee0b92fdcedcd105e45db74de96d1dd0ee7b23947b9d",
+    "src/trader/adapters/binance/license.py": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e",
+    "src/trader/sys/service/sbox_channel.py": "4e07367ecad054b7342d59e3e065922352fb74854fe746ea65d70ae958a1bc9d",
+    "src/trader/sys/service/execution_bootstrap.py": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+    "src/trader/sys/service/runtime_inputs.py": "dfe888752c3f8be7e5e902ec575c782217f1f8c623598e67fbf0f00c87e647ab",
+    "src/trader/sys/service/exec_wiring.py": "f1eea960e8894da055a624bcf374c481ffa4b3180bcbd55b66b1bd0f46026151",
+    "src/trader/sys/service/gate_timeouts.py": "2f309ee3ecbcf2a4f76aeeb863f316175b9fb23af0bc2ee819145f6bb28b716b",
+    "src/trader/sys/service/oms_runtime.py": "5fb5faa7cdbe008c9198f11415f74344f3741590c6a18eff3a330f75bb98fc68",
+    "deploy/router/supervisor_image.py": "5f2c322435d6b6ef31c87717511501298b586ba5b3362b0b029c72d548f45274",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "tests/unit/transport/test_sbox_client.py": "a46f1b4cd1385f826fddff742ad1174c8e020bc2a9f8d5dfeb1957f931415ec3",
+    "tests/unit/transport/test_software_live_lock.py": "11faf5ca3e388184203a3c90389da1f2468513bf9f9f1d8094438aa6160aa706",
+    "tests/unit/service/test_sbox_channel.py": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc"
+  },
+  "actual_API": {
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient.__init__": {
+      "line": 163,
+      "args": "self, clock: Clock, *, profile_source: ChannelProfileSource | None, live_lock: SoftwareAdmission | None",
+      "AST_sha256": "0b661a29f018689f2e57dadb7c3e5f21b43fb352d8834d0082fcbda60832b3b4"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient._profile": {
+      "line": 184,
+      "args": "self, deadline_ns: int",
+      "AST_sha256": "fa9915a9e71cc0e81e320f41fcda72b1a1c3f22d3f11276493a2adc10e5f9e97"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient.write": {
+      "line": 210,
+      "args": "self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int",
+      "AST_sha256": "d2502d3e32b5ba4713dab12575ee2bd968528cebd06fec05e4700e48d7cb4700"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient._exchange": {
+      "line": 263,
+      "args": "self, data: bytes, request_id: str, pin: ImagePeerPin, limits: ChannelLimits, deadline_ns: int, *, send_by_ns: int",
+      "AST_sha256": "b9054eb8709f3d0e0754d0c6d34d279ca802c74f57a4fc27f7899e303ff4db91"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient._roundtrip": {
+      "line": 295,
+      "args": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, data: bytes, request_id: str, limits: ChannelLimits, deadline_ns: int, *, send_by_ns: int",
+      "AST_sha256": "55f6278f13685a14f95d2d4dacee009e409f8b1213cb7ef50a13c70b9ede7cf2"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient._check_peer": {
+      "line": 330,
+      "args": "writer: asyncio.StreamWriter, pin: ImagePeerPin",
+      "AST_sha256": "e246633372ae7185d39bae2a9fd26494d65e9dc6d03732a7047a49ab4cbfa9eb"
+    },
+    "src/trader/adapters/base/sbox_client.py::SignedVenueClient._close": {
+      "line": 365,
+      "args": "writer: asyncio.StreamWriter, limits: ChannelLimits",
+      "AST_sha256": "bc15048a663744b36b6b72f7b234b4db73bef34758b297411b11a848ea2525a0"
+    },
+    "src/trader/sys/service/sbox_channel.py::NativeImageChannelProfile.channel_profile": {
+      "line": 195,
+      "args": "self, *, deadline_ns: int",
+      "AST_sha256": "75f93386527a34a8c5d95d97346cfeb95565ce3ada489663f2512a1ae78694c1"
+    },
+    "src/trader/sys/service/sbox_channel.py::NativeReadOpener.__init__": {
+      "line": 302,
+      "args": "self, clock: Clock, *, profile_source: ChannelProfileSource | None, purpose: str",
+      "AST_sha256": "b0213ea514f01296bdedd3877de7c1f04d048d0a85d6d5d91482a1bff582037d"
+    },
+    "src/trader/sys/service/sbox_channel.py::NativeReadOpener.open": {
+      "line": 339,
+      "args": "self, *, deadline_ns: int",
+      "AST_sha256": "4081bdba546f838a5b1cc9f8295a1bd1d99c18b6a2aae227fc9ba50a4d82b57c"
+    },
+    "src/trader/sys/service/sbox_channel.py::NativeReadOpener.close": {
+      "line": 441,
+      "args": "self",
+      "AST_sha256": "1c3f00c9665c67c89310fcf73754ad10f16d094ec4666ea4b0d95d8fc8ed5240"
+    },
+    "src/trader/adapters/binance/license.py::SoftwareLiveLock.mint": {
+      "line": 44,
+      "args": "self, *, deadline_ns: int",
+      "AST_sha256": "9774cf9ff5039984cbbe07c7bb7cb4431ec79b53973ff0db348ab787bde54cc5"
+    },
+    "src/trader/adapters/binance/license.py::SoftwareLiveLock.require_open": {
+      "line": 70,
+      "args": "self, *, deadline_ns: int",
+      "AST_sha256": "35b13603204e6896433536cfde70f7a7654da482b511a67c322206d45513dcc6"
+    },
+    "src/trader/sys/service/oms_runtime.py::AsyncOmsRuntime.enter_primary": {
+      "line": 384,
+      "args": "self, engine: ExecEngine",
+      "AST_sha256": "f22c178fc4f9b8ca9b798a901f30ec89dc6ee172aa8b3a7dd78218553daf805a"
+    },
+    "src/trader/sys/service/oms_runtime.py::AsyncOmsRuntime._reap": {
+      "line": 724,
+      "args": "self",
+      "AST_sha256": "1dab081b98b7037de4cf21a59cb186363d498431925ceff95f9ece32e330d19f"
+    }
+  },
+  "effective_input_pins": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "0a491c5e8efee36bf6f59c020ebcd4c02e16f5230c1d822c5b5234ca1e392705"
+  },
+  "source_execution_or_native": false,
+  "status": "PROPOSED_SCOPE_ONLY, not producer implementation/acceptance",
+  "critical_correction": {
+    "old_statement": "A production write LinkOpener is missing.",
+    "actual": "SignedVenueClient already opens the fixed AF_UNIX endpoint itself. It implements GateWriter.write; it never consumes LinkOpener. NativeReadOpener implements a DIFFERENT read/stream interface. A second write opener/pool would duplicate the existing transport.",
+    "source": "sbox_client.py:SignedVenueClient._exchange calls asyncio.open_unix_connection, _check_peer precedes _roundtrip; write calls original software admission and profile first."
+  },
+  "consumed_chain": [
+    "RuntimeInputs.execution_inputs real writes face (currently explicit per-scope injection)",
+    "compose_trade_face / BinanceTradeFace or original Bybit/OKX GateFaceCore",
+    "GateWriter.write(request,send_by_ns,deadline_ns)",
+    "SignedVenueClient.write -> SoftwareAdmission.require_open -> ChannelProfileSource.channel_profile -> native fixed connect/peer -> original frame/response",
+    "actual Engine/AsyncOmsRuntime task ownership -> existing source/OMS reap -> bootstrap profile/transport retirement -> Store/key disposal"
+  ],
+  "existing_suppliers": {
+    "read_transport": "NativeReadOpener, only gate.read/stream.attach; must stay exact",
+    "profile": "NativeImageChannelProfile uses one existing RetainedJob/lock; Root protected policy8 metadata, own same Settings/Clock; connect_timeout currently registered exec.gate.read_timeout_ms",
+    "write_transport": "SignedVenueClient, per-call native socket, no persistent connection pool, no close/reap API",
+    "software_lock": "SoftwareLiveLock(original SoftwarePhaseCheck, actual SettingsSource), re-reads true original phase rows every proposed write; no concrete production PassedPhaseSource found in bounded sys/store/ctl inventory",
+    "registry": "NativeImageRegistry metadata is planning subset DATA; original authoritative SafeBox allowlist and Gate remain authoritative",
+    "task_lease": "AsyncOmsRuntime already retains original Engine actor Task/users and native pools; do not add second actor registry/native executor"
+  },
+  "original_contract": {
+    "wire": "unchanged v1 canonical outer EXACT v/verb/payload, only gate.write; original WriteRequest/GateOutcome and request_id match; no HELLO/authority/body peer field",
+    "path": "/run/trader-sbox/sbox.sock only",
+    "peer": "actual native SO_PEERCRED UID1010, PA1 PID0 allowed across containers; no synthetic PID/proc adoption",
+    "budgets": "existing send_by cutoff for admission/profile/connect/frame send; actual deadline_ns for reply; frame<=1000ms/cap<=65536; original registered write timeout, no invented connect default",
+    "unknown": "after bytes WRITE/READ failures remain delivery uncertainty, no forged remote GateOutcome/blind resend",
+    "software": "existing license/live_lock stays Core; missing real phase producer CLOSED; licence is not slot/LIVE/HUMAN/Guard approval",
+    "read_purposes_unchanged": [
+      "gate.read",
+      "stream.attach"
+    ]
+  },
+  "profile_boundary": {
+    "current_body": "exact existing8 field trader.sbox-channel.policy.v1 with purposes read/stream only",
+    "do_not_do": [
+      "append gate.write to current purpose list",
+      "pass NativeReadOpener as GateWriter",
+      "claim ChannelProfile or ImagePeerPin is approval",
+      "use read timeout as an invented write connect setting",
+      "create another profile file/pool without Root disposition"
+    ],
+    "recommended_decision": "Reuse the existing installed expected-peer/limits observation owner as DATA, but add a CLOSED, explicitly Root-approved write-profile consumer path using genuine registered exec.gate.write_timeout_ms and caller send cutoff. Keep existing channel_profile/read behavior and policy bytes exact. This is an interface/source-contract decision, not a permission to write or expand read purposes. If existing read-only policy is intended to exclude ALL other consumers, Root must supply separate genuine write metadata instead; no silent reinterpretation.",
+    "minimal_method_proposal": "NativeImageChannelProfile.gate_write_profile(*, deadline_ns:int)->ChannelProfile|None OR an exact concrete source view over that SAME owner; no independent executor. SignedVenueClient remains original GateWriter.",
+    "exact_proposed_API": "Closed native source view: NativeGateWriteProfile(settings,clock,*,metadata:NativeImageChannelProfile), channel_profile(deadline_ns)->ChannelProfile|None. SAME actual protected metadata observer/pool/lifetime; original registered write timeout and original send cutoff. This is pending Root semantic disposition of existing read-only policy reuse, NOT source authored or permission. No new file or purpose expansion is proposed."
+  },
+  "lifetime_gap": {
+    "available": "Original Engine Task lease and bootstrap profile owner already exist. SignedVenueClient._exchange always closes its local writer in finally.",
+    "unqualified": "_close suppresses OSError/TimeoutError after wait_closed; no aggregate native socket retirement receipt exists. Do not treat timeout/observer cancellation as proof native descriptor retirement.",
+    "minimum_if_needed": "Qualify/reuse the original per-call finally close plus existing AsyncOmsRuntime whole-Engine Task lease first. Client code stays unchanged under Root disposition; do not add a second pool/task owner. Any later genuine physical-close finding requires separate evidence and precise claim.",
+    "not_confirmed_new_defect": "This is prospective producer retirement qualification, not a new independent finding or reversal of old bounded client tests."
+  },
+  "recommended_first_goal": "Consume the ORIGINAL SignedVenueClient in the genuine default factory, from one approved expected-peer source and original actual software lock (closed if producer absent), sharing existing Bootstrap/OMS lifetime. Do not author a write LinkOpener. Real per-scope faces/records/actors must consume this same concrete client; PAPER/public READ remain independent. Source completion still requires missing native phase/slot/protection/account producers, without inventing favourable facts.",
+  "proposed_lease": {
+    "already_owned_consumer": [
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/runtime_inputs.py",
+      "tests/unit/service/test_production_execution_inputs.py",
+      "tests/unit/service/test_runtime_inputs.py"
+    ],
+    "precise_profile_supplement_before_source": [
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_channel.py"
+    ],
+    "NO_new_file": [
+      "no native_write_opener.py",
+      "no second broker/pool/profile publisher",
+      "no IMAGE/peer matrix/SBox schema edit in UID lease"
+    ],
+    "external_owners": "Any actual IMAGE publication change is E11/Root-owned and requires its own exact claim; actual phase-row/slot publisher remains separate, not synthesized here.",
+    "signed_client_must_remain_exact": [
+      "src/trader/adapters/base/sbox_client.py",
+      "tests/unit/transport/test_sbox_client.py"
+    ]
+  },
+  "causal_controls_required": [
+    "Actual existing SignedVenueClient is installed on original face; NativeReadOpener still refuses gate.write",
+    "missing/foreign/replaced policy -> zero socket bytes, native UID mismatch -> zero frame",
+    "cross-container PID0 accepted only with genuine expected UID/context; no local positivePID weakening",
+    "caller send cutoff and registered write deadline, no timeout defaults",
+    "actual SoftwareLiveLock closed/missing returns no write request, no caller True stand-in in production",
+    "held original writer/phase observation cannot stall unrelated public READ; real clock and original budget",
+    "cancel/close same original task/socket retained, no duplicate request; unconfirmed close blocks disposal",
+    "one shared native records/machine/actor graph, per-venue failure isolation, protected/reducing original obligations retained",
+    "unknown after bytes stays UNKNOWN; no synthetic SENT/REFUSED or blind resend"
+  ],
+  "upstream_status": {
+    "Store_API": "No handback/ACK in actual main5f73391a HANDOFF or actual Claude assistant04:25:13Z last reply. Metadata only; no transcript copy.",
+    "Admin3_public1": "UNRUN",
+    "status25_failed1": "Root owns; no replay",
+    "PAPER": "genuine original native issuer/hooks still unavailable, not fixed by write transport",
+    "host_budget": "Root ceiling2 Docker slots during TRAIN6C; no dispatch by reviewer"
+  },
+  "spec_anchors": [
+    "P5 AM5 2187–2192 authoritative allowlist/planning subset",
+    "P5 AM5 2248–2252 keyless faces, software lock and reducing obligations",
+    "P5 E7/SI5 engineering ABI2377 onward",
+    "SI PA1 accepted native context, PID0 separate-container observation; no local process-identity waiver"
+  ],
+  "Root_disposition": "Reuse actual SignedVenueClient UNCHANGED. No new LinkOpener or transport implementation.",
+  "Claude_latest_reply": {
+    "assistant_timestamp": "2026-11-07T04:25:13.477Z",
+    "bounded_known_session_tail_checked": true,
+    "startup_API_handback_or_ACK": false,
+    "transcript_copied_to_artifact": false,
+    "load_cause_inference_adopted": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "base": "374ffc54434ac9f6982a9adc1a3f64a090456a9c",
+  "actual_first": "16PASS2FAIL",
+  "raw_sha256": "b0fac2fa3706c2a6622a27b2b75a03f5c8d6579e6f32535d3135658328434c49",
+  "cause": "two Settings-identity controls called settings_at twice for the same physical directory; existing mkdir contract refused before the product target",
+  "remedy": "dataclasses.replace of actual frozen Settings (settings.py lines46-52 verified); same bootstrap/immutable values/versions with distinct Settings identity; no filesystem setup repeated",
+  "inverse_whole_test_text": "EXACT after removing one import + reverting two exact calls",
+  "all_product_source_and_assertions": "EXACT",
+  "selectors": [
+    "tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+    "tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]"
+  ],
+  "previous16_replayed": false,
+  "native": "UNRUN",
+  "phase_accepted": false
+}

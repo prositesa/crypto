@@ -1,0 +1,9 @@
+{
+  "selector": "tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication",
+  "literal_cases": 1,
+  "reserved_request": false,
+  "native_owners": "Actual ControlRuntime + StoreControlAudit + native Writer + original fallback/guard delegated. Ordinary tester UID and Clock/consent DATA, no Core1001/Root/live issuer approval.",
+  "barrier": "Actual prefix_guard entry AFTER actual last own-grant audit read; native STOP completes before guard release.",
+  "expected_baseline": "RED observation only if final live=True,stop=False,returned1,errors0 after actual native STOP+2audit rows; no setup failure credit.",
+  "source_relation": "Actual current typing successor; ca60 method runtime inverse via private cast identity. Do not relabel it a ca60 executed failure."
+}

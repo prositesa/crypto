@@ -1,0 +1,45 @@
+{
+  "kind": "read-only author diagnosis requested by Root, not source repair",
+  "source_head": "e587fc841",
+  "working_head": "33224c7c4fe55b9ba9e2140c8db717eb5502e195",
+  "pins": {
+    "src/trader/sys/service/admin_composition.py": "363093a12dfee5ee152f6dbf741d735d22b278de4e0dd89255b4ca3a16aa48c4",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "src/trader/execution/ejournal.py": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e",
+    "src/trader/sys/service/app.py": "91043b2759cfe0c3ebaa913c5eab05ea7eae53f2f02f48de6b9ee6122932f634",
+    "src/trader/sys/service/execution_bootstrap.py": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+    "src/trader/sys/service/runtime_inputs.py": "dfe888752c3f8be7e5e902ec575c782217f1f8c623598e67fbf0f00c87e647ab"
+  },
+  "confirmed": "Native _AdminLifetime.open_safety conflates missing and corrupt/foreign/partial existing Safety and returns None. No held flag/revoke/halt is published for that catch; initial original AdminApi stays.",
+  "normalization": "StateDirectory traverses held nofollow FDs then converts every OSError, including missing path and invalid directory traversal, to the SAME SinkFailureError JOURNAL_DIRECTORY_REFUSED. Message matching is not sufficient native absence proof.",
+  "other_caught_integrity_examples": [
+    "safety_boot._read_companions rejects leftover TEMP as CONTROL_FALLBACK_INCOMPLETE",
+    "original fallback decode can raise ValueError for malformed/hash/inode/chain mismatch",
+    "prepare_existing rejects native boot/owner/directory replacement",
+    "SafetyRuntime rejects preallocation/file custody/full original control audit failures"
+  ],
+  "current_exploit_limit": "No current default RUNNING/ENTRY path demonstrated: default _restore_inputs omits registry/venues/startup/authorization; open_inputs -> argumentless execution_inputs raises typed RuntimeInputsPendingError. Safety classification gap must not be called present LIVE authorization.",
+  "consumer_relation": {
+    "current": "_prepare publishes public snapshot then independently starts safety worker. Native app starts server and _start_execution concurrently with that worker.",
+    "running": "app.start_owned writes RUNNING after _start_execution completes; it does not await or consult that same Safety result.",
+    "entry": "RuntimeInputs.require_entry validates exact native Store/Clock/registry/startup/refusal; it has no relation to this optional Admin Safety snapshot. Original risk/Guard/software/SBox checks remain separate.",
+    "future": "If genuine permitted execution inputs complete, this catch is not a negative barrier to RUNNING and no link to entry refusal exists. This is a concrete missing consumed integrity dependency, not proof every independent guard can be bypassed.",
+    "legacy": "Legacy factory caught same broad failures but projected SAFETY_HELD health and no authority. New native branch loses that explicit held observation."
+  },
+  "minimum_repair_design_only": [
+    "Classify only genuine native absence of the fixed provisioned emergency directory via held nofollow parent/path identity, before invoking APIs that normalize error causes; no message matching, autocreate or retry.",
+    "An existing-but-partial/foreign/corrupt directory or failed Store/boot/custody must propagate to existing owned _observed path, which withdraws snapshot, revokes bootstrap and sets actual halted event.",
+    "Public READ may remain while classification is pending/known missing under the agreed rule; pending or corrupt Safety must not silently release an actual dependent LIVE effect lifetime. Bind any needed original effect/start barrier to its exact native owner; do not introduce ready/authority booleans or globally block lawful PAPER/READ.",
+    "Account for concurrent app/Engine start: merely propagating an error eventually is not a proof no dependent effect ran before error observed. Root technical disposition needed for the minimal consumed lifetime boundary."
+  ],
+  "required_controls": [
+    "real missing directory vs real partial/corrupt/foreign state, without root provisioning on runtime path",
+    "real held safety classification and live loop/public reads; no RUNNING/effect release for dependent actual LIVE owner before required classification",
+    "late failure/replacement revokes and physical original jobs retire before Store/key disposal",
+    "known-missing public READ/PAPER independence remains; original legacy held-health tests stay exact"
+  ],
+  "source_edit": false,
+  "native_run": false,
+  "scope": "all source remains frozen for Root diagnosis; no broader availability policy inferred"
+}

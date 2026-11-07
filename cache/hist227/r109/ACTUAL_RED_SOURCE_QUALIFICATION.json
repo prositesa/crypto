@@ -1,0 +1,25 @@
+{
+  "source": "109efa2e4b74df60bf486a84655f73b911e8366c",
+  "native_outcome": {
+    "failed": 1,
+    "passed": 16
+  },
+  "raw_verdict": "RED",
+  "raw_wrapper_qualified_false_preserved": true,
+  "source_identity_afterguards_held": true,
+  "owned_container_absent": true,
+  "raw_sha256": "ea88252ff8f88893e893ee459af01ba83a357c745d55b5985a9cd3c9884bda95",
+  "failure": [
+    {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked",
+      "kind": "failed",
+      "fingerprint": "578feddf9818db1f886a0a5ae4268d3544b81c494100d143e631674d0e436bd7",
+      "lines": [
+        "E           assert 3 == 2",
+        "E            +  where 3 = _history_sequence(<trader.store.runtime.ExecutionStoreRuntime object at 0x?>)"
+      ]
+    }
+  ],
+  "CF03": "NOT STARTED / UNRUN by fail-fast",
+  "cause_source": "Unchanged ExecutionStoreRuntime.open_writer appends SQLITE_STARTUP_GRADE before writer exposure; test used an absolute2 rather than actual baseline+2. Production not weakened."
+}

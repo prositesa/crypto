@@ -1,0 +1,28 @@
+{
+  "status": "CONSUMED_CALL_ORDER_PREPARATION_NOT_DELIVERED_API",
+  "head": "6911dcb70",
+  "source_pins": {
+    "src/trader/store/repos/paper.py": "3d896be07284159424a302e095a43c02c7301c5189c23563fb6bf4760f3163e0",
+    "src/trader/store/repos/paper_financial.py": "3e2c3c1d95eb58bbecd88c4dc46fd25625595737f4fb685cfdb6e996b8cd8477",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e"
+  },
+  "actual_economic_order": [
+    "PaperRepository.commit captures original financial_inputs before first owner.run await.",
+    "Original apply callback opens writer.transaction BEFORE calling _commit_pending; its _sync therefore occurs within that same actual transaction.",
+    "_commit_pending derives original financial cut, appends native venue transition/mirrors, then actual financial.publish_pending creates the original financial outbox event.",
+    "The exact co-publication seam is immediately after financial.publish_pending and before _commit_pending returns to its original transaction. No fake transition/ACK is needed.",
+    "Native owner must validate captured risk predecessor and original financial inputs against current same-writer root before any native effect. Stale queued capture rolls back the entire original unit.",
+    "A completed-root metadata installation must occur only AFTER the original with writer.transaction exits, inside same physical Writer callback before next queued work. Caller cancellation cannot prevent that owned physical retirement.",
+    "Postcommit callback failure is committed UNKNOWN/held, never rollback or automatic retry. Actual verified replay is required before exposure."
+  ],
+  "primary": [
+    "Original RiskEngine.prepare_entry and risk/prepared.py are LIVE exact-type/task/thread leases; they are not reusable as PAPER by changing a book field.",
+    "Separate concrete PAPER preparation can call original _decide/_retained_entry_root and original pure kernels, keeping LIVE guard/refusal unchanged.",
+    "Actual ExecEngine._stored builds final record; _commit calls synchronous admitted.commit(record). A genuine optional async PAPER TX1 awaitpoint is a prerequisite, not a delivered precommitted flag.",
+    "Actual AsyncDispatchClaim.claim_sent_async is original TX2. No AsyncSettlement.handoff exists."
+  ],
+  "system": "Original _submit_system reserves synchronously and _system_handoff dispatches without async claim_owner. Genuine optional async reserve/claim/never_sent hooks need P6/Root exact lease; no off-loop synchronous bypass.",
+  "remaining": "No hook or native publisher source is claimed complete by this preparation. Original bounded STEP kernel and original policy/config inputs remain required."
+}

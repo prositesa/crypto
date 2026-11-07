@@ -1,0 +1,7 @@
+{
+  "head": "5f47c52aed9d1fbfefbce5244bc7f3fe8cafa5c5",
+  "exit": 1,
+  "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import sys; sys.path.insert(0,'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\p5-native-paper-issuer\\\\src'); import trader.store.repos.paper; import trader.risk.native_paper; print(\"JOURNAL_IMPORT_OK\")\n                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\__init__.py\", line 14, in <module>\n    from trader.store.connection import (\n    ...<7 lines>...\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\connection.py\", line 47, in <module>\n    from trader.store.writer_lock import LockAcquisition, WriterLock\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\writer_lock.py\", line 68, in <module>\n    import fcntl\nModuleNotFoundError: No module named 'fcntl'\n",
+  "host_only": true,
+  "native_tests": "UNRUN"
+}

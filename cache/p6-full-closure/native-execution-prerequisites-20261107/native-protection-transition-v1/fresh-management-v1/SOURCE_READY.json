@@ -1,0 +1,26 @@
+{
+  "head": "0e787f59bf85973df5344e779add2bb50fcbbcb9",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_actual_native_management_receipt_expires_only_for_new_preparation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "literal_cases": 2,
+  "new": 1,
+  "genuinely_affected": 1,
+  "old_native_test_functions_ast_exact": 26,
+  "source_ready": "BOUNDED_FIRST2_ONLY",
+  "whole_ready": false,
+  "H1_H5": "OPEN",
+  "limits": [
+    "Original RiskEngine and native FULL repository create management receipt from declared typed HandoffSource DATA before approval",
+    "No donated _approval, no TX1 invention, no physical held-position/ADJUST acceptance",
+    "Same actual original RepositoryClock corrected point and expiry boundary; historical replay remains valid",
+    "Original actual native unfilled actor is affected by newly bound original Desk move methods",
+    "No prior fresh-expiry native RED exists; no old5/15/32 replay"
+  ],
+  "files": {
+    "src/trader/risk/durable_repository.py": "953a1d4fdc61bd99b4c62ff1b3222704a8ab2a57f5b55f87ce28203f5ffbd619",
+    "src/trader/sys/service/recon_runtime.py": "6b4bd134dbe1bbb7bd49070bde4b3b90fa67f3368b9aac46c643f4fbd2e92ac7",
+    "tests/unit/service/test_native_recon_adoption.py": "817e7d81b4283acf1f4e30e9c2bf7d214414718adab3c1d07f888c95173e1f05"
+  }
+}

@@ -1,0 +1,99 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_restore_read_cannot_revive_ram_permission tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked tests/unit/control/test_authority.py::test_global_reducing_effect_during_pending_grant_invalidates_publication tests/unit/control/test_authority.py::test_successful_venue_only_reduction_during_pending_grant_is_not_a_global_gate tests/unit/control/test_authority.py::test_original_reduction_only_port_stays_legal_but_cannot_grant tests/unit/service/test_control_runtime.py::test_identical_native_go_live_commits_bind_the_same_prefix_without_regranting_after_stop tests/unit/service/test_admin_wiring.py::test_the_admin_actor_passes_the_authority_token_rule tests/unit/control/test_authority_lifetime.py::test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival
+..F..............                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_ram_stop_is_immedi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x709ad6ff5fd0>
+
+    def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked(  # noqa: PLR0915 -- One physical RAM/DB/retirement schedule.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Real Writer wait cannot own the RAM decision lock; harness time is not product authority."""
+        directory = tmp_path / "ram-stop-during-native-db"
+        directory.mkdir(mode=0o700)
+        (directory / "db").mkdir(mode=0o700)
+        (directory / "ej").mkdir(mode=0o700)
+        entered, release, ram_reduced = Event(), Event(), Event()
+        failures: list[Exception] = []
+        stopped: list[bool] = []
+        original = AuditLog.append
+        original_control_append = StoreControlAudit.append
+    
+        def held_append(
+            self: AuditLog, action: str, payload: object, context: AuditContext
+        ) -> AuditHead:
+            if action == "control.go_live":
+                entered.set()
+                assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            return original(self, action, payload, context)
+    
+        def observed_append(
+            self: StoreControlAudit, action: str, payload: Mapping[str, object], actor: str
+        ) -> None:
+            if action == "control.lva_void":
+                with state._decision_lock:
+                    assert state._stop_live
+                    assert not state._live_authorized
+                    assert state._lva is None
+                ram_reduced.set()
+            original_control_append(self, action, payload, actor)
+    
+        monkeypatch.setattr(StoreControlAudit, "append", observed_append)
+        monkeypatch.setattr(AuditLog, "append", held_append)
+        with (
+            _history_native_owners(directory, 300, fresh=True) as (store, ej, at),
+            closing(ControlRuntime(store, ej, at)) as runtime,
+        ):
+            state = runtime.authority
+            built = package()
+    
+            def grant() -> None:
+                try:
+                    state.go_live(
+                        consent=consent(built, pressed_ns=at.now_utc_ns()), package=built, actor="HUMAN"
+                    )
+                except Exception as error:  # noqa: BLE001 -- Preserve actual owned worker failure.
+                    failures.append(error)
+    
+            def stop() -> None:
+                result = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+                stopped.append(result.outcome.audited)
+    
+            granting, stopping = Thread(target=grant), Thread(target=stop)
+            granting.start()
+            try:
+                assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                stopping.start()
+                assert ram_reduced.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
+                    "RAM STOP blocked behind actual database IO"
+                )
+                with state._decision_lock:
+                    assert state._stop_live
+                    assert not state._live_authorized
+                    assert state._lva is None
+                assert stopping.is_alive(), "native audit cannot finish before Writer release"
+            finally:
+                release.set()
+                granting.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                if stopping.ident is not None:
+                    stopping.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            assert not granting.is_alive()
+            assert not stopping.is_alive()
+            assert stopped == [True]
+            assert len(failures) == 1
+            assert isinstance(failures[0], AuthorityRefusedError)
+            assert (state.live_authorized, state.lva) == (False, None)
+            assert state.stop_live_active
+>           assert _history_sequence(store) == 2
+E           assert 3 == 2
+E            +  where 3 = _history_sequence(<trader.store.runtime.ExecutionStoreRuntime object at 0x709ad6fb6fd0>)
+
+tests/unit/service/test_control_runtime.py:832: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked
+1 failed, 16 passed in 9.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T06:43:57.535297+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 181200, "steps": {"snapshot": {"exit": 0, "seconds": 46.9, "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}", "files": 2468, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 12.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked", "kind": "failed", "fingerprint": "578feddf9818db1f886a0a5ae4268d3544b81c494100d143e631674d0e436bd7", "lines": ["E           assert 3 == 2", "E            +  where 3 = _history_sequence(<trader.store.runtime.ExecutionStoreRuntime object at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}

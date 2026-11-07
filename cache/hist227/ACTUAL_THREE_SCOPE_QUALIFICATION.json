@@ -1,0 +1,69 @@
+{
+  "current_source": "227893f40c40c670464ae1bd258ec646410ecbaf",
+  "caller_sha256": "1ec9a1dc9f69b2f482eb153c4fee1df1027f9c17e27c61fb1e173d8a3eec28cd",
+  "stages": [
+    {
+      "stage": "baseline",
+      "source_head": "f629e808699fb66994d644a2dd71c1138084ab15",
+      "source_kind": "actual historical Git",
+      "native_machine": "x86_64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "failed": 2
+      },
+      "raw_exit": 1,
+      "raw_sha256": "4afa295d45e542a846a2d362931aae0a293bcb775c6ca54c0da2d16fcebc8c71",
+      "result_sha256": "1dc11c9574f346e5eeae8e20bf65966e82dfcf5024e03ba24b01b95c907c4255",
+      "after": {
+        "source": [],
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "own_containers": ""
+      },
+      "not_phase_acceptance": true
+    },
+    {
+      "stage": "strict",
+      "source_head": "f629e808699fb66994d644a2dd71c1138084ab15",
+      "source_kind": "two-file diagnostic overlay, notpureGit",
+      "native_machine": "x86_64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_exit": 0,
+      "raw_sha256": "cb3c316f367304fcaafeaa6342799f612d7d6bbf3cb617b74c5dafa1980a987e",
+      "result_sha256": "72a86e46122afc77cc04892204422dcda5a79a147c12cf4e7ccccdf29c97d048",
+      "after": {
+        "source": [],
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "own_containers": ""
+      },
+      "not_phase_acceptance": true
+    },
+    {
+      "stage": "remedy",
+      "source_head": "227893f40c40c670464ae1bd258ec646410ecbaf",
+      "source_kind": "current Git",
+      "native_machine": "x86_64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 19
+      },
+      "raw_exit": 0,
+      "raw_sha256": "ed83ab0118b4b97648f4f20336b7c7201faa7addd234f50956cb09a021f55c9f",
+      "result_sha256": "fc3d5cd2bd6c14afafd3e57cfbe0d5846f1b29c542e23729fb6052862029e19a",
+      "after": {
+        "source": [],
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "own_containers": ""
+      },
+      "not_phase_acceptance": true
+    }
+  ],
+  "old_baseline_RED_preserved": true,
+  "old_initial_physical_baseline_hold_not_claimed": true,
+  "no_repeated_status_or_prior_focused_cases": true,
+  "full_gate_released": false,
+  "independent_current_integrated_review": "Root pending",
+  "phase_accepted": false
+}

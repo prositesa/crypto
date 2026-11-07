@@ -1,0 +1,30 @@
+{
+  "source": "3e13823977c3f92b4cf09a35358bc1591ee4c6fc",
+  "raw_sha256": "6813b3c136572fb3b4f22922e25f10614925472f2b920f66ca9b4a6a25cc3aee",
+  "original_summary_sha256": "705673be135092fce21a75dbcd25ddfba733d3ba8066536333415830ae1277de",
+  "actual_native_tests": 1,
+  "actual_source_files": 2468,
+  "actualClock": "SystemClock",
+  "metrics_keyset_matches_frozen_source": true,
+  "all_original_afterguards_held": true,
+  "ownCID_absent": true,
+  "original_fixture_history": "PUBLIC original-codec DATA batch, not per-note producer or native Root/issuer approval.",
+  "native_STOP": "Actual original note returned, seq2048->2049 on same LOG identity; captured500 note post-fsync deadline includes own read but excludes lock wait.",
+  "actual_ms": {
+    "EJ_construction_ns": 820.112323,
+    "contended_snapshot_ns": 972.719269,
+    "fallback_construction_ns": 700.403301,
+    "guard_entry_ns": 1195.441799,
+    "snapshot_ns": 1068.515686,
+    "stop_mutex_wait_ns": 972.434566,
+    "stop_original_note_io_ns": 429.49836,
+    "stop_total_ns": 1401.932926,
+    "suffix_ns": 1305.206826
+  },
+  "not_accepted": [
+    "No normative prefix-read deadline",
+    "No performance/p99/ARM/RootCLOCK/global issuer/E13 approval",
+    "No full gate/verified merge/deployment/phase acceptance"
+  ],
+  "next": "Root engineering disposition from actual timings and real consumed caller/retained-worker/read-budget ownership; no speculative optimization or increased timeout."
+}

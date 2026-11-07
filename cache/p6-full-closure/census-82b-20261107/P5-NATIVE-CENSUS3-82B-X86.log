@@ -1,0 +1,360 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_inventory_captures_guard_jobs_in_all_owned_segments_without_effect tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_native_source_refuses_missing_registered_scope_before_worker_allocation _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_source_refuses_mis0')
+
+    def test_native_source_refuses_missing_registered_scope_before_worker_allocation(
+        tmp_path: Path,
+    ) -> None:
+        """Actual sealed two-scope owner; one desk cannot prove the whole venue inventory."""
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+        from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+        from trader.sys.service.recon_runtime import NativeReconHeldError, NativeReconRuntime  # noqa: PLC0415
+        from trader.sys.venues.registry import RetainedAccountReader  # noqa: PLC0415
+    
+        settings = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            coin = VenueScope(
+                book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.COIN_M
+            )
+    
+            async def scenario() -> None:
+                async with (
+                    compose_records(
+                        settings, risk, evaluate=False, additional_scopes=(coin,)
+                    ) as current,
+                    _actual_scoped_repair_graph(current, settings) as parts,
+                ):
+                    repairs, _children, readers, calls = parts
+                    keys = ReconKeys.from_settings(
+                        settings,
+                        settle_window_ms=settings.get(EXEC_SETTLE_WINDOW_MS),
+                        indeterminate_recheck_ms=settings.get(EXEC_INDETERMINATE_RECHECK_MS),
+                        reduce_only_attempts=settings.get(EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+                    )
+                    account = RetainedAccountReader(
+                        venue=VenueId.BINANCE,
+                        clock=risk.runtime.clock,
+                        max_age_ms=keys.account_max_age_ms,
+                    )
+    
+                    class UnavailableCorrectedTime:
+                        def corrected_utc_ns(self) -> None:
+                            return None
+    
+                    lane = NativeReconRuntime(
+                        settings,
+                        risk.runtime,
+                        risk.durable,
+                        current.records._machine,
+                        book=RiskBook.LIVE,
+                        venue_id=VenueId.BINANCE,
+                        reads=readers,
+                        corrected=UnavailableCorrectedTime(),
+                        boot_id=current.records._kernel_boot,
+                        desk=repairs.desks,
+                        repairs=repairs,
+                        account=account,
+                    )
+                    before = risk.durable.repository.financial_snapshot()
+                    try:
+                        lane.local.bind_desk(repairs.desks[0], execution=current.owner)
+                        assert len(current.owner._engine_scopes) == 2
+                        with pytest.raises(
+                            NativeReconHeldError, match="COMPLETE_NATIVE_DESKS_REQUIRED"
+                        ):
+                            await lane.local.start(settings)
+                        assert lane.local._jobs is None
+                        assert lane.local._owned_jobs is None
+                        registration_was_frozen = lane.local._desks_frozen
+                        assert not registration_was_frozen
+                        # No worker or effect started: finish private construction,
+                        # then start the one complete source, not a second source.
+                        lane.local.bind_desk(repairs.desks[1], execution=current.owner)
+                        await lane.local.start(settings)
+                        assert len(lane.local._owned_desks) == 2
+                        assert lane.local._desks_frozen
+                        observed = await lane.local.read_local_state()
+                        assert observed.orders == ()
+                        assert observed.trades == ()
+                        assert account.account(RiskBook.LIVE, VenueId.BINANCE) is None
+                        assert calls == []
+                        assert risk.durable.repository.financial_snapshot() == before
+                    finally:
+                        await lane.close()
+                    assert lane.local._closed
+                    assert current.owner._users == {}
+    
+>           asyncio.run(scenario())
+
+tests/unit/recon/test_recon_fakebinance.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/recon/test_recon_fakebinance.py:568: in scenario
+    observed = await lane.local.read_local_state()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:937: in read_local_state
+    result = await jobs.collect(deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:99: in collect
+    return await self._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:86: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:57: in _run
+    return operation()
+           ^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:928: in read
+    return self._read_local_state(owned=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:955: in _read_local_state
+    census = self._native._local_census_owned(
+src/trader/store/repos/recon_runtime.py:207: in _local_census_owned
+    result = self._owner.call(read)
+             ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:236: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:132: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:116: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:201: in read
+    covers = self.protection_snapshots(book, venue_id, expected_financial)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:707: in protection_snapshots
+    result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.writer_thread.WriterThread object at 0x7aa547a4f390>
+operation = <function NativeReconRepository.protection_snapshots.<locals>.read at 0x7aa547d05a60>
+wait_timeout_ms = 30000
+
+    def call[T](
+        self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None
+    ) -> T:
+        if self._closed:
+            raise WriterClosedError("WRITER_CLOSED")
+        if wait_timeout_ms is not None and (
+            type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
+        ):
+            raise ValueError("native positive writer wait bound required")
+        if threading.get_ident() == self._owner:
+            if wait_timeout_ms is not None:
+>               raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+
+src/trader/store/writer_thread.py:231: WriterClosedError
+_ test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_unfilled_source_re0')
+
+    def test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration(
+        tmp_path: Path,
+    ) -> None:
+        """Actual native worker/retirement; unavailable read/Clock DATA is not restoration."""
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+        from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+        from trader.sys.service.recon_runtime import NativeReconRuntime  # noqa: PLC0415
+        from trader.sys.venues.registry import RetainedAccountReader  # noqa: PLC0415
+        from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
+    
+        settings = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+    
+            async def scenario() -> None:
+                async with (
+                    compose_records(settings, risk, evaluate=False) as current,
+                    _actual_scoped_repair_graph(current, settings) as parts,
+                ):
+                    repairs, _children, readers, calls = parts
+                    keys = ReconKeys.from_settings(
+                        settings,
+                        settle_window_ms=settings.get(EXEC_SETTLE_WINDOW_MS),
+                        indeterminate_recheck_ms=settings.get(EXEC_INDETERMINATE_RECHECK_MS),
+                        reduce_only_attempts=settings.get(EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+                    )
+                    account = RetainedAccountReader(
+                        venue=VenueId.BINANCE,
+                        clock=risk.runtime.clock,
+                        max_age_ms=keys.account_max_age_ms,
+                    )
+    
+                    class UnavailableCorrectedTime:
+                        def corrected_utc_ns(self) -> None:
+                            return None
+    
+                    lane = NativeReconRuntime(
+                        settings,
+                        risk.runtime,
+                        risk.durable,
+                        current.records._machine,
+                        book=RiskBook.LIVE,
+                        venue_id=VenueId.BINANCE,
+                        reads=readers,
+                        corrected=UnavailableCorrectedTime(),
+                        boot_id=current.records._kernel_boot,
+                        desk=repairs.desks,
+                        repairs=repairs,
+                        account=account,
+                    )
+                    before = risk.durable.repository.financial_snapshot()
+                    try:
+                        await lane.start(execution=current.owner)
+                        observed = await lane.local.read_local_state()
+                        assert observed.trades == ()
+                        assert observed.orders == ()
+                        assert observed.ntc == (RiskCode.RECONCILIATION_PENDING,)
+                        assert calls == []
+                        assert account.account(RiskBook.LIVE, VenueId.BINANCE) is None
+                        jobs = lane.local._owned_jobs
+                        assert jobs is not None
+                        assert not jobs.uncollected
+                        assert not jobs.pending
+                        pool_was_reaped = jobs.physical_reaped
+                        assert not pool_was_reaped
+                        assert risk.durable.repository.financial_snapshot() == before
+                    finally:
+                        await lane.close()
+                    assert lane.local._closed
+                    assert jobs.physical_reaped
+                    assert current.owner._users == {}
+    
+>           asyncio.run(scenario())
+
+tests/unit/recon/test_recon_fakebinance.py:491: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/recon/test_recon_fakebinance.py:472: in scenario
+    observed = await lane.local.read_local_state()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:937: in read_local_state
+    result = await jobs.collect(deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:99: in collect
+    return await self._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:86: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:57: in _run
+    return operation()
+           ^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:928: in read
+    return self._read_local_state(owned=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:955: in _read_local_state
+    census = self._native._local_census_owned(
+src/trader/store/repos/recon_runtime.py:207: in _local_census_owned
+    result = self._owner.call(read)
+             ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:236: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:132: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:116: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:201: in read
+    covers = self.protection_snapshots(book, venue_id, expected_financial)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:707: in protection_snapshots
+    result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.writer_thread.WriterThread object at 0x7aa547a4f250>
+operation = <function NativeReconRepository.protection_snapshots.<locals>.read at 0x7aa54797c040>
+wait_timeout_ms = 30000
+
+    def call[T](
+        self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None
+    ) -> T:
+        if self._closed:
+            raise WriterClosedError("WRITER_CLOSED")
+        if wait_timeout_ms is not None and (
+            type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
+        ):
+            raise ValueError("native positive writer wait bound required")
+        if threading.get_ident() == self._owner:
+            if wait_timeout_ms is not None:
+>               raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+
+src/trader/store/writer_thread.py:231: WriterClosedError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation
+FAILED tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration
+2 failed, 1 passed in 9.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T04:46:50.610870+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 186216, "steps": {"snapshot": {"exit": 0, "seconds": 28.3, "tail": "{\"files\": 2226, \"directories\": 202, \"skipped\": 0}", "files": 2226, "directories": 202, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation", "kind": "failed", "fingerprint": "9bbb71d873b53010608fa9083d3fea05edccd019b8f7106ae184ff801af17059", "lines": ["E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}, {"id": "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration", "kind": "failed", "fingerprint": "9bbb71d873b53010608fa9083d3fea05edccd019b8f7106ae184ff801af17059", "lines": ["E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation
+  - failed: tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration
+RED P5-NATIVE-CENSUS3-82B-X86: pytest-A: 3 finding(s)

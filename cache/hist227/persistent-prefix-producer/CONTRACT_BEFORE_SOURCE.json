@@ -1,0 +1,25 @@
+{
+  "schema": "Existing control.go_live audit payload retains exact LiveAuthorization payload and adds fallback_prefix object. No LiveAuthorization/v1 wire or fallback file format change.",
+  "prefix_closed_fields": [
+    "format",
+    "device",
+    "inode",
+    "capacity",
+    "seq",
+    "head",
+    "end"
+  ],
+  "prefix_format": "control.fallback.prefix.v1",
+  "native_producer": "ControlFiles verified complete decode plus actual held file prefix: exact seq/hash/end and original device/inode/capacity. No caller path or favorable expected hashes.",
+  "order": [
+    "Capture verified fallback prefix under existing files mutex then EJ mutex; release both.",
+    "Perform existing durable-history guard and actual control.go_live audit append with prefix companion. No fallback lock held across DB wait.",
+    "Read actual audit back and authenticate exactly one matching own GO_LIVE record and prefix; fail closed on unknown commit/read/duplicate/missing.",
+    "Reacquire files then EJ mutex, verify exact captured current prefix again, and publish RAM authorization under only this short verified permission guard. No DB access in this guard.",
+    "Restore reads the actual committed original grant, verifies its bound native fallback prefix is an ancestor of current complete history, and refuses global reducing suffix independent of UTC. Existing row shape/time guards stay inline. Revalidate unchanged current prefix immediately before RAM after LIVE_RESUME audit."
+  ],
+  "concurrency": "STOP may append while DB blocks; changed prefix causes grant refusal. Same Authority reductions retain original lifetime lock behavior. No unbounded DB wait under fallback/global locks. Unknown IO/commit/lifetime yields no RAM permission.",
+  "legacy": "Missing or malformed prefix companion or missing actual own grant => restore HELD. Newer genuine HUMAN grant may bind an older prefix. No timestamp repair/automatic legacy witness.",
+  "venue_scope": "Global reducing suffix is VOIDING_ACTIONS only; venue-only vau_void is not a global revocation. All historical timestamp guards remain.",
+  "tests": "Actual failed recovered-clock1, older-note/newgrant, STOP while grant waits, missing/malformed/foreign prefix/unknown commit/physical lifetime, no full gate."
+}

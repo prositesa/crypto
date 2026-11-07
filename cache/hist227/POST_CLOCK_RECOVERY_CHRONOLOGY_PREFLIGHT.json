@@ -1,0 +1,60 @@
+{
+  "status": "READONLY_OPEN_CHRONOLOGY_INVARIANT_GAP__PRODUCTION_REACHABILITY_NOT_PROVEN",
+  "head": "48795f338b128dd1df8bdcb0baef437e4b6094c7",
+  "product_source": "227893f40c40c670464ae1bd258ec646410ecbaf",
+  "pins": {
+    "src/trader/sys/control/authority.py": "322b84011ed2cc57737ebc0a01ef0a84442eb0e5bbbf0493bbd4f85efc9c1b0c",
+    "src/trader/sys/control/emergency_mode.py": "3cd7570f5c999937f8ea94bb79b6299c09c0df160ea6f201df755e319f547c38",
+    "src/trader/sys/service/control_runtime.py": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9",
+    "src/trader/sys/service/control_fallback.py": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64",
+    "src/trader/sys/service/control_fallback_files.py": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848",
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "src/trader/recon/recovery.py": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d"
+  },
+  "no_source_edits_tests_or_native_runs": true,
+  "measured19_remain_valid": true,
+  "measured19_scope": "Observed-current-future row guard only, not full E16 persistent chronology acceptance.",
+  "separate_counterexample": {
+    "fixture_reuse": "Existing _native_history_fixture(older_note=False), no code/test added or executed.",
+    "physical_order": "Actual initial grant atUTC300, Core/Store closes; actual idless global STOP note atUTC200; reopen with recovered currentUTC400.",
+    "source_result_predicted": "Both old strict codec and new structural codec accept200<=400. Current temporal predicate also accepts. _durable_void finds no consent/lva ID match and200<old mint300, so can returnFalse and restore API can reach LIVE_RESUME if its other supplied prerequisites pass.",
+    "not_claimed": "No measured now400 native failure, no standalone-train regression, no proof genuine deployed E13/current-consent producer reaches it."
+  },
+  "persistent_evidence": {
+    "fallback": "ControlFiles.read returns verified local head+rows, but ControlFallback.control_rows exposes only rows. Header has format/seq/head/end/device/inode/capacity/pending, no DB audit prefix, LVA generation or consent boundary.",
+    "db": "AuditLog.rows_with_prefix/StoreControlAudit.control_rows exposes action,payload in DB order; controller does not receive commit seq/head across sinks.",
+    "grant": "LiveAuthorization/payload has lva_id,consent_id,package_sha256,minted_utc_ns,record_sha256 only; no fallback-prefix witness. Generic LiveAuthorizationRow repository model is a different existing DTO and is not a hidden producer/bridge for this AuthorityState path.",
+    "close": "ControlRuntime.close ends RAM lifetime and closes fallback. SafetyRuntime.close/ExitStack closes owners. Neither records a DB\u2194fallback order checkpoint.",
+    "boot": "safety_boot.prepare_existing validates companion bytes/ownership and delegates dispatch-EJ merging to JournalArchive. Its control companion validation invokes decoder; no control-note DB ordering bridge found. No assumption that dispatch merge anchors control notes."
+  },
+  "actual_recovery": {
+    "production_calls_with_recovery_passed_keyword": [],
+    "authority_restore": "No production src call of the global AuthorityState.restore was found. Actual public API is used by tests; no current service auto-LVA restore producer is wired.",
+    "E13": "RecoverySequence.run checks BootClockGate/S0 and actual ports through S11, then computes advisory report.live_resumes using callback live_authorization_valid. Its own doc says it does not set LIVE.",
+    "MV21": "sys.venues.start similarly computes advisory live venues; actual .restore calls there and recon.recovery target Risk BookRestore, not AuthorityState.",
+    "clock_gate": "BootClockGate accepts a persisted mark_utc_ns, enforces now>=mark plus stability/estimate; no control note prefix/generation bridge. At recovered400 a mark<=400 alone cannot order stop200 relative to grant300. Actual recovered-clock readiness must not be inferred from fixture recovery_passed=True.",
+    "reachability": "Actual native E13/current consent/LVA load-to-authority composition remains an explicit producer prerequisite. Do not claim a deployed restoration exploit from public DATA booleans."
+  },
+  "contract": "P5 E16 STOP must survive DB failure and AM3 voids must survive restarts. UTC ordering alone is not a cross-sink causal witness.",
+  "smallest_next_claim_proposal": {
+    "first": "ONE additional actual stored-history causal case in existing whole tests/unit/service/test_control_runtime.py, reusing older_note=False/reopen400, after Root explicit claim. It should preserve current19 and distinguish API invariant from real recovery proof.",
+    "before_implementation": "Freeze a narrow actual persistent DB-grant\u2194fallback-prefix/generation contract using existing native head/seq/hash capabilities, including legitimate older-note/newer HUMAN grant and legacy missing-witness HELD behaviour. No new wire/default/schema or broad redesign without exact claim.",
+    "possible_real_producer_paths_to_inspect_under_claim": [
+      "src/trader/sys/control/authority.py",
+      "src/trader/sys/service/admin_wiring.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "src/trader/sys/service/control_runtime.py"
+    ],
+    "not_authorized": "No source implementation, schema/record change or new recovery adapter is proposed as already accepted."
+  },
+  "assembly15": "Unchanged genuine next scope proposal6b3cc239; waits Root review/dispatch release.",
+  "full_gate_released": false,
+  "phase_accepted": false
+}

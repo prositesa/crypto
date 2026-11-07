@@ -1,0 +1,32 @@
+{
+  "head": "ca92a2b8090bc5aba3436198207ac96539536d13",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_adjustment_refuses_untrusted_transition_before_any_writer_effect",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_adjustment_reader_refuses_preparation_without_actual_previous_cover",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin"
+  ],
+  "literal_cases": [
+    2,
+    1,
+    2
+  ],
+  "old_test_functions_ast_exact": 24,
+  "status": "BOUNDED_SOURCE_READY_FIRST5_ONLY",
+  "full_runtime_ready": false,
+  "positive_native_adjustment_acceptance": false,
+  "full_publisher_acceptance": false,
+  "H1_H5_current_execution": "OPEN",
+  "native": "UNRUN",
+  "key_delta": [
+    "same before/evidence/replayed moved + original window retained in actual Source job",
+    "same native Writer transaction binds before durable cover and financial prefix",
+    "prepared record is never verified replacement; normal census refuses unresolved transition",
+    "subsequent actual owner cover preserves original fill/identity/window and moved-or-restored stop",
+    "original opening image + each original management decision context independently replayed"
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "b6eace707f01c070114eb75a784030725ca95bb87cb1702b275cb9d57c697603",
+    "src/trader/store/repos/recon_runtime.py": "43f0356bfcb6dbc0114a10401f69c13eeebd6e6f25ace45813f15353dfcfcbc4",
+    "tests/unit/service/test_native_recon_adoption.py": "805ebd3a33d7dedcf4e7f558065054f9823e246184a2dc9c8dcc92bf8f6b13d3"
+  }
+}

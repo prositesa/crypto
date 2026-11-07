@@ -1,0 +1,27 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/control/test_authority.py::test_future_history_refuses_permission_before_identity_or_since_filtering",
+      "literal_cases": 8
+    },
+    {
+      "selector": "tests/unit/control/test_authority.py::test_invalid_owned_history_clock_cannot_grant",
+      "literal_cases": 6
+    },
+    {
+      "selector": "tests/unit/control/test_authority.py::test_unreadable_owned_history_clock_cannot_grant",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_control_runtime.py::test_actual_older_note_then_new_authorization_still_restores",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 19,
+  "reserved_request_absent": true,
+  "native": "UNRUN"
+}

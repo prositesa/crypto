@@ -1,0 +1,97 @@
+{
+  "head": "5a70478e482642f482825545bbd430ade01ff983",
+  "scope": "SAME PR134 actual consumed E17 aggregate; no source authored in this checkpoint",
+  "plans": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619"
+  },
+  "source_pins": {
+    "src/trader/sys/service/execution_bootstrap.py": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+    "src/trader/sys/service/runtime_inputs.py": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+    "src/trader/sys/venues/registry.py": "073149d32e9747a544ca4fff5be9c21db65512eaee897db793ef4431003f319e",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1",
+    "src/trader/sys/service/recon_runtime.py": "7360398b257eabe17d932ee28157c8dc83d1e4fd1980416144b56af353fd7f65",
+    "src/trader/store/repos/account_seed.py": "eaadaceefd88135ecf75ee8ca76142ca9089101c60013d49b1e7d1028b6ddce8",
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+    "src/trader/execution/guard.py": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02"
+  },
+  "effective_ownership": {
+    "AM4_2114_2115": "Per-venue parallel S5-S8; E17 composes original MV21 registry",
+    "AM5_2128": "SI9 follows E17; missing active slot must not block lawful PAPER/public read",
+    "AM5_2187_2248_2250": "SB authoritative endpoint rows and signing; Core keeps software licence/LiveLock, installed metadata is planning DATA",
+    "AM5_2276": "PAPER stays keyless; original PaperGuardFacts and distinct financial owner",
+    "MV21": "Claude owns registry/start/seed producer; UID consumes exact a55 +2cb lineage",
+    "Claude_public_E17_producers": "claimed; SIGNATURES.md not yet present; no private API invented",
+    "P6": "Native full commit/recon/actor/desk/work custody; d3f development union only"
+  },
+  "actual_order": [
+    {
+      "step": 1,
+      "owner": "ProductionExecutionBootstrap/settings/store",
+      "work": "Retain original preflight/grade/vault worker before await; same native Store/Clock; original resources drain physically before disposal"
+    },
+    {
+      "step": 2,
+      "owner": "DurableBinanceClockBundle + BinanceMarketSource + MarketHub",
+      "work": "ONE existing-only full native restore; fresh original public time/market; no current price/offset donation"
+    },
+    {
+      "step": 3,
+      "owner": "NativeImageChannelProfile/NativeImageRegistry/SboxGateReader/StreamHub",
+      "work": "Protected immutable metadata with original read-only profile; same actual gate/streams. SignedVenueClient stays original and needs actual software licence, no slot/phase invented"
+    },
+    {
+      "step": 4,
+      "owner": "AccountSeedStore(original WriterThread, books, on_failure)",
+      "work": "Original async load before registry construction; original persist on same RetainedAccountReader; retain pending job/reap, no second account cache"
+    },
+    {
+      "step": 5,
+      "owner": "Actual VenueParts and registry AccountPort",
+      "work": "Need actual original construction ordering described in cycle below; all connected venues retained even if one unavailable"
+    },
+    {
+      "step": 6,
+      "owner": "RuntimeInputs/RiskCollector/RiskEngine/IntentIntake/ONE NativeEntryAdmission",
+      "work": "Same actual immutable VenueSources, financial publication/store/clock; exactly original admission/intake fence, no proxy RiskEngine"
+    },
+    {
+      "step": 7,
+      "owner": "ONE NativeOrderRecords + finite actual Engine tuple",
+      "work": "All real full scopes privately constructed over one machine/token/runtime. Original NativeMarketPlans final request/record origin is stored in original TX1. No side-effect first bind or Engine mux"
+    },
+    {
+      "step": 8,
+      "owner": "Actual ProtectionDesk/RepairExecutor/Guard + NativeLocalStateSource/ReconStartLane",
+      "work": "One Source/Recon/accounts per book+venue, all scopes real desks, exact child Guard. All actors bind/seal before actual source.bind_desk/start and VenueStart"
+    },
+    {
+      "step": 9,
+      "owner": "VenueStart",
+      "work": "Original current BootClock/SBox/Store/journal/restore inputs; parallel lanes and fail-isolation. Missing later LIVE authority holds keyed effects only, not public READ/PAPER"
+    },
+    {
+      "step": 10,
+      "owner": "Same aggregate retained lifetime",
+      "work": "Revoke entry immediately, retain startup/native passes/Guard debt/seed writes; quiesce every lane and original writer before Store/FD/key close"
+    }
+  ],
+  "concrete_constructor_cycle": {
+    "build_registry": "registry.py build_registry eagerly calls spec.lanes(parts) and spec.guard(parts) before VenueRegistry constructor creates account_port objects",
+    "Guard_dependency": "Guard -> real ProtectionDesk/SystemWriter Engine; native repair/source binding checks exact actual Engine",
+    "Engine_dependency": "Engine -> exact RuntimeInputs RiskEngine/IntentIntake; RiskCollector captures immutable VenueSources mapping",
+    "account_dependency": "RuntimeInputs validates VenueSources.account is exact registry.account_port; ports only exist after all actual bundles/lane/Guard factories have completed",
+    "existing_escape_hatches": "ReconStartLane allows executor=None but has no public one-time later executor binding; registry still requires actual Guard. No current public staged construction owner found",
+    "prohibited_workarounds": [
+      "dummy Guard/Engine or SystemWriter facade",
+      "donated AccountState/reader or second seed bridge",
+      "mutating private registry/account/risk collector fields",
+      "constructing first venue only and presenting as full registry",
+      "invented slot/PassedPhase/HUMAN approval"
+    ]
+  },
+  "minimum_public_dependency_request": "Original MV21 owner should disposition a public construction-only two-phase mechanism retaining SAME native parts/accounts/account-port objects before real Engine/Guard/lanes are finalized, and finalizing original registry once before exposure; preserve legacy build_registry API. No source edits or new registry type by UID without exact owner disposition.",
+  "Claude_signature_status": "canonical C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/e17-producers-20261107/SIGNATURES.md absent at inspection",
+  "PAPER": "Original separate VirtualAccount/PaperFinancialRepository/native_paper owner needed from Claude public producers; never LIVE alias. General config/HUMAN ingress stays outside E17.",
+  "acceptance": false
+}

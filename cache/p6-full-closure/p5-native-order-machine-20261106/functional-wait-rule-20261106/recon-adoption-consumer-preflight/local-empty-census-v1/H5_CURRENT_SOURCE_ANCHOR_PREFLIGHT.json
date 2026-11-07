@@ -1,0 +1,1791 @@
+{
+  "source": "993a7b83602096137862f02a617917fad67e3bca",
+  "scope": "Read-only current H5 source-anchor inventory only; NOT H1-H5 execution, mutation kill or acceptance.",
+  "prior_inventory_attempt": "Refused before report on tests.* module because helper incorrectly searched src only; corrected actual fixed candidate resolution. No test/source edit or execution.",
+  "counts": {
+    "UNKNOWN": 108,
+    "RUN": 221,
+    "IN_SUITE": 78,
+    "EQUIVALENT": 1
+  },
+  "payload_rows": 222,
+  "bad": [],
+  "rows": [
+    {
+      "row": "NEW-E12-CF-01",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E5-CF-01",
+      "kind": "RUN",
+      "module": "trader.execution.volatile",
+      "source": "src\\trader\\execution\\volatile.py",
+      "sha256": "78af492743ad9d005bd47702c6411b53e6ce6b10b429f797ab4674d7538fc3da",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E5-CF-02",
+      "kind": "RUN",
+      "module": "trader.execution.ejournal",
+      "source": "src\\trader\\execution\\ejournal.py",
+      "sha256": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E5-CF-03",
+      "kind": "RUN",
+      "module": "trader.execution.ejournal",
+      "source": "src\\trader\\execution\\ejournal.py",
+      "sha256": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-88",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "source": "src\\trader_domain\\outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-89",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "source": "src\\trader_domain\\outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E1-KNOWN-RANDOM-CID",
+      "kind": "RUN",
+      "module": "trader_domain.exec_ids",
+      "source": "src\\trader_domain\\exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+      "kind": "RUN",
+      "module": "trader_domain.exec_ids",
+      "source": "src\\trader_domain\\exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "source": "src\\trader_domain\\venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "source": "src\\trader_domain\\venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "source": "src\\trader_domain\\venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E2-KNOWN-GTX-AS-GTD",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "source": "src\\trader_domain\\exec_plan.py",
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "source": "src\\trader_domain\\exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-07",
+      "kind": "RUN",
+      "module": "trader.store.migrate",
+      "source": "src\\trader\\store\\migrate.py",
+      "sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-08",
+      "kind": "RUN",
+      "module": "trader.store.repos.base",
+      "source": "src\\trader\\store\\repos\\base.py",
+      "sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-85",
+      "kind": "RUN",
+      "module": "trader.store.repos.base",
+      "source": "src\\trader\\store\\repos\\base.py",
+      "sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-27",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.trade_face",
+      "source": "src\\trader\\adapters\\binance\\trade_face.py",
+      "sha256": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-70",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "source": "src\\trader_domain\\venue_core.py",
+      "sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-74",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "source": "src\\trader_domain\\venue_core.py",
+      "sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-75",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "source": "src\\trader_domain\\venue_core.py",
+      "sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-78",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "source": "src\\trader_domain\\venue_core.py",
+      "sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-04",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-91a",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "source": "src\\trader_domain\\exec_plan.py",
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-91b",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-93",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-94",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "source": "src\\trader_domain\\exec_plan.py",
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-E14-CLOSE",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-92",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R01",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R02",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R03",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R04",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R06",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R07",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R08",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R10",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R15",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R12",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E14R-R17",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "source": "src\\trader\\execution\\tools.py",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-01",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "source": "src\\trader\\execution\\rate.py",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-02",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "source": "src\\trader\\execution\\rate.py",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-03",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-04",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "source": "src\\trader\\execution\\rate.py",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-05",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-06",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-06b",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-07",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-08",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-09",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-10",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "source": "src\\trader\\execution\\intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-11",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "source": "src\\trader\\execution\\intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-12",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "source": "src\\trader\\execution\\intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-13",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "source": "src\\trader\\execution\\rate.py",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-14",
+      "kind": "RUN",
+      "module": "trader.bus.timers",
+      "source": "src\\trader\\bus\\timers.py",
+      "sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-15",
+      "kind": "RUN",
+      "module": "trader.bus.timers",
+      "source": "src\\trader\\bus\\timers.py",
+      "sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E11-CF-16",
+      "kind": "RUN",
+      "module": "trader.bus.outbox",
+      "source": "src\\trader\\bus\\outbox.py",
+      "sha256": "4173e435fbfc4f7442e7d2bc256e17f74a1dd46fd72b2b8612d6e67b3c6bd674",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E15-CF-01",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.wire",
+      "source": "src\\trader\\adapters\\paper\\wire.py",
+      "sha256": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E15-CF-02",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "source": "src\\trader\\adapters\\paper\\venue.py",
+      "sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E15-CF-03",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "source": "src\\trader\\adapters\\paper\\venue.py",
+      "sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E15-CF-04",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "source": "src\\trader\\adapters\\paper\\venue.py",
+      "sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E15-CF-05",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.wire",
+      "source": "src\\trader\\adapters\\paper\\wire.py",
+      "sha256": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-01",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "source": "src\\trader_safebox\\gate\\senders.py",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-02",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.http",
+      "source": "src\\trader_safebox\\gate\\http.py",
+      "sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-03",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-04",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.relay",
+      "source": "src\\trader_safebox\\gate\\relay.py",
+      "sha256": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-05",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-06",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.listenkey",
+      "source": "src\\trader_safebox\\gate\\listenkey.py",
+      "sha256": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-07",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "source": "src\\trader_safebox\\gate\\senders.py",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-08",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-09",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-10",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.web",
+      "source": "src\\trader_safebox\\gate\\web.py",
+      "sha256": "c07456de42ebe44b77b9fc725383d16b5725003ea6df5f690d134efd07e9e40f",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-11",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-12",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-13",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-14",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-15",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-16",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-17",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "source": "src\\trader_safebox\\gate\\clock.py",
+      "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-18",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "source": "src\\trader_safebox\\gate\\clock.py",
+      "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-19",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "source": "src\\trader_safebox\\gate\\clock.py",
+      "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-20",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-21",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.decoder",
+      "source": "src\\trader_safebox\\gate\\decoder.py",
+      "sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-22",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "source": "src\\trader_safebox\\gate\\senders.py",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-23",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "source": "src\\trader_safebox\\gate\\senders.py",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-24",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "source": "src\\trader_safebox\\gate\\senders.py",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-25",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.verbs",
+      "source": "src\\trader_safebox\\gate\\verbs.py",
+      "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-26",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-27",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-28",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-29",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-30",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-31",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-32",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-33",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-34",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-35",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-36",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-37",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-38",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-PREAUTH-READ",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-KERNEL-PID-FABRICATED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-PREQUOTA-READ",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-NEXT-FRAME-PREFETCH",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-BOOL-VERSION-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "source": "src\\trader_safebox\\gate\\conn.py",
+      "sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-PEER-POLICY-MUTABLE",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.peers",
+      "source": "src\\trader_safebox\\gate\\peers.py",
+      "sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "source": "src\\trader_safebox\\gate\\admission.py",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-01",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-02",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "source": "src\\trader_safebox\\gate\\journal.py",
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-03",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-04",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-05",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "source": "src\\trader_safebox\\gate\\server.py",
+      "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-06",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-07",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-08",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-09",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-10",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-11",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-12",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "source": "src\\trader_safebox\\gate\\weight.py",
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "GATE-H1FIX-13",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.verbs",
+      "source": "src\\trader_safebox\\gate\\verbs.py",
+      "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "H3-M08-COMPUTED",
+      "kind": "RUN",
+      "module": "trader.adapters.base.transport.model",
+      "source": "src\\trader\\adapters\\base\\transport\\model.py",
+      "sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-13",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "source": "src\\trader_domain\\outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-28",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-29",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "source": "src\\trader_domain\\exec_plan.py",
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-30",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-32",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-33",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-35",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-36",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-37",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-38",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-39",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-40",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-64",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-65",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-66",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-67",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-81",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "source": "src\\trader\\execution\\guard.py",
+      "sha256": "8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P02",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P03",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P04",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P06",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P08",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P09",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-P11",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-G01",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "source": "src\\trader\\execution\\guard.py",
+      "sha256": "8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-G03",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "source": "src\\trader\\execution\\guard.py",
+      "sha256": "8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-S01",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "source": "src\\trader\\execution\\settings_writes.py",
+      "sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-S02",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "source": "src\\trader\\execution\\settings_writes.py",
+      "sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-S03",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "source": "src\\trader\\execution\\settings_writes.py",
+      "sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-E01",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E12R-E02",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "source": "src\\trader\\execution\\engine.py",
+      "sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-01",
+      "kind": "RUN",
+      "module": "trader.sys.control.live_gate",
+      "source": "src\\trader\\sys\\control\\live_gate.py",
+      "sha256": "b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-02",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "source": "src\\trader\\sys\\control\\authority.py",
+      "sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-03",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "source": "src\\trader\\sys\\control\\authority.py",
+      "sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-04",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "source": "src\\trader\\sys\\control\\authority.py",
+      "sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-05",
+      "kind": "RUN",
+      "module": "trader.sys.control.golive_package",
+      "source": "src\\trader\\sys\\control\\golive_package.py",
+      "sha256": "d0af0a315b10b8a68987b1260f27e6a59db3aaefe8c578ced9f616143e540010",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-06",
+      "kind": "RUN",
+      "module": "trader.sys.control.emergency_mode",
+      "source": "src\\trader\\sys\\control\\emergency_mode.py",
+      "sha256": "3cd7570f5c999937f8ea94bb79b6299c09c0df160ea6f201df755e319f547c38",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E16-CF-07",
+      "kind": "RUN",
+      "module": "trader.sys.control.actions",
+      "source": "src\\trader\\sys\\control\\actions.py",
+      "sha256": "d2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E16-PACKAGE-LINE-COUNT-9",
+      "kind": "RUN",
+      "module": "trader.sys.control.golive_package",
+      "source": "src\\trader\\sys\\control\\golive_package.py",
+      "sha256": "d0af0a315b10b8a68987b1260f27e6a59db3aaefe8c578ced9f616143e540010",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+      "kind": "RUN",
+      "module": "trader.sys.control.emergency_mode",
+      "source": "src\\trader\\sys\\control\\emergency_mode.py",
+      "sha256": "3cd7570f5c999937f8ea94bb79b6299c09c0df160ea6f201df755e319f547c38",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E16R-L3",
+      "kind": "EQUIVALENT",
+      "module": "trader.sys.control.live_gate",
+      "source": "src\\trader\\sys\\control\\live_gate.py",
+      "sha256": "b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-60",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "source": "src\\trader_domain\\admin_wire.py",
+      "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E17-VERB-BEYOND-LIST",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "source": "src\\trader_domain\\admin_wire.py",
+      "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-84",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "source": "src\\trader_domain\\admin_wire.py",
+      "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-01",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-02",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-03",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-04",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-05",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-06",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "F-07",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "source": "tests\\contract\\venue\\binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "SI6R-M19",
+      "kind": "RUN",
+      "module": "trader_safebox.guard.view",
+      "source": "src\\trader_safebox\\guard\\view.py",
+      "sha256": "60dd4e9ea6d8bfa2ac087117373237ddf924c17824a89c6ee992b1edcc29ff65",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-17",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-31",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "source": "src\\trader\\execution\\protection.py",
+      "sha256": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-45",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-46",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-47",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-48",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-49",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-50",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-51",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-52",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-53",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-54",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "source": "src\\trader\\adapters\\base\\user_stream.py",
+      "sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-54-E13",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-55",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "M5-55-E13",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "source": "src\\trader\\recon\\recon.py",
+      "sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E3-CF-01",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E3-CF-02",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E3-CF-03",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E3-CF-04",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E13-CF-01",
+      "kind": "RUN",
+      "module": "trader.recon.account",
+      "source": "src\\trader\\recon\\account.py",
+      "sha256": "3433b229d4ee3f2536170a4f6682158383961f63f8474a25dac4f74709ad501c",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E13-CF-02",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E13-CF-03",
+      "kind": "RUN",
+      "module": "trader.recon.recovery",
+      "source": "src\\trader\\recon\\recovery.py",
+      "sha256": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "NEW-E13-CF-04",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E13-FOREIGN-POSITION-PROTECTED",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "source": "src\\trader_domain\\recon_model.py",
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E8-COINM-ALGO-VERIFIED",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.trade_endpoints",
+      "source": "src\\trader\\adapters\\binance\\trade_endpoints.py",
+      "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9-SILENCE-ON-DATA-FRAMES",
+      "kind": "RUN",
+      "module": "trader.adapters.base.sbox_verbs",
+      "source": "src\\trader\\adapters\\base\\sbox_verbs.py",
+      "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-U9",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "source": "src\\trader\\adapters\\base\\user_stream.py",
+      "sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-U10",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "source": "src\\trader\\adapters\\base\\user_stream.py",
+      "sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-S2",
+      "kind": "RUN",
+      "module": "trader.adapters.base.sbox_verbs",
+      "source": "src\\trader\\adapters\\base\\sbox_verbs.py",
+      "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-R4",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "source": "src\\trader\\adapters\\binance\\recon_reads.py",
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-R6",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "source": "src\\trader\\adapters\\binance\\recon_reads.py",
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "E9R-R7",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "source": "src\\trader\\adapters\\binance\\recon_reads.py",
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "MV17R-M09",
+      "kind": "RUN",
+      "module": "trader.adapters.base.gate_face",
+      "source": "src\\trader\\adapters\\base\\gate_face.py",
+      "sha256": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "MV17R-M20",
+      "kind": "RUN",
+      "module": "trader_domain.okx_write",
+      "source": "src\\trader_domain\\okx_write.py",
+      "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+      "anchor_occurrences": 1
+    },
+    {
+      "row": "MV17R-M23",
+      "kind": "RUN",
+      "module": "trader.adapters.okx.recon_reads",
+      "source": "src\\trader\\adapters\\okx\\recon_reads.py",
+      "sha256": "b973497460af725bf74cbe319d829db94f006e60b05840b89af088628814d0c3",
+      "anchor_occurrences": 1
+    }
+  ]
+}

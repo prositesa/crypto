@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_guard_jobs.py tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time
+................................                                         [100%]
+32 passed in 10.94s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T06:02:40.651182+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 209332, "steps": {"snapshot": {"exit": 0, "seconds": 41.8, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 14.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 32}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-GUARD-WORK-32-6F43-B-20261107: pytest-B

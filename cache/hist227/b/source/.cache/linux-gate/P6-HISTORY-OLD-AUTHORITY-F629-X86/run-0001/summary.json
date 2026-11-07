@@ -1,0 +1,65 @@
+{
+ "label": "P6-HISTORY-OLD-AUTHORITY-F629-X86",
+ "head": "f629e808699fb66994d644a2dd71c1138084ab15",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen[restore]",
+  "failed: tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen[go-live]"
+ ],
+ "started_utc": "2026-11-07T05:12:58.586286+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 177328,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.7,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 16.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen[restore]",
+      "kind": "failed",
+      "fingerprint": "523d34da66938e3e819e6703d01ad9c0302cf7186173f9b4cb1895b30a261833",
+      "lines": [
+       "E                   AssertionError: assert not True",
+       "E                    +  where True = restore(LiveAuthorization(lva_id='lva_GV4306X2R5VW3AWR81K8P5RJT6', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000300, record_sha256='5d36ceef99de28ae4a8e4409f1600ee9fdd520030d38bd624e697b877dd99830'), recovery_passed=True, current_consent_id='con_01TEST')",
+       "E                    +    where restore = <trader.sys.control.authority.AuthorityState object at 0x?>.restore",
+       "E                    +    and   'con_01TEST' = LiveAuthorization(lva_id='lva_GV4306X2R5VW3AWR81K8P5RJT6', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000300, record_sha256='5d36ceef99de28ae4a8e4409f1600ee9fdd520030d38bd624e697b877dd99830').consent_id"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen[go-live]",
+      "kind": "failed",
+      "fingerprint": "329cc6d1557567d6ed5a938e9388b950782a623fe7ec5cddf50b823a3e8278ea",
+      "lines": [
+       "E                   Failed: DID NOT RAISE AuthorityRefusedError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

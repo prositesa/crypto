@@ -1,0 +1,62 @@
+{
+ "label": "P5-NATIVE-CENSUS3-82B-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+  "failed: tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+ ],
+ "started_utc": "2026-11-07T04:46:50.610870+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 186216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.3,
+   "tail": "{\"files\": 2226, \"directories\": 202, \"skipped\": 0}",
+   "files": 2226,
+   "directories": 202,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 11.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+      "kind": "failed",
+      "fingerprint": "9bbb71d873b53010608fa9083d3fea05edccd019b8f7106ae184ff801af17059",
+      "lines": [
+       "E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration",
+      "kind": "failed",
+      "fingerprint": "9bbb71d873b53010608fa9083d3fea05edccd019b8f7106ae184ff801af17059",
+      "lines": [
+       "E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-CENSUS-FAILED2-BA9-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T04:55:56.456467+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 176980,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.4,
+   "tail": "{\"files\": 2226, \"directories\": 202, \"skipped\": 0}",
+   "files": 2226,
+   "directories": 202,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 12.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

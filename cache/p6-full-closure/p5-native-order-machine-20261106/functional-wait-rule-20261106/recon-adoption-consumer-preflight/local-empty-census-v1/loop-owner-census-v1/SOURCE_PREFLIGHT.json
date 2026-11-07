@@ -1,0 +1,32 @@
+{
+  "format": "p5.native-loop-owner-census.source.v1",
+  "base": "aaf6164afe3785d083cef30ea64cec3954cc767b",
+  "pins": {
+    "src/trader/sys/service/oms_runtime.py": {
+      "before": "5fb5faa7cdbe008c9198f11415f74344f3741590c6a18eff3a330f75bb98fc68",
+      "candidate": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329"
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "before": "baba4f6e93a5e33f0e06f10a636ecce0ed462ec56ef7dc50185214fbded2f163",
+      "candidate": "2c89e15a74ea09f19d3eef5c7dd06565fa0705069667d3c6cadb8b824220bb35"
+    },
+    "tests/unit/recon/test_recon_fakebinance.py": {
+      "before": "9bf17e71f43d6b94f4d6623b0b666452af2b3c8464cd392f8c4ea320f13548a7",
+      "candidate": "95c02158b8bec4f79001f446d441327986b7877f5a582142881c6c37c076cf70"
+    }
+  },
+  "old_named_test_nodes_exact": 9,
+  "new_cases": 2,
+  "new_function": "test_native_local_census_refuses_actual_live_actor_until_original_leave",
+  "affected_old_functions": [
+    "test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+    "test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "invariant": "Only original loop owner metadata is observed; any native active user/job/recovery/entry lease refuses. No empty or restored inference yet. PENDING unchanged.",
+  "limits": [
+    "Guard/sign/financial ledger and retained history census still required before any local-empty shortcut.",
+    "H1-H5 actual current-source execution remains required for prior callback split before acceptance.",
+    "Native new2 and affected2 UNRUN; no dispatch."
+  ],
+  "statics": "Ruff, format, mypy3 passed after correcting new parametrize container tuple to required list. No native collection occurred."
+}

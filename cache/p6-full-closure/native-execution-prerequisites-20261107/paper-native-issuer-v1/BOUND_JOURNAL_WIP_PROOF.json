@@ -1,0 +1,40 @@
+{
+  "status": "BOUND_JOURNAL_WIP_NOT_NATIVE_ISSUER",
+  "changed_original_methods": [
+    "__init__",
+    "_consume",
+    "_reset"
+  ],
+  "all_other_original_methods_ast_exact": [
+    "_home",
+    "_fingerprint",
+    "_trusted",
+    "_scopes",
+    "_sync",
+    "_stored",
+    "_transition_event",
+    "_financial_event",
+    "_replay_mirrors",
+    "_verify_mirrors",
+    "_verify_changed",
+    "_verify_order",
+    "_verify_fill",
+    "_rebuild",
+    "_saved_at",
+    "financial_cut",
+    "latest",
+    "operation",
+    "batches",
+    "_lineage",
+    "_changes",
+    "_apply_order",
+    "_storage",
+    "_commit_pending",
+    "cursor"
+  ],
+  "old_store_test_nodes_ast_exact": true,
+  "new_tests_native": "UNRUN",
+  "new_literal_cases_total": 10,
+  "scope": "same original Writer/Clock once binding; actual financial/risk event pair completeness; no parser/body shape as risk authority",
+  "remaining": "Actual bound native risk owner must decode/apply the entire original root/STEP chain and perform current same-FULL CAS before exposure; source incomplete."
+}

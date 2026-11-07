@@ -1,0 +1,55 @@
+{
+ "label": "P6-AUDIT-STOP-PUBLICATION-58B7-CAUSAL-X86",
+ "head": "58b7df1a4aaa67282b2b0e76b3545ff9125a7303",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication"
+ ],
+ "started_utc": "2026-11-07T06:22:04.263024+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 176664,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.1,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 12.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication",
+      "kind": "failed",
+      "fingerprint": "6134e20671a4728cf4f46ce66a91e6efd18516b94c6f3c1f4aa0b1cb59081d02",
+      "lines": [
+       "E           AssertionError: (True, False, 1, 0)",
+       "E           assert not True",
+       "E            +  where True = <trader.sys.control.authority.AuthorityState object at 0x?>.live_authorized"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

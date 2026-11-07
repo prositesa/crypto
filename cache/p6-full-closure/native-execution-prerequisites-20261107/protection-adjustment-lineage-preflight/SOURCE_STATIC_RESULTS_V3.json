@@ -1,0 +1,33 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 1,
+    "output": "tests\\unit\\execution\\test_protection.py:554: error: Returning Any from function declared to return \"tuple[TradeRecord, tuple[TradeEffectKind, ...]]\"  [no-any-return]\nFound 1 error in 1 file (checked 2 source files)\n"
+  }
+]

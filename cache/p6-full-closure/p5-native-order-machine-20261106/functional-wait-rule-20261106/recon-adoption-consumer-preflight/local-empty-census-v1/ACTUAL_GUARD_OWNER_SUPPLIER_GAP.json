@@ -1,0 +1,14 @@
+{
+  "source": "f950718cfc0062cc174a4aff595e78de1bf8dbe2",
+  "pins": {
+    "src/trader/sys/venues/registry.py": "073149d32e9747a544ca4fff5be9c21db65512eaee897db793ef4431003f319e",
+    "src/trader/recon/repairs.py": "559df59e1eba5f28f15c87a764780e05d9f8c88dae53c6cb9fcd4b87840a5915",
+    "src/trader/execution/guard.py": "8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a",
+    "src/trader/sys/service/recon_runtime.py": "2c89e15a74ea09f19d3eef5c7dd06565fa0705069667d3c6cadb8b824220bb35",
+    "src/trader/sys/service/runtime_inputs.py": "9874bcdb014d8210247bee332f54b0329347c2fc7057b438ea930b6364bae9c0"
+  },
+  "actual_supplier_gap": "VenueSpec.guard(parts) produces VenueBundle.guard independently from optional RepairExecutor._guard; no current consumed native binding proves both cover all live task producers. GuardSources in RuntimeInputs is read-only risk input, not Guard work. Default factory remains uncomposed.",
+  "rule": "Never infer zero Guard jobs from child._guard=None or donated GuardJobs.pending()==(). Initial local PENDING remains unchanged.",
+  "next_consumed_boundary": "Actual aggregate construction must retain registered bundle.guard and every actual scoped repair Guard, then native source captures their same Clock/desk/writer/queue/lifetime identities. Foreign, missing, replaced or unresolved producer remains held; no invented empty guard adapter.",
+  "limits": "No registry/UID source edited; native source/read verification does not prove full local emptiness or native adoption."
+}

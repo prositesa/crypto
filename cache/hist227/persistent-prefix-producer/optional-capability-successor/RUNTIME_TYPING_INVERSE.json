@@ -1,0 +1,13 @@
+{
+  "original_reduction_protocol_AST_exact": true,
+  "all_ca60_existing_AuthorityState_functions_runtime_inverse_exact": true,
+  "normalization": "Only private typed prefix property -> original actual fallback object. Property returns typing.cast identity; no readiness or authority proof.",
+  "new_property": "AuthorityState._prefix_fallback",
+  "new_native_tests": [
+    "tests/unit/control/test_authority.py::test_original_reduction_only_port_stays_legal_but_cannot_grant",
+    "tests/unit/service/test_control_runtime.py::test_identical_native_go_live_commits_bind_the_same_prefix_without_regranting_after_stop",
+    "tests/unit/service/test_admin_wiring.py::test_the_admin_actor_passes_the_authority_token_rule"
+  ],
+  "prior38_andCF03": "Retained exact ca60 evidence; no fresh current aggregate credit.",
+  "actual_unknown_commit_limit": "Immediate uncertain append never publishes RAM. Later actual committed native audit is not proof the first waiter received ACK; no lost-ACK/default E13 producer closure claimed."
+}

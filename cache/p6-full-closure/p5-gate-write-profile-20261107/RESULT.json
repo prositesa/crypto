@@ -1,0 +1,47 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "original_exit": 1,
+  "source_head": "374ffc54434ac9f6982a9adc1a3f64a090456a9c",
+  "caller_sha256": "641bb036b2082846dea2fc3442fe7a7cd4ed4814c5498b9d2247a1f90bce687e",
+  "runner_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "minimum_test_functions": 8,
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 2,
+      "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+        "kind": "failed",
+        "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+        "lines": [
+          "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]",
+        "kind": "failed",
+        "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+        "lines": [
+          "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "after": [],
+  "own_observed_container_images_and_users": {
+    "eb30077ca74d3ddee75572fbbcc2aec74a0e714d2aa48c56945355dc44383c95": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 0:0"
+  },
+  "monitor_errors": [],
+  "own_remaining_containers": [],
+  "raw_result_sha256": "c49abc385166fed0294af21da2763976d36222b29473539b1f82b8f485ba4513",
+  "raw_log_sha256": "b0fac2fa3706c2a6622a27b2b75a03f5c8d6579e6f32535d3135658328434c49",
+  "qualified": false,
+  "native_Root_import_accepted": false,
+  "phase_accepted": false
+}

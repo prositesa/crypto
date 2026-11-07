@@ -1,0 +1,26 @@
+{
+  "head": "0c233edd6013a69cbcc31c3e0a6ce16ecc53da2a",
+  "selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_fill_response_is_captured_before_later_history_and_retired_with_original_pass",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_fill_capture_refuses_response_data_without_actual_bound_pass",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "literal_cases": [
+    3,
+    1,
+    1,
+    1
+  ],
+  "source_ready": "BOUNDED_FIRST6_ONLY",
+  "native": "UNRUN",
+  "positive_native_query_fill_persistence": false,
+  "full_publisher_ready": false,
+  "actual_current_H1_H5": "OPEN; inherited stale authority02/03 recorded",
+  "files": {
+    "src/trader/recon/recon.py": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296",
+    "src/trader/sys/service/recon_runtime.py": "b5ce003f4e7761c7b10d1fa5aa9ba2de55bc7d0fa99e5e9e9508204a16583e8b",
+    "tests/unit/recon/test_recon_fakebinance.py": "10d4da0b2f4527189fa892b12ea039618150864bfd110180701eaf94c0fd41f2",
+    "tests/unit/service/test_native_recon_adoption.py": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf"
+  }
+}

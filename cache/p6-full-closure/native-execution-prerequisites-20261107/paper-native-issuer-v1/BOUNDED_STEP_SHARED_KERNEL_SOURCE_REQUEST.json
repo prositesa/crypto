@@ -1,0 +1,36 @@
+{
+  "status": "PRECISE_SUPPLEMENT_REQUESTED_NOT_AUTHORED",
+  "source_path": "src\\trader\\risk\\durable_state.py",
+  "source_sha256": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+  "nodes": {
+    "_step_states": {
+      "line": 500,
+      "ast_sha256": "49e6d741d1c64d4b698db553c643ff42c5d5df14052ad6fb183a524fc3d2330b"
+    },
+    "prepare_step": {
+      "line": 600,
+      "ast_sha256": "4bffc9addaca1572af6462eb69a675f02d45fd612165d4b39eb5ebb916470595"
+    },
+    "_live_book": {
+      "line": 781,
+      "ast_sha256": "759b2daa9e24c520ab0eba1b026c7735d9335a223b4146ea0ebcff2f6b23318b"
+    },
+    "root_base": {
+      "line": 789,
+      "ast_sha256": "6d268fcb0edc31a337a9c385ba778596465e33f360ca1641c1b355d26d4a7e26"
+    },
+    "encode_step": {
+      "line": 857,
+      "ast_sha256": "f58722abd41221acdfca8c73e5cab47f024bf62742320c3f451f87e91ba4fbde"
+    }
+  },
+  "tests_owned": "tests/unit/risk/test_paper_native_issuer.py",
+  "invariants": [
+    "Keep all public LIVE entrypoint refusal and canonical bytes exact.",
+    "No source book relabel, full ROOT per publication, copied cash/context/H1 math, caller boolean or generic donated validator.",
+    "Shared private kernel must be book-bound only by closed LIVE/PAPER wrappers.",
+    "Any moved original algorithm requires actual H1-H5 source anchor checks before/after and affected import/source qualification before native."
+  ],
+  "current_source_head": "860d4a060",
+  "remaining": "Actual native publisher/epoch/CAS/economic co-publication/primary/SYSTEM/restoration still open."
+}

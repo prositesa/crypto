@@ -1,0 +1,40 @@
+{
+  "basis": "d3f94320e24b8fd5ed81e45aeaf6777daea29c79",
+  "pins": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "before": "7360398b257eabe17d932ee28157c8dc83d1e4fd1980416144b56af353fd7f65",
+      "candidate": "3054ed74e9d8c851b940e03cb1e90b8c32ff4244f0afc8a8005c94f2b4774225"
+    },
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "before": "7fbd0cbc1dc8a8b0ef6667fd341720787de6ba79babceeb77fcd2309e3c598e2",
+      "candidate": "7af1c10f228148c454f9f24fb5d5861719539d74f78fcb75451cacad400cdfb0"
+    },
+    "src/trader/store/runtime.py": {
+      "before": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+      "candidate": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c"
+    },
+    "src/trader/store/writer_thread.py": {
+      "before": "db1f08400f15ff82cf977e4fda1c894042dff0a032d0fd6bfa19d67d88a8bba0",
+      "candidate": "db1f08400f15ff82cf977e4fda1c894042dff0a032d0fd6bfa19d67d88a8bba0"
+    }
+  },
+  "old_named_test_nodes_exact": 24,
+  "new2": [
+    "test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held",
+    "test_native_local_source_refuses_donated_native_writer_callback_before_invocation"
+  ],
+  "affected_old2": [
+    "test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock",
+    "test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "contract": "Construction holds no permission/readiness and uses existing public ExecutionStoreRuntime.intents->IntentRepository.owner from original _core_owner metadata. Same actual NativeRepo/Writer/Clock/schema/machine/financial bindings and captured original native Writer.call are required. Actual original callback still verifies FULL/file/lock on real work; no read/write budget changes.",
+  "causal_control": "Actual native Writer waits on original Event; loop callback to release it is queued before constructor. Constructor must return while original holder still runs, without worker allocation, so loop can actually release holder. All fixture waits use shared FUNCTIONAL_JOURNAL_WAIT_MS; no model Clock advance or API monkeypatch. Separate negative callback DATA is never invoked.",
+  "statics": "Ruff/format/strictmypy2 PASS",
+  "native": "UNRUN",
+  "N13": "Actual source already includes EXCESS_CLOSE/LGU/3 and EMERGENCY/LGU/3. N13_LGU_CURRENT_SOURCE_DISPOSITION.json preserves bounded old5ade SIM evidence and actual H1 entry/H4-D8 native debt. No duplicate source/POST/ledger writes.",
+  "limits": [
+    "No current-union native acceptance transfer",
+    "PENDING unchanged",
+    "Full publisher/Guard/position/fill/ledger/cover and actual H1-H5 remain unfinished"
+  ]
+}

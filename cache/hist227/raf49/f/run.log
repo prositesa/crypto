@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked
+.                                                                        [100%]
+1 passed in 7.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T07:06:19.448800+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 172544, "steps": {"snapshot": {"exit": 0, "seconds": 53.7, "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}", "files": 2468, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 10.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-AUDITSTOP-AF49-FAILED1-X86: pytest-A

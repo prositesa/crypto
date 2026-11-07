@@ -1,0 +1,27 @@
+{
+  "source_head": "ca60bda4c1a710da37f1aa8ee2f6b68beecd6765",
+  "outer_current_head": "ca60bda4c1a710da37f1aa8ee2f6b68beecd6765",
+  "source_kind": "current_Git",
+  "selectors": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-E16-CF-03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-03]"
+  ],
+  "expected_cases": 2,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\persistent-prefix-producer\\h5\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-PERSISTENT-PREFIX-CA60-CF03-X86",
+    "--",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-E16-CF-03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-03]"
+  ],
+  "before": [],
+  "projection": "Minimal non-Git .git/HEAD is declared metadata; not an inner-Git/source acceptance claim.",
+  "no_Root_or_phase_authority": true
+}

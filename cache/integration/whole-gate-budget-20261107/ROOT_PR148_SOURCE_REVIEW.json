@@ -1,0 +1,28 @@
+{
+  "pr": 148,
+  "exact_head": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+  "status": "INDEPENDENT_BOUNDED_SOURCE_REVIEW_CLOSED_ZERO",
+  "reviewer": "Root01a187fc, nonauthor",
+  "proof": "Inverse AST exact: only three long timeout constants, UID broker cap, and one pinned test literal change; all other product/tool/test AST exact. Short budgets and judges unchanged.",
+  "focused_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\GATE6H-A-021342f9c.json",
+  "focused_receipt_sha256": "2c0e5a18c31cc3c254e8578f9620e9394674bdea1da9b40d21f31ce6791a2785",
+  "focused_source_head": "021342f9cd212e57d0622b76b5cbb935efdb5bc8",
+  "focused_command": [
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "GATE6H-A-021342f9c",
+    "--",
+    "tests/unit/scaffold",
+    "tests/architecture"
+  ],
+  "focused_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "whole_gate": "TRAIN6D pending; no exact-head merge ACK, whole acceptance or phase closure",
+  "preserved_failures": [
+    "TRAIN5R3 original3h INFRA",
+    "TRAIN6C original3h INFRA",
+    "GATE6H-A-36cf25e34 broker cap failure"
+  ]
+}

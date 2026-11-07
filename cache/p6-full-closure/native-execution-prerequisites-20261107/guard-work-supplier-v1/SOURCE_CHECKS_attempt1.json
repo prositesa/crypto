@@ -1,0 +1,22 @@
+[
+  {
+    "argv": [
+      "ruff.exe",
+      "format",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 0,
+    "output": "2 files reformatted\n"
+  },
+  {
+    "argv": [
+      "ruff.exe",
+      "check",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 1,
+    "output": "undefined-name: Undefined name `Guard`\n   --> src\\trader\\execution\\guard.py:161:12\n    |\n159 | @dataclass(frozen=True, slots=True)\n160 | class GuardWorkSnapshot:\n161 |     owner: Guard\n    |            ^^^^^\n162 |     queued: tuple[GuardJob, ...]\n163 |     active: tuple[GuardWork, ...]\n    |\n\nunused-function-argument: Unused function argument: `job`\n   --> tests\\unit\\execution\\test_guard_jobs.py:450:27\n    |\n448 |         entered = asyncio.Event()\n449 |\n450 |         async def blocked(job: GuardJob) -> GuardResult:\n    |                           ^^^\n451 |             entered.set()\n452 |             await asyncio.Event().wait()\n    |\n\nunused-function-argument: Unused function argument: `job`\n   --> tests\\unit\\execution\\test_guard_jobs.py:523:21\n    |\n521 |     g.enqueue(GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills))\n522 |\n523 |     async def fault(job: GuardJob) -> GuardResult:\n    |                     ^^^\n524 |         raise RuntimeError(\"public DATA fault\")\n    |\n\nFound 3 errors.\n"
+  }
+]

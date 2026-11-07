@@ -1,0 +1,25 @@
+{
+  "actual_contract": "restored Core financial owner is LIVE-only, not an inferred role/readiness flag",
+  "pins": {
+    "src/trader/risk/durable_repository.py": "d9dc356066ad209a8ce01a1216414ec816084009bb315cf17fe19da1d444a73b",
+    "src/trader/store/repos/risk_publication.py": "025f128233c74decde06031454d6c48204a36fa955383915e3a671197c41fd70",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1"
+  },
+  "anchors": {
+    "durable_repository.py:554-557": "exactly one LIVE ledger; every copied RiskState must be LIVE",
+    "risk_publication.py:206": "actual native FULL core.db owner required",
+    "start.py:583-595": "original unstarted aggregate/restore refusal closes new increases before startup",
+    "test_app.py new witness": "real seed native owner, SAME SystemClock, UNRESTORED genesis only; original bootstrap restores saved root; ORIGINAL ExecutionFactory.create observation must stay zero while Safety missing/pending, preventing false-reason pass from later registry absence"
+  },
+  "cases": "13 literal changed/new + 1 earlier unrun metadata-cancel + 1 affected original factory fixture = proposed FIRST15, all UNRUN",
+  "native_dispatch": false,
+  "invariants": [
+    "Only leaf ENOENT twice under original held valid parent yields missing; missing/invalid parent or existing invalid child is not absence.",
+    "Original prepare/open corruption propagates to existing observed revoke/halt.",
+    "Required LIVE execution awaits same retained task and borrows actual SafetyRuntime before original ExecutionFactory.create/bind; public READ already exists.",
+    "Fresh no-LIVE-root path does not acquire an invented LIVE prerequisite for PAPER; native PAPER itself remains unfinished.",
+    "On service stop only precise SafetyLifetimeRevokedError with actual resources.stopping is ordinary stop; all native corruption/constructor errors propagate.",
+    "Physical Safety owner is captured before validation/context FD cleanup, then one retained retirement closes actual owner; no FD-close retry.",
+    "All original legacy/custom methods and assertions retained; no production function moved."
+  ]
+}

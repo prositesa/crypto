@@ -1,0 +1,41 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--fix",
+      "--select",
+      "I",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "Found 1 error (1 fixed, 0 remaining).\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_write_profile.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_write_profile.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--strict",
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_write_profile.py"
+    ],
+    "exit": 1,
+    "output": "tests\\unit\\service\\test_sbox_write_profile.py:199: error: Statement is unreachable  [unreachable]\nFound 1 error in 1 file (checked 2 source files)\n"
+  }
+]

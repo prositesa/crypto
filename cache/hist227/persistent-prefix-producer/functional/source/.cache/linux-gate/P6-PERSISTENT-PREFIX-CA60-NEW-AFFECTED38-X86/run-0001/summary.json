@@ -1,0 +1,40 @@
+{
+ "label": "P6-PERSISTENT-PREFIX-CA60-NEW-AFFECTED38-X86",
+ "head": "ca60bda4c1a710da37f1aa8ee2f6b68beecd6765",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T06:03:24.083631+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 180500,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.2,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 51.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 38
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "audit_global_suffix": [
+    "lva_void",
+    "stop_live",
+    "emergency_stop",
+    "emergency_mode",
+    "user_stop_trip",
+    "emergency_close_all",
+    "emergency_cancel_entries"
+  ],
+  "audit_venue_only": "vau_void stays per-venue; original actual void(KEY_CHANGED) exercised",
+  "fallback_suffix": "Every actual closed fallback row remains conservatively global-held because native audit failed/unavailable, including vau_void. No weakening from timestamp rollback.",
+  "mint_venue": "Original source function and its guard are AST exact; no new gate on reducing paths.",
+  "identity_limit": "Persistent prefix binds original append-only LOG device/inode/capacity, not atomically replaced HEAD inode. Replacing/copying LOG makes historical bound authorizations HELD; no rebind/adoption default."
+}

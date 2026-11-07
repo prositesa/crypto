@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-FILL-RECEPTION6-0C233-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T07:47:10.296665+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 196056,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.0,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 17.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

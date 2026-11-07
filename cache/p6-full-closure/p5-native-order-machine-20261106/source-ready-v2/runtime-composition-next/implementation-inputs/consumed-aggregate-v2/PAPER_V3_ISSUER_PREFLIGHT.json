@@ -1,0 +1,164 @@
+{
+  "status": "READ_ONLY_TECHNICAL_PREFLIGHT; no source/native execution",
+  "head": "077848ea92ad705e2ea5e3451bed0c34178ddcbf",
+  "source_pins": {
+    "src/trader/store/repos/paper.py": "ae8da822b3cbc38a890cee00a5cb64c3e04970aaf5a7c21d436a950abe2c1a67",
+    "src/trader/store/repos/paper_financial.py": "3e2c3c1d95eb58bbecd88c4dc46fd25625595737f4fb685cfdb6e996b8cd8477",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader_domain/paper_financial.py": "19e0825e1cd9a62243129a23fa174ad1a0eaacdc0232675df69110a6a70f8748",
+    "src/trader_domain/risk_inputs.py": "03f82fff6b2f6ad9fa65f32b5366a05cfd5b7cd8053053f7349a6f545191c4ce",
+    "src/trader_domain/risk_replay.py": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/risk/durable_repository.py": "d9dc356066ad209a8ce01a1216414ec816084009bb315cf17fe19da1d444a73b",
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "src/trader/adapters/paper/settings.py": "e703038571da0292fb9eb8f94f604dae1355100cbd169e31188f00b24ecc25cd",
+    "src/trader/adapters/paper/venue.py": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+    "src/trader/store/runtime.py": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/sys/service/entry_admission.py": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+    "src/trader/sys/service/order_records.py": "d5fac3278417c6e1717918f889744095b909d15eba7be0a207aa51ad99f6201f",
+    "tests/unit/risk/test_paper_native_context.py": "7d1f3c656a6e58f51577a1492d3bb8b72393a9f611c5fe135415401dd7b30f22",
+    "tests/unit/risk/test_paper_native_inputs.py": "013ee56b0065c89bdb483a2bd5879a3e70a55f0e8bb1d2babfc873c9fc15eff9",
+    "tests/unit/risk/test_paper_native_engine_context.py": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382",
+    "tests/unit/store/test_e4_paper.py": "aa3ebdc2e4c0867fe15ed77b937706cfee5a7929f61aeadf541f76dc37309971"
+  },
+  "reused_preflight": [
+    "PAPER_COMPLETE_CONSUMED_INPUT_CONTRACT_PREFLIGHT.json",
+    "PAPER_NATIVE_PROFILE_AND_SERVICE_LIFETIME_CONTRACT.json",
+    "PAPER_EXISTING_OWNERS_AND_CONSTRUCTOR_SCOPE.json"
+  ],
+  "current_effective_scope": {
+    "E15": "Original keyless PaperVenue and durable paper.db transition/replay. Five original model keys are now delivered; their PRNG seed is not financial capital.",
+    "AM4_E15": "PaperVenue per actual VenueId; current settings support only the original implemented Phase3 listing segments, no Binance alias for unsupported venue.",
+    "AM5_2276": "PAPER stays keyless and uses own guard; no Gate/write, SI9 slot, software LIVE lock or LIVE financial root borrowed.",
+    "E17_vs_SI9": "Lawful PAPER/public reads are independent of missing LIVE/SI9 root; no general HUMAN ingress expansion."
+  },
+  "actual_chain": [
+    {
+      "owner": "PaperRepository",
+      "contract": "Exact WriterThread named paper.db; original FULL transaction and one writer. Audited transition, mirrors and financial event publish together before reply. Replay consumes original outbox once; financial verifies original transition/policy/input math."
+    },
+    {
+      "owner": "PaperFinancialRepository",
+      "contract": "Same WriterThread, policy and actual source. capture before transaction, immutable copied inputs; derive_financial replays original money/ledger math; publish_pending uses enclosing original transaction only."
+    },
+    {
+      "owner": "PaperFinancialAccount -> PaperNativeAccountReader",
+      "contract": "Same actual committed policy/cut; refuse genesis missing, policy mismatch or unpublished scopes. capture_source creates canonical NativePaperSource DATA; this is NOT native risk-root, guard registration or approval."
+    },
+    {
+      "owner": "RiskCollector",
+      "contract": "One capture per evaluation. Original account/guard derive from SAME source; financial reservation views must equal original risk-root ledger views. Read-only collector does not reserve/write. Own original paper configuration/fees still required."
+    },
+    {
+      "owner": "DecisionContextV3",
+      "contract": "Canonical original native source + original decision, independent release/record/context replay and native guard. Structural/money/replay validity creates no publication custody."
+    },
+    {
+      "owner": "Current memory/native commit boundaries",
+      "contract": "Memory _check_executable_context and source/fee association each deliberately refuse executable V3 without native owner. Current Memory root remains nondurable. Native DurableRiskRepository explicitly allows LIVE only; cannot relabel it PAPER."
+    },
+    {
+      "owner": "Prepared/Engine",
+      "contract": "RiskEngine.prepare_entry and PreparedEntry require actual DurableRiskRepository +native backend/writer/root/task/thread/lease. LIVE NativeEntryAdmission/NativeOrderRecords/AsyncOmsRuntime retain exact types. Original generic ExecEngine can consume a distinct genuine PAPER admission but none is presently delivered."
+    },
+    {
+      "owner": "Restart",
+      "contract": "PaperVenue restores native Paper state and financial account replay, not RiskState/DecisionReceipt/context/cash/H1 issuer root. Fresh MemoryRiskRepository is not an audited restart reconstruction."
+    }
+  ],
+  "critical_invariants": {
+    "physical": "Same actual PAPER WriterThread/WriterConnection, FULL/file/lock/schema and original Clock; no core.db cross-file pretend transaction or second Store/pool.",
+    "root_CAS": "Original book, revision, audit head, request content and current publication root must all match before publication; recheck exact retained chain. Publish no positive answer before actual commit; late/canceled observer retains/reaps same physical work.",
+    "financial_root": "Same actual PaperRepository/FinancialRepository/policy/cut object lineage, previous digest/revision/complete scopes and original native transition; same canonical context/ledger captured at evaluation.",
+    "reservation_coupling": "New reservation/cash/H1 ledger cannot publish only in Memory: next collector requires exact equality with financial cut.inputs.reservation_ledger. Coupled financial-cut successor and risk-root publication need one original transaction. Never fabricate a no-op venue ACK/transition to satisfy this.",
+    "cash": "Reuse original risk.cash/native_paper_pending_overlap and exact PaperCashAmount/Fraction carriers. No scalar fallback/None->zero; match original context/release/history, paying pool/native units, unique dispatched/UNKNOWN order overlap, no double margin credit.",
+    "fee_config_guard": "Original ACTIVE PaperConfigurationOwner selection, activation time, exact FeeRates provenance/root association and PaperNativeGuardFacts from same actual committed cut; no generic actor string/forged GuardOrigin or donation from LIVE.",
+    "prepared": "New native PAPER issuer must seal its own original task/thread/root/writer/lease and original approval/context. Keep exact LIVE PreparedEntry and NativeEntryAdmission rules, not a type-name facade or cast.",
+    "restart_crash": "Crash before commit -> no positive; commit-before-reply -> duplicate original receipt/context, no new reservation or local effect. Replay risk/cash/ledger/context and financial lineage before RESTORED; financial durable/reconciled flags alone are insufficient.",
+    "loop_lifetime": "Current PaperFinancialAccount.capture ultimately can call writer synchronously. Production integration needs genuine retained startup/capture ownership or an actual committed-owner nonblocking publication, not a new generic cache or raised500 deadline."
+  },
+  "source_frontiers": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "node": "_check_executable_context",
+      "line": 1221,
+      "ast_sha256": "c89efcd313dc1e7fe2ed9cab06129b96d2a7b737ef338ebb323e212eaa77821f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "node": "_fee_association",
+      "line": 1566,
+      "ast_sha256": "a61d137527bd9e7756b09a42970ec529a12752f4e2186de58e487efdc91d8da6"
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "node": "prepare_entry",
+      "line": 866,
+      "ast_sha256": "67df0093c7c43a818e2b0de979c36b8c007df2833ca8e84a7e8ca56416b509eb"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "_capture_native_paper",
+      "line": 1784,
+      "ast_sha256": "ee8e5a0b2bf24ac4b6ae6684d0d51ef6caa803c35ddb92b2495423960ad02c21"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "_fee_model",
+      "line": 1874,
+      "ast_sha256": "016a1cce97ef1f90d35d4d2b285ee43bf179e7db3bee1c9f81f3700cd636ed83"
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "node": "native_paper_pending_overlap",
+      "line": 368,
+      "ast_sha256": "e87efa9f1ba2380db6be60a96fec23176cc12247c46ebdd8f94342030b9aa8c2"
+    }
+  ],
+  "minimum_cohesive_producer": {
+    "goal": "Actual PAPER-only native risk publication/preparation/restart owner consuming original paper.db financial custody, V3 context and original H1/cash algorithms, then a real PAPER Engine admission; not just collector source injection.",
+    "proposed_source_ownership_before_claim": {
+      "NEW src/trader/risk/native_paper.py": "PAPER-only native root/issuer/preparation custody using existing pure risk algorithms; risk must not import Store/other core packages (AR-P-04).",
+      "src/trader/risk/memory_store.py": "Only precise shared native calculation/closed owner dispatch if required; preserve both uninstalled Memory V3 refusals and all Memory nondurability. No blind removal.",
+      "src/trader/risk/engine.py": "Exact native PAPER issuer/preparation route without weakening LIVE prepare_entry guard.",
+      "NEW src/trader/store/repos/paper_risk.py": "Actual one-writer PAPER publication/replay binding over original audited storage, not another ledger/cache.",
+      "src/trader/store/repos/paper.py": "Original pending FULL transaction coupling only if required by chosen risk/financial publication contract.",
+      "src/trader/store/repos/paper_financial.py": "Same original financial-cut successor/replay association, original math unchanged.",
+      "NEW src/trader/sys/service/paper_runtime.py": "Concrete existing-only same-Store/Clock/config/guard/publication/actual PaperVenue admission/lifetime; compose distinct PAPER root, not LIVE NativeOrderRecords/AsyncOmsRuntime alias."
+    },
+    "proposed_tests": [
+      "NEW tests/unit/risk/test_paper_native_issuer.py",
+      "WHOLE tests/unit/risk/test_paper_native_context.py (all uninstalled/foreign refusal asserts retained)",
+      "WHOLE tests/unit/store/test_e4_paper.py",
+      "NEW tests/unit/service/test_paper_runtime.py"
+    ],
+    "upstream_owners": "Claude currently owns public Store paper/open/startup APIs, original native_paper collector hook and AdminControlOwner. Read actual delivered signatures first. UID own runtime_inputs/bootstrap consumption remains samePR134; P6 keeps LIVE OMS/SQL/recon paths.",
+    "real_unresolved_contracts": [
+      "Which explicit original risk/financial transition/event codec publishes the coupled reservation successor before native venue action? Do not invent a fake PaperTransition.",
+      "Where exact native risk root/receipts/contexts/dispatch binding are durably encoded in original paper.db audit/outbox, or whether a proper numbered migration is required. Current 0002_paper has no core dispatch/risk-publication tables; no schema permission is inferred.",
+      "Genuine original per-instrument financial allocation/leverage, pool conversions/funding/day-openings must be supplied by policy issuer; delivered five model keys/global virtual USD capital alone do not provide them.",
+      "Real PAPER-specific prepared/dispatch association must be technically claimed; no change to LIVE exact-type guard and no arbitrary callback DTO."
+    ]
+  },
+  "required_original_controls": [
+    "actual real-Clock native source/fees/guard CAS success; foreign/replaced writer/root/Clock/fee/cut refuses",
+    "existing executable V3-without-owner refusals and unchanged old V2 virtual positives",
+    "same-context cash/reservation overlap/partial fill/UNKNOWN/no double credit, rollback no root/cash mutation",
+    "held writer/cancel/late completion keeps physical debt; no loop block/duplicate constructor",
+    "actual paper.db close/reopen replays exact risk/financial/context/cash root, commit-before-reply duplicate and no resend",
+    "original keyless PaperVenue local effects through actual generic Engine +genuine PAPER admission, no LIVE port reuse"
+  ],
+  "not_authorized": [
+    "No source edits/test execution/containers in this audit",
+    "No new defaults/pools/permission/ledger/cache/credentials or LIVE alias",
+    "No lifting V3 refusal based only on native_paper read hook"
+  ],
+  "signature_watch": "Canonical SIGNATURES.md still absent at last direct path check; actual arrival takes priority"
+}

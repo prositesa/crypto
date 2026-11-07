@@ -1,0 +1,78 @@
+{
+  "head": "ba91cb96ebc4399258ef93c3dec372dfbc7d9f7f",
+  "archive_sha256": "7c5cbe026f278e7e262ad7b2d17a7f4f331c5727e6d0cca52548ed67801f785a",
+  "file_count": 2226,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-NATIVE-CENSUS-FAILED2-BA9-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\census-ba9-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-CENSUS-FAILED2-BA9-X86",
+    "--",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 51.25006220000796,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-CENSUS-FAILED2-BA9-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T04:55:56.456467+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 176980,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 29.4,
+        "tail": "{\"files\": 2226, \"directories\": 202, \"skipped\": 0}",
+        "files": 2226,
+        "directories": 202,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 12.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "f583662e1c914742eb53399e2856303e7f75ec2b6a3296cd2dc3cf5c3a071e81"
+}

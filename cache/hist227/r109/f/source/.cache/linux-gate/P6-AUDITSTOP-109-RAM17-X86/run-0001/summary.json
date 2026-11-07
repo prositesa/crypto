@@ -1,0 +1,54 @@
+{
+ "label": "P6-AUDITSTOP-109-RAM17-X86",
+ "head": "109efa2e4b74df60bf486a84655f73b911e8366c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked"
+ ],
+ "started_utc": "2026-11-07T06:43:57.535297+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 181200,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 46.9,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 12.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked",
+      "kind": "failed",
+      "fingerprint": "578feddf9818db1f886a0a5ae4268d3544b81c494100d143e631674d0e436bd7",
+      "lines": [
+       "E           assert 3 == 2",
+       "E            +  where 3 = _history_sequence(<trader.store.runtime.ExecutionStoreRuntime object at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

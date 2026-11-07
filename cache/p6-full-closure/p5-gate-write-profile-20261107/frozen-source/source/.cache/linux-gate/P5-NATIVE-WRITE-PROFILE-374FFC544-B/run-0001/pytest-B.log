@@ -1,0 +1,129 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_sbox_write_profile.py
+F.............F...                                                       [100%]
+=================================== FAILURES ===================================
+_ test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_only_the_same_actual_meta0')
+foreign = 'settings'
+
+    @pytest.mark.parametrize("foreign", ["settings", "clock", "metadata"])
+    def test_only_the_same_actual_metadata_settings_and_clock_are_borrowed(
+        tmp_path: Path, foreign: str
+    ) -> None:
+        settings, clock = configured(tmp_path), SystemClock()
+        metadata = NativeImageChannelProfile(settings, clock)
+        supplied = cast("NativeImageChannelProfile", object()) if foreign == "metadata" else metadata
+        with pytest.raises(TypeError, match="SBOX_WRITE_PROFILE_OWNER_REQUIRED"):
+            NativeGateWriteProfile(
+>               configured(tmp_path) if foreign == "settings" else settings,
+                ^^^^^^^^^^^^^^^^^^^^
+                SystemClock() if foreign == "clock" else clock,
+                metadata=supplied,
+            )
+
+tests/unit/service/test_sbox_write_profile.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_sbox_write_profile.py:43: in configured
+    settings_at(tmp_path).bootstrap,
+    ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_app.py:99: in settings_at
+    p.mkdir(mode=0o700, parents=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_only_the_same_actual_meta0/data_dir')
+mode = 448, parents = True, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileExistsError: [Errno 17] File exists: '/scratch/basetemp/test_only_the_same_actual_meta0/data_dir'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:1011: FileExistsError
+_ test_owner_change_or_expiry_during_native_observation_is_not_donated[settings] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_owner_change_or_expiry_du0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dabbfc9ab50>
+changed = 'settings'
+
+    @pytest.mark.parametrize("changed", ["settings", "clock", "expired"])
+    def test_owner_change_or_expiry_during_native_observation_is_not_donated(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+    ) -> None:
+        settings, clock = configured(tmp_path), ManualClock(0)
+        entered, release = Event(), Event()
+    
+        def policy_data() -> bytes:
+            entered.set()
+            assert release.wait(WAIT_S)
+            return canonical_bytes(sbox_channel._policy_body()) + b"\n"
+    
+        monkeypatch.setattr(sbox_channel, "_fixed_policy_read", policy_data)
+        metadata = NativeImageChannelProfile(settings, clock)
+        view = NativeGateWriteProfile(settings, clock, metadata=metadata)
+    
+        async def case() -> None:
+            task = asyncio.create_task(view.channel_profile(deadline_ns=2_000_000_000))
+            try:
+                assert await asyncio.to_thread(entered.wait, WAIT_S)
+                if changed == "settings":
+                    metadata._settings = configured(tmp_path)
+                elif changed == "clock":
+                    metadata._clock = SystemClock()
+                else:
+                    clock._monotonic_ns = 2_000_000_000
+                release.set()
+                try:
+                    assert await task is None
+                except TimeoutError:
+                    assert changed == "expired"
+            finally:
+                release.set()
+                await metadata.close()
+            assert metadata.release_ready
+    
+>       asyncio.run(case())
+
+tests/unit/service/test_sbox_write_profile.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_sbox_write_profile.py:225: in case
+    metadata._settings = configured(tmp_path)
+                         ^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_sbox_write_profile.py:43: in configured
+    settings_at(tmp_path).bootstrap,
+    ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_app.py:99: in settings_at
+    p.mkdir(mode=0o700, parents=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_owner_change_or_expiry_du0/data_dir')
+mode = 448, parents = True, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileExistsError: [Errno 17] File exists: '/scratch/basetemp/test_owner_change_or_expiry_du0/data_dir'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:1011: FileExistsError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]
+FAILED tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]
+2 failed, 16 passed in 11.94s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T04:56:10.239988+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 185832, "steps": {"snapshot": {"exit": 0, "seconds": 34.2, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 4.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]", "kind": "failed", "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd", "lines": ["E           FileExistsError: [Errno 17] File exists: '<tmp>'"]}, {"id": "tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]", "kind": "failed", "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd", "lines": ["E           FileExistsError: [Errno 17] File exists: '<tmp>'"]}], "skips": {}, "skip_ids": {}}}}}

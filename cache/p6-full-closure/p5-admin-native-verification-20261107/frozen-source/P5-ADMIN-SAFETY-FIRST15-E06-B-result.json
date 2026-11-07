@@ -1,0 +1,88 @@
+{
+  "head": "e06b73f9201a78c2efa4bb1bf5bf356e2c70f40c",
+  "archive_sha256": "8170149e8937047345ff5ff322bc76c4b12e622cb6812cf5e415854e72dbc1a1",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-ADMIN-SAFETY-FIRST15-E06-B",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_composition.py::test_actual_native_metadata_snapshot_and_integrity_retirement",
+    "tests/unit/service/test_admin_composition.py::test_native_safety_absence_is_distinct_from_existing_integrity_failure",
+    "tests/unit/service/test_admin_composition.py::test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel",
+    "tests/unit/service/test_admin_composition.py::test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement",
+    "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+    "tests/unit/service/test_admin_composition.py::test_native_metadata_pending_close_retains_same_job_and_store_until_reaped",
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-admin-native-verification-20261107\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-ADMIN-SAFETY-FIRST15-E06-B",
+    "--",
+    "tests/unit/service/test_admin_composition.py::test_actual_native_metadata_snapshot_and_integrity_retirement",
+    "tests/unit/service/test_admin_composition.py::test_native_safety_absence_is_distinct_from_existing_integrity_failure",
+    "tests/unit/service/test_admin_composition.py::test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel",
+    "tests/unit/service/test_admin_composition.py::test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement",
+    "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+    "tests/unit/service/test_admin_composition.py::test_native_metadata_pending_close_retains_same_job_and_store_until_reaped",
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 87.17193409986794,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-ADMIN-SAFETY-FIRST15-E06-B",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T05:36:07.524158+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 289424,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 37.0,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 40.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 15
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "10a78b4bf95b32cf942df36de7f2e9d1d066eb4078aa0040a5e15f86f94f3e72"
+}

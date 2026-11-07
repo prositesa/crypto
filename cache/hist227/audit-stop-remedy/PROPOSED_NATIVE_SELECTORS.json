@@ -1,0 +1,23 @@
+{
+  "functional_selectors": [
+    "tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication",
+    "tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_restore_read_cannot_revive_ram_permission",
+    "tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked",
+    "tests/unit/control/test_authority.py::test_global_reducing_effect_during_pending_grant_invalidates_publication",
+    "tests/unit/control/test_authority.py::test_successful_venue_only_reduction_during_pending_grant_is_not_a_global_gate",
+    "tests/unit/control/test_authority.py::test_original_reduction_only_port_stays_legal_but_cannot_grant",
+    "tests/unit/service/test_control_runtime.py::test_identical_native_go_live_commits_bind_the_same_prefix_without_regranting_after_stop",
+    "tests/unit/service/test_admin_wiring.py::test_the_admin_actor_passes_the_authority_token_rule",
+    "tests/unit/control/test_authority_lifetime.py::test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore",
+    "tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared",
+    "tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival"
+  ],
+  "functional_cases": 17,
+  "H5_selectors": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-E16-CF-03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-03]"
+  ],
+  "H5_cases": 2,
+  "scope_reason": "Failed1, new grant/restore/immediate STOP boundary and venue/global controls, prior UNRUN optional/duplicate3, exact changed locking/lifetime companions. CF03 mutation target materially changed by the decision lock and revision check. No blind38/old temporal19/status/full replay.",
+  "reserved_request": false
+}

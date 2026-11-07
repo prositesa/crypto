@@ -1,0 +1,12 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 1,
+    "output": "get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\execution\\test_protection.py:544:12\n    |\n542 |     rig.binding = replace(rig.binding, trade=replace(rig.binding.trade, trade_id=SEALED_TRADE))\n543 |     original = trade_step\n544 |     assert getattr(protection_module, \"trade_step\") is original\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n545 |     actual: list[tuple[TradeRecord, TradeCommandEvidence, TradeRecord]] = []\n546 |     retained: list[tuple[TradeRecord, TradeCommandEvidence, TradeRecord, int]] = []\n    |\nhelp: Replace `getattr` with attribute access\n    |\n543 |     original = trade_step\n    -     assert getattr(protection_module, \"trade_step\") is original\n544 +     assert protection_module.trade_step is original\n545 |     actual: list[tuple[TradeRecord, TradeCommandEvidence, TradeRecord]] = []\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

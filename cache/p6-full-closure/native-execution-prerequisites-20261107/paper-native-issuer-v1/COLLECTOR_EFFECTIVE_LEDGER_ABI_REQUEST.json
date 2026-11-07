@@ -1,0 +1,17 @@
+{
+  "upstream_models": {
+    "NativePaperDataSource": "NativePaperSource | NativePaperSourceV2",
+    "PaperNativeProjection.reservation_ledger": "Original economic ledger for v1; actual separately-authenticated current risk ledger for v2",
+    "NativePaperReader.capture_source": "-> NativePaperDataSource"
+  },
+  "exact_consumer_file": "src/trader/risk/inputs.py",
+  "actual_current_points": {
+    "import_line105": "NativePaperSource -> NativePaperDataSource alias",
+    "_inputs_line1358": "native_paper parameter uses alias",
+    "_collect_line1583": "projection.cut.inputs.reservation_ledger -> projection.reservation_ledger",
+    "collect_book_line1753": "native.cut.inputs.reservation_ledger -> native.reservation_ledger",
+    "_native_paper_guard_line1800": "native source annotation uses alias"
+  },
+  "owner": "Root verifies actual Claude claim and coordinates; UID does not edit file",
+  "semantics": "v1 exactly old behavior; v2 actual H1/root snapshot. No IO/new read/health/permission/maths or timestamp refresh introduced by this hook."
+}

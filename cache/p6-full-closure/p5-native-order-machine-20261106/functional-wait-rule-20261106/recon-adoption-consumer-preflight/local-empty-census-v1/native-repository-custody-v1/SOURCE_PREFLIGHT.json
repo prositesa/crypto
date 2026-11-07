@@ -1,0 +1,27 @@
+{
+  "basis": "993a7b83602096137862f02a617917fad67e3bca",
+  "pins": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "before": "2c89e15a74ea09f19d3eef5c7dd06565fa0705069667d3c6cadb8b824220bb35",
+      "candidate": "7360398b257eabe17d932ee28157c8dc83d1e4fd1980416144b56af353fd7f65"
+    },
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "before": "03d98835d9336bcd7777688c8718150c52eece5327af5a5c7c71469579a1f22a",
+      "candidate": "7fbd0cbc1dc8a8b0ef6667fd341720787de6ba79babceeb77fcd2309e3c598e2"
+    }
+  },
+  "whole_old_test_named_nodes_exact": 23,
+  "native": "UNRUN",
+  "new2": "tests/unit/service/test_native_recon_adoption.py::test_native_local_source_refuses_replaced_store_data_callback_before_invocation",
+  "affected_old": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "method_custody": "Exact native repository/IntentRepository/native journal/Writer/Clock/schema/machine/registered read-bound and original captured methods. DATA callback replacements must be refused before invocation or worker allocation. No returned DATA is native restoration authority.",
+  "static": "Ruff/format/mypy2 PASS. Initial new guard exceeded _check complexity; only new uncommitted guard factored into named repository-custody method. Initial guessed IntentRepository timeout field caught by strict mypy and corrected to actual captured native journal.timeout_ms before native.",
+  "limits": [
+    "PENDING unchanged",
+    "Complete registered Guard and financial obligations/source query/full replay remain pending",
+    "Actual H1-H5 required before acceptance; source inventory alone is not execution"
+  ]
+}

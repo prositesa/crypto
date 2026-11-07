@@ -1,0 +1,655 @@
+"""Core's keyless gate.read and stream.attach clients (P5 AMENDMENT 5 E8/E9; SI5 4.4).
+
+Owner document: .cache/p5-design/PLAN.md AMENDMENT 5 section 2 ("Signed reads: gate.read, one
+    call, returning status, rate headers and body"; "User streams: ... core reads their inbound
+    frames through stream.attach. Core never holds a listenKey") and .cache/si-design/PLAN.md 4.4
+    (gate.read {request_id, venue, segment, read_id | path, params}; stream.attach {venue}).
+
+Core never signs, never builds a URL, a query or a header, and never sees a key or a session.
+A signed read is a ``GateReadRequest`` naming an allow-list READ row by its id; sbox builds the
+GET itself and answers a ``GateOutcome``. A private stream is a ``stream.attach`` subscription:
+sbox relays the inbound frames of the session it owns, and the only frame core ever sends on
+it is ``stream.attach {venue}`` again (a ping of its own subscription).
+
+The byte transport is injected: ``LinkOpener.open`` returns a ``FrameLink`` on an sbox.sock
+connection whose kernel peer the producer has ALREADY checked (the image-owned opener, beside
+the gate.write client). ``StreamLink`` frames any asyncio stream pair. Nothing here opens a
+socket, so a test can run the real SI5 relay and verbs on a socket pair.
+
+Connections (si-design 4.4 PC2-21: "core's one subscription connection plus 5 request
+connections"; peers.toml gives core ``max_connections = 6`` on sbox.sock and sbox refuses any
+more at accept): the service owns ONE ``StreamHub``, whose single stream connection carries the
+stream.attach subscription of every venue and fans each venue's items out to that venue's
+consumers (the USD-M and the COIN-M user streams share the Binance one), and ONE
+``SboxGateReader``, which never holds more than ``READ_CONNECTIONS_MAX`` gate.read connections
+at once. One subscription connection plus three read connections leaves two of the six for
+gate.write, so a protective write is never refused at CONNECT because reads used the slots.
+"""
+
+import asyncio
+import contextlib
+import re
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Final, Protocol
+
+from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_domain.clock import Clock
+from trader_domain.guard_wire import GateOutcome, WireError, decode
+from trader_domain.venues import VenueId
+
+READ_VERB: Final = "gate.read"
+STREAM_VERB: Final = "stream.attach"
+FRAME_CAP_BYTES: Final = 65_536
+"""sbox.sock's frame cap (peers.toml max_frame_bytes; conn.py REPLY_CAP_BYTES)."""
+MAX_PARAMS: Final = 32
+"""verbs.py MAX_PARAMS: a gate.read carries at most 32 parameters."""
+CORE_SBOX_CONNECTIONS: Final = 6
+"""peers.toml [sockets."sbox.sock".peers.core] max_connections (pinned by a test)."""
+READ_CONNECTIONS_MAX: Final = 3
+"""gate.read connections core holds at once: with the one stream connection, two of core's six
+sbox.sock connections always stay free for gate.write."""
+WRITE_CONNECTIONS_RESERVED: Final = CORE_SBOX_CONNECTIONS - 1 - READ_CONNECTIONS_MAX
+_VERSION: Final = 1
+_PREFIX_BYTES: Final = 4
+_REQUEST_ID: Final = re.compile(r"[A-Za-z0-9_.:-]{1,64}", re.ASCII)
+_READ_ID: Final = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){1,7}", re.ASCII)
+_SEGMENT: Final = re.compile(r"[A-Z][A-Z0-9_]{0,31}", re.ASCII)
+_PARAM_NAME: Final = re.compile(r"[A-Za-z][A-Za-z0-9]{0,63}", re.ASCII)
+_PARAM_VALUE: Final = re.compile(r"[A-Za-z0-9_.:-]{1,128}", re.ASCII)
+_NS_PER_S: Final = 1_000_000_000
+
+
+class VerbRefusedError(ValueError):
+    """A local precondition refused the request before any byte; no payload is echoed."""
+
+
+class LinkPhase(StrEnum):
+    """How far a request got toward sbox (a read changes nothing, so every phase may retry)."""
+
+    CONNECT = "CONNECT"
+    WRITE = "WRITE"
+    READ = "READ"
+
+
+class LinkFailureError(RuntimeError):
+    def __init__(self, phase: LinkPhase, reason: str) -> None:
+        self.phase = phase
+        self.reason = reason
+        super().__init__("SBOX_LINK_" + phase.value + "_" + reason)
+
+
+class FrameLink(Protocol):
+    """One authenticated sbox.sock connection carrying length-prefixed canonical frames."""
+
+    async def send(self, body: bytes) -> None: ...
+
+    async def receive(self) -> bytes: ...
+
+    async def close(self) -> None: ...
+
+
+class LinkOpener(Protocol):
+    async def open(self, *, deadline_ns: int) -> FrameLink:
+        """A connection to sbox.sock whose kernel peer was checked before this returns."""
+        ...
+
+
+class StreamLink:
+    """``FrameLink`` over an asyncio stream pair: a 4-byte big-endian length, then the body."""
+
+    def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        self._reader = reader
+        self._writer = writer
+
+    async def send(self, body: bytes) -> None:
+        if type(body) is not bytes or not 0 < len(body) <= FRAME_CAP_BYTES:
+            raise VerbRefusedError("SBOX_FRAME_REFUSED")
+        self._writer.write(len(body).to_bytes(_PREFIX_BYTES, "big") + body)
+        await self._writer.drain()
+
+    async def receive(self) -> bytes:
+        head = await self._reader.readexactly(_PREFIX_BYTES)
+        length = int.from_bytes(head, "big")
+        if not 0 < length <= FRAME_CAP_BYTES:
+            raise VerbRefusedError("SBOX_FRAME_OVERSIZE")
+        return await self._reader.readexactly(length)
+
+    async def close(self) -> None:
+        self._writer.close()
+        try:
+            async with asyncio.timeout(1.0):
+                await self._writer.wait_closed()
+        except (OSError, TimeoutError):
+            return
+
+
+def _outer(verb: str, payload: Mapping[str, object]) -> bytes:
+    return canonical_bytes({"payload": dict(payload), "v": _VERSION, "verb": verb})
+
+
+def _payload_of(body: bytes, verb: str) -> dict[str, object] | None:
+    """The payload of one canonical answer frame of ``verb``, or None (DATA check only)."""
+    try:
+        outer = loads_strict(body)
+        if (
+            type(outer) is dict
+            and set(outer) == {"v", "verb", "payload"}
+            and type(outer["v"]) is int
+            and outer["v"] == _VERSION
+            and outer["verb"] == verb
+            and type(outer["payload"]) is dict
+            and canonical_bytes(outer) == body
+        ):
+            return outer["payload"]
+    except (CanonicalJsonError, ValueError, TypeError, RecursionError):
+        return None
+    return None
+
+
+# ---------------------------------------------------------------------------------------------
+# gate.read
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class GateReadRequest:
+    """One signed read by allow-list READ row id; never a method, path, URL or header."""
+
+    request_id: str
+    venue: VenueId
+    segment: str
+    read_id: str
+    params: Mapping[str, str]
+
+    def __post_init__(self) -> None:
+        params: object = self.params
+        if (
+            type(self.request_id) is not str
+            or _REQUEST_ID.fullmatch(self.request_id) is None
+            or type(self.venue) is not VenueId
+            or type(self.segment) is not str
+            or _SEGMENT.fullmatch(self.segment) is None
+            or type(self.read_id) is not str
+            or _READ_ID.fullmatch(self.read_id) is None
+            or not isinstance(params, Mapping)
+            or len(params) > MAX_PARAMS
+        ):
+            raise VerbRefusedError("SBOX_READ_REFUSED")
+        copied: dict[str, str] = {}
+        for name, value in params.items():
+            if (
+                type(name) is not str
+                or _PARAM_NAME.fullmatch(name) is None
+                or type(value) is not str
+                or _PARAM_VALUE.fullmatch(value) is None
+            ):
+                raise VerbRefusedError("SBOX_READ_PARAM_REFUSED")
+            copied[name] = value
+        object.__setattr__(self, "params", MappingProxyType(dict(sorted(copied.items()))))
+
+
+def read_request_body(request: GateReadRequest) -> bytes:
+    """The canonical gate.read frame body, captured before any I/O."""
+    if type(request) is not GateReadRequest:
+        raise VerbRefusedError("SBOX_READ_REFUSED")
+    checked = GateReadRequest(
+        request.request_id, request.venue, request.segment, request.read_id, dict(request.params)
+    )
+    body = _outer(
+        READ_VERB,
+        {
+            "params": dict(checked.params),
+            "read_id": checked.read_id,
+            "request_id": checked.request_id,
+            "segment": checked.segment,
+            "venue": checked.venue.value,
+        },
+    )
+    if len(body) > FRAME_CAP_BYTES:
+        raise VerbRefusedError("SBOX_READ_OVERSIZE")
+    return body
+
+
+def decode_read_answer(body: bytes, request_id: str) -> GateOutcome:
+    """The GateOutcome of one gate.read answer; anything else is ``VerbRefusedError``."""
+    payload = _payload_of(body, READ_VERB) if type(body) is bytes else None
+    result: GateOutcome | None = None
+    if payload is not None:
+        try:
+            result = decode(GateOutcome, canonical_bytes(payload))
+        except (WireError, CanonicalJsonError, ValueError, TypeError, AttributeError):
+            result = None
+    if result is None or result.request_id != request_id:
+        raise VerbRefusedError("SBOX_READ_ANSWER_REFUSED")
+    return result
+
+
+class SboxGateReader:
+    """gate.read on a fresh authenticated connection per read, bounded by the caller deadline.
+
+    One instance serves every reader of the service (both Binance segments, every venue): it
+    never holds more than ``max_connections`` connections at once (``READ_CONNECTIONS_MAX``), so
+    reads cannot use up the sbox.sock slots a gate.write needs. A read that waits for a slot
+    past its deadline fails at CONNECT: nothing was sent."""
+
+    def __init__(
+        self, opener: LinkOpener, clock: Clock, *, max_connections: int = READ_CONNECTIONS_MAX
+    ) -> None:
+        if type(max_connections) is not int or not 1 <= max_connections <= READ_CONNECTIONS_MAX:
+            raise ValueError("gate.read connections are 1 to READ_CONNECTIONS_MAX")
+        self._opener = opener
+        self._clock = clock
+        self._slots = asyncio.Semaphore(max_connections)
+        self._open = 0
+
+    @property
+    def connections(self) -> int:
+        """gate.read connections held right now (never above ``max_connections``)."""
+        return self._open
+
+    def _remaining_s(self, deadline_ns: int) -> float:
+        now = self._clock.monotonic_ns()
+        if type(now) is not int or now >= deadline_ns:
+            raise TimeoutError
+        return (deadline_ns - now) / _NS_PER_S
+
+    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        body = read_request_body(request)
+        try:
+            async with asyncio.timeout(self._remaining_s(deadline_ns)):
+                await self._slots.acquire()
+        except TimeoutError:
+            raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
+        self._open += 1
+        try:
+            return await self._exchange(request, body, deadline_ns)
+        finally:
+            self._open -= 1
+            self._slots.release()
+
+    async def _exchange(
+        self, request: GateReadRequest, body: bytes, deadline_ns: int
+    ) -> GateOutcome:
+        phase = LinkPhase.CONNECT
+        reason = "IO"
+        link: FrameLink | None = None
+        try:
+            async with asyncio.timeout(self._remaining_s(deadline_ns)):
+                link = await self._opener.open(deadline_ns=deadline_ns)
+                phase = LinkPhase.WRITE
+                await link.send(body)
+                phase = LinkPhase.READ
+                answer = await link.receive()
+            return decode_read_answer(answer, request.request_id)
+        except VerbRefusedError:
+            reason = "PROTOCOL"
+        except TimeoutError:
+            reason = "DEADLINE"
+        except (OSError, EOFError, asyncio.IncompleteReadError):
+            reason = "IO"
+        finally:
+            if link is not None:
+                await link.close()
+        raise LinkFailureError(phase, reason)
+
+
+# ---------------------------------------------------------------------------------------------
+# stream.attach
+# ---------------------------------------------------------------------------------------------
+
+
+class StreamItemKind(StrEnum):
+    """The closed set of what sbox sends on a stream connection (relay.py)."""
+
+    ATTACHED = "ATTACHED"
+    PONG = "PONG"
+    FRAME = "FRAME"
+    GAP = "GAP"
+    PING = "PING"
+
+
+@dataclass(frozen=True, slots=True)
+class StreamItem:
+    kind: StreamItemKind
+    seq: int | None = None
+    text: str | None = None
+
+
+def attach_body(venue: VenueId) -> bytes:
+    """The only frame core sends on a stream connection: subscribe to, or ping, ``venue``."""
+    if type(venue) is not VenueId:
+        raise VerbRefusedError("SBOX_ATTACH_REFUSED")
+    return _outer(STREAM_VERB, {"venue": venue.value})
+
+
+def _seq(value: object) -> int | None:
+    return value if type(value) is int and value > 0 else None
+
+
+def _venue_named(value: object) -> VenueId | None:
+    if type(value) is not str:
+        return None
+    try:
+        return VenueId(value)
+    except ValueError:
+        return None
+
+
+def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:
+    """One item of a stream connection that carries any venues' subscriptions, with the venue
+    it belongs to (None for sbox's connection-wide ping); anything else is refused."""
+    payload = _payload_of(body, STREAM_VERB) if type(body) is bytes else None
+    found: tuple[VenueId | None, StreamItem] | None = None
+    if payload is not None:
+        keys = frozenset(payload)
+        if keys == {"attached"} and (venue := _venue_named(payload["attached"])) is not None:
+            found = venue, StreamItem(StreamItemKind.ATTACHED)
+        elif keys == {"pong"} and (venue := _venue_named(payload["pong"])) is not None:
+            found = venue, StreamItem(StreamItemKind.PONG)
+        elif keys == {"ping"} and _seq(payload["ping"]) is not None:
+            found = None, StreamItem(StreamItemKind.PING, seq=_seq(payload["ping"]))
+        elif (
+            keys == {"gap", "seq"}
+            and (venue := _venue_named(payload["gap"])) is not None
+            and _seq(payload["seq"]) is not None
+        ):
+            found = venue, StreamItem(StreamItemKind.GAP, seq=_seq(payload["seq"]))
+        elif (
+            keys == {"frame", "seq", "venue"}
+            and (venue := _venue_named(payload["venue"])) is not None
+            and type(payload["frame"]) is str
+            and _seq(payload["seq"]) is not None
+        ):
+            item = StreamItem(StreamItemKind.FRAME, seq=_seq(payload["seq"]), text=payload["frame"])
+            found = venue, item
+    if found is None:
+        raise VerbRefusedError("SBOX_STREAM_ITEM_REFUSED")
+    return found
+
+
+def decode_stream_item(body: bytes, venue: VenueId) -> StreamItem:
+    """One stream.attach answer of ``venue``'s subscription; anything else is refused."""
+    owner, item = decode_relay_item(body)
+    if owner is not None and owner is not venue:
+        raise VerbRefusedError("SBOX_STREAM_ITEM_REFUSED")
+    return item
+
+
+# ---------------------------------------------------------------------------------------------
+# Core's one stream connection (PC2-21)
+# ---------------------------------------------------------------------------------------------
+
+SUBSCRIBER_QUEUE_CAP: Final = 10_000
+"""Items held for one consumer; beyond it what was held becomes one GAP (as the relay's queue)."""
+RECONNECT_S: Final = (1.0, 2.0, 5.0, 10.0, 30.0)
+OPEN_TIMEOUT_S: Final = 10.0
+"""Opening the connection, and each venue's ATTACHED answer, must come within this."""
+SILENCE_S_MAX: Final = 3_599
+
+
+class LinkEnd(StrEnum):
+    DISCONNECTED = "DISCONNECTED"
+    SILENCE = "SILENCE"
+
+
+@dataclass(frozen=True, slots=True)
+class HubSignal:
+    """The connection of a consumer's venue: ``opened`` (its ATTACHED answer arrived) or lost."""
+
+    opened: bool
+    end: LinkEnd | None = None
+
+
+type HubItem = StreamItem | HubSignal | None
+"""What a consumer receives: a FRAME or GAP of its venue, a connection signal, or None (a wake
+the consumer asked for itself)."""
+
+
+class HubSubscription:
+    """One consumer of one venue's items on the hub's single connection."""
+
+    def __init__(self, hub: "StreamHub", venue: VenueId) -> None:
+        self.venue = venue
+        self._hub = hub
+        self._queue: asyncio.Queue[tuple[int, HubItem]] = asyncio.Queue()
+        self._lifetime = object()
+        self._revision = self._dequeued_revision = 0
+        self.closed = False
+
+    def put(self, item: HubItem) -> None:
+        """Queue ``item``; a backlog over the cap becomes one GAP (the last signal is kept)."""
+        if isinstance(item, HubSignal) or (
+            isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
+        ):
+            self._revision += 1
+        if self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP:
+            self._revision += 1  # Overflow's implicit GAP invalidates pending observations too.
+            last: HubSignal | None = None
+            while not self._queue.empty():
+                _, dropped = self._queue.get_nowait()
+                if isinstance(dropped, HubSignal):
+                    last = dropped
+            self._queue.put_nowait((self._revision, StreamItem(StreamItemKind.GAP)))
+            if last is not None:
+                self._queue.put_nowait((self._revision, last))
+        self._queue.put_nowait((self._revision, item))
+
+    def wake(self) -> None:
+        self._queue.put_nowait((self._revision, None))
+
+    @property
+    def lifetime(self) -> object:
+        return self._lifetime
+
+    @property
+    def revision(self) -> int:
+        return self._revision
+
+    @property
+    def dequeued_revision(self) -> int:
+        return self._dequeued_revision
+
+    async def get(self) -> HubItem:
+        self._dequeued_revision, item = await self._queue.get()
+        return item
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            self._hub.unsubscribe(self)
+
+
+class StreamHub:
+    """Core's ONE stream connection: the stream.attach subscription of every venue a consumer
+    asked for, each venue's FRAME and GAP items fanned out to that venue's consumers in order.
+
+    Liveness is the connection's: every ``ping_s`` core sends stream.attach {venue} again for
+    each attached venue (sbox answers PONG, which keeps its idle close away), and nothing at all
+    from sbox (no frame, ping, pong or gap) for ``silence_s`` ends the connection. A lost
+    connection is ``HubSignal(opened=False)`` to every consumer; after the next reconnect pause a
+    new connection attaches every subscribed venue again, and each venue's ATTACHED answer is
+    ``HubSignal(opened=True)`` to its consumers. ``start`` runs it in the current event loop; the
+    service owns it and calls ``close`` at shutdown."""
+
+    def __init__(
+        self,
+        opener: LinkOpener,
+        clock: Clock,
+        *,
+        silence_s: float = 200,
+        ping_s: float = 60,
+        reconnect_s: tuple[float, ...] = RECONNECT_S,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ) -> None:
+        if not 0 < silence_s <= SILENCE_S_MAX or not 0 < ping_s < silence_s:
+            raise ValueError("silence_s in (0, 3599] and 0 < ping_s < silence_s")
+        if not reconnect_s or any(pause < 0 for pause in reconnect_s):
+            raise ValueError("reconnect pauses are nonnegative")
+        self._opener = opener
+        self._clock = clock
+        self._silence_s = float(silence_s)
+        self._ping_s = float(ping_s)
+        self._pauses = tuple(float(pause) for pause in reconnect_s)
+        self._sleep = sleep
+        self._subscribers: dict[VenueId, list[HubSubscription]] = {}
+        self._attached: set[VenueId] = set()
+        self._pending: dict[VenueId, float] = {}
+        self._wake = asyncio.Event()
+        self._task: asyncio.Task[None] | None = None
+        self._closed = False
+        self._last_in = 0.0
+        self.connections_opened = 0
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def subscribe(self, venue: VenueId) -> HubSubscription:
+        """A consumer of ``venue``; it hears OPENED at once when the venue is already attached."""
+        if type(venue) is not VenueId:
+            raise VerbRefusedError("SBOX_ATTACH_REFUSED")
+        subscription = HubSubscription(self, venue)
+        self._subscribers.setdefault(venue, []).append(subscription)
+        if venue in self._attached:
+            subscription.put(HubSignal(opened=True))
+        self._wake.set()
+        return subscription
+
+    def unsubscribe(self, subscription: HubSubscription) -> None:
+        found = self._subscribers.get(subscription.venue, [])
+        if subscription in found:
+            found.remove(subscription)
+
+    def start(self) -> None:
+        """Run the connection in the current event loop (once; again only after it ended)."""
+        if not self._closed and (self._task is None or self._task.done()):
+            self._task = asyncio.get_running_loop().create_task(self.run())
+
+    def close(self) -> None:
+        self._closed = True
+        self._wake.set()
+        if self._task is not None and not self._task.done():
+            self._task.cancel()
+
+    def _wanted(self) -> list[VenueId]:
+        return [venue for venue, found in self._subscribers.items() if found]
+
+    def _signal(self, venue: VenueId, signal: HubSignal) -> None:
+        for subscription in tuple(self._subscribers.get(venue, ())):
+            subscription.put(signal)
+
+    async def run(self) -> None:
+        """Open, attach, relay; after a loss, pause and open again. Ends only at ``close``."""
+        attempt = 0
+        loop = asyncio.get_running_loop()
+        while not self._closed:
+            end = LinkEnd.DISCONNECTED
+            tasks: list[asyncio.Task[None]] = []
+            link: FrameLink | None = None
+            ended: asyncio.Future[LinkEnd] = loop.create_future()
+            try:
+                async with asyncio.timeout(OPEN_TIMEOUT_S):
+                    link = await self._opener.open(
+                        deadline_ns=self._clock.monotonic_ns() + int(OPEN_TIMEOUT_S * _NS_PER_S)
+                    )
+                self.connections_opened += 1
+                self._last_in = loop.time()
+                for venue in self._wanted():  # attach first: sbox answers ATTACHED to each
+                    self._pending[venue] = loop.time() + OPEN_TIMEOUT_S
+                    await link.send(attach_body(venue))
+                tasks = [
+                    loop.create_task(self._read(link, ended)),
+                    loop.create_task(self._keep(link, ended)),
+                ]
+                end = await ended
+            except (LinkFailureError, VerbRefusedError, OSError, EOFError, TimeoutError):
+                end = LinkEnd.DISCONNECTED
+            finally:
+                for task in tasks:
+                    task.cancel()
+                if link is not None:
+                    with contextlib.suppress(OSError, LinkFailureError, VerbRefusedError):
+                        await link.close()
+                lost = set(self._attached) | set(self._pending)
+                if self._attached:
+                    attempt = 0
+                self._attached.clear()
+                self._pending.clear()
+            if self.closed:
+                return
+            for venue in sorted(set(self._wanted()) | lost):
+                self._signal(venue, HubSignal(opened=False, end=end))
+            await self._sleep(self._pauses[min(attempt, len(self._pauses) - 1)])
+            attempt += 1
+
+    @staticmethod
+    def _finish(ended: asyncio.Future[LinkEnd], end: LinkEnd) -> None:
+        if not ended.done():
+            ended.set_result(end)
+
+    async def _read(self, link: FrameLink, ended: asyncio.Future[LinkEnd]) -> None:
+        """One task owns the receive side, so no timeout ever cuts a frame in half."""
+        loop = asyncio.get_running_loop()
+        try:
+            while True:
+                venue, got = decode_relay_item(await link.receive())
+                self._last_in = loop.time()
+                self._dispatch(venue, got)
+        except asyncio.CancelledError:
+            raise
+        except BaseException:  # noqa: BLE001 - any failure ends this connection
+            self._finish(ended, LinkEnd.DISCONNECTED)
+
+    def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:
+        if item.kind in {StreamItemKind.PING, StreamItemKind.PONG}:
+            return  # liveness only
+        if venue is None:
+            raise VerbRefusedError("SBOX_STREAM_ITEM_REFUSED")
+        if item.kind is StreamItemKind.ATTACHED:
+            if venue not in self._pending:
+                raise VerbRefusedError("SBOX_STREAM_NOT_ASKED")
+            del self._pending[venue]
+            self._attached.add(venue)
+            self._signal(venue, HubSignal(opened=True))
+            return
+        if venue not in self._attached:
+            raise VerbRefusedError("SBOX_STREAM_NOT_ATTACHED")
+        for subscription in tuple(self._subscribers.get(venue, ())):
+            subscription.put(item)
+
+    async def _keep(self, link: FrameLink, ended: asyncio.Future[LinkEnd]) -> None:
+        """Attach every wanted venue and ping each attached one every ``ping_s``; silence for
+        ``silence_s``, or an ATTACHED answer later than ``OPEN_TIMEOUT_S``, ends the connection."""
+        loop = asyncio.get_running_loop()
+        next_ping = loop.time() + self._ping_s
+        try:
+            while True:
+                self._wake.clear()
+                now = loop.time()
+                if now - self._last_in >= self._silence_s:
+                    self._finish(ended, LinkEnd.SILENCE)
+                    return
+                if any(now >= deadline for deadline in self._pending.values()):
+                    self._finish(ended, LinkEnd.DISCONNECTED)
+                    return
+                for venue in self._wanted():
+                    if venue not in self._attached and venue not in self._pending:
+                        self._pending[venue] = now + OPEN_TIMEOUT_S
+                        await link.send(attach_body(venue))
+                if now >= next_ping:
+                    for venue in sorted(self._attached):
+                        await link.send(attach_body(venue))
+                    next_ping = now + self._ping_s
+                wait = min(next_ping, self._last_in + self._silence_s, *self._pending.values())
+                with contextlib.suppress(TimeoutError):
+                    async with asyncio.timeout(max(0.0, wait - now)):
+                        await self._wake.wait()
+        except asyncio.CancelledError:
+            raise
+        except BaseException:  # noqa: BLE001 - any failure ends this connection
+            self._finish(ended, LinkEnd.DISCONNECTED)

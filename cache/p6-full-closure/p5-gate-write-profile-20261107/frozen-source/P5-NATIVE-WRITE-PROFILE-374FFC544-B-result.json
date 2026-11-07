@@ -1,0 +1,98 @@
+{
+  "head": "374ffc54434ac9f6982a9adc1a3f64a090456a9c",
+  "archive_sha256": "bab59c9c01d0c149e974301758113cde97e65f2469967c45feca9470a019105e",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-WRITE-PROFILE-374FFC544-B",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_sbox_write_profile.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-gate-write-profile-20261107\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-NATIVE-WRITE-PROFILE-374FFC544-B",
+    "--",
+    "tests/unit/service/test_sbox_write_profile.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 61.778387299971655,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-WRITE-PROFILE-374FFC544-B",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+      "failed: tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]"
+    ],
+    "started_utc": "2026-11-07T04:56:10.239988+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 185832,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.2,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 16.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 16
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+              "kind": "failed",
+              "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+              "lines": [
+                "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]",
+              "kind": "failed",
+              "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+              "lines": [
+                "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "b0fac2fa3706c2a6622a27b2b75a03f5c8d6579e6f32535d3135658328434c49"
+}

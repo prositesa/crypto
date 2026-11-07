@@ -1,0 +1,30 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "scripts/linux_gate.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "scripts/linux_gate.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "scripts/linux_gate.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

@@ -1,0 +1,26 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 4b9ed363d..ee53a19e6 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -326,8 +326,11 @@ ARM64_SPOT_TESTS: Final = (
+ # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
+ # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
+ # slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
+-# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30), so the budget is 3 h.
++# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30). Focused and router
++# invocations retain that 3 h bound. TRAIN5R3 reached 87 % at 3 h; TRAIN6C was at 86-87 % after
++# 2 h 46 min (2026-11-07). Complete laptop gate legs get 5 h for the current Phase 5 suite.
+ PYTEST_TIMEOUT_S: Final = 10800
++GATE_PYTEST_TIMEOUT_S: Final = 18000
+ TOOLS_TIMEOUT_S: Final = 2400
+ ARM64_TIMEOUT_S: Final = 5400
+ BUILD_TIMEOUT_S: Final = 5400
+@@ -1746,7 +1749,7 @@ def gate_main(label: str) -> int:
+     run_dir = new_run_directory(label)
+     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
+     jobs = {"tools": (tools_spec(tag, label), TOOLS_TIMEOUT_S)}
+-    jobs |= {f"pytest-{leg}": (leg_spec(tag, label, leg), PYTEST_TIMEOUT_S) for leg in LEGS}
++    jobs |= {f"pytest-{leg}": (leg_spec(tag, label, leg), GATE_PYTEST_TIMEOUT_S) for leg in LEGS}
+     outcomes = _run_parallel(jobs, run_dir)
+     summary: dict[str, Any] = {
+         "label": label,

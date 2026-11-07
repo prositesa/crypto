@@ -1,0 +1,12 @@
+{
+  "only_changed_named_node": [
+    "test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked"
+  ],
+  "all_other_nodes_exact": true,
+  "production_exact_109_and_e43": true,
+  "actual_cause": "ExecutionStoreRuntime.open_writer AuditLog.append SQLITE_STARTUP_GRADE before _core exposure (runtime.py121-129); old fixture assumed native audit head zero.",
+  "new_oracle": "Actual native pre-spawn head + exact TWO control rows; actual startup-grade row verified, empty initial control prefix verified, no Source2->3 count patch.",
+  "preserved": "All immediate STOP/RAM-before-DB-release, final public/refusal/lifetime/physical checks and functional budget remain.",
+  "first16_valid_retained": true,
+  "CF03_still_UNRUN": true
+}

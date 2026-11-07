@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train6d",
+ "label": "GATE6H-A-cb8a8b9da",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "GATE6H-A-cb8a8b9da",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T07:13:02Z",
+  "head": "cb8a8b9da8e7da46934788238b43d8091c3535bd",
+  "tree": "1e53c44728299c2d29340ee30d4e91ee69fa3961",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "84002e323f5055bcc4d29ae148325d5e7afb3534523b5d2a9da3d94f609dc594"
+ },
+ "after": {
+  "utc": "2026-11-07T07:14:52Z",
+  "head": "cb8a8b9da8e7da46934788238b43d8091c3535bd",
+  "tree": "1e53c44728299c2d29340ee30d4e91ee69fa3961",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "84002e323f5055bcc4d29ae148325d5e7afb3534523b5d2a9da3d94f609dc594"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/scaffold/test_linux_gate.py::test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume[A]",
+  "  - failed: tests/unit/scaffold/test_linux_gate.py::test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume[B]",
+  "RED GATE6H-A-cb8a8b9da: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

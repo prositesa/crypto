@@ -1,0 +1,35 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 2 files left unchanged\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 3 source files\n"
+  }
+]

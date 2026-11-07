@@ -1,0 +1,14 @@
+{
+  "source": "d3f94320e24b8fd5ed81e45aeaf6777daea29c79",
+  "module": "src\\trader\\recon\\recon.py",
+  "module_sha256": "21f0e8aa1afc2fbec200b90dfc52953ecd72966c3eb600be151a194b7466d7ef",
+  "required_candidates_present": [
+    "EXCESS_CLOSE/LGU/3",
+    "EMERGENCY/LGU/3"
+  ],
+  "literal_tuple_ast": "AnnAssign(target=Name(id='_REDUCE_ONLY_CANDIDATES', ctx=Store()), annotation=Name(id='Final', ctx=Load()), value=Tuple(elts=[Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EMERGENCY', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='EMG', ctx=Load()), Constant(value=0)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EMERGENCY', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='BKP', ctx=Load()), Constant(value=1)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EMERGENCY', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='BRC', ctx=Load()), Constant(value=2)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='LIQ_REDUCE', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='LQR', ctx=Load()), Constant(value=0)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='KILL_FLATTEN', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='KFL', ctx=Load()), Constant(value=0)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EXCESS_CLOSE', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='XSC', ctx=Load()), Constant(value=0)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EXCESS_CLOSE', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='LGU', ctx=Load()), Constant(value=3)], ctx=Load()), Tuple(elts=[Attribute(value=Name(id='DispatchPurpose', ctx=Load()), attr='EMERGENCY', ctx=Load()), Attribute(value=Name(id='ClientIdRole', ctx=Load()), attr='LGU', ctx=Load()), Constant(value=3)], ctx=Load())], ctx=Load()), simple=1)",
+  "test": "test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+  "test_file_sha256": "c55999377f21cd8b2d985660279d0eaec5720342338fad2627dbc7023f5308a6",
+  "test_function_ast_sha256": "c5b98621affb2a76fe2210800d895f05f59ec251cb19b8949e21d005da978b68",
+  "disposition": "Already in actual source; no duplicate add/POST/ledger write. Prior focused source5ade N13 controls are bounded old-input evidence only. H1 lost-commit actual entry and H4-D8 actual OMS close remain consumed native integration obligations, not satisfied by generic Engine/SIM N13 tests."
+}

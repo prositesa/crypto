@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4cd8999b-d4c-2",
+ "label": "mv21-staged-1b1b9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "mv21-staged-1b1b9-A",
+  "--",
+  "tests/unit/sys/venues",
+  "tests/architecture",
+  "tests/unit/boundary"
+ ],
+ "before": {
+  "utc": "2026-11-07T07:19:04Z",
+  "head": "1b1b9077147f68850ab26e330dce1112583f1067",
+  "tree": "46748be50892b61b8caf712027ef60c036a49e64",
+  "status_porcelain": [],
+  "tracked_files": 2215,
+  "tracked_index_sha256": "0b0c5ae482b07f0d3e1f566d2904a4782466f142e4a8a5141247baa3aa8b8077"
+ },
+ "after": {
+  "utc": "2026-11-07T07:33:22Z",
+  "head": "1b1b9077147f68850ab26e330dce1112583f1067",
+  "tree": "46748be50892b61b8caf712027ef60c036a49e64",
+  "status_porcelain": [],
+  "tracked_files": 2215,
+  "tracked_index_sha256": "0b0c5ae482b07f0d3e1f566d2904a4782466f142e4a8a5141247baa3aa8b8077"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN mv21-staged-1b1b9-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

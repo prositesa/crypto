@@ -1,0 +1,22 @@
+{
+  "basis": "93b09414eb48fab8bf9bff2b5b908ba895e1f4e1",
+  "status": "REGISTERED_SCOPE_CUSTODY_AUTHORED_PLACEHOLDER_UNCHANGED",
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "before": "51c9e5d40793a001ab1fd3a4684dd1be065acc436f124d0e9ced9d44e040f788",
+      "after": "ab92f32c2587b4508c6c7b430426f7dd969546965e02494551a86d9edeccbb5a"
+    },
+    "tests/unit/recon/test_recon_fakebinance.py": {
+      "before": "679219f6203750ea344b9ab22824ec4fbabc1a197f5617e9c7665be5b9b74820",
+      "after": "9bf17e71f43d6b94f4d6623b0b666452af2b3c8464cd392f8c4ea320f13548a7"
+    }
+  },
+  "native": "UNRUN",
+  "new_selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation"
+  ],
+  "selection_note": "New partial real two-scope refusal before any worker; complete private binding then starts and reads through the same one actual source. Existing no-restoration/financial invariants remain. No false late/uncertain retry.",
+  "temporary_load_fence": "Root total2 Docker slots; no native dispatch without coordination; no full gate",
+  "remaining_empty_shortcut_suppliers": "same root ledger/cash holds +all retained physical owners/guard queue/slot and strict full native inventory still required; no placeholder alteration yet",
+  "all_prior_test_nodes_exact": 8
+}

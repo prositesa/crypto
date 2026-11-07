@@ -1,0 +1,104 @@
+[
+  {
+    "cid": "c6eec3ff1725",
+    "command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=B",
+      "pytest",
+      "--",
+      "tests/unit/sys/venues",
+      "tests/architecture",
+      "tests/unit/boundary"
+    ],
+    "labels": {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "mv21-staged-1b1b9-B",
+      "trader.linux-gate.step": "pytest-B"
+    }
+  },
+  {
+    "cid": "90cd07a77f14",
+    "command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=A",
+      "pytest",
+      "--",
+      "tests/unit/deploy",
+      "tests/architecture"
+    ],
+    "labels": {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "f29-review-662da30-A",
+      "trader.linux-gate.step": "pytest-A"
+    }
+  },
+  {
+    "cid": "4e09ea5e7d9b",
+    "command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=A",
+      "pytest",
+      "--",
+      "tests/unit/sys/venues",
+      "tests/architecture",
+      "tests/unit/boundary"
+    ],
+    "labels": {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "mv21-staged-1b1b9-A",
+      "trader.linux-gate.step": "pytest-A"
+    }
+  },
+  {
+    "cid": "a013e3ec461e",
+    "command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=21630",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=A",
+      "pytest",
+      "--",
+      "tests/unit/scaffold",
+      "tests/architecture"
+    ],
+    "labels": {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "GATE6H-A-021342f9c",
+      "trader.linux-gate.step": "pytest-A"
+    }
+  }
+]

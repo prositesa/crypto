@@ -1,0 +1,27 @@
+{
+  "production_unchanged": true,
+  "only_failed_test_changed": [
+    "test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked"
+  ],
+  "source_pins": {
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/runtime.py": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+    "src/trader/store/writer_thread.py": "db1f08400f15ff82cf977e4fda1c894042dff0a032d0fd6bfa19d67d88a8bba0",
+    "src/trader/store/connection.py": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/grade.py": "aca5d0532ad63a48f09d9d1333ec57681df5b2263f29995fff456b9d322db6a7"
+  },
+  "API_map": {
+    "source_startup": "runtime.py110-129: original open_writer owner.call(AuditLog.append SQLITE_STARTUP_GRADE) before _core exposure.",
+    "verified_head": "audit_db.py216 verify() -> full _verify_after from genesis; existing hash/seq/payload checks; returned AuditHead.sequence checked against actual before.",
+    "exact_action": "connection.py420 WriterConnection.query executes fixed SELECT action FROM audit_log WHERE seq=? on its native owned connection; seq/action columns actual 0001_core.sql20-33. No dotted-prefix grammar involved.",
+    "payload": "audit_db.py321 payload(sequence) uses original fixed payload_json WHERE seq=? + strict JSON mapping; observed grade ts matches actual owner Clock.",
+    "ownership": "writer_thread.py220 call validates finite wait; _submit_work -> _work requires exact owning thread + FULL; fixed query is executed inside same actual writer callback, no raw/secondary connection.",
+    "old_refusal": "audit_db.py305 rows_with_prefix requires ASCII string ending dot. Old refusal stays byte-exact; no synthetic dot, new SQL API or production change.",
+    "actual_payload_timestamp": "runtime._make_store Store(self.clock) -> Store.grade store.py241 passes its actual Clock.now_utc_ns to grade_release -> SqliteGradeRecord.ts_utc_ns -> to_audit_payload model_dump JSON. Thus fixture ManualClock stamp assertion is source-backed, not guessed."
+  },
+  "semantics": "Capture native head, authenticate actual constructor row, then require exact +2 control actions and STOP payload; all concurrency/final/physical assertions retained.",
+  "first16_kept": true,
+  "new_native_or_freeze": "NOT STARTED; Root patch/API review required"
+}

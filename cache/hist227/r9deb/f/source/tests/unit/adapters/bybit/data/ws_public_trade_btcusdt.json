@@ -1,0 +1,61 @@
+{
+ "header": {
+  "source_url": "wss://stream.bybit.com/v5/public/linear",
+  "params": {
+   "op": "subscribe",
+   "req_id": "sub-trade",
+   "args": [
+    "publicTrade.BTCUSDT"
+   ]
+  },
+  "captured_utc": "2026-10-15T23:07:21.915Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Connection": "upgrade",
+   "Date": "Thu, 15 Oct 2026 23:07:20 GMT",
+   "Upgrade": "websocket",
+   "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_no_context_takeover",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": true,
+  "note": "publicTrade.BTCUSDT: first 12 frames; every frame is type 'snapshot' with a list of trades {T, s, S, v, p, L, i, BT, RPI, seq}.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105641915,
+  "end_local_ms": 1792105700153,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 264,
+   "trades": 1085,
+   "trade_keys": [
+    "BT",
+    "L",
+    "RPI",
+    "S",
+    "T",
+    "i",
+    "p",
+    "s",
+    "seq",
+    "v"
+   ]
+  },
+  "frames_kept": 12
+ },
+ "frames": [
+  {"t":1792105646777,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105645501,"data":[{"T":1792105645500,"s":"BTCUSDT","S":"Sell","v":"0.001","p":"82259.20","L":"MinusTick","i":"e5f9ddd4-ae55-5511-990e-8c9d2ec58069","BT":false,"RPI":false,"seq":826695186634}]}},
+  {"t":1792105648697,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105647420,"data":[{"T":1792105647420,"s":"BTCUSDT","S":"Sell","v":"0.011","p":"82259.20","L":"ZeroMinusTick","i":"ce9e84a3-bced-5631-bd5d-3d8bcb91ef29","BT":false,"RPI":false,"seq":826695190679}]}},
+  {"t":1792105649364,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105648088,"data":[{"T":1792105648087,"s":"BTCUSDT","S":"Buy","v":"0.001","p":"82259.30","L":"PlusTick","i":"3b75528e-0b78-5592-b1a6-67af99100df3","BT":false,"RPI":false,"seq":826695191889}]}},
+  {"t":1792105651627,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105650351,"data":[{"T":1792105650350,"s":"BTCUSDT","S":"Buy","v":"0.006","p":"82259.30","L":"ZeroPlusTick","i":"8df1a8dd-95ec-5628-92a3-07194fec8fda","BT":false,"RPI":false,"seq":826695196967}]}},
+  {"t":1792105652769,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105651492,"data":[{"T":1792105651491,"s":"BTCUSDT","S":"Buy","v":"0.014","p":"82259.30","L":"ZeroPlusTick","i":"a09b048b-ab5f-5a02-be7e-e9caa52d6442","BT":false,"RPI":false,"seq":826695203541}]}},
+  {"t":1792105653332,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652056,"data":[{"T":1792105652055,"s":"BTCUSDT","S":"Sell","v":"0.006","p":"82259.20","L":"MinusTick","i":"b6c1e328-03b2-5cb3-b3e8-9c84215ce004","BT":false,"RPI":false,"seq":826695208080}]}},
+  {"t":1792105654170,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652895,"data":[{"T":1792105652894,"s":"BTCUSDT","S":"Sell","v":"0.008","p":"82259.20","L":"ZeroMinusTick","i":"5713d033-efc4-5347-ad7f-f77fff4ecd51","BT":false,"RPI":false,"seq":826695212928}]}},
+  {"t":1792105654171,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652895,"data":[{"T":1792105652895,"s":"BTCUSDT","S":"Sell","v":"0.030","p":"82259.20","L":"ZeroMinusTick","i":"ca07c7e2-464a-510f-97e2-67afa4414904","BT":false,"RPI":false,"seq":826695212956}]}},
+  {"t":1792105654171,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652896,"data":[{"T":1792105652895,"s":"BTCUSDT","S":"Sell","v":"0.001","p":"82259.20","L":"ZeroMinusTick","i":"c0946311-8a19-5e0e-97c4-4be868121e86","BT":false,"RPI":false,"seq":826695212958}]}},
+  {"t":1792105654180,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652904,"data":[{"T":1792105652904,"s":"BTCUSDT","S":"Sell","v":"0.035","p":"82259.20","L":"ZeroMinusTick","i":"0ebfcc6e-2e01-5049-aa73-ba0f2b51a91b","BT":false,"RPI":false,"seq":826695213306}]}},
+  {"t":1792105654180,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652905,"data":[{"T":1792105652904,"s":"BTCUSDT","S":"Sell","v":"0.016","p":"82259.20","L":"ZeroMinusTick","i":"6fd7cd0c-0790-5e60-9292-b6dc7aa33ced","BT":false,"RPI":false,"seq":826695213308}]}},
+  {"t":1792105654181,"msg":{"topic":"publicTrade.BTCUSDT","type":"snapshot","ts":1792105652905,"data":[{"T":1792105652904,"s":"BTCUSDT","S":"Sell","v":"0.062","p":"82259.20","L":"ZeroMinusTick","i":"e6700138-569f-5848-b2b1-8aebbfca5a48","BT":false,"RPI":false,"seq":826695213315}]}}
+ ]
+}

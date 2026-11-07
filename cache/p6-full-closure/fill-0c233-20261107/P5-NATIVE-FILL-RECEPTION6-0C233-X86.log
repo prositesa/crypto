@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_recon_fakebinance.py::test_fill_response_is_captured_before_later_history_and_retired_with_original_pass tests/unit/service/test_native_recon_adoption.py::test_native_fill_capture_refuses_response_data_without_actual_bound_pass tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration
+......                                                                   [100%]
+6 passed in 14.46s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T07:47:10.296665+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 196056, "steps": {"snapshot": {"exit": 0, "seconds": 35.0, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 17.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-NATIVE-FILL-RECEPTION6-0C233-X86: pytest-A

@@ -1,0 +1,43 @@
+[
+  {
+    "argv": [
+      "ruff.exe",
+      "format",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 1 file left unchanged\n"
+  },
+  {
+    "argv": [
+      "ruff.exe",
+      "check",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "ruff.exe",
+      "format",
+      "--check",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "argv": [
+      "mypy.exe",
+      "--strict",
+      "src/trader/execution/guard.py",
+      "tests/unit/execution/test_guard_jobs.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

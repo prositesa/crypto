@@ -1,0 +1,5 @@
+Cache WIP, not adopted or ready.
+Capture occurs before original _remember, because keep=stable_reads_required-1 evicts prior native history.
+Actual observed_local identity is Source-owned; judged_local is original _judge output (not base), so L0 compare(data.local,data.read,data.policy)==verdicts remains exact.
+Original legacy history/report/adopt/quarantine/repair/account order stays intact. Native mode commits all staged rows before repair, then reuses exact opaque account facts.
+No source/HEAD/index was changed by cache authorship.

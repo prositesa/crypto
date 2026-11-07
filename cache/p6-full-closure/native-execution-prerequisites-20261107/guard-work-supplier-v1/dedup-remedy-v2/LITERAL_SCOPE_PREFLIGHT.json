@@ -1,0 +1,143 @@
+{
+  "exact_selector_tuple": [
+    "tests/unit/execution/test_guard_jobs.py",
+    "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+    "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+  ],
+  "tuple_sha256": "999e3ee3deda740b2907270fd42d1a6886f0a65d7508df91d857fe56213bf640",
+  "cases": 32,
+  "functions": [
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_protect_job_places_and_verifies_the_stop",
+      "literal_cases": 1,
+      "node_ast_sha256": "0ad925c8a565338a79c089cbb74e8074912bd2c450fbb8ea35c55cb732fbe6ad"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_backstop_job_closes_after_the_hold_without_progress",
+      "literal_cases": 1,
+      "node_ast_sha256": "d3286c381d8aac0f8fd41e13de1b8878da55a6c2b506c653dc4cd3a73592ed07"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_breach_action_closes_reduce_only",
+      "literal_cases": 1,
+      "node_ast_sha256": "77648b6eab8c8d375abff87d97857cc340beaecaa9799467095c703fd651d6e9"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_liq_reduce_job_uses_the_configured_fraction",
+      "literal_cases": 1,
+      "node_ast_sha256": "b488074046936b66134f5be3ecf47fa3ee4f3a360dbace851ca0b98d40ebaac9"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_outage_policy_holds_a_protected_trade_and_closes_nothing",
+      "literal_cases": 1,
+      "node_ast_sha256": "ed2baafd031358fa64a4f01b667e0b1500dc357978f6352059700cf18b9847b5"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_kill_with_flatten_closes_every_own_trade_of_the_book",
+      "literal_cases": 1,
+      "node_ast_sha256": "0252b8bd02543687a609f081486ddc07baa31af1c10f6dd925a3472f1f2605b5"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_kill_without_flatten_or_of_another_book_closes_nothing",
+      "literal_cases": 1,
+      "node_ast_sha256": "fa63f4370d7df4759a9e7a6325c843ed97d99a34e114ccb4e3a11c293d08d01c"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_entry_gate_cancel_is_by_own_client_id_and_never_resent",
+      "literal_cases": 1,
+      "node_ast_sha256": "938c5bded308271a8c3af922a3c8dd324a6f21aa94005028ddf7ae585d6358a5"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_foreign_client_ids_are_refused_as_entry_targets",
+      "literal_cases": 1,
+      "node_ast_sha256": "2da6602b77c9212ea03efced24373c2ebdac542352da919806d6fd273ce3f765"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_jobs_run_most_protective_first_and_only_when_due",
+      "literal_cases": 1,
+      "node_ast_sha256": "6aed3a9bb87f52c62bc6bcf3c573f197d9fec33a525420b657847834ba949965"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_coinm_protection_is_polled_on_its_own_cadence",
+      "literal_cases": 1,
+      "node_ast_sha256": "92236173b288326273324aa8bfd75c42e8c449fa5e92ebac7c1d8a07a07431c0"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_guard_composition_refuses_foreign_parts",
+      "literal_cases": 1,
+      "node_ast_sha256": "a68bd10b2e79930d0ecf50f2d8c2e5c518ed09ad9ffb0ff72442256876784ef9"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition",
+      "literal_cases": 4,
+      "node_ast_sha256": "69e6ab21b2e6b0276b139d69aa1f181fd2fc62f4d99a5fe04a40ee73ec8233fa"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_no_bulk_cancel_dead_man_or_margin_add_path",
+      "literal_cases": 3,
+      "node_ast_sha256": "cdd0a01d8a592b80454525400742f4fd7841edb7346b384a14450cd43949eedc"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_entry_cancel_that_never_left_goes_again_under_its_next_attempt",
+      "literal_cases": 1,
+      "node_ast_sha256": "07c32f4a7ee6bc49bf1f74d8d73d504909596bbb511f1d2fbb4f43a960d62c46"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_a_job_that_raises_never_drops_the_other_due_jobs",
+      "literal_cases": 1,
+      "node_ast_sha256": "f7b6fb186dc848f540197a515a84802f054a12b7e2e9b8237bb20b04a4438e6e"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_one_trade_fault_in_the_tick_never_stops_another_trade",
+      "literal_cases": 1,
+      "node_ast_sha256": "f3971e244485d32e84ef7a5ddc8cef718219a17b819d997600e7bb237c4ad899"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_cleanup_cancel_that_never_left_is_owed_and_sent_at_the_next_tick",
+      "literal_cases": 1,
+      "node_ast_sha256": "17a01fb79d02ccf2c22dabbcff321d496bc9c79ef638b5a145933aa21383ea27"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_retains_popped_batch_until_original_run_completes",
+      "literal_cases": 1,
+      "node_ast_sha256": "0d7b5154945201f254ab6285c4624c8bd0971fd3d555ebd7c6e29ac5a9c502c6"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs",
+      "literal_cases": 1,
+      "node_ast_sha256": "375eb0ca97b6a7bef99c519b7c140ac0178ac87685b3bb4c32b7a61b54527f22"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_late_original_completion_stays_active_until_task_retires",
+      "literal_cases": 1,
+      "node_ast_sha256": "79723bdc3471c0a00810a962797e5b7b5c38e502f19c8d02e38a111e247654b3"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible",
+      "literal_cases": 1,
+      "node_ast_sha256": "290362a002b3d73059c99e83f74c3db76f2278f20a9a00cb6cfb9b13b30b2f6e"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_poll_work_remains_visible_after_interrupted_original_verification",
+      "literal_cases": 2,
+      "node_ast_sha256": "7e19377e74b4b96e8ee0c1f6641435d038ccef871d59e3f464520f22eacde840"
+    },
+    {
+      "selector": "tests/unit/execution/test_guard_jobs.py::test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task",
+      "literal_cases": 1,
+      "node_ast_sha256": "957bdb1b39f3453e75fccdb2ce65969993e1f0d34c76f5f7d4c9debe03c2ed69"
+    },
+    {
+      "selector": "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+      "literal_cases": 1,
+      "node_ast_sha256": "ba911b02458ea86663a7215a03efa31fbb8ff8e1fbae61392891ced18260ff7f"
+    },
+    {
+      "selector": "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time",
+      "literal_cases": 1,
+      "node_ast_sha256": "137dc92a2358a4cedf54ee2ded0823bc27782651e8e480a2db26e3783e1e522b"
+    }
+  ],
+  "reserved_request": "ABSENT",
+  "imports_or_execution": false
+}

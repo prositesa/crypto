@@ -1,0 +1,29 @@
+{
+  "basis": "82bbb22494f1cb7fdd1ec924b2bdd69b89e9baac",
+  "old_native": "RED1PASS2FAIL raw0b29ae0ede4003ca4e34b7e7c6733672be989af847655400a7e94be502a1f6f3",
+  "cause": "Actual new source called public bounded Writer API from its owner thread; original BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF correctly refused",
+  "remedy": "shared exact original snapshot callback body on actual WriterConnection; original public bounded read preserved; private owned read uses original unbounded callback completion inside retained owner. No Writer guard/budget change.",
+  "exact_old_callback_body_with_only_added_native_writer_guard": true,
+  "all_other_store_methods_exact": true,
+  "H5_rows": {
+    "tests\\hardening\\h5\\rows\\assembly.json": "9c88931c83d30eebad322dfd12d0101bc3ba60a1e1318ce629ea83f2d32ab38b",
+    "tests\\hardening\\h5\\rows\\exec.json": "221acbe885c24fa8a1368117d824dfbf728666e2b26faedddc3175d36438e1fe",
+    "tests\\hardening\\h5\\rows\\gate.json": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+    "tests\\hardening\\h5\\rows\\h1.json": "73ff3763c518300860137abca05114e3dfb04aaeb3deeab30d92375a033ff118",
+    "tests\\hardening\\h5\\rows\\hsuites.json": "cb021fffd07f90c15d6afdb934ce18b468ce84bc6bfbcdce8c164e3290907433",
+    "tests\\hardening\\h5\\rows\\m5.json": "bcb21adf39d59c4dc5ba1cff2701c08aac1b205f0829d4209d4df5f2af960ac9",
+    "tests\\hardening\\h5\\rows\\protect.json": "8fbad7a5f278c6c6718f250bd6baa7a9196752f5be85663173f80c008905241e",
+    "tests\\hardening\\h5\\rows\\recon.json": "0dd26ffae9c90ac33575d5cf46e6902014a019fed8cb4b5fd4a48b1d6a3471dd",
+    "tests\\hardening\\h5\\fixtures\\rows\\self.json": "10eb8520306a88af173f653e16a2baef1a1e185e2d0ee2a304c88e78ea9ec544"
+  },
+  "H5_targeted_rows": [],
+  "tests_unchanged": true,
+  "native": "UNRUN",
+  "statics": "Ruff/format/strict mypy PASS2",
+  "placeholder": "UNCHANGED_PENDING",
+  "failed_selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_source_refuses_missing_registered_scope_before_worker_allocation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "no_replay": "Guard supplier1 passed on82b; _inventory_pending/public inventory/guard model and inputs exact and not selected again."
+}

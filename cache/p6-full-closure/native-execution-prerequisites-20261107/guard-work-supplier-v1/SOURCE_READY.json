@@ -1,0 +1,31 @@
+{
+  "head": "696587a7843071a099f1f66a8168462a58b6ac57",
+  "source_paths": {
+    "src/trader/execution/guard.py": "daeae6885e45e796e30d5a40887a657492d514d46a19bea9352d392364e8b611",
+    "tests/unit/execution/test_guard_jobs.py": "f596cdb93d4b31f43a88960b43850dac0f23c21394d4d085f06590fa66a94429"
+  },
+  "statics": "two-file Ruff/format/strict mypy PASS; actual task-src import32 PASS",
+  "native": "UNRUN",
+  "api": {
+    "method": "Guard.work_snapshot()",
+    "snapshot": [
+      "owner",
+      "queued",
+      "active",
+      "uncertain",
+      "faulted"
+    ],
+    "work": [
+      "task",
+      "jobs",
+      "trades"
+    ]
+  },
+  "scope": "same PR134 actual native local-work supplier only",
+  "limitations": [
+    "Source owner and all SQL/native debts still require P6 consumer validation",
+    "Empty snapshot never restoration/approval",
+    "No clear-debt or new task/pool",
+    "No full phase acceptance"
+  ]
+}

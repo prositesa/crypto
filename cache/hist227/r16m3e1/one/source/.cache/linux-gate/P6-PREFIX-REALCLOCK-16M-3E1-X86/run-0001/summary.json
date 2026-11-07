@@ -1,0 +1,40 @@
+{
+ "label": "P6-PREFIX-REALCLOCK-16M-3E1-X86",
+ "head": "3e13823977c3f92b4cf09a35358bc1591ee4c6fc",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T07:30:44.014843+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 253232,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 63.1,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 22.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

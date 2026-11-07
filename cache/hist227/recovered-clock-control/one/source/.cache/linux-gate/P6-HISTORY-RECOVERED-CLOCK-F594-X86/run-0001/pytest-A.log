@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_control_runtime.py::test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery _
+
+tmp_path = PosixPath('/scratch/basetemp/test_physical_stop_after_grant0')
+
+    def test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery(
+        tmp_path: Path,
+    ) -> None:
+        """Real stored chronology; recovered UTC/recovery flag are DATA, not E13 proof."""
+        directory = tmp_path / "recovered-clock-history"
+        record = _native_history_fixture(directory, older_note=False)
+        before_files = _history_bytes(directory)
+        with _history_native_owners(directory, 400) as (store, ej, at):
+            before = _history_sequence(store)
+            with closing(ControlRuntime(store, ej, at)) as runtime:
+                state = runtime.authority
+                assert runtime._fallback is not None
+                rows = runtime._fallback.control_rows()
+                assert len(rows) == 1
+                assert rows[0][1]["command"] == "STOP"
+                assert rows[0][1]["lva_id"] is None
+                assert rows[0][1]["at_utc_ns"] == START_NS + 200
+                assert rows[0][1]["at_utc_ns"] < record.minted_utc_ns < at.now_utc_ns()
+                restored = state.restore(
+                    record, recovery_passed=True, current_consent_id=record.consent_id
+                )
+                after = _history_sequence(store)
+                after_files = _history_bytes(directory)
+                # Evaluate all actual observations before the expected permission refusal.
+                assert after_files == before_files
+>               assert not restored, (restored, state.live_authorized, after - before)
+E               AssertionError: (True, True, 1)
+E               assert not True
+
+tests/unit/service/test_control_runtime.py:428: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_control_runtime.py::test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery
+1 failed in 12.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T05:35:56.721496+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175360, "steps": {"snapshot": {"exit": 0, "seconds": 36.4, "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}", "files": 2468, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 15.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_control_runtime.py::test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery", "kind": "failed", "fingerprint": "d27c4422e46dd48f25d9c5c30c8ab7aa27a130d4cc4fb4debd0eafcf66b355b0", "lines": ["E               AssertionError: (True, True, 1)", "E               assert not True"]}], "skips": {}, "skip_ids": {}}}}}

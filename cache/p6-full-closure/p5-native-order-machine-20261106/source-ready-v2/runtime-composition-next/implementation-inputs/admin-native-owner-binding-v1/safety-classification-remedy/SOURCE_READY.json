@@ -1,0 +1,55 @@
+{
+  "source_head": "fa631a3ede3e371de8b556f6ac44f8de22cf2a46",
+  "basis": "86584dcc34aa5b1300619cb84e3be7ecc34b8a5d",
+  "owner": "UID same PR134",
+  "author": "STOPPED on these four source/test paths pending Root review",
+  "paths": {
+    "src/trader/sys/service/admin_composition.py": {
+      "sha256": "8300de58f9969e07c9efad902d017b9013e5ee8ebbcb013aef4e0d66269b2140",
+      "changed_original_named_nodes": [
+        "_AdminLifetime",
+        "_AdminLifetime.__init__",
+        "_AdminLifetime._prepare",
+        "_AdminLifetime._retire",
+        "AdminServerFactory"
+      ],
+      "old_named_nodes_preserved": 19,
+      "old_assertions": null
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "changed_original_named_nodes": [
+        "_start_execution"
+      ],
+      "old_named_nodes_preserved": 58,
+      "old_assertions": null
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "changed_original_named_nodes": [
+        "test_actual_native_metadata_snapshot_and_integrity_retirement"
+      ],
+      "old_named_nodes_preserved": 18,
+      "old_assertions": "source-order subsequence exact"
+    },
+    "tests/unit/service/test_app.py": {
+      "sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+      "changed_original_named_nodes": [
+        "test_native_default_public_reads_survive_missing_execution_without_effect_authority"
+      ],
+      "old_named_nodes_preserved": 57,
+      "old_assertions": "source-order subsequence exact"
+    }
+  },
+  "checks": "FINAL_SOURCE_CHECKS.json all0 /32 import contracts",
+  "inverse": "INVERSE_AND_SELECTOR_PROOF.json exact legacy/custom/old assertions; no production function move",
+  "proposed_first_native_cases": 15,
+  "selectors": "SELECTORS.txt",
+  "native": "UNRUN; Root only after source review/coordination, max2 Docker slots",
+  "not_complete": [
+    "actual aggregate/PAPER issuer",
+    "native source controls",
+    "current full/ARM/phase gates/review/deployment"
+  ],
+  "next": "ordinary write-profile086f dependency integration only after this frozen source; keep these four pins exact"
+}

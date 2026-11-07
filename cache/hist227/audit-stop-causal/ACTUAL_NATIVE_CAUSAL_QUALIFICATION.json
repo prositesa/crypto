@@ -1,0 +1,24 @@
+{
+  "source": "58b7df1a4aaa67282b2b0e76b3545ff9125a7303",
+  "raw_sha256": "2c8b93b405b2c09cb1b34f562923c45a46af9695af6b6d9c4cd048e830e2b73c",
+  "actual_failure": [
+    {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication",
+      "kind": "failed",
+      "fingerprint": "6134e20671a4728cf4f46ce66a91e6efd18516b94c6f3c1f4aa0b1cb59081d02",
+      "lines": [
+        "E           AssertionError: (True, False, 1, 0)",
+        "E           assert not True",
+        "E            +  where True = <trader.sys.control.authority.AuthorityState object at 0x?>.live_authorized"
+      ]
+    }
+  ],
+  "actual_native_stop_before_ram": true,
+  "audit_delta": 2,
+  "fallback_bytes_unchanged": true,
+  "all_afterguards_held": true,
+  "owned_container_absent": true,
+  "source_relation": "Direct58b7 actual run, not a relabeled ca60 execution. ca60 class schedule source-related via optional-capability runtime inverse.",
+  "deployed_global_issuer_proof": false,
+  "phase_accepted": false
+}

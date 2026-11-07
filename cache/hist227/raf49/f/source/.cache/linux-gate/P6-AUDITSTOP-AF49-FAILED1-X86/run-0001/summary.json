@@ -1,0 +1,40 @@
+{
+ "label": "P6-AUDITSTOP-AF49-FAILED1-X86",
+ "head": "af49ee15d7fe8a156a91a1cff6d0befb619b5112",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T07:06:19.448800+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 172544,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 53.7,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 10.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

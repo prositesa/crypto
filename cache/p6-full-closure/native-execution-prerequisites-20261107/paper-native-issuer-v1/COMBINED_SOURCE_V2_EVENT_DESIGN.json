@@ -1,0 +1,124 @@
+{
+  "status": "DESIGN_FOR_ROOT_TECHNICAL_REVIEW_ONLY; source not authored",
+  "basis": "f873795e5; preserved aggregate90e048; Root a20cc7296; rejected old-cut proposal retained",
+  "principle": "A genuine combined PAPER publication advances current risk/H1/cash/context root while retaining byte-exact original economic PaperFinancialCut. A real venue economic transition still uses original derive_financial and its own actual capture. No fake/no-op venue transition, new ledger engine, valuation/as-of refresh or lossless-cash weakening.",
+  "new_source_model": {
+    "name": "NativePaperSourceV2 (separate explicit class; NativePaperSource v1 unchanged)",
+    "closed_fields": {
+      "version": "literal int2",
+      "economic_source": "exact canonical existing NativePaperSource v1 (original cut_json/policy_json)",
+      "economic_event_id": "actual original financial event_id from same paper.db outbox",
+      "economic_audit_sequence": "actual original financial audit row index",
+      "risk_publication_id": "actual current combined PAPER risk event_id, never a hash-only approval",
+      "risk_revision": "actual original book revision",
+      "risk_audit_head": "actual original native risk audit head",
+      "risk_ledger": "original ReservationLedger exact current native risk snapshot; no alternative ledger algorithm"
+    },
+    "validation": "strict/extraforbid; canonical old source; book PAPER only; each historical economic reservation spec/binding must agree with same retained original in current H1 and proven original event-prefix; no missing/foreign/conflicting item. Pure shape does not prove native custody.",
+    "owner": "actual PaperRiskRepository captures original PaperRepository financial publication + current risk root in ONE actual writer snapshot; return held native object retains owner/writer/Clock/root/task and exact predecessor.",
+    "projection": "V1 path exact. V2 projection retains original economic cut/accounts/cash/valuation and exposes separately named effective reservation_ledger from current risk root. Native account source hash binds combined source; numeric/economic fields and as_of remain old originals."
+  },
+  "context": {
+    "proposal": "Keep canonical DecisionContextV3 envelope, admit explicit source.version2 through a strict source-version union. Source1/V3 canonical bytes and math stay exact. New issuer accepts ONLY source2 with actual current native owner; uninstalled Memory refuses both.",
+    "bindings": "Context native source/guard record/current reservation views must match the same combined roots; original pre-state/admission revision/audit head, three external context/release/record anchors and independent approval replay stay mandatory.",
+    "guard": "New native guard record version2 for source2; old native guard record1 unchanged. GR1 economic calculation remains from original economic account and original policy; current H1 enters original risk inputs separately. No freshness update or favorable canary/authority default.",
+    "no_recursion": "Source contains bounded root citations and original ledger snapshot, not full history of receipts/contexts; current receipt cites predecessor publication, never its own event digest."
+  },
+  "event": {
+    "kind": "PAPER_RISK_PUBLICATION_V1",
+    "audit_action": "PAPER_RISK_PUBLICATION",
+    "audit_context": [
+      "SYSTEM",
+      "paper.risk",
+      "PAPER"
+    ],
+    "closed_payload": {
+      "format": "trader.paper-risk-publication.v1",
+      "operation": "GENESIS | RISK | ENTRY | LIFECYCLE | JOURNAL | ECONOMIC",
+      "parent_publication_id": "actual preceding combined outbox event_id, null only GENESIS",
+      "policy_sha256": "exact original installed PaperFinancialPolicy hash",
+      "economic_event_id": "actual current original PAPER_FINANCIAL_V1 event_id",
+      "economic_audit_sequence": "its actual original audited row",
+      "economic_cut_sha256": "digest of independently replayed original economic cut",
+      "risk_codec": "ROOT | STEP | UNCHANGED",
+      "risk_json": "canonical original native root/step bytes or null for unchanged",
+      "risk_payload_sha256": "digest of exact risk_json, null only unchanged",
+      "risk_audit_sequences": "exact actual appended original risk record audit indices, empty only no new risk records",
+      "dispatch_previous_sha256": "original prior native DispatchRecord digest, null only first/no dispatch",
+      "dispatch_json": "canonical original DispatchRecord or null; no invented ACK/result",
+      "effects": "literal empty object"
+    },
+    "schema_proof": "0002_paper.sql already has original append-only audit_log/event_outbox, native payload hashes/sequences/FK and PAPER scope. outbox_pending admits this fixed alphanumeric/underscore kind. No migration/new table/connection needed for this chosen audited event codec.",
+    "event_id": "use original outbox_pending derivation (kind/audit_seq/payload hash); no custom self-referential event digest"
+  },
+  "commit_order": [
+    {
+      "step": 1,
+      "action": "Actual owner installs only over same original paper.db FULL Writer/PaperRepository/FinancialRepository and actual existing policy. New GENESIS requires genuinely audited complete original flat native genesis and empty owned H1; unknown existing economic execution history without risk history refuses."
+    },
+    {
+      "step": 2,
+      "action": "Capture current combined publication, original economic event/cut, original risk root/book stamp/H1/cash/context source and actual policy/Clock. Prepare using original risk/H1/cash algorithms; stage once before await. No root/SQL lock held while awaiting a callback that needs it."
+    },
+    {
+      "step": 3,
+      "action": "ONE existing WriterThread.run callback: check original native FULL/file/lock/method/Clock; replay/verify original PaperRepository and native combined suffix; compare actual stored parent event +economic event +risk revision/audit head, not just in-memory/hash watermark."
+    },
+    {
+      "step": 4,
+      "action": "Revalidate original context/release/record/seals/cash/current H1 against actual predecessor and original policy fees/guard. Append actual risk records via original AuditLog.append_pending with risk_record_hash association. Original Memory/V1/V3 and LIVE boundaries remain closed outside genuine source2 owner."
+    },
+    {
+      "step": 5,
+      "action": "Append ONE fixed combined event via original audit/outbox in SAME writer.transaction. Risk root/receipt/context/cash/H1 and current original economic citation advance atomically. Existing economic cut bytes are untouched; the combined successor is the explicit new financial/risk snapshot."
+    },
+    {
+      "step": 6,
+      "action": "Only after FULL transaction exits install whole canonical native publication/result; no candidate visible before commit. Observe same actual native job; cancellation/late result retains debt, issues no approval and cannot repeat a transaction."
+    },
+    {
+      "step": 7,
+      "action": "A real subsequent PaperVenue transition keeps original PaperRepository._commit_pending and original FinancialRepository.propose/publish_pending. If native issuer is installed, co-append ECONOMIC combined publication referencing that actual new financial event and current risk root IN THE SAME existing FULL transaction before reply/events. Failure rolls back all; uninstalled legacy behavior unchanged."
+    }
+  ],
+  "replay_order": [
+    "Original full AuditLog verification +actual outbox order and native mirrors first.",
+    "Keep original PAPER_TRANSITION/PAPER_FINANCIAL_V1 replay unchanged; reject missing/unpublished native scope.",
+    "For each fixed combined event: strict exact fields/canonical bytes; validate actual audit payload/outbox/audit record indices, parent event, exact policy and current independently replayed original economic publication.",
+    "Apply original native risk ROOT/STEP codec and independent context/H1/cash algorithms (PAPER-only); validate actual record/dispatch CAS. UNCHANGED cannot carry a mutation.",
+    "Reconstruct ONE canonical native root/current journal facts; no generic extra cache or imported Memory recovery. A legacy consumer opening a history containing native combined events without actual bound issuer fails closed rather than ignoring them.",
+    "Commit-before-reply lookup returns exact retained original receipt/record; never new reserve/resend. Restart starts entry unavailable until original current clock and genuine original durable-book restore succeed."
+  ],
+  "cash_math": {
+    "V1": "Native source1/V3 helper body/strict same-item and epoch refusal unchanged.",
+    "V2": "Use original economic wallet/posted/pending cash and exact rational carriers, separately current actual native risk holds/H1 from combined source. Numeric available/held/total/min-credit formula unchanged.",
+    "credit_preconditions": "Require uniquely matching original reservation spec/actual native dispatch/order and original event-prefix, current retained phase and charged hold. Owner separately proves full original context/release/history and atomic current root. Missing proof gets no credit or refusal, conflicting/ambiguous source refuses; never double credit.",
+    "time": "Economic valuation/as_of/fill/income sources remain original. Current risk publication/audit time is separate, not an economic observation. V2 context currentness comes from actual dual-root snapshot/CAS and original freshness checks, not re-stamping or a new timeout.",
+    "required_equivalence": "When economic/current H1 coincide, old V1 and combined V2 must produce identical numerical fees/margins/H1/cash credit. After a real native observe with unchanged amounts, new combined result must agree with original actual economic derivation. Mixed-root/replaced/stale examples must refuse."
+  },
+  "prepared_engine_consumer": {
+    "existing_shapes": "ExecEngine PlanOriginObserver retains exact final request/record after original builder; EntryAdmission.admit is async; AdmittedEntry.commit is sync; AsyncSettlement.handoff is async; original sync journal calls must never fabricate write-ahead facts.",
+    "proposed_native_PAPER_path": "New concrete PAPER-only preparation/admission/settlement in claimed paper_runtime binds SAME actual RiskEngine/intake/plans/PaperVenue/Writer/Clock. It retains exact final record through original observer, awaits genuine TX1 in async admission, then sync commit consumes the exact already-committed native receipt once. Async handoff awaits original native TX2 and yields only single-use actual commit/claim receipts to original dispatcher/journal interface. No sync Writer wait on service loop, no new pool, no fake Engine/mux/LIVE owner alias.",
+    "failure": "If post-await original Engine clock/source checks refuse or cancellation wins before actual handoff, retain actual created record/debt; only owned original no-handoff proof may publish not-sent/terminal cleanup. No automatic retry/resend or claimed rollback.",
+    "design_review_required": "This is a proposed distinct PAPER async preparation/receipt-consumption contract, not an existing delivered API. Root must disposition before code; all original LIVE commit/lease guards unchanged."
+  },
+  "exact_scope_supplement_request": {
+    "UID_additional_sources": [
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader/risk/cash.py"
+    ],
+    "Claude_owned_consumer": "src/trader/risk/inputs.py: coordinate explicit effective-ledger accessor/NativePaperDataSource union with actual public native_paper producer; no concurrent UID edit. Current direct economic cut ledger reads at original _collect/collect_book need the versioned effective-ledger property.",
+    "already_leased_sources": "original8 unchanged; Domain paper_financial handles new projection without modifying original derive_financial math",
+    "tests": "original four leased WHOLE/new modules cover old source/context bytes/refusals +new combined protocol; actual additional affected tests run after precise source/input qualification, no mirror/source-only acceptance",
+    "not_claimed": "No extra source edit until Root claim/disposition; no migration, keys, new money, slot or full-gate dispatch."
+  },
+  "upstream_debt": [
+    "actual original policy/profile/allocation/funding/day-opening issuer, not synthesized",
+    "actual Claude same-paper Writer/startup/native_paper reader APIs and staged MV21 signatures",
+    "full PAPER/default factory/service acceptance remains separate"
+  ],
+  "checks": "No source/test/native execution. Original inputs pinned in originals and ORIGINAL_FINANCIAL_INVARIANTS.json; no old economic cut/schema altered."
+}

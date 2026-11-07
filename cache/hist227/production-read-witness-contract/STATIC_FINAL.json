@@ -1,0 +1,33 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "tests/unit/service/test_control_runtime.py"
+    ],
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/service/test_control_runtime.py"
+    ],
+    "exit": 0,
+    "out": "1 file already formatted\n",
+    "err": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--strict",
+      "tests/unit/service/test_control_runtime.py"
+    ],
+    "exit": 0,
+    "out": "Success: no issues found in 1 source file\r\n",
+    "err": ""
+  }
+]

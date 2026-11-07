@@ -1,0 +1,40 @@
+{
+ "label": "P6-HISTORY-TIME-GUARD-NEW19-227-X86",
+ "head": "227893f40c40c670464ae1bd258ec646410ecbaf",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T05:16:58.137873+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 176516,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.4,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 27.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 19
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

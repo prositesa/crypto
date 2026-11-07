@@ -1,0 +1,104 @@
+diff --git a/src/trader/execution/guard.py b/src/trader/execution/guard.py
+index f2d4e82f3..b1ef6558e 100644
+--- a/src/trader/execution/guard.py
++++ b/src/trader/execution/guard.py
+@@ -197,7 +197,8 @@ class Guard:
+         self._queue = _Queue()
+         self._active_work: list[GuardWork] = []
+         self._uncertain_work: list[GuardWork] = []
+-        self._faulted_work: list[GuardWork] = []
++        # Values retain every key's actual objects: Python identity cannot be reused.
++        self._faulted_work: dict[tuple[int, tuple[int, ...], tuple[str, ...]], GuardWork] = {}
+         self._polled: dict[str, int] = {}
+         self._entry_attempts: dict[str, int] = {}
+         self.incidents: list[str] = []
+@@ -215,9 +216,13 @@ class Guard:
+             tuple(self._queue.jobs),
+             tuple(self._active_work),
+             tuple(self._uncertain_work),
+-            tuple(self._faulted_work),
++            tuple(self._faulted_work.values()),
+         )
+ 
++    def _retain_fault(self, work: GuardWork) -> None:
++        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades
++        self._faulted_work.setdefault(key, work)
++
+     def enqueue(self, job: GuardJob) -> None:
+         if type(job) is not GuardJob:
+             raise ProtectionError("GUARD_JOB_REFUSED")
+@@ -299,7 +304,7 @@ class Guard:
+                         self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
+                     else:
+                         self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
+-                        self._faulted_work.append(GuardWork(work.task, (job,)))
++                        self._retain_fault(GuardWork(work.task, (job,)))
+                     results.append(GuardResult(job, error=code))
+                 remaining = remaining[1:]
+                 replacement = GuardWork(work.task, remaining)
+@@ -411,7 +416,7 @@ class Guard:
+             finally:
+                 self._active_work.remove(work)
+                 if faulted:
+-                    self._faulted_work.append(work)
++                    self._retain_fault(work)
+                 elif not completed:
+                     self._uncertain_work.append(work)
+             polled.append(trade_id)
+diff --git a/tests/unit/execution/test_guard_jobs.py b/tests/unit/execution/test_guard_jobs.py
+index 3119710a5..e6af5bd24 100644
+--- a/tests/unit/execution/test_guard_jobs.py
++++ b/tests/unit/execution/test_guard_jobs.py
+@@ -590,3 +590,52 @@ def test_poll_work_remains_visible_after_interrupted_original_verification(
+         assert len(rig.executed("submit_algo")) == 1
+ 
+     asyncio.run(scenario())
++
++
++def test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig = filled_rig()
++    g = protected(rig)
++    (cover,) = rig.desk.covers()
++    cover.binding = replace(
++        cover.binding,
++        capabilities=cover.binding.capabilities.model_copy(update={"algo_push": False}),
++    )
++    calls: list[str] = []
++
++    async def fault(trade_id: str) -> ProtectionStatus:
++        calls.append(trade_id)
++        raise RuntimeError("public DATA poll fault")
++
++    monkeypatch.setattr(rig.desk, "verify", fault)
++
++    async def scenario() -> None:
++        task = asyncio.current_task()
++        assert task is not None
++        assert await g.poll() == ()
++        (first,) = g.work_snapshot().faulted
++        assert first.task is task
++        assert first.trades == (TRADE_ID,)
++        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
++        assert await g.poll() == ()
++        (same,) = g.work_snapshot().faulted
++        assert same is first
++        assert calls == [TRADE_ID, TRADE_ID]
++        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 2
++        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
++        distinct = asyncio.create_task(g.poll())
++        assert await distinct == ()
++        faults = g.work_snapshot().faulted
++        assert len(faults) == 2
++        assert faults[0] is first
++        assert faults[1].task is distinct
++        assert faults[1].trades == first.trades
++        assert calls == [TRADE_ID] * 3
++        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 3
++        assert not g.work_snapshot().active
++        assert not g.work_snapshot().uncertain
++        assert g.pending() == ()
++        assert len(rig.executed("submit_algo")) == 1
++
++    asyncio.run(scenario())

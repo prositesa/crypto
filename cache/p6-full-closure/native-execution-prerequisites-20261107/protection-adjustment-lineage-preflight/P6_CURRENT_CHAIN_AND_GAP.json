@@ -1,0 +1,19 @@
+{
+  "source": "05898b5183155d3c6788e1103f5a735a5dbcfc71",
+  "pins": {
+    "src/trader/execution/protection.py": "f586f985a3784233079cef91d5c4f1a123d60264e1d8a4994d3882b3fafc0ece",
+    "src/trader/sys/service/recon_runtime.py": "3054ed74e9d8c851b940e03cb1e90b8c32ff4244f0afc8a8005c94f2b4774225",
+    "src/trader/store/repos/recon_runtime.py": "29418d8eb6eb5d75e1b17ffb0fd79de29118ed21c8853c981bc9d929e89ca3a7",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader/risk/durable_state.py": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14"
+  },
+  "opening_chain": "Native order_machine._plan_origin_owned six-key canonical payload -> actual opening Evaluation/Recheck DecisionReceipt -> anchored original context replay -> Source verifies original spec/caps/reference/request/system envelope/STREAM first reception. This remains mandatory.",
+  "adjustment_producer": "Actual ProtectionDesk._move_stop calls original trade_step(before, TradeCommandEvidence(ADJUST,_stop_probe(old.request,trigger),actual observed time,approval)); sets moved trade and original replacement-window deadline, updates binding.envelope.declared_stop only for widening, then actual _place_stop/checkpoints. _trade_adjust requires sealed ApprovedProtectionIntent for loosening and verifies book/key/family/trade_ref/trigger.",
+  "native_persistence_now": "protection.native.cover format trader.native-protection-cover.v1 stores book,venue,trade_id,intent_id,boot_id,entry_clients,financial_sha256,image_sha256,image_json. Cover has complete current binding/trade/algos/fills/deadlines but NO retained original TradeCommandEvidence/protection approval or before-state transition link.",
+  "validator_gap": "Source _check_original_protection_plan currently compares current trade.stop and current envelope to opening approval/request. Lawful ADJUST therefore cannot pass that new native validator. Do not simply relax equality or trust current DTO. Original memory/simulation behavior is unaffected.",
+  "existing_risk_lineage": "Actual GateAnswer.protection_approval is retained in native DecisionReceipt and durable_state validates its seal. Reuse that actual receipt/anchored replay for widening; approval.verify/hash alone does not authenticate donor DATA. No new approval API or wire inferred.",
+  "proposed_precise_producer_hook": "Capture exact actual desk, original immutable before TradeRecord, exact TradeCommandEvidence object passed to original trade_step, moved result and same original replacement deadline. Native owner links it to prior actual cover prefix and actual sealed risk receipt when widening; preserve original opening chain independently. A prepared/canceled adjustment is an owed/uncertain transition, NOT proof the new stop was placed or verified.",
+  "possible_ABI": "ProtectionCheckpointOwner.checkpoint_adjustment(desk,before,evidence,moved,*,deadline_ns) async, called before current cover mutation/physical new-stop write; legacy ownerNone unchanged. Exact shape/lifecycle requires Root disposition before implementing Source side.",
+  "scope": "Root may take protection.py +whole protection tests; P6 has NOT edited them. P6 retains native Store replay/validator/consumer. No source/native/run by this preflight."
+}

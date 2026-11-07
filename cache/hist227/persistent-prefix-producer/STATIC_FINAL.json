@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "args": [
+        "ruff",
+        "check",
+        "src/trader/sys/control/authority.py",
+        "src/trader/sys/service/control_fallback.py",
+        "src/trader/sys/service/control_fallback_files.py",
+        "tests/unit/control/support.py",
+        "tests/unit/control/test_authority.py",
+        "tests/unit/service/test_control_runtime.py",
+        "tests/unit/service/test_admin_live_status.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/sys/control/authority.py",
+        "src/trader/sys/service/control_fallback.py",
+        "src/trader/sys/service/control_fallback_files.py",
+        "tests/unit/control/support.py",
+        "tests/unit/control/test_authority.py",
+        "tests/unit/service/test_control_runtime.py",
+        "tests/unit/service/test_admin_live_status.py"
+      ],
+      "exit": 0,
+      "stdout": "7 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "mypy",
+        "--strict",
+        "src/trader/sys/control/authority.py",
+        "src/trader/sys/service/control_fallback.py",
+        "src/trader/sys/service/control_fallback_files.py",
+        "tests/unit/control/support.py",
+        "tests/unit/control/test_authority.py",
+        "tests/unit/service/test_control_runtime.py",
+        "tests/unit/service/test_admin_live_status.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 7 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "prior_corrected_failures": [
+    "new typed prefix end object narrowing",
+    "new test signature/format/long schedule style",
+    "initial H5 tests namespace resolver"
+  ],
+  "no_native_run": true
+}

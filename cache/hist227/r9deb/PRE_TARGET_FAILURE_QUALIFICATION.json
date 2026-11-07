@@ -1,0 +1,18 @@
+{
+  "raw_sha256": "df4d26dc87d1292c90406ed297088323205b3ae049e0cffd16f4944552cc8c90",
+  "failure": [
+    {
+      "id": "tests/unit/service/test_control_runtime.py::test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked",
+      "kind": "failed",
+      "fingerprint": "387d983aeeacbcb5b923526273e4438a848cf51166a6c8cf7760cad0385ba57c",
+      "lines": [
+        "E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"
+      ]
+    }
+  ],
+  "source_afterguards_held": true,
+  "CID_absent": true,
+  "target_reached": false,
+  "CF03": "UNRUN",
+  "cause": "New fixture passed bare action to dotted-prefix-only rows_with_prefix; product AUDIT_PREFIX_REFUSED is correct, no relaxation."
+}

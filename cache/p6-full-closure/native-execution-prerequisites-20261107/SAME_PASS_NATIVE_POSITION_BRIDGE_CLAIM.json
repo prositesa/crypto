@@ -1,0 +1,21 @@
+{
+  "owner": "UID producer + P6 native consumer, SAME PR134 / win-naji",
+  "effective_scope": "P5 E13/E17/AM4/AM5 and current actual once-consumed Binance read/config/position supplier; no new Domain/wire or remote GET",
+  "UID_lease": [
+    "src/trader/sys/service/runtime_inputs.py (NativeBinanceProjection only plus exact native caller)",
+    "tests/unit/service/test_runtime_inputs.py (whole, preserve old assertions)"
+  ],
+  "P6_lease": [
+    "src/trader/recon/recon.py (actual native pass plumbing only)",
+    "src/trader/sys/service/recon_runtime.py (actual native preparation/commit consumer)",
+    "tests/unit/recon/test_recon_fakebinance.py (whole)",
+    "tests/unit/service/test_native_recon_adoption.py (whole if actual consumer changes)"
+  ],
+  "producer_API": "NativeBinanceProjection.prepare_native(read, source) -> private opaque per-pass result; retained_facts(read, opaque) -> exact SAME AccountProjectionFacts once. Original facts(read) remains exact for legacy/simulation.",
+  "data": "ONE actual raw receipt conversion creates same original AccountProjectionFacts and complete joined tuple[VenuePosition,...]. Flat source rows remain actual rows; unknown nonflat joins use original same_read_position_config and remain held if unavailable. Never synthesize zeros or fields from a verdict.",
+  "custody": "Capture/revalidate exact actual producer/read/task/source/Store/financial/Clock. Source owns retained economic predecessor and actual writer transaction; projection result never supplies approval or a fresh root. Duplicate prepare, partial conversion retry, foreign read/task/source, consumed/revoked/unknown/late outcome refuse.",
+  "lifetime": "One opaque result retained through ONE actual physical native commit. No persistent generic cache. Only actual successful original transaction and current-owner revalidation returns same opaque result to original Recon task; retained_facts consumes once. Cancel/unknown/late keeps work/debt and does not account.update.",
+  "architecture": "Generic Recon carries opaque DATA via owned Recon protocol; it must not import service classes. Only actual service-side native publisher validates concrete producer/custody. No callback/DTO/ready flag as authority.",
+  "required_controls": "Actual same-pass consumed once, same facts object after commit, flat/nonflat row completeness, foreign/task/duplicate/revoked/partial and real cancel/retire controls; all previous source facts/read semantics remain.",
+  "not_complete": "Full ACK/fill/position/guard/protection/query publication and phase acceptance remain open. ACK-only never full adoption. QUERY receive time is original CapturedRead, never synthetic STREAM/current restamp."
+}

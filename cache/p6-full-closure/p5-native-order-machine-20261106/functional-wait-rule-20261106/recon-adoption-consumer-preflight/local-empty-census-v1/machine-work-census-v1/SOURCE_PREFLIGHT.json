@@ -1,0 +1,25 @@
+{
+  "base": "7e9fde2c157d048c74c4967b6168b4a59f677eb3",
+  "pins": {
+    "src/trader/store/repos/recon_runtime.py": {
+      "old": "51d7c37cb2d1ceeb0a233789aac8fad655b4ac7aadb346378307fb84c57a0338",
+      "new": "29418d8eb6eb5d75e1b17ffb0fd79de29118ed21c8853c981bc9d929e89ca3a7"
+    },
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "old": "173c147c38a69f2f97e27ee59ff46f9039d18b9a54a6b1c141972c035d115f5b",
+      "new": "03d98835d9336bcd7777688c8718150c52eece5327af5a5c7c71469579a1f22a"
+    }
+  },
+  "old_whole_test_named_nodes_exact": 22,
+  "new1": "tests/unit/service/test_native_recon_adoption.py::test_native_owned_census_retains_actual_recovery_owner_without_effect",
+  "affected1": "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration",
+  "contract": "Actual original machine gate queue/sign locks retained in existing lock order, original recovery/origin/primary states refuse without draining or clearing. Actual registered primary Task enters, starts original recovery, reaches new guard, finishes original recovery and leaves; exact audit/financial observations unchanged.",
+  "preflight": "Complete original begin_recovery requires same native registered Task in _users and not submitted; fixture uses original enter_primary/end_recovery/leave with nested independent finally. No private metadata seed.",
+  "statics": "Ruff/format/mypy2 pass. Initial lint nested-with and nonexistent test audit_head refusal fixed before native.",
+  "native": "UNRUN",
+  "limits": [
+    "PENDING unchanged; no complete-empty or restoration claim",
+    "Guard owner/financial obligation census and positive full replay/adoption still unfinished",
+    "Current H1-H5 execution remains required before acceptance for prior product callback split"
+  ]
+}

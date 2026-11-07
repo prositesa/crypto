@@ -1,0 +1,117 @@
+{
+  "basis": "86584dcc34aa5b1300619cb84e3be7ecc34b8a5d",
+  "paths": {
+    "src/trader/sys/service/admin_composition.py": {
+      "sha256": "8300de58f9969e07c9efad902d017b9013e5ee8ebbcb013aef4e0d66269b2140",
+      "changed_original_named_nodes": [
+        "_AdminLifetime",
+        "_AdminLifetime.__init__",
+        "_AdminLifetime._prepare",
+        "_AdminLifetime._retire",
+        "AdminServerFactory"
+      ],
+      "old_named_nodes_preserved": 19,
+      "old_assertions": null
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "changed_original_named_nodes": [
+        "_start_execution"
+      ],
+      "old_named_nodes_preserved": 58,
+      "old_assertions": null
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "changed_original_named_nodes": [
+        "test_actual_native_metadata_snapshot_and_integrity_retirement"
+      ],
+      "old_named_nodes_preserved": 18,
+      "old_assertions": "source-order subsequence exact"
+    },
+    "tests/unit/service/test_app.py": {
+      "sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+      "changed_original_named_nodes": [
+        "test_native_default_public_reads_survive_missing_execution_without_effect_authority"
+      ],
+      "old_named_nodes_preserved": 57,
+      "old_assertions": "source-order subsequence exact"
+    }
+  },
+  "new_or_changed_selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_actual_native_metadata_snapshot_and_integrity_retirement",
+      "cases": 2,
+      "dimensions": [
+        {
+          "names": "corrupt",
+          "values": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_native_safety_absence_is_distinct_from_existing_integrity_failure",
+      "cases": 6,
+      "dimensions": [
+        {
+          "names": "condition",
+          "values": [
+            "absent",
+            "corrupt_head",
+            "partial",
+            "symlink",
+            "wrong_mode",
+            "foreign_parent"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+      "cases": 3,
+      "dimensions": [
+        {
+          "names": "scenario",
+          "values": [
+            "fresh_missing",
+            "live_missing",
+            "live_pending_cancel"
+          ]
+        }
+      ]
+    }
+  ],
+  "native": "UNRUN",
+  "no_product_function_moves": true,
+  "legacy_custom_preservation": [
+    "Original compose_admin and whole legacy factory methods exact; prepare task inverse exact after replacing only native open_safety body.",
+    "Whole _start_execution inverse exact after removing one native LIVE-root Safety barrier; other app functions/ResourceClose exact."
+  ],
+  "new_or_changed_literal_cases": 13,
+  "additional_first_unrun_or_affected": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_native_metadata_pending_close_retains_same_job_and_store_until_reaped",
+      "cases": 1,
+      "reason": "earlier new native metadata cancellation control still UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+      "cases": 1,
+      "reason": "earlier affected actual default factory fixture setup still UNRUN"
+    }
+  ],
+  "proposed_first_cases": 15
+}

@@ -1,0 +1,43 @@
+{
+  "status": "PROPOSED_CONTRACT_ONLY_NO_SOURCE_AUTHORIZATION",
+  "source_head": "f594cd6b220d7cad713e6100f7a83b4bfed95eee",
+  "source_pins": {
+    "src/trader/sys/control/authority.py": "322b84011ed2cc57737ebc0a01ef0a84442eb0e5bbbf0493bbd4f85efc9c1b0c",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/control_runtime.py": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9",
+    "src/trader/sys/service/control_fallback.py": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64",
+    "src/trader/sys/service/control_fallback_files.py": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848",
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c"
+  },
+  "real_reusable_producers": {
+    "fallback": "ControlFiles.read yields fully verified head + ordered rows; ControlFallback.note serializes real head-read, poison, append, fsynced anchor under files mutex + actual EJ mutex.",
+    "db": "StoreControlAudit.append commits through the actual Writer. append_first returns database_name:sequence, NOT a hash; it is an admin companion, not an existing control prefix-binding producer. Actual AuditLog native hash-chain/head capabilities are available below this adapter, so a purpose-specific committed grant/prefix API still requires explicit implementation and lease.",
+    "lifetime": "ControlRuntime owns exact Store/EJ/Clock and actual fallback; it is the natural purpose-specific composition owner, not caller-created witness DATA."
+  },
+  "candidate_invariant": "An authorization may ignore a reducing fallback prefix only if its actual durable grant contains a verified binding to that exact prefix observed before the grant commit. Any later verified reducing row voids the old authorization irrespective of UTC; missing, mismatched, truncated, poisoned or unknown witness is HELD. A genuinely newer HUMAN grant can bind an already-existing old prefix, preserving the existing older-note control.",
+  "candidate_ordering": [
+    "Acquire actual fallback purpose-owned mutex/EJ ownership before reading a fully verified prefix.",
+    "Keep that serialization through actual DB grant commit so a fallback note cannot fall into an unbound interval.",
+    "Persist prefix identity/sequence/hash together with actual authorization grant in the existing audit transaction; only committed owned evidence may reach RAM.",
+    "On restore verify actual grant-bound prefix against the current complete fallback chain, then classify reducing rows after it before time/ID filters. No caller hash, timestamp or DTO can establish the cut.",
+    "Do not rewrite fallback history, restamp notes, or turn an old missing binding into a successful empty-prefix assumption."
+  ],
+  "unresolved_before_source_claim": [
+    "Exact audit companion/payload format and old-record compatibility require Root contract/lease; no new public wire or DB schema is authorized by this note.",
+    "Cross-sink failure ordering: failed/unknown DB append cannot grant, and fallback append must remain independently usable for reduction. Lock ordering and retained off-loop lifetime must be explicitly proven before implementation.",
+    "A current native E13/current-consent-to-Authority restore producer is still absent; this proposal does not supply it.",
+    "Do not claim kernel IO preemption or full-history bounds; existing actual timeout/worker ownership and real-clock production-sized checks must remain."
+  ],
+  "suggested_minimum_next_lease": [
+    "src/trader/sys/control/authority.py",
+    "src/trader/sys/service/admin_wiring.py",
+    "src/trader/sys/service/control_runtime.py",
+    "src/trader/sys/service/control_fallback.py",
+    "src/trader/sys/service/control_fallback_files.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/control/test_authority.py",
+    "tests/unit/service/test_control_runtime.py",
+    "tests/unit/service/test_control_fallback.py"
+  ],
+  "not_authorized": "No implementation, schema changes, grants, new default, new recovery supplier or full gate."
+}

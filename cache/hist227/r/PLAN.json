@@ -1,0 +1,33 @@
+{
+  "source_head": "227893f40c40c670464ae1bd258ec646410ecbaf",
+  "outer_current_head": "227893f40c40c670464ae1bd258ec646410ecbaf",
+  "source_kind": "current_Git",
+  "selectors": [
+    "tests/unit/control/test_authority.py::test_future_history_refuses_permission_before_identity_or_since_filtering",
+    "tests/unit/control/test_authority.py::test_invalid_owned_history_clock_cannot_grant",
+    "tests/unit/control/test_authority.py::test_unreadable_owned_history_clock_cannot_grant",
+    "tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen",
+    "tests/unit/service/test_control_runtime.py::test_actual_older_note_then_new_authorization_still_restores"
+  ],
+  "expected_cases": 19,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\r\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-HISTORY-TIME-GUARD-NEW19-227-X86",
+    "--",
+    "tests/unit/control/test_authority.py::test_future_history_refuses_permission_before_identity_or_since_filtering",
+    "tests/unit/control/test_authority.py::test_invalid_owned_history_clock_cannot_grant",
+    "tests/unit/control/test_authority.py::test_unreadable_owned_history_clock_cannot_grant",
+    "tests/unit/service/test_control_runtime.py::test_actual_stored_future_history_cannot_grant_after_reopen",
+    "tests/unit/service/test_control_runtime.py::test_actual_older_note_then_new_authorization_still_restores"
+  ],
+  "before": [],
+  "projection": "Minimal non-Git .git/HEAD is declared metadata; not an inner-Git/source acceptance claim.",
+  "no_Root_or_phase_authority": true
+}

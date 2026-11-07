@@ -1,0 +1,17 @@
+{
+  "selectors": [
+    "tests/unit/execution/test_protection.py::test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent",
+    "tests/unit/execution/test_protection.py::test_looser_stop_without_approval_is_refused_even_when_risk_decides",
+    "tests/unit/execution/test_protection.py::test_crossed_stop_move_is_refused",
+    "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+    "tests/unit/execution/test_protection.py::test_tighter_stop_with_coexistence_has_no_gap_and_cancels_the_old_after_verify",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection_closes.py::test_a_matching_sealed_approval_loosens_the_stop_when_the_risk_chain_decides",
+    "tests/unit/execution/test_protection_closes.py::test_refuse_policy_refuses_a_looser_stop_even_with_a_matching_sealed_approval"
+  ],
+  "literal_cases": 15
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0,
+    "output": "Found 1 error (1 fixed, 0 remaining).\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0,
+    "output": "2 files reformatted, 2 files left unchanged\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 1,
+    "output": "unused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)\n   --> tests\\unit\\service\\test_admin_composition.py:794:32\n    |\n792 |     factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)\n793 |\n794 |     async def case() -> None:  # noqa: PLR0915 -- One retained original native classification and caller/close observers.\n    |                                ^^^^^^^^^^^^^^^\n795 |         halted = asyncio.Event()\n796 |         factory.bind_lifetime(halted)\n    |\nhelp: Remove unused `noqa` directive\n    |\n793 |\n    -     async def case() -> None:  # noqa: PLR0915 -- One retained original native classification and caller/close observers.\n794 +     async def case() -> None:\n795 |         halted = asyncio.Event()\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

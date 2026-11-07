@@ -1,0 +1,11 @@
+{
+  "all_prior_test_named_AST": "EXACT",
+  "source_delta": "native identity keyed fault map and one new metadata helper; two append calls use helper; snapshot API unchanged",
+  "uncertain_work": "unchanged, never deduplicated",
+  "new_case": "test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task",
+  "native": "UNRUN",
+  "pins": {
+    "src/trader/execution/guard.py": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+    "tests/unit/execution/test_guard_jobs.py": "870ae12d52a29057846fa29742ff3997bfec3ebd0956ef71f0ae251ac6ded078"
+  }
+}

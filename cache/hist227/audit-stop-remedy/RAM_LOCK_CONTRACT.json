@@ -1,0 +1,10 @@
+{
+  "source_basis": "58b7df1a4aaa67282b2b0e76b3545ff9125a7303",
+  "causal_RED": "2c8b93b405b2c09cb1b34f562923c45a46af9695af6b6d9c4cd048e830e2b73c",
+  "purpose": "RAM synchronization only, no durable generation/authority field or caller token.",
+  "grant_order": "Existing lifetime lock -> short revision capture/release -> all actual native IO/audit -> native fallback guard -> short decision lock -> compare actual owned revision/lifetime -> RAM publish.",
+  "reduction_order": "Short decision lock makes immediate global flags/drop and revision change; release before native DB audit or fallback IO. Direct global reducing records invalidate in-flight publication before audit.",
+  "venue_scope": "Successful venue-only audit does not change global revision. Failed audit still drops global LVA per original semantics. mint_venue/source reduction gate unchanged.",
+  "deadlock": "No decision lock held over DB/IO; reduction never holds it while acquiring fallback/EJ locks. Existing grant lifetime and native fallback/EJ order retained.",
+  "limits": "Per owned AuthorityState synchronization; current global production issuer/E13 supplier remains unwired. No cross-instance/native caller/deployed approval claim."
+}

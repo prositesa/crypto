@@ -1,0 +1,46 @@
+{
+  "status": "READONLY_CONTRACT_PROPOSAL_ONLY_NO_SOURCE_OR_RUN",
+  "basis": "109efa2e4b74df60bf486a84655f73b911e8366c",
+  "effective_rule": "Actual owner/Clock and production-sized read measurement before optimization or acceptance; no inferred read deadline from fsync-only enforcement.",
+  "source_pins": {
+    "src/trader/config/keys.py": "a5e4b630787dc862adfd791d222eb6cf0f9d502ef0041ba6ab807eedf59e2c1d",
+    "src/trader/sys/service/control_runtime.py": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9",
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "actual_registered_inputs": {
+    "prealloc_key": "exec.ejournal.prealloc_mb",
+    "current_default_MiB": 16,
+    "timeout_source": "ControlRuntime captures store.journal_timeout_ms and passes it to ControlFallback. Existing ControlFiles.timeout_ns currently fences fsync; prefix full reads have no cooperative deadline.",
+    "candidate_comparison": "Use the actual captured existing timeout value, not a new setting or raised budget. Owner must explicitly confirm whether that existing bound governs this read purpose before a timed result becomes a pass/fail contract."
+  },
+  "one_witness": {
+    "clock": "Real native SystemClock shared by actual EmergencyJournal/fallback. No ManualClock/time override; ordinary tester UID, not Root/Core1001/native CLOCK epoch approval.",
+    "size": "Exactly actual registered default 16MiB LOG capacity. Fixture never substitutes a small buffer.",
+    "history": "Propose 2048 declared public closed notes from the unchanged original encoder/hash-chain, plus actual default-sized zero padding. This engineering row count is not a product limit.",
+    "preparation": "If batching preparation is needed to avoid quadratic per-note setup scans, label it public fixture DATA, not original note-durability producer proof. Preserve actual LOG inode/owner/mode/nlink and create exact current native identity-bound HEAD from original codec; no guard mocks, no private data.",
+    "measurement": [
+      "Capture same actual Clock.monotonic_ns before/after prefix_snapshot and prefix_guard; verify returned exact closed prefix and complete native history.",
+      "Prestart contender; signal only entry into actual original LOG read with a delegating no-delay observation hook.",
+      "Measure actual files mutex acquisition wait separately from original ControlFallback.note write/fsync time, using the real mutex and the same lock order. Record actual STOP result and current prefix delta.",
+      "Print a closed public metrics record through capsys.disabled so successful timing evidence is retained in the original native raw log, not inferred from a later report.",
+      "No artificial holding delay counted as product latency; no percentile/performance acceptance from one sample."
+    ]
+  },
+  "required_metrics": [
+    "native platform/Python/actual clock type",
+    "capacity_bytes/representative_rows",
+    "actual timeout_ns and its owner-confirmed meaning",
+    "snapshot_ns/guard_entry_ns",
+    "stop_lock_wait_ns/stop_original_note_ns/stop_total_ns",
+    "before/after seq/head identity and actual STOP durable outcome"
+  ],
+  "acceptance_limits": [
+    "Native read/STOP timing is not hard kernel IO preemption.",
+    "If late, preserve actual result and original bytes before source changes; no raised bound, arbitrary truncation/cache or skipped history.",
+    "Whole E16, authenticated native global restore supplier, ARM, deployment and full phase remain open."
+  ],
+  "minimum_future_lease": "ONE new function in existing WHOLE tests/unit/service/test_control_runtime.py (or owner-chosen existing fallback test module), after current109 afterguards and Root exact claim. No production optimization yet."
+}

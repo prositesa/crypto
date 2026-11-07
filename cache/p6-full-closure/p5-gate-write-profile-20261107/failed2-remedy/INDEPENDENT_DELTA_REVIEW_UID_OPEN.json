@@ -1,0 +1,28 @@
+{
+  "reviewer": "UID nonauthor same write-profile batch delta",
+  "fixture_head": "f8904f28cda50c29b2f9fbb230594ba1caeb8f27",
+  "fixture_disposition": "CLOSED0_SOURCE_DELTA",
+  "whole_test_text_inverse": "EXACT, import and two configured->replace calls only",
+  "prior_source_review_reused": "03018b8824c80ec29f98d5a58eee471edf2ee5f0310d5f9b7e62ceb06e4eeda3",
+  "caller_disposition": "OPEN1_P2",
+  "native_execution": false,
+  "pins": {
+    "run_once.py": "d291ada045dcf839f8e3cd1005fb93ce3ec21e58cc9047e0a986f5456e6b5d35",
+    "strict_literal_settings_runner.py": "9a89c306f9bc888be40bd757110f2393cc6bc50a7ec428a35209492aac8beeee",
+    "SELECTORS.txt": "e8ec2270ec5ac3776fbab50a5b18dce574ca080be405a32e1b7cbb2ad60da76f"
+  },
+  "findings": [
+    {
+      "id": "WRITE-PROFILE-FAILED2-SELECTORS-01",
+      "severity": "P2",
+      "evidence": "run_once SELECTORS is loaded from unpinned external file; guard binds caller/runner but not selected tuple. Strict runner only restricts name/id within if selected; valid non-parameterized names skip that restriction. Outer qualification requires passed2, not exact selected IDs.",
+      "counterexample": [
+        "tests/unit/service/test_sbox_write_profile.py::test_write_budget_uses_same_original_worker_and_keeps_read_policy_exact",
+        "tests/unit/service/test_sbox_write_profile.py::test_expired_send_cutoff_allocates_nothing"
+      ],
+      "consequence": "These two whole literal functions are valid source and unparameterized. They can qualify passed2 while neither failed [settings] target ran, without changing any tracked source, image, HEAD/index/ZIP, caller or runner pin. This is wrong-scope acceptance, not a product permission exploit.",
+      "minimum_fix": "Before launch assert SELECTORS equals exact immutable intended two-selector tuple; require that exact tuple in the closed preflight as appropriate. Keep generic common runner/freeze/run and source fixture unchanged.",
+      "release": "HOLD until corrected caller source/pins reviewed"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0,
+    "output": "2 files reformatted, 2 files left unchanged\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--strict",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 1,
+    "output": "tests\\unit\\service\\test_admin_composition.py:911: error: Statement is unreachable  [unreachable]\nFound 1 error in 1 file (checked 4 source files)\n"
+  }
+]

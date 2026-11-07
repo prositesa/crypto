@@ -1,0 +1,16 @@
+{
+  "old_test_named_nodes_exact": 25,
+  "no_function_moves": true,
+  "native": "UNRUN",
+  "new_functions": [
+    "test_work_snapshot_retains_popped_batch_until_original_run_completes",
+    "test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs",
+    "test_work_snapshot_late_original_completion_stays_active_until_task_retires",
+    "test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible",
+    "test_poll_work_remains_visible_after_interrupted_original_verification"
+  ],
+  "pins": {
+    "src/trader/execution/guard.py": "daeae6885e45e796e30d5a40887a657492d514d46a19bea9352d392364e8b611",
+    "tests/unit/execution/test_guard_jobs.py": "f596cdb93d4b31f43a88960b43850dac0f23c21394d4d085f06590fa66a94429"
+  }
+}

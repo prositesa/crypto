@@ -1,0 +1,62 @@
+{
+ "label": "P5-NATIVE-WRITE-PROFILE-374FFC544-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+  "failed: tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]"
+ ],
+ "started_utc": "2026-11-07T04:56:10.239988+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 185832,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.2,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 16.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_sbox_write_profile.py::test_only_the_same_actual_metadata_settings_and_clock_are_borrowed[settings]",
+      "kind": "failed",
+      "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+      "lines": [
+       "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_sbox_write_profile.py::test_owner_change_or_expiry_during_native_observation_is_not_donated[settings]",
+      "kind": "failed",
+      "fingerprint": "bb2e52f4fea2433506a5dd4af54d2d6c8c7ba26cd706d4b9077d9d1b50c410fd",
+      "lines": [
+       "E           FileExistsError: [Errno 17] File exists: '<tmp>'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

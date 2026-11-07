@@ -1,0 +1,73 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--fix",
+      "--select",
+      "I",
+      "src/trader/risk/native_paper.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/risk/cash.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "Found 1 error (1 fixed, 0 remaining).\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/risk/native_paper.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/risk/cash.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "2 files reformatted, 7 files left unchanged\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/risk/native_paper.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/risk/cash.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/risk/native_paper.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/risk/cash.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 1,
+    "output": "src\\trader\\risk\\paper_financial.py:75: error: Incompatible return value type (got \"NativePaperSource | NativePaperSourceV2\", expected \"NativePaperSource\")  [return-value]\nsrc\\trader\\risk\\inputs.py:1595: error: Argument 7 to \"_inputs\" has incompatible type \"NativePaperSource | NativePaperSourceV2 | None\"; expected \"NativePaperSource | None\"  [arg-type]\nsrc\\trader\\risk\\inputs.py:1604: error: Argument 7 to \"_inputs\" has incompatible type \"NativePaperSource | NativePaperSourceV2 | None\"; expected \"NativePaperSource | None\"  [arg-type]\nsrc\\trader\\risk\\inputs.py:1632: error: Argument 1 to \"_native_paper_guard\" of \"RiskCollector\" has incompatible type \"NativePaperSource | NativePaperSourceV2\"; expected \"NativePaperSource\"  [arg-type]\nsrc\\trader\\risk\\inputs.py:1680: error: Argument 7 to \"_inputs\" has incompatible type \"NativePaperSource | NativePaperSourceV2 | None\"; expected \"NativePaperSource | None\"  [arg-type]\nsrc\\trader\\risk\\inputs.py:1780: error: Argument 7 to \"_inputs\" has incompatible type \"NativePaperSource | NativePaperSourceV2 | None\"; expected \"NativePaperSource | None\"  [arg-type]\nFound 6 errors in 2 files (checked 9 source files)\n"
+  }
+]

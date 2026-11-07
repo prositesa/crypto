@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_0a3f7f98-324-2",
+ "label": "E17P-A-ee4b93c92",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "E17P-A-ee4b93c92",
+  "--",
+  "tests/unit/store",
+  "tests/unit/service",
+  "tests/unit/paper",
+  "tests/unit/ctl/test_risk_engine_native_paper.py",
+  "tests/unit/ctl/test_risk_engine_wiring.py",
+  "tests/unit/control/test_actions.py",
+  "tests/unit/risk/test_paper_native_inputs.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-07T07:02:33Z",
+  "head": "ee4b93c9262113f1649ac06f6aeb9be9e8cf2800",
+  "tree": "1795127f7b20e450a35b2411f765bdef3fc475d1",
+  "status_porcelain": [
+   "?? pytest-of-NSDAA/"
+  ],
+  "tracked_files": 2217,
+  "tracked_index_sha256": "e17e7f503556a01c68e4142503a936f2d75c26f8c4654f4739abfd1580e3f091"
+ },
+ "after": {
+  "utc": "2026-11-07T07:24:45Z",
+  "head": "ee4b93c9262113f1649ac06f6aeb9be9e8cf2800",
+  "tree": "1795127f7b20e450a35b2411f765bdef3fc475d1",
+  "status_porcelain": [
+   "?? pytest-of-NSDAA/"
+  ],
+  "tracked_files": 2217,
+  "tracked_index_sha256": "e17e7f503556a01c68e4142503a936f2d75c26f8c4654f4739abfd1580e3f091"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_admin_controls.py::test_desk_on_the_same_authority_serves_stop_and_run_verbs",
+  "  - failed: tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+  "RED E17P-A-ee4b93c92: pytest-A: 3 finding(s)"
+ ],
+ "identity": "IDENTITY_UNPROVEN"
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_write_profile.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 1 file left unchanged\n"
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_write_profile.py"
+    ],
+    "exit": 1,
+    "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_sbox_write_profile.py:178:13\n    |\n176 |                 await task\n177 |             assert metadata._job is not None\n178 |             assert metadata._job.pending and metadata._job.uncollected\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n179 |             assert (\n180 |                 await metadata.channel_profile(deadline_ns=clock.monotonic_ns() + 3_000_000_000)\n    |\nhelp: Break down assertion into multiple parts\n    |\n177 |             assert metadata._job is not None\n    -             assert metadata._job.pending and metadata._job.uncollected\n178 +             assert metadata._job.pending\n179 +             assert metadata._job.uncollected\n180 |             assert (\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

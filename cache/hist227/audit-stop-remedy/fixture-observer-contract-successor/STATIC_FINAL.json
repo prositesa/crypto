@@ -1,0 +1,57 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/sys/control/authority.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "tests/unit/control/support.py",
+      "tests/unit/control/test_authority.py",
+      "tests/unit/service/test_control_runtime.py",
+      "tests/unit/service/test_admin_live_status.py",
+      "tests/unit/service/test_admin_wiring.py",
+      "tests/unit/control/test_authority_lifetime.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/sys/control/authority.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "tests/unit/control/support.py",
+      "tests/unit/control/test_authority.py",
+      "tests/unit/service/test_control_runtime.py",
+      "tests/unit/service/test_admin_live_status.py",
+      "tests/unit/service/test_admin_wiring.py",
+      "tests/unit/control/test_authority_lifetime.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--strict",
+      "src/trader/sys/control/authority.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "tests/unit/control/support.py",
+      "tests/unit/control/test_authority.py",
+      "tests/unit/service/test_control_runtime.py",
+      "tests/unit/service/test_admin_live_status.py",
+      "tests/unit/service/test_admin_wiring.py",
+      "tests/unit/control/test_authority_lifetime.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\r\n",
+    "stderr": ""
+  }
+]

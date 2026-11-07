@@ -1,0 +1,13 @@
+{
+  "owner": "Root01a187fc source / P6 independent review / Claude train consumer / win-naji",
+  "paths": [
+    "scripts/linux_gate.py"
+  ],
+  "branch": "codex/linux-gate-whole-suite-budget",
+  "goal": "Allow actual complete laptop whole-gate suite to finish at current measured size; infrastructure only.",
+  "evidence": "Claude actual TRAIN5R3 reached87percent at10800s and TRAIN6C87percent at2h46; progressing at original finite wall bound, no whole GREEN. Keep terminal originals INFRA.",
+  "scope": "Introduce GATE_PYTEST_TIMEOUT_S=18000 used ONLY gate_main whole pytest-leg job timers. Existing PYTEST_TIMEOUT_S10800/focused/run/router budgets and sweep/governed role profiles remain unchanged. Per-test/functional/product timeouts, all assertions/judges/skip/error classifications unchanged.",
+  "preflight": "All constant consumers traced; changing shared PYTEST_TIMEOUT_S would also enlarge router remote/sweep budgets, so use dedicated whole-gate timer. No in-flight timer/source changes, no product function move.",
+  "checks": "Ruff/format/strictmypy and source/AST exact inverse plus existing scaffold Linux-gate whole/fake-runner controls on immutable source. One nonauthor integrated review, then release exact source to Claude next receipt-backed train. Required full gate validates same source before final main merge; do not claim whole acceptance from focused pass.",
+  "workflow": "One concrete branch/PR; current running gate retains original3h and failure evidence. No force/in-flight modification or quiet-machine bypass."
+}

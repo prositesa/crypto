@@ -1,0 +1,23 @@
+{
+  "tests/unit/control/test_authority.py": {
+    "old_named_nodes": 31,
+    "all_old_named_AST_exact": true,
+    "new_named_nodes": [
+      "_future_history_state",
+      "test_future_history_refuses_permission_before_identity_or_since_filtering",
+      "test_invalid_owned_history_clock_cannot_grant"
+    ]
+  },
+  "tests/unit/service/test_control_runtime.py": {
+    "old_named_nodes": 10,
+    "all_old_named_AST_exact": true,
+    "new_named_nodes": [
+      "_history_bytes",
+      "_history_native_owners",
+      "_history_sequence",
+      "_native_history_fixture",
+      "test_actual_older_note_then_new_authorization_still_restores",
+      "test_actual_stored_future_history_cannot_grant_after_reopen"
+    ]
+  }
+}

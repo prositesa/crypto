@@ -1,0 +1,54 @@
+{
+ "label": "P6-HISTORY-RECOVERED-CLOCK-F594-X86",
+ "head": "f594cd6b220d7cad713e6100f7a83b4bfed95eee",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_control_runtime.py::test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery"
+ ],
+ "started_utc": "2026-11-07T05:35:56.721496+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 175360,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.4,
+   "tail": "{\"files\": 2468, \"directories\": 203, \"skipped\": 0}",
+   "files": 2468,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 15.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery",
+      "kind": "failed",
+      "fingerprint": "d27c4422e46dd48f25d9c5c30c8ab7aa27a130d4cc4fb4debd0eafcf66b355b0",
+      "lines": [
+       "E               AssertionError: (True, True, 1)",
+       "E               assert not True"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

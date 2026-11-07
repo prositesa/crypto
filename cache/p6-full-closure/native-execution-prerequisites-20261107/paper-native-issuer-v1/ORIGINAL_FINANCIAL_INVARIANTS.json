@@ -1,0 +1,101 @@
+{
+  "head": "f873795e54b51f6b2acd6b7c06be0a0f61768d73",
+  "source_refs": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "_pool_terms",
+      "line": 846,
+      "ast_sha256": "b7115f01be7f8edffeda65d10f304c5bea03a3a15187e4f2864aea0ff30dac0b"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "_ledger",
+      "line": 957,
+      "ast_sha256": "e962345fbbfa6e10bf881ad346374ed2c74e0eb606a0ebbba05c88d02577fdeb"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "_venue_account",
+      "line": 1515,
+      "ast_sha256": "f4ab88664d0d90a9cb18340a03086587844096557ddaaca326e3ee47104896ad"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "_settlements",
+      "line": 1165,
+      "ast_sha256": "f4d6822966cd95f7478642d939d62501fc0b96ff08fa680b4543ba0f7fd6828c"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "derive_financial",
+      "line": 1778,
+      "ast_sha256": "be1a01ed81b654a296288c86e2e7dbbeb51e33e5d2bde8f87df3dd3a987fdaea"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "node": "PaperFinancialCut",
+      "line": 372,
+      "ast_sha256": "dcc020c70589c82645254ea4a46bb306af708c63825e0fa2ccdd73f1539be05d"
+    },
+    {
+      "path": "src/trader_domain/paper_cash.py",
+      "node": "PaperCashAmount",
+      "line": 236,
+      "ast_sha256": "23ed3bdc2ebd9fd06b3f143ace855fe28655a5785fd4ff264f59a1504eef5003"
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "node": "native_paper_pending_overlap",
+      "line": 368,
+      "ast_sha256": "e87efa9f1ba2380db6be60a96fec23176cc12247c46ebdd8f94342030b9aa8c2"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_consume",
+      "line": 354,
+      "ast_sha256": "69a4b0b73c1fd6ef9eff98825fa6b1253f0c838c0c21ffa564cbb8b028757ffe"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_financial_event",
+      "line": 463,
+      "ast_sha256": "4a604ac4c176bc37bd00455a54aafcd3a093b9357e00c4d6b0c1d1258b85f737"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_commit_pending",
+      "line": 778,
+      "ast_sha256": "a6ca6950732303bde820d0df0905d3884770ffb87772a3b3adb08965c856fa1b"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "commit",
+      "line": 854,
+      "ast_sha256": "62359d8aabfb71ce8cf65ef33cad884c3ff093a2af9792c2247e2d23216a1b12"
+    },
+    {
+      "path": "src/trader/store/repos/base.py",
+      "node": "outbox_pending",
+      "line": 290,
+      "ast_sha256": "13b2cabba73fbe1b943e195d7b13b8c40c037385e49a8122abdc50b05a4361dc"
+    }
+  ],
+  "math": {
+    "undispatched_margin": "_pool_terms loops reservation_views(inputs.reservation_ledger); cannot preserve old field after substituting ledger",
+    "available_cash": "_pool_terms wallet -posted_margin -native pending_margin; original risk cash owner separately charges/credits H1 holds. This does not authorize stale undispatched metric.",
+    "account_graph": "_venue_account derives from native cores/pools and latches; facts_seq/time/source remain original valuation identities",
+    "settlements": "_settlements requires original H1 reservation/context/native-order correspondence",
+    "cash_identity": "Every original cash carrier keeps original transition SHA/valuation UTC; PaperCashAmount forbids source parts later than its valuation",
+    "V1_overlap": "Current helper demands original economic ledger item equals retained H1 item AND exact captured epoch; old branch must remain unchanged"
+  },
+  "conclusion": "Use explicitly versioned combined roots; do not mutate or mislabel original economic cut.",
+  "symbolic_counterexample": {
+    "kind": "source-expression proof only, not execution/native evidence",
+    "economic_state": "one funded flat pool, no posted/native-pending orders; original H1 empty",
+    "old_undispatched": "0",
+    "new_H1": "one original valid held reservation with margin m>0 and not dispatched, same pool identity",
+    "original_pool_terms_new_undispatched": "m (direct reservation_views loop)",
+    "invalid_copy": "new ledger with preserved old undispatched0 differs from original derived m even if available cash/account numerical components happen to stay same",
+    "consequence": "Do not publish original cut with rewritten inputs. Combined versioned roots must have independent semantic replay."
+  }
+}

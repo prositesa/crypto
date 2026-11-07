@@ -1,0 +1,46 @@
+{
+  "short_sections": [
+    {
+      "line": 657,
+      "body_calls": [
+        "self._voided.add",
+        "self._voided_consents.add"
+      ]
+    },
+    {
+      "line": 708,
+      "body_calls": [
+        "self._drop_lva"
+      ]
+    },
+    {
+      "line": 471,
+      "body_calls": []
+    },
+    {
+      "line": 528,
+      "body_calls": []
+    },
+    {
+      "line": 675,
+      "body_calls": []
+    },
+    {
+      "line": 503,
+      "body_calls": [
+        "self._require_lifetime",
+        "self._require_reduction_revision"
+      ]
+    },
+    {
+      "line": 561,
+      "body_calls": [
+        "self._lifetime_has_ended",
+        "self._require_reduction_revision"
+      ]
+    }
+  ],
+  "all_body_calls_RAM_only": true,
+  "context_order": "Lifetime then fallback/EJ then RAM; reductions release RAM before DB/fallback IO.",
+  "not_a_hard_kernel_preemption_claim": true
+}

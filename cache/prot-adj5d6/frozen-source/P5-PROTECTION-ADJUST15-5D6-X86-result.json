@@ -1,0 +1,98 @@
+{
+  "head": "5d6f58ad9ed25f53d2f791b83a4480e9384acbc8",
+  "archive_sha256": "ac075ca4ee4545375de5381a325fe19ca2de3379ae4d257373f002c0b01a7884",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-PROTECTION-ADJUST15-5D6-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/execution/test_protection.py::test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent",
+    "tests/unit/execution/test_protection.py::test_looser_stop_without_approval_is_refused_even_when_risk_decides",
+    "tests/unit/execution/test_protection.py::test_crossed_stop_move_is_refused",
+    "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+    "tests/unit/execution/test_protection.py::test_tighter_stop_with_coexistence_has_no_gap_and_cancels_the_old_after_verify",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection_closes.py::test_a_matching_sealed_approval_loosens_the_stop_when_the_risk_chain_decides",
+    "tests/unit/execution/test_protection_closes.py::test_refuse_policy_refuses_a_looser_stop_even_with_a_matching_sealed_approval"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\prot-adj5d6\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-PROTECTION-ADJUST15-5D6-X86",
+    "--",
+    "tests/unit/execution/test_protection.py::test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent",
+    "tests/unit/execution/test_protection.py::test_looser_stop_without_approval_is_refused_even_when_risk_decides",
+    "tests/unit/execution/test_protection.py::test_crossed_stop_move_is_refused",
+    "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+    "tests/unit/execution/test_protection.py::test_tighter_stop_with_coexistence_has_no_gap_and_cancels_the_old_after_verify",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection_closes.py::test_a_matching_sealed_approval_loosens_the_stop_when_the_risk_chain_decides",
+    "tests/unit/execution/test_protection_closes.py::test_refuse_policy_refuses_a_looser_stop_even_with_a_matching_sealed_approval"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 51.16899070004001,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-PROTECTION-ADJUST15-5D6-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T06:55:11.406018+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 141120,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 32.4,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 6.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 15
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c625876aeb276314271d79e8e4fa15ff20326ee50cdd53a1648c2f8e1e63e994"
+}

@@ -1,0 +1,26 @@
+{
+  "status": "READONLY_ACTUAL_API_MAP_BEFORE_AUTHORING",
+  "default_inputs": "default_registry().resolve(name).default.value; Registry.keys is a PROPERTY, not callable. Defaults are DefaultSpec, not raw values. Native int checks required.",
+  "keys": [
+    "exec.ejournal.prealloc_mb",
+    "exec.ejournal.spare_files",
+    "exec.journal.db_timeout_ms"
+  ],
+  "clock": "SystemClock() no arguments; every UTC/mono observation through this same actual Clock instance, never time.monotonic/sleep outside clock module.",
+  "EJ_constructor": "EmergencyJournal(directory,boot_id,clock,owner_uid,prealloc_mb,spare_files,existing_only=False); actual uid via os.geteuid, actual registered16MiB/spare count. Boot label is public DATA, no native boot approval.",
+  "fixture_setup": "ControlFallback.provision(actual_EJ, RecordingAudit empty DATA, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) for bounded setup. Close original fallback before offline public fixture history loading; no authority/grant or real DB proof from this setup.",
+  "load_exact_history": "Original encode_note+initial codec, actual native held LOG device/inode/capacity; fresh public control files only. If batching, call it DATA loading, preserve LOG length/custody, fsync, fixed native descriptors only; do not describe it as per-note producer acceptance.",
+  "real_open": "ControlFallback(actual_EJ, timeout_ms=actual registered DB/fsync500); measure actual constructor, prefix_snapshot, prefix_guard and prefix_suffix. The timeout is actual fsync-only purpose, not an invented read deadline.",
+  "STOP_contention": "Original actual files mutex + EJ order; no-delay delegated _read LOG signal with prestarted waiter. Measure same Clock lock-acquisition wait and original note/fsync time separately. No sleep/spin or artificial barrier latency in elapsed values.",
+  "metrics": "Print public closed JSON via capsys.disabled, including error paths before re-raising actual refusal; no success/performance inference from absence of metrics.",
+  "pins": {
+    "src/trader/config/registry.py": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874",
+    "src/trader/config/keys.py": "a5e4b630787dc862adfd791d222eb6cf0f9d502ef0041ba6ab807eedf59e2c1d",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/execution/ejournal.py": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e",
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c"
+  },
+  "not_started": "No source/test authored or native invocation; current af49 remains held for failed1+CF03 afterguards."
+}

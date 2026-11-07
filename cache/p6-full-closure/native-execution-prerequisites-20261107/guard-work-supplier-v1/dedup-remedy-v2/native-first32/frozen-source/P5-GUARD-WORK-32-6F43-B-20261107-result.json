@@ -1,0 +1,80 @@
+{
+  "head": "6f43d1e13c1c46787077a51ba2045fcacea062ae",
+  "archive_sha256": "927f959cb36e6fbcbe567e57742f5d8525b1a136ad615259868594dd0c9757a3",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-GUARD-WORK-32-6F43-B-20261107",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/execution/test_guard_jobs.py",
+    "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+    "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\guard-work-supplier-v1\\dedup-remedy-v2\\native-first32\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-GUARD-WORK-32-6F43-B-20261107",
+    "--",
+    "tests/unit/execution/test_guard_jobs.py",
+    "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+    "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 68.27044489979744,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-GUARD-WORK-32-6F43-B-20261107",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T06:02:40.651182+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 209332,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 41.8,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 14.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 32
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "9bf4a3a15b0f5d7b54a53f98c48bb67919a19ca1a145d4a4b83d1b97a10d8569"
+}

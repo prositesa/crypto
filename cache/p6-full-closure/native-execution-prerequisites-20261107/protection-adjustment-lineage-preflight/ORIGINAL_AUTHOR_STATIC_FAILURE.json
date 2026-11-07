@@ -1,0 +1,7 @@
+{
+  "step": "First ruff check before source readiness/native",
+  "exit": 1,
+  "finding": "Undefined FailingRecorder at test_protection.py701; appended test inserted before old function final4lines due partial patch anchor",
+  "native_started": false,
+  "repair": "Restore all four original lines to original old function and remove from new last test. All old named-node AST/body source proof mandatory before next readiness."
+}

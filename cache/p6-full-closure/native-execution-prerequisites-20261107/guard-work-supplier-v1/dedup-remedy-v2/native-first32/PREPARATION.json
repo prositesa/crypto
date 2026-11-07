@@ -1,0 +1,15 @@
+{
+  "root_release": "exact FIRST32 on6f43",
+  "selectors": [
+    "tests/unit/execution/test_guard_jobs.py",
+    "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock",
+    "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+  ],
+  "cases": 32,
+  "common_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "caller_sha256": "7675e800d7d06fc167604e55d3684649429b6406c2988619d0c106e52cecc432",
+  "runner_sha256": "54ee7fa0d3338a915d52fc6e2111ca43025c6438ec3ee265289236bd5cb30b00",
+  "original_allocator": "unchanged linux_gate MAX6; one Root assigned slot",
+  "freeze_and_sha_output_functions_AST": "EXACT",
+  "native": "NOT_STARTED"
+}

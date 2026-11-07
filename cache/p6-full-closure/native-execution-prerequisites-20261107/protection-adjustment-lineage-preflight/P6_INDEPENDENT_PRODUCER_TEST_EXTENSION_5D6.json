@@ -1,0 +1,15 @@
+{
+  "source": "5d6f58ad9ed25f53d2f791b83a4480e9384acbc8",
+  "old27_whole_test_nodes_ast_exact": true,
+  "new_functions": [
+    "test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+    "test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change"
+  ],
+  "new_literal_cases": 6,
+  "test_source_sha256": "ed2c2d30f05c7705a49feffd4576a896f04556ab9f32caac06f335dc45a172ad",
+  "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\prot-adj5d6\\RESULT.json",
+  "result_sha256": "56782597a6fd132cafc7640477ee7992cd8888b1d2fb837829ea64395b81236f",
+  "findings": [],
+  "scope": "Actual E12/SIM DATA witnesses: exact same command reference/pre-effect order, sticky missing/error/cancellation, original window no renewal. Does not establish actual native Store/Source adjustment custody or successful venue replacement. Original strict native15 result remains bounded to its literal selected scopes."
+}

@@ -5,13 +5,16 @@ The seed is a declared fixture, never account/slot/Guard or exchange authority.
 
 import asyncio
 from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.scripted import ScriptedTransport
 from tests.unit.ctl.market_source_support import native_world
+from tests.unit.execution import test_plan as plan_data
 from tests.unit.execution.test_reservations_handoff import clock_config, handoff_rig, live_world
 from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.service.test_app import settings_at
@@ -28,10 +31,17 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader.sys.service.risk_wiring import DurableRiskPublication
-from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
+from trader.sys.service.runtime_inputs import (
+    RuntimeInputs,
+    RuntimeInputsUnavailableError,
+    _origin_json,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock, SystemClock
+from trader_domain.exec_plan import PlanFacts
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
+from trader_domain.risk_verdict import ApprovedOrderIntent
 
 
 def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
@@ -135,6 +145,7 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
             asyncio.run(inputs.intake.evaluate(intent, OccupiedInstruments({})))
         assert inputs.intake.latest(intent) is None
         assert bundle.repository.financial_snapshot() == before
+
         assert transport.requests == []
         inputs.revoke()
         with pytest.raises(
@@ -152,3 +163,19 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
 
         asyncio.run(retire())
         assert bundle.repository.financial_snapshot() == before
+
+
+def test_plan_origin_codec_preserves_original_reference_and_sealed_approval_data() -> None:
+    # This is serialization DATA, not a native callback/Engine/TX1 receipt.
+    approved = plan_data.approval()
+    original = replace(plan_data.facts(approved), reference_price=Decimal("41234.125"))
+    raw = _origin_json(PlanFacts, original).encode("ascii")
+    restored = TypeAdapter(PlanFacts).validate_json(raw, strict=True)
+    assert restored == original
+    assert restored.reference_price == Decimal("41234.125")
+    assert restored.reference_price != original.mark_price
+    assert raw == canonical_bytes(loads_strict(raw))
+    clone = ApprovedOrderIntent.model_validate_json(approved.model_dump_json())
+    assert clone is not approved
+    clone.verify()
+    assert _origin_json(ApprovedOrderIntent, clone) == _origin_json(ApprovedOrderIntent, approved)

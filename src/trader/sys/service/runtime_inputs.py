@@ -9,8 +9,12 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
 import asyncio
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
+
+from pydantic import TypeAdapter
 
 from trader.adapters.base.face_context import RegistryInput
 from trader.adapters.binance.trade_face import BinanceTradeFace
@@ -58,13 +62,17 @@ from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
-from trader_domain.venue_models import VenueScope
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest, VenueScope
 from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
@@ -74,8 +82,7 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
-    from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
     from trader_domain.venue_ports import VenueWrites
 
 
@@ -91,6 +98,30 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class _NativePlanned:
+    approved: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    approval_json: str
+    spec_json: str
+    facts_json: str
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeDispatchOrigin:
+    engine: ExecEngine
+    record: DispatchRecord
+    approval_json: str
+    payload: bytes
+
+
+def _origin_json[T](model: type[T], value: T) -> str:
+    return canonical_bytes(
+        loads_strict(TypeAdapter(model).dump_json(value, warnings="error"))
+    ).decode("ascii")
 
 
 class NativeMarketPlans(PlanInputs):
@@ -134,10 +165,22 @@ class NativeMarketPlans(PlanInputs):
         self._corrected = RepositoryClock(bundle.repository)
         self._instruments = OwnedInstruments(bundle.repository.market_source())
         self._last_mono = -1
+        # Only the actual callback Task can hand its own result to the native
+        # TX1 consumer. Weak keys discard abandoned DATA with the caller; these
+        # records own no writer job, key, descriptor or physical cleanup debt.
+        self._planned: WeakKeyDictionary[asyncio.Task[object], _NativePlanned] = WeakKeyDictionary()
+        self._origins: WeakKeyDictionary[asyncio.Task[object], _NativeDispatchOrigin] = (
+            WeakKeyDictionary()
+        )
 
     async def inputs(  # noqa: PLR0911 -- Independent unknown/stale source refusals.
         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        self._planned.pop(task, None)
+        self._origins.pop(task, None)
         approved.verify()
         before = self._clock.monotonic_ns()
         if type(deadline_ns) is not int or before < self._last_mono or before >= deadline_ns:
@@ -212,7 +255,102 @@ class NativeMarketPlans(PlanInputs):
             protection_deadline_mono_ns=end
             + self._settings.get(PROTECT_VERIFY_DEADLINE_MS) * NS_PER_MS,
         )
+        self._planned[task] = _NativePlanned(
+            approved,
+            spec,
+            facts,
+            _origin_json(ApprovedOrderIntent, approved),
+            _origin_json(InstrumentRiskSpec, spec),
+            _origin_json(PlanFacts, facts),
+        )
         return spec, facts
+
+    def _origin_engine(self, engine: ExecEngine) -> None:
+        if (
+            type(engine) is not ExecEngine
+            or engine._plans is not self
+            or engine._clock is not self._clock
+            or type(engine._orders) is not NativeOrderRecords
+            or engine._orders._engine is not engine
+            or engine._orders._writer is not self._bundle.financial._store.owner
+            or engine._orders._financial is not self._bundle.financial
+            or engine._orders._clock is not self._clock
+            or engine._orders._store.clock is not self._clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_ENGINE_OWNER_CHANGED")
+        self._capabilities._check_graph()
+
+    def retain_dispatch(
+        self,
+        engine: ExecEngine,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        request: OrderRequest,
+        record: DispatchRecord,
+    ) -> None:
+        self._origin_engine(engine)
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        planned = self._planned.pop(task, None)
+        if (
+            planned is None
+            or task in self._origins
+            or planned.approved is not approved
+            or planned.spec is not spec
+            or planned.facts is not facts
+            or planned.approval_json != _origin_json(ApprovedOrderIntent, approved)
+            or planned.spec_json != _origin_json(InstrumentRiskSpec, spec)
+            or planned.facts_json != _origin_json(PlanFacts, facts)
+            or type(request) is not OrderRequest
+            or type(record) is not DispatchRecord
+            or request.scope != self._scope
+            or record.scope != self._scope
+            or request.dispatch_key != facts.dispatch_key
+            or record.key != facts.dispatch_key
+            or request.key != record.instrument
+            or request.key != approved.key
+            or request.client_id != record.client_id
+            or record.family is not approved.family
+            or request.quantity != record.quantity
+            or request.side is not record.side
+            or request.reduce_only != record.reduce_only
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_CALLBACK_ORIGIN_REFUSED")
+        approved.verify()
+        payload = canonical_bytes(
+            {
+                "format": "trader.native-plan-origin.v1",
+                "approval_json": planned.approval_json,
+                "spec_json": planned.spec_json,
+                "facts_json": planned.facts_json,
+                "request_json": _origin_json(OrderRequest, request),
+                "record_json": canonical_bytes(record.body()).decode("ascii"),
+            }
+        )
+        self._origins[task] = _NativeDispatchOrigin(engine, record, planned.approval_json, payload)
+
+    def take_dispatch_origin(
+        self,
+        engine: ExecEngine,
+        admitted_approval: ApprovedOrderIntent,
+        record: DispatchRecord,
+    ) -> bytes:
+        self._origin_engine(engine)
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        origin = self._origins.pop(task, None)
+        admitted_approval.verify()
+        if (
+            origin is None
+            or origin.engine is not engine
+            or origin.record is not record
+            or origin.approval_json != _origin_json(ApprovedOrderIntent, admitted_approval)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_DISPATCH_ORIGIN_REFUSED")
+        return origin.payload
 
 
 class RuntimeInputs:

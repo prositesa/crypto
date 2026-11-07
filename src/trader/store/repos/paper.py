@@ -40,11 +40,13 @@ from typing import TYPE_CHECKING, Final
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.native_paper import (
     NativePaperBackend,
+    NativePaperPhysicalCommit,
     NativePaperRestoreData,
     NativePaperRiskRepository,
     NativePaperWork,
     PaperDecisionCalculation,
     _issue_native_paper_backend,
+    _issue_native_paper_commit,
     decode_paper_root,
     encode_native_paper_genesis,
     prepare_native_paper_decision,
@@ -321,6 +323,10 @@ class PaperRepository:
         self._risk_publication: PaperRiskPublication | None = None
         self._native_backend: NativePaperBackend | None = None
         self._native_owner: NativePaperRiskRepository | None = None
+        self._native_commits: dict[NativePaperWork, NativePaperPhysicalCommit] = {}
+        self._native_returns: dict[
+            NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2
+        ] = {}
 
     def native_binding(self) -> NativePaperBackend:
         """Issue only the original repository methods over this same paper.db owner."""
@@ -333,6 +339,9 @@ class PaperRepository:
                 self._verify_native_owner,
                 self._current_native_work,
                 self._capture_native_work,
+                self._verify_native_commit,
+                self._retire_native_commit,
+                self._verify_native_return,
             )
             originals = (
                 PaperRepository.restore_native_risk,
@@ -341,6 +350,9 @@ class PaperRepository:
                 PaperRepository._verify_native_owner,
                 PaperRepository._current_native_work,
                 PaperRepository._capture_native_work,
+                PaperRepository._verify_native_commit,
+                PaperRepository._retire_native_commit,
+                PaperRepository._verify_native_return,
             )
             if any(
                 not native_method_matches(op, self, original)
@@ -374,10 +386,23 @@ class PaperRepository:
             or repository._store is not backend  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ROOT_BINDS_ONCE")
-        capture = self.restore_native_risk()
-        if repository._digest != capture.risk_digest or repository._source != capture.source:  # noqa: SLF001 -- Exact original native owner/work custody.
-            raise RepositoryConflictError("PAPER_NATIVE_RESTORED_ROOT_CHANGED")
-        self._native_owner = repository
+        def bind(writer: WriterConnection) -> None:
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_BINDING_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            journal, cut = self._risk, self._financial_cut
+            if (journal is None or cut is None or self._native_owner is not None
+                or self._native_backend is not backend
+                or journal.current_digest(writer) != repository._digest
+                or journal.capture_source(writer, cut) != repository._source
+                or self._fingerprint(writer) != before):
+                raise RepositoryConflictError("PAPER_NATIVE_RESTORED_ROOT_CHANGED")
+            self._native_owner = repository
+
+        # restore() already verified/decoded the complete root once. Bind its
+        # actual current graph digest/source without a second full ROOT.
+        self.owner.call(bind)
 
     def _current_native_work(self, work: NativePaperWork) -> None:
         """RAM custody only; SQL/FULL checks remain on the actual writer callback."""
@@ -391,9 +416,61 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_NATIVE_COMPLETED_WORK_CHANGED")
         work.check(caller=False)
 
+    def _verify_native_commit(
+        self, work: NativePaperWork, receipt: NativePaperPhysicalCommit
+    ) -> None:
+        """Only the actual post-FULL registry can authenticate financial accounting."""
+        if (
+            type(self) is not PaperRepository
+            or type(work) is not NativePaperWork
+            or type(receipt) is not NativePaperPhysicalCommit
+            or self._native_commits.get(work) is not receipt
+            or receipt.work is not work
+            or receipt.capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or receipt.writer is not receipt.capture.backend._writer  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or receipt.capture.owner._works.get(work) is not receipt.capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or receipt.calculation.step is None
+            or receipt.digest != sha256(receipt.calculation.step).hexdigest()
+        ):
+            raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
+
+    def _verify_native_return(
+        self, work: NativePaperWork, result: PaperDecisionCalculation | NativePaperSourceV2
+    ) -> None:
+        if (
+            type(self) is not PaperRepository
+            or type(work) is not NativePaperWork
+            or self._native_returns.get(work) is not result
+            or work._capture.owner._works.get(work) is not work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
+        ):
+            raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
+        if type(result) is PaperDecisionCalculation and result.after is not None:
+            receipt = self._native_commits.get(work)
+            if receipt is None or receipt.calculation is not result:
+                raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_RETURN_REQUIRED")
+            self._verify_native_commit(work, receipt)
+
+    def _retire_native_commit(
+        self, work: NativePaperWork, receipt: NativePaperPhysicalCommit | None
+    ) -> None:
+        if receipt is not None:
+            self._verify_native_commit(work, receipt)
+            if work._accounted_root is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                raise RepositoryError(
+                    "PAPER_NATIVE_FINANCIAL_ACCOUNTING_REQUIRED_BEFORE_RETIREMENT"
+                )
+            del self._native_commits[work]
+            self._native_returns.pop(work, None)
+        else:
+            result = self._native_returns.get(work)
+            if result is None:
+                raise RepositoryError("PAPER_NATIVE_COMPLETED_RETURN_REQUIRED_BEFORE_RETIREMENT")
+            self._verify_native_return(work, result)
+            del self._native_returns[work]
+
     def _publish_native_decision(self, work: NativePaperWork) -> PaperDecisionCalculation:
         """Calculate, append original risk records and STEP in ONE original FULL unit."""
-        self._verify_native_owner()
         if (
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -401,6 +478,7 @@ class PaperRepository:
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
         work.check(caller=False)
+        self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock
 
         def publish(writer: WriterConnection) -> PaperDecisionCalculation:
@@ -452,6 +530,7 @@ class PaperRepository:
                 )
                 with writer.transaction():
                     work.check(caller=False)
+                    captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
                     if (
                         self._fingerprint(writer) != before
                         or self.owner is not owner
@@ -463,7 +542,15 @@ class PaperRepository:
                         raise RepositoryConflictError("PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED")
                     sequences = journal.append_records_pending(writer, value)
                     value = value.model_copy(update={"risk_audit_sequences": sequences})
-                    journal.publish_pending(writer, value, cut)
+                    publication_id = journal.publish_pending(writer, value, cut)
+                # Context return proves actual FULL. Issue/account BEFORE any
+                # fallible replay, caller observation, expiry or cancellation.
+                receipt = _issue_native_paper_commit(
+                    work, captured, calculated, owner, publication_id
+                )
+                self._native_commits[work] = receipt
+                work._physical_commit = receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 self._trust = None
                 self._sync(writer, self._financial_scopes)
             elif self._fingerprint(writer) != before:
@@ -473,11 +560,11 @@ class PaperRepository:
 
         result = owner.call(publish)
         # Only return from the original Writer call establishes physical completion.
+        self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
         return result
 
     def _capture_native_work(self, work: NativePaperWork) -> NativePaperSourceV2:
-        self._verify_native_owner()
         if (
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -486,6 +573,7 @@ class PaperRepository:
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_READ_REQUIRED")
         work.check(caller=False)
+        self._verify_native_owner()
 
         def read(writer: WriterConnection) -> NativePaperSourceV2:
             if writer.transaction_active:
@@ -508,6 +596,7 @@ class PaperRepository:
             return result
 
         result = self.owner.call(read)
+        self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
         return result
 

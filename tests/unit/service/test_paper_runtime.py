@@ -12,23 +12,43 @@ from pathlib import Path
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_e4_paper import _DeclaredFinancialData
 from trader.risk.clock_source import OwnedClockConfig
-from trader.risk.memory_store import AdmissionStamp, InvalidCommit
-from trader.risk.native_paper import NativePaperRiskRepository
-from trader.store.audit_db import AuditLog
+from trader.risk.engine import PreviewPacket, RiskEngine
+from trader.risk.inputs import CollectorUnavailable
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    EvaluationRequest,
+    InvalidCommit,
+    PreparedDecision,
+    Stale,
+)
+from trader.risk.native_paper import (
+    _NATIVE_PAPER_WORK_SEAL,
+    NativePaperRiskRepository,
+    NativePaperWork,
+    PaperDecisionCalculation,
+    _issue_native_paper_commit,
+    _issue_native_paper_publisher,
+    encode_paper_root,
+)
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
+from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.paper_financial import PaperFinancialPolicy, decode_financial
 from trader_domain.paper_ports import PaperTransition
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_state import StateStatus
+from trader_domain.risk_verdict import check_record
 from trader_domain.venues import VenueId
 
 
@@ -39,6 +59,14 @@ def _physical_reaped(runtime: NativePaperRuntime) -> bool:
 class _UnavailableTime:
     async def server_time_ms(self) -> int:
         raise RuntimeError("PUBLIC_TIME_UNAVAILABLE")
+
+
+class _UnavailablePreview:
+    """Explicit absent market input; cannot donate a context or an approval."""
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        del intent, expected
+        raise CollectorUnavailable("PUBLIC_MARKET_INPUT_UNAVAILABLE")
 
 
 @contextmanager
@@ -98,6 +126,7 @@ def test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restor
             runtime = NativePaperRuntime(settings, paper, clock_config)
             try:
                 owner = await runtime.start()
+                assert owner is not None
                 assert type(owner) is NativePaperRiskRepository
                 snapshot = owner.read(RiskBook.PAPER)
                 assert snapshot is not None
@@ -108,8 +137,7 @@ def test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restor
                 assert owner.virtual_account(RiskBook.PAPER) is None
                 assert owner.paper_configuration(RiskBook.PAPER) is None
                 assert owner.paper_guard(RiskBook.PAPER) is None
-                with pytest.raises(RuntimeError, match="STARTS_ONCE"):
-                    await runtime.start()
+                assert await runtime.start() is owner
             finally:
                 await runtime.close()
             assert _physical_reaped(runtime)
@@ -242,6 +270,7 @@ def test_paper_runtime_replaced_original_financial_owner_refuses_source_without_
         async def scenario() -> None:
             runtime = NativePaperRuntime(settings, paper, clock_config)
             owner = await runtime.start()
+            assert owner is not None
             snapshot = owner.read(RiskBook.PAPER)
             assert snapshot is not None
             financial = paper.financial
@@ -266,6 +295,7 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
             runtime = NativePaperRuntime(settings, paper, clock_config)
             try:
                 owner = await runtime.start()
+                assert owner is not None
                 with pytest.raises(InvalidCommit, match="original task operation required"):
                     await owner.capture_source_async(AdmissionStamp(RiskBook.LIVE, 0, "0" * 64))
                 assert not runtime._job.uncollected
@@ -274,3 +304,493 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
             assert _physical_reaped(runtime)
 
         asyncio.run(scenario())
+
+
+def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            try:
+                owner = await runtime.start()
+                assert owner is not None
+                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+                engine = RiskEngine(owner, _UnavailablePreview())
+                answer = await engine.evaluate(intent)
+                assert answer.approval is None
+                assert answer.protection_approval is None
+                receipt = owner.lookup(EvaluationRequest(intent))
+                assert receipt is not None
+                assert receipt.answer == answer
+                assert receipt.after.revision == receipt.before.revision + 1 == 1
+                assert len(receipt.records) == 1
+                assert engine.audit_failures == 0
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                source = await owner.capture_source_async(snapshot.stamp)
+                assert source.risk_revision == 1
+                assert source.risk_audit_head == receipt.records[-1].record_hash
+                assert source.economic_source == native_source()
+                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
+                # Original idempotence: no second publication/record for the same intent.
+                assert await engine.evaluate(intent) == answer
+                assert owner.read(RiskBook.PAPER) == snapshot
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+        assert paper.owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(2,)]
+
+
+def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+        entered, release = threading.Event(), threading.Event()
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            owner = await runtime.start()
+            assert owner is not None
+            original = owner.read(RiskBook.PAPER)
+            assert original is not None
+
+            def hold(writer: WriterConnection) -> None:
+                assert not writer.transaction_active
+                entered.set()
+                assert release.wait(10)
+
+            holder = threading.Thread(
+                target=lambda: paper.owner.call(
+                    hold,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+            holder.start()
+            assert await asyncio.to_thread(entered.wait, 10)
+            engine = RiskEngine(owner, _UnavailablePreview())
+            task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
+            try:
+                for _ in range(100):
+                    if runtime._job.pending:
+                        break
+                    await asyncio.sleep(0.001)
+                assert runtime._job.pending
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                assert runtime._job.pending
+                assert not _physical_reaped(runtime)
+                assert owner.read(RiskBook.PAPER) == original
+            finally:
+                release.set()
+                with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
+                    await runtime.close()
+                await asyncio.to_thread(holder.join, 10)
+            assert not holder.is_alive()
+            assert _physical_reaped(runtime)
+            assert runtime._failure is caught.value
+            assert runtime._timer is not None  # Failed uncertainty is still loop-owned.
+            assert owner.read(RiskBook.PAPER) == original
+            assert owner._works
+
+        try:
+            asyncio.run(scenario())
+        finally:
+            release.set()
+        assert paper.owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(1,)]
+
+
+def test_unissued_exact_work_is_refused_before_any_new_writer_job(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            try:
+                owner = await runtime.start()
+                assert owner is not None
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                # Even a private constructor's exact class/seal is NOT issuance.
+                foreign = NativePaperWork(owner, snapshot.stamp, None, seal=_NATIVE_PAPER_WORK_SEAL)
+                with pytest.raises(InvalidCommit, match="issued native PAPER work registry"):
+                    await runtime._capture(foreign)
+                assert not runtime._job.uncollected
+                assert owner._works == {}
+                assert owner.read(RiskBook.PAPER) == snapshot
+            finally:
+                await runtime.close()
+
+        asyncio.run(scenario())
+
+
+def _pause_actual_full(monkeypatch: pytest.MonkeyPatch) -> tuple[threading.Event, threading.Event]:
+    """Observe after original SQLite FULL, then hold ONLY its caller's return."""
+    committed, release = threading.Event(), threading.Event()
+    original = WriterConnection.transaction
+
+    @contextmanager
+    def pause(writer: WriterConnection) -> Iterator[None]:
+        with original(writer):
+            yield
+        committed.set()
+        assert release.wait(10)
+
+    monkeypatch.setattr(WriterConnection, "transaction", pause)
+    return committed, release
+
+
+@pytest.mark.parametrize("mode", ["cancel", "expire"])
+def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock(  # noqa: PLR0915 -- One closed original native-method/FULL retirement boundary.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> NativePaperRiskRepository:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            owner = await runtime.start()
+            assert owner is not None
+            before = owner.read(RiskBook.PAPER)
+            assert before is not None
+            before_clock = owner._capture_root().clock
+            committed, release = _pause_actual_full(monkeypatch)
+            task = asyncio.create_task(
+                RiskEngine(owner, _UnavailablePreview()).evaluate(
+                    on_book(entry_case(), RiskBook.PAPER)[0],
+                )
+            )
+            try:
+                assert await asyncio.to_thread(committed.wait, 10)
+                # Independent original native reader proves the actual COMMIT,
+                # while the financial Writer callback is still held.
+                rows = await paper.owner.read_snapshot(
+                    lambda reader, _check: reader.query(
+                        "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+                    ),
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                assert rows == [(2,)]
+                assert owner.read(RiskBook.PAPER) == before
+                owner.clock_source().invalidate()
+                restrictive = owner._capture_root().clock
+                assert restrictive is not before_clock
+                assert restrictive.snapshot.invalidated
+                if mode == "cancel":
+                    task.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                else:
+                    answer = await task  # Original registered observer timeout, no raised budget.
+                    assert answer.approval is None
+                assert runtime._job.pending
+                assert not _physical_reaped(runtime)
+            finally:
+                release.set()
+                await runtime.close()
+            assert _physical_reaped(runtime)
+            assert owner._closed
+            assert owner._works == {}
+            after = owner.read(RiskBook.PAPER)
+            assert after is not None
+            assert after.stamp.revision == before.stamp.revision + 1
+            assert owner._capture_root().clock is restrictive
+            assert owner._capture_root().clock.snapshot.invalidated
+            assert paper._native_commits == {}
+            assert paper._native_returns == {}
+            with pytest.raises(InvalidCommit, match="unavailable"):
+                await owner.capture_source_async(after.stamp)
+            return owner
+
+        owner = asyncio.run(scenario())
+        persisted = paper.restore_native_risk()
+        assert owner._digest == persisted.risk_digest
+        assert owner._capture_root().head == persisted.source.risk_audit_head
+        snapshot = owner.read(RiskBook.PAPER)
+        assert snapshot is not None
+        assert snapshot.stamp.revision == persisted.source.risk_revision
+
+
+def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_result(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+        entered, release = threading.Event(), threading.Event()
+
+        def hold(writer: WriterConnection) -> None:
+            assert not writer.transaction_active
+            entered.set()
+            assert release.wait(10)
+
+        holder = threading.Thread(
+            target=lambda: paper.owner.call(
+                hold,
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        )
+        holder.start()
+        assert entered.wait(10)
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            try:
+                assert await runtime.start() is None
+                assert runtime._job.pending
+                assert runtime._starting
+                assert not runtime._closed
+                assert runtime.repository is None
+                release.set()
+                owner = await runtime.start()
+                assert owner is not None
+                assert await runtime.start() is owner
+                assert paper._native_owner is owner
+                assert not runtime._job.uncollected
+            finally:
+                release.set()
+                await runtime.close()
+            assert _physical_reaped(runtime)
+
+        try:
+            asyncio.run(scenario())
+        finally:
+            release.set()
+            holder.join(10)
+        assert not holder.is_alive()
+        assert paper.owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(1,)]
+
+
+def test_actual_issued_work_altered_unit_is_refused_before_effect(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+        entered, release = threading.Event(), threading.Event()
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            owner = await runtime.start()
+            assert owner is not None
+            before = owner.read(RiskBook.PAPER)
+            assert before is not None
+
+            def hold(writer: WriterConnection) -> None:
+                assert not writer.transaction_active
+                entered.set()
+                assert release.wait(10)
+
+            holder = threading.Thread(
+                target=lambda: paper.owner.call(
+                    hold,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+            holder.start()
+            assert await asyncio.to_thread(entered.wait, 10)
+            task = asyncio.create_task(
+                RiskEngine(owner, _UnavailablePreview()).evaluate(
+                    on_book(entry_case(), RiskBook.PAPER)[0],
+                )
+            )
+            try:
+                for _ in range(100):
+                    if runtime._job.pending:
+                        break
+                    await asyncio.sleep(0.001)
+                assert runtime._job.pending
+                assert len(owner._works) == 1
+                work, captured = next(iter(owner._works.items()))
+                assert captured.unit_json is work._unit_json
+                work._unit_json = b"{}"  # Alter the real issued work, not a fake repository.
+                release.set()
+                answer = await task
+                assert answer.approval is None
+                with pytest.raises(InvalidCommit, match="immutable work capture changed"):
+                    await runtime.close()
+                assert _physical_reaped(runtime)
+                assert owner.read(RiskBook.PAPER) == before
+                assert owner._works  # No invented proof clearing unknown failed work.
+            finally:
+                release.set()
+                await asyncio.to_thread(holder.join, 10)
+            assert not holder.is_alive()
+
+        try:
+            asyncio.run(scenario())
+        finally:
+            release.set()
+        assert paper.owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(1,)]
+
+
+@pytest.mark.parametrize("publisher_mode", ["physical", "no_change"])
+def test_fabricated_callback_result_and_hash_consistent_receipt_are_not_native_full(
+    tmp_path: Path, publisher_mode: str,
+) -> None:
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> None:
+            # Genuine backend/owner, constructed on a completed actual worker;
+            # ONLY the callback below is explicit hostile test DATA.
+            await asyncio.to_thread(paper.initialize_native_risk)
+            backend = await asyncio.to_thread(paper.native_binding)
+            owner = await asyncio.to_thread(
+                lambda: NativePaperRiskRepository(
+                    backend,
+                    clock_config=clock_config,
+                )
+            )
+            before, digest = owner._capture_root(), owner._digest
+            snapshot = owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            actual_stamp = snapshot.stamp
+
+            class ForeignPublisher:
+                def __init__(self) -> None:
+                    self.repository, self._backend = owner, backend
+
+                async def publish(self, work: NativePaperWork) -> PaperDecisionCalculation:
+                    if publisher_mode == "no_change":
+                        fake = PaperDecisionCalculation(before, None, Stale(actual_stamp), None)
+                        work._physical_result = fake
+                        work._publication, work._cut = paper._risk_publication, paper._financial_cut
+                        return fake
+                    fake = PaperDecisionCalculation(
+                        before, before, Stale(actual_stamp), encode_paper_root(before)
+                    )
+                    receipt = _issue_native_paper_commit(
+                        work, work._capture, fake, paper.owner, "a" * 64
+                    )
+                    work._physical_commit, work._physical_result = receipt, fake
+                    # Exact models, seals, Task, root and digest still cannot
+                    # authenticate a COMMIT absent the original Store registry.
+                    owner._account_physical(work, receipt)
+                    return fake
+
+                async def capture(self, work: NativePaperWork) -> NativePaperSourceV2:
+                    del work
+                    raise AssertionError("PUBLIC_UNUSED_FOREIGN_CAPTURE")
+
+                async def retire(self) -> None:
+                    return None  # No job was submitted by this DATA collaborator.
+
+            foreign = ForeignPublisher()
+            owner.bind_publisher(
+                _issue_native_paper_publisher(
+                    foreign.publish,
+                    foreign.capture,
+                    foreign.retire,
+                    owner,
+                    backend,
+                )
+            )
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            answer = RiskEngine(owner, _UnavailablePreview())._evaluate_fault(intent, "source")
+            record = check_record(
+                intent, answer.verdict, prev_hash=snapshot.stamp.audit_head, at_utc_ns=0
+            )
+            unit = PreparedDecision(
+                EvaluationRequest(intent),
+                snapshot.stamp,
+                answer,
+                (),
+                (record,),
+                None,
+                None,
+                snapshot.ledger,
+            )
+            expected = ("ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED" if publisher_mode == "physical"
+                        else "ACTUAL_WRITER_RETURN_REQUIRED")
+            with pytest.raises(RepositoryError, match=expected):
+                await owner.commit_async(unit)
+            assert owner._capture_root() is before
+            assert owner._digest == digest
+            assert paper._native_commits == {}
+            assert paper._native_returns == {}
+            owner.close()
+
+        asyncio.run(scenario())
+        assert paper.owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(1,)]
+
+
+def test_native_paper_start_restores_actual_20k_audit_history_with_live_loop(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, clock_config):
+        paper.initialize_native_risk()
+
+        def history(writer: WriterConnection) -> None:
+            audit = AuditLog(writer, paper.owner.clock)
+            context = AuditContext("SYSTEM", "paper.history.data", RiskBook.PAPER)
+            with writer.transaction():
+                for index in range(20_000):
+                    audit.append_pending("PUBLIC_PAPER_HISTORY", {"index": index}, context)
+
+        paper.owner.call(history, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            ticks = 0
+
+            async def heartbeat() -> None:
+                nonlocal ticks
+                while True:
+                    ticks += 1
+                    await asyncio.sleep(0.001)
+
+            ticker = asyncio.create_task(heartbeat())
+            try:
+                owner = None
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    while owner is None:
+                        owner = await runtime.start()
+                assert ticks > 0
+                assert owner is not None
+                assert await runtime.start() is owner
+                assert paper._native_owner is owner
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                assert snapshot.stamp.revision == 0
+                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
+                source = await owner.capture_source_async(snapshot.stamp)
+                assert source.economic_source == native_source()
+            finally:
+                ticker.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await ticker
+                await runtime.close()
+            assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+        assert paper.owner.call(lambda writer: writer.query(
+            "SELECT COUNT(*) FROM audit_log WHERE action='PUBLIC_PAPER_HISTORY'",
+        ), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(20_000,)]

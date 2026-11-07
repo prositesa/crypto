@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 from contextlib import contextmanager
 from dataclasses import FrozenInstanceError, dataclass
 from typing import TYPE_CHECKING
@@ -27,7 +28,7 @@ from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service.test_brain_account_context import IdentityData
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Reuse actual-file DATA ownership profile; old fixture stays unchanged.
 from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
     BrainRuntime,
@@ -38,7 +39,10 @@ from trader.agent.brain.runtime import (
 )
 from trader.config.keys import PROVIDER_ENABLED_KEYS
 from trader.config.settings import build_settings
+from trader.sys.service import brain as brain_owner_source
 from trader.sys.service import brain_account_context as context
+from trader.sys.service import brain_account_operation as operation_source
+from trader.sys.service import brain_admin as admin_source
 from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
@@ -55,6 +59,9 @@ from trader_domain.clock import NS_PER_S, ManualClock
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+    from types import FrameType
+
+    from _typeshed import TraceFunction
 
 
 @pytest.fixture
@@ -891,3 +898,93 @@ def test_pending_intent_rechecks_real_file_and_current_domain_without_adoption(
         assert snapshot(value.path) == changed
         assert value.runtime._reports == {}
         assert value.runtime._canaries == set()
+
+
+def test_diagnostic_actual_signout_pending_refusal_origin(
+    status_files: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Observe the unchanged original public case; no producer/guard/receipt substitution."""
+    code_map = {
+        BrainAdmin.handle.__code__: "admin.handle",
+        BrainAdmin._action.__code__: "admin.action",
+        admin_source.SettingsFile.check.__code__: "settings.check",
+        operation_source.AccountOperationOwner.preflight.__code__: "operation.preflight",
+        operation_source.AccountOperationOwner.prepare.__code__: "operation.prepare",
+        operation_source.AccountOperationOwner.publish.__code__: "operation.publish",
+        operation_source._need.__code__: "operation.need",
+        BrainRuntime.revoke_account_controls.__code__: "runtime.revoke",
+        BrainRuntime._finish_signin.__code__: "runtime.finish_signin",
+        BrainRuntime._set_state.__code__: "runtime.set_state",
+        BrainRuntime.check_context_retirement.__code__: "runtime.context_retirement",
+        brain_owner_source._InstallationOwner.check.__code__: "installation.check",
+        context.AccountContextPublisher.read_operation_current.__code__: "context.current",
+    }
+    exception_classes = {
+        RuntimeRefusedError: "RuntimeRefusedError",
+        admin_source.SettingsRefusedError: "SettingsRefusedError",
+        JournalBrokenError: "JournalBrokenError",
+        FileNotFoundError: "FileNotFoundError",
+        PermissionError: "PermissionError",
+        OSError: "OSError",
+        ValueError: "ValueError",
+        TypeError: "TypeError",
+    }
+    events: list[dict[str, object]] = []
+    overflow = False
+    previous = sys.gettrace()
+    if previous is not None:
+        raise RuntimeError("DIAGNOSTIC_TRACE_ALREADY_ACTIVE")
+
+    def observe(frame: FrameType, event: str, interpreter_event: object) -> TraceFunction | None:
+        nonlocal overflow
+        label = code_map.get(frame.f_code)
+        if label is None:
+            return None
+        frame.f_trace_lines = False
+        frame.f_trace_opcodes = False
+        if event in {"call", "return", "exception"}:
+            if len(events) >= 512:
+                overflow = True
+            else:
+                row: dict[str, object] = {"phase": label, "event": event, "line": frame.f_lineno}
+                if event == "exception":
+                    # Only the interpreter's exception CLASS is observed. Never
+                    # inspect its instance/arguments/message or any frame locals.
+                    row["exception_class"] = (
+                        exception_classes.get(interpreter_event[0], "OTHER")
+                        if type(interpreter_event) is tuple and len(interpreter_event) == 3
+                        else "UNKNOWN"
+                    )
+                events.append(row)
+        return observe
+
+    try:
+        sys.settrace(observe)
+        test_actual_lifecycle_retires_only_its_pending_status_intent(
+            status_files, tmp_path, "signout"
+        )
+    finally:
+        sys.settrace(previous)
+        with capsys.disabled():
+            print(  # noqa: T201 -- Fixed source labels/error classes only; preserve the original failure.
+                "ACCOUNT-SIGNOUT-PHASE-OBSERVATION "
+                + json.dumps(
+                    {
+                        "format": "brain.account-signout.phase-observer.v1",
+                        "diagnostic_only": True,
+                        "phase_accepted": False,
+                        "overflow_unknown": overflow,
+                        "fixed_code_map": {
+                            label: {
+                                "first_line": code.co_firstlineno,
+                                "bytecode_sha256": hashlib.sha256(code.co_code).hexdigest(),
+                            }
+                            for code, label in code_map.items()
+                        },
+                        "events": events,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )

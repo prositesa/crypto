@@ -198,7 +198,9 @@ def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             enabled(journal, clock)
             runtime = BrainRuntime(
                 journal,
@@ -248,7 +250,9 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             enabled(journal, clock)
             runtime = BrainRuntime(
                 journal,

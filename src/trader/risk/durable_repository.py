@@ -577,6 +577,8 @@ class DurableRiskRepository:
         current = store.load_snapshot()
         if current is None and any(value.status is not StateStatus.UNRESTORED for value in copied):
             raise InvalidCommit("new durable Store requires an UNRESTORED native baseline")
+        self._metadata_lock = Lock()
+        self._published: tuple[_Root, str | None]
         self._root = initial if current is None else restore_root(initial, current)
         self._publication = Lock()
         self._admissions = {RiskBook.LIVE: AdmissionLock()}
@@ -600,14 +602,31 @@ class DurableRiskRepository:
         # The bounded identity of the published root: the digest of the Store head row. It
         # changes only together with ``_root``, under ``_publication``.
         self._digest: str = digest
+        self._root = self._root
+
+    @property
+    def _root(self) -> _Root:
+        return self._capture_root()
+
+    @_root.setter
+    def _root(self, value: _Root) -> None:
+        # All original writers, including clock/market controllers, serialize under
+        # _publication. Publish their finalized pair with no Store I/O under this lock.
+        # Only construction has no digest yet; no published digest is then exposed.
+        digest: str | None = getattr(self, "_digest", None)
+        with self._metadata_lock:
+            self._published = value, digest
 
     def _capture_root(self) -> _Root:
-        with self._publication:
-            return self._root
+        with self._metadata_lock:
+            return self._published[0]
 
     def _capture_published(self) -> tuple[_Root, str]:
-        with self._publication:
-            return self._root, self._digest
+        with self._metadata_lock:
+            root, digest = self._published
+        if digest is None:
+            raise InvalidCommit("native financial publication is not initialized")
+        return root, digest
 
     def financial_snapshot(self) -> bytes:
         """The complete canonical graph (O(history)): restart checks and inspection only."""
@@ -615,8 +634,7 @@ class DurableRiskRepository:
 
     def financial_digest(self) -> str:
         """The bounded identity of the current published root (its Store head digest)."""
-        with self._publication:
-            return self._digest
+        return self._capture_published()[1]
 
     def is_durable(self) -> bool:
         with self._publication:
@@ -863,9 +881,9 @@ class DurableRiskRepository:
                 order,
                 prepared,
             )
-            self._root = final
             if dispatch is not None:
                 self._digest = body_digest(dispatch)
+            self._root = final
         return returned
 
     @staticmethod
@@ -949,8 +967,8 @@ class DurableRiskRepository:
                     order,
                     prepared,
                 )
-                repository._root = final
                 repository._digest = decided if dispatch is None else body_digest(dispatch)
+                repository._root = final
             return returned
 
         associate, fees_current = _entry_fee_operations(self, unit)
@@ -997,8 +1015,8 @@ class DurableRiskRepository:
             if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS actual financial Store is not current")
             outcome.publish(before, tuple(candidates), prepared)
-            self._root = final
             self._digest = digest
+            self._root = final
         return None
 
     def commit_order_outcome(
@@ -1047,8 +1065,8 @@ class DurableRiskRepository:
             if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS order outcome financial Store is not current")
             outcome.publish(before, candidates, prepared)
-            self._root = final
             self._digest = digest
+            self._root = final
         return None
 
     def commit_reconciliation(
@@ -1102,7 +1120,8 @@ class DurableRiskRepository:
             if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native reconciliation financial Store is not current")
             outcome.publish(before, tuple(candidates), prepared)
-            self._root, self._digest = final, digest
+            self._digest = digest
+            self._root = final
         return None
 
     def apply_lifecycle(

@@ -355,6 +355,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Audit lookup contract: before native execution, read the actual `AuditLog.rows_with_prefix` API and qualify its mandatory ASCII dotted namespace (trailing `.`). A fixed action lookup uses the original namespace SELECT and payload decoder, then exact action filtering. Never relax the prefix grammar to repair a fixture. Preserve the failed receipt and rerun only the failed literal case.
 
+- Same-pass receipt fixtures read the complete actual collector and ReadSet construction before asserting shape or identity. An absent optional supplemental receipt may still retain the original `(reader, result, None)` observation; it does not mean no response. Keep native custody separate from DATA and qualify original response identity before combining, cloning or retirement.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

@@ -840,7 +840,15 @@ def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
             assert targets == frozenset({BTC})
             assert judged_local.previous_reads == tuple(captured)
             assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
-            assert recon.position_receipts(read) == ()
+            positions = recon.position_receipts(read)
+            assert len(positions) == 1
+            actual_reader, actual_result, supplement = positions[0]
+            assert actual_reader is reader
+            packet = read.segment(reader.scope)
+            assert packet is not None
+            assert packet.positions is not None
+            assert actual_result is packet.positions.result
+            assert supplement is None
             assert recon.fill_receipts(read) == ()
             # Original history has not yet been changed by this current read.
             assert recon._ordered_history(("FULL",), read.started_mono_ns) == tuple(captured)

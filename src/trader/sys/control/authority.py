@@ -507,6 +507,26 @@ class AuthorityState:
 
     # ----- the durable history ---------------------------------------------------------------
 
+    def _history_utc_ns(self) -> int:
+        observed = self._clock.now_utc_ns()
+        if type(observed) is not int or observed < 0:
+            raise AuthorityError("CONTROL_HISTORY_CLOCK_REFUSED")
+        return observed
+
+    @staticmethod
+    def _history_time_refused(action: object, payload: object, observed_utc_ns: int) -> bool:
+        """A readable historical note is not permission across an ambiguous UTC step.
+
+        Ordinary grant rows have no at_utc_ns and keep their original semantics.
+        The caller supplies only rows read from this owner's actual durable sinks.
+        """
+        if type(action) is not str or not isinstance(payload, Mapping):
+            return True
+        if AT_FIELD not in payload:
+            return False
+        at = payload[AT_FIELD]
+        return type(at) is not int or not 0 <= at <= observed_utc_ns
+
     def _durable_void(self, *, since_utc_ns: int, consent_id: str, lva_id: str | None) -> bool:
         """True when a durable row ends this consent (or lva_); fail closed on any doubt."""
         try:
@@ -514,6 +534,7 @@ class AuthorityState:
                 (False, tuple(self._audit.control_rows())),
                 (True, tuple(self._fallback.control_rows())),
             )
+            observed_utc_ns = self._history_utc_ns()
         except Exception:  # noqa: BLE001 - an unreadable history never restores LIVE
             return True
         for fallback, rows in sources:
@@ -521,7 +542,7 @@ class AuthorityState:
                 if type(row) is not tuple or len(row) != _ROW_FIELDS:
                     return True
                 action, payload = row
-                if type(action) is not str or not isinstance(payload, Mapping):
+                if self._history_time_refused(action, payload, observed_utc_ns):
                     return True
                 voiding = action in VOIDING_ACTIONS
                 if voiding and (

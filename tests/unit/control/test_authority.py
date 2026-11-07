@@ -101,6 +101,28 @@ def test_invalid_owned_history_clock_cannot_grant(operation: str, invalid_now: o
     assert (audit.rows, fallback.rows) == before
 
 
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+def test_unreadable_owned_history_clock_cannot_grant(operation: str) -> None:
+    _unused, audit, fallback, record = _future_history_state("fallback")
+
+    class UnreadableClock(ManualClock):
+        def now_utc_ns(self) -> int:
+            raise OSError("DATA clock observation refused")
+
+    state = authority(audit, fallback, at=UnreadableClock(START_NS + 100))
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
+
+
 def _live(state: AuthorityState) -> bool:
     return state.live_authorized
 

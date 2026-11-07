@@ -427,6 +427,9 @@ they stay where Claude Code keeps them and on claude.ai.
   (43) Before deriving a new fixture record identity from a real record, inspect the original bound-identity
   validators. Never retain another record's opaque venue or child ID. Keep the declared query's ID and
   exchange timestamp coherent with the original record before execution; a fixture mismatch is not a product failure.
+  (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
+  substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
+  before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

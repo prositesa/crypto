@@ -43,9 +43,14 @@ from trader.sys.service.oms_publication import NativeOmsPublication
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import Ownership
-from trader_domain.exec_machine import EvidenceSource, OrderEvidence, OrderState, apply_evidence
+from trader_domain.exec_machine import (
+    EvidenceSource,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
 from trader_domain.exec_publication import PreparedReconPublication, ReconOrderData
-from trader_domain.outcomes import classify_read_outcome
 from trader_domain.recon_model import ReconLocalState, ReconPolicy, compare
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
@@ -119,17 +124,6 @@ def prepare(
         update_time_ms=exchange_ms,
         average_price=Decimal("100.5") if filled else None,
     )
-    accepted = classify_read_outcome(http_status=200)
-    evidence = OrderEvidence(
-        EvidenceSource.QUERY,
-        before.scope,
-        before.key,
-        before.family,
-        before.client_id,
-        at,
-        result=VenueResult(accepted, observed),
-    )
-    after, _ = apply_evidence(before, evidence)
     if existing_fills is not None:
         fills = existing_fills
     elif filled:
@@ -174,10 +168,15 @@ def prepare(
         book=before.scope.book, venue_id=before.scope.venue_id, orders=(before,)
     )
     policy = ReconPolicy()
-    verdicts = compare(local, read, policy)
+    selected: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] = []
+    verdicts = compare(local, read, policy, order_evidence=selected)
+    assert len(selected) == 1
+    selected_before, after, evidence = selected[0]
+    assert selected_before == before
     assert verdicts.order_updates == (after,)
     assert verdicts.account_entry_hold  # This DATA is not full account/read authority.
-    raw = TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(VenueResult(accepted, fills))
+    assert packet.fills is not None
+    raw = TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(packet.fills.result)
     receipt = NativeQueryFillReception(
         before.scope, current.machine.boot_id, at - 2, sha256(raw).hexdigest(), fills
     )
@@ -554,3 +553,40 @@ def test_unsafe_changed_prepared_fill_is_refused_before_the_real_writer_effect(
         with pytest.raises(ValueError, match="changed"):
             prepared.check(current.oms)
         assert db_state(current) == before
+
+
+def test_same_after_with_changed_query_average_price_refuses_before_any_native_effect(
+    tmp_path: Path,
+) -> None:
+    with query_rig(tmp_path) as current:
+        valid, _ = prepare(current, OrderStatus.NEW)
+        data = valid.prepared.data
+        original = data.orders[0]
+        assert original.evidence.result is not None
+        observed = original.evidence.result.snapshot
+        assert observed is not None
+        changed = type(observed).model_validate(
+            observed.model_dump(mode="python") | {"average_price": Decimal(777)}, strict=True
+        )
+        evidence = replace(
+            original.evidence,
+            result=VenueResult(original.evidence.result.outcome, changed),
+        )
+        after, effects = apply_evidence(original.before, evidence)
+        original_after, original_effects = apply_evidence(original.before, original.evidence)
+        assert after == original_after == original.after
+        assert effects == original_effects
+        assert changed.average_price != observed.average_price
+        before = db_state(current)
+        with pytest.raises(OmsConflictError, match="SELECTED_QUERY_EVIDENCE_CHANGED"):
+            current.oms.prepare_reconciliation(
+                data.financial_before,
+                data.local,
+                data.read,
+                data.policy,
+                data.verdicts,
+                (ReconOrderData(original.key, original.before, after, evidence),),
+                valid._receptions,
+            )
+        assert db_state(current) == before
+        assert fill_rows(current) == ()

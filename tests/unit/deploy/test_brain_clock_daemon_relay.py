@@ -55,7 +55,7 @@ _PINS = {
         "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
     ),
 }
-_KERNEL_SHA = "4e24047be2d30058bbf75a9cf7c053ae8699cef2c0d38e3ae1fcb3a0bc96f5e7"
+_KERNEL_SHA = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
 _CLOCK_FIELDS = {
     "helper_reply",
     "helper_version",

@@ -106,10 +106,12 @@ async def compose_records(
     gate_factory: Callable[[Clock], SignedVenueClient] | None = None,
     evaluate: bool = True,
     plans: PlanInputs | None = None,
+    intake: IntentIntake | None = None,
 ) -> AsyncIterator[RecordsRig]:
     actual_boot = read_boot_id() if boot_id is None else boot_id
     intent = risk.world.intents[0]
-    intake = IntentIntake(risk.engine)
+    intake = IntentIntake(risk.engine) if intake is None else intake
+    assert intake._risk_gate is risk.engine
     if evaluate:
         answer = await intake.evaluate(intent, OccupiedInstruments({}))
         assert answer.answer is not None
@@ -615,6 +617,17 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
         intent_data = plain_object(intent_copy(baseline.world.intents[0]))
         assert isinstance(intent_data, dict)
         intent_data["time_in_force"] = "IOC"
+        initial = baseline.world.intents[0]
+        original_market = next(
+            row
+            for row in baseline.world.inputs.markets
+            if row.key == InstrumentKey(initial.venue, initial.symbol)
+        )
+        original_top = original_market.liquidity.top
+        assert original_top is not None
+        # The initial IOC must reach its own original captured ask. No market,
+        # approval, limit or clock input is changed after Risk evaluates it.
+        intent_data["entry_price"] = str(original_top.best_ask)
         original = replace(
             baseline,
             world=replace(
@@ -682,12 +695,14 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                 registry_source = capabilities._registry.source
                 assert type(registry_source) is NativeImageRegistry
                 settings = registry_source._settings
+                actual_intake = IntentIntake(actual.engine)
                 plans = NativeMarketPlans(
                     settings,
                     bundle,
                     source,
                     hub,
                     scope=capabilities._scope,
+                    intake=actual_intake,
                     capabilities=capabilities,
                     guards=GuardSources(
                         live_ceilings=guard_data,
@@ -698,7 +713,9 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     ),
                     terms=_terms(policy),
                 )
-                async with compose_records(settings, actual, plans=plans) as current:
+                async with compose_records(
+                    settings, actual, plans=plans, intake=actual_intake
+                ) as current:
                     assert current.engine._plans is plans
                     assert current.records._financial is bundle.financial
                     report = await current.engine.submit(intent, deadline_ns=DEADLINE)

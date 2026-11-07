@@ -20,8 +20,9 @@ from tests.architecture.rules.scope import Grant
 MV_PLAN = ".cache/mv-design/PLAN.md"
 """The owner document every grant of this table cites."""
 
-MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
-"""The packages whose docstring names the multi-venue plan and that may therefore hold code."""
+MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx", "trader.sys.venues"})
+"""The packages whose docstring names the multi-venue plan and that may therefore hold code (task
+MV21 opened trader.sys.venues: its plan section 4.2 row "trader/sys/venues/")."""
 
 _KEY_HELP_LINKS = "src/trader_domain/key_help_links.py"
 _MV3 = f"{MV_PLAN} task MV3 (VENUE_LINKS, U-15)"
@@ -167,6 +168,14 @@ _TWO_LEG_REASON = (
     "credential, risk arithmetic or default authority"
 )
 MV_GRANTS += (Grant(_TWO_LEG, "SCOPE-LATER", "class TwoLegCoordinator", _MV23, _TWO_LEG_REASON),)
+_REGISTRY = "src/trader/sys/venues/registry.py"
+_MV21 = f"{MV_PLAN} task MV21 (Public names: VenueRegistry, VenueBundle, build_registry)"
+_REGISTRY_REASON = (
+    "the reserved name of the per-venue composition: it holds the ports the service hands in "
+    "(one governor, clock gate, account reader, breaker and lanes per venue) and builds no "
+    "adapter, signer, request or stream"
+)
+MV_GRANTS += (Grant(_REGISTRY, "SCOPE-LATER", "class VenueRegistry", _MV21, _REGISTRY_REASON),)
 
 PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'"),
@@ -196,10 +205,11 @@ PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (_OKX_FACE, "SCOPE-TRADE", "defines set_leverage"),
     (_OKX_FACE, "SCOPE-TRADE", "defines set_margin_type"),
     ("src/trader/execution/two_leg.py", "SCOPE-LATER", "class TwoLegCoordinator"),
+    ("src/trader/sys/venues/registry.py", "SCOPE-LATER", "class VenueRegistry"),
 )
 """The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail): empty after task MV0; the
-exact rows of the MV17 and MV18 trade faces and MV23's coordinator class, written out literally
-(not derived from the table)."""
+exact rows of the MV17 and MV18 trade faces, MV23's coordinator class and task MV21's reserved
+class VenueRegistry, written out literally (not derived from the table)."""
 
 
 def pinned_mv_stream_grants() -> tuple[Grant, ...]:

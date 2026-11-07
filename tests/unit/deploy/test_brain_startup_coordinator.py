@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import copy
+import fcntl
 import hashlib
 import json
 import os
@@ -14,12 +15,13 @@ import signal
 import stat
 import sys
 import tempfile
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from deploy.router import brain_runtime_policy as timing
 from deploy.router import brain_startup_coordinator as coordinator
 
 from trader.sys.service import brain_installation as consumer
@@ -28,7 +30,7 @@ from trader_domain.brain_specs import SPECS
 from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 _BOOT = "01234567-89ab-cdef-0123-456789abcdef"
 _ROOT_CASES = ("publish-refresh", "custody", "mutation", "partial-write")
@@ -239,6 +241,363 @@ def test_exact_shared_mount_parser_distinguishes_brain_writer_from_core_reader()
     assert not coordinator.shared_mount(
         row.replace("/run/trader-brain-installed", "/run"), readonly=False
     )
+
+
+_LEASED = ("claude_cli", "codex_cli")
+_LEASE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+_AGE = timing.defaults().observation_max_age_ms * 1_000_000  # Actual policy: 300 s.
+_DUE = _AGE - 135 * 1_000_000_000  # Actual VERSION lead min(150 s, 10+5+120 s) = 135 s.
+# Actual Kernel accept/retry bound (version_frame_timeout_ms, 5 s) below that lead.
+_MARGIN = timing.defaults().version_frame_timeout_ms * 1_000_000
+
+
+class _VersionOperationalError(RuntimeError):
+    """Unit stand-in for the IMAGE class; no lease test raises it."""
+
+
+def _lease(calls: Path, provider: str) -> int:
+    """Open a provider lease exactly as brain_spawn_helper._LeasedPolicy.resolve does."""
+    return os.open(calls / (provider + ".lock"), _LEASE_FLAGS, 0o600)
+
+
+@contextmanager
+def _attestd_call(calls: Path, provider: str) -> Iterator[None]:
+    """A separate open file description holds the real helper lease: a CALL in flight."""
+    descriptor = _lease(calls, provider)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(descriptor)
+
+
+@pytest.fixture
+def leased(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    """Real flock helper-lease files under tester custody; unit IMAGE/publication DATA."""
+    calls = tmp_path / "calls"
+    calls.mkdir(mode=0o711)
+    observed = tmp_path / "observations"
+    observed.mkdir()
+    public = tmp_path / "providers.json"
+    state = SimpleNamespace(
+        now=100,
+        advance=0,
+        broken=None,
+        raced=None,
+        events=[],
+        parents=[],
+        public=public,
+        calls=calls,
+    )
+    release = _release()
+    profiles = tuple(
+        SimpleNamespace(
+            provider=provider,
+            uid=UID_OF[ProviderId(provider)],
+            pin="d" * 64,
+            version=SPECS[ProviderId(provider)].version_pin,
+            model_pattern="no-default-model",
+        )
+        for provider in _LEASED
+    )
+    policy = SimpleNamespace(profiles=profiles, installed_providers=lambda: _LEASED)
+
+    def probe(provider: str) -> Path:
+        # Same per-connection LOCK_EX|LOCK_NB lease as brain_spawn_helper._LeasedPolicy.
+        descriptor = _lease(calls, provider)
+        try:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                # Actual chain: "provider already active" -> mediator exit 1 -> held error.
+                raise RuntimeError("VERSION_MEDIATOR_FAILED") from None
+            (observed / (provider + ".json")).write_bytes(
+                coordinator._canonical(_row(provider, state.now))
+            )
+            state.now += state.advance
+            return coordinator.OBSERVATIONS / (provider + ".json")
+        finally:
+            os.close(descriptor)
+
+    def observe(_trusted: object, provider: str) -> Path:
+        state.events.append("observe:" + provider)
+        if state.broken == provider:
+            raise RuntimeError("VERSION_MEDIATOR_FAILED")  # Refused before any lease.
+        if state.raced == provider:
+            with _attestd_call(calls, provider):  # attestd wins after the busy check.
+                return probe(provider)
+        return probe(provider)
+
+    image = SimpleNamespace(
+        VersionOperationalError=_VersionOperationalError,
+        observe_brain_version=observe,
+        verified_brain_release=lambda: release,
+        BRAIN_POLICY=Path("/unit/fixed-policy.py"),
+        _image_module=lambda *_args: SimpleNamespace(
+            RootPolicy=SimpleNamespace(from_paths=lambda _path: policy)
+        ),
+        _RUNTIME_POLICY=SimpleNamespace(load=timing.defaults),
+    )
+    mountinfo = tmp_path / "mountinfo"
+    mountinfo.write_text(
+        "1 2 0:3 / /run/trader-brain-installed rw - tmpfs none rw\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(coordinator, "MOUNTINFO", mountinfo)
+    monkeypatch.setattr(coordinator, "_image", lambda: image)
+    _tester_lease_custody(state, calls, monkeypatch)
+    _unit_ports(state, observed, monkeypatch)
+    return state
+
+
+def _tester_lease_custody(state: SimpleNamespace, calls: Path, patch: pytest.MonkeyPatch) -> None:
+    """The real anchored _parent chain; only its Root-owned directory rule admits tmp parents.
+
+    Tester tmp parents (root or tester owned, possibly a shared sticky /tmp) cannot
+    meet the Root 0:0 no-group/other-write rule; every other step of the chain and
+    the lease file rule stay real. Each anchored lookup is recorded for assertion.
+    """
+    real = coordinator._parent
+    tester = os.getuid()
+
+    def directory(info: os.stat_result) -> None:
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid not in {0, tester}:
+            raise coordinator.InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+
+    @contextmanager
+    def parent(path: Path) -> Iterator[int]:
+        state.parents.append(path)
+        with real(path) as descriptor:
+            yield descriptor
+
+    patch.setattr(coordinator, "CALL_LEASES", calls, raising=False)
+    patch.setattr(coordinator, "_LEASE_UID", tester, raising=False)
+    patch.setattr(coordinator, "_directory", directory)
+    patch.setattr(coordinator, "_parent", parent)
+
+
+def _unit_ports(state: SimpleNamespace, observed: Path, patch: pytest.MonkeyPatch) -> None:
+    """Unit receipt/publication/withdrawal DATA spies; no native Root publication claim."""
+
+    def read(path: Path, _limit: int = 4096, _mode: int = 0o444) -> bytes:
+        if path.name == "root.trust.json":
+            return _receipt()
+        target = state.public if path == coordinator.PUBLIC_PATH else observed / path.name
+        return cast("Path", target).read_bytes()
+
+    def publish(value: dict[str, object]) -> Path:
+        state.events.append("publish")
+        state.public.write_bytes(coordinator._canonical(value) + b"\n")
+        return coordinator.PUBLIC_PATH
+
+    def withdraw(_retained: bytes | None) -> None:
+        state.events.append("withdraw")
+
+    patch.setattr(coordinator, "_root", lambda: None)
+    patch.setattr(coordinator, "_read", read)
+    patch.setattr(coordinator, "_publish", publish)
+    patch.setattr(coordinator, "_withdraw_installed_projection", withdraw)
+    patch.setattr(coordinator, "_mono", lambda: state.now)
+    patch.setattr(coordinator, "_boot_id", lambda: _BOOT)
+    patch.setattr(coordinator, "_time_namespace", lambda: "time:[12345]")
+
+
+def _rows(public: Path) -> dict[str, dict[str, object]]:
+    rows = cast("list[dict[str, object]]", json.loads(public.read_bytes())["observations"])
+    return {cast("str", row["provider_id"]): row for row in rows}
+
+
+def _measured(public: Path) -> dict[str, object]:
+    return {provider: row["measured_mono_ns"] for provider, row in _rows(public).items()}
+
+
+def test_busy_provider_lease_defers_only_its_renewal_and_keeps_exact_retained_row(
+    leased: SimpleNamespace,
+) -> None:
+    """Finding 29: one in-flight attestd CALL must not abort renewal for every provider."""
+    coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = leased.public.read_bytes()
+    prior = _rows(leased.public)
+    leased.now = 100 + _DUE  # Actual policy: both rows are due and still fresh.
+    leased.events.clear()
+    with _attestd_call(leased.calls, "codex_cli"):
+        assert (
+            coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
+            == coordinator.PUBLIC_PATH
+        )
+    assert leased.events == ["observe:claude_cli", "publish"]
+    # Each existing lease is checked only through the anchored Root parent chain.
+    assert leased.parents == [leased.calls / "claude_cli.lock", leased.calls / "codex_cli.lock"]
+    rows = _rows(leased.public)
+    assert rows["codex_cli"] == prior["codex_cli"]  # Exact retained row; nothing invented.
+    assert rows["claude_cli"]["measured_mono_ns"] == leased.now
+    # Root's parent publication reader accepts the busy row only as exact retained bytes.
+    _data, measured = coordinator.read_installed_projection(
+        _release(),
+        generation_mono_ns=0,
+        started_mono_ns=leased.now,
+        retained=retained,
+        expected_sha256=hashlib.sha256(leased.public.read_bytes()).hexdigest(),
+    )
+    assert measured == (("claude_cli", leased.now), ("codex_cli", 100))
+    # Once the CALL ends, the next operation observes that provider for real again.
+    retained = leased.public.read_bytes()
+    leased.events.clear()
+    coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
+    assert leased.events == ["observe:codex_cli", "publish"]
+    assert _measured(leased.public) == {"claude_cli": leased.now, "codex_cli": leased.now}
+
+
+@pytest.mark.parametrize("moment", ["expired-at-start", "expires-during-operation"])
+def test_busy_provider_never_extends_its_retained_row_past_the_actual_age(
+    leased: SimpleNamespace, moment: str
+) -> None:
+    coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = leased.public.read_bytes()
+    if moment == "expired-at-start":
+        leased.now = 100 + _AGE + 1  # Both retained rows are already past the actual age.
+    else:
+        leased.now = 100 + _DUE  # Fresh at start; the other probe outlives the busy row.
+        leased.advance = _AGE - _DUE + 1
+    leased.events.clear()
+    with _attestd_call(leased.calls, "codex_cli"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
+    assert leased.events == ["observe:claude_cli", "publish"]
+    assert list(_rows(leased.public)) == ["claude_cli"]
+
+
+@pytest.mark.parametrize("left", [_MARGIN, _MARGIN - 1])
+def test_busy_row_is_published_only_while_root_parent_accept_margin_remains(
+    leased: SimpleNamespace, left: int
+) -> None:
+    """A busy row near its actual expiry becomes UNKNOWN, never a whole-projection refusal.
+
+    Root's parent reader re-filters by its own later clock and refuses the WHOLE
+    projection when a row is gone (supervisor_image.accept, then two companion
+    rechecks), which would also drop the Kernel lease for every provider.
+    """
+    coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = leased.public.read_bytes()
+    published = 100 + _AGE - left  # Busy codex row: `left` ns before its actual expiry.
+    leased.now = published
+    leased.events.clear()
+    with _attestd_call(leased.calls, "codex_cli"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
+    assert leased.events == ["observe:claude_cli", "publish"]
+    data = leased.public.read_bytes()
+    kept = left >= _MARGIN
+    assert list(_rows(leased.public)) == (["claude_cli", "codex_cli"] if kept else ["claude_cli"])
+    expected = (
+        (("claude_cli", published), ("codex_cli", 100)) if kept else (("claude_cli", published),)
+    )
+
+    def accept() -> tuple[bytes, tuple[tuple[str, int], ...]]:
+        return coordinator.read_installed_projection(
+            _release(),
+            generation_mono_ns=0,
+            started_mono_ns=published,
+            retained=retained,
+            expected_sha256=hashlib.sha256(data).hexdigest(),
+        )
+
+    leased.now = published + _MARGIN  # Root's accept at the end of the margin still accepts.
+    assert accept() == (data, expected)
+    if kept:
+        leased.now += 1  # Bounded residual: a later accept meets the exact actual expiry.
+        with pytest.raises(coordinator.InstallationHeldError, match="OBSERVATION_STALE"):
+            accept()
+
+
+def test_busy_providers_without_fresh_rows_get_no_invented_observation(
+    leased: SimpleNamespace,
+) -> None:
+    with (
+        _attestd_call(leased.calls, "claude_cli"),
+        _attestd_call(leased.calls, "codex_cli"),
+        pytest.raises(coordinator.NoQualifiedProviderError, match="NO_QUALIFIED_PROVIDER"),
+    ):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    assert leased.events == ["withdraw"]
+    assert not leased.public.exists()
+
+
+@pytest.mark.parametrize("defect", ["symlink", "hardlink", "mode"])
+def test_unprotected_provider_lease_is_refused_globally_never_treated_as_idle(
+    leased: SimpleNamespace, defect: str
+) -> None:
+    lease = leased.calls / "codex_cli.lock"
+    foreign = leased.calls.parent / "foreign.lock"
+    foreign.write_bytes(b"")
+    foreign.chmod(0o600)
+    if defect == "symlink":
+        lease.symlink_to(foreign)
+    elif defect == "hardlink":
+        lease.hardlink_to(foreign)
+    else:
+        lease.write_bytes(b"")
+        lease.chmod(0o644)
+    with pytest.raises(coordinator.InstallationHeldError, match="CUSTODY_REFUSED"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    assert "observe:codex_cli" not in leased.events
+    assert "publish" not in leased.events
+
+
+def test_provider_lease_replaced_between_check_and_open_is_refused_globally(
+    leased: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The opened lease must be the very inode just checked; a swap is never read as idle."""
+    lease = leased.calls / "codex_cli.lock"
+    os.close(_lease(leased.calls, "codex_cli"))
+    real = coordinator._lease_file
+    checked: list[int] = []
+
+    def swap_after_check(info: os.stat_result) -> None:
+        real(info)
+        if not checked:  # A real, valid, unlocked lease takes its place before the open.
+            replacement = leased.calls / "replacement.lock"
+            os.close(os.open(replacement, _LEASE_FLAGS, 0o600))
+            replacement.replace(lease)
+        checked.append(info.st_ino)
+
+    monkeypatch.setattr(coordinator, "_lease_file", swap_after_check)
+    with pytest.raises(coordinator.InstallationHeldError, match="INSTALLATION_FILE_CHANGED"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    assert leased.events == ["observe:claude_cli"]  # No probe and no publication for codex.
+    assert leased.parents == [lease]
+    assert len(checked) == 2  # Prior stat, then the opened descriptor.
+    assert checked[0] != checked[1] == lease.stat().st_ino
+
+
+@pytest.mark.parametrize("cause", ["broken", "raced"])
+def test_mediator_failure_without_a_held_lease_still_aborts_every_provider(
+    leased: SimpleNamespace, cause: str
+) -> None:
+    """Only a lease actually held before the probe isolates; other failures stay global."""
+    setattr(leased, cause, "claude_cli")
+    with pytest.raises(RuntimeError, match="VERSION_MEDIATOR_FAILED"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    assert leased.events == ["observe:claude_cli"]
+    # The busy check never creates a helper lease file of its own.
+    assert (leased.calls / "claude_cli.lock").exists() is (cause == "raced")
+
+
+@pytest.mark.parametrize(
+    ("mode", "uid", "nlink"),
+    [
+        (stat.S_IFREG | 0o644, 0, 1),
+        (stat.S_IFREG | 0o400, 0, 1),
+        (stat.S_IFLNK | 0o777, 0, 1),
+        (stat.S_IFIFO | 0o600, 0, 1),
+        (stat.S_IFREG | 0o600, 1000, 1),
+        (stat.S_IFREG | 0o600, 0, 2),
+        (stat.S_IFREG | 0o600, 0, 0),
+    ],
+)
+def test_provider_lease_custody_is_the_root_helper_lock_rule(
+    mode: int, uid: int, nlink: int
+) -> None:
+    coordinator._lease_file(os.stat_result((stat.S_IFREG | 0o600, 1, 1, 1, 0, 0, 0, 0, 0, 0)))
+    with pytest.raises(coordinator.InstallationHeldError, match="CUSTODY_REFUSED"):
+        coordinator._lease_file(os.stat_result((mode, 1, 1, nlink, uid, 0, 0, 0, 0, 0)))
 
 
 def _native_publish(root: Path, patch: pytest.MonkeyPatch) -> list[str]:

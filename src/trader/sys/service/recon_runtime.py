@@ -662,9 +662,14 @@ class NativeLocalStateSource:
         if changed:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
 
-    def _first_cover_owned(self, order: OrderRecord) -> _NativeFirstCover:
-        """Derive a first binding from native TX1/original context/STREAM fills only."""
+    def _check_first_cover_deadline(self, deadline: int) -> None:
         self._check()
+        if self._sample_now() >= deadline:
+            raise TimeoutError("RECON_FIRST_PROTECTION_DEADLINE_EXPIRED")
+
+    def _first_cover_owned(self, order: OrderRecord, *, deadline: int) -> _NativeFirstCover:
+        """Derive a first binding from native TX1/original context/STREAM fills only."""
+        self._check_first_cover_deadline(deadline)
         before = self._repository._digest
         desk = self._desks.get(order.scope)
         if desk is None:
@@ -729,8 +734,11 @@ class NativeLocalStateSource:
             )
             for row in received.fills
         )
+
         identity = self._native._associate_trade_owned(
-            dispatch.key, before, abort_check=self._check
+            dispatch.key,
+            before,
+            abort_check=partial(self._check_first_cover_deadline, deadline),
         )
         # An existing durable image is never replaced with a fresh initial state.
         images = self._writer.call(
@@ -778,7 +786,7 @@ class NativeLocalStateSource:
                 deadline_mono_ns=trade.protection_deadline_mono_ns,
             )
         )
-        self._check()
+        self._check_first_cover_deadline(deadline)
         if self._repository._digest != before:
             raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")
         return _NativeFirstCover(desk, binding, fills, before)
@@ -805,7 +813,7 @@ class NativeLocalStateSource:
             if existing is not None:
                 self._check_original_protection_plan(existing)
                 continue
-            staged.append(self._first_cover_owned(order))
+            staged.append(self._first_cover_owned(order, deadline=deadline))
         return sha256(
             b"".join(
                 _cover_bytes(

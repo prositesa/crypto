@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+UID ordinarily integrated the original MV21 account seed producer2cb6df9c7. Git reported no conflicts. No duplicate account cache or persistence producer was added. Its real AccountSeedStore and registered reader seed/persist API will be consumed by the actual aggregate owner. The handed-off pending-update review debt remains explicit; no native/whole acceptance transfers. Before this dependency merge, the actual968441 union passed all27 source Ruff/format/strict mypy and32 import contracts, resolving the earlier missing-intake static failure. The source still lacks the complete consumed PAPER/default factory. Evidence: implementation-inputs/mv21-seed-integration/ORDINARY_INTEGRATION.json and actor-api-integration/CURRENT_SEALED_UNION_SOURCE_CHECKS.json.
+
 UID ordinarily integrated P6 development1485d86d0, including the genuine same-intake fixture repair and sealed finite Engine registration. Git reported no conflicts. The former missing-intake static dependency is now resolved in source; current union checks follow. P6 owns the first current21 native scope; UID will not duplicate it. Whole-factory/PAPER construction remains unfinished. Evidence: runtime-composition-next/implementation-inputs/actor-api-integration/SEALED_ACTOR_AND_INTAKE_INTEGRATION.json.
 
 

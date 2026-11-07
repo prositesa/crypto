@@ -247,6 +247,8 @@ _LEASED = ("claude_cli", "codex_cli")
 _LEASE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
 _AGE = timing.defaults().observation_max_age_ms * 1_000_000  # Actual policy: 300 s.
 _DUE = _AGE - 135 * 1_000_000_000  # Actual VERSION lead min(150 s, 10+5+120 s) = 135 s.
+# Actual Kernel accept/retry bound (version_frame_timeout_ms, 5 s) below that lead.
+_MARGIN = timing.defaults().version_frame_timeout_ms * 1_000_000
 
 
 class _VersionOperationalError(RuntimeError):
@@ -278,7 +280,14 @@ def leased(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     observed.mkdir()
     public = tmp_path / "providers.json"
     state = SimpleNamespace(
-        now=100, advance=0, broken=None, raced=None, events=[], public=public, calls=calls
+        now=100,
+        advance=0,
+        broken=None,
+        raced=None,
+        events=[],
+        parents=[],
+        public=public,
+        calls=calls,
     )
     release = _release()
     profiles = tuple(
@@ -335,25 +344,34 @@ def leased(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     )
     monkeypatch.setattr(coordinator, "MOUNTINFO", mountinfo)
     monkeypatch.setattr(coordinator, "_image", lambda: image)
-    _tester_lease_custody(calls, monkeypatch)
+    _tester_lease_custody(state, calls, monkeypatch)
     _unit_ports(state, observed, monkeypatch)
     return state
 
 
-def _tester_lease_custody(calls: Path, patch: pytest.MonkeyPatch) -> None:
-    """Tester-owned tmp parents cannot meet the Root chain; the lease file rule stays real."""
+def _tester_lease_custody(state: SimpleNamespace, calls: Path, patch: pytest.MonkeyPatch) -> None:
+    """The real anchored _parent chain; only its Root-owned directory rule admits tmp parents.
+
+    Tester tmp parents (root or tester owned, possibly a shared sticky /tmp) cannot
+    meet the Root 0:0 no-group/other-write rule; every other step of the chain and
+    the lease file rule stay real. Each anchored lookup is recorded for assertion.
+    """
+    real = coordinator._parent
+    tester = os.getuid()
+
+    def directory(info: os.stat_result) -> None:
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid not in {0, tester}:
+            raise coordinator.InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
 
     @contextmanager
     def parent(path: Path) -> Iterator[int]:
-        assert path.parent == calls
-        descriptor = os.open(calls, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-        try:
+        state.parents.append(path)
+        with real(path) as descriptor:
             yield descriptor
-        finally:
-            os.close(descriptor)
 
     patch.setattr(coordinator, "CALL_LEASES", calls, raising=False)
-    patch.setattr(coordinator, "_LEASE_UID", os.getuid(), raising=False)
+    patch.setattr(coordinator, "_LEASE_UID", tester, raising=False)
+    patch.setattr(coordinator, "_directory", directory)
     patch.setattr(coordinator, "_parent", parent)
 
 
@@ -407,6 +425,8 @@ def test_busy_provider_lease_defers_only_its_renewal_and_keeps_exact_retained_ro
             == coordinator.PUBLIC_PATH
         )
     assert leased.events == ["observe:claude_cli", "publish"]
+    # Each existing lease is checked only through the anchored Root parent chain.
+    assert leased.parents == [leased.calls / "claude_cli.lock", leased.calls / "codex_cli.lock"]
     rows = _rows(leased.public)
     assert rows["codex_cli"] == prior["codex_cli"]  # Exact retained row; nothing invented.
     assert rows["claude_cli"]["measured_mono_ns"] == leased.now
@@ -445,6 +465,48 @@ def test_busy_provider_never_extends_its_retained_row_past_the_actual_age(
     assert list(_rows(leased.public)) == ["claude_cli"]
 
 
+@pytest.mark.parametrize("left", [_MARGIN, _MARGIN - 1])
+def test_busy_row_is_published_only_while_root_parent_accept_margin_remains(
+    leased: SimpleNamespace, left: int
+) -> None:
+    """A busy row near its actual expiry becomes UNKNOWN, never a whole-projection refusal.
+
+    Root's parent reader re-filters by its own later clock and refuses the WHOLE
+    projection when a row is gone (supervisor_image.accept, then two companion
+    rechecks), which would also drop the Kernel lease for every provider.
+    """
+    coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = leased.public.read_bytes()
+    published = 100 + _AGE - left  # Busy codex row: `left` ns before its actual expiry.
+    leased.now = published
+    leased.events.clear()
+    with _attestd_call(leased.calls, "codex_cli"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
+    assert leased.events == ["observe:claude_cli", "publish"]
+    data = leased.public.read_bytes()
+    kept = left >= _MARGIN
+    assert list(_rows(leased.public)) == (["claude_cli", "codex_cli"] if kept else ["claude_cli"])
+    expected = (
+        (("claude_cli", published), ("codex_cli", 100)) if kept else (("claude_cli", published),)
+    )
+
+    def accept() -> tuple[bytes, tuple[tuple[str, int], ...]]:
+        return coordinator.read_installed_projection(
+            _release(),
+            generation_mono_ns=0,
+            started_mono_ns=published,
+            retained=retained,
+            expected_sha256=hashlib.sha256(data).hexdigest(),
+        )
+
+    leased.now = published + _MARGIN  # Root's accept at the end of the margin still accepts.
+    assert accept() == (data, expected)
+    if kept:
+        leased.now += 1  # Bounded residual: a later accept meets the exact actual expiry.
+        with pytest.raises(coordinator.InstallationHeldError, match="OBSERVATION_STALE"):
+            accept()
+
+
 def test_busy_providers_without_fresh_rows_get_no_invented_observation(
     leased: SimpleNamespace,
 ) -> None:
@@ -477,6 +539,32 @@ def test_unprotected_provider_lease_is_refused_globally_never_treated_as_idle(
         coordinator.coordinate_installed(_release(), generation_mono_ns=0)
     assert "observe:codex_cli" not in leased.events
     assert "publish" not in leased.events
+
+
+def test_provider_lease_replaced_between_check_and_open_is_refused_globally(
+    leased: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The opened lease must be the very inode just checked; a swap is never read as idle."""
+    lease = leased.calls / "codex_cli.lock"
+    os.close(_lease(leased.calls, "codex_cli"))
+    real = coordinator._lease_file
+    checked: list[int] = []
+
+    def swap_after_check(info: os.stat_result) -> None:
+        real(info)
+        if not checked:  # A real, valid, unlocked lease takes its place before the open.
+            replacement = leased.calls / "replacement.lock"
+            os.close(os.open(replacement, _LEASE_FLAGS, 0o600))
+            replacement.replace(lease)
+        checked.append(info.st_ino)
+
+    monkeypatch.setattr(coordinator, "_lease_file", swap_after_check)
+    with pytest.raises(coordinator.InstallationHeldError, match="INSTALLATION_FILE_CHANGED"):
+        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
+    assert leased.events == ["observe:claude_cli"]  # No probe and no publication for codex.
+    assert leased.parents == [lease]
+    assert len(checked) == 2  # Prior stat, then the opened descriptor.
+    assert checked[0] != checked[1] == lease.stat().st_ino
 
 
 @pytest.mark.parametrize("cause", ["broken", "raced"])

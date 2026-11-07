@@ -43,7 +43,7 @@ type Native = tuple[Callable[[int], int], Callable[[int, str, int], int]]
 type Features = tuple[str | None, str | None, bytes | None]
 
 _COORDINATOR: Final = Path("/usr/local/lib/trader-vps/brain_startup_coordinator.py")
-_COORDINATOR_SHA: Final = "6b2128ba7b53d8f21832539453662f00662489678f8dd9924149b53bdff7f804"
+_COORDINATOR_SHA: Final = "d911d5cceb44b3628ad9866683ecb379b65604926c37b94b4335639d60803240"
 _MODULE_CAP: Final = 1024 * 1024
 _READ_CHUNK: Final = 8192
 _MODULE_MODE: Final = 0o644

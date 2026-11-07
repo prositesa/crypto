@@ -1222,6 +1222,7 @@ class _InstalledInputs:
     receipt: bytes
     age_ms: int
     lead_ms: int
+    margin_ms: int
     boot: str
     domain: str
 
@@ -1248,13 +1249,16 @@ def _installed_inputs(release: BrainRelease) -> _InstalledInputs:
     if any(type(value) is not int or not 0 < value <= _MAX_INT for value in limits):
         raise InstallationHeldError("INSTALLATION_FRESHNESS_REQUIRED")
     age, timeout, frame, cleanup = limits
+    lead = max(1, min(age // 2, timeout + frame + cleanup))
     return _InstalledInputs(
         image,
         policy,
         record,
         receipt,
         age,
-        max(1, min(age // 2, timeout + frame + cleanup)),
+        lead,
+        # Kernel accept/retry bound; never above the lead, so a not-yet-due row keeps its place.
+        min(frame, lead),
         _boot_id(),
         _time_namespace(),
     )
@@ -1266,6 +1270,7 @@ def _same_inputs(before: _InstalledInputs, after: _InstalledInputs) -> None:
         or before.receipt != after.receipt
         or before.age_ms != after.age_ms
         or before.lead_ms != after.lead_ms
+        or before.margin_ms != after.margin_ms
         or before.boot != after.boot
         or before.domain != after.domain
     ):
@@ -1467,6 +1472,20 @@ def _renew_provider(
     rows[provider] = _observation(_read(path), profiles[provider], inputs.release, probe_started)
 
 
+def _publishable(
+    row: dict[str, object], inputs: _InstalledInputs, started: int, published: int
+) -> bool:
+    """Exact age; a retained row this run did not renew also needs the accept margin left.
+
+    Root's parent reader re-filters by its own later clock and refuses the WHOLE
+    projection when a row is gone, so a retained (for example busy) row with less
+    than margin_ms left is dropped here: that provider is UNKNOWN, never extended.
+    """
+    measured = cast("int", row["measured_mono_ns"])
+    limit = inputs.age_ms - (inputs.margin_ms if measured < started else 0)
+    return 0 <= published - measured <= limit * _MS_NS
+
+
 def coordinate_installed(
     trusted_release: BrainRelease,
     *,
@@ -1482,8 +1501,9 @@ def coordinate_installed(
     Common uncertainty aborts globally; only authentic completed CLI operational
     failures are isolated. A provider whose actual Root helper lease is held now
     (a busy CALL/sign-in) is not probed: it keeps only its exact retained row, which
-    still ages and expires normally, and gets no new observation. Unsupported/failed
-    providers remain unpinned UNKNOWN.
+    still ages normally and is published only while the accept margin remains before
+    its actual expiry, and gets no new observation. Unsupported/failed providers
+    remain unpinned UNKNOWN.
     """
     inputs = _installed_inputs(trusted_release)
     if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
@@ -1518,7 +1538,7 @@ def coordinate_installed(
     rows = {
         provider: row
         for provider, row in rows.items()
-        if 0 <= published - cast("int", row["measured_mono_ns"]) <= inputs.age_ms * _MS_NS
+        if _publishable(row, inputs, started, published)
     }
     if not rows:
         _withdraw_installed_projection(retained)

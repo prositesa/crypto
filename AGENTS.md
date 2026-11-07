@@ -447,6 +447,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
+  Qualify dependent literal counts, exact COPY lists and current documentation claims in the same change;
+  retain closed path/mode assertions and historical evidence instead of dropping the stale assertions.
   (49) Bound large DATA setup batches independently from the behavior under test. If an original
   checked Writer call times out before the subject, preserve that setup failure and retain every record,
   original producer and per-call budget when batching setup; never report a setup timeout as the intended

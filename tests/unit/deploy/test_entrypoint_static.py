@@ -131,7 +131,8 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         if line.startswith("COPY ") and "safe-box-wheels/" in line
     ]
     assert wheel_copies == [
-        ["COPY", "--chmod=0444", "safe-box-wheels/*.whl", "/opt/wheels/safebox/"]
+        ["COPY", "--chmod=0444", "safe-box-wheels/*.whl", "/opt/wheels/safebox/"],
+        ["COPY", "--chmod=0444", "safe-box-wheels/safebox.lock", "/opt/wheels/safebox.lock"],
     ]
     assert (
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()

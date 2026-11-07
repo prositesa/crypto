@@ -65,7 +65,7 @@ def test_documentation_keeps_c3_and_unimplemented_runtime_explicit() -> None:
         "never declared: no portal listener exists",
         "runtime.heartbeat.interval_s",
         "do not authenticate the producer",
-        "No new image build",
+        "No image build, router deployment, official CLI download, provider call or sign-in",
         "Retained0.1.2 historical source",
         "Q-SI3-1/A3",
     ):

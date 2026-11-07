@@ -28,6 +28,8 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.store.journal_db import DbJournal
+from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
@@ -76,6 +78,27 @@ if TYPE_CHECKING:
     )
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.venue_ports import VenueReads
+
+
+_NATIVE_RECON_STORE_OPERATIONS = (
+    NativeReconRepository._check,
+    NativeReconRepository.inventory,
+    NativeReconRepository._inventory_owned,
+    NativeReconRepository._inventory_pending,
+    NativeReconRepository._local_census_owned,
+    NativeReconRepository.checkpoint,
+    NativeReconRepository._checkpoint_owned,
+    NativeReconRepository._checkpoint_pending,
+    NativeReconRepository._checkpoint_read_pending,
+    NativeReconRepository._fills_pending,
+    NativeReconRepository._fill_observation_owned,
+    NativeReconRepository._associate_trade_owned,
+    NativeReconRepository._protection_checkpoint_owned,
+    NativeReconRepository.protection_snapshots,
+    NativeReconRepository._protection_snapshots_owned,
+    NativeReconRepository._protection_snapshots_pending,
+)
+_OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 
 
 _NATIVE_RECON_READ_METHODS = (
@@ -222,6 +245,29 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_NATIVE_DESK_MAP_CHANGED")
 
+    def _check_native_repository(self) -> None:
+        native = self._native
+        if (
+            type(native) is not NativeReconRepository
+            or native._owner is not self._writer
+            or native._clock is not self._clock
+            or native._schema is not self._writer.schema
+            or native._machine is not self._machine
+            or native._timeout_ms != self._budget
+            or type(native._intents) is not IntentRepository
+            or native._intents.owner is not self._writer
+            or type(native._intents.journal) is not DbJournal
+            or native._intents.journal.owner is not self._writer
+            or native._intents.journal.timeout_ms != self._budget
+            or not native_method_matches(
+                native._intents.ownership_snapshot, native._intents, _OWNERSHIP_SNAPSHOT
+            )
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_REPOSITORY_OWNER_CHANGED")
+        for original in _NATIVE_RECON_STORE_OPERATIONS:
+            if not native_method_matches(getattr(native, original.__name__), native, original):
+                raise NativeReconHeldError("RECON_NATIVE_REPOSITORY_OPERATION_CHANGED")
+
     def _check(self) -> None:
         self._check_desks()
         if self._closed:
@@ -246,6 +292,7 @@ class NativeLocalStateSource:
             or self._machine.boot_id != self._boot_id
         ):
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
+        self._check_native_repository()
         if self._recon is not None:
             self._check_recon()
         for desk in self._desks.values():

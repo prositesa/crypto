@@ -1033,3 +1033,41 @@ def test_native_owned_census_retains_actual_recovery_owner_without_effect(tmp_pa
                 assert risk.durable.repository.financial_snapshot() == financial
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("operation_name", ["inventory", "_local_census_owned"])
+def test_native_local_source_refuses_replaced_store_data_callback_before_invocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation_name: str
+) -> None:
+    """Declared DATA impostor cannot turn the actual Store into an empty-state callback."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        calls: list[str] = []
+
+        def donated_data(*_args: object, **_kwargs: object) -> None:
+            calls.append(operation_name)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source._native, operation_name, donated_data)
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OPERATION_CHANGED"
+                ):
+                    source.local_state()
+                assert calls == []
+                assert source._jobs is None
+            actual = source.local_state()
+            assert actual.orders == (current.initial,)
+            assert not actual.live_authorized
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()

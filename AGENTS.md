@@ -326,7 +326,7 @@ they stay where Claude Code keeps them and on claude.ai.
   regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
   seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
   timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
-  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at the 3 h limit with no
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at its time limit with no
   faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
   most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
   registered the same settings reads them from Settings, or pins its copies to the registered defaults with an
@@ -344,6 +344,32 @@ they stay where Claude Code keeps them and on claude.ai.
   reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
+  (15) A file an agent writes for another assistant (a design, signatures, a delta) is checked at its canonical path
+  the moment the agent ends: an agent in an isolated worktree cannot write the canonical `.cache`, so the coordinator
+  copies the file there and announces path and sha256 in HANDOFF at once (the E17 SIGNATURES.md sat two hours in a
+  session worktree while Codex waited for it).
+  (16) Fixture API evolution (Root, 2026-11-07, first written inside PR48 and moved here so every assistant sees it
+  now): when a retained functional or unit rig wraps a changed production callback, preserve its exact keyword-only
+  parameters and original forwarding. Qualify positive table/render controls against the current closed
+  account/context grammar and keep separate unbound refusals; decoded DATA never proves native HOME custody or helper
+  authority. Source-pin tests follow the exact reviewed dependency bytes, and their native self-test acceptance is
+  requalified separately. Preparation uses exact source literals and existing project tools before dispatch. New
+  rules go here as numbered lessons in an ordinary docs commit on main, never only inside a feature PR.
+  (17) A focused pre-check of a train or a PR covers every test package that imports a changed module, chosen by the
+  import graph, not a hand-picked list (PR141 changed the Store audit path and only tests/unit/paper caught the extra
+  audit read; no focused leg ran it, so it surfaced first in the full gate).
+  (17) Refusal controls start with the complete currently valid request, including mandatory budgets and account/context selectors, then change only the field being refused. Keep the valid control reaching the intended boundary; an earlier missing-field or unbound-owner refusal must not make it pass.
+  (18) AuditLog.rows_with_prefix accepts only the actual dotted namespace grammar. Read its validator before writing a lookup fixture; fixed action lookup uses the original exact-row query/payload APIs. Never weaken the product grammar to pass a fixture (E11 9deb and P6 report metadata repeated this class).
+  (19) Generated caller source keeps replacement strings literal: use a replacement callback with re.sub when values can contain Windows backslashes, or replace a uniquely matched whole line. Parse the generated source before freeze or native dispatch and preserve preparation refusals.
+  (20) A proof belongs to its exact fully-qualified class/function and source. Similar constructor patterns are not the same component: NativeLocalStateSource constructor checks do not qualify NativeOrderRecords. Read the actual consumer before claiming a delivered fix; compare lock and callback context as well as names.
+  (21) A source port of a shared catalogue preserves every untouched TARGET row. Compare predecessor and candidate rows and all anchors before native dispatch; never overwrite other owners' rows with an older whole catalogue or label the resulting failures inherited before checking the predecessor.
+  (22) A DATA fixture moved to another book or venue regenerates EVERY bound identifier through the original codecs and validates the complete original constructor before native dispatch; replacing scope alone leaves client IDs/lineage foreign. Preserve the refused fixture and rerun only unexecuted cases (Guard-group PAPER fixture, 2026-11-07).
+  (23) Source-proof preparation reads the actual typed catalogue/constructor first: only RUN/EQUIVALENT rows carry mutation anchors, and module origins can be project tests as well as src. Validate the complete proposed edit and every affected source before writing. Put multi-line generated proof code in a parsed file rather than a shell-escaped inline command. Preserve preparation refusals; no native dispatch or readiness follows a failed proof.
+  (24) Validated DATA may be reconstructed by the original API: assert its full canonical content/equality at that boundary, while checking actual owner/Task/receipt identity separately. Read the consumed constructor before asserting packet object identity; a DATA clone is never a replacement owner or a reason to weaken custody guards (dispatch TX2 and captured ReadSet fixtures).
+  (25) Deliver each actual completed occurrence to its already-waiting observers before the next await; a later handler cancellation must not erase earlier completed results. Retain results only for live calls, never replay effects or keep an unbounded completion cache.
+  (26) A finite batch revalidates its captured original owner references before every next handler after an await. Ownership refusal is outside the per-job retry catcher: retain all unfinished original work and never retry a borrowed replacement.
+  (27) A newly introduced await invalidates prior observations of current guards. Recheck the original clock/config/owner predicates at the actual continuation and before handoff, without renewing the original horizon; a completed SENT claim remains SENT and is never settled with CREATED-only O2.
+  (28) Before pruning a source directory, compare the actual tracked inventory and each consumed fixture. Keep tracked app/project files; exclude only the identified local metadata and generated worktrees. A directory name alone does not establish that all its contents are disposable or non-source.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

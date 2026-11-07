@@ -105,3 +105,7 @@ AGENT-ENGINE-REFERENCES-20261108 in readme-answers adds TradingAgents, AI Hedge 
 ## User amendment: component evidence is a phase-exit condition (2026-11-08)
 
 COMPONENT-PHASE-EXIT-20261108 in readme-answers requires closing all allocated per-project/per-phase obligations for the seventeen candidates before claiming that phase accepted/complete. Evidence-backed actual useful delivery is mandatory; planning/download/reference reading alone is insufficient. Pending/unmeasured/license-blocked/unimplemented/unqualified obligations remain explicit blockers; no silent drop or forced unsafe install. Existing evidence is reused, phases1-4 remain closed, and full gates/review/verified merge/release and original financial/brain/license boundaries remain. The same amendment is appended to all nine existing owning plans.
+
+## User amendment: official React+TypeScript full portal (2026-11-08)
+
+PORTAL-REACT-TS-20261108 in readme-answers formally adopts React+TypeScript for full P17 as static router-served browser assets. It supersedes previous candidate-only/plain-JS/textContent-only full-portal implementation wording and permits necessary pinned build-time dependencies/static packaging. P18 security,P19 recovery,P20 release/deploy qualify the change. Earlier B11/L12 stays until accepted migration;5/6 unchanged. Original backend/API/SafeBox/HUMAN/no-tools/secret isolation/CSP/local-hosting/full-gate rules prevail. No runtime Node/Electron/SSR service, CDN/external hosting, arbitrary download or extra financial authority is approved.

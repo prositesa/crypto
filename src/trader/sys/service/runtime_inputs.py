@@ -36,7 +36,7 @@ from trader.config.keys import (
 )
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
-from trader.execution.intake import IntentIntake
+from trader.execution.intake import IntakeResult, IntentIntake
 from trader.execution.protection import ProtectionDesk
 from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
@@ -101,7 +101,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
-from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import (
     OrderRequest,
     VenueAlgo,
@@ -162,6 +162,9 @@ def _origin_json[T](model: type[T], value: T) -> str:
     ).decode("ascii")
 
 
+_INTAKE_LATEST = IntentIntake.latest
+
+
 class NativeMarketPlans(PlanInputs):
     """Fresh immutable hub observations plus original native listings and Guard caps.
 
@@ -177,6 +180,7 @@ class NativeMarketPlans(PlanInputs):
         hub: MarketHub,
         *,
         scope: VenueScope,
+        intake: IntentIntake,
         capabilities: NativeBinanceCapabilities,
         guards: GuardSources,
         terms: PolicyTerms,
@@ -185,6 +189,9 @@ class NativeMarketPlans(PlanInputs):
             type(source) is not BinanceMarketSource
             or type(bundle) is not DurableBinanceClockBundle
             or type(scope) is not VenueScope
+            or type(intake) is not IntentIntake
+            or type(intake._risk_gate) is not RiskEngine
+            or intake._risk_gate._repository is not bundle.repository
             or type(capabilities) is not NativeBinanceCapabilities
             or capabilities._bundle is not bundle
             or capabilities._source is not source
@@ -200,6 +207,8 @@ class NativeMarketPlans(PlanInputs):
             terms,
         )
         self._clock = bundle.financial._store.owner.clock
+        self._intake, self._risk = intake, intake._risk_gate
+        self._risk_source = self._risk._source
         self._corrected = RepositoryClock(bundle.repository)
         self._instruments = OwnedInstruments(bundle.repository.market_source())
         self._last_mono = -1
@@ -211,6 +220,34 @@ class NativeMarketPlans(PlanInputs):
             WeakKeyDictionary()
         )
 
+    def _held_result(self, approved: ApprovedOrderIntent) -> IntakeResult | None:
+        if (
+            self._intake._risk_gate is not self._risk
+            or self._risk._repository is not self._bundle.repository
+            or self._risk._source is not self._risk_source
+            or getattr(self._intake.latest, "__func__", None) is not _INTAKE_LATEST
+        ):
+            return None
+        record = self._intake._records.get(approved.intent_id)
+        if record is None or record.result is None:
+            return None
+        held = self._intake.latest(record.intent)
+        if (
+            held is not record.result
+            or held.intent is not record.intent
+            or held.answer is None
+            or held.answer.approval is not approved
+        ):
+            return None
+        approved.verify()
+        verdict = held.answer.verdict
+        if (
+            type(verdict) is not RiskVerdict
+            or RiskVerdict.from_record(verdict.to_record()).verdict_hash != approved.verdict_hash
+        ):
+            return None
+        return held
+
     async def inputs(  # noqa: PLR0911 -- Independent unknown/stale source refusals.
         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
@@ -220,6 +257,10 @@ class NativeMarketPlans(PlanInputs):
         self._planned.pop(task, None)
         self._origins.pop(task, None)
         approved.verify()
+        record = self._intake._records.get(approved.intent_id)
+        held = self._held_result(approved)
+        if record is None or held is None or held.answer is None:
+            return None
         before = self._clock.monotonic_ns()
         if type(deadline_ns) is not int or before < self._last_mono or before >= deadline_ns:
             return None
@@ -232,7 +273,13 @@ class NativeMarketPlans(PlanInputs):
             return None
         capabilities = await self._capabilities.snapshot(approved.key, deadline_ns=deadline_ns)
         observed = self._clock.monotonic_ns()
-        if capabilities is None or observed < before or observed >= deadline_ns:
+        if (
+            capabilities is None
+            or observed < before
+            or observed >= deadline_ns
+            or self._intake._records.get(approved.intent_id) is not record
+            or self._held_result(approved) is not held
+        ):
             return None
         self._last_mono = observed
         spec = self._instruments.instrument(approved.key)
@@ -271,7 +318,12 @@ class NativeMarketPlans(PlanInputs):
         if selected.guard is None or cap is None or now >= approved.valid_until_utc_ns:
             return None
         end = self._clock.monotonic_ns()
-        if end < observed or end >= deadline_ns:
+        if (
+            end < observed
+            or end >= deadline_ns
+            or self._intake._records.get(approved.intent_id) is not record
+            or self._held_result(approved) is not held
+        ):
             return None
         self._last_mono = end
         # This is a planned bounded protection deadline, never a first-fill receipt.
@@ -283,7 +335,7 @@ class NativeMarketPlans(PlanInputs):
             revision=0,
             reference_price=mark.mark,
             mark_price=mark.mark,
-            liquidation_price=None,
+            liquidation_price=held.answer.verdict.liq_price_estimate,
             best_opposite=top.ask if approved.side is Side.BUY else top.bid,
             max_slippage_bps=cap,
             now_utc_ns=now,
@@ -310,6 +362,7 @@ class NativeMarketPlans(PlanInputs):
             type(engine) is not ExecEngine
             or engine._plans is not self
             or engine._clock is not self._clock
+            or engine._intake is not self._intake
             or type(engine._orders) is not NativeOrderRecords
             or engine._orders._engine is not engine
             or engine._orders._writer is not self._bundle.financial._store.owner
@@ -1019,6 +1072,7 @@ class RuntimeInputs:
             self.source,
             self.hub,
             scope=scope,
+            intake=self.intake,
             capabilities=capabilities,
             guards=self._guards,
             terms=self._terms,

@@ -10,15 +10,17 @@ import pytest
 
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.ctl.market_source_support import listing_body, native_world
-from tests.unit.execution.test_engine import native
-from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
+from tests.unit.execution.test_reservations_handoff import HandoffRig, HandoffSource, handoff_rig
 from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
+from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_sbox_channel import _registry_document_data
 from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.virtual_account import policy_terms_from_settings
+from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader.marketdata.session import MarketHub
+from trader.risk.engine import RiskEngine
 from trader.risk.inputs import GuardSources
 from trader.sys.service import sbox_channel
 from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
@@ -218,6 +220,22 @@ def test_coin_segment_does_not_borrow_usd_algo_declaration(
         asyncio.run(scenario())
 
 
+async def _evaluated_native_intake(
+    source: NativeBinanceCapabilities,
+    current: HandoffRig,
+) -> tuple[IntentIntake, IntakeResult]:
+    # Original risk source DATA crosses the real native RiskEngine/Store commit;
+    # it is not a SafeBox/slot/Guard authentication or a LIVE release receipt.
+    risk = RiskEngine(
+        source._bundle.repository,
+        HandoffSource(current.world, source._bundle.repository),
+        release_sha256=RELEASE,
+    )
+    intake = IntentIntake(risk)
+    result = await intake.evaluate(current.world.intents[0], OccupiedInstruments({}))
+    return intake, result
+
+
 def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -229,12 +247,17 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
                 registry = source._registry.source
                 assert type(registry) is sbox_channel.NativeImageRegistry
                 settings = registry._settings
+                intake, answer = await _evaluated_native_intake(source, current)
+                assert answer.answer is not None
+                approved = answer.answer.approval
+                assert approved is not None
                 plans = NativeMarketPlans(
                     settings,
                     source._bundle,
                     source._source,
                     source._hub,
                     scope=source._scope,
+                    intake=intake,
                     capabilities=source,
                     guards=GuardSources(),
                     terms=policy_terms_from_settings(settings),
@@ -250,7 +273,6 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
                     return VenueCapabilities(scope=source._scope)
 
                 monkeypatch.setattr(source, "snapshot", spent_metadata)
-                _, approved, _ = native()
                 deadline = clock.monotonic_ns() + 10
                 assert (
                     await plans.inputs(
@@ -263,5 +285,77 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
                 assert calls == [deadline]
                 assert not plans._planned
                 assert not plans._origins
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("replacement", ["approval-copy", "result-after-await", "risk-owner"])
+def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+) -> None:
+    with handoff_rig(tmp_path) as current:
+        _publish_data(monkeypatch)
+
+        async def scenario() -> None:
+            async with _native_parts(tmp_path, current) as (source, clock):
+                registry = source._registry.source
+                assert type(registry) is sbox_channel.NativeImageRegistry
+                settings = registry._settings
+                intake, held = await _evaluated_native_intake(source, current)
+                assert held.answer is not None
+                approved = held.answer.approval
+                assert approved is not None
+                plans = NativeMarketPlans(
+                    settings,
+                    source._bundle,
+                    source._source,
+                    source._hub,
+                    scope=source._scope,
+                    intake=intake,
+                    capabilities=source,
+                    guards=GuardSources(),
+                    terms=policy_terms_from_settings(settings),
+                )
+                assert plans._held_result(approved) is held
+                assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                original = intake._records[approved.intent_id]
+                calls: list[int] = []
+
+                async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+                    calls.append(deadline_ns)
+                    if replacement == "result-after-await":
+                        original.result = replace(held)
+                    return VenueCapabilities(scope=source._scope)
+
+                def no_market_capture(_key: InstrumentKey) -> None:
+                    pytest.fail("foreign or superseded planning result reached market capture")
+
+                monkeypatch.setattr(source, "snapshot", metadata)
+                monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+                chosen = approved
+                if replacement == "approval-copy":
+                    chosen = approved.model_copy()
+                    assert chosen is not approved
+                    assert chosen == approved
+                elif replacement == "risk-owner":
+                    intake._risk_gate = RiskEngine(
+                        source._bundle.repository,
+                        HandoffSource(current.world, source._bundle.repository),
+                        release_sha256=RELEASE,
+                    )
+                deadline = clock.monotonic_ns() + 5_000_000_000
+                before = source._bundle.repository.financial_snapshot()
+                assert (
+                    await plans.inputs(
+                        chosen,
+                        DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                        deadline_ns=deadline,
+                    )
+                    is None
+                )
+                assert calls == ([deadline] if replacement == "result-after-await" else [])
+                assert not plans._planned
+                assert not plans._origins
+                assert source._bundle.repository.financial_snapshot() == before
 
         asyncio.run(scenario())

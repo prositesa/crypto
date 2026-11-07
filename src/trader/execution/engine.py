@@ -750,11 +750,7 @@ class ExecEngine:
 
     def _current_clock_refused(self, bounds: AcceptanceBounds) -> bool:
         current = self._uncertainty.uncertainty_ns()
-        return (
-            type(current) is not int
-            or current < 0
-            or current > bounds.clock_uncertainty_ns
-        )
+        return type(current) is not int or current < 0 or current > bounds.clock_uncertainty_ns
 
     async def _handoff_committed(self, stored: _Stored) -> ExecutionReport:
         """Recheck the original predicate after TX1 or slice waits, with the same bounds."""

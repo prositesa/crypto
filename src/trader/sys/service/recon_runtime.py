@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
+from trader.adapters.base.sbox_verbs import SboxGateReader
+from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
@@ -32,6 +34,7 @@ from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -122,6 +125,20 @@ class NativeLocalStateSource:
         self._account: RetainedAccountReader | None = None
         self._account_cache: object | None = None
         self._account_retained: object | None = None
+        self._bound_settings: Settings | None = None
+        self._bound_keys: ReconKeys | None = None
+        self._bound_policy: object | None = None
+        self._read_map: object | None = None
+        self._read_graph: tuple[
+            tuple[
+                ContractVenue,
+                BinanceReconReads,
+                SboxGateReader,
+                NativeReadOpener,
+                NativeImageChannelProfile,
+            ],
+            ...,
+        ] = ()
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
@@ -182,7 +199,9 @@ class NativeLocalStateSource:
                 if not native_method_matches(operation, jobs, original):
                     raise NativeReconHeldError("RECON_NATIVE_JOB_OPERATION_CHANGED")
 
-    def bind_recon(self, recon: Recon, account: RetainedAccountReader) -> None:
+    def bind_recon(
+        self, recon: Recon, account: RetainedAccountReader, *, settings: Settings
+    ) -> None:
         """Capture the actual native lane and registry reader, never a projection seed."""
         with self._lock:
             self._check()
@@ -190,9 +209,22 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REFUSED")
             if type(account) is not RetainedAccountReader:
                 raise TypeError("RECON_NATIVE_REGISTRY_ACCOUNT_REQUIRED")
+            if type(settings) is not Settings:
+                raise TypeError("RECON_ACTUAL_SETTINGS_REQUIRED")
+            expected_keys = ReconKeys.from_settings(
+                settings,
+                settle_window_ms=_registered_int(settings, "exec.settle_window_ms"),
+                indeterminate_recheck_ms=_registered_int(settings, "exec.indeterminate.recheck_ms"),
+                reduce_only_attempts=_registered_int(settings, "exec.retry.reduce_only_attempts"),
+            )
+            if recon._keys != expected_keys or recon._policy != expected_keys.policy():
+                raise NativeReconHeldError("RECON_REGISTERED_PASS_POLICY_REQUIRED")
             self._recon, self._account = recon, account
+            self._bound_keys, self._bound_policy = recon._keys, recon._policy
             self._account_cache, self._account_retained = account._held, account._last
+            self._bound_settings, self._read_map = settings, recon._reads
             try:
+                self._read_graph = _native_read_graph(recon)
                 self._check_recon()
             except BaseException:
                 self._observation_failed = True
@@ -215,6 +247,10 @@ class NativeLocalStateSource:
             or account._max_age_ns != recon._keys.account_max_age_ms * 1_000_000
             or account._held is not self._account_cache
             or account._last is not self._account_retained
+            or recon._keys is not self._bound_keys
+            or recon._policy is not self._bound_policy
+            or recon._reads is not self._read_map
+            or len(recon._reads) != len(self._read_graph)
         ):
             raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
         for operation, owner, original in (
@@ -226,6 +262,39 @@ class NativeLocalStateSource:
         ):
             if not native_method_matches(operation, owner, original):
                 raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_OPERATION_CHANGED")
+
+        self._check_read_graph()
+
+    def _check_read_graph(self) -> None:
+        recon = self._recon
+        if recon is None:
+            raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REQUIRED")
+        for segment, reader, gate, opener, profile in self._read_graph:
+            if (
+                recon._reads.get(segment) is not reader
+                or reader._reader is not gate
+                or reader._clock is not self._clock
+                or (reader.scope.book, reader.scope.venue_id, reader.scope.segment)
+                != (self._book, self._venue, segment)
+                or gate._opener is not opener
+                or gate._clock is not self._clock
+                or opener._clock is not self._clock
+                or opener._purpose != "gate.read"
+                or opener._source is not profile
+                or opener._closed
+                or profile._clock is not self._clock
+                or profile._settings is not self._bound_settings
+                or profile._closed
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
+            for operation, owner, original in (
+                (reader._get, reader, BinanceReconReads._get),
+                (gate.read, gate, SboxGateReader.read),
+                (opener.open, opener, NativeReadOpener.open),
+                (profile.channel_profile, profile, NativeImageChannelProfile.channel_profile),
+            ):
+                if not native_method_matches(operation, owner, original):
+                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
 
     def bind_desk(self, desk: ProtectionDesk, *, execution: AsyncOmsRuntime) -> None:
         """Bind the actual native Engine/desk once, before it owns any cover."""
@@ -278,7 +347,11 @@ class NativeLocalStateSource:
     async def start(self, settings: Settings) -> None:
         """Own one finite-observer native worker on the actual service loop."""
         self._check()
-        if self._jobs is not None or type(settings) is not Settings:
+        if (
+            self._jobs is not None
+            or type(settings) is not Settings
+            or (self._bound_settings is not None and settings is not self._bound_settings)
+        ):
             raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_REFUSED")
         keys = tuple(key for key in REGISTERED_KEYS if key.name == "exec.report_wait_ms")
         if len(keys) != 1:
@@ -714,7 +787,7 @@ class NativeReconRuntime:
             terms=terms,
             async_local=self.local,
         )
-        self.local.bind_recon(self.recon, self.account)
+        self.local.bind_recon(self.recon, self.account, settings=settings)
         self.lane = ReconStartLane(self.recon, repairs)
 
     async def start(self, *, execution: AsyncOmsRuntime) -> None:
@@ -749,3 +822,33 @@ def _cover_bytes(cover: Cover) -> bytes:
     if canonical_bytes(loads_strict(_COVER_CODEC.dump_json(copied))) != data:
         raise NativeReconHeldError("RECON_NATIVE_COVER_CODEC_CHANGED")
     return data
+
+
+def _native_read_graph(
+    recon: Recon,
+) -> tuple[
+    tuple[
+        ContractVenue,
+        BinanceReconReads,
+        SboxGateReader,
+        NativeReadOpener,
+        NativeImageChannelProfile,
+    ],
+    ...,
+]:
+    """Capture real keyless producers; an adapter-shaped DATA callback cannot stand in."""
+    graph = []
+    for segment, reader in recon._reads.items():
+        if type(reader) is not BinanceReconReads:
+            raise NativeReconHeldError("RECON_NATIVE_READ_PRODUCER_REQUIRED")
+        gate = reader._reader
+        if type(gate) is not SboxGateReader:
+            raise NativeReconHeldError("RECON_NATIVE_KEYLESS_READER_REQUIRED")
+        opener = gate._opener
+        if type(opener) is not NativeReadOpener:
+            raise NativeReconHeldError("RECON_NATIVE_READ_OPENER_REQUIRED")
+        profile = opener._source
+        if type(profile) is not NativeImageChannelProfile:
+            raise NativeReconHeldError("RECON_NATIVE_READ_PROFILE_SOURCE_REQUIRED")
+        graph.append((segment, reader, gate, opener, profile))
+    return tuple(graph)

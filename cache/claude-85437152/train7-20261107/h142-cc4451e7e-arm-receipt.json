@@ -1,0 +1,63 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-hcc4451e7e",
+ "label": "t7diag-hcc4451e7e",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "t7diag-hcc4451e7e",
+  "--",
+  "tests/hardening/h2/test_mutations.py",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_invocation_runtime.py",
+  "tests/unit/brain/test_record_v2.py",
+  "tests/unit/brain/test_records.py",
+  "tests/unit/control/test_authority.py",
+  "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+  "tests/unit/deploy/test_brain_image.py",
+  "tests/unit/deploy/test_container_checks.py",
+  "tests/unit/deploy/test_entrypoint_static.py",
+  "tests/unit/deploy/test_image_release_coupling.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/service/test_brain_account_status.py",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_safety_admin_binding.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T20:10:48Z",
+  "head": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+  "tree": "d5738652379e0c882e3f4bb112493e62ae4bd251",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "e26eb01dde3fc073b347a387b0463ff1c5fe78be7824b77c1a1316f2e5e797c0"
+ },
+ "after": {
+  "utc": "2026-11-07T20:21:52Z",
+  "head": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+  "tree": "d5738652379e0c882e3f4bb112493e62ae4bd251",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "e26eb01dde3fc073b347a387b0463ff1c5fe78be7824b77c1a1316f2e5e797c0"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[declared]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[refused]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-ctl-ctl]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-vault-vault]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+  "  - new pytest failed in leg B: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "  - new pytest failed in leg B: tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+  "RED t7diag-hcc4451e7e: router pytest-B: 84 strict finding(s); pytest-B {'failed': 84, 'passed': 738}; .cache/linux-gate/t7diag-hcc4451e7e/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,74 @@
+{
+  "grade": "HOST_STDLIB_EXACT_ORIGINAL_DATACLASS_VALUE_EQUALITY_ONLY/NO_NATIVE_NO_PRODUCT_IMPORT",
+  "source_identity": {
+    "src/trader/store/repos/execution.py": {
+      "file_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+      "nodes": {
+        "OwnershipSnapshot": "c8485d1ff70f0673ddfaca3c146e6088fc597f011cb45695a26707ff96c9ea1e"
+      }
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+      "nodes": {
+        "NativeReconInventory": "260c012f844b5f680887aa23d9c951267008eae6f7218b2c77e0c6bb30d5772d",
+        "NativeLocalCensus": "23fc4a697db4ce654445da26228b1e0bdb90ba9c5999f5a30ed18d972b367bd9"
+      }
+    },
+    "src/trader_domain/clock.py": {
+      "file_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "nodes": {
+        "SystemClock": "4458c3e6fb7b29be61750971ad050d3603696363ecf0f9009ca70bbf644c9468"
+      }
+    },
+    "src/trader/store/audit_db.py": {
+      "file_sha256": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+      "nodes": {
+        "now": "9f2d05c0f75fc0579814d2be45b271a1670b62140949e9bf93eb86af4311a884"
+      }
+    }
+  },
+  "actual_consumer_source_identity": {
+    "src/trader/store/repos/execution.py::ownership_snapshot": {
+      "file_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+      "AST_sha256": "17716e8fcab0b0af04066a2c899ce6fcfecba50867b267b7d03838a3c17a2c3e"
+    },
+    "src/trader/sys/service/recon_runtime.py::_load_native_cover_census": {
+      "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+      "AST_sha256": "db4f750e95f0dd5f88041e209efe518e3ac4d4e7ae199cca0055050d306bd92d"
+    }
+  },
+  "original_getters": "Original SystemClock.monotonic_ns and original audit_db.now(SystemClock) as ownership_snapshot reads; no clock freezing/manual timestamps/sleep",
+  "monotonic_delta_ns": 18800,
+  "utc_delta_ns": 17200,
+  "original_raw_census_equal": false,
+  "normalizing_ONLY_two_incidental_observation_fields_equal": true,
+  "all_other_changed_value_fields_still_refused": [
+    "ownership.book",
+    "ownership.publication",
+    "ownership.intents",
+    "ownership.orders",
+    "ownership.reservations",
+    "ownership.positions",
+    "ownership.trades",
+    "ownership.trade_legs",
+    "ownership.accounts",
+    "ownership.dispatches",
+    "ownership.position_history",
+    "ownership.order_sequences",
+    "ownership.trade_sequences",
+    "ownership.order_economic_sequences",
+    "inventory.audit",
+    "inventory.machines",
+    "inventory.orders",
+    "inventory.quarantines",
+    "inventory.fills",
+    "inventory.guard_jobs",
+    "census.checkpoint",
+    "census.covers",
+    "census.algo_pending",
+    "census.associations"
+  ],
+  "limits": "Placeholder value DATA in original eq=True dataclasses, NOT SQL rows/owners/Store/source actor/native receiver/root authority; original actual Linux unchanged-DB loader controls remainUNRUN. No product remedy yet.",
+  "existing_actual_positive_selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore[original-empty]",
+  "proposed_delta": "_load_native_cover_census second actual census: replace ONLY second.inventory.ownership observed_monotonic_ns/observed_utc_ns with first for comparison; retain all actual observations, audit/root/generation/book/config/rows/covers/checkpoint/debt/associations/owner strict. Do NOT reuse _publish_full_owned audit normalization here."
+}

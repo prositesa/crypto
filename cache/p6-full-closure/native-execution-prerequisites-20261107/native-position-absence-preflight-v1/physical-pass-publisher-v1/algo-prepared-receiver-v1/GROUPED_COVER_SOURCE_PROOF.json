@@ -1,0 +1,171 @@
+{
+  "status": "SOURCE_GROUPED_WIP/NATIVE58UNRUN/PRODUCER_AND_GUARD_ACCEPTANCE_OPEN",
+  "source_commit": "b27903ee021bc969a12e50632b27d88b82734f4c",
+  "actualSourcePR": 156,
+  "parentPR": 134,
+  "claim": "08dd7a292 before grouped edits; original Source class-fence cause authored FIRST43393d668",
+  "base": "43393d668c7596364f98f32bae088c18eaf8a1fa",
+  "owner": "/root/recon_takeover SAME actual Source156 branch; canonical cache/memory Root",
+  "files": {
+    "src/trader/execution/protection.py": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+    "src/trader/store/repos/recon_runtime.py": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+    "src/trader/sys/service/recon_runtime.py": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+    "tests/unit/service/test_native_recon_algo_receiver.py": "e059400ede09c9ce883a986cfdf803469661500d4f4d26f87c9c9a8db98eade5"
+  },
+  "changed_original_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk.__init__",
+      "_NativeReconAlgoCheckpointOwner._validate_native_algo_commit"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeReconRepository._algo_pending_owned",
+      "_native_algo_cover_reference"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource._check",
+      "NativeLocalStateSource._check_desk",
+      "NativeLocalStateSource._complete_native_algo_publication",
+      "NativeLocalStateSource._prepare_native_algo_batch",
+      "NativeLocalStateSource._publish_full_owned",
+      "NativeLocalStateSource._validate_native_algo_commit",
+      "NativeLocalStateSource.projection_facts"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion"
+    ]
+  },
+  "added_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk._abort_native_recon_algo_group",
+      "ProtectionDesk._check_native_recon_algo_group",
+      "ProtectionDesk._install_native_recon_algo_group",
+      "ProtectionDesk._prepare_native_recon_algo_group",
+      "ProtectionDesk._retire_native_recon_algo_group",
+      "_NativeReconAlgoPreparation.selections"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeAlgoCheckpoint.selections",
+      "NativeReconRepository._algo_group_checkpoint_pending",
+      "_native_algo_group_checkpoint_bytes",
+      "_native_algo_group_pending_data"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource._check_native_algo_selections"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "_group_case",
+      "test_cancelled_group_observer_cannot_release_the_original_single_cover_lock",
+      "test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_complete_image",
+      "test_grouped_original_sidecars_refuse_duplicates_before_any_cover_mutation",
+      "test_grouped_original_sidecars_require_real_bounded_original_slots",
+      "test_grouped_original_sidecars_use_one_cover_lock_and_one_complete_successor"
+    ]
+  },
+  "effective_scope": {
+    "decision": "EXTERNAL-COMPONENTS-20261107",
+    "actualSourcePR": 156,
+    "parentPR": 134,
+    "inputs": {
+      ".cache/p5-design/PLAN.md": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62",
+      "docs/spec/RULES-PRECEDENCE.md": "acfbf837ea85eef421a1fa88239bfaff8a90f0ec7d7ceb2e86639ab6ffe2cdc1",
+      "docs/spec/readme-answers.md": "589d56361b4dd880c67b1c45581d54134829a90bf236cc7c48071a958d48ca15"
+    },
+    "scope": "Existing approved grouped Source/Store/Desk custody scope unchanged; CCXT public/offline comparison assignedP5 under existingvenueowners/Root; no speculative install/integration/private signing path/secondauthority. Rootmapsdispositionandacceptance. Existing gates,boot/SYSTEM/fence/childdebt remainOPEN."
+  },
+  "actual_custody": [
+    "Source groups every ordered original captured sidecar by unique actual Cover. One actual Cover lock and original beforeimage CAS per group, no repeated acquisition, chosen tuple or reducer replay.",
+    "New private GroupPreparation retains all original tuple refs/derived unique current+retired slots and one complete staged final image; other fields/history order unchanged. Existing single path stays exact.",
+    "Pure Source reference inventory requires every captured tuple exactly once and each Cover subsequence in original order before SAMEFULL and postCOMMIT receipt install. New fence captures original checker at trusted module initialization.",
+    "Actual independent Source completion Task owns both closed prep types through original RetainedJob->Writer->oneFULL->trueCOMMIT->financial finalization->original-loop one final install; original task retires lock independently of observer cancellation.",
+    "New closed group-v1 record is distinct from single-v1: ONE final native Cover successor +adjacent execution.native.algo.group_pending +unique PROTECTION_ALGO_GROUP_PENDING outbox. All selections retain parent/opaque/effect bindings. Next actual matching original full5 marker/pass/financial roots required on replay.",
+    "Group codec validates each original selected DATA against SAME original complete image using unchanged original single codec (no reducer/I/O/actor). Unique slots assemble one expected final body; full canonical equality refuses any dropped/reordered/extra field/history change.",
+    "Single model field annotations, single codec/decoder/pending producer, and original full5 marker AST EXACT. Added single `.selections` properties do not add serialized fields. Original physical commit/FULL validation/owner callbacks exact.",
+    "All selections' effects emptiness is checked uniformly; original zeroexternaldebt semantic preserved, no zeroeffects bug/fix/applied receipt. Retired effects NEVER route to original current-targeting _act; no shadow actor/current swap/external dispatch/debt clear."
+  ],
+  "fences": "New group Desk methods and actually consumed original slot/lock/covers helpers are module-captured originals. Existing broad Source.capture_fills fresh-class guard remains unchanged/unmeasured; original native class-replacement cause test43393 remains UNRUN. No false fix claim.",
+  "statics": {
+    "ruff_check": "whole4 exit0",
+    "ruff_format": "whole4 exit0",
+    "strict_mypy": "whole4 exit0",
+    "asyncfixtureAST": "actual task whole receiver exit0/no imports/native",
+    "import_graph": "Actual project module import sets exact from43393 for all4. Reuse last actual task32kept/0broken result, no unchanged replay.",
+    "initial_authoring": "Initial union-negative type narrowing/name reuse/complexity/raw regex/format findings corrected before native. Closed explicit type branches retain all error/debt paths. Source-only trace found declared second client copied another opaque algo ID; corrected by nullable original ID before original query resolves it, original times/deadlines unchanged. Root owns durable fixture identity lesson; no AGENTS shared edit by successor."
+  },
+  "native": {
+    "dispatches": 0,
+    "receiver_total_UNRUN": 58,
+    "actual_nativeSQL_Sourceworker": 20,
+    "whole_positive_actualSource_install": "UNRUN/OPEN, never inferred from DATA",
+    "QUERY": "11UNRUN/OPEN1 earliest-source-vs-currenteffect causal product HOLD",
+    "absence": "6UNRUN/product fence unchanged/source corrected-cut cause HOLD"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+      "UNRUN": 20
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+      "UNRUN": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_stages_only_its_record_and_keeps_complete_history",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_ambiguous_complete_history",
+      "UNRUN": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+      "UNRUN": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_retired_image_data_refuses_any_unselected_cover_change",
+      "UNRUN": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_use_one_cover_lock_and_one_complete_successor",
+      "UNRUN": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_refuse_duplicates_before_any_cover_mutation",
+      "UNRUN": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_require_real_bounded_original_slots",
+      "UNRUN": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_group_observer_cannot_release_the_original_single_cover_lock",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_complete_image",
+      "UNRUN": 5
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+      "UNRUN": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data",
+      "UNRUN": 3
+    }
+  ],
+  "mandatory_pregate": "Latest exactclean d7f35016b session44884 terminal1,437changed415py RED10 inherited/unowned; no new owned source/test/async finding. PRE_GATE_D7F35016.log retained. Current source supporting/full/native gate not run; Root/E11 parent remedies and exact current clean PG/all-owner affected receipts still required.",
+  "remaining": "Original SYSTEM startup and actual retained actor reports Root/E11; unknown STREAM first reception boot/initial first-cover age; actual Source class-fence measured cause+remedy; exact targeted retired effects and real opaque child receiver; positive whole native Source root/read/census/commit/install/cancel controls; PAPER/default/fullRuntime/phase5+6 review/gates/deployment/acceptance. No READY/merge/LIVE claim.",
+  "sync": "last normal80530 terminal1 LOCK_HELD; no override/cache mirror claim"
+}

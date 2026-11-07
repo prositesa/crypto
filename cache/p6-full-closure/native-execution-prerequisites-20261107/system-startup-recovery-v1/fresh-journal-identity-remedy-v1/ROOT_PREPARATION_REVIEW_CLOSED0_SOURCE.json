@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-07 19:35 UTC",
+  "reviewer": "Root01a187fc nonauthor fixed-delta integrated preparation review",
+  "head": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+  "source": "56cbf5f57fe043000ecb984b73aadeb54bcfb48a",
+  "prior_open1": "dbccab5a894215c54af8fb9116cf1cea3c89b8cc",
+  "status": "CLOSED0_SOURCE_PREPARATION_ONLY",
+  "actual_cause_reviewed": "Original Runtime.journal getter constructs a new DbJournal; actual OmsRuntime constructor retains one store.journal facade and passes that exact original native._journal to both Engine and SystemLedger. DbJournal.owner is actual Core Writer and Clock is owner.clock.",
+  "correction_reviewed": "Both ports compared to retained original native._journal; additional real Writer/Clock assertions; no product relaxation.",
+  "inverse": "Whole new test module AST equals prior reviewed DBCC after reversing ONLY corrected helper block. All product/old-test files byte exact; whole causal case including 2s/20000/oracles/physical cleanup unchanged.",
+  "default_pregate": {
+    "status": "GREEN_STATIC_ONLY",
+    "receipt_sha256": "cb718c9d11ec9287aba72f56f48763be24ed784b8f757a9343e1d2a664cc9bdf"
+  },
+  "native": "UNRUN; original synchronous SYSTEM blocking cause not yet measured",
+  "not_acceptance": "No product fix, native/full/ARM/merge/phase acceptance. Printed148 affected scope remains UNRUN. Root slots0 while Claude TRAIN7 exclusive.",
+  "next": "After explicit turn release run exact frozen ORIGINAL one-case diagnostic with source receipt; measure actual terminal cause before product edits."
+}

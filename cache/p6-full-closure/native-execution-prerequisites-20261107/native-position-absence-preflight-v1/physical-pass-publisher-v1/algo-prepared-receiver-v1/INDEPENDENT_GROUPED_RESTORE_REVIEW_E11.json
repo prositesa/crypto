@@ -1,0 +1,498 @@
+{
+  "utc": "2026-11-07T20:02:52.457745+00:00",
+  "reviewer": "/root/e11_takeover, independent nonauthor, SAME integrated Source review",
+  "status": "OPEN1_NEW_PRODUCT_FINDING_WITH_SEPARATE_PREPARATION_NOTE",
+  "scope": "ONE substantial integrated source-only review of immutable PR156 aaf98729 / productb279; same Source/Store/protection grouped FULL, restore/current+ALL-retired and whole58 controls. Active child-chain successor files not inspected or edited.",
+  "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+  "product_source": "b27903ee021bc969a12e50632b27d88b82734f4c",
+  "reused_base": "74d1003f4dd80f5783363e80476016f69304737e",
+  "group_base": "43393d668c7596364f98f32bae088c18eaf8a1fa",
+  "actualSourcePR": 156,
+  "parentPR": 134,
+  "file_source_identity": {
+    "src/trader/execution/protection.py": {
+      "git_blob_sha256": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+      "bytes": 93911
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "git_blob_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+      "bytes": 108570
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "git_blob_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+      "bytes": 183662
+    },
+    "tests/unit/service/test_native_recon_algo_receiver.py": {
+      "git_blob_sha256": "29c4e79bf2eca7bb077f76de2c2ce60ce397cbf733824443608f6de258520f79",
+      "bytes": 40445
+    },
+    "src/trader/store/repos/execution.py": {
+      "git_blob_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+      "bytes": 63127
+    },
+    "tests/unit/risk/test_durable_metadata_frame.py": {
+      "git_blob_sha256": "bd2d138197ad21f265602d451a421c708dee23e326d0e4f9b9b338b592bc660d",
+      "bytes": 10697
+    },
+    "tests/unit/store/test_order_machine.py": {
+      "git_blob_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "bytes": 20365
+    },
+    "src/trader/store/repos/order_machine.py": {
+      "git_blob_sha256": "31d074e511dbf5bcfe83493a1bc8509ad83e925d98de6d171cf61392682c0fc8",
+      "bytes": 63992
+    },
+    "tests/support/journal_wait.py": {
+      "git_blob_sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "bytes": 1002
+    }
+  },
+  "product_three_raw_bytes_exact_b279": true,
+  "all_original_test_function_AST_exact_b279": true,
+  "scope_inputs": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62"
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "48baab48764f4f101d03f1ee117dc73eba6a8c836b23b77389d095cf5a0ac56e"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "acfbf837ea85eef421a1fa88239bfaff8a90f0ec7d7ceb2e86639ab6ffe2cdc1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "4c2cced67d1ef7d8d7098485e4c2352f45db0685deb955cb02d7ac3c085d7cd2"
+    }
+  ],
+  "scope_qualification": "P5 E13/E17/AMENDMENT5/current EXTERNAL-COMPONENTS-20261107 and brain48baab applicable; source leases/custody unchanged. Root CCXT/P6 OpenMaus references do not add a second signer/risk/Store authority or waive any gate.",
+  "product_findings": [
+    {
+      "id": "NQ-RESTORE-OBSERVED-CENSUS-01",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_CAUSE_IDENTIFIED_NATIVE_UNRUN",
+      "title": "Second native census rejects unchanged durable state because fresh observation timestamps participate in equality",
+      "location": {
+        "path": "src/trader/sys/service/recon_runtime.py",
+        "line": 1596,
+        "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b"
+      },
+      "actual_causal_chain": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._load_native_cover_census",
+          "line": 1485,
+          "end_line": 1604,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "db4f750e95f0dd5f88041e209efe518e3ac4d4e7ae199cca0055050d306bd92d"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeReconRepository._local_census_owned",
+          "line": 514,
+          "end_line": 551,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "c4b9458e6a1060e012dd172a08a52b94d470d892255879e505d01c9247b98952"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeReconRepository._inventory_pending",
+          "line": 553,
+          "end_line": 634,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "ce83a91560f5e887c61f31f75d7093df41055056c172bbb1b91535ea335696a0"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/execution.py",
+          "node": "IntentRepository.ownership_snapshot",
+          "line": 1366,
+          "end_line": 1495,
+          "file_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+          "ast_sha256": "17716e8fcab0b0af04066a2c899ce6fcfecba50867b267b7d03838a3c17a2c3e"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/execution.py",
+          "node": "OwnershipSnapshot",
+          "line": 350,
+          "end_line": 368,
+          "file_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+          "ast_sha256": "c8485d1ff70f0673ddfaca3c146e6088fc597f011cb45695a26707ff96c9ea1e"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeReconInventory",
+          "line": 70,
+          "end_line": 79,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "260c012f844b5f680887aa23d9c951267008eae6f7218b2c77e0c6bb30d5772d"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeLocalCensus",
+          "line": 176,
+          "end_line": 183,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "23fc4a697db4ce654445da26228b1e0bdb90ba9c5999f5a30ed18d972b367bd9"
+        }
+      ],
+      "cause": "The first and second original ownership_snapshot calls each sample clock.monotonic_ns()/now(clock) at execution.py1471-1477. OwnershipSnapshot, NativeReconInventory and NativeLocalCensus are ordinary eq=True frozen dataclasses; restore1596 directly compares whole census objects. With advancing SystemClock, differing observed_monotonic_ns/observed_utc_ns make an otherwise unchanged complete native census unequal. This raises RECON_NATIVE_RESTORE_CENSUS_CHANGED before issued restore batch creation. The comparison also occurs when the census is empty. Actual bound desks call this before first-fill protection/read-local work.",
+      "impact": "Normal production restore/local-read cannot progress under a genuine advancing clock even when no durable row/root/cover/association/pending debt changed. Restrictive hold is preserved, but availability/complete phase acceptance fails.",
+      "source_control": "Existing same file _publish_full_owned2901-2907 already explicitly rebinds only current.ownership observed timestamps to captured observation values for its separate immutable predecessor comparison; restore1596 performs no such distinction. This is a source reference, not a tested remedy approval.",
+      "existing_test_qualification": {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+        "nodes_UNRUN": 3,
+        "actual_fixture": {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "tests/unit/risk/test_durable_metadata_frame.py",
+          "node": "native_case",
+          "line": 51,
+          "end_line": 78,
+          "file_sha256": "bd2d138197ad21f265602d451a421c708dee23e326d0e4f9b9b338b592bc660d",
+          "ast_sha256": "603be3605eccd86567bf35227f9ec526d0fe8ea196a73db9d72017c8918f819a"
+        },
+        "clock": "GENUINE SystemClock(), runtime long FUNCTIONAL_JOURNAL_WAIT_MS",
+        "expected_relation": "Those existing UNRUN controls should already encounter the source refusal; no passing/native result exists.",
+        "reviewer_correction": "Earlier message conflated the separate machine_rig SQL controls with this native_case. Verified original native_case52 uses SystemClock; corrected Root/author before final disposition. No ManualClock acceptance or new absence claim."
+      },
+      "required_next": "Author preserves sealed source; prepare/measure original real-clock unchanged complete native census and independently changed-row/association/root negatives before any narrow remedy. Root explicitly allowed exact-original dataclass equality host DATA probe as narrow metadata causality only; that cannot replace actual native/UID/full acceptance. Preserve every other census/root/boot/row/ownership field and held actual task/second native read."
+    }
+  ],
+  "test_preparation_notes": [
+    {
+      "id": "NQ-GROUPED-FUNCTIONAL-WAIT-NOTE-02",
+      "status": "OPEN_PREPARATION_NOTE_FOR_ROOT_OWNER_JUDGMENT_NO_NATIVE_FAILURE_CLAIM",
+      "title": "New functional SQL controls inherit an old 500ms OrderMachine observer wait",
+      "source_trace": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "tests/unit/service/test_native_recon_algo_receiver.py",
+          "node": "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+          "line": 149,
+          "end_line": 368,
+          "file_sha256": "29c4e79bf2eca7bb077f76de2c2ce60ce397cbf733824443608f6de258520f79",
+          "ast_sha256": "073f19fa98c1335b27e38332203288184a1c824deacda3634ba27d68532e5356"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "tests/unit/store/test_order_machine.py",
+          "node": "machine_rig",
+          "line": 160,
+          "end_line": 188,
+          "file_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+          "ast_sha256": "121c206851cc3d3bfda0badd6e5c91769b50a6aab821993a1f3ed2974ca35214"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/order_machine.py",
+          "node": "OrderMachineRepository.read",
+          "line": 1165,
+          "end_line": 1170,
+          "file_sha256": "31d074e511dbf5bcfe83493a1bc8509ad83e925d98de6d171cf61392682c0fc8",
+          "ast_sha256": "ea5ebad2b14f624be6c7dc9139be78dd9a2f653253335cfdced4f15a5130390a"
+        }
+      ],
+      "facts": "The new test calls old machine_rig and directly machine.read at test165. The original helper constructs OrderMachineRepository(timeout_ms=500) at helper167; original read1170 passes it as wait_timeout_ms. The runtime journal itself correctly uses long FUNCTIONAL_JOURNAL_WAIT_MS. This note concerns the remaining separate machine observer wait; SQLite busy_timeout and registered settle bounds are different parameters and must not be changed incidentally. No assertion in the new functional case targets 500ms latency.",
+      "scope": "No shared fixture edit, no changed timeout, no native failure inferred. Root evaluates exact existing ownership and long-wait authoring rule; any selected fixture repair needs its exact release/static cause and unchanged payload/assertions."
+    }
+  ],
+  "integrated_area_dispositions": [
+    {
+      "area": "Original reducer/comparator boundary",
+      "disposition": "SOURCE_QUALIFIED_WITH_REUSED_ORIGINAL_ALGORITHM",
+      "evidence": "capture_pass calls actual original Recon judgement/compare; collected original tuples must produce exactly verdicts.algo_updates. No reducer/actor shadow/copy or preexisting query remedy introduced."
+    },
+    {
+      "area": "Ordered completeness/group staging",
+      "disposition": "SOURCE_QUALIFIED",
+      "nodes": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._check_native_algo_selections",
+          "line": 3044,
+          "end_line": 3070,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "e3b5fa70c99056ea4dcce8e33fe93842aa2c890e36b8e632dca4e2b5fab42cdd"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._prepare_native_algo_batch",
+          "line": 3072,
+          "end_line": 3137,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "d9db635a41999ac722aedfef31eace48e266bac5d256c1068bea21aba59d978e"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/execution/protection.py",
+          "node": "ProtectionDesk._prepare_native_recon_algo_group",
+          "line": 850,
+          "end_line": 927,
+          "file_sha256": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+          "ast_sha256": "1ace3e6fca35b173584f7c92cea2a74d9162dbce84b97290eaa281cf271bf4a7"
+        }
+      ],
+      "evidence": "Actual captured sidecar references occur exactly once, with per-Cover original order; group routes one actual unique Cover and obtains its original lock once, sorted scope/trade. Unique current/ALL-retired original identity plus whole beforeimage CAS; staged final image preserves unrelated fields/history."
+    },
+    {
+      "area": "Strict grouped pending codec and replay",
+      "disposition": "SOURCE_QUALIFIED_DATA_ONLY",
+      "nodes": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "_native_algo_group_checkpoint_bytes",
+          "line": 1983,
+          "end_line": 2046,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "656229b2d1708dcd75195abe913e214a53c086dec48d31158f85dba6c96fd510"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "_native_algo_image_delta",
+          "line": 1940,
+          "end_line": 1980,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "4d64dd11693f98a0f84ab275b3d2c7f8eeaeddc85f410d809754158f166ee16e"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeReconRepository._algo_group_checkpoint_pending",
+          "line": 1171,
+          "end_line": 1243,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "f7545aa7ebc27517d7cdc8909847a9849aedc82608814f8d59457e43acee1a57"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/store/repos/recon_runtime.py",
+          "node": "NativeReconRepository._algo_pending_owned",
+          "line": 1245,
+          "end_line": 1334,
+          "file_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+          "ast_sha256": "2c0f234d25d126d4390f6477c680f600203f78f3b690e18bbbeaa8559a86408a"
+        }
+      ],
+      "evidence": "Distinct closed group-v1 payload reuses unchanged single DATA validator per original slot, reconstructs exact one final image, refuses duplicate/reordered/unselected changes; actual FULL writes complete cover then adjacent pending audit with unique exact outbox; replay verifies full audit, owner/book/component, exact cover reference, key/payload and next matching original five-field marker/pass/financial roots. Persisted DATA alone does not authorize Source/Desk installation."
+    },
+    {
+      "area": "Physical commit/accounting/loop install/retirement",
+      "disposition": "SOURCE_QUALIFIED_WITH_NATIVE_ACCEPTANCE_OPEN",
+      "nodes": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._complete_native_algo_publication",
+          "line": 3176,
+          "end_line": 3251,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "06f8deb956ae94157f370a84514e9d0b1da8e0a5f7ee244af69b2edf7606828b"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._collect_native_full_physical",
+          "line": 3253,
+          "end_line": 3262,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "aed7b946a65e48753bd7628ef2d17b865f963bbb130d69e142ac1c199129b3b4"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._validate_native_algo_commit",
+          "line": 3139,
+          "end_line": 3174,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "e66bb197e759c399bec79a95aefaaf4f417b48908c71d615a2e26e3154b3c0a3"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/execution/protection.py",
+          "node": "ProtectionDesk._install_native_recon_algo_group",
+          "line": 959,
+          "end_line": 970,
+          "file_sha256": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+          "ast_sha256": "acc3415dd9b1c1b377ae07ce04c991dfce4bc203f248bb16689af163e5f16532"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/execution/protection.py",
+          "node": "ProtectionDesk._retire_native_recon_algo_group",
+          "line": 972,
+          "end_line": 991,
+          "file_sha256": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+          "ast_sha256": "6aa0b1e0f4bad57fafecec50d31068801b0bf9b137a0b8904d280c2e10ef0701"
+        }
+      ],
+      "evidence": "Actual separate completion task retains original Cover locks/worker through actual Writer transaction return, financial finalization and no-await loop install. Original receipt/finalized identity authenticates install/retirement independently of observer cancellation/age; precommit rollback aborts original preparations. An actual committed but unfinalized error retains debt rather than fabricating retirement. No native success inferred."
+    },
+    {
+      "area": "Restore/current+all-retired projection",
+      "disposition": "OPEN_FINDING_NQ_RESTORE_OBSERVED_CENSUS_01",
+      "nodes": [
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._load_native_cover_census",
+          "line": 1485,
+          "end_line": 1604,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "db4f750e95f0dd5f88041e209efe518e3ac4d4e7ae199cca0055050d306bd92d"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._restore_native_covers",
+          "line": 1640,
+          "end_line": 1703,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "5e3c886e18c77b2864ff612eb90bcca4afe150617dab66bd5c6eb7221378a038"
+        },
+        {
+          "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "node": "NativeLocalStateSource._native_cover_projection",
+          "line": 1705,
+          "end_line": 1736,
+          "file_sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+          "ast_sha256": "5a4287fc4b914ac9629102e39f58ffcf1fd4589ad42f3352819550179506ecaf"
+        }
+      ],
+      "evidence": "Actual native plan/context/fill/reduction/association checks, immutable issued batch/Task identity, sorted actual locks, all-image prevalidation, no-I/O installation and exact current+retired projection are present. Second-census complete equality wrongly includes incidental observation times (finding). None/foreign reception boot stays UNKNOWN; no boot/deadline donation."
+    },
+    {
+      "area": "Empty/zero-effect semantics",
+      "disposition": "SOURCE_QUALIFIED_WITH_KNOWN_EXTERNAL_DEBT_OPEN",
+      "evidence": "Actual empty native census creates no donated Desk/native READY authority. Uniform any(selection[3]) over both current staged selections and all retained pending records holds actual nonempty effects. Empty tuples are zero external debt, not fake applied receipts. Retired effects are not routed through the current-targeting _act."
+    },
+    {
+      "area": "Meaningful tests and limits",
+      "disposition": "ALL58_UNRUN",
+      "evidence": "Read whole meaningful 928-line receiver plus real fixture callees. Twenty real native SQL/Source collector controls cover single/current/retired/mixed-group/retired-group, rollback/missing+wrong marker/stale predecessor. Simulation stage/codec tests explicitly DATA-only and cannot grant postCOMMIT/UID authority. Three actual SystemClock native census negatives remain UNRUN. Existing class-replacement causal control is known pre-remedy/UNRUN and not relabeled a new finding. No positive whole actual Source install/restore acceptance is supplied."
+    }
+  ],
+  "unchanged_originals_reused": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "NativeLocalStateSource._verify_full_owner": "EXACT_AST_FROM_REUSED_BASE",
+      "NativeLocalStateSource._validate_full_pass": "EXACT_AST_FROM_REUSED_BASE",
+      "NativeLocalStateSource._commit_full_owned": "EXACT_AST_FROM_REUSED_BASE"
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "NativeReconRepository._publication_marker_pending": "EXACT_AST_FROM_REUSED_BASE"
+    }
+  },
+  "literal_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "ad9fb8dc8f8edab4aeea49b7a52f3e3a1ee2dcfa24b704825dd0c39bbfca7f1d"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+      "nodes_UNRUN": 20,
+      "ast_sha256": "073f19fa98c1335b27e38332203288184a1c824deacda3634ba27d68532e5356"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "f0b758f178f6f9b0e39424adedb7f947b5568b33fa783941d6e0dd6c43cdd59d"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+      "nodes_UNRUN": 3,
+      "ast_sha256": "ba0a86964018788efe6b007f0526fb282654c9eafcfebf8a31c69af9be145695"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_stages_only_its_record_and_keeps_complete_history",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "d6855711fad3583d6157e721369b781917a6dab4201d58184c7e996410535e02"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_ambiguous_complete_history",
+      "nodes_UNRUN": 3,
+      "ast_sha256": "f45459ddac750c84162d2c662c5df51e5cb2fe461b0fd76c8516f2c01133094c"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+      "nodes_UNRUN": 4,
+      "ast_sha256": "a028cb88e1d0a748a7b8c6ab22a2fb5f18c070538293886be7e23498be17e129"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_retired_image_data_refuses_any_unselected_cover_change",
+      "nodes_UNRUN": 4,
+      "ast_sha256": "bfdaae52274eb26a94c8ad0c13ef096c0db1dde7cbb823c11dced5dcfd9fa1dc"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "4a6d30410e14d32532bc4d6be8ee802739b9d9d3fe5b24b0e8d2f9e2e560a615"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_use_one_cover_lock_and_one_complete_successor",
+      "nodes_UNRUN": 4,
+      "ast_sha256": "e52413ff540919ab308954681d9ec311d96efae568dd3c7dab82e8f33585351f"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_refuse_duplicates_before_any_cover_mutation",
+      "nodes_UNRUN": 3,
+      "ast_sha256": "06933cd1dca282e07e95ee0652c6fe16c519a78d805aef12dc61409faa008cc6"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_require_real_bounded_original_slots",
+      "nodes_UNRUN": 3,
+      "ast_sha256": "553a5f0d8b30978c3038f52f87831161647c4d61898eee5748ffe5f9741c7262"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_group_observer_cannot_release_the_original_single_cover_lock",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "bb5b2982f9625a224b6d30d8f70be6f55aa259a8e9a171e0a4887955c2a3b938"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_complete_image",
+      "nodes_UNRUN": 5,
+      "ast_sha256": "17fe5e902e361e30b9da711a9da64580d4668e795fdddf6dc12cf58bad4feaa9"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+      "nodes_UNRUN": 1,
+      "ast_sha256": "1f8eb705e53571afa419a137f447d7fac1c1663915c826a6f612d6ddfe2b1c5c"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data",
+      "nodes_UNRUN": 3,
+      "ast_sha256": "fc003d5b62bb8527479763fa862c058275021af2a60879b47f05130b1f599461"
+    }
+  ],
+  "known_prior_debt_not_new_findings": [
+    "QUERY earliest authenticated first reception versus later effect OPEN1 retained; original cause11UNRUN/product HOLD.",
+    "Unknown first STREAM boot and original initial-cover monotonic age source gap retained.",
+    "Original SYSTEM startup recovery producer/actor reports OPEN; frozen cbeb original causal UNRUN.",
+    "Actual opaque child chain/retired external effect recovery proposal remains separate author scope, not fabricated here.",
+    "Original fresh Source class guard control43393 is known UNRUN/unmeasured; group captured-original guards do not silently close it.",
+    "Original inherited default pregate RED10 log d7f35016 retained; no current exact clean PG/all-owner/native/full gate receipt created."
+  ],
+  "native_dispatches": 0,
+  "no_execution_claim": "No tests, project imports, native/Docker/router, source edits, artifact replay, paid CLI/capture/deploy or whole phase acceptance. Exact source trace is not measured native causality; original control must be measured before fix under Root coordination.",
+  "source_artifacts_reused": {
+    "SOURCE_PROOF.json": "76e20f94b5fefedf168df4923891c7a298449a8e2dae6b3ce13395607c8f2ece",
+    "FULL_WIRING_SOURCE_PROOF.json": "424c8e99d0aad82fe2f2e7fe5a76a9c5ec68d7f451e16c77e7adf6fb5acf2bfa",
+    "RESTORE_SOURCE_PROOF.json": "591f64db07951bc62a1a8befb246cdc4e59d1bf6bd85ffde61d9f2368d08e13e",
+    "RETIRED_SLOT_SOURCE_PROOF.json": "7cb476df4cdafdcdcb71f2b95cb0970ec3248a7eed260f98b61a96089f33dcef",
+    "GROUPED_COVER_SOURCE_PROOF.json": "5ea8393b23b6fd9c706a5ebaff5a7d99983b88cec37b7f9c640edb262dfcf0a8",
+    "FIXTURE_IDENTITY_SOURCE_PROOF.json": "d2d2a0c5b8d7e8589c9080f0c3b69f08b3d58a700be85488b445236928e466c2"
+  },
+  "notifications": "Root and author informed promptly of real-clock source finding; exact fixture SystemClock correction delivered to both. Root assigned original causal preparation; no remedy permission inferred. Root owns canonical HANDOFF update/sync."
+}

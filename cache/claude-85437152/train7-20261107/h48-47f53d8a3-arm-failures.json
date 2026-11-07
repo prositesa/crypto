@@ -1,0 +1,408 @@
+{
+ "label": "t7diag-h47f53d8a3",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "023b1407d2fb5fbdfbb4c2d777c232fdc25bda9a68a2bc55ba11efc55049ac3a",
+   "lines": [
+    "E       AssertionError: the expected Core state was not reached"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b76f0b9e91249fa17b81d61acc75935f145f3d11f239c32b043776b6d58caa10",
+   "lines": [
+    "E               AssertionError: assert False",
+    "E                +  where False = exists()",
+    "E                +    where exists = (PosixPath('<tmp>') / 'brain.sock').exists"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_be_activated_even_when_blocked",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_without_a_runner_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fe319e0aa9853fefe5117003dbb322acbcd27caa3e4ce56b5236e85d2eed1e91",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'RUNNER_UNAVAILABLE'",
+    "E",
+    "E         - RUNNER_UNAVAILABLE",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_the_account_in_effect_cannot_be_removed",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "06037da2e1f0ceea5376e38856b041cce5e7af0e2adf7012bdfce0784b7be789",
+   "lines": [
+    "E           Failed: DID NOT RAISE _Crash"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "17a07e57048eae3b1d1a2532f971a397d220acc876bdcefe6fb274bbb60381fd",
+   "lines": [
+    "E       AssertionError: assert {'trader_domain/brain_adminwire.py', 'trader/agent/brain/accounts.py', 'trader/sys/service/brain_admin.py', 'trader/sys/service/brain_account_context.py', 'trader_domain/brain_records.py'} == {'trader/agent/brain/accounts.py', 'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py', 'trader_domain/brain_records.py'}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader/sys/service/brain_account_context.py'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'trader/agent/brain/accounts.py',",
+    "E         +     'trader/sys/service/brain_account_context.py',",
+    "E               'trader/sys/service/brain_admin.py',",
+    "E               'trader_domain/brain_adminwire.py',",
+    "E               'trader_domain/brain_records.py',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "01c95a764061995cd90065c84874db0971d11b1c2f616dc515b6f9b0f50b613d",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'EXPLICIT_INVOCATION_REQUIRED'",
+    "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3affbd5a0014c84870bb6571935afdc9ec43ad6d60d5678cbdb812353197a125",
+   "lines": [
+    "E       AssertionError: assert 24 == 23",
+    "E        +  where 24 = len(mappingproxy({(<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 1): <class 'trader_domain.brain_records.CycleStartedRecord'>, (<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, 1): <class 'trader_domain.brain_records.CycleSkippedRecord'>, (<RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, 1): <class 'trader_domain.brain_records.CycleAbortedRecord'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 1"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ccc793f5f59e9d73a245f6b7e4a3e537996f85c4e1e893a870e7c1aebb9b7b23",
+   "lines": [
+    "E       AssertionError: assert (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>) == (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>)",
+    "E",
+    "E         Left contains one more item: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E         +     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "112556492a6c2f4fd34d76a5b1b129115bbc22e7e97d794d91e2a1e67a24de8e",
+   "lines": [
+    "E       AssertionError: assert {<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E               <RecordKind.AI_CALL: 'AI_CALL'>,",
+    "E               <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+    "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+    "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+    "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+    "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+    "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+    "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+    "E               <RecordKind.DECISION: 'DECISION'>,",
+    "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+    "E               <RecordKind.POOL: 'POOL'>,",
+    "E               <RecordKind.PREDICTION: 'PREDICTION'>,",
+    "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+    "E               <RecordKind.SCORE: 'SCORE'>,",
+    "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+    "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873",
+   "lines": [
+    "E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  }
+ ]
+}

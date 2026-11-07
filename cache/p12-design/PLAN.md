@@ -1614,3 +1614,17 @@ REAL corrections:
 REJECTED findings: none (all 8 findings of the review were confirmed on the official sources above).
 Verdict counts after this correction (both plans, INDEX.md): CONTRADICTED 2, NOT WEB-VERIFIABLE 26, STILL UNVERIFIED 8,
 UPDATE 1, VERIFIED 10. F18, F15 and I2 concern only the P10 plan; see the same subsection there.
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+### P12/P13 owning deliveries: research data, validation and reports
+
+- BT2/BT5-6/BT8/BT11-13: evaluate DuckDB over immutable exported archive/trial data. Preserve canonical formats, integrity hashes and original journals. Enforce memory/thread/scratch/time/disk quotas and offline operation; disable unneeded network/extensions/auto-install. No second financial writer, unrestricted live Store query or wholesale archive conversion.
+- BT3-6/BT11 and BT17: consume qualified Cryptofeed recording/replay bridge and CCXT public backfill only where measured gaps exist. Prove units/product identity, gaps, receipt/event times and bounded channel ownership. New recording format does not replace accepted canonical tape without a separate migration proof.
+- BT7/BT11-13: TA-Lib selected-indicator oracle and warm-up/prefix/NaN checks. Freqtrade is an external comparison/reference for lookahead and recursive-initialization tests plus fee/fill/paper assumptions; its commands require its strategy format, not automatic compatibility with ours. No copied GPL code before license disposition.
+- BT13/BT15, then BT21-22: QuantStats report adapter from reconciled net equity/returns, with explicit sampling, crypto calendar/annualization, risk-free convention, funding/fees, deposits/withdrawals, missing data and benchmark alignment. Cross-check known numerical cases; displays do not replace BT7/LE1 acceptance metrics. No automatic Yahoo/network downloads in trader_lab.
+- BT17-22: research-library results and external dry-run comparisons do not satisfy our FM2/PAPER/latency/recovery or phase exit gates. Preserve the existing same-decision-code and no-network lab rules.

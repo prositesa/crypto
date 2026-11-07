@@ -1,0 +1,165 @@
+{
+  "status": "PROPOSAL_ONLY/FROZEN_ORIGINAL_SOURCE/NATIVE0/NO_CHILD_PRODUCT_EDIT",
+  "owner": "/root/recon_takeover actual Source PR156; parent134 separate",
+  "head": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+  "product": "b27903ee021bc969a12e50632b27d88b82734f4c",
+  "frozen_originals": {
+    "src/trader_domain/recon_model.py": {
+      "sha256": "abe11e0ee798b6229451ce0873f50cac3ec9d4da9bd18e02fd84de5f9d07738d",
+      "nodes": {
+        "_compare_algo": {
+          "lineno": 2363,
+          "AST_sha256": "621d8376512ce642daa9fce9cfe309f352199adcf9e0de519401b23811cc2d13"
+        },
+        "_rows": {
+          "lineno": 534,
+          "AST_sha256": "a52e6cdf4579bf326ac9967943b45c3c101d74394ce359af8be8a20328076d15"
+        },
+        "ReadSet": {
+          "lineno": 440,
+          "AST_sha256": "a50c0e3402b67cb5d1ccbbfcde4999d252521f5666828341021c16eaad1db09e"
+        },
+        "SegmentReads": {
+          "lineno": 341,
+          "AST_sha256": "5ea484cab72ecb9b27e793b60eda86502edcef5f66adf6e30ef4d57236dfbdfc"
+        },
+        "CapturedRead": {
+          "lineno": 311,
+          "AST_sha256": "a0277c02dc828436f29a3bfa5ba982dcdd51c8bfac81454e567a4a9709591e37"
+        },
+        "recon_report": {
+          "lineno": 3602,
+          "AST_sha256": "610b2d6ea50cd84c14849d02a24b6ed3f6187db331b6065deb50d04fdff1cc26"
+        }
+      }
+    },
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "nodes": {
+        "_algo_native": {
+          "lineno": 1241,
+          "AST_sha256": "9384cc5277354fa438cd10f363620ff43b2433aeaa74cfec59a7524a964596b1"
+        },
+        "_algo_engine_native": {
+          "lineno": 1612,
+          "AST_sha256": "8854f65a0d30198c73373e8b8fb17784a309f7c16268650e265ef68048d81315"
+        },
+        "_algo_engine": {
+          "lineno": 1641,
+          "AST_sha256": "a5e143a3da8fa79081d10c87b63aa92c35edd980d72df1efc34f875718ed564c"
+        },
+        "apply_algo_evidence": {
+          "lineno": 1810,
+          "AST_sha256": "af8ffde601f3fc55f1009b98d9b3364724c422314e2704e53489b6dd2d487076"
+        }
+      }
+    },
+    "src/trader_domain/exec_publication.py": {
+      "sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214",
+      "nodes": {
+        "ReconPublicationData": {
+          "lineno": 336,
+          "AST_sha256": "78ed96990ea25511d2f1cf22f3923048dc4cd3b1bbf1f3afa2bf0f577d5bc640"
+        },
+        "_recon_bytes": {
+          "lineno": 411,
+          "AST_sha256": "3954ee64e0cfc207af17b59f808c721575ae80b3859e8724d63ad54b112dc00d"
+        }
+      }
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "sha256": "37f4164083797c471a2f1bedc0b3c79d3a4cb7adfc2b45c686285077254eb500",
+      "nodes": {
+        "capture_pass": {
+          "lineno": 2316,
+          "AST_sha256": "eb858021fcad927d406525076d67ee55a90365be0baabfd97f085a2248fd9966"
+        },
+        "_query_orders": {
+          "lineno": 2435,
+          "AST_sha256": "46f0a01398ea69d473f9d6f02cbe9627c078ec84ef507f29abf01fc4536e4a3d"
+        },
+        "_check_native_algo_selections": {
+          "lineno": 3044,
+          "AST_sha256": "e3b5fa70c99056ea4dcce8e33fe93842aa2c890e36b8e632dca4e2b5fab42cdd"
+        },
+        "publish_pass": {
+          "lineno": 3291,
+          "AST_sha256": "8b106a83bb5cbfd302ba4b0db7cc30646823962d4c559fff61d8c98bcfc15e88"
+        },
+        "_publish_full_owned": {
+          "lineno": 2874,
+          "AST_sha256": "b91b648484a794ed3c29f81821c366bc21bf8827b1853f79ee4066e1efa4d039"
+        },
+        "_validate_full_pass": {
+          "lineno": 2792,
+          "AST_sha256": "87c3b4a7b8a66cc81c6b9fe85c00e18fb29cda009a1bd54c431b75b3210ba1ff"
+        },
+        "_validate_native_algo_commit": {
+          "lineno": 3139,
+          "AST_sha256": "e66bb197e759c399bec79a95aefaaf4f417b48908c71d615a2e26e3154b3c0a3"
+        }
+      }
+    },
+    "src/trader/store/repos/reconciliation.py": {
+      "sha256": "cfdd2fe82498fdbde2e66e2c5e32067e1753823328bd93dec95b0d3b6e8ae82b",
+      "nodes": {
+        "record": {
+          "lineno": 37,
+          "AST_sha256": "9711ac3e49ee78317cc9075c7ff8183b766b6094d7e2fe99e2bf15e55e5ae90a"
+        }
+      }
+    }
+  },
+  "measured_source_chain": [
+    "Original _compare_algo ALWAYS appends exact (old,parent_after,AlgoEvidence,parent_effects) and c.algo_updates parent_after. Source._query_orders obtains this exact sidecar from original compare; Source keeps references/order. No original comparator/Domain/engine file edit proposed.",
+    "Original AlgoEngineEvidence consumes a bound selected parent client but native VenueOrder is selected by actual opaque child_order_id. _algo_engine_native validates original scope/key/family and _algo_engine validates exact child ID/cumulative/time priority, preserving original IDs/deadlines. No derived child CID.",
+    "Therefore child.before MUST be exact parent.after, not original before; it is a second causal step on SAME slot, different from multiple distinct original current/retired targets. Existing group-v1 unique-original-slot contract cannot be relaxed or silently given the final child after while dropping the parent.",
+    "ReadSet/SegmentReads/CapturedRead preserve actual packet receive mono and native rows. Original _rows requires complete+trustworthy+tuple/type/scope. Candidate data comes only from original captured orders/all_orders, no newGET, host sample, reconstructed receive or freshest-wins policy.",
+    "Original recon_report persists actual working orders and verdict report but NOT complete ReadSet/history/receive timestamps. PreparedReconPublication pass hash is computed from canonical full ReconPublicationData including ReadSet. To retain replay-verifiable receive origin without repeating the full packet for each Cover, proposal adds ONE closed source-publication metadata record per actual pass IN SAME FULL, hash-equal to real prepared pass; chain records reference it."
+  ],
+  "new_nodes_by_file": {
+    "src/trader/sys/service/recon_runtime.py": [
+      "_NativeCapturedAlgoChild",
+      "_NativeCapturedAlgoChain",
+      "_capture_native_algo_children",
+      "_validate_native_algo_children",
+      "closed single|group|chain stage consumption in existing capture/preparation/FULL/receipt/install/projection nodes"
+    ],
+    "src/trader/execution/protection.py": [
+      "_NativeReconAlgoChainPreparation",
+      "_prepare_native_recon_algo_chain",
+      "_check_native_recon_algo_chain",
+      "_abort_native_recon_algo_chain",
+      "_install_native_recon_algo_chain",
+      "_retire_native_recon_algo_chain"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeAlgoSourceRead",
+      "NativeAlgoChildStep",
+      "NativeAlgoTargetChain",
+      "NativeAlgoChainCheckpoint",
+      "_algo_source_read_pending",
+      "_algo_chain_checkpoint_pending",
+      "_native_algo_source_read_bytes",
+      "_native_algo_chain_checkpoint_bytes",
+      "_native_algo_chain_pending_data",
+      "closed pending/source-read replay union"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "whole receiver additions for original parent->engine chain, unique/absent/ambiguous exact child rows, parent-after CAS/owner change, all-stage install refusal, real lock/cancel and actual native SQL/source-read/chain replay rollback/marker damage"
+    ]
+  },
+  "bounded_delta": [
+    "Capture: during ORIGINAL actual capture_pass Task, after original parent sidecars selected, inspect only SAME actual ReadSet packet refs from native scoped reader graph. Require actual read boot/window/book/venue, original issued Source observation/root and exact native parent tuple refs. Select child only when parent_after is original engine-eligible TRIGGERED with nonempty child ID. Complete/trustworthy same-scope exact key/family/orderId VenueOrder must occur exactly ONCE across eligible orders/all_orders; absent/ambiguous remains parent-only pending. Never invent/replace row.client_id.",
+    "Original child reducer: construct AlgoEngineEvidence(QUERY, parent scope/key/family/client, EXACT packet.received_mono_ns, exact outcome+row). Call original apply_algo_evidence ONCE for this actual step; retain exact before is parent_after /after/evidence/effects plus actual Source/read/packet/row/Task references in eq=False issued private registry. No codec/preparation replay. Original parent tuple identity/order unchanged.",
+    "Per Cover: distinct original targets each retain parent tuple plus optional issued child step. Resolve each target slot against SAME original Cover once; only sequential steps within THAT same target may consume predecessor.after. Require exact parent-after CAS/identity and chain scope/child binding, no reordered/dropped parent/child step. Other targets/history/current unchanged unless selected. One actual Cover lock/preimage and one final private DATA image, no shadow actor/current swap.",
+    "Owner invalidation: preFULL requires unchanged captured Source/root/Store generation/native clock/account/Guard/Cover images and exact issued step refs. Actual postCOMMIT validates immutable original receipt/task/refs WITHOUT letting observer/expiry/revoke undo true COMMIT. Losing parent/owner before COMMIT refuses original transaction and retires preparation honestly; no post-hoc callback grants.",
+    "Causal source metadata: actual owned worker serializes the ORIGINAL prepared ReconPublicationData bytes once before Writer IO using its original codec. _algo_source_read_pending emits closed execution.native.algo.source_read, format trader.native-recon-algo-source-read.v1, actual pass hash/financial roots/scope and canonical publication JSON. Require sha256 bytes == actual prepared native pass hash; one source metadata record per pass, SAME FULL and strict Source original owner. No extra full_pass field/table/journal.",
+    "Chain DATA: NativeAlgoTargetChain retains parent sidecar and optional NativeAlgoChildStep (typed AlgoEngineEvidence/after/effects/packet kind+row binding). NativeAlgoChainCheckpoint retains complete before/final image, ALL targets/steps, source_read_audit_seq and original pass/financial roots. Distinct closed execution.native.algo.chain_pending/trader.native-recon-algo-chain-pending.v1 +unique PROTECTION_ALGO_CHAIN_PENDING outbox. Existing single/group-v1 producer/codec/serialized fields EXACT; full marker EXACT5.",
+    "Store replay: source-read JSON canonical/hash matches actual subsequent sameFULL marker, decode its ReadSet only (no ReconPublicationData constructor/comparator replay). Verify child step's exact complete packet/outcome/native row membership/receive mono/window/boot/scope/family/opaqueID and parent-after linkage from that persisted original read. Validate original audit context, source-ref ordering, Cover adjacency, unique original outbox, next matching full marker/pass/financial roots. Unknown/action/format/ref/ambiguous row is damage or unresolved; SQL-only DATA never readiness.",
+    "Final image: strict codec derives UNIQUE original target slots, checks ordered sequential before->after cause linkage and assembles one complete expected final body. SameFULL writes one final Cover successor per Cover, no intermediate parent image publication. Source checkpoint projects actual final child after while original parent verdict tuple remains retained as original comparison output, not rewritten.",
+    "Install/restore: acquire all real sorted Cover locks as existing physical Task. Prevalidate ALL closed preparations/actual receipt/slot/scope/issued refs before ANY loop mutation, then noawait/noIO final assignments; verify all expected images before declaring installation. Durable SQL is all-or-none oneFULL; unexpected process/install failure retains honest debt and restarts from complete committed images. Restore authenticates all source/chain/census records before all image installs; foreign/None old mono remains UNKNOWN. General newly reviewed census clock-equality remedy stays separate under original causal-first law, not hidden in this delta.",
+    "Effects: retain every original parent and engine effect with exact target/opaque binding. This supplement does NOT clear nonempty effects or dispatch retired effects via current _act. Actual SYSTEM startup/report producer and targeted effect consumption remain separate real obligations; genuine bounded order_by_id producer is still needed for absent/ambiguous captured-child cases. No newGET/clock/CID/child/policy/signing/default/PAPER/LIVE authority."
+  ],
+  "acceptance": "All proposed controls UNRUN until current clean mandatory pregate/affected owner receipts/Root native release. Positive full Source factory/restore/loop/COMMIT/install, first STREAM boot, actual SYSTEM, class-fence measured cause, ledger/PAPER/default/fullRuntime/phase acceptance remainOPEN. Source-only frozen callgraph is not native/hardware proof."
+}

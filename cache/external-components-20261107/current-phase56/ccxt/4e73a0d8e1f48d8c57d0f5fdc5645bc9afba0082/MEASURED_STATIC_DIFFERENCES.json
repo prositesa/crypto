@@ -1,0 +1,55 @@
+{
+  "kind": "EXACT_SOURCE_EXPRESSION_COMPARISON_NOT_RUNTIME_OR_ACCEPTANCE",
+  "okx_contract_value": {
+    "native": {
+      "path": "src/trader/adapters/okx/parse_instruments.py",
+      "source": "12acc6677db1f985bb468b63d461c93e54a2a6a0",
+      "sha256": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+      "node": "parse_instrument",
+      "line": 143,
+      "end": 228,
+      "ast_sha256": "b422f9721f2f1b8a1c2a44ff7e028b3fca861e64b91ae8e6e2f079afc69f46ae"
+    },
+    "native_expression": "decimal_value(required(row, 'ctVal'), 'ctVal') * decimal_value(required(row, 'ctMult'), 'ctMult')",
+    "upstream": {
+      "path": "python/ccxt/okx.py",
+      "source": "4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082",
+      "sha256": "8857488fda62de134b60082b0edaabab809307fa8a4de67b5ef4708643e7eb03",
+      "node": "parse_market",
+      "line": 1782,
+      "end": 1949,
+      "ast_sha256": "14af5b9d14f39d4caca1931486b9f8ea21950ca019e07c47c1a972fbf1323ffe"
+    },
+    "upstream_contractSize_expression": "self.safe_number(market, 'ctVal') if contract else None",
+    "meaning": "Native requires ctVal*ctMult, unified contractSize here uses ctVal; raw info still retains original row. Do not substitute unified number for native contract_value. Not a claim of live exchange discrepancy or CCXT defect."
+  },
+  "number_type": {
+    "upstream": {
+      "path": "python/ccxt/base/exchange.py",
+      "source": "4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082",
+      "sha256": "3a9858a2ac37da36e064d6c633bd3163669022df4aebbf1d33838fc68b42cc7d"
+    },
+    "line": 327,
+    "default": "float",
+    "meaning": "CCXT number can be configured; default unified numeric output is not our exact Decimal authority."
+  },
+  "retry": {
+    "upstream": {
+      "path": "python/ccxt/base/exchange.py",
+      "source": "4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082",
+      "sha256": "3a9858a2ac37da36e064d6c633bd3163669022df4aebbf1d33838fc68b42cc7d",
+      "node": "fetch2",
+      "line": 5983,
+      "end": 6024,
+      "ast_sha256": "55627ca67a40d687ec8486677e3f085a1278429773ab1cbc4ad2afd24c82c71f"
+    },
+    "default_retries": 0,
+    "optional_retry": "maxRetriesOnFailure controls OperationFailed retries",
+    "meaning": "Do not claim CCXT retries all writes by default. Enabling generic retry cannot replace our durable UNKNOWN and reconciliation/no-duplicate rules."
+  },
+  "post_only": {
+    "upstream_declaration": true,
+    "native_live_builder_refusal": "TRADE_POST_ONLY_UNPROVEN in Bybit and OKX",
+    "meaning": "Source declarations do not override our pending venue drill/capability policy."
+  }
+}

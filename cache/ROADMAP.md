@@ -714,3 +714,25 @@ Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), block "ROADMAP c
 permissions only when you switch that product ON (the safe-box page tells you which). Your laptop key keeps what readme :103 says."
 
 Scope (added 2026-10-23 on review of LA-FV1): human step 3 appears in two places above and this correction applies to both: the Arabic summary at the top of this file, item 13, third bullet (line 28 when written: "إطفاء Vanilla Options وFIX API (المفتاح الجديد: قراءة + عقود فقط، والسحب مقفل)"), and act 3 of section 6 ("Binance key: Vanilla Options and FIX API OFF"); FV conflict C-FV5 cites both. Wherever either says to turn Vanilla Options and FIX API OFF, read the correction above instead. LA-FV1 only appends to this file; a pointer at that bullet or in section 0 is left to LA-FV2, which owns the ROADMAP FV rows.
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+| Project | Owning phase/task seam | Planned delivery |
+|---|---|---|
+| CCXT | P5 existing venue adapters/reconciliation; MV17-22 and KR/FV equivalents; P12 BT5-6 | Capability/precision/limits/error comparison first; bounded public historical reads if useful; private execution only after separate signer/egress/SafeBox qualification. |
+| Cryptofeed | Existing market-data owners MV5-8/MV12 and KR/FV equivalents; P12 BT3-6/BT11; P13 BT17 | Compare captured books/trades/funding/OI and gap/resync semantics; one feed owner per channel; optional qualified adapter and replay bridge. Do not reopen accepted P1-3. |
+| OpenMausBot | P6-8 BR B5-7/B12-14; P9 B4/B9; P17 B11/FN8 | Verified CLI/quota cases, network/permission references, bounded discussion lifecycle; selective OSS UI components only if compatible. |
+| TA-Lib | P10 OP analysis seam; P12 BT7/11-13; P15 LE12 | Selected indicator adapter and numerical oracle with warm-up/NaN/closed-bar and no-future-data proofs. |
+| DuckDB | P12 BT2/5-6/8/11-13; P14-16 LE10-13 | Bounded analytical queries over immutable research exports; no financial Store replacement. |
+| Freqtrade | P12 BT11-13; P13 BT17-22; P15 LE12 | External comparison/reference for lookahead, recursive warm-up, fees and paper assumptions; no second live engine. |
+| VectorBT | P15 LE12; P16 LE13 consumes qualified candidates | Fast idea/parameter screening in isolated lab; all trials journaled, then existing FM2/cost/OOS/PAPER/promotion gates. |
+| skfolio | P15 LE12; P16 LE13 | Correlation/risk/concentration-aware candidate weights; existing portfolio/risk/authority limits validate every output. |
+| QuantStats | P12 BT13/15; P13 BT21-22; P16 LE13; P17 reports | Reconciled net-return tear sheets and metric cross-checks; explicit sampling/calendar/cash-flow conventions. |
+| APScheduler | P14 LE11/P15 LE12; P17 schedule status | Optional noncritical reports/research/maintenance scheduler only after a gap is demonstrated; existing clock/recovery authority retained. |
+| Lightweight Charts | P17 FN0/FN4 market views and chart consumer; existing FN8 overlay consumers | Qualified locally served candles/volume/price/trade markers with required attribution; custom depth/ring visuals retained as needed. React is not required or newly approved by this amendment. |
+
+All rows are PLANNED/UNQUALIFIED. Library name does not prove coverage of every venue/product/channel. Planning task owner: Codex 01a1b741 / win-naji; implementation owner is the current claimed phase-task owner, assigned at execution, never a second source lane. The upstream decision supersedes contradictory library exclusions only within these bounded seams, not financial custody, gates or phase order.

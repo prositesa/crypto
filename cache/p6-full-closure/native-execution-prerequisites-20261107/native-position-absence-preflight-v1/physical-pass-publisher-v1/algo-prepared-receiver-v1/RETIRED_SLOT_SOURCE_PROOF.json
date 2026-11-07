@@ -1,0 +1,103 @@
+{
+  "status": "SOURCE_RETIRED_SLOT_WIP/NATIVE31UNRUN/MULTISLOT_AND_EFFECT_RECOVERY_OPEN",
+  "source_commit": "1b26205fe1363eace6771787ab8b5770cf761862",
+  "claim": "3ab37dc77f43345849eb28a3164fcaa1229e70ab",
+  "owner": "/root/recon_takeover",
+  "files": {
+    "src/trader/execution/protection.py": "30b3cfba192a71bc018ebcab0524a9d339a318982b7cb4fb3ffc51da7bd40758",
+    "src/trader/store/repos/recon_runtime.py": "c86207f56acefbc04392d65509f8ef0ed6eaae7cbf1bfc51c0ebbf72e49f9254",
+    "src/trader/sys/service/recon_runtime.py": "76123cf46118da266d5383bbb13bc12ab64d774ff4d1eef0f600dfa69f924810",
+    "tests/unit/service/test_native_recon_algo_receiver.py": "1ebde067cd1642dc84f31349673ce8911438c372627463fa77e0b7780ad8d4e6"
+  },
+  "changed_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk._check_native_recon_algo",
+      "ProtectionDesk._install_native_recon_algo",
+      "ProtectionDesk._prepare_native_recon_algo"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "_native_algo_checkpoint_bytes"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource._check_desk",
+      "NativeLocalStateSource._prepare_native_algo_batch"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion"
+    ]
+  },
+  "added_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk._native_recon_algo_slot"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "_native_algo_image_delta"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "_other_algo_record",
+      "test_closed_retired_image_data_refuses_any_unselected_cover_change",
+      "test_retired_original_slot_refuses_ambiguous_complete_history",
+      "test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+      "test_retired_original_slot_stages_only_its_record_and_keeps_complete_history"
+    ]
+  },
+  "scope": "Root explicitly approved exact single-slot extension; claim3ab37 preceded edits. Same134 branch, original cache/memory owner; no runtime_inputs/other owner file edits.",
+  "invariants": [
+    "Unique original identity across current and ALL retired entries required, plus exact beforeRecord equality; current/retired ambiguity or duplicate lineage refuses under actual original Cover lock.",
+    "Private nullable retired_index requires actual int notbool, nonnegative/inbounds and exact original resolved position. Index alone grants no authority; actual registry/task/lock/complete beforeimage CAS remain.",
+    "Stage only selected original result; preserve current and all other retired positions/ordering/history, copy mutable data as before. Original reducer/effects tuple retained once, no recompute/deadline/reception renewal.",
+    "Store derives the unique original slot from complete beforeimage, validates exact selected before/after canonical records and full image reverse CAS. No index/v1full marker/schema field added.",
+    "Original sameFULL/postCOMMIT receipt and real Source completion Task gate actual selected slot install; no fake Source port/temporary current swap/retired external dispatch."
+  ],
+  "statics": "Actual whole4 Ruff/check/format/strictmypy exit0, final changed test Ruff/format/mypy exit0. Own asyncfixtureAST GREEN0. Actual import graph unchanged versus bc0 (same package edges), previous32 task contracts retained; no unchanged native replay.",
+  "initial_findings": "Unused initial codec complexity noqa and one new native-case complexity noqa/format corrected before native. New unselected damage tests alter original timestamp by+1, never rely on after.state differing from before.state.",
+  "new_controls": "One real Desk exact retired slot/history/zero current mutation;3 ambiguous identity controls;4 strict boolean/negative/oob/other real index controls against actual registered preparation;4 closed complete-image DATA corruption refusals. Original5 native SQL/Source-owned worker cases additionally apply to retired path (+5), total31UNRUN. No positive whole actual Source installation/health claim.",
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+      "unrun_nodes": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+      "unrun_nodes": 10
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+      "unrun_nodes": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+      "unrun_nodes": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_stages_only_its_record_and_keeps_complete_history",
+      "unrun_nodes": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_ambiguous_complete_history",
+      "unrun_nodes": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+      "unrun_nodes": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_retired_image_data_refuses_any_unselected_cover_change",
+      "unrun_nodes": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+      "unrun_nodes": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data",
+      "unrun_nodes": 3
+    }
+  ],
+  "preserved": "Original active/retired comparison algorithm unchanged; no H1-H5 algorithm moves/refactors. Original Store methods/Source FULL marker/physical COMMIT/finalization/receipt/current boot/SYSTEM fences exact from3ab; QUERY/absence causal production unchanged.",
+  "temporary_hold": "Source still ONE selected update per Cover; multiple selected current+retired/two retired of one Cover remains honest held, accepted TEMPORARILY by Root, not ALGO closure. Next grouped oneCover/oneLock/original sidecars once/one final image+effectrefs/one FULL/receipt.",
+  "external_effect_hold": "Original _act generally targets cover.algo. Retired effects NEVER route there or swap current/shadow Cover; remain pending until actual selected-slot/client/opaque child targeted receiver +original SYSTEM startup/report provenance is qualified.",
+  "other_open": "Native0; mandatoryPGpriorRED10/current parent Root/E11 remedies; QUERY11 and absence6UNRUN no productfix before original measured control. Actual initial STREAM receiveboot UNKNOWN, real SYSTEM startup ABI Root/E11, complete positive native Source controls/PAPER/default/fullRuntime/phase5+6 acceptance OPEN.",
+  "sync": "Normal session80530 terminal exit1 LOCK_HELD; no override/no cache mirror claim"
+}

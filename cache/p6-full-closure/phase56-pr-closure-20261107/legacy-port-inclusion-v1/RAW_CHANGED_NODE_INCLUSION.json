@@ -1,0 +1,1492 @@
+[
+  {
+    "pr": 83,
+    "head": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+    "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+    "actual_merged_target": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+    "files": [
+      {
+        "path": "src/trader/admin/api/api.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+        "merged_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+        "whole_module_ast_exact": true,
+        "own_changed_nodes": [
+          {
+            "name": "AdminApi._reduce",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "aab83c141282c84aa62a4b90db4cc466143451b534bd1436d8cefff41a1298ce"
+          },
+          {
+            "name": "AdminApi._authority",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "2788eb4dbeecf6a2d82f2f402caeb3a75d8be5f3fd3341e3d16c6fb9f690b37b"
+          },
+          {
+            "name": "AdminApi._available",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "b44beb807c9aad30d47ede2d3f3dc7d3276b00b4bd7700aaba1a6d3dc6ab235f"
+          },
+          {
+            "name": "AdminApi._effect",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ec4c929814b2b67de022454eda8a98a8cda666208718ab9f1225a6840ef84801"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/store/repos/admin.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+        "merged_sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "AdminReadError.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "38720c160885b486d081fac0090c93b411e5cba18659f3ab6779d51634cb53d8"
+          },
+          {
+            "name": "JournalEntry.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "0371961303111ac50d4876015c1df3f05cbf4c9c8b76c4d48842efabd72db8d2"
+          },
+          {
+            "name": "ReadSnapshot.<class_header>",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "0b8a4107c76b526176b6e8afda9cfe7527b3a18b5e6cfe1660abae73f88d902f"
+          },
+          {
+            "name": "_bound",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "cff0eac66f66a913768ff6695f41c1c1b0e316174a6e9287fae351839af3e329"
+          },
+          {
+            "name": "AdminReadRepository.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "b31c66e6a943067f6ed7d9c38a27e347a6fb30e1edba59dd43dc3e687ccedf00"
+          },
+          {
+            "name": "AdminReadRepository.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "43827490d64481ecd348cb271957f10b886b4b9b90b9f61530963c241801a75d"
+          },
+          {
+            "name": "AdminReadRepository._verify",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "9f93e334fe0d43bc6a85d45428e4e9a99d393e56fbf3f6931dacdf7b87f417ab"
+          },
+          {
+            "name": "AdminReadRepository._read",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "97367d2a47a9f7534f302cfcf781f69029b3bab7758850883b8558e69ae86a2e"
+          },
+          {
+            "name": "AdminReadRepository.orders",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "57062c27fd29f9ca3c4552339a3fe46603e453b5d8ded688bea4b4c3fd010d02"
+          },
+          {
+            "name": "AdminReadRepository.fills",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9e4b986849b5a74b9c0685248d054fa0fb310b57ecc0caf6f1743d29702d95ae"
+          },
+          {
+            "name": "AdminReadRepository.journal",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "b2f2947e8e20f97c73aeee45f07afc85f0417a4ae26446afc8875ad5c6f40e41"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/store/runtime.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+        "merged_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+        "whole_module_ast_exact": true,
+        "own_changed_nodes": [
+          {
+            "name": "ExecutionStoreRuntime.core_writer",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "51ab83da2503397ed7a6e0cf0e5e9969a68940b4938944b31b407a2f0a9a20b7"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/admin_composition.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+        "merged_sha256": "440880df0c82759e3e845ce9a21e69e915ce7b3fadfc021c44027fc6797d2a61",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "compose_admin",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "64869e6f8c8bebf9e5ada0c781ed4bcef75838e496d2d3d11e510328f2b7c93a"
+          },
+          {
+            "name": "AdminServerFactory.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "0bf9bc89470ad88986689d1af3ea6f99ef9bc7c596ee84f0bc98ee9993838e81"
+          },
+          {
+            "name": "AdminServerFactory.__init__",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "bd950b1d830579b703e8e778afeb5c5df170f344457ca824ba64c79996188cdd"
+          },
+          {
+            "name": "AdminServerFactory.__call__",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ee892e7482e87c159728cb601e29f5b9b1f361df2e72038ef929575ca115c5c6"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+        "merged_sha256": "54cc3f9eede60bff23aa2c0d9567ec55fa8a2f49595aff5fe48f21f3909d1b76",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "RiskReadPort.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ef16e754511f6a0e547edc4d505e2a393c236b1a713b9cca7686106b96eb7d5d"
+          },
+          {
+            "name": "RiskReadPort.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12c2f682dfb74a68e1b38d3352e343676b4ddff8bc66c5a858056695f1e04245"
+          },
+          {
+            "name": "_text",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ecbcdcbf012283b1c600978a5db3e263ca50ae63e2001f12b72bfabb0599c833"
+          },
+          {
+            "name": "_row",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "8585f3bbf08fc9df6dfadbc023b2ccc040c805920d7276d7242234d922be7e56"
+          },
+          {
+            "name": "_order",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "594f4af6c2fa74dcc12987ebac39df5ba14e2fcb11eb363d8becb1e1c33db875"
+          },
+          {
+            "name": "_fill",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cf3976561d00b8c1b87e72a335354a22b64aa6a11a187319caa7429efc215807"
+          },
+          {
+            "name": "_journal",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "c352a922dfd2e5699a6a47079626ea5f1a74bfda18adff5e7352fdd37572bc6b"
+          },
+          {
+            "name": "_native_bool",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9e3b6296976988b66ce523679a479030580bca4dd97a0d8cbc5c76ad3a68535c"
+          },
+          {
+            "name": "_risk_facts_are_native",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "92b3729cfa7dfff6d1a8570ddc591d5093f531d2e9e5159b27394142a82d39bb"
+          },
+          {
+            "name": "_risk",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "adce2420098a3c2c0959d90dc3bc0843bad6eecd6d01eb88888f83ff8d83a9b2"
+          },
+          {
+            "name": "StoreAdminReads.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "969e064c2ed03d22a088cd95525e2e3428874b730aa98513d0c8a8349d596bef"
+          },
+          {
+            "name": "StoreAdminReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "cd6a436f747189d0891ac6a7779d68fdf809cd7960b86efea7f84148d4b6c7fc"
+          },
+          {
+            "name": "StoreAdminReads.read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "5c2158a81ca6f346b1daeef7ed4f879414442e1554b4f239ffea1b5180dbce0a"
+          },
+          {
+            "name": "StoreAdminReads._read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "cd9302e9522efb9037daaef5d1e89d2e25838f60aa6341847fe912dd0d8a9031"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+        "merged_sha256": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "production_ports",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "249c22d7c1e6dc19081cd8ff27023698055f10a2e1bb6021f5a42d5a024588b5"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_composition.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "5241c9ae799918e04ab775258c348f2236e3d0411878e81007b5ae82c553e21e",
+        "merged_sha256": "ddb72d1f768514adea4e63855e98d5b477fbab573c472cbbc8335de1fa25f64c",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "runtime",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "1cc51cbef6dd188a27f606781b9801efe114ba35f04ff52e46d6d4b5d0ac9258"
+          },
+          {
+            "name": "orders",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "f4f056b936c901bdb5a3e97ee7f28773015daa596b139f27f6fa0fd55d929f67"
+          },
+          {
+            "name": "sequence",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "2a6a04334483beee0707dc4ba6f27edd388daa645447d27d15d2dbf843fbc88c"
+          },
+          {
+            "name": "unavailable",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "cc0835422de14a0a24d8a0bb32897662ecfe74f5ff4a305581d22e4f63f09833"
+          },
+          {
+            "name": "test_core_writer_getter_returns_only_the_same_open_native_owner",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "7a7b546293ab18e0d26ee784bf3057f9f6bab5ad05ca59cf750065568a9f32b6"
+          },
+          {
+            "name": "test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "70cf99dfa55dd4da31b776c5b894182aefdb86b6df8c918dc40c4ab4ba0028e6"
+          },
+          {
+            "name": "test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "e7a869a047b6f3d0e88d04d06644d3f0b16c20722edc0a58f21131f6f6762585"
+          },
+          {
+            "name": "test_absent_effects_are_unavailable_before_audit_or_any_run_id",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "57536f4734d514b1cfcab739efd0c7c89650327b220a269bab259d1d36b4db56"
+          },
+          {
+            "name": "test_peer_refusal_and_human_page_redirect_precede_missing_producers",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "11893df677e1a5e59e7eeeb6f253404a5bb3f9c213da7eee1f049f123143673a"
+          },
+          {
+            "name": "test_composition_never_invents_authority_or_financial_state",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "2a83935e2cfeed92a6133813ff4ce0a63701c4253ddeb786ce1115d01047b181"
+          },
+          {
+            "name": "NeverDesk.<class_header>",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "ce4a0e0bb41c92add8af5d812f065c8086bb0582dcdba84425dd58191acb073c"
+          },
+          {
+            "name": "NeverDesk.stop_live",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "2458fb6df79492e9e400bcee96f423f988e69d1933cc2157775a423f9092afbc"
+          },
+          {
+            "name": "NeverDesk.emergency_stop",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "a6a2901de37898f2e026d1315c1296a97ab289b32e952905af86911f07859d5f"
+          },
+          {
+            "name": "NeverDesk.close_out",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "0742a2bb2482df8d8565e6d6fb527c0b0043ae8ce6e5249d5c45d1127d6143c4"
+          },
+          {
+            "name": "NeverDesk.cancel_entries",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "514cb0f49128a646de5b6370f5700d84fa132d5ac1e06a11b056664c533870e8"
+          },
+          {
+            "name": "test_missing_run_id_cannot_dispatch_even_when_a_desk_port_is_present",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "5e1da2a26680e6de69262f4515164778e6fc2c9fb47159597821f084a6b0c4de"
+          },
+          {
+            "name": "MemoryWriter.<class_header>",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "f835492a4501066c76b0bc0f997eeb9b48625f0830e4388c959c20747538909b"
+          },
+          {
+            "name": "MemoryWriter.__init__",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "466757e044ccb120b9326173ca6b72a0a7feff4ee618a393caa37d50ffe7e131"
+          },
+          {
+            "name": "MemoryWriter.write",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "65f510650916c65ad6013724dd4ecb0366a719bb22fa2cfea42cef16e37cae20"
+          },
+          {
+            "name": "MemoryWriter.drain",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "dca0f8cfeca9635c6992538ea8b2a3a7b6f7525f6bdae81db29de24f9c43738b"
+          },
+          {
+            "name": "test_actual_server_admin_dispatch_encodes_real_read_reply_without_peer_mock",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "56bc92b3147ad9a8c560252a352beb4d79027e480c5e049dd40c880d496a7d97"
+          },
+          {
+            "name": "test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "2a3be70d38bd536f6d6aae99130b5efc09508a607a68455641e1829cac6db7b5"
+          },
+          {
+            "name": "test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "72f2b64aaae4552aaa370ce60399496b894246836bfb88fda2c7384cb1b7b242"
+          },
+          {
+            "name": "test_existing_shutdown_budget_cancels_stalled_server_close_then_releases_store",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "649f966012a250f2a0c8cc314eefc207784de2412a60b787bcb523408257e43e"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_native.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+        "merged_sha256": "b1a69fa963bc22a7524a7430de5d14ceac3a3ac420597a96e3897db3933f61ae",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "NativeAdminError.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "fdd42aa8f77bd2c5d6d289e36b95d73ce595d4fb7cfb70df0b3f21ff21b96d53"
+          },
+          {
+            "name": "_need",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "bfb6282139fe439847f941f970e49500af4272f7990f8b6c38cdd09b75d9c193"
+          },
+          {
+            "name": "_raw",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "f014ea8ba297d67d1cf4be6ab2139501f1dfa9cd32e9955c1c0d3764c7529f2a"
+          },
+          {
+            "name": "_send",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "0aa86dc33dbf0ece63dfd5e3c217e41ef6f773cc0232e15fd634c635a81d197e"
+          },
+          {
+            "name": "_receive",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1d794d822c09d90d9c375099bfec304290ca7a44fadc67eae1ac710dd9b11794"
+          },
+          {
+            "name": "_identity",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "685e39dfdf58824ace49e0acc61f74f0763ea3e7e12f050669a81a887d8a4928"
+          },
+          {
+            "name": "_profile",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "a2ac7e189986bba540b68019d05caf2bfce072a90313a248ca6745a115879f26"
+          },
+          {
+            "name": "_native_guard",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cb8dcd1f023d9acb13b82a8beeed05b438627da6ee6640efb9471c0f8ec29e1e"
+          },
+          {
+            "name": "_paths",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "51f38541ef25d713dae4d0dd76a9698247d4f7072e843ad9696bb9d3a6f491ff"
+          },
+          {
+            "name": "_unused_health",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "50fdc01daf19b4580143d6b676536573c7dcf8bd54263092daadd72b089530ba"
+          },
+          {
+            "name": "_UnusedHub.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "52e131d86db18d13ce82c03e4df8a21d2de560faab8440ce4f609877de7ab9ad"
+          },
+          {
+            "name": "_snapshot",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "6e7f3fa7f0c99f4bb3e7161d075a521e6fa5ccfcb3b860b2e0d0fdf39aeb8fc6"
+          },
+          {
+            "name": "_loaded_product_sources",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "00a394faf2076e9ddecc94ff7f00cbdfc804cb9bdb4a11559232ce4f49b94553"
+          },
+          {
+            "name": "_core",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "297c08d288c9bbf073c977dc03af44e440c58340dd69ea50150db7921c73c6d5"
+          },
+          {
+            "name": "_public_peer",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "76cd404afb0307174bb06484e3407c2a8edb54c9776c203a892781ed19fd632a"
+          },
+          {
+            "name": "_frame",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "4dd77de44f99a186cc4a78afb9a4b5697f86728283aee0d776fa1a105c1bff7f"
+          },
+          {
+            "name": "_client",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "da12bdd97c818687974338f62617893c09a9a64467a580b979329175ad61d4ff"
+          },
+          {
+            "name": "_role_entry",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "744e821750e32da84eebd7433797e979fc12a32ac40d5d3f1ed29dcd3a8307c9"
+          },
+          {
+            "name": "_spawn",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "f909f866d81211c7192d595642e32034a0b62e3d8025243c00cb09103353cfa8"
+          },
+          {
+            "name": "_reap",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ff1f328476586e62dc0db94507c96b391031839d2acef0e4dfe4eadf604c46ec"
+          },
+          {
+            "name": "_native_admin_control",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "f0f3da40925f7386485af1366858b2fa7037972d693b95ab04ae40e541845424"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_reads.py",
+        "base": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+        "old_sha256": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6",
+        "merged_sha256": "a75bfd0f0fc28f4bd2c67886b13aff3d0953e649b6d0ccfb7850e57c6cd66d53",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "orders",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "6be0090b3fde65497854b3ed1233a44d2b99a43485bbb638a08382ec6cface40"
+          },
+          {
+            "name": "fills",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "6cdafd2696871bd72aa396ee0c47e9cba4ea76f44e3c0b58ee124e1d50ffcd38"
+          },
+          {
+            "name": "read",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "19fa7bbb4b7967f7a32a4255503ab14fa016f653a01b96ada3228275e216e18e"
+          },
+          {
+            "name": "changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "837410a2614ebd3f7c9a0034f3e4c765f241aa8de985c96ed715accac89cfb43"
+          },
+          {
+            "name": "test_orders_are_verified_bounded_stably_ordered_and_never_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8"
+          },
+          {
+            "name": "test_fills_order_by_exchange_event_then_full_identity_and_keep_exact_money",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "7082f9ac19a9241547f0aef04d381591b0a2521b55bed802b2369217c6f9774f"
+          },
+          {
+            "name": "test_other_book_selection_cannot_expose_live_or_claim_paper_db_rows",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "3d01c67ccb9304cbc82b3afe0ff6836b49d2ae328bc2f74b8ea28d98a5e90b6d"
+          },
+          {
+            "name": "test_journal_tail_is_sequence_bounded_and_never_exports_private_payload",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "22b2a47ad0112c804dd84469c6326b57d614296bb19eac1a41dca862456edadf"
+          },
+          {
+            "name": "test_closed_writer_returns_unavailable_without_raw_error",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "77e0683dedb8635cec572ec1907293bc46fe2d0565bb3237a1f80a721350cc84"
+          },
+          {
+            "name": "test_unsafe_request_limit_is_revalidated_not_used_as_sql",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "741ae3cbbc5d8f8c9e9b86c80539c8514e1b3ca8b56c0e2d7b6b1644f12e7ab6"
+          },
+          {
+            "name": "test_repository_itself_refuses_invalid_native_bounds",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "2dfff0da3fdb82ad33a122b69d49f7b56d494681646617986de77f37d26c009c"
+          },
+          {
+            "name": "test_wrong_database_owner_is_refused_not_silently_queried",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "25d29c8fb400fd642b46e13bf9fc9387f8e7645dabf8245bcc4f23810a25f19c"
+          },
+          {
+            "name": "test_actual_materialized_tamper_is_not_exposed_as_verified_rows",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "81e7753780558ab86b387a4ced445e9ec8a0f183557c4c4e482bbf058ad0f43e"
+          },
+          {
+            "name": "test_unsafe_journal_metadata_is_refused_without_exporting_raw_text",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "8bb0b09b466b21fe7bc5cdc9c09726f16421810af1f9c8b8ec917de423436db8"
+          },
+          {
+            "name": "test_live_status_observes_actual_authority_without_grant_or_store_write",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "97477000cbd77db135ca311e24693c301ad202a9128a21d27fb1cd63886c90e5"
+          },
+          {
+            "name": "ActualStates.<class_header>",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "9d4f659ab515dde0eb3a6119eb5f096e1e5c1ad8f8f5752a2e4f54c6353377ae"
+          },
+          {
+            "name": "ActualStates.__init__",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "08b9fe4df7ea4b5649c9ea8078e40adc89fa4bdd9c45c3793a032901e83d56f1"
+          },
+          {
+            "name": "ActualStates.states",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "378f308a83a1081c6f66d3c5e9ca628faca481914677e9ce13278019a813b5e4"
+          },
+          {
+            "name": "test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "95f11c758b81bf96ffc39a8cae5a71af543542a03f3fa5c657ca8de26aa0995a"
+          },
+          {
+            "name": "test_uncomposed_read_producers_stay_unavailable",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "499f0fc1b253ab9b9860173535d77449c63555351693fd5f7e9c2aecac3941cc"
+          },
+          {
+            "name": "test_real_admin_api_encodes_store_projection_and_peer_refuses_before_read",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "20a576c2bf71593630416721fc904a1f418e1300f982585ff9a9c08e9ec6bac3"
+          },
+          {
+            "name": "test_repository_refuses_non_native_book_before_query",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "353b2edf59cac30facfd222091cb91476fe9e876fe8caef3a49d173242bb7fea"
+          },
+          {
+            "name": "test_async_read_queues_on_actual_writer_without_blocking_event_loop",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "c49e0fa37a910ff5ec9bd893c4b38d2dccbbd3677775df5b40fe8c192301329b"
+          },
+          {
+            "name": "test_valid_metadata_exceeding_existing_response_frame_cap_is_unavailable_not_truncated",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "85e2337050e9dc8c5b285e6be9a6ef1776013ecba85276d98996fe2d43eecf33"
+          },
+          {
+            "name": "test_composition_requires_a_native_positive_wait_not_a_default",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "f2285298d12583a4ab7d4af81153d7f96ca54b10908f494570992a1c7c52fb82"
+          },
+          {
+            "name": "test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f"
+          },
+          {
+            "name": "test_native_sqlite_read_failure_is_translated_only_by_store",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "de3176c34d04e2e7ac6c247d8bc89f01eaeb56c674f69cb5cbe39094d5dbe202"
+          },
+          {
+            "name": "test_risk_projection_refuses_unsafe_exposed_facts_without_rebuilding_working_limits",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "797ca93ca78e45ca8249e1377e0da98bb238cebe8e1a0123c2e357cd3d886619"
+          },
+          {
+            "name": "test_risk_projection_refuses_missing_native_fact_without_raw_error",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "56a0d7d9fee04dd0e87be070574047b46caf0d40189f2380818d3d04941ec695"
+          }
+        ],
+        "removed_original_nodes": []
+      }
+    ],
+    "status": "RAW_AST_COMPARISON_ONLY; moved/superseded nodes need semantic review, not automatic closure"
+  },
+  {
+    "pr": 85,
+    "head": "94a3be69749e0ae7f64433031f49971f7149d1ea",
+    "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+    "actual_merged_target": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+    "files": [
+      {
+        "path": "src/trader/store/repos/admin.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+        "merged_sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "JournalEntry.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "0371961303111ac50d4876015c1df3f05cbf4c9c8b76c4d48842efabd72db8d2"
+          },
+          {
+            "name": "JournalSnapshot.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "fb227b98671ba0184d153d4b2e627ad3b393c7f8b2135aa5864ece0ac7cd3dbc"
+          },
+          {
+            "name": "AdminReadRepository.journal",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "b4a3499106cd3e017c2da4864675b3f5221833f17cddf076bf4c823dd4c8cb79"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b",
+        "merged_sha256": "54cc3f9eede60bff23aa2c0d9567ec55fa8a2f49595aff5fe48f21f3909d1b76",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "_journal",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "c352a922dfd2e5699a6a47079626ea5f1a74bfda18adff5e7352fdd37572bc6b"
+          },
+          {
+            "name": "RiskReadPort.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ef16e754511f6a0e547edc4d505e2a393c236b1a713b9cca7686106b96eb7d5d"
+          },
+          {
+            "name": "RiskReadPort.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12c2f682dfb74a68e1b38d3352e343676b4ddff8bc66c5a858056695f1e04245"
+          },
+          {
+            "name": "_native_bool",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9e3b6296976988b66ce523679a479030580bca4dd97a0d8cbc5c76ad3a68535c"
+          },
+          {
+            "name": "_risk_facts_are_native",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "92b3729cfa7dfff6d1a8570ddc591d5093f531d2e9e5159b27394142a82d39bb"
+          },
+          {
+            "name": "_risk",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "adce2420098a3c2c0959d90dc3bc0843bad6eecd6d01eb88888f83ff8d83a9b2"
+          },
+          {
+            "name": "StoreAdminReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "d311e1a822b06dfd76142c541966da1c481ed9d82b970b89c3e5ba707895c39e"
+          },
+          {
+            "name": "StoreAdminReads.read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "1f5f8c9a6194584a54def6ed4ff26af2487958965f5392b3748a5512236e0bb3"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/control_fallback_codec.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb",
+        "merged_sha256": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "initial",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "88a2983beed522e92d84620c420578102b7dfe86e04ba171da11d23cb9f4a637"
+          },
+          {
+            "name": "check_payload",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "5e8f3c24a40cd5666619032d5ea2b4aae0ccfa675ebe612d78e4b06968f80131"
+          },
+          {
+            "name": "decode",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "c3e21ea00bb1b89c5b76a1b53073145ce42a9becbc6307eb4507d6da2bf2ea21"
+          },
+          {
+            "name": "encode_note",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "628e4f65cde38de4792e13fc25ab62a499741cfc7b2e106609689b2ac09aa488"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_fills.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+        "merged_sha256": "7f8a3c59a5262ad626e7474e67eca86073453f1025cd43bdfa2d9e4d0b2ec65b",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "test_other_read_producers_and_closed_owner_stay_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "5dfd18bced53364bf6600810057cd9d2b4a299d0b2f0d905a557a64acd588d6e"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_journal.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+        "merged_sha256": "7b2cf45a16613ca019a88f61935fe21e273c4a1ddd203b8f72ea578a7626b392",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "journal",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "8e9287dd928c3d491561aed40d75fbf88ce09527eef442a7e170bdd9ce4c7007"
+          },
+          {
+            "name": "append",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "f01fe050b36e59144122a847813c1be06a22cb325e4f4a07d4ee8473a7cc3b35"
+          },
+          {
+            "name": "test_actual_sequence_head_bound_and_metadata_only_projection_never_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "f65cdba1028508d08790e62db1671e1fb1866e7010f1f55dd21ffa642a974e16"
+          },
+          {
+            "name": "test_empty_audit_is_empty_data_and_later_real_append_is_current",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e528a2a25c33ae8f6cab6b23729f0b3134b40e89a85215c8c6f8d22b225dab59"
+          },
+          {
+            "name": "test_actual_newest_row_corruption_before_first_read_is_never_exported",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "ee512ee4f89d21609ad1abd95ac557cb3db9fd6029768152227035f53479d3d7"
+          },
+          {
+            "name": "test_valid_chain_with_unsafe_metadata_stays_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "38ba903fa56c4307de11e3b4ba39dd281345038b6db7bc9d13d514609fdcfc7f"
+          },
+          {
+            "name": "test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e1a4110485175cefb8f8804f941d2861b547b8c0b7783ff3683dcea6c6bbfa42"
+          },
+          {
+            "name": "test_closed_actual_owner_is_unavailable",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cb2e97fca7f6ae9aba0c312e25b45980450c2cf4f62da5c106e893f9d7c16fc3"
+          },
+          {
+            "name": "test_full_frame_cap_never_truncates_actual_large_safe_metadata",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e3aabb8c2b0f75e5e609a0e670e372733536cf170de4edd8a71db9ea5d632695"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_live_status.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75",
+        "merged_sha256": "343deac95c7dc4458645422998c3b982c7ffcd0766e1fb5e4a56ae069bd9a402",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cd56a4eb8be88a489d387761864a9fef9a69cbb0c401f6989df66dd39691167c"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "80c9944015180bd898231ed4dda9f46b5f900a676587eeda794726db4ddea0a7"
+          },
+          {
+            "name": "_api",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "fc4b627202bd9ee4d07f57ffb14643c5a99b8de2aceb701a20021917937ce1c0"
+          },
+          {
+            "name": "test_actual_authority_flags_are_observed_without_grant_or_read_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9fb936359287940ada78bc125a718668505e37c9db9edcc9a3ca212abf32ebb2"
+          },
+          {
+            "name": "test_missing_authority_is_unavailable_and_other_state_is_not_inferred",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9d0594dbe4f84d9ac7ca7ebfb97ed238cf76e77bb7ef2c881684bbb182722ab8"
+          },
+          {
+            "name": "test_api_emits_only_three_actual_boolean_fields_without_authority_mutation",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "8d3c4319ff34864a4c4acb0cfa854de5d21b3aba14197d6906d5722f85a73fde"
+          },
+          {
+            "name": "test_untyped_authority_cannot_supply_claimed_flags",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "eee7ae2d154aca8842748db115862be3acf4e02b4535cb151a853583ac6d75e8"
+          },
+          {
+            "name": "test_live_status_revalidates_unsafe_request_before_observing_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12fe705b6d02e8f729bd93c8f5defad5bf0036ddbd80d80ff799787131e641d9"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_reads.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+        "merged_sha256": "a75bfd0f0fc28f4bd2c67886b13aff3d0953e649b6d0ccfb7850e57c6cd66d53",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "test_uncomposed_and_closed_owner_never_claim_other_books",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "ef30e7aa6e568be36759829830d5560437b5bac0eaebc4961f9727af37112903"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_risk_status.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047",
+        "merged_sha256": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "ActualStates.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9d4f659ab515dde0eb3a6119eb5f096e1e5c1ad8f8f5752a2e4f54c6353377ae"
+          },
+          {
+            "name": "ActualStates.__init__",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "08b9fe4df7ea4b5649c9ea8078e40adc89fa4bdd9c45c3793a032901e83d56f1"
+          },
+          {
+            "name": "ActualStates.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "378f308a83a1081c6f66d3c5e9ca628faca481914677e9ce13278019a813b5e4"
+          },
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "900664a2d43f5b82b0f30a4dad06cd4f77f5ff9e2652df32b15f33c9bf1f0956"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_state",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "eae9953d8e36629d722ce6a93010927c9bbecf60fc086b13258d975b0637e573"
+          },
+          {
+            "name": "test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "27020b9f68b622a22ad4fbfe3a8664be025cd80c03a8300f19752ba7f27d6923"
+          },
+          {
+            "name": "test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e96f2eafdf7addac36e4a22fdbc79d2613be96be3f610ea096dafa2d37373457"
+          },
+          {
+            "name": "test_unknown_or_unbounded_collection_is_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "c0e852b2b460553239b2acb081077e6e8ba543c81ecd76945da737f1fca07f66"
+          },
+          {
+            "name": "test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "6d5ab09f28c6348d1e45a393346ed408a6549198e02d7fea4b05fd57b17189b2"
+          },
+          {
+            "name": "test_missing_native_fact_is_unavailable_without_raw_error",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "7a495fc5016061cd1d915f59ec6eeba9b279231173fec0633693f13c58bd0b02"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_control_fallback_codec.py",
+        "base": "5960930f5da62244b7ec406cf97f8084bf55c9cc",
+        "old_sha256": "202a1a92a2f1687394faa830c065126122b6ea19b442e3d7c3d7173bbebe3448",
+        "merged_sha256": "15d40324a1408e4653d2c4b206166f3bca1adb8b61a35f81a2e85f640f8a3bd8",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "encoded",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "0ff4953bd8340b73a1ef7cd226b367caa556adf6a1a8c4a0b0eea796957b23fb"
+          },
+          {
+            "name": "test_exact_closed_chain_roundtrip_and_detached_payload",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "1594a8225dca1dc565336c656d03de55c9edf1a0096b20baf0891dbbbbb64639"
+          },
+          {
+            "name": "test_closed_canonical_native_fields_chain_and_previous_state_refusal",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "758696d27f171957ee7b72b37d70420a3a710f7fe7de41c43093fef77862f9e0"
+          },
+          {
+            "name": "test_canonical_row_payload_damage_is_refused_under_unchanged_native_head",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "482bbdc32ddb0cb839780793ea837d3d76475ccc3524a20f4a6cec4dcb82e4e9"
+          }
+        ],
+        "removed_original_nodes": []
+      }
+    ],
+    "status": "RAW_AST_COMPARISON_ONLY; moved/superseded nodes need semantic review, not automatic closure"
+  },
+  {
+    "pr": 87,
+    "head": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+    "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+    "actual_merged_target": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+    "files": [
+      {
+        "path": "src/trader/store/repos/risk_publication.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "8407f7d7bdd506e0e6c9ce892888469b05490cc45e8f1ccb11f61baef094b7d9",
+        "merged_sha256": "55f6011db52f0b962fd27f4d9f108ec01880d17a2a419cdf60d6ee65ae0d0ab3",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "RiskPublicationRepository.observe_head",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "73c717462f66349fbf5b558382c3b26dd6e691ff51996915977e2b8e4b41477d"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b",
+        "merged_sha256": "54cc3f9eede60bff23aa2c0d9567ec55fa8a2f49595aff5fe48f21f3909d1b76",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "_fill",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cf3976561d00b8c1b87e72a335354a22b64aa6a11a187319caa7429efc215807"
+          },
+          {
+            "name": "_journal",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "c352a922dfd2e5699a6a47079626ea5f1a74bfda18adff5e7352fdd37572bc6b"
+          },
+          {
+            "name": "RiskReadPort.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ef16e754511f6a0e547edc4d505e2a393c236b1a713b9cca7686106b96eb7d5d"
+          },
+          {
+            "name": "RiskReadPort.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12c2f682dfb74a68e1b38d3352e343676b4ddff8bc66c5a858056695f1e04245"
+          },
+          {
+            "name": "_native_bool",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9e3b6296976988b66ce523679a479030580bca4dd97a0d8cbc5c76ad3a68535c"
+          },
+          {
+            "name": "_risk_facts_are_native",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "92b3729cfa7dfff6d1a8570ddc591d5093f531d2e9e5159b27394142a82d39bb"
+          },
+          {
+            "name": "_risk",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "adce2420098a3c2c0959d90dc3bc0843bad6eecd6d01eb88888f83ff8d83a9b2"
+          },
+          {
+            "name": "StoreAdminReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "d311e1a822b06dfd76142c541966da1c481ed9d82b970b89c3e5ba707895c39e"
+          },
+          {
+            "name": "StoreAdminReads.read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "1f5f8c9a6194584a54def6ed4ff26af2487958965f5392b3748a5512236e0bb3"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "src/trader/sys/service/native_risk_reads.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "dfc31c0c953f1d5c5deba8a7d9f2628ca5f67588bd5eefd78d112f135138009a",
+        "merged_sha256": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "NativeRiskReads.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "b6a42c5106d01ca726dfebe3b0f7ebee68b508f6a87a7ac7e4f10948a18098d5"
+          },
+          {
+            "name": "NativeRiskReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "462cd5eb9c9aafd6d7c24241b38ba461192c75038c9b29a07c492dded58cd9dc"
+          },
+          {
+            "name": "NativeRiskReads.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e79c82d6f404d125e94a17ab5e2da9fc4be44d16dfcfd3774e4c215d38a2b930"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_live_status.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75",
+        "merged_sha256": "343deac95c7dc4458645422998c3b982c7ffcd0766e1fb5e4a56ae069bd9a402",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cd56a4eb8be88a489d387761864a9fef9a69cbb0c401f6989df66dd39691167c"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "80c9944015180bd898231ed4dda9f46b5f900a676587eeda794726db4ddea0a7"
+          },
+          {
+            "name": "_api",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "fc4b627202bd9ee4d07f57ffb14643c5a99b8de2aceb701a20021917937ce1c0"
+          },
+          {
+            "name": "test_actual_authority_flags_are_observed_without_grant_or_read_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9fb936359287940ada78bc125a718668505e37c9db9edcc9a3ca212abf32ebb2"
+          },
+          {
+            "name": "test_missing_authority_is_unavailable_and_other_state_is_not_inferred",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9d0594dbe4f84d9ac7ca7ebfb97ed238cf76e77bb7ef2c881684bbb182722ab8"
+          },
+          {
+            "name": "test_api_emits_only_three_actual_boolean_fields_without_authority_mutation",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "8d3c4319ff34864a4c4acb0cfa854de5d21b3aba14197d6906d5722f85a73fde"
+          },
+          {
+            "name": "test_untyped_authority_cannot_supply_claimed_flags",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "eee7ae2d154aca8842748db115862be3acf4e02b4535cb151a853583ac6d75e8"
+          },
+          {
+            "name": "test_live_status_revalidates_unsafe_request_before_observing_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12fe705b6d02e8f729bd93c8f5defad5bf0036ddbd80d80ff799787131e641d9"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_risk_status.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047",
+        "merged_sha256": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "ActualStates.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9d4f659ab515dde0eb3a6119eb5f096e1e5c1ad8f8f5752a2e4f54c6353377ae"
+          },
+          {
+            "name": "ActualStates.__init__",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "08b9fe4df7ea4b5649c9ea8078e40adc89fa4bdd9c45c3793a032901e83d56f1"
+          },
+          {
+            "name": "ActualStates.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "378f308a83a1081c6f66d3c5e9ca628faca481914677e9ce13278019a813b5e4"
+          },
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "900664a2d43f5b82b0f30a4dad06cd4f77f5ff9e2652df32b15f33c9bf1f0956"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_state",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "eae9953d8e36629d722ce6a93010927c9bbecf60fc086b13258d975b0637e573"
+          },
+          {
+            "name": "test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "27020b9f68b622a22ad4fbfe3a8664be025cd80c03a8300f19752ba7f27d6923"
+          },
+          {
+            "name": "test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e96f2eafdf7addac36e4a22fdbc79d2613be96be3f610ea096dafa2d37373457"
+          },
+          {
+            "name": "test_unknown_or_unbounded_collection_is_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "c0e852b2b460553239b2acb081077e6e8ba543c81ecd76945da737f1fca07f66"
+          },
+          {
+            "name": "test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "6d5ab09f28c6348d1e45a393346ed408a6549198e02d7fea4b05fd57b17189b2"
+          },
+          {
+            "name": "test_missing_native_fact_is_unavailable_without_raw_error",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "7a495fc5016061cd1d915f59ec6eeba9b279231173fec0633693f13c58bd0b02"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_native_risk_reads.py",
+        "base": "43fafd1bf92fc68064e270064f733706fcca5b1b",
+        "old_sha256": "35e830504677b1b8aa9bc7fb9153cccafa9930f4ca3e225ad3b34df1f8d36cea",
+        "merged_sha256": "68ee26877759d6962baf100b16df46f62f851e0b67b7ec0078f0f2a2b19a34ff",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "test_same_actual_published_states_are_detached_and_read_only",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "2b18ae46eb41ef2653e20d3b9ad6956c6301d48824f1ac083381e6ea986515ad"
+          },
+          {
+            "name": "test_closing_original_store_makes_captured_reader_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "59b29362b18e0809f41d34ef836cbe20de344eea06fb3be74d3fe8b755d85889"
+          },
+          {
+            "name": "test_actual_foreign_writer_cannot_supply_service_risk_state",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "3f262d9d21733cce7529e148550ede18a898b5745181f889433029849327fb52"
+          },
+          {
+            "name": "test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9cacbcc9bca82b492fc03bae0d86c1d64bdebafe92a9eebed4b63b8c6abce431"
+          },
+          {
+            "name": "test_foreign_runtime_or_publication_refused",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "a2f806e45f52cf93e7fa8755189d2e4d2f89d8f6dec3789fc046e730fd6dba24"
+          },
+          {
+            "name": "test_changed_service_clock_and_replaced_publication_never_show_ready_data",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "127f19772544a001168ac0e80982a8b33272371f74db14ad60b65086616f2078"
+          },
+          {
+            "name": "test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "93fbc03a588d1d45beb58cb543d71ff2e21df61de28422f99b7b4446781d9270"
+          },
+          {
+            "name": "test_missing_financial_table_is_translated_inside_store",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "fac7007ef4475adfa2855503f15c40d43e3675d8c71ce8eef1edf23985e8b0e1"
+          },
+          {
+            "name": "test_wait_kind_or_value_drift_refuses_before_any_writer_call",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "695fe3c14c2e5c7b3bb9407a0c7f6be726cecf247604a1a2317298d50dab4e14"
+          },
+          {
+            "name": "test_real_writer_queue_timeout_returns_unavailable_without_financial_write",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "232664e4d4c2f114594906701ef2bb1878aa13b7c347eb3dacebf669b680ea87"
+          },
+          {
+            "name": "test_real_busy_publication_lock_never_outlives_the_registered_read_wait",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "f495ae84f9d0179729fe71351466923e80b94d7170e6fdc730cc74ffc9b1569b"
+          },
+          {
+            "name": "test_native_observer_refuses_unregistered_wait_shapes",
+            "inclusion": "NOT_AT_SAME_PATH",
+            "original_ast_sha256": "6b33ad4cadb0bd0b619152d18d7d0f59e6cd678b02f5880369667117371cfabf"
+          }
+        ],
+        "removed_original_nodes": []
+      }
+    ],
+    "status": "RAW_AST_COMPARISON_ONLY; moved/superseded nodes need semantic review, not automatic closure"
+  },
+  {
+    "pr": 89,
+    "head": "cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d",
+    "base": "d5abc81fea75af8cd1a423fccbfa37d945996916",
+    "actual_merged_target": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+    "files": [
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "base": "d5abc81fea75af8cd1a423fccbfa37d945996916",
+        "old_sha256": "dd3ab053e0e8749ad143362cf10a6f79d08cff6d93410fd321872879ae49344d",
+        "merged_sha256": "54cc3f9eede60bff23aa2c0d9567ec55fa8a2f49595aff5fe48f21f3909d1b76",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "StoreAdminReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "624b953311ac18621570af5ccf6e1e6547df1b845f5b33084ec5aaf2796b8769"
+          },
+          {
+            "name": "StoreAdminReads.read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "7627a0366ce1c21891053eab9b35fcdea22d33c282b850e963ddc9e1e525c513"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_live_status.py",
+        "base": "d5abc81fea75af8cd1a423fccbfa37d945996916",
+        "old_sha256": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75",
+        "merged_sha256": "343deac95c7dc4458645422998c3b982c7ffcd0766e1fb5e4a56ae069bd9a402",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "cd56a4eb8be88a489d387761864a9fef9a69cbb0c401f6989df66dd39691167c"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "80c9944015180bd898231ed4dda9f46b5f900a676587eeda794726db4ddea0a7"
+          },
+          {
+            "name": "_api",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "fc4b627202bd9ee4d07f57ffb14643c5a99b8de2aceb701a20021917937ce1c0"
+          },
+          {
+            "name": "test_actual_authority_flags_are_observed_without_grant_or_read_write",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9fb936359287940ada78bc125a718668505e37c9db9edcc9a3ca212abf32ebb2"
+          },
+          {
+            "name": "test_missing_authority_is_unavailable_and_other_state_is_not_inferred",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "9d0594dbe4f84d9ac7ca7ebfb97ed238cf76e77bb7ef2c881684bbb182722ab8"
+          },
+          {
+            "name": "test_api_emits_only_three_actual_boolean_fields_without_authority_mutation",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "8d3c4319ff34864a4c4acb0cfa854de5d21b3aba14197d6906d5722f85a73fde"
+          },
+          {
+            "name": "test_untyped_authority_cannot_supply_claimed_flags",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "eee7ae2d154aca8842748db115862be3acf4e02b4535cb151a853583ac6d75e8"
+          },
+          {
+            "name": "test_live_status_revalidates_unsafe_request_before_observing_authority",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12fe705b6d02e8f729bd93c8f5defad5bf0036ddbd80d80ff799787131e641d9"
+          }
+        ],
+        "removed_original_nodes": []
+      }
+    ],
+    "status": "RAW_AST_COMPARISON_ONLY; moved/superseded nodes need semantic review, not automatic closure"
+  },
+  {
+    "pr": 97,
+    "head": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e",
+    "base": "16a800f0e769251e4795a3d7b78c3c7e31061775",
+    "actual_merged_target": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+    "files": [
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "base": "16a800f0e769251e4795a3d7b78c3c7e31061775",
+        "old_sha256": "6140d2f22d9747be38dc46d89337c28f13d308c52615975c674ca6caea6806d4",
+        "merged_sha256": "54cc3f9eede60bff23aa2c0d9567ec55fa8a2f49595aff5fe48f21f3909d1b76",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "RiskReadPort.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "ef16e754511f6a0e547edc4d505e2a393c236b1a713b9cca7686106b96eb7d5d"
+          },
+          {
+            "name": "RiskReadPort.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "12c2f682dfb74a68e1b38d3352e343676b4ddff8bc66c5a858056695f1e04245"
+          },
+          {
+            "name": "_native_bool",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9e3b6296976988b66ce523679a479030580bca4dd97a0d8cbc5c76ad3a68535c"
+          },
+          {
+            "name": "_risk_facts_are_native",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "92b3729cfa7dfff6d1a8570ddc591d5093f531d2e9e5159b27394142a82d39bb"
+          },
+          {
+            "name": "_risk",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "adce2420098a3c2c0959d90dc3bc0843bad6eecd6d01eb88888f83ff8d83a9b2"
+          },
+          {
+            "name": "StoreAdminReads.__init__",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "dab0f6cbb628edf568a4f49bf937371ee1af5dbf00db8fc8ea661a7c10610109"
+          },
+          {
+            "name": "StoreAdminReads.read",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "6b40e2aed43ad8a777a5fba7b40ad719279e9570d7428bac289615412f2bb9db"
+          }
+        ],
+        "removed_original_nodes": []
+      },
+      {
+        "path": "tests/unit/service/test_admin_risk_status.py",
+        "base": "16a800f0e769251e4795a3d7b78c3c7e31061775",
+        "old_sha256": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047",
+        "merged_sha256": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+        "whole_module_ast_exact": false,
+        "own_changed_nodes": [
+          {
+            "name": "ActualStates.<class_header>",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "9d4f659ab515dde0eb3a6119eb5f096e1e5c1ad8f8f5752a2e4f54c6353377ae"
+          },
+          {
+            "name": "ActualStates.__init__",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "08b9fe4df7ea4b5649c9ea8078e40adc89fa4bdd9c45c3793a032901e83d56f1"
+          },
+          {
+            "name": "ActualStates.states",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "378f308a83a1081c6f66d3c5e9ca628faca481914677e9ce13278019a813b5e4"
+          },
+          {
+            "name": "_message",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "900664a2d43f5b82b0f30a4dad06cd4f77f5ff9e2652df32b15f33c9bf1f0956"
+          },
+          {
+            "name": "_changes",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "1fdd159327c1fb11dcb2dc205b3cbeead7d9566d09266d62f2e2e07921811668"
+          },
+          {
+            "name": "_state",
+            "inclusion": "AST_EXACT",
+            "original_ast_sha256": "eae9953d8e36629d722ce6a93010927c9bbecf60fc086b13258d975b0637e573"
+          },
+          {
+            "name": "test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "27020b9f68b622a22ad4fbfe3a8664be025cd80c03a8300f19752ba7f27d6923"
+          },
+          {
+            "name": "test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "e96f2eafdf7addac36e4a22fdbc79d2613be96be3f610ea096dafa2d37373457"
+          },
+          {
+            "name": "test_unknown_or_unbounded_collection_is_unavailable",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "c0e852b2b460553239b2acb081077e6e8ba543c81ecd76945da737f1fca07f66"
+          },
+          {
+            "name": "test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "6d5ab09f28c6348d1e45a393346ed408a6549198e02d7fea4b05fd57b17189b2"
+          },
+          {
+            "name": "test_missing_native_fact_is_unavailable_without_raw_error",
+            "inclusion": "CHANGED",
+            "original_ast_sha256": "7a495fc5016061cd1d915f59ec6eeba9b279231173fec0633693f13c58bd0b02"
+          }
+        ],
+        "removed_original_nodes": []
+      }
+    ],
+    "status": "RAW_AST_COMPARISON_ONLY; moved/superseded nodes need semantic review, not automatic closure"
+  }
+]

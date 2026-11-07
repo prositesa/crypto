@@ -1,0 +1,40 @@
+{
+  "format": "native-paper-configuration.branch-preclaim.v1",
+  "base_head": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e",
+  "owner": "UID / uid_peer_causal_repair / win-naji",
+  "approved_proposal_sha256": "c5e1f385043fb91577e11414c0b64fba1ab269ed459dc1cd40d314cdaf527013",
+  "source_paths": [
+    "NEW src/trader/sys/service/paper_configuration.py",
+    "src/trader_domain/paper_config.py (additive distinct native DATA only)",
+    "src/trader/risk/paper_config.py (additive concrete NativePaperConfigurationOwner/original pure helper reuse; legacy owner body exact)",
+    "src/trader/risk/native_paper.py (actual owner/config work/custody)",
+    "src/trader/risk/memory_store.py (NativeRiskRepository annotations only; old algorithms/refusals exact)",
+    "src/trader/risk/inputs.py (explicit native _fee_model branch only)",
+    "src/trader/admin/ctl/market_source.py (explicit native configuration reader branch only)",
+    "src/trader/store/repos/paper.py (same FULL activation/replay/receipt path)",
+    "src/trader/sys/service/paper_runtime.py (retained activation work)",
+    "src/trader/store/repos/paper_risk.py (closed activation event codec/replay IF actual module ownership confirmed; no source yet)"
+  ],
+  "whole_tests": [
+    "NEW tests/unit/service/test_paper_configuration.py",
+    "existing tests/unit/risk/test_paper_native_issuer.py",
+    "existing tests/unit/service/test_paper_runtime.py",
+    "existing tests/unit/store/test_e4_paper.py"
+  ],
+  "overlap_release": "ROOT_EXPLICIT_c75b62835063c9d67c78720f5e9018815be75720",
+  "status": "CLAIM_BEFORE_SOURCE",
+  "native": "UNRUN_TRAIN7_EXCLUSIVE",
+  "current_amendment": {
+    "decision": "EXTERNAL-COMPONENTS-20261107",
+    "current_canonical_source_sha256": {
+      ".cache/p5-design/PLAN.md": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62",
+      "docs/spec/RULES-PRECEDENCE.md": "acfbf837ea85eef421a1fa88239bfaff8a90f0ec7d7ceb2e86639ab6ffe2cdc1",
+      "docs/spec/readme-answers.md": "589d56361b4dd880c67b1c45581d54134829a90bf236cc7c48071a958d48ca15"
+    },
+    "historical_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "owner": "UID native PAPER ACTIVE configuration/fees existing c75b ten-source/four-test scope",
+    "scope_effect": "Additive whole5/6 acceptance references. Existing E17 native configuration/fees original algorithms unchanged; CCXT under adapter/MV owners, OpenMausBot P6-8 official CLI/task/network references, Cryptofeed MV/KR/FV. No package/source acquisition or integration in this owner continuation without measured gap/precise claim.",
+    "native": "UNRUN_TRAIN7_DOCKER0",
+    "wip_preserved": true
+  }
+}

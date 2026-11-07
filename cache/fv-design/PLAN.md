@@ -2478,3 +2478,13 @@ REAL corrections:
   conservative; it stays unless the owner wants it exact.
 
 REJECTED findings: none.
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+### FV cross-plan ownership for external components
+
+CCXT/Cryptofeed evaluations inherit FV product identity, defaults and per-venue HUMAN product switches. Enumerate actual support per spot/margin/linear/inverse/dated futures/options channel and operation; absent capability stays unavailable, never emulated silently. Existing P5/MV/KR adapter owners implement the seam; BT/LE own offline research. Library support cannot enable a disabled product, withdrawals, new exchange, or Core exchange writes contrary to P5 AMENDMENT 5. No changes to existing SafeBox limits, KeyManager/SI9 custody or two-leg authority.

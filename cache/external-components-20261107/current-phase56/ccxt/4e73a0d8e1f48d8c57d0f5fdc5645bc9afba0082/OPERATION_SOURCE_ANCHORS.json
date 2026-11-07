@@ -1,0 +1,1196 @@
+{
+  "matrix_sha256": "184bee82e0277c8594c5202c4b819913ef389f8c302eadf036efe7124e9a373c",
+  "native_head": "12acc6677db1f985bb468b63d461c93e54a2a6a0",
+  "anchors": [
+    {
+      "segment": "USD_M",
+      "area": "instrument_identity",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "quantity_contract_size",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "decimal_tick_lot_minimum_notional",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "account_position_margin_modes",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venue_models.py",
+          "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venue_models.py"
+        },
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "new_order",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "reduce_only_post_only",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "conditional_trailing_protection",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "cancel_amend",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "order_client_ids",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/linear_write.py",
+          "sha256": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/linear_write.py"
+        },
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "typed_errors",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/outcomes.py",
+          "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/outcomes.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "rate_budgets",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/base/write_lanes.py",
+          "sha256": "c24a1b1f296168bf91e2cd14f0434331b4230866f0f277dbe8e2533f1e9fda33",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/write_lanes.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "USD_M",
+      "area": "reconciliation_unknown_no_duplicate",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/exec_machine.py",
+          "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/exec_machine.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/recon_reads.py",
+          "sha256": "4c2027b6d6df738760899a509648657e3edc8a5bff8cbf38f9cc7f623ceb35c7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/recon_reads.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "instrument_identity",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "quantity_contract_size",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "decimal_tick_lot_minimum_notional",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+          "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/parse_instrument_risk.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "account_position_margin_modes",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venue_models.py",
+          "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venue_models.py"
+        },
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "new_order",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "reduce_only_post_only",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "conditional_trailing_protection",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "cancel_amend",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "order_client_ids",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/linear_write.py",
+          "sha256": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/linear_write.py"
+        },
+        {
+          "path": "src/trader_domain/binance_write.py",
+          "sha256": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/binance_write.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_endpoints.py",
+          "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "typed_errors",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/outcomes.py",
+          "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/outcomes.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "rate_budgets",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/base/write_lanes.py",
+          "sha256": "c24a1b1f296168bf91e2cd14f0434331b4230866f0f277dbe8e2533f1e9fda33",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/write_lanes.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/trade_face.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "COIN_M",
+      "area": "reconciliation_unknown_no_duplicate",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/exec_machine.py",
+          "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/exec_machine.py"
+        },
+        {
+          "path": "src/trader/adapters/binance/recon_reads.py",
+          "sha256": "4c2027b6d6df738760899a509648657e3edc8a5bff8cbf38f9cc7f623ceb35c7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/binance/recon_reads.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "instrument_identity",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/parse_instruments.py",
+          "sha256": "211be4e7e23d6e7c62e9d330a302ff1e704187ffe68fc23a9ab66265a7afebef",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "quantity_contract_size",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/parse_instruments.py",
+          "sha256": "211be4e7e23d6e7c62e9d330a302ff1e704187ffe68fc23a9ab66265a7afebef",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "decimal_tick_lot_minimum_notional",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/bybit/parse_instruments.py",
+          "sha256": "211be4e7e23d6e7c62e9d330a302ff1e704187ffe68fc23a9ab66265a7afebef",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "account_position_margin_modes",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venue_models.py",
+          "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venue_models.py"
+        },
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "new_order",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "reduce_only_post_only",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "conditional_trailing_protection",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "cancel_amend",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "order_client_ids",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/linear_write.py",
+          "sha256": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/linear_write.py"
+        },
+        {
+          "path": "src/trader_domain/bybit_write.py",
+          "sha256": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/bybit_write.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_face.py",
+          "sha256": "22eec27d3ecfa42283baab7279f966f5487e892d37478271cb38ed610fb21fe7",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/trade_endpoints.py",
+          "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "typed_errors",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/bybit/outcomes.py",
+          "sha256": "5fb8ead6ff65b5e516129bfdb6242a0a2e3673e5824b123a9027b7bb904f284f",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/outcomes.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "rate_budgets",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/base/write_lanes.py",
+          "sha256": "c24a1b1f296168bf91e2cd14f0434331b4230866f0f277dbe8e2533f1e9fda33",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/write_lanes.py"
+        },
+        {
+          "path": "src/trader/adapters/base/gate_face.py",
+          "sha256": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/gate_face.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "BYBIT_LINEAR",
+      "area": "reconciliation_unknown_no_duplicate",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/exec_machine.py",
+          "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/exec_machine.py"
+        },
+        {
+          "path": "src/trader/adapters/bybit/recon_reads.py",
+          "sha256": "39abb3a2c6da1d896e7d1416c070acd75b64f630efb9f22ca5a1319e7291cde3",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/bybit/recon_reads.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "instrument_identity",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/parse_instruments.py",
+          "sha256": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "quantity_contract_size",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/parse_instruments.py",
+          "sha256": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "decimal_tick_lot_minimum_notional",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/okx/parse_instruments.py",
+          "sha256": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/parse_instruments.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "account_position_margin_modes",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venue_models.py",
+          "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venue_models.py"
+        },
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "new_order",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "reduce_only_post_only",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "conditional_trailing_protection",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "cancel_amend",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "order_client_ids",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/linear_write.py",
+          "sha256": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/linear_write.py"
+        },
+        {
+          "path": "src/trader_domain/okx_write.py",
+          "sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/okx_write.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_face.py",
+          "sha256": "c171049329bbb21e567e3f15129738c2b623f31b9fb50ad9703627cb46d0ea54",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_face.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/trade_endpoints.py",
+          "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/trade_endpoints.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "typed_errors",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/okx/outcomes.py",
+          "sha256": "3d83c70670b359b91663d57cd38143819cb92a99569fdc3726053dde637912db",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/outcomes.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "rate_budgets",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/base/write_lanes.py",
+          "sha256": "c24a1b1f296168bf91e2cd14f0434331b4230866f0f277dbe8e2533f1e9fda33",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/write_lanes.py"
+        },
+        {
+          "path": "src/trader/adapters/base/gate_face.py",
+          "sha256": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/gate_face.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "OKX_SWAP",
+      "area": "reconciliation_unknown_no_duplicate",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/exec_machine.py",
+          "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/exec_machine.py"
+        },
+        {
+          "path": "src/trader/adapters/okx/recon_reads.py",
+          "sha256": "b973497460af725bf74cbe319d829db94f006e60b05840b89af088628814d0c3",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/okx/recon_reads.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "instrument_identity",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "quantity_contract_size",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "decimal_tick_lot_minimum_notional",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "account_position_margin_modes",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venue_models.py",
+          "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venue_models.py"
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "new_order",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "reduce_only_post_only",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "conditional_trailing_protection",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "cancel_amend",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "order_client_ids",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/linear_write.py",
+          "sha256": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/linear_write.py"
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "typed_errors",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/kraken/outcomes.py",
+          "sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/kraken/outcomes.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "rate_budgets",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader/adapters/base/write_lanes.py",
+          "sha256": "c24a1b1f296168bf91e2cd14f0434331b4230866f0f277dbe8e2533f1e9fda33",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/base/write_lanes.py"
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        },
+        {
+          "path": "src/trader/adapters/kraken/budget.py",
+          "sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader/adapters/kraken/budget.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    },
+    {
+      "segment": "KRAKEN_PF",
+      "area": "reconciliation_unknown_no_duplicate",
+      "original_native_operation_sources": [
+        {
+          "path": "src/trader_domain/exec_machine.py",
+          "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/exec_machine.py"
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/venues.py"
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "node_manifest": "STATIC_SOURCE_INVENTORY.json/native/src/trader_domain/contract_family.py"
+        }
+      ],
+      "scope": "Exact original committed operation sources, supplementing shared parser/context anchor in matrix. For KR incomplete operations, referenced domain is context ONLY; no native private implementation is claimed."
+    }
+  ]
+}

@@ -1,0 +1,1388 @@
+{
+  "utc": "2026-11-07T19:51:54.293699+00:00",
+  "task": "Current P6 bounded OpenMausBot reference qualification; Root/team ownership; Claude extra assignment WITHDRAWN",
+  "status": "COMPLETED_REFERENCE_QUALIFICATION_WITH_EXPLICIT_NATIVE_AND_CAPTURE_DEBT_OPEN",
+  "upstream_repository": "https://github.com/milind-soni/OpenMausBot",
+  "upstream_commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+  "effective_scope_inputs": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "48baab48764f4f101d03f1ee117dc73eba6a8c836b23b77389d095cf5a0ac56e"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "sha256": "b11e8766fb2d427126f9e1cd5e8aa2388f8812f4dcc41ea1bcf6d45968cd3cd4"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "acfbf837ea85eef421a1fa88239bfaff8a90f0ec7d7ceb2e86639ab6ffe2cdc1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "4c2cced67d1ef7d8d7098485e4c2352f45db0685deb955cb02d7ac3c085d7cd2"
+    }
+  ],
+  "effective_scope": "EXTERNAL-COMPONENTS-20261107: B5/B6/B7+B12-14 current P6/prerequisite reference assessment. No later B9/UI/enterprise/source implementation expansion. Existing no-tools, per-provider UID, SafeBox, one Core/Store/risk and closed5/6 priority unchanged.",
+  "source_identity": {
+    "canonical_main_at_inventory": "12acc6677db1f985bb468b63d461c93e54a2a6a0",
+    "actual_delivered_PR48": {
+      "baseRefOid": "9156038cd740899495a2bea96b750490cc966625",
+      "headRefName": "claude/p6-attestd-runkinds",
+      "headRefOid": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+      "state": "OPEN"
+    },
+    "current_main_at_report": "8a5813cfe5f0798301d89bc690fafeb93739aa87",
+    "brain_cli_same_bytes_main_and_delivered": true,
+    "missing_main_is_not_missing_delivered": "Actual PR48 execution.py exists; generic attestd/core_rpc.py is not actual path: native account/status RPC modules have distinct names. No false absence finding."
+  },
+  "artifacts": {
+    "OWN_RETAINED_CAPTURE_DIGEST_QUALIFICATION.json": "8df59f4efa07daf26b85341b461bde42168945761d8e0ed7eef621fe475a633e",
+    "OWN_SOURCE_FIXTURE_PROVENANCE_INVENTORY.json": "2afd9e85a4568d4749a3170b98cb66b42b931cece4ba30e9b402ac0c6b15a5e1",
+    "UPSTREAM_EGRESS_CALLEE_MANIFEST.json": "ccee7075062359a3efa06cad6bcaf119c776f77191c7e5154049f7030a14184b",
+    "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json": "ca8de5af82662c74663755b79b971f5cdb351e89cf202999929faa6ad2d9c5b4",
+    "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json": "c798fa7e2ab385c7756be227001e02a4a9f828a3cf21d319a568f02caaeeb0b6"
+  },
+  "corpus_groups": {
+    "parser": {
+      "count": 111,
+      "grades": [
+        {
+          "provider": "agy_cli",
+          "provenance": "CAPTURED",
+          "count": 6
+        },
+        {
+          "provider": "agy_cli",
+          "provenance": "SYNTHETIC",
+          "count": 21
+        },
+        {
+          "provider": "claude_cli",
+          "provenance": "CAPTURED",
+          "count": 7
+        },
+        {
+          "provider": "claude_cli",
+          "provenance": "SYNTHETIC",
+          "count": 21
+        },
+        {
+          "provider": "codex_cli",
+          "provenance": "CAPTURED",
+          "count": 7
+        },
+        {
+          "provider": "codex_cli",
+          "provenance": "SYNTHETIC",
+          "count": 21
+        },
+        {
+          "provider": "grok_cli",
+          "provenance": "CAPTURED",
+          "count": 7
+        },
+        {
+          "provider": "grok_cli",
+          "provenance": "SYNTHETIC",
+          "count": 21
+        }
+      ]
+    },
+    "login": {
+      "count": 52,
+      "grades": [
+        {
+          "provider": "agy_cli",
+          "provenance": "CAPTURED",
+          "count": 1
+        },
+        {
+          "provider": "agy_cli",
+          "provenance": "SYNTHETIC",
+          "count": 25
+        },
+        {
+          "provider": "claude_cli",
+          "provenance": "SYNTHETIC",
+          "count": 26
+        }
+      ]
+    }
+  },
+  "provenance_result": "ALL28_DECLARED_CAPTURE_DIGEST_PREFIXES_MATCH; no fixture grade promotion. Parser corpus and login corpus counted separately.",
+  "rows": [
+    {
+      "id": "OMB-P6-01",
+      "topic": "Claude structured quota, reset and overage",
+      "owning_scope": "B5/B7, provider owner",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "anchor_literal": "export function claudeLimitRefusal",
+          "matching_lines": [
+            22
+          ]
+        },
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "anchor_literal": "export function claudeLimitFacts",
+          "matching_lines": [
+            65
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our 2.1.292 parser records rate_limit_info.status/resetsAt; classify checks a clean successful answer before structured failure. It already separates 529/recovered retry from quota.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "classify",
+              "line": 1302,
+              "end_line": 1365,
+              "kind": "FunctionDef",
+              "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "_on_rate_limit",
+              "line": 529,
+              "end_line": 532,
+              "kind": "FunctionDef",
+              "ast_sha256": "5de41f241b6978141efb7ffc9d609c7dd5c8ebbd173dac1a9fadc3fa794f078d"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+              "line": 543,
+              "end_line": 578,
+              "kind": "FunctionDef",
+              "ast_sha256": "38e584c52b3fd6c31efc49a895e391c8d0b1049f6f514fd5d8060d2f84b4babc"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer",
+              "line": 581,
+              "end_line": 596,
+              "kind": "FunctionDef",
+              "ast_sha256": "7df3c3f6b6cbc03da05dae0b02e52e5f1392ececcb7b3275caf13e0d1be194a9"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer"
+        }
+      ],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "Upstream documents 2.1.295 api_error_params/isUsingOverage/model-window/credits fields, a different CLI pin. Our inspected test covers rejected+failed and allowed_warning+success, not an explicit rejected+valid-success row. No product defect measured; valid-success precedence already exists.",
+      "remaining_exact_work": [
+        "Reuse an OWN captured successful answer to prepare a clearly SYNTHETIC rejected/overage-success precedence control if a source owner selects the boundary; no need to replay existing success tests without that new control.",
+        "Accept any new quota/window/credits/reset semantics only after a redacted OUR 2.1.292 source event is available; do not import OMB text or enable extra spending.",
+        "Keep current authorized budget/account switching policy; no automatic quota evasion."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance."
+    },
+    {
+      "id": "OMB-P6-02",
+      "topic": "Claude plain quota, auth and throttle texts",
+      "owning_scope": "B5/B7",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/retry.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/retry.ts",
+          "sha256": "f65612ce8544ad5692519dff68d547a0add47c095cab6f841858905b6ce4888c",
+          "anchor_literal": "export const USAGE_LIMIT",
+          "matching_lines": [
+            51
+          ]
+        },
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "anchor_literal": "export function claudeApiError",
+          "matching_lines": [
+            121,
+            125
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our anchored error table distinguishes session/weekly quota, throttle and login failures; an UNVERIFIED weekly row is already declared, while signed-out call is genuinely CAPTURED. Unknown assistant errors are not guessed sign-in.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "classify",
+              "line": 1302,
+              "end_line": 1365,
+              "kind": "FunctionDef",
+              "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_a_server_throttle_is_never_a_quota",
+              "line": 645,
+              "end_line": 654,
+              "kind": "FunctionDef",
+              "ast_sha256": "69acd298430d76d19aae219423a27cb183e24e8f734a5ae09cbee65392bb7da2"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota"
+        }
+      ],
+      "our_fixture_provenance": [
+        {
+          "scenario": "S10",
+          "provider": "claude_cli",
+          "title": "a call with an empty CLAUDE_CONFIG_DIR (signed out)",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/claude/s10-signed-out.txt (sha256 f8399b94bfaf28dc..., captured 2026-10-15)",
+          "derivation": "the capture as it is",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+          "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+          "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0",
+          "input_kind": "call",
+          "expected_reason": "PROV.NOT_SIGNED_IN"
+        }
+      ],
+      "measured_gap_or_difference": "OMB broad retry/text classifier accepts newer wording. It supplies third-party examples for us, not OUR vendor evidence. Current weekly-row provenance debt predates this audit.",
+      "remaining_exact_work": [
+        "Qualify each proposed session/week/Opus/credits/429/auth phrase against OUR pin, retain DOC/UNVERIFIED/SYNTHETIC grades.",
+        "No regex broadening or new paid fallback from OMB wording. A selected parser remedy needs an OWN causal control and affected parser/spec/fixture tests."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance."
+    },
+    {
+      "id": "OMB-P6-03",
+      "topic": "Codex quota/reset and auth",
+      "owning_scope": "B13 current dependency / Phase7 owner, P6 transport unchanged",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/codex-errors.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/codex-errors.ts",
+          "sha256": "aac26aed369a5f17c72794c15e66673987af107f7943c31483ad5fa1c7be513c",
+          "anchor_literal": "export function codexLimitFacts",
+          "matching_lines": [
+            59
+          ]
+        },
+        {
+          "path": "server/drivers/codex-errors.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/codex-errors.ts",
+          "sha256": "aac26aed369a5f17c72794c15e66673987af107f7943c31483ad5fa1c7be513c",
+          "anchor_literal": "export function codexSignInRefused",
+          "matching_lines": [
+            100
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our 0.162.1 exec --json parser handles object error items/turn.failed, anchored revoked-token evidence, and refuses guessed quota. OUR later S01 schema-success and S02 schema-constrained answer are CAPTURED on 2026-10-24.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "_on_codex_event",
+              "line": 713,
+              "end_line": 749,
+              "kind": "FunctionDef",
+              "ast_sha256": "8912925a5dcfca7cd5023c88e0ca083f5025a8f8fe9fd067db895000cd2599d3"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers_codex.py",
+          "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982",
+          "nodes": [
+            {
+              "name": "test_the_captured_dead_token_stream_classifies_not_signed_in",
+              "line": 193,
+              "end_line": 207,
+              "kind": "FunctionDef",
+              "ast_sha256": "a866edd8266e76da122781e9ed487eda91843fb2b7a54661bdbaab2ab71cce85"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers_codex.py::test_the_captured_dead_token_stream_classifies_not_signed_in"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers_codex.py",
+          "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982",
+          "nodes": [
+            {
+              "name": "test_an_uncaptured_quota_text_is_never_a_guessed_quota",
+              "line": 251,
+              "end_line": 266,
+              "kind": "FunctionDef",
+              "ast_sha256": "4ff942a0a75b5ef771e34e91b6cddf945e12e421bf794cb762e10442fcbe90bb"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers_codex.py::test_an_uncaptured_quota_text_is_never_a_guessed_quota"
+        }
+      ],
+      "our_fixture_provenance": [
+        {
+          "scenario": "S01",
+          "provider": "codex_cli",
+          "title": "schema-valid-answer",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/codex/case2-exec-success.txt (sha256 98cc700dd01a721a..., captured 2026-10-24)",
+          "derivation": "the captured stream as it is (thread id normalized)",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+          "path": "tests/fixtures/brain/codex_cli/s01-schema-valid-answer.json",
+          "sha256": "8f9c37841f63241fdcc6e3a2f049661fbd7c1de2f76cd95dafcdc6c690d9236f",
+          "input_kind": "call",
+          "expected_reason": null
+        },
+        {
+          "scenario": "S02",
+          "provider": "codex_cli",
+          "title": "schema-constrained-anyway",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/codex/case3-exec-schema-unsatisfiable.txt (sha256 45903c2ab21645fc..., captured 2026-10-24)",
+          "derivation": "the captured stream as it is (thread id normalized). The prompt asked for a 4-digit echo while the schema allowed only 0..9: codex's --output-schema enforced the schema and answered n=0, so the CLI layer sees a valid answer; the semantic mismatch is core's grounding/validation (task B2), never the CLI parser's",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+          "path": "tests/fixtures/brain/codex_cli/s02-schema-constrained-anyway.json",
+          "sha256": "95ed48cef72157973b682c0bfcec0c190d5ebfec21177095d0645fc071095ba6",
+          "input_kind": "call",
+          "expected_reason": null
+        },
+        {
+          "scenario": "S10",
+          "provider": "codex_cli",
+          "title": "sign-in-needed-seen-in-a-call",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/codex/case2-exec-dead-token.txt (sha256 2687ec3582cbe133..., captured 2026-10-24)",
+          "derivation": "the captured stream as it is (thread id normalized); the stderr evidence (token_revoked, 'Your session has ended') stays in the capture file because its request ids are forbidden shapes here",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+          "path": "tests/fixtures/brain/codex_cli/s10-sign-in-needed-seen-in-a-call.json",
+          "sha256": "001f1c486c22b18eddf3471be4b7153d02202889e5456c152c03f5d19b4b55e0",
+          "input_kind": "call",
+          "expected_reason": "PROV.NOT_SIGNED_IN"
+        }
+      ],
+      "measured_gap_or_difference": "OMB app-server 0.160/0.160.1 RPC error/usageLimitExceeded/localized reset parsing is a different protocol/version from our 0.162.1 exec stream. Old source unverified narrative cannot erase actual later success captures.",
+      "remaining_exact_work": [
+        "Retain/reuse current S01/S02/S10, no repeat provider call for already captured success.",
+        "Before selecting quota/reset/auth variant additions, require OWN pinned exec stream and reset-time provenance; unknown quota stays CLI_ERROR.",
+        "If correcting stale unverified comments is separately claimed, change metadata only and retain original historical capture refusal."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance."
+    },
+    {
+      "id": "OMB-P6-04",
+      "topic": "Warm processes and alternate transport",
+      "owning_scope": "B5/B6/B13",
+      "proposed_disposition": "NOT_SELECTED",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/claude.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude.ts",
+          "sha256": "1395f47c0d71ba7391e879030e18faad01c9e51e5388d769951bfa12e1ab01d4",
+          "anchor_literal": "stream-json",
+          "matching_lines": [
+            1,
+            832,
+            1008,
+            1009,
+            1010,
+            2048
+          ]
+        },
+        {
+          "path": "server/drivers/codex.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/codex.ts",
+          "sha256": "61649d83e700e546e52a8f76e63571408bbac71c7ed136202ceb5d69c8e77b49",
+          "anchor_literal": "app-server",
+          "matching_lines": [
+            8,
+            155,
+            579,
+            709,
+            728,
+            736,
+            1053,
+            1152,
+            1184,
+            1271,
+            1319,
+            1336
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our per-call owned pipes, frozen argv/environment, bounded reply and attested output are delivered. Codex uses exec --ephemeral, not app-server; Claude stateless invocation is intentional.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "nodes": [
+            {
+              "name": "execute",
+              "line": 237,
+              "end_line": 289,
+              "kind": "AsyncFunctionDef",
+              "ast_sha256": "11d0a0b28378dfd5c80824ed81270a82cff1a133a1a28f11c890f53a88b0a7fa"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_pipe_eof_is_not_a_terminal_receipt",
+              "line": 299,
+              "end_line": 315,
+              "kind": "FunctionDef",
+              "ast_sha256": "d62c725938ce4b872341240ca71b05e930b87cfb0e9886983bf5d0498eab3d20"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt"
+        }
+      ],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "OMB persistent threads and general tool-driver sessions do not preserve our stateless no-tools output/custody contract by simple transport substitution.",
+      "remaining_exact_work": [
+        "Keep existing execution path. Any future transport selection is a separately claimed measured capability change, not a P6 drop-in performance fix."
+      ],
+      "native_coverage_qualification": "Delivered PR48 actual implementation and real-pipe unit fixture inspected; current HANDOFF records historical focused execution B65/IR03 follow-up and SI6A B62. Those bounded receipts do not prove current cross-UID/router/full startup. Current integration TRAIN7 and release acceptance remain OPEN."
+    },
+    {
+      "id": "OMB-P6-05",
+      "topic": "Kimi ACP reference",
+      "owning_scope": "B14 / Phase8 owner; current P6 reference only",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/kimi.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/kimi.ts",
+          "sha256": "dbc146de9ba75da25f397c4249729d18bbb828a505356853d49cbafc00a08f53",
+          "anchor_literal": "spawnArgs",
+          "matching_lines": [
+            545
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/request_permission",
+          "matching_lines": [
+            620,
+            735
+          ]
+        }
+      ],
+      "our_current_source_facts": "Approved project CLI pin is 2.1.1. Kimi/Copilot catalog rows are not runnable ProviderSpec entries in the actual SPECS mapping.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_catalog.py",
+          "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+        }
+      ],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here.",
+      "remaining_exact_work": [
+        "Keep ACP disabled/not selected as a runtime change now.",
+        "Before any future ACP adoption, own version/help/protocol capture plus controlled no-effect tool-denial test must prove zero pre-denial effects, schema enforcement, bounded cancel and exact per-provider UID custody. Existing pin/phase/lease and full acceptance still apply.",
+        "No credential-file status reader or imported sign-in may replace our official status/canary flow."
+      ],
+      "native_coverage_qualification": "No runnable current ProviderSpec/own ACP capture qualified. No foreign fixture is promoted into OUR corpus; later-phase provider implementation acceptance remains OPEN."
+    },
+    {
+      "id": "OMB-P6-06",
+      "topic": "Copilot ACP reference",
+      "owning_scope": "B14 / Phase8 owner; current P6 reference only",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/copilot.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/copilot.ts",
+          "sha256": "6054319055f8b4d2f207580ff3c3e98dcef43edf555aa2ea78885a79976dca7c",
+          "anchor_literal": "spawnArgs",
+          "matching_lines": [
+            199
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/request_permission",
+          "matching_lines": [
+            620,
+            735
+          ]
+        }
+      ],
+      "our_current_source_facts": "Approved project CLI pin is 1.0.95. Kimi/Copilot catalog rows are not runnable ProviderSpec entries in the actual SPECS mapping.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_catalog.py",
+          "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+        }
+      ],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here.",
+      "remaining_exact_work": [
+        "Keep ACP disabled/not selected as a runtime change now.",
+        "Before any future ACP adoption, own version/help/protocol capture plus controlled no-effect tool-denial test must prove zero pre-denial effects, schema enforcement, bounded cancel and exact per-provider UID custody. Existing pin/phase/lease and full acceptance still apply.",
+        "No credential-file status reader or imported sign-in may replace our official status/canary flow."
+      ],
+      "native_coverage_qualification": "No runnable current ProviderSpec/own ACP capture qualified. No foreign fixture is promoted into OUR corpus; later-phase provider implementation acceptance remains OPEN."
+    },
+    {
+      "id": "OMB-P6-07",
+      "topic": "Grok ACP reference",
+      "owning_scope": "B13 / Phase7 owner; current P6 reference only",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/grok.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/grok.ts",
+          "sha256": "4d30e8a28b5ccd6b628b0d906a632bde355bc5eda59e3120214355e5bab7a032",
+          "anchor_literal": "spawnArgs",
+          "matching_lines": [
+            403
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/request_permission",
+          "matching_lines": [
+            620,
+            735
+          ]
+        }
+      ],
+      "our_current_source_facts": "Approved project CLI pin is 1.0.52. Our current provider uses pinned non-ACP JSON invocation with existing CAPTURED corpus.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_catalog.py",
+          "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+        }
+      ],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [
+        {
+          "scenario": "S01",
+          "provider": "grok_cli",
+          "title": "schema-valid-answer",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/grok/02c-strict-tools.txt (sha256 95acf9c6b67acd31..., captured 2026-10-15)",
+          "derivation": "Captured successful strict-argv envelope; only metadata redaction and JSON whitespace normalization.",
+          "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
+          "path": "tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json",
+          "sha256": "3ba4675410f5b8b72ea188344743f9194453e0ed961ff44e98c9a50d3afcb262",
+          "input_kind": "call",
+          "expected_reason": null
+        }
+      ],
+      "measured_gap_or_difference": "ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here.",
+      "remaining_exact_work": [
+        "Keep ACP disabled/not selected as a runtime change now.",
+        "Before any future ACP adoption, own version/help/protocol capture plus controlled no-effect tool-denial test must prove zero pre-denial effects, schema enforcement, bounded cancel and exact per-provider UID custody. Existing pin/phase/lease and full acceptance still apply.",
+        "No credential-file status reader or imported sign-in may replace our official status/canary flow."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance."
+    },
+    {
+      "id": "OMB-P6-08",
+      "topic": "Antigravity agy ACP reference",
+      "owning_scope": "B5/B6/B12",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/antigravity.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/antigravity.ts",
+          "sha256": "070ab40015ac8da5143e05461dafcbe0c60be3521a808d93af2c068150fd0db4",
+          "anchor_literal": "antigravity.acp",
+          "matching_lines": [
+            71
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/request_permission",
+          "matching_lines": [
+            620,
+            735
+          ]
+        }
+      ],
+      "our_current_source_facts": "Approved project CLI pin is 1.3.5. Our current provider uses pinned non-ACP JSON invocation with existing CAPTURED corpus.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_catalog.py",
+          "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+        }
+      ],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [
+        {
+          "scenario": "S01",
+          "provider": "agy_cli",
+          "title": "schema-valid answer, production flags",
+          "provenance": "CAPTURED",
+          "source": ".cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)",
+          "derivation": "the capture as it is",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+          "path": "tests/fixtures/brain/agy_cli/s01-schema-valid.json",
+          "sha256": "d8f1ce5f2bd91005d92eb13fc0e74db1198e8b3206cc97723aac903cd67fd55a",
+          "input_kind": "call",
+          "expected_reason": null
+        }
+      ],
+      "measured_gap_or_difference": "ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here.",
+      "remaining_exact_work": [
+        "Keep ACP disabled/not selected as a runtime change now.",
+        "Before any future ACP adoption, own version/help/protocol capture plus controlled no-effect tool-denial test must prove zero pre-denial effects, schema enforcement, bounded cancel and exact per-provider UID custody. Existing pin/phase/lease and full acceptance still apply.",
+        "No credential-file status reader or imported sign-in may replace our official status/canary flow."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance."
+    },
+    {
+      "id": "OMB-P6-09",
+      "topic": "No-tools lockdown versus permission broker",
+      "owning_scope": "B5/B6/B12-14",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "readTextFile: support.clientFileSystem",
+          "matching_lines": [
+            1227
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/request_permission",
+          "matching_lines": [
+            620,
+            735
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our Claude init requires reported tools/MCP metadata, only StructuredOutput is allowed, unknown/missing init is refused; Codex unknown item types fail closed; live drain stops at breach before EOF.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "_on_init",
+              "line": 486,
+              "end_line": 503,
+              "kind": "FunctionDef",
+              "ast_sha256": "04199db7e74d191bd49f1a71c31f5be4e66663b12145cf53ad37e166bdac684b"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "nodes": [
+            {
+              "name": "_on_codex_item",
+              "line": 699,
+              "end_line": 710,
+              "kind": "FunctionDef",
+              "ast_sha256": "e8a5689014679581946ccdc9f29773773efaf7c01e958a8d62a1b6680ed1b628"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/tool_watch.py",
+          "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+          "nodes": [
+            {
+              "name": "watch_owned_pipe",
+              "line": 272,
+              "end_line": 314,
+              "kind": "AsyncFunctionDef",
+              "ast_sha256": "0d8249dc13e88c49ad20736d64acf59d1815697234118b57fe24182271d1c8e2"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_without_the_init_event_a_claude_answer_does_not_count",
+              "line": 408,
+              "end_line": 409,
+              "kind": "FunctionDef",
+              "ast_sha256": "c3a3a15db6aaaa79117bb4c277611542408e00c9ac3fc2965ac02d27fed10da7"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_without_the_init_event_a_claude_answer_does_not_count"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers_codex.py",
+          "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982",
+          "nodes": [
+            {
+              "name": "test_an_unknown_item_type_fails_closed_as_a_tool_action",
+              "line": 125,
+              "end_line": 134,
+              "kind": "FunctionDef",
+              "ast_sha256": "54f1b9639cf8ce7d025efe31976ccd953e6c56a400e912fbacba02020ab07e3f"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers_codex.py::test_an_unknown_item_type_fails_closed_as_a_tool_action"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_live_watch.py",
+          "sha256": "4ae3a4f8b5c62395e5a6ad166ab0c70cd7ee19eb9f0e2862cc60901218925475",
+          "nodes": [
+            {
+              "name": "test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line",
+              "line": 265,
+              "end_line": 275,
+              "kind": "FunctionDef",
+              "ast_sha256": "523a607e6cb79ed2a509e887f2f9369bac83f8c64720ebfe26533d61fc5c78f9"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_live_watch.py::test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line"
+        }
+      ],
+      "our_fixture_provenance": [
+        {
+          "scenario": "S09",
+          "provider": "claude_cli",
+          "title": "the init event lists a tool besides StructuredOutput",
+          "provenance": "SYNTHETIC",
+          "source": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)",
+          "derivation": "the S01 stream with Bash added to the init tools",
+          "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+          "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+          "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec",
+          "input_kind": "call",
+          "expected_reason": "PROV.LOCKDOWN_VIOLATION"
+        },
+        {
+          "scenario": "S09",
+          "provider": "grok_cli",
+          "title": "documented-tool-event-on-controlled-owned-pipe",
+          "provenance": "SYNTHETIC",
+          "source": "brain PLAN B13/AMENDMENT 6; documented Grok top-level tool_call event; no vendor capture",
+          "derivation": "Controlled owned stdout contains a documented tool_call discriminator and a later clean result. Actual pipe observation produces the negative CallFault; independent DATA decoding and the existing normalizer classify it. Unit-only: exact fixture bytes also require the genuine UID1120/1134 route before acceptance; no authenticated receipt or CLI output is invented.",
+          "redactions": "No capture or account data. Entire controlled payload is synthetic: no email, token, identifiers, tool arguments, costs or credentials.",
+          "path": "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
+          "sha256": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+          "input_kind": "owned_tool_fault",
+          "expected_reason": "PROV.LOCKDOWN_VIOLATION"
+        }
+      ],
+      "measured_gap_or_difference": "Claude S09 is CAPTURED init-with-Bash breach; Grok S09 is explicitly SYNTHETIC controlled owned-pipe event, not proof of vendor tool reporting. A final clean answer cannot certify absence of unreported tools.",
+      "remaining_exact_work": [
+        "Reuse existing parser/watch tests and real negative controls.",
+        "Grok/agy actual pin tool visibility and no-effect schema/tool contract still require their own B12/B13 qualified captures; retain UNKNOWN until then.",
+        "No permission-broker or tool whitelist widening."
+      ],
+      "native_coverage_qualification": "OUR retained CAPTURED fixture metadata and declared source digest prefixes match; parser test AST exists. No test executed by this audit. These are vendor-output observations, not actual UID/Root/IMAGE/router release acceptance. Real provider/UID/Root chain acceptance remains separate."
+    },
+    {
+      "id": "OMB-P6-10",
+      "topic": "Bounded call and cancellation/physical cleanup",
+      "owning_scope": "B6/P6 owned execution, SI dependencies",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "const endUncancelled",
+          "matching_lines": [
+            427
+          ]
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "session/cancel",
+          "matching_lines": [
+            425,
+            826,
+            1191
+          ]
+        }
+      ],
+      "our_current_source_facts": "Delivered PR48 HelperExecution._collect separately owns stdin writer/output reader/terminal waiter; EOF is not terminal receipt. Failure waits closed cleanup or holds helper; current transport budgets are explicit engineering values.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "nodes": [
+            {
+              "name": "_collect",
+              "line": 190,
+              "end_line": 235,
+              "kind": "AsyncFunctionDef",
+              "ast_sha256": "d6f6488744f9e111d8590daf67b6c45c325c1ebdcb13299a9104e88027ca6daf"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "nodes": [
+            {
+              "name": "execute",
+              "line": 237,
+              "end_line": 289,
+              "kind": "AsyncFunctionDef",
+              "ast_sha256": "11d0a0b28378dfd5c80824ed81270a82cff1a133a1a28f11c890f53a88b0a7fa"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_cancellation_waits_for_helper_cleanup_before_propagating",
+              "line": 277,
+              "end_line": 296,
+              "kind": "FunctionDef",
+              "ast_sha256": "a492edc281f5c0d4585ac6a9f39657f9b0ce72358964525c0aadb23c92190b6a"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_cleanup_failure_returns_no_output_and_holds_further_calls",
+              "line": 318,
+              "end_line": 333,
+              "kind": "FunctionDef",
+              "ast_sha256": "379a6f51d151ac3ab03e5b1260f3728713d3b66674ed3f4abe9e69272df39259"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_pipe_eof_is_not_a_terminal_receipt",
+              "line": 299,
+              "end_line": 315,
+              "kind": "FunctionDef",
+              "ast_sha256": "d62c725938ce4b872341240ca71b05e930b87cfb0e9886983bf5d0498eab3d20"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt"
+        }
+      ],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "Existing native/pipes component and current source already cover the reference purpose; no missing cancellation feature inferred from main missing unmerged execution.py. Pending actual IMAGE/UID/Root/ARM/default-composition relations cannot be replaced by OMB session/close.",
+      "remaining_exact_work": [
+        "Preserve existing clean/failed receipts; Root current PR48/TRAIN7 integration qualifies changed inputs and existing pending native producer scopes.",
+        "No additional copied lifecycle framework or repeated passed fixture suite for this reference audit. Actual Root/UID positive startup, target release and cleanup acceptance remain existing owners OPEN debt."
+      ],
+      "native_coverage_qualification": "Delivered PR48 actual implementation and real-pipe unit fixture inspected; current HANDOFF records historical focused execution B65/IR03 follow-up and SI6A B62. Those bounded receipts do not prove current cross-UID/router/full startup. Current integration TRAIN7 and release acceptance remain OPEN."
+    },
+    {
+      "id": "OMB-P6-11",
+      "topic": "Credentials, environment and route fallback",
+      "owning_scope": "B6/B12 / SafeBox custody",
+      "proposed_disposition": "NOT_SELECTED",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/acp/core.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "anchor_literal": "const allowedCredentials",
+          "matching_lines": [
+            335
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our child env is explicit constants/allowlist, forbidden credential/proxy overrides are refused; no capture or credential file was accessed by this audit.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+          "nodes": [
+            {
+              "name": "render_env",
+              "line": 358,
+              "end_line": 382,
+              "kind": "FunctionDef",
+              "ast_sha256": "a03eeecf690c3184b6f14d9d82985c7366b0169576a6b7f6223a18462dac17ec"
+            }
+          ]
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/spawn_profile.py",
+          "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_spawn_profile.py",
+          "sha256": "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94",
+          "nodes": [
+            {
+              "name": "test_environment_credentials_and_parent_injection_names_are_refused",
+              "line": 189,
+              "end_line": 191,
+              "kind": "FunctionDef",
+              "ast_sha256": "a4f85af8858c8ea78943db1cc0c8422d6ffe5776619258502c1229e52ec8be60"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_spawn_profile.py::test_environment_credentials_and_parent_injection_names_are_refused"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_env.py",
+          "sha256": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9",
+          "nodes": [
+            {
+              "name": "test_the_whole_grok_environment_is_explicit_constants",
+              "line": 16,
+              "end_line": 30,
+              "kind": "FunctionDef",
+              "ast_sha256": "e27c6b32abdfdb5666390fab0d173f7506aa346459296c6cae68ef8a25a97bc2"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_env.py::test_the_whole_grok_environment_is_explicit_constants"
+        }
+      ],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "OMB supports credential env and local account status readers in its own model. Those are incompatible with the approved project boundary and are not selected.",
+      "remaining_exact_work": [
+        "Keep official CLI status plus own authenticated canary/account context under existing custody. No API-key bridge, read/copy/sign-in import, paid fallback or provider-host file scan."
+      ],
+      "native_coverage_qualification": "Delivered PR48 actual implementation and real-pipe unit fixture inspected; current HANDOFF records historical focused execution B65/IR03 follow-up and SI6A B62. Those bounded receipts do not prove current cross-UID/router/full startup. Current integration TRAIN7 and release acceptance remain OPEN."
+    },
+    {
+      "id": "OMB-P6-12",
+      "topic": "Outbound network and DNS rebinding cases",
+      "owning_scope": "B12 and B10 container/image ownership",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/bot-box/egress-gate.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/bot-box/egress-gate.ts",
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e",
+          "anchor_literal": "const check = async",
+          "matching_lines": [
+            62
+          ]
+        },
+        {
+          "path": "server/bot-box/egress-gate.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/bot-box/egress-gate.ts",
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e",
+          "anchor_literal": "const pinnedLookup",
+          "matching_lines": [
+            69
+          ]
+        },
+        {
+          "path": "server/browser/egress/policy.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/browser/egress/policy.ts",
+          "sha256": "b555c909110ec249a98b53d47d7a300e2c50d40b2c813caa0afc33493d18513d",
+          "anchor_literal": "export async function refusalFor",
+          "matching_lines": [
+            104
+          ]
+        },
+        {
+          "path": "electron/egress-addresses.mjs",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/electron/egress-addresses.mjs",
+          "sha256": "79221a35ae80d8a02c827351f3ba675488fb3ce6768f59746699b45836887350",
+          "anchor_literal": "export function addressClass",
+          "matching_lines": [
+            84
+          ]
+        }
+      ],
+      "our_current_source_facts": "Actual plan Q8 requires blocking LAN/router/WireGuard/vps/Binance, other HTTPS initially, per-vendor host lists after measurement. No matching current native B12 egress acceptance was qualified by this audit; existing placement/P0 evidence is a different scope.",
+      "our_source_anchors": [],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "OMB cloud gate resolves all addresses before decision and pins those addresses for HTTP/CONNECT; address classifier handles IPv4/IPv6, NAT64/6to4, metadata/private/link-local. It permits generic public targets, so it does not establish our Binance host denial, HTTPS-only scope, all-process route coverage, or actual RouterOS enforcement. No upstream runtime/dependency was adopted.",
+      "remaining_exact_work": [
+        "Use checklist in exact B12 owned native plan: all A/AAAA must pass; mixed public/private DNS, no resolution, resolver/decision error, rebinding/new DNS answer, IPv4-mapped IPv6/NAT64/6to4, redirects/new destinations, metadata/linklocal/private/own addresses, router/LAN/WG/vps/Binance, alternate ports and direct proxy bypass.",
+        "Inventory existing actual RouterOS/container policy and retained receipts under its owner before proposing new code. Parent reference audit does not authorize router changes or a new proxy.",
+        "Measure OUR pinned CLI hostname/DNS/TLS/telemetry/update destinations with authorized redacted network controls and preserve denies before tightening per-vendor rules. No active capture performed here."
+      ],
+      "native_coverage_qualification": "OPEN: no current all-provider/whole-process Q8/B12 native target receipt supplied or inferred. Existing ARM/P0/role-control receipts are not network-policy acceptance."
+    },
+    {
+      "id": "OMB-P6-13",
+      "topic": "Release pins, provenance and runtime activation",
+      "owning_scope": "B5/B10/B12 current integration dependencies",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "server/drivers/claude.ts",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude.ts",
+          "sha256": "1395f47c0d71ba7391e879030e18faad01c9e51e5388d769951bfa12e1ab01d4",
+          "anchor_literal": "function claudeCliSupports",
+          "matching_lines": [
+            237
+          ]
+        }
+      ],
+      "our_current_source_facts": "Our exact SPECS delivered keys are Claude/agy/Codex/Grok and exact versions above. Actual deciders.toml literal tree_sha256 entries are empty; LaunchProfile.require_ready refuses missing tree/timeout. Delivered release/runtime producers exist and are independently owned, so empty literals alone do not prove all paths permanently held.",
+      "our_source_anchors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/data/deciders.toml",
+          "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "src/trader_safebox/attestd/spawn_profile.py",
+          "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+          "nodes": [
+            {
+              "name": "require_ready",
+              "line": 544,
+              "end_line": 548,
+              "kind": "FunctionDef",
+              "ast_sha256": "0ee2a2371ca90b59cf1f8a98b2b984d59a20e0ea0b509629096ed14f2a758752"
+            }
+          ]
+        }
+      ],
+      "existing_literal_test_selectors": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_runner.py",
+          "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+          "nodes": [
+            {
+              "name": "test_no_call_without_an_explicit_tree_pin",
+              "line": 83,
+              "end_line": 92,
+              "kind": "FunctionDef",
+              "ast_sha256": "c583289fe594316102ab7d9cffc847babe80478f7501d712e6496cdd854fd3cd"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_runner.py::test_no_call_without_an_explicit_tree_pin"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_protocol.py",
+          "sha256": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+          "nodes": [
+            {
+              "name": "test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile",
+              "line": 428,
+              "end_line": 434,
+              "kind": "FunctionDef",
+              "ast_sha256": "d823f1a42165ac60ce62a5b52aa874a7fd193a4d6c55cd86dda203817a1089ed"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_protocol.py::test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile"
+        }
+      ],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "Upstream feature/version floors including unknown-version behavior cannot supply OUR actual binary tree, native version, UID, output/canary or release-witness provenance. Existing historical offline loader success is bounded; current activation/default producers remain OPEN in HANDOFF.",
+      "remaining_exact_work": [
+        "Reuse exact retained pins/captures/source receipts. Current PR48/foundation union and IMAGE/native startup owner must provide actual immutable tree/version/UID custody and current signed runtime composition, then existing full/ARM/release acceptance.",
+        "Do not copy upstream feature-support heuristics, invent a digest from version text, enable unsupported providers, or replay already-qualified unchanged evidence."
+      ],
+      "native_coverage_qualification": "Delivered PR48 actual implementation and real-pipe unit fixture inspected; current HANDOFF records historical focused execution B65/IR03 follow-up and SI6A B62. Those bounded receipts do not prove current cross-UID/router/full startup. Current integration TRAIN7 and release acceptance remain OPEN."
+    },
+    {
+      "id": "OMB-P6-14",
+      "topic": "License and enterprise boundary",
+      "owning_scope": "EXTERNAL-COMPONENTS P6 reference selection",
+      "proposed_disposition": "REFERENCE_ONLY",
+      "upstream_primary": [
+        {
+          "path": "LICENSE",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "anchor_literal": "Apache License",
+          "matching_lines": [
+            2,
+            179,
+            181,
+            192
+          ]
+        },
+        {
+          "path": "NOTICE",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/NOTICE",
+          "sha256": "57fb71dc08142c7c01fb4143d3411ad38f94393fc3f465b267c9246862cd24f4",
+          "anchor_literal": "T3",
+          "matching_lines": [
+            9,
+            10,
+            12,
+            13,
+            15,
+            17,
+            69,
+            70,
+            73,
+            76
+          ]
+        },
+        {
+          "path": "enterprise/LICENSE",
+          "commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/enterprise/LICENSE",
+          "sha256": "2168215aaa38b7739adbf028da7504ee85aa5822f09339b10a084aeca0808a0b",
+          "anchor_literal": "enterprise",
+          "matching_lines": [
+            5,
+            12
+          ]
+        }
+      ],
+      "our_current_source_facts": "No upstream code/package/install/dependency or executable has been integrated; the fetched files are immutable reference text in ignored canonical cache.",
+      "our_source_anchors": [],
+      "existing_literal_test_selectors": [],
+      "our_fixture_provenance": [],
+      "measured_gap_or_difference": "Root Apache-2.0 is not a blanket license for enterprise/. Enterprise license restricts production/redistribution; relevant egress adaptations retain T3 MIT notice. Node built-ins and zod/imported modules are source dependencies, not our installed locked Python runtime.",
+      "remaining_exact_work": [
+        "NOT_SELECTED: all enterprise code/runtime, unrelated UI/browser stack and general warm tool agent. B9 lifecycle/UI evaluation stays its later existing owner.",
+        "Before any future source copying or dependency integration, qualify exact selected-file/transitive license obligations, NOTICE modifications and native ARM/Python/runtime effects; no transitive implementation readiness asserted by this reference-only freeze."
+      ],
+      "native_coverage_qualification": "No native compatibility claim: upstream TypeScript was neither built nor executed."
+    }
+  ],
+  "existing_bounded_evidence": [
+    {
+      "path": ".cache/p6-full-closure/full-offline-release-v1/native-first/P6-OFFLINE-FULL-FIRST-b3f/result.json",
+      "sha256": "7ebc5817e039e68bf4e6de069adbb2ff3e45d93d8820867902b591da1fba545d",
+      "reuse": "HISTORICAL_BOUNDED_RECEIPT_NOT_REPLAYED_NOT_UPGRADED_TO_CURRENT_FULL_ACCEPTANCE",
+      "head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
+      "state": "QUALIFIED_NATIVE_X86_ROOT_ONLY",
+      "scope": "Actual native x86 Linux ROOT offline full loader fixture only; no ARM/confirmed SI9/wholephase/deployment acceptance",
+      "qualified": true,
+      "label": "P6-OFFLINE-FULL-FIRST-b3f"
+    },
+    {
+      "path": ".cache/p6-full-closure/sbox-attest-producer-v1/native-first/P6-SBOX-ATTEST-FIRST-c516-result.json",
+      "sha256": "383b40885f87e4001baf657d1ee347536bccb9b90a74f7501429326e95bc8da2",
+      "reuse": "HISTORICAL_BOUNDED_RECEIPT_NOT_REPLAYED_NOT_UPGRADED_TO_CURRENT_FULL_ACCEPTANCE",
+      "head": "c5161046fe685561d8c87297c198391ee66face9",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "label": "P6-SBOX-ATTEST-FIRST-c516"
+    },
+    {
+      "path": ".cache/brain-impl/B5/results.json",
+      "sha256": "d8acd28555e416208a13e8ff7f5628785867650bee09f4f1a453bacc6baff45e",
+      "reuse": "HISTORICAL_BOUNDED_RECEIPT_NOT_REPLAYED_NOT_UPGRADED_TO_CURRENT_FULL_ACCEPTANCE",
+      "record_count": 8,
+      "verdict_counts": {
+        "KILLED": 8
+      },
+      "source_identity_requalification": "NOT_PERFORMED_BY_THIS_AUDIT"
+    },
+    {
+      "path": ".cache/brain-impl/B5-FIX/results.json",
+      "sha256": "f5fc25729579f5dde588fb107d4c3efd556880919d5658d63369217440fdafb7",
+      "reuse": "HISTORICAL_BOUNDED_RECEIPT_NOT_REPLAYED_NOT_UPGRADED_TO_CURRENT_FULL_ACCEPTANCE",
+      "record_count": 22,
+      "verdict_counts": {
+        "KILLED": 22
+      },
+      "source_identity_requalification": "NOT_PERFORMED_BY_THIS_AUDIT"
+    }
+  ],
+  "current_handoff_context": {
+    "sha256_at_read": "c57a25bb8668f378c02ecd43630899b6450e64f119b83ff7739ed97e231870e4",
+    "selected_existing_rows": [
+      {
+        "line_at_read": 374,
+        "text": "| P6 foundation group integration train (PR48 + 106/128/131/135/136/140/142 + stacked 25/51/68/124/150) | Claude85437152 integration / Root source | Actual13-head matrix2c45; trial142→136→68→124→48 source built. Six captured142 brain pins ALREADY CORRECT after48 union07681a1ce, measured ROOT_REMAINING_PIN_CAUSE. Only remaining two deciders pins exact2a1aa released to Claude; one image conflict released earlier. Exactclean pregate/all-owner focus/full/native/review/verified merge pending; phase OPEN. |"
+      },
+      {
+        "line_at_read": 468,
+        "text": "| P6 full offline SafeBox release runtime qualification | ROOT01a187fc / win-naji; integratedPR48 | Actualsource b3f0446de4cf5cec9ff044c5fda83702af988cbd/1741/ZIPf80a5ec6; newordinaryB2PASS/rawb8e801db plusactualnativeX86ROOT full-offlineloader6PASS/rootrawda29dc3aae4dd61658716d24b3642be29ba3fea2650a187438d6365dab88df29. RealLinux-ownedexportpreparedthenRO, exactlockedx86wheelsRO, actualOpenSSL/full175MANIFESTrows/offlinepip+venv/4dists+RECORD/installfreeze/UID1120fullpackageclosure/restartpass; actualinheritedFD3defaultstartupHELD78/NO_READY becauseproducersabsent; actualtamperrejected. Source/ZIP/imageb04/Python3.14.8held, retainedtar a7257ac1788b512e2b268c8ab69c17db2b4f15ac5ef8fb64dfc373e3f4ffaa9c. Separateoriginalrecovery26runtime_buildUNRUNretained; noretroactiverequalification/ARM/confirmedSI9/fullstartup/wholephaseclaim. Evidence full-offline-release-v1/native-first/P6-OFFLINE-FULL-FIRST-b3f/result.json. |"
+      },
+      {
+        "line_at_read": 469,
+        "text": "| P6 SI6A durable attestation producer and client | ROOT01a187fc / win-naji; integratedPR48 | Actual SI6A new54+affected8 B62PASS0other on c5161046fe685561d8c87297c198391ee66face9 /1738/ZIP8f6eca03; raw21ff2ed7f9a4f830057df4f8d26aa2191c09a3b84105663b67068eeac3d3d3e8, source/ZIP/imageb04/Python3.14.8 held, result sbox-attest-producer-v1/native-first/P6-SBOX-ATTEST-FIRST-c516-result.json. SQLitecommit/firstidempotentACK/chunks/approvalloss/rollback/charterabsence/actualwronguidzero-requestbytes+Manifest/import/grantsPASS. Positivepaircustody/leasefixturesremainunit-only; actualSI5dispatch/mountP0/SI7charter/factory/wholephaseacceptanceOPEN. |"
+      },
+      {
+        "line_at_read": 472,
+        "text": "| P6 owned IMAGE transport and execution adapter | ROOT01a187fc / win-naji; PR48 | FirstnativeB65PASS0other/557/1659/ZIP2a263d3e/raw050fa093 sourceheld. No realUIDpositive acceptance; reviewIR03missingearlyclosedstdinpath Rootsource/staticGREEN newrealpipecontrols awaitingnative. Missingcharter/accountports hold beforelaunch; ACK/daemon/SI9/fullphaseOPEN. |"
+      }
+    ],
+    "qualification": "Current owner-reported integrated status only; these are not new reviews or rejudged test receipts."
+  },
+  "negative_selection": [
+    "Enterprise restricted code",
+    "Credential readers/imported sign-ins/API keys/paid provider fallback",
+    "Warm general-purpose tool agent",
+    "ACP runtime substitution without OWN no-tools/schema/provenance proof",
+    "Later B9/UI framework expansion"
+  ],
+  "remaining_owner_actions": [
+    "Root records dispositions and named OPEN dependencies in current HANDOFF/phase56 acceptance without assigning more work to Claude during TRAIN7.",
+    "Provider source owners select only measured missing cases; existing pinned captured success and completed native controls are reused. New capture remains a separately authorized, controlled, redacted action.",
+    "Actual integration/native/ARM/Q8/default production startup/SI9/deployment/full5/6 acceptance remains with existing claimed owners. This reference audit neither grants nor closes those authorities."
+  ],
+  "actions_performed": "Read immutable upstream public raw text only; read immutable OWN Git/AST/fixture metadata, hash exact retained sanitized declared captures; save ignored canonical cache. No source edit/import/install/script execution/provider call/sign-in/credential file/network capture/native/Docker/router/deploy.",
+  "parent_frozen_work": "SYSTEM cbeb195 remains frozen; Root preparation review CLOSED0_SOURCE_PREPARATION_ONLY/main12acc. Original SYSTEM causal/native still UNRUN; no product fix authorized before actual diagnostic. QUERY b9/f1 PAPER reviews retained."
+}

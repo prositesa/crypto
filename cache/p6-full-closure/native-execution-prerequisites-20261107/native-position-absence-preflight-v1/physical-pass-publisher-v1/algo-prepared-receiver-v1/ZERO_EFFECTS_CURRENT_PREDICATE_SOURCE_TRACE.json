@@ -1,0 +1,7 @@
+{
+  "status": "READONLY_SOURCE_CORRECTION/NO_BUG_FIX/NO_NATIVE",
+  "head": "1b26205fe1363eace6771787ab8b5770cf761862",
+  "source_sha256": "76123cf46118da266d5383bbb13bc12ab64d774ff4d1eef0f600dfa69f924810",
+  "actual_predicate": "any((stage.effects for stage in lease.algos)) or any((item.checkpoint.selected[3] for item in captured.observation.physical.algo_pending))",
+  "result": "Original selected effects==() already means zero external effect debt, retaining all other original mandatory checks. Earlier claim of any-pending-row rejection was incorrect. No source change."
+}

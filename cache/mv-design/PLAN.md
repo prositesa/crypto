@@ -2228,3 +2228,15 @@ these frames losslessly at the hub seam. MV7 source/fixture/test work is preserv
 working Bybit hub integration is not claimed before that task's tests and gates.
 See continuation-20261024/mv7/result.json for all51 saved reviewer probe dispositions
 and the bounded70-case repair evidence; no fresh mutation-kill claim is inferred.
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+### MV owning delivery: CCXT + Cryptofeed
+
+MV5-8/MV12 (with Kraken and FV counterparts) own a per-product/channel Cryptofeed comparison on the same raw captures as native readers: sequence/checksum where available, snapshots/deltas, duplicates/out-of-order/gaps, reconnect/resync, event versus receipt time, Decimal units and missing/stale data rejection. One production owner per subscription; two libraries using the same venue are not independent data sources. No feed reaches execution without the existing freshness and market-facts gates.
+
+MV17-22 and corresponding native venue owners own the P5 CCXT capability/precision/error comparison. MV27 hands immutable research exports and measured adapter results to BT/LE; no new writable ledger or risk engine. Venue listing is not proof of every-product coverage. Coordinate overlapping tasks via HANDOFF; completed native components remain valid unless a concrete changed input affects them.

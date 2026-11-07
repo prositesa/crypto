@@ -1,0 +1,30 @@
+# P6 OpenMausBot reference qualification
+
+Frozen upstream: `5e3b992220cb04b02590ab338f5ebd6e8fef81c0`. OWN main `12acc6677db1f985bb468b63d461c93e54a2a6a0`, delivered PR48 `47f53d8a31fb4bccc402ea5a6c7f13c7343f5392`.
+
+Disposition: **REFERENCE_ONLY**. The useful output is a bounded checklist of quota/error/no-tools/network/lifecycle cases. No external runtime or dependency is adopted. Native release, current all-owner gates, provider-specific missing captures and phase acceptance remain OPEN.
+
+All 28 declared CAPTURED fixture source-digest prefixes match retained sanitized bytes. The parser and login corpora remain separately graded; synthetic/DOC/vendor examples are not promoted. Later genuine Codex S01/S02 captures are preserved despite older unverified narrative.
+
+| Case | Topic | Proposed disposition | Measured difference / next step |
+|---|---|---|---|
+| OMB-P6-01 | Claude structured quota, reset and overage | REFERENCE_ONLY | Upstream documents 2.1.295 api_error_params/isUsingOverage/model-window/credits fields, a different CLI pin. Our inspected test covers rejected+failed and allowed_warning+success, not an explicit rejected+valid-success row. No product defect measured; valid-success precedence already exists. |
+| OMB-P6-02 | Claude plain quota, auth and throttle texts | REFERENCE_ONLY | OMB broad retry/text classifier accepts newer wording. It supplies third-party examples for us, not OUR vendor evidence. Current weekly-row provenance debt predates this audit. |
+| OMB-P6-03 | Codex quota/reset and auth | REFERENCE_ONLY | OMB app-server 0.160/0.160.1 RPC error/usageLimitExceeded/localized reset parsing is a different protocol/version from our 0.162.1 exec stream. Old source unverified narrative cannot erase actual later success captures. |
+| OMB-P6-04 | Warm processes and alternate transport | NOT_SELECTED | OMB persistent threads and general tool-driver sessions do not preserve our stateless no-tools output/custody contract by simple transport substitution. |
+| OMB-P6-05 | Kimi ACP reference | REFERENCE_ONLY | ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here. |
+| OMB-P6-06 | Copilot ACP reference | REFERENCE_ONLY | ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here. |
+| OMB-P6-07 | Grok ACP reference | REFERENCE_ONLY | ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here. |
+| OMB-P6-08 | Antigravity agy ACP reference | REFERENCE_ONLY | ACP schema, session state, permission broker and advertised client filesystem capabilities differ. Upstream driver comments/versions are not OUR pin proof. Denying session/request_permission alone does not prove no tool runs before permission; no exploit or safe no-tools capability was measured here. |
+| OMB-P6-09 | No-tools lockdown versus permission broker | REFERENCE_ONLY | Claude S09 is CAPTURED init-with-Bash breach; Grok S09 is explicitly SYNTHETIC controlled owned-pipe event, not proof of vendor tool reporting. A final clean answer cannot certify absence of unreported tools. |
+| OMB-P6-10 | Bounded call and cancellation/physical cleanup | REFERENCE_ONLY | Existing native/pipes component and current source already cover the reference purpose; no missing cancellation feature inferred from main missing unmerged execution.py. Pending actual IMAGE/UID/Root/ARM/default-composition relations cannot be replaced by OMB session/close. |
+| OMB-P6-11 | Credentials, environment and route fallback | NOT_SELECTED | OMB supports credential env and local account status readers in its own model. Those are incompatible with the approved project boundary and are not selected. |
+| OMB-P6-12 | Outbound network and DNS rebinding cases | REFERENCE_ONLY | OMB cloud gate resolves all addresses before decision and pins those addresses for HTTP/CONNECT; address classifier handles IPv4/IPv6, NAT64/6to4, metadata/private/link-local. It permits generic public targets, so it does not establish our Binance host denial, HTTPS-only scope, all-process route coverage, or actual RouterOS enforcement. No upstream runtime/dependency was adopted. |
+| OMB-P6-13 | Release pins, provenance and runtime activation | REFERENCE_ONLY | Upstream feature/version floors including unknown-version behavior cannot supply OUR actual binary tree, native version, UID, output/canary or release-witness provenance. Existing historical offline loader success is bounded; current activation/default producers remain OPEN in HANDOFF. |
+| OMB-P6-14 | License and enterprise boundary | REFERENCE_ONLY | Root Apache-2.0 is not a blanket license for enterprise/. Enterprise license restricts production/redistribution; relevant egress adaptations retain T3 MIT notice. Node built-ins and zod/imported modules are source dependencies, not our installed locked Python runtime. |
+
+The JSON contains exact primary URLs/SHA256, OWN Git/AST anchors, existing literal test selectors and each remaining owner action. Existing passing controls were inventoried and preserved; no native test was run.
+
+License boundary: Apache-2.0 root plus NOTICE/T3 MIT for relevant adapted egress source. Enterprise code is NOT_SELECTED. Any future copying requires its own exact selected-file and transitive qualification.
+
+No changes to product, credentials, provider sessions, router or frozen SYSTEM/query branches.

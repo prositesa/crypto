@@ -1,0 +1,62 @@
+{
+  "src/trader_domain/paper_config.py": {
+    "original_function_count": 53,
+    "changed_original_nodes": [],
+    "all_other_original_nodes_exact": true
+  },
+  "src/trader/sys/service/paper_runtime.py": {
+    "original_function_count": 15,
+    "changed_original_nodes": [
+      "NativePaperRuntime.__init__",
+      "NativePaperRuntime.require_current_metadata",
+      "NativePaperRuntime.start",
+      "NativePaperRuntime._withdraw"
+    ],
+    "all_other_original_nodes_exact": true
+  },
+  "tests/unit/service/test_paper_runtime.py": {
+    "original_function_count": 29,
+    "changed_original_nodes": [],
+    "all_other_original_nodes_exact": true
+  },
+  "head_before_checkpoint": "24a2769579e9e75b4627ff5e74885f1a9dc76412",
+  "source_sha256": {
+    "src/trader_domain/paper_config.py": "ebf0fd09e1ef023467623a2d8a02c288c7ec6eabddbd5ce4f739399a58cfb7bf",
+    "src/trader/sys/service/paper_configuration.py": "1d8b59c99f1511e887d81b86e5f4a44d42ee4ed1abbabacc1bbc76a8fbde1e3c",
+    "src/trader/sys/service/paper_runtime.py": "232388be08c9a203b92d4f58323ba07ba00c810ab5f2943e92bccb4b11d8dbe8",
+    "tests/unit/service/test_paper_configuration.py": "f72cda52fe37d2634f99b54063a408e4f4d04fde1d881c8c99c6531d8c1d5397",
+    "tests/unit/service/test_paper_runtime.py": "f268347747dd7de4f909a21d4720a1cdf058e2ba46d742639aef8434c6485f0d"
+  },
+  "checks": {
+    "checks": [
+      {
+        "check": "ruff",
+        "exit_code": 0
+      },
+      {
+        "check": "format",
+        "exit_code": 0
+      },
+      {
+        "check": "mypy",
+        "exit_code": 0
+      },
+      {
+        "check": "imports",
+        "exit_code": 0
+      }
+    ],
+    "native": false
+  },
+  "new20_UNRUN": true,
+  "frozen_f1d77_UNRUN": true,
+  "native": false,
+  "status": "SOURCE_WIP_ACTUAL_LOADER_CONSUMED_ACTIVE_PUBLICATION_NOT_IMPLEMENTED",
+  "new_codec_correction": "Generic TypeAdapter would lose original untagged union leaf types and persist derived floats. NEW explicit finite-key inputs use original _risk_value/_LIMIT_FROM_VALUES/_METHOD_FROM_VALUES/_risk_controls_from_values; clock float preserves exact hex, original algorithms/legacy formats unchanged.",
+  "legacy_behavior_debt": "Four Runtime nodes intentionally extend Store-open branch/current origin/late withdrawal; original direct-Paper path remains, all old tests exact. Real controls/native and integrated review required.",
+  "retained_failures": [
+    "Source-only Ruff import/complexity/new-test waiting style prep failures, corrected before dispatch",
+    "Empty apply_patch/mismatched hunk attempts changed no source",
+    "Generic codec pre-native design flaw preserved in8c9, corrected now; no behavioral/native acceptance was recorded"
+  ]
+}

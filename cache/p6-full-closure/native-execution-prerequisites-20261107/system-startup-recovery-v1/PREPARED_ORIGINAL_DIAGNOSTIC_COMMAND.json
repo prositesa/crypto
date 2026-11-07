@@ -1,0 +1,29 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_DISPATCHED_REQUIRES_ROOT_REVIEW_AND_NATIVE_RELEASE",
+  "expected_clean_head": "dbccab5a894215c54af8fb9116cf1cea3c89b8cc",
+  "static_source_head": "ea4feb3d7d7236cca68a3b7677833b1e5c3ca362",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery",
+    "E11-SYSTEM-ORIGINAL-DBCCAB5A",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "E11-SYSTEM-ORIGINAL-DBCCAB5A",
+    "--",
+    "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held"
+  ],
+  "caller_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+  "gate_script_sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+  "test_sha256": "7468d94480427b41e986647c36d12eef18a44019ef6511696e804b04427b4256",
+  "literal_selector_ast_checked": true,
+  "reserved_parametrize_request": "NONE; no parametrize decorators in new module",
+  "expected_subject_failure_if_reached": "Core SYSTEM recovery waited on held Writer",
+  "limits": "Setup/binding/type/seed/collection/timeout failure before the subject is not proof. Preserve original expected failure/result/source receipts; no change until actual cause. Diagnostic not whole/all-owner/merge acceptance. Linked .git metadata snapshot caveat from previous original823 retained; no new exactpack launch manifest fabricated."
+}

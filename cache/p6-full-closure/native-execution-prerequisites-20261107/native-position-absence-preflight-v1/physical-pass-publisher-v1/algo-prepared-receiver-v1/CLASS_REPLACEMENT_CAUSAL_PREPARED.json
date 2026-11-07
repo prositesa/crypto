@@ -1,0 +1,12 @@
+{
+  "status": "ORIGINAL_SOURCE_CAUSAL_CONTROL_FIRST/NATIVE_UNRUN/NO_PRODUCT_GUARD_FIX",
+  "source_head": "1b26205fe1363eace6771787ab8b5770cf761862",
+  "source_sha256": "76123cf46118da266d5383bbb13bc12ab64d774ff4d1eef0f600dfa69f924810",
+  "test_sha256": "79c69c7b8e923001196c101681b57c93f188565654975f53663e4b47a599e02f",
+  "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+  "test_AST_sha256": "4a6d30410e14d32532bc4d6be8ee802739b9d9d3fe5b24b0e8d2f9e2e560a615",
+  "actual_cause": "Original Source._check compares self.capture_fills against fresh NativeLocalStateSource.capture_fills; class replacement can compare itself to itself. Actual native Store/financial/Source fixture calls original owner fence and expects binding refusal; no full-native READY grant or donated owner.",
+  "expected_before": "Causal expectation is refusal; current fresh-class guard likely does not refuse. No native run and NO measured RED/fix claim. Product guard remains unchanged until actual permitted original-source measured control.",
+  "new_feature": "Grouped source continues independently, new method fences module-init originalrefs; no other-node/helpermove",
+  "statics": "whole new receiver Ruff/format/strictmypy GREEN, native0"
+}

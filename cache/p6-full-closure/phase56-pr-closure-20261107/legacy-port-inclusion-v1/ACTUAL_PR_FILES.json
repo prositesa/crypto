@@ -1,0 +1,169 @@
+[
+  {
+    "number": 83,
+    "title": "feat(p5): add bounded Store-backed admin read projections",
+    "state": "OPEN",
+    "headRefOid": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+    "baseRefOid": "c6eeae59be49d22d8de47c4992bfe9ed3f1d9179",
+    "headRefName": "codex/p5-e17-admin-reads",
+    "files": {
+      "totalCount": 10,
+      "nodes": [
+        {
+          "path": "docs/HANDOFF.md"
+        },
+        {
+          "path": "src/trader/admin/api/api.py"
+        },
+        {
+          "path": "src/trader/store/repos/admin.py"
+        },
+        {
+          "path": "src/trader/store/runtime.py"
+        },
+        {
+          "path": "src/trader/sys/service/admin_composition.py"
+        },
+        {
+          "path": "src/trader/sys/service/admin_reads.py"
+        },
+        {
+          "path": "src/trader/sys/service/app.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_composition.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_native.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_reads.py"
+        }
+      ]
+    }
+  },
+  {
+    "number": 85,
+    "title": "Encode closed reducing control notes and verified anchor chains",
+    "state": "OPEN",
+    "headRefOid": "94a3be69749e0ae7f64433031f49971f7149d1ea",
+    "baseRefOid": "021f99685367f4d66c905833ec0db0f5fe6f842a",
+    "headRefName": "codex/p5-control-fallback-codec",
+    "files": {
+      "totalCount": 10,
+      "nodes": [
+        {
+          "path": "docs/HANDOFF.md"
+        },
+        {
+          "path": "src/trader/store/repos/admin.py"
+        },
+        {
+          "path": "src/trader/sys/service/admin_reads.py"
+        },
+        {
+          "path": "src/trader/sys/service/control_fallback_codec.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_fills.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_journal.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_live_status.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_reads.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_risk_status.py"
+        },
+        {
+          "path": "tests/unit/service/test_control_fallback_codec.py"
+        }
+      ]
+    }
+  },
+  {
+    "number": 87,
+    "title": "Preserve native risk read baseline pending repaired integration",
+    "state": "OPEN",
+    "headRefOid": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+    "baseRefOid": "b2e4e5a9e0bcc1a777256749ce559d23621fb1a6",
+    "headRefName": "codex/p5-native-risk-reads",
+    "files": {
+      "totalCount": 8,
+      "nodes": [
+        {
+          "path": "docs/HANDOFF.md"
+        },
+        {
+          "path": "docs/spec/readme-answers.md"
+        },
+        {
+          "path": "src/trader/store/repos/risk_publication.py"
+        },
+        {
+          "path": "src/trader/sys/service/admin_reads.py"
+        },
+        {
+          "path": "src/trader/sys/service/native_risk_reads.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_live_status.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_risk_status.py"
+        },
+        {
+          "path": "tests/unit/service/test_native_risk_reads.py"
+        }
+      ]
+    }
+  },
+  {
+    "number": 89,
+    "title": "feat(admin): read optional actual live authority state",
+    "state": "OPEN",
+    "headRefOid": "cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d",
+    "baseRefOid": "c1476250600312f0cd7083cf4a5cbbfcb38fd808",
+    "headRefName": "codex/p5-e17-live-authority-read",
+    "files": {
+      "totalCount": 3,
+      "nodes": [
+        {
+          "path": "docs/HANDOFF.md"
+        },
+        {
+          "path": "src/trader/sys/service/admin_reads.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_live_status.py"
+        }
+      ]
+    }
+  },
+  {
+    "number": 97,
+    "title": "Project optional typed risk states through the existing admin read service",
+    "state": "OPEN",
+    "headRefOid": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e",
+    "baseRefOid": "1d53c0a69c691582fc81be69c59ab13db0bcc774",
+    "headRefName": "codex/p5-risk-status-service",
+    "files": {
+      "totalCount": 3,
+      "nodes": [
+        {
+          "path": "docs/HANDOFF.md"
+        },
+        {
+          "path": "src/trader/sys/service/admin_reads.py"
+        },
+        {
+          "path": "tests/unit/service/test_admin_risk_status.py"
+        }
+      ]
+    }
+  }
+]

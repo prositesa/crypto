@@ -1,0 +1,92 @@
+{
+  "utc": "2026-11-07T19:59:14.503730+00:00",
+  "reviewer": "Root01a187fc original author now nonauthor of Claude replacement ports",
+  "status": "COMPLETE_BOUNDED_GOAL_REPLACEMENT_INCLUSION_PROVEN_85_89_97",
+  "actual_verified_carrier": 154,
+  "merged_source": "a8203b766bf9a986e695e1bd34bcd52568b2c4b0",
+  "gated_source": "0e08569f62b716f52a305ff9e88f070657adff29",
+  "source_identity": "All current main src/tests/scripts/packages byte exact actual merged154, and all merged154 non-doc source byte exact gated0e. No gate repeated.",
+  "raw_changed_node_inventory_sha256": "b0f333a95258f10867724cfe1faf68acc1bdb55f86732ed86d37fdb99fda184c",
+  "heads": {
+    "85": "94a3be69749e0ae7f64433031f49971f7149d1ea",
+    "89": "cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d",
+    "97": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e"
+  },
+  "original_named_test_functions": [
+    {
+      "pr": 85,
+      "test_path": "tests/unit/service/test_control_fallback_codec.py",
+      "all_original_named_test_functions_retained": [
+        "test_exact_closed_chain_roundtrip_and_detached_payload",
+        "test_closed_canonical_native_fields_chain_and_previous_state_refusal",
+        "test_canonical_row_payload_damage_is_refused_under_unchanged_native_head"
+      ],
+      "original_sha256": "3ba722c0166f2e028ddb6a86b60745963391b9217f80b036cdb1536a689912b9",
+      "merged_sha256": "55962bde91ae543fcce8ff84d1bc84c14b915bb03214c71df63079e9ec689dd1"
+    },
+    {
+      "pr": 89,
+      "test_path": "tests/unit/service/test_admin_live_status.py",
+      "all_original_named_test_functions_retained": [
+        "test_actual_authority_flags_are_observed_without_grant_or_read_write",
+        "test_missing_authority_is_unavailable_and_other_state_is_not_inferred",
+        "test_api_emits_only_three_actual_boolean_fields_without_authority_mutation",
+        "test_untyped_authority_cannot_supply_claimed_flags",
+        "test_live_status_revalidates_unsafe_request_before_observing_authority"
+      ],
+      "original_sha256": "ff1d385a9caaf03aa9f5a375e88e69e7f32947d30fdd5ba395e29e6f716c5680",
+      "merged_sha256": "db03b02ce5917e7fc673a2a49349a0cbe1ef06866dafc9948b3cd35d81efcc3a"
+    },
+    {
+      "pr": 97,
+      "test_path": "tests/unit/service/test_admin_risk_status.py",
+      "all_original_named_test_functions_retained": [
+        "test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready",
+        "test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+        "test_unknown_or_unbounded_collection_is_unavailable",
+        "test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits",
+        "test_missing_native_fact_is_unavailable_without_raw_error"
+      ],
+      "original_sha256": "7eee26a591abcfa49ea79bce07b1e5cadfcb57ca6354efb3cb254c08f2f787fe",
+      "merged_sha256": "eea1519c794b98f83430a4fd29f4b1c858bc55408ad7be49ed8643bcc256e68b"
+    }
+  ],
+  "semantic_dispositions": {
+    "85": {
+      "goal": "Closed control note/anchor DATA codec and tests, not native custody/lifecycle",
+      "same_original_functions": [
+        "initial",
+        "encode_note"
+      ],
+      "replacement": "Original closed actions/actor/token/payload4096/native-int/canonical row/hash/previous/seq/head/device/inode/capacity/padding preserved or strengthened. New _closed_note/_stored unify stored faults into exact SinkFailureError CONTROL_FALLBACK_CHAIN. New notes still time-bounded; stored valid notes intentionally remain readable after backward UTC step. Original old future stored-note refusal replaced by explicit regression proving new-note refusal and intact historical journal reading. No filesystem/UID/auth/effect claim.",
+      "tests": "All original named positive/damage tests retained, two-row single-fault controls and exact refusal-family/4096-bound cases added. Already reviewed mutation evidence and whole/native train reused; not rerun."
+    },
+    "89": {
+      "goal": "Optional actual AuthorityState readonly projection through existing service/API",
+      "replacement": "Exact native AuthorityState required; _authority reads same three actual booleans with strict bool check. stop/emergency field names intentionally made process-lifetime explicit. _status is reached through original request revalidation/book restrictions/whole timeout/frame encoding; None owner unavailable, no runID/consent/permission minted. All original named tests retained with functional wait helper and _flags tuple helper; real restored-lva projection/no privateID and malformed-bool controls added.",
+      "production_binding": "Original PR is optional readonly projection; actual production/Safety publication wiring remains separate native E17 scope, including source aaf existing _AdminLifetime. Not whole E17 or phase acceptance."
+    },
+    "97": {
+      "goal": "Typed detached optional risk.status command projection; real producer/runtime binding explicitly separate in original PR body",
+      "replacement": "Original _native_bool and _risk_facts_are_native AST exact. Projection preserves same book/scope/venue/durable/status/day/trip/count/time fields and duplicate-scope/row-count/no-rebuilt-working rules. checked alias removed only; states/_risk become async to keep Core loop bounded. Original API/readonly paths union, no synchronous source accepted, missing/malformed/duplicate unknown stays unavailable. Original tests retained and adapted only async fixture/functional waits/pure local binding, with stalled-source heartbeat/cancel and integrity-observer cases added.",
+      "production_binding": "Native real producer/default binding/current graph acceptance stays separate OPEN, exactly as original PR scope says."
+    }
+  },
+  "other_changed_files": "Changes inherited into these old branches from fills/journal/live/risk reads are covered by the same complete read-surface replacement: bounded ReaderThread snapshots, verified audit/materialized row linkage, stable bounded order/fill/journal projection, peer-before-read and original readonly API/runtime fields. Raw inventory lists each old changed node; risk/live union + codec replacement reviewed as ONE surface, not equality inferred from class/function names.",
+  "review_reused": {
+    "train6c_integrated_batch_and_skeptic": "Reuse recorded train6c integrated3area+skeptic CLOSED0 plus original gate-budget/seeded/PAPER timing test-oracle/SI5/manifestrule delta reviews. Original RED/INFRA preserved.",
+    "root_final_ack_sha256": "4883ef382d8b2d10d4d7c39cb2b17fbf5aeb5194ea6f8644bcc5101425beae64"
+  },
+  "gates_reused": {
+    "whole_receipt_sha256": "04f704f628bb79e3ca38fcdc5f85ae4ac4e18e5c4e2627350102323a40c70970",
+    "whole": "A/B50318PASS+1 approved SI5 skip each on exact0e",
+    "native": "Already qualified original5223/9b +261/021 +1449/f8 +264/0e; no changed-source acceptance transfer outside those qualified deltas"
+  },
+  "kept_open": {
+    "83": "Complete original native Core/Portal witness source retained; actual witness registration/execution and real production binding acceptance still OPEN, no closure from pytest count that never collected script.",
+    "87": "Old PR is deliberate baseline preservation pointer; actual current repaired native-read producer/default binding acceptance kept OPEN while original failed native evidence and branch remain preserved."
+  },
+  "phase5": "OPEN",
+  "phase6": "OPEN",
+  "branches_deleted": false
+}

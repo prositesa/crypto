@@ -2983,3 +2983,13 @@ IMPLEMENTATION MAP ADDITIONS (LR-10; OP6-R/OP7-R rows read as OP6-C/OP7-C until 
 | OP9 | 3 (c); 9 (c) |
 | OP11 | 3 (a) six S1 tokens; 4 (b) wiring precondition; 6 (a) engine equals run_plans; 9 (b) NO_PRODUCER |
 | OP12 | 2 (a) crp3 n and k_f margin; 5 (d) crp2 proxy conditions |
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+### P10 owning delivery: selected TA-Lib indicators
+
+The current opportunity-analysis task owner adds only indicators required by an explicit strategy/feature contract; record actual owner/task before source edits. Use a pinned TA-Lib adapter or comparison oracle rather than replacing deterministic trigger/risk kernels. Prove formula/parameter/seed/warm-up agreement or document intentional differences, NaN/gap/constant-series/short-history handling, closed-candle semantics, timestamps and prefix invariance (future samples cannot change past output). Outputs remain analysis features, never an authorization to trade. BT11-13 reuse the exact feature versions and LE12 uses them for research. Qualify numeric conversion, package/native-library licenses and ARM64/Python 3.14 wheels under existing hash locks.

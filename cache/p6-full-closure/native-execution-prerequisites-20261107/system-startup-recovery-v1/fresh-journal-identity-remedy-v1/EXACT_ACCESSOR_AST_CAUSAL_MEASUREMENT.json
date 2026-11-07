@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-07T19:13:19.358085+00:00",
+  "head": "dbccab5a894215c54af8fb9116cf1cea3c89b8cc",
+  "source_test_sha256": "7468d94480427b41e986647c36d12eef18a44019ef6511696e804b04427b4256",
+  "runtime_source_sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+  "journal_class_source_sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+  "qualification": "EXACT original journal property AST executed with DECLARED stdlib DATA Runtime/Journal/owner dependencies ONLY. No project import, actual Store/Writer/Clock/SQL/native or capability acceptance.",
+  "actual_source": "ExecutionStoreRuntime.journal389-392 returns fresh DbJournal(self._core_owner(), timeout_ms=...) under original lock. Actual DbJournal class has no custom bases/metaclass/__new__ singleton behavior. Actual OmsRuntime constructor captures ONE property result in _journal.",
+  "bad_new_accessor_journal_identity": false,
+  "bad_new_accessor_system_identity": false,
+  "same_retained_native_journal_identity": true,
+  "same_retained_native_system_identity": true,
+  "distinct_facades_constructed": 3,
+  "same_underlying_owner_for_all": true,
+  "getter_ast_sha256": "5d061cd78cd2ae2a25f815716c0379837bb835e137b9545229bee98e4def63c8",
+  "native": "UNRUN",
+  "conclusion": "Current EA4/DBCC two assertions fail during valid setup before causal oracle; preserve SOURCE_REVIEW_OPEN1. Fix assertions to actual retained owner._native._journal; separate facade equality is owner/Clock metadata, never fresh object identity."
+}

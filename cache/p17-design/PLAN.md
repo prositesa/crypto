@@ -404,7 +404,7 @@ Rule: the existing designs win, unless the user's later decisions say otherwise.
 
 **C17 B11 "templates".** WINNER: the locks (no template engine). The portal is static HTML, JSON APIs and JS that renders with textContent. No jinja2 download.
 
-**C18 Chart library.** Lightweight-charts needs a tradingview.com link (DOC README) and a download. WINNER: H2 plus the branding rule. We draw our own Canvas 2D charts.
+**C18 Chart library (historical; superseded within the chart scope by EXTERNAL-COMPONENTS-20261107 below).** The former own-Canvas-only rejection is replaced by qualified, locally packaged Lightweight Charts with attribution; custom unsupported visuals remain.
 
 **C19 Offline view on the phone.** The crash report proposed a PWA with a service worker; the portal report refused one.
 - RESOLUTION: no service worker. It would show stale balances, and it needs a trusted context.
@@ -992,7 +992,7 @@ Needs: Phase 16 V GREEN, so Phases 4-16 exist, including:
 
 **FN5 Markets list and Trade page, read side (L; gate a, b)**
 - Needs: FN4; P10 OP4 and OP5 (`!ticker@arr`, `<s>@aggTrade`, the openInterest poll).
-- Files: routes_market.py; static/markets.*, trade.* (read parts), chart.js (own Canvas 2D: candles, area, depth, sparkline, ring); tests.
+- Files: routes_market.py; static/markets.*, trade.* (read parts), chart.js (qualified Lightweight Charts adapter for candles/price/volume; custom depth/sparkline/ring as needed; EXTERNAL-COMPONENTS-20261107); tests.
 - Behaviour:
   - **Markets:** every tradable pair of the four families (823 on 2026-10-15) from exchangeInfo, refreshed on UniverseChange, virtualised rows. Each row shows:
     - family; last, mark and 24 h change; 24 h quote volume;
@@ -2048,3 +2048,17 @@ Read models carry source/version, as-of/freshness, actual mode and UNKNOWN/missi
 Actual router: TCP22 only; https://172.31.0.2 is not serving a portal. Core/portal host/release/bootstrap need wiring and independent acceptance.
 
 Kimi: read packet and ACK in SAME HANDOFF; identify exact missing upstream producer/contract before implementing adapters. ROOT updates source/evidence as work closes. No exposed Kimi chat exists in Codex; shared-board receipt remains ACKpending.
+
+## AMENDMENT EXTERNAL-COMPONENTS-20261107 - approved selective integration
+
+Authority: docs/spec/readme-answers.md, "2026-11-07 - Selective external-component integration by phase"; precedence entry of the same ID in RULES-PRECEDENCE. This is scheduled implementation scope, NOT installed/qualified/completed work. Phase task owners retain file leases and dependency order; close 5/6 first and preserve existing passing evidence. One Core/Store/order/risk authority and existing SafeBox/brain boundaries remain mandatory.
+
+Before implementation: claim the owning task; freeze upstream commit/version, license/NOTICE and transitive dependencies; compare with the current implementation and state the measured gap. Prove correctness/failure handling, Python 3.14 + native Linux ARM64 compatibility where applicable, bounded resources, and the affected authoritative gates/review/verified merge/deployment. A library result cannot replace product acceptance or an existing authority. Record ADOPTED, REFERENCE_ONLY or NOT_SELECTED with evidence; no silent omission of an assigned candidate, no forced duplicate implementation. No LIVE, paid call, credential access or router change follows from this amendment. Detailed allocation and license conditions are in the decision row.
+
+### P17 owning delivery: charts and research/brain views
+
+This user approval supersedes C18's blanket rejection of Lightweight Charts and the own-candles-only choice, plus the section-7 download ban ONLY for review/acquisition and qualified packaging of the explicitly allocated components. Keep locally served pinned assets, SHA-256 manifest, required license/NOTICE and TradingView attribution/link; no CDN or runtime downloads. H2 branding otherwise remains. Chart owner resolves the actual FN market consumer before implementation; candles/price/volume/trade markers use a qualified adapter, while unsupported depth/ring/custom visuals retain their existing design.
+
+FN0 and market-view consumers own strict schemas, timestamp alignment, bounded history and malformed/stale/out-of-order updates; test reconnect/replay, no duplicated markers, Arabic/RTL/accessibility and large-history performance. B11/FN8 show existing authoritative brain status, quota/reset UNKNOWN versus known and selected OpenMausBot OSS interaction patterns; UI grants no extra provider/tool/trading rights. Reports/LE14b consume validated QuantStats/DuckDB/skfolio/VectorBT outputs and distinguish research results from accepted strategies. APScheduler schedule status is shown only if its phase owner qualified a real use.
+
+React/TypeScript remains a separate UI-framework candidate, not approved as a wholesale rewrite by this allocation. Lightweight Charts works with the current plain-JS portal; importing OpenMausBot React components requires a compatible framework decision first. No Electron desktop/server, OpenMausBot secret store or enterprise module is added. Existing Core AdminApi authorization and SafeBox human actions remain authoritative.

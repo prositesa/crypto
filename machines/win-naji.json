@@ -282,7 +282,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "b7003693fa8e8dc4f9cf3b91cabd26d447be0734",
+ "commit": "91256be885c5e2cb4d2866cdb4e82a99fa4b2eb2",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18439,6 +18439,11 @@
    "bytes": 1105920,
    "path": "cache/claude-85437152/takeover/codex-p5-20261031/e17-unavailable-effects-slice-v1/files/parent-baseline-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4677,
+   "path": "cache/claude-85437152/train7-20261107/ARM_RED_DIAGNOSIS.md",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 10559902,
@@ -128001,6 +128006,16 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 450044,
+   "path": "cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/upstream/python/ccxt/base/exchange.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 168957,
+   "path": "cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/upstream/python/ccxt/krakenfutures.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 8192,
    "path": "cache/final-verify/tmp-run1/properties0/prop-0.db",
    "reason": "excluded suffix"
@@ -135769,6 +135784,11 @@
    "bytes": 0,
    "path": "cache/import-linter/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 3497,
+   "path": "cache/integration/native-reconciliation-source-pr-body.md",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -199456,7 +199476,7 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 646,
+   "bytes": 835,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/RECON_TAKEOVER_CURRENT_HANDOFF.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -199474,11 +199494,6 @@
    "bytes": 13126163,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-query-publication-producer-v1/predispatch-context-v1/SOURCE_CHECKPOINT.zip",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1633,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/paper-native-issuer-v1/native-active-configuration-v1/BRANCH_PRECLAIM.json",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 12524566,
@@ -275206,17 +275221,38 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 2099,
+   "path": "claude-memory/feedback_lean-agent-use.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
   },
   {
-   "bytes": 2550,
+   "bytes": 24,
+   "path": "wf/claude-85437152/inbox/inbox_new.json",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 1590,
+   "path": "wf/claude-85437152/inbox/inbox_new.txt",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 2990,
    "path": "wf/claude-85437152/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 3948,
+   "path": "wf/codex-01a187fc/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/codex/p5-native-paper-issuer",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275225,7 +275261,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "b7003693fa8e8dc4f9cf3b91cabd26d447be0734",
+   "commit": "91256be885c5e2cb4d2866cdb4e82a99fa4b2eb2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -275987,8 +276023,8 @@
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e",
-   "dirty": false,
+   "commit": "079cf2acada517bf125c58dad7ce4e824d382284",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
@@ -276011,7 +276047,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "5d76b491168936326ba4856a6cfefef54c2a3f4f",
+   "commit": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276038,6 +276074,12 @@
    "commit": "026e8c3766bc2a637358a811ef6b345420f2ff7f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-status-native-verification"
+  },
+  {
+   "branch": "codex/p5-system-startup-recovery",
+   "commit": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery"
   },
   {
    "branch": "",

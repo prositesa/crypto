@@ -353,6 +353,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Test additions preserve the complete existing functions: anchor additions at the verified module end, and compare every prior named test body/AST before source readiness. A partial patch anchor must never move an old assertion into a new test.
 
+- Audit lookup contract: before native execution, read the actual `AuditLog.rows_with_prefix` API and qualify its mandatory ASCII dotted namespace (trailing `.`). A fixed action lookup uses the original namespace SELECT and payload decoder, then exact action filtering. Never relax the prefix grammar to repair a fixture. Preserve the failed receipt and rerun only the failed literal case.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

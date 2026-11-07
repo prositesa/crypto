@@ -363,8 +363,12 @@ def test_native_report_preserves_query_time_and_restart_identity_without_adoptin
             assert first.startswith(identity.report_id + "-a")
             assert second.startswith(identity.report_id + "-a")
             rows = owner.call(
-                lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
-                    "reconciliation.native.query-fill"
+                lambda writer: tuple(
+                    (action, body)
+                    for action, body in AuditLog(writer, runtime.clock).rows_with_prefix(
+                        "reconciliation.native."
+                    )
+                    if action == "reconciliation.native.query-fill"
                 ),
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )

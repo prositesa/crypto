@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from functools import partial
 from hashlib import sha256
 from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
@@ -21,7 +23,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
-from trader.execution.protection import Cover, ProtectionDesk, system_envelope
+from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
@@ -39,8 +41,10 @@ from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
-from trader_domain.exchange_models import MarginType
+from trader_domain.exchange_models import MarginType, Side
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import TradeFillEvidence, TradeRecord, TradeState, trade_step
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.recon_model import (
     ClientBinding,
@@ -51,15 +55,14 @@ from trader_domain.recon_model import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import RiskBook, parse_intent_json
+from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.venue_models import OrderRequest, VenueAlgo, VenuePosition, VenueScope
+from trader_domain.venue_models import OrderRequest, VenueAlgo, VenueFill, VenuePosition, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from decimal import Decimal
 
     from trader.recon.recon import (
         CorrectedTime,
@@ -71,6 +74,7 @@ if TYPE_CHECKING:
         StreamControl,
         TermsSink,
     )
+    from trader_domain.exec_machine import OrderRecord
     from trader_domain.venue_ports import VenueReads
 
 
@@ -107,6 +111,14 @@ def _native_leverage(value: Decimal | None) -> int | None:
     if not value.is_finite() or value != value.to_integral_value():
         raise NativeReconHeldError("RECON_NATIVE_LEVERAGE_NOT_INTEGRAL")
     return int(value)
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeFirstCover:
+    desk: ProtectionDesk
+    binding: TradeBinding
+    fills: tuple[VenueFill, ...]
+    financial_before: str
 
 
 class NativeLocalStateSource:
@@ -650,6 +662,215 @@ class NativeLocalStateSource:
         if changed:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
 
+    def _first_cover_owned(self, order: OrderRecord) -> _NativeFirstCover:
+        """Derive a first binding from native TX1/original context/STREAM fills only."""
+        self._check()
+        before = self._repository._digest
+        desk = self._desks.get(order.scope)
+        if desk is None:
+            raise NativeReconHeldError("RECON_FILLED_SCOPE_DESK_REQUIRED")
+        self._check_desk(bound=True, desk=desk)
+        inventory = self._native._inventory_owned(self._book, self._venue, before)
+        dispatches = tuple(
+            DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+            for row in inventory.ownership.dispatches
+            if row.client_id == order.client_id and row.purpose == DispatchPurpose.PRIMARY.value
+        )
+        if len(dispatches) != 1:
+            raise NativeReconHeldError("RECON_NATIVE_FIRST_DISPATCH_REQUIRED")
+        dispatch = dispatches[0]
+        raw = self._machine._plan_origin_owned(dispatch.key)
+        if raw is None:
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_REQUIRED")
+        document = loads_strict(raw)
+        if not isinstance(document, dict):
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_CHANGED")
+        approved = TypeAdapter(ApprovedOrderIntent).validate_json(
+            document["approval_json"], strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(document["spec_json"], strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(document["facts_json"], strict=True)
+        request = TypeAdapter(OrderRequest).validate_json(document["request_json"], strict=True)
+        if request.envelope is None or facts.scope != order.scope:
+            raise NativeReconHeldError("RECON_NATIVE_FIRST_PLAN_SCOPE_CHANGED")
+        intent_rows = tuple(
+            row for row in inventory.ownership.intents if row.intent_id == dispatch.key.intent_id
+        )
+        if (
+            len(intent_rows) != 1
+            or parse_intent_json(intent_rows[0].intent_json).trade_ref != NEW_TRADE
+        ):
+            raise NativeReconHeldError("RECON_ADD_PROTECTION_REPLAY_REQUIRED")
+        received = self._native._fill_observation_owned(dispatch.key, before)
+        if received.order != order:
+            raise NativeReconHeldError("RECON_NATIVE_FIRST_FILL_CHANGED")
+        first = received.first_evidence.observed_mono_ns
+        settings = self._bound_settings
+        if settings is None:
+            raise NativeReconHeldError("RECON_BOUND_PROTECTION_SETTINGS_REQUIRED")
+        verify_ms = _registered_int(settings, "protect.verify_deadline_ms")
+        if desk._keys.verify_deadline_ms != verify_ms:
+            raise NativeReconHeldError("RECON_REGISTERED_PROTECTION_DEADLINE_REQUIRED")
+        fills = tuple(
+            VenueFill(
+                scope=VenueScope(book=row.book, venue_id=row.venue_id, segment=row.venue),
+                key=InstrumentKey(row.venue, row.symbol),
+                trade_id=row.trade_id,
+                order_id=row.order_id,
+                client_id=row.client_id,
+                side=Side(row.side),
+                quantity=row.qty,
+                price=row.price,
+                commission=row.commission,
+                commission_asset=row.commission_asset,
+                realized_pnl=row.realized_pnl,
+                event_time_ms=row.event_time_ms,
+                ownership=Ownership(row.ownership),
+            )
+            for row in received.fills
+        )
+        identity = self._native._associate_trade_owned(
+            dispatch.key, before, abort_check=self._check
+        )
+        # An existing durable image is never replaced with a fresh initial state.
+        images = self._writer.call(
+            lambda _writer: self._native.protection_snapshots(self._book, self._venue, before)
+        )
+        if any(image.trade_id == identity for image in images):
+            raise NativeReconHeldError("RECON_EXISTING_PROTECTION_REPLAY_REQUIRED")
+        trade = TradeRecord(
+            trade_id=identity,
+            scope=order.scope,
+            key=order.key,
+            family=order.family,
+            state=TradeState.PENDING_ENTRY,
+            entry_client_id=order.client_id,
+            entry_client_ids=(order.client_id,),
+            entry_side=Side(approved.side),
+            reference_price=facts.reference_price,
+            stop=approved.stop,
+            filled_quantity=Decimal(0),
+            fill_ids=(),
+            first_fill_mono_ns=None,
+            protection_deadline_mono_ns=first + verify_ms * 1_000_000,
+            protection_verified_mono_ns=None,
+            last_reconcile_mono_ns=None,
+            closing_client_id=None,
+            closing_order_id=None,
+            entry_to_stop_window_ns=None,
+            slippage_bps=None,
+            verification_latency_ns=None,
+        )
+        trade, _effects = trade_step(trade, TradeFillEvidence(fills, first))
+        binding = TradeBinding(
+            trade=trade,
+            intent_id=dispatch.key.intent_id,
+            spec=spec,
+            capabilities=facts.capabilities,
+            envelope=system_envelope(request.envelope),
+            remainder_policy=facts.remainder_policy,
+        )
+        self._check_original_protection_plan(
+            Cover(
+                binding=binding,
+                trade=trade,
+                fills=fills,
+                deadline_mono_ns=trade.protection_deadline_mono_ns,
+            )
+        )
+        self._check()
+        if self._repository._digest != before:
+            raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")
+        return _NativeFirstCover(desk, binding, fills, before)
+
+    def _prepare_first_cover_batch(self, staged: list[_NativeFirstCover], deadline: int) -> str:
+        self._check()
+        if self._sample_now() >= deadline:
+            raise TimeoutError("RECON_FIRST_PROTECTION_DEADLINE_EXPIRED")
+        inventory = self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+        for order in inventory.orders:
+            if order.cumulative_quantity <= 0:
+                continue
+            desk = self._desks.get(order.scope)
+            if desk is None:
+                raise NativeReconHeldError("RECON_FILLED_SCOPE_DESK_REQUIRED")
+            existing = next(
+                (
+                    cover
+                    for cover in desk.covers()
+                    if order.client_id in cover.trade.entry_client_ids
+                ),
+                None,
+            )
+            if existing is not None:
+                self._check_original_protection_plan(existing)
+                continue
+            staged.append(self._first_cover_owned(order))
+        return sha256(
+            b"".join(
+                _cover_bytes(
+                    Cover(
+                        binding=item.binding,
+                        trade=item.binding.trade,
+                        fills=item.fills,
+                        deadline_mono_ns=item.binding.trade.protection_deadline_mono_ns,
+                    )
+                )
+                for item in staged
+            )
+        ).hexdigest()
+
+    async def _protect_native_fills(self, *, deadline: int) -> None:
+        """Consume original native first fills before the genuine Recon pass reads them.
+
+        This initializes no pre-existing image, ADD, foreign boot or unknown
+        history. Those remain held until their complete native replay exists.
+        """
+        self._check()
+        if not self._desks:
+            return  # Original observation-only source cannot gain a write door.
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        staged: list[_NativeFirstCover] = []
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_FIRST_PROTECTION_DEADLINE_EXPIRED")  # noqa: TRY301 -- Retain sticky observer debt on every exit.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                jobs.start(
+                    partial(self._prepare_first_cover_batch, staged, deadline), deadline_ns=deadline
+                )
+                digest = await jobs.collect(deadline_ns=deadline)
+                expected = sha256(
+                    b"".join(
+                        _cover_bytes(
+                            Cover(
+                                binding=item.binding,
+                                trade=item.binding.trade,
+                                fills=item.fills,
+                                deadline_mono_ns=item.binding.trade.protection_deadline_mono_ns,
+                            )
+                        )
+                        for item in staged
+                    )
+                ).hexdigest()
+                if digest != expected:
+                    raise NativeReconHeldError("RECON_NATIVE_FIRST_COVER_RESULT_CHANGED")  # noqa: TRY301 -- Unconfirmed worker output remains held.
+            for item in staged:
+                self._check()
+                self._check_desk(bound=True, desk=item.desk)
+                if (
+                    self._sample_now() >= deadline
+                    or self._repository._digest != item.financial_before
+                ):
+                    raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Never publish from stale worker output.
+                await item.desk.protect(item.binding, item.fills)
+        except BaseException:
+            self._observation_failed = True
+            raise
+
     async def read_local_state(self) -> ReconLocalState:
         """Observe a complete actual native read off the service loop.
 
@@ -660,6 +881,7 @@ class NativeLocalStateSource:
         if self._admission_closed:
             raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
         deadline = self._checkpoint_deadline()
+        await self._protect_native_fills(deadline=deadline)
         jobs, lock = self._jobs, self._job_lock
         if jobs is None or lock is None:
             raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")

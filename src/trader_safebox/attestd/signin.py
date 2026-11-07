@@ -114,7 +114,7 @@ def check_login_url(url: str, hosts: frozenset[str]) -> UrlRefusal | None:
     """``None`` if ``url`` is an https URL whose host is exactly one of ``hosts``.
 
     Refused: another scheme (``http``, ``javascript:``, ``data:``), a user part
-    (``https://claude.ai@evil.example/``), a port other than 443, a host that is not in the set
+    (``https://good.example@evil.example/``), a port other than 443, a host that is not in the set
     (a look-alike or a sub-domain included), and anything malformed (white space, a backslash,
     text that is not ASCII, longer than ``MAX_URL_CHARS``). Core checks the same again before
     the portal shows a URL (task B7).

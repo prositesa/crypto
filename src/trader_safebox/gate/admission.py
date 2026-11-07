@@ -13,7 +13,6 @@ HANDSHAKE_SLOTS) no longer than the frame deadline.
 
 from __future__ import annotations
 
-import array
 import os
 import select
 import socket
@@ -38,6 +37,7 @@ from trader_safebox.gate.peerauth import (
 from trader_safebox.gate.peers import PeerPolicy, SocketPolicy, socket_policy
 
 _CREDENTIALS = struct.Struct("3i")
+_DESCRIPTOR = struct.Struct("i")
 _NS_PER_MS = 1_000_000
 _NS_PER_S = 1_000_000_000
 
@@ -127,7 +127,7 @@ class AcceptedConnection:
         self._raw.settimeout(timeout_s)
         data, controls, flags, _address = self._raw.recvmsg(
             count,
-            socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * array.array("i").itemsize),
+            socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * _DESCRIPTOR.size),
             socket.MSG_CMSG_CLOEXEC,
         )
         descriptors: list[int] = []
@@ -137,10 +137,8 @@ class AcceptedConnection:
                 if (level, kind) != (socket.SOL_SOCKET, socket.SCM_RIGHTS):
                     invalid = True
                     continue
-                rights = array.array("i")
-                usable = len(value) - len(value) % rights.itemsize
-                rights.frombytes(value[:usable])
-                descriptors.extend(rights)
+                usable = len(value) - len(value) % _DESCRIPTOR.size
+                descriptors.extend(item[0] for item in _DESCRIPTOR.iter_unpack(value[:usable]))
                 invalid |= usable != len(value)
             if (
                 invalid

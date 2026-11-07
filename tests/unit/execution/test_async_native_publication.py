@@ -203,7 +203,10 @@ def test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff(tmp_pat
             assert writes.calls == []
             assert not task.done()
             assert current.runtime.journal.dispatch_state(final.key) == "CREATED"
-            assert machine.claims[0][0] is final
+            # The original dispatcher reconstructs validated DATA before TX2.
+            # This clone keeps every field; actual Task/owner identity is separate.
+            assert machine.claims[0][0] == final
+            assert machine.claims[0][0] is not final
             machine.claim.set()
             report = await task
             assert report.status is ExecStatus.UNKNOWN_OUTCOME

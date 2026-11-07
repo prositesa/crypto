@@ -53,15 +53,18 @@ Two ways to build ONE registry (the same ``VenueRegistry`` type either way):
   lanes and Guard it built. Finalize never re-creates a part, reader or port. A venue whose
   finisher is missing, raises or returns something refused stays connected with its parts, seed
   and port and is UNKNOWN for the process lifetime (``VenueBuildState.FAILED``, Root's condition
-  of 2026-11-07 09:24): its port serves its seed in full (MV-0), it never gets a dummy, a
-  placeholder or another venue's lanes, and every other venue keeps its own start.
+  of 2026-11-07 09:24): its port serves the seed of each SEEDED book in full (MV-0), it never
+  gets a dummy, a placeholder or another venue's lanes, and every other venue keeps its own
+  start. A declared book of a FAILED venue with no seed has no reconciled account in this
+  process: its port answers None (as for any UNKNOWN venue without a seed), and finalize records
+  it in ``VenueFailure.unseeded`` (the start reports it) so that the consumer can gate on it.
 """
 
 import asyncio
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final, Protocol, Self, runtime_checkable
@@ -598,7 +601,8 @@ class FinalizeFault(StrEnum):
     GUARD_REFUSED = "GUARD_REFUSED"
     """The guard is not a ``GuardJobs`` (None, a placeholder of no shape)."""
     SHARED_PART = "SHARED_PART"
-    """The same guard object was returned for two venues: every venue that holds it fails."""
+    """One object (a guard or a lane, either role) was returned for two venues: every venue that
+    would be READY holding it fails."""
     BUNDLE_REFUSED = "BUNDLE_REFUSED"
     """Any other refusal of the bundle (unreachable by design: kept so that no refusal is ever
     mapped to READY)."""
@@ -643,12 +647,20 @@ class VenueFailure:
     """One FAILED venue of a finalize. ``error`` is the refusal code, or for FINISH_RAISED the
     exception's type name only (never its message). ``returned`` is the ``VenueFinished`` the
     finisher returned and the registry refused, kept for its owner to dispose of (never started,
-    never in a bundle); None when no ``VenueFinished`` was returned."""
+    never in a bundle); None when no ``VenueFinished`` was returned. No guard and no lane of a
+    READY venue is ever in a ``returned`` the registry could read (``FinalizeFault.SHARED_PART``);
+    ``lanes`` that is not a readable mapping is never opened, so its contents are unchecked.
+
+    ``unseeded``: the venue's declared books (``RiskBook`` order) with NO reconciled account at
+    the commit. A FAILED venue is never reconciled in this process, so its port answers None for
+    them for the process lifetime and their exposure is not counted anywhere (MV-0 holds for the
+    seeded books only); the start reports them (``FINALIZE:<fault>:UNSEEDED=<books>``)."""
 
     venue: VenueId
     fault: FinalizeFault
     error: str
     returned: VenueFinished | None
+    unseeded: tuple[RiskBook, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -878,31 +890,34 @@ class VenueRegistry:
     def finalize(self, finishers: Mapping[VenueId, VenueFinisher]) -> RegistryFinalization:
         """Install every staged venue's genuine lanes and Guard, ONCE.
 
-        Refused, before any finisher runs and with nothing changed: a closed registry, a second
-        finalize (or any registry built from bundles), a reentry, ``finishers`` that is not a
-        mapping of ``VenueId`` to callables, or a finisher of a venue this registry did not
-        stage. Otherwise each venue's finisher is called once, in ``VenueId`` order, with
-        ``self.parts(venue)``; a venue whose finisher is missing, raises an ``Exception`` or
-        returns a value refused is FAILED (``VenueFailure``) and joins ``unknown`` at the
-        commit; every other venue is READY. Nothing but the phase is observable before the
-        commit; a ``BaseException`` that is not an ``Exception`` propagates and leaves the
-        registry FINALIZING for good (closable, never startable)."""
+        Refused, before any finisher runs and with nothing changed (a refused call leaves the
+        phase STAGED again): a closed registry, a second finalize (or any registry built from
+        bundles), a reentry, ``finishers`` that is not a mapping of ``VenueId`` to callables, or
+        a finisher of a venue this registry did not stage. The phase is FINALIZING before the
+        caller's ``finishers`` is first read (reading a mapping runs its code), so a finalize
+        from inside that read is a reentry too. Otherwise each venue's finisher is called once,
+        in ``VenueId`` order, with ``self.parts(venue)``; a venue whose finisher is missing,
+        raises an ``Exception`` or returns a value refused is FAILED (``VenueFailure``) and
+        joins ``unknown`` at the commit; every other venue is READY. Nothing but the phase is
+        observable before the commit. A ``BaseException`` that is not an ``Exception`` from a
+        finisher propagates and leaves the registry FINALIZING for good (closable, never
+        startable); the results of the finishers called before it are not reachable through the
+        registry (their owner holds what its finishers built), so such an interrupt at boot
+        ends the process."""
         if self._closed:
             raise RuntimeError("VENUE_REGISTRY_CLOSED")
         if self._phase is RegistryPhase.FINALIZED:
             raise RuntimeError("VENUE_REGISTRY_ALREADY_FINALIZED")
         if self._phase is RegistryPhase.FINALIZING:
             raise RuntimeError("VENUE_REGISTRY_FINALIZING")
-        given: object = finishers
-        chosen = dict(given) if isinstance(given, Mapping) else None
-        if chosen is None or any(
-            type(venue) is not VenueId or not callable(job) for venue, job in chosen.items()
-        ):
-            raise ValueError("VENUE_FINALIZE_REFUSED")
-        if any(venue not in self._parts for venue in chosen):
-            raise ValueError("VENUE_FINALIZE_VENUE_NOT_STAGED")
-        self._phase = RegistryPhase.FINALIZING
+        self._phase = RegistryPhase.FINALIZING  # before any caller code runs (reentry refused)
+        try:
+            chosen = self._chosen(finishers)
+        except BaseException:
+            self._phase = RegistryPhase.STAGED  # refused before any finisher ran: unchanged
+            raise
         finished: dict[VenueId, VenueFinished] = {}
+        held: dict[VenueId, tuple[object, ...]] = {}
         bundles: dict[VenueId, VenueBundle] = {}
         failed: dict[VenueId, VenueFailure] = {}
         for venue in self._parts:
@@ -911,13 +926,19 @@ class VenueRegistry:
                 failed[venue] = result
                 continue
             finished[venue] = result
-            outcome = self._bundle_of(venue, result)
+            lanes = self._read_lanes(result)
+            held[venue] = (result.guard, *(lanes or {}).values())
+            outcome = self._bundle_of(venue, result, lanes)
             if isinstance(outcome, VenueFailure):
                 failed[venue] = outcome
             else:
                 bundles[venue] = outcome
-        self._refuse_shared_guards(finished, bundles, failed)
-        failed = {venue: failed[venue] for venue in self._parts if venue in failed}
+        self._refuse_shared_parts(held, finished, bundles, failed)
+        failed = {
+            venue: replace(failed[venue], unseeded=self._unseeded(venue))
+            for venue in self._parts
+            if venue in failed
+        }
         done = RegistryFinalization(
             ready=tuple(venue for venue in self._parts if venue in bundles),
             failed=MappingProxyType(failed),
@@ -928,6 +949,26 @@ class VenueRegistry:
         self._finalization = done
         self._phase = RegistryPhase.FINALIZED
         return done
+
+    def _chosen(self, finishers: object) -> dict[VenueId, VenueFinisher]:
+        """The caller's finishers copied once (caller code: read while FINALIZING) and checked:
+        a mapping of exactly ``VenueId`` to callables, each venue one this registry staged."""
+        chosen = dict(finishers) if isinstance(finishers, Mapping) else None
+        if chosen is None or any(
+            type(venue) is not VenueId or not callable(job) for venue, job in chosen.items()
+        ):
+            raise ValueError("VENUE_FINALIZE_REFUSED")
+        if any(venue not in self._parts for venue in chosen):
+            raise ValueError("VENUE_FINALIZE_VENUE_NOT_STAGED")
+        return chosen
+
+    def _unseeded(self, venue: VenueId) -> tuple[RiskBook, ...]:
+        """The venue's declared books without a reconciled account (its port answers None)."""
+        reader = self._parts[venue].accounts
+        declared = self._books[venue]
+        return tuple(
+            book for book in RiskBook if book in declared and reader.last_reconciled(book) is None
+        )
 
     def _finish(
         self, venue: VenueId, finisher: VenueFinisher | None
@@ -958,15 +999,22 @@ class VenueRegistry:
             )
         return result
 
-    def _bundle_of(self, venue: VenueId, result: VenueFinished) -> VenueBundle | VenueFailure:
-        """The genuine bundle of one venue from what its finisher returned, judged by the one
-        ``VenueBundle`` validator; the registry never builds, wraps or substitutes a lane or a
-        Guard."""
+    @staticmethod
+    def _read_lanes(result: VenueFinished) -> dict[RiskBook, StartLane] | None:
+        """The finisher's lanes read ONCE into a plain dict; None when they are not a mapping or
+        its read raised (``lanes`` is then never opened again)."""
         lanes: object = result.lanes
         try:
-            rows = dict(lanes) if isinstance(lanes, Mapping) else None
+            return dict(lanes) if isinstance(lanes, Mapping) else None
         except Exception:  # noqa: BLE001 - a mapping that cannot be read is this venue's refusal
-            rows = None
+            return None
+
+    def _bundle_of(
+        self, venue: VenueId, result: VenueFinished, rows: dict[RiskBook, StartLane] | None
+    ) -> VenueBundle | VenueFailure:
+        """The genuine bundle of one venue from what its finisher returned (``rows``: its lanes
+        as read once), judged by the one ``VenueBundle`` validator; the registry never builds,
+        wraps or substitutes a lane or a Guard."""
         if rows is None:
             return VenueFailure(
                 venue=venue,
@@ -1006,16 +1054,21 @@ class VenueRegistry:
         return bundle
 
     @staticmethod
-    def _refuse_shared_guards(
+    def _refuse_shared_parts(
+        held: Mapping[VenueId, tuple[object, ...]],
         finished: Mapping[VenueId, VenueFinished],
         bundles: dict[VenueId, VenueBundle],
         failed: dict[VenueId, VenueFailure],
     ) -> None:
-        """The same guard object returned for two venues (READY or not): every venue that would
-        be READY with it fails SHARED_PART (one Guard per venue, as ``_PER_VENUE_PARTS``)."""
-        holders: dict[int, list[VenueId]] = {}
-        for venue, result in finished.items():
-            holders.setdefault(id(result.guard), []).append(venue)
+        """One object returned for two venues, READY or not (``held``: each returned guard and
+        every lane of a readable lanes mapping, either role): every venue that would be READY
+        holding it fails SHARED_PART (a Guard and a lane are one venue's alone, as
+        ``_PER_VENUE_PARTS``), so disposing a refused ``returned`` never disposes a READY
+        venue's Guard or lane. A FAILED venue keeps its first fault."""
+        holders: dict[int, set[VenueId]] = {}
+        for venue, objects in held.items():
+            for item in objects:
+                holders.setdefault(id(item), set()).add(venue)
         for venues in holders.values():
             if len(venues) == 1:
                 continue

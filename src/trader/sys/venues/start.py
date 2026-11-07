@@ -38,10 +38,12 @@ other venue (line 1642):
 A registry is started only once it is FINALIZED (``VenueRegistry.finalize``; one built from
 bundles is FINALIZED at construction) and not closed. A venue FAILED at finalize (Root/UID
 2026-11-07 09:24: its genuine lanes or Guard could not be built) has no lane: before S0 it gets
-one UNKNOWN record (``FINALIZE:<fault>``) and HALTED for each of its declared books, it is never
-read, protected or cancelled here (no protective actor exists for it in this process: its
-resting exchange-side protection stays as placed), its account port keeps serving its seed in
-full (MV-0), and every other venue runs its own lane exactly as before.
+one UNKNOWN record (``FINALIZE:<fault>``, plus ``:UNSEEDED=<books>`` for its declared books that
+have no reconciled account) and HALTED for each of its declared books, it is never read,
+protected or cancelled here (no protective actor exists for it in this process: its resting
+exchange-side protection stays as placed), its account port keeps serving the seed of each seeded
+book in full (MV-0; an unseeded book answers None, so its exposure is not counted: the reason
+says so), and every other venue runs its own lane exactly as before.
 
 Nothing here sets live authority (``live_venues`` only says which venues a durable
 LiveAuthorization may resume on, judged once when ``run`` ends: a venue that clears UNKNOWN later
@@ -262,13 +264,17 @@ class VenueStart:
 
     def _record_failures(self) -> None:
         """Before S0: each venue FAILED at finalize (``VenueBuildState.FAILED``), in ``VenueId``
-        order, is UNKNOWN with reason ``FINALIZE:<fault>`` and HALTED for each declared book (no
-        reconciliation and no protective actor exists for it in this process)."""
+        order, is UNKNOWN with reason ``FINALIZE:<fault>`` (``:UNSEEDED=<books>`` added when a
+        declared book has no reconciled account: its exposure is not counted) and HALTED for each
+        declared book (no reconciliation and no protective actor exists for it in this
+        process)."""
         finalization = self._registry.finalization
         if finalization is None:  # VenueStart takes a FINALIZED registry only
             return
         for venue, failure in finalization.failed.items():
-            self._mark_unknown(venue, f"FINALIZE:{failure.fault.value}")
+            unseeded = ",".join(book.value for book in failure.unseeded)
+            reason = f"FINALIZE:{failure.fault.value}"
+            self._mark_unknown(venue, f"{reason}:UNSEEDED={unseeded}" if unseeded else reason)
             for book in self._registry.books(venue):
                 self.report.states[(book, venue)] = StartState.HALTED
 

@@ -12,10 +12,15 @@ The problem: the genuine Guard needs the Engine, and the Engine needs ``RuntimeI
 ``VenueSources.account`` is exactly ``registry.account_port(venue)``. The SAME registry is staged
 (parts, seeded readers and ports made once), the Engine is built over those ports, and one
 ``finalize`` installs each venue's genuine lanes and Guard. A venue whose finisher is missing,
-raises or returns something refused is FAILED: still connected, its seed counted in full, UNKNOWN
+raises or returns something refused is FAILED: still connected, the seed of each seeded book
+counted in full (an unseeded declared book is recorded in ``VenueFailure.unseeded``), UNKNOWN
 for the process lifetime, never given a dummy or another venue's lanes; the other venues start
 on their own. The ``check_*`` functions also run against their mutants
-(test_mv21_mutations.py), so each signals a failure with an AssertionError only.
+(test_mv21_staged_mutations.py), so each signals a failure with an AssertionError only.
+
+Review of 1b1b90771 (2026-11-07): S6b (a finalize from inside the read of the caller's mapping
+is a refused reentry), S10b (a lane, like a Guard, is one venue's alone: SHARED_PART), the
+unseeded books in S8, S9 and S12, and the legacy ``parts`` container note in S16.
 
 Test doubles (``FakeLane``, ``FakeGuard``, ``_Engine``) are test code; S17 checks that the
 product registry builds no lane or Guard of its own.
@@ -23,7 +28,7 @@ product registry builds no lane or Guard of its own.
 
 import ast
 import asyncio
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from functools import partial
 from pathlib import Path
@@ -400,6 +405,87 @@ def test_reentrant_finalize_is_refused_and_fails_only_that_venue() -> None:
         registry.close()
 
 
+class _ReentrantFinishers(Mapping[VenueId, VenueFinisher]):
+    """Caller code that calls ``finalize`` again while ``finalize`` reads it (reading a mapping
+    runs its ``__iter__``); ``propagate`` lets the inner refusal escape the read."""
+
+    def __init__(
+        self, registry: VenueRegistry, chosen: Mapping[VenueId, VenueFinisher], *, propagate: bool
+    ) -> None:
+        self._registry = registry
+        self._chosen = dict(chosen)
+        self._propagate = propagate
+        self.inner: list[str] = []
+
+    def __getitem__(self, venue: VenueId) -> VenueFinisher:
+        return self._chosen[venue]
+
+    def __len__(self) -> int:
+        return len(self._chosen)
+
+    def __iter__(self) -> Iterator[VenueId]:
+        try:
+            self._registry.finalize(self._chosen)
+        except RuntimeError as error:
+            self.inner.append(str(error))
+            if self._propagate:
+                raise
+        else:
+            self.inner.append("NOT_REFUSED")
+        return iter(self._chosen)
+
+
+def _counted(world: World, calls: dict[VenueId, int]) -> dict[VenueId, VenueFinisher]:
+    """Every venue's genuine finisher, each call counted in ``calls``."""
+
+    def count(venue: VenueId) -> VenueFinisher:
+        genuine = finisher(world, venue)
+
+        def build(parts: VenueParts) -> VenueFinished:
+            calls[venue] = calls.get(venue, 0) + 1
+            return genuine(parts)
+
+        return build
+
+    return {venue: count(venue) for venue in VENUES}
+
+
+def check_finalize_is_one_time_while_it_reads_its_finishers() -> None:
+    """The phase is FINALIZING before ``finalize`` first reads the caller's mapping: a finalize
+    from inside that read is a refused reentry, every finisher runs exactly once and the outer
+    commit is the only one; a read that raises leaves the registry STAGED with no finisher run,
+    and a correct finalize may follow. Mutation M21-S9 reads the mapping while still STAGED."""
+    world = make_world()
+    registry = staged_registry(world)
+    calls: dict[VenueId, int] = {}
+    swallowed = _ReentrantFinishers(registry, _counted(world, calls), propagate=False)
+    try:
+        result = _finalize(registry, swallowed)
+        assert swallowed.inner == ["VENUE_REGISTRY_FINALIZING"], swallowed.inner
+        assert calls == dict.fromkeys(VENUES, 1), f"a finisher ran more than once: {calls}"
+        assert registry.finalization is result
+        assert result.ready == VENUES
+        assert registry.phase is RegistryPhase.FINALIZED
+    finally:
+        registry.close()
+    again = staged_registry(world)
+    never: dict[VenueId, int] = {}
+    raised = _ReentrantFinishers(again, _counted(world, never), propagate=True)
+    try:
+        refused(lambda: again.finalize(raised), RuntimeError, "VENUE_REGISTRY_FINALIZING")
+        assert raised.inner == ["VENUE_REGISTRY_FINALIZING"], raised.inner
+        assert never == {}
+        assert again.phase is RegistryPhase.STAGED
+        assert again.finalization is None
+        assert _finalize(again, finishers(world)).ready == VENUES
+    finally:
+        again.close()
+
+
+def test_finalize_is_one_time_while_it_reads_its_finishers() -> None:
+    check_finalize_is_one_time_while_it_reads_its_finishers()
+
+
 # --- S7 ---------------------------------------------------------------------------------------
 
 
@@ -536,6 +622,10 @@ def check_failed_venues_keep_their_seed_exposure() -> None:
             KRAKEN: (FinalizeFault.FINISH_RAISED, "RuntimeError"),
         }
         assert tuple(result.failed) == FAILED_THREE
+        # LIVE is seeded and counts in full; PAPER is declared without a seed: not counted, and
+        # recorded so (MV-0 holds for the seeded books only).
+        unseeded = {venue: failure.unseeded for venue, failure in result.failed.items()}
+        assert unseeded == dict.fromkeys(FAILED_THREE, (RiskBook.PAPER,)), unseeded
         assert registry.unknown == frozenset(FAILED_THREE), "FAILED venues not UNKNOWN at once"
         assert tuple(bundle.venue for bundle in registry.bundles()) == (BINANCE,)
         assert registry.accounts is rooted.accounts
@@ -592,7 +682,7 @@ def check_a_failed_venue_does_not_stop_the_others() -> None:
         assert _venue_steps(world, BINANCE) == LANE
         assert world.ledgers[BINANCE].protected()
         for venue in FAILED_THREE:
-            reason = f"FINALIZE:{result.failed[venue].fault.value}"
+            reason = f"FINALIZE:{result.failed[venue].fault.value}:UNSEEDED=PAPER"
             assert (report.venues[venue].unknown, report.venues[venue].reason) == (True, reason)
             assert f"{venue.value}:UNKNOWN:{reason}" in report.reasons
             assert _venue_steps(world, venue) == []
@@ -652,12 +742,98 @@ def check_a_guard_shared_by_two_venues_fails_both() -> None:
             assert returned is not None
             assert returned.guard is shared
         assert registry.unknown == {BYBIT, OKX}
+        _no_ready_part_returned(registry, result)
     finally:
         registry.close()
 
 
 def test_a_guard_shared_by_two_venues_fails_both() -> None:
     check_a_guard_shared_by_two_venues_fails_both()
+
+
+def _no_ready_part_returned(registry: VenueRegistry, result: RegistryFinalization) -> None:
+    """No READY venue's Guard or lane is in a refused ``returned`` (its owner disposes those)."""
+    ready = {
+        id(item) for bundle in registry.bundles() for item in (bundle.guard, *bundle.lanes.values())
+    }
+    for failure in result.failed.values():
+        returned = failure.returned
+        if returned is None:
+            continue
+        held: object = returned.lanes  # a refused result's lanes may be anything
+        lanes = dict(held) if isinstance(held, Mapping) else {}
+        given = {id(returned.guard), *(id(lane) for lane in lanes.values())}
+        assert not ready & given, f"{failure.venue.value}'s refused result holds a READY part"
+
+
+def _keeping(world: World, built: dict[VenueId, VenueFinished], venue: VenueId) -> VenueFinisher:
+    """The genuine finisher of ``venue``, its result kept in ``built``."""
+    genuine = finisher(world, venue)
+
+    def build(parts: VenueParts) -> VenueFinished:
+        built[venue] = genuine(parts)
+        return built[venue]
+
+    return build
+
+
+def check_a_lane_returned_for_two_venues_fails_the_ready_holder() -> None:
+    """A lane is one venue's alone, as a Guard is. OKX's finisher returns Binance's very lane
+    objects (LANES_REFUSED on OKX: Binance's plans): Binance, which would be READY holding them,
+    fails SHARED_PART. Kraken's returns Bybit's lane as its guard (GUARD_REFUSED): Bybit fails
+    SHARED_PART. Every other venue is READY, and no READY venue's lane or Guard is ever in a
+    refused ``returned``. Mutation M21-S10 checks the guards only (M21-S7 drops the check)."""
+    world = make_world()
+    registry = staged_registry(world)
+    built: dict[VenueId, VenueFinished] = {}
+
+    def okx(_parts: VenueParts) -> VenueFinished:
+        return VenueFinished(lanes=dict(built[BINANCE].lanes), guard=FakeGuard(OKX))
+
+    try:
+        result = _finalize(
+            registry,
+            {**finishers(world), BINANCE: _keeping(world, built, BINANCE), OKX: okx},
+        )
+        assert result.ready == (BYBIT, KRAKEN), result
+        assert {venue: failure.fault for venue, failure in result.failed.items()} == {
+            BINANCE: FinalizeFault.SHARED_PART,
+            OKX: FinalizeFault.LANES_REFUSED,
+        }
+        assert result.failed[BINANCE].error == "VENUE_REGISTRY_SHARED_PART"
+        assert result.failed[BINANCE].returned is built[BINANCE]
+        returned = result.failed[OKX].returned
+        assert returned is not None
+        assert returned.lanes[BOOK] is built[BINANCE].lanes[BOOK]
+        assert registry.unknown == {BINANCE, OKX}
+        _no_ready_part_returned(registry, result)
+    finally:
+        registry.close()
+    registry = staged_registry(world)
+    built.clear()
+
+    def kraken(parts: VenueParts) -> VenueFinished:
+        lane = built[BYBIT].lanes[BOOK]
+        return VenueFinished(
+            lanes=fake_lanes(world, KRAKEN, parts, (BOOK,)), guard=cast("GuardJobs", lane)
+        )
+
+    try:
+        result = _finalize(
+            registry, {**finishers(world), BYBIT: _keeping(world, built, BYBIT), KRAKEN: kraken}
+        )
+        assert result.ready == (BINANCE, OKX), result
+        assert {venue: failure.fault for venue, failure in result.failed.items()} == {
+            BYBIT: FinalizeFault.SHARED_PART,
+            KRAKEN: FinalizeFault.GUARD_REFUSED,
+        }
+        _no_ready_part_returned(registry, result)
+    finally:
+        registry.close()
+
+
+def test_a_lane_returned_for_two_venues_fails_the_ready_holder() -> None:
+    check_a_lane_returned_for_two_venues_fails_the_ready_holder()
 
 
 # --- S11 --------------------------------------------------------------------------------------
@@ -739,6 +915,9 @@ def test_no_placeholder_result_is_installed() -> None:
         for venue, returned in kept.items():
             assert result.failed[venue].returned is returned, venue
         assert registry.unknown == set(VENUES)
+        # No venue has a seed here: every declared book is unseeded (nothing of it is counted).
+        assert all(failure.unseeded == (BOOK,) for failure in result.failed.values())
+        assert all(registry.accounts.account(BOOK, venue) is None for venue in VENUES)
     finally:
         registry.close()
 
@@ -930,7 +1109,14 @@ def test_legacy_build_registry_is_unchanged_and_equals_stage_then_finalize() -> 
     """``build_registry`` keeps its behaviour (FINALIZED at construction, every venue READY, its
     own exceptions); staging the same fields and finalizing with the same factories gives the
     same venues, alarms, part types, served seeds and the very lane and Guard objects the
-    factories made."""
+    factories made.
+
+    One difference is deliberate and not covered by "equals": in the legacy path
+    ``registry.parts(v)`` is a NEW ``VenueParts`` container (stable per registry) whose every
+    field is the bundle's own object, NOT the container ``build_registry`` handed to
+    ``spec.lanes``/``spec.guard`` (``==`` holds, ``is`` does not). Only the staged path
+    guarantees ``parts(v) is`` the finisher's argument (S4); no consumer may rely on container
+    identity in the legacy path."""
     world = make_world(seed={BYBIT: BYBIT_HOLDS_BTC})
     legacy = world.registry()
     staged = staged_registry(world)
@@ -957,6 +1143,7 @@ def test_legacy_build_registry_is_unchanged_and_equals_stage_then_finalize() -> 
             assert staged.build_state(venue) is VenueBuildState.READY
             assert all(getattr(view, name) is getattr(old, name) for name in BUNDLE_PARTS)
             assert view.locks is legacy.locks
+            assert legacy.parts(venue) is view  # a new container, but one per registry
             assert legacy.books(venue) == old.books == staged.books(venue) == new.books
             assert [type(getattr(new, name)) for name in BUNDLE_PARTS] == [
                 type(getattr(old, name)) for name in BUNDLE_PARTS

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from threading import get_ident
 from typing import TYPE_CHECKING, Final, cast
 
@@ -32,6 +33,7 @@ from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import OrderRecord, OrderState
+from trader_domain.venue_models import VenueScope
 
 if TYPE_CHECKING:
     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
@@ -57,10 +59,21 @@ _CONTEXT_METHODS: Final = tuple(
 )
 
 
+@dataclass(frozen=True, slots=True)
+class _RecordsActor:
+    engine: ExecEngine
+    writes: VenueWrites
+    face: GateFaceCore | BinanceTradeFace
+    contexts: StoreDispatchContexts
+    data: NativeGateData
+    plans: object
+    scope: VenueScope
+
+
 class NativeOrderRecords:
     """One service-bound actual PRIMARY snapshot reader and TX1 DATA producer."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0915 -- Keep one actual native owner graph and its original guards together.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -135,11 +148,16 @@ class NativeOrderRecords:
         self._runtime: AsyncOmsRuntime | None = None
         self._reader_pool: ThreadPoolExecutor | None = None
         self._engine: ExecEngine | None = None
+        self._plans: object | None = None
+        self._actors: dict[ExecEngine, _RecordsActor] = {}
         self._recovery_task: asyncio.Task[object] | None = None
         self._check_face()
 
-    def _check_face(self) -> None:
-        writes, face = self._writes, self._face
+    def _check_face(self, actor: _RecordsActor | None = None) -> None:
+        writes = self._writes if actor is None else actor.writes
+        face = self._face if actor is None else actor.face
+        contexts = self._contexts if actor is None else actor.contexts
+        data = self._data if actor is None else actor.data
         methods = tuple(method for cls, method in _FACE_METHODS if type(writes) is cls)
         if len(methods) != 1 or not native_method_matches(writes.submit_order, writes, methods[0]):
             raise ValueError("ORDER_RECORDS_ORIGINAL_FACE_REQUIRED")
@@ -156,22 +174,22 @@ class NativeOrderRecords:
         )
         if (
             face._clock is not self._clock
-            or face._contexts is not self._contexts
-            or self._contexts._owner is not self._writer
-            or self._contexts._clock is not self._clock
-            or self._contexts._boot_id != self._kernel_boot
-            or self._contexts._timeout_ms != self._store.journal_timeout_ms
-            or face._native_data is not self._data
-            or face._original_data is not self._data
-            or self._data._face is not face
-            or self._data._gate is not face._gate
-            or self._data._signed_slot is not self._machine._gate_slot
-            or self._data._signed_token is not self._machine._gate_token
+            or face._contexts is not contexts
+            or contexts._owner is not self._writer
+            or contexts._clock is not self._clock
+            or contexts._boot_id != self._kernel_boot
+            or contexts._timeout_ms != self._store.journal_timeout_ms
+            or face._native_data is not data
+            or face._original_data is not data
+            or data._face is not face
+            or data._gate is not face._gate
+            or data._signed_slot is not self._machine._gate_slot
+            or data._signed_token is not self._machine._gate_token
         ):
             raise ValueError("ORDER_RECORDS_NATIVE_FACE_CHANGED")
-        self._data._check()
+        data._check()
         for name, original in _CONTEXT_METHODS:
-            if not native_method_matches(getattr(self._contexts, name), self._contexts, original):
+            if not native_method_matches(getattr(contexts, name), contexts, original):
                 raise ValueError("ORDER_RECORDS_ORIGINAL_CONTEXT_REQUIRED")
         for original, name in originals:
             if not native_method_matches(getattr(face, name), face, original):
@@ -199,8 +217,9 @@ class NativeOrderRecords:
             raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
         if (
             engine._orders is not self
+            or engine._plans is not self._plans
             or engine._settlement is not runtime
-            or runtime._engine is not engine
+            or engine not in runtime._engine_actors
             or runtime._orders is not self
             or runtime._reads._pool is not self._reader_pool
             or engine._machine_port is not self
@@ -214,6 +233,24 @@ class NativeOrderRecords:
             or engine._admission._repository is not self._financial.repository
         ):
             raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        for actor in self._actors.values():
+            self._check_face(actor)
+            bound = actor.engine
+            if (
+                bound._orders is not self
+                or bound._plans is not actor.plans
+                or bound._writes is not actor.writes
+                or bound._clock is not self._clock
+                or bound._boot_id != self._kernel_boot
+                or bound._journal is not native._journal
+                or bound._oms is not native._oms
+                or bound._outcomes is not native._publication
+                or bound._settlement is not runtime
+                or bound._machine_port is not self
+                or actor.face._scope != actor.scope
+                or bound not in runtime._engine_actors
+            ):
+                raise ValueError("ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_CHANGED")
 
     def bind_runtime(
         self, native: OmsRuntime, engine: ExecEngine, runtime: AsyncOmsRuntime
@@ -251,8 +288,95 @@ class NativeOrderRecords:
         )
         native._oms.bind_order_machine(self._machine)
         self._native, self._engine, self._runtime = native, engine, runtime
+        self._plans = engine._plans
         self._reader_pool = runtime._reads._pool
+        self._actors[engine] = _RecordsActor(
+            engine,
+            self._writes,
+            self._face,
+            self._contexts,
+            self._data,
+            engine._plans,
+            self._face._scope,
+        )
         engine.bind_order_machine(self)
+
+    def register_runtime_actor(
+        self, native: OmsRuntime, engine: ExecEngine, runtime: AsyncOmsRuntime
+    ) -> None:
+        """Bind another concrete scope to the same canonical machine/token lifetime."""
+        self._check()
+        if (
+            native is not self._native
+            or runtime is not self._runtime
+            or engine in self._actors
+            or type(engine) is not ExecEngine
+            or engine._orders is not self
+            or engine._clock is not self._clock
+            or engine._journal is not native._journal
+            or engine._oms is not native._oms
+            or engine._outcomes is not native._publication
+            or engine._boot_id != self._kernel_boot
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+            or runtime._users
+        ):
+            raise ValueError("ORDER_RECORDS_SAME_NATIVE_ACTOR_ROOT_REQUIRED")
+        writes = engine._writes
+        face: GateFaceCore | BinanceTradeFace
+        if type(writes) in (BybitTradeFace, OkxTradeFace):
+            face = cast("BybitTradeFace | OkxTradeFace", writes)._core
+        elif type(writes) is BinanceTradeFace:
+            face = writes
+        else:
+            raise ValueError("ORDER_RECORDS_NATIVE_FACE_PRODUCER_REQUIRED")
+        scope, contexts = face._scope, face._contexts
+        if (
+            type(scope) is not VenueScope
+            or any(actor.scope == scope for actor in self._actors.values())
+            or type(contexts) is not StoreDispatchContexts
+            or contexts._owner is not self._writer
+            or contexts._clock is not self._clock
+            or contexts._boot_id != self._kernel_boot
+            or contexts._bounds != engine._bounds
+            or self._engine is None
+            or engine._bounds != self._engine._bounds
+            or contexts._timeout_ms != self._store.journal_timeout_ms
+            or type(face._gate) is not SignedVenueClient
+        ):
+            raise ValueError("ORDER_RECORDS_UNIQUE_NATIVE_ACTOR_SCOPE_REQUIRED")
+        data = NativeGateData(face._gate, self._clock)
+        channel, token = self._machine._gate_channel(self._token)
+        data.bind_signed_channel(channel, token)
+        face.bind_native_data(data)
+        actor = _RecordsActor(engine, writes, face, contexts, data, engine._plans, scope)
+        self._check_face(actor)
+        self._actors[engine] = actor
+        engine.bind_order_machine(self)
+
+    def check_engine(self, engine: ExecEngine) -> None:
+        """Check a captured actual actor, never admit one by value or name."""
+        self._check()
+        actor = self._actors.get(engine)
+        if actor is None:
+            raise ValueError("ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_REQUIRED")
+        self._check_face(actor)
+        if (
+            engine._orders is not self
+            or engine._plans is not actor.plans
+            or engine._writes is not actor.writes
+            or engine._settlement is not self._runtime
+            or actor.scope != actor.face._scope
+        ):
+            raise ValueError("ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_CHANGED")
+
+    def _task_actor(self) -> _RecordsActor:
+        runtime = self._runtime
+        if runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        engine = runtime.task_engine()
+        self.check_engine(engine)
+        return self._actors[engine]
 
     def begin_recovery(self, engine: ExecEngine) -> None:
         from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415 -- Actual registered Engine task, not a caller proof.
@@ -261,25 +385,44 @@ class NativeOrderRecords:
         task = asyncio.current_task()
         runtime = engine._settlement
         if (
-            engine is not self._engine
+            engine not in self._actors
             or engine._submitted
             or type(runtime) is not AsyncOmsRuntime
-            or runtime._engine is not engine
+            or engine not in runtime._engine_actors
             or runtime._orders is not self
             or task is None
             or task not in runtime._users
+            or runtime._users[task][2] is not engine
             or self._recovery_task is not None
         ):
             raise ValueError("ORDER_RECORDS_EXCLUSIVE_STARTUP_REQUIRED")
         self._machine._begin_recovery(self._token)
         self._recovery_task = task
 
+    def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:
+        """Restrict restart effects to this actual native face's complete scope."""
+        self._check()
+        runtime = self._runtime
+        task = asyncio.current_task()
+        if (
+            engine not in self._actors
+            or runtime is None
+            or task is None
+            or task not in runtime._users
+            or runtime._users[task][2] is not engine
+            or engine._submitted
+            or type(record) is not DispatchRecord
+        ):
+            raise ValueError("ORDER_RECORDS_ACTUAL_RECOVERY_ACTOR_REQUIRED")
+        self.check_engine(engine)
+        return record.scope == self._actors[engine].scope
+
     def end_recovery(self, engine: ExecEngine) -> None:
         from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415 -- Retain the actual callback lifetime.
 
         runtime = engine._settlement
         if (
-            engine is not self._engine
+            engine not in self._actors
             or type(runtime) is not AsyncOmsRuntime
             or asyncio.current_task() is not self._recovery_task
         ):
@@ -316,16 +459,17 @@ class NativeOrderRecords:
 
     def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
         self._check()
-        engine, runtime = self._engine, self._runtime
+        actor = self._task_actor()
+        engine, runtime = actor.engine, self._runtime
         if (
-            engine is None
-            or runtime is None
+            runtime is None
             or (runtime._closed and asyncio.current_task() not in runtime._users)
             or self._recovery_task is not None
             or type(record) is not DispatchRecord
             or type(admitted) is not NativeAdmittedEntry
             or admitted._owner is not engine._admission
             or record.key.purpose is not DispatchPurpose.PRIMARY
+            or record.scope != actor.scope
             or record.client_id is None
             or record.quantity is None
         ):
@@ -341,7 +485,38 @@ class NativeOrderRecords:
             pre_dispatch_position=None,
             state=OrderState.CREATED,
         )
-        return admitted.commit_order(record, seed)
+        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
+
+        plans = actor.plans
+        if type(plans) is not NativeMarketPlans:
+            # Original memory/simulation compositions carry no native plan claim.
+            return admitted.commit_order(record, seed)
+        for operation, original in (
+            (plans.retain_dispatch, NativeMarketPlans.retain_dispatch),
+            (plans.take_dispatch_origin, NativeMarketPlans.take_dispatch_origin),
+        ):
+            if not native_method_matches(operation, plans, original):
+                raise ValueError("ORDER_RECORDS_ORIGINAL_PLAN_PRODUCER_REQUIRED")
+        approval = admitted.approval
+        if approval is None:
+            raise ValueError("ORDER_RECORDS_PLAN_APPROVAL_REQUIRED")
+        # Consume on the original Engine task, before the complete native TX1 worker.
+        origin = plans.take_dispatch_origin(engine, approval, record)
+        staged = self._machine._stage_plan_origin(
+            self._token, admitted._prepared, record, seed, origin
+        )
+        try:
+            result = admitted.commit_order(record, seed)
+        except BaseException as primary:
+            try:
+                self._machine._retire_plan_origin(staged)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve primary failure and separate owned retirement uncertainty.
+                raise BaseExceptionGroup(
+                    "native plan completion and retirement failed", [primary, cleanup]
+                ) from None
+            raise
+        self._machine._retire_plan_origin(staged)
+        return result
 
     async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
         self._check()
@@ -376,8 +551,15 @@ class NativeOrderRecords:
         self._check_read_worker(key)
         if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.PRIMARY:
             raise ValueError("ORDER_RECORDS_PRIMARY_ONLY")
-        engine = self._engine
-        if self._recovery_task is not None and (engine is None or engine._submitted):
+        call = self._runtime._read_call if self._runtime is not None else None
+        if call is None or call.engine is None:
+            raise ValueError("ORDER_RECORDS_CAPTURED_READ_ACTOR_REQUIRED")
+        self.check_engine(call.engine)
+        if self._recovery_task is not None and call.engine._submitted:
             raise ValueError("ORDER_RECORDS_EXCLUSIVE_STARTUP_REQUIRED")
-        self._data.take(key)  # Drop bounded raw reply only; the writer owns the compact sign slot.
-        return self._machine._read_owned(self._token, key)
+        actor = self._actors[call.engine]
+        actor.data.take(key)  # Optional raw reply only; native writer owns the shared sign slot.
+        order = self._machine._read_owned(self._token, key)
+        if order.scope != actor.scope:
+            raise ValueError("ORDER_RECORDS_PERSISTED_ACTOR_SCOPE_CHANGED")
+        return order

@@ -42,6 +42,7 @@ from trader.execution.engine import (
     ExecStatus,
     ExecTiming,
     Occupancy,
+    OrderRecords,
     acceptance_bounds,
     request_id,
     stored_horizon_ns,
@@ -310,6 +311,7 @@ class Rig:
         order_state: OrderState | None = None,
         occupancy: Occupancy | None = None,
         intake: IntentIntake | None = None,
+        orders: OrderRecords | None = None,
     ) -> ExecEngine:
         return ExecEngine(
             clock=self.clock,
@@ -319,7 +321,7 @@ class Rig:
             admission=self.admission,
             plans=self.plans,
             uncertainty=self.uncertainty,
-            orders=Orders(self.runtime.journal, order_state),
+            orders=Orders(self.runtime.journal, order_state) if orders is None else orders,
             oms=self.publisher,
             outcomes=self.publisher,
             occupancy=Vacant() if occupancy is None else occupancy,
@@ -1266,4 +1268,54 @@ def test_final_plan_observer_sees_actual_shaped_request_and_never_commits(
         asyncio.run(run())
         assert current.stored() is None
         assert current.admission.committed == []
+        assert current.gate.calls == []
+
+
+def test_scoped_recovery_filter_precedes_original_primary_outcome_and_release(
+    tmp_path: Path,
+) -> None:
+    """DATA scope port over the real journal; no native actor/financial authority proof."""
+    from trader.execution.engine import AdmittedEntry  # noqa: PLC0415
+
+    class ForeignLane(Orders):
+        def __init__(self, journal: DbJournal) -> None:
+            super().__init__(journal, OrderState.CREATED)
+            self.seen: list[tuple[ExecEngine, DispatchRecord]] = []
+            self.lifetime: list[str] = []
+
+        def begin_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("begin")
+
+        def end_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("end")
+
+        def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:
+            self.seen.append((engine, record))
+            return False
+
+        def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
+            del admitted, record
+            raise AssertionError("recovery must not commit")
+
+        async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
+            del record, deadline_ns
+            raise AssertionError("recovery must not claim")
+
+    with engine_rig(tmp_path) as current:
+        journal = current.runtime.journal
+        record = make_record()
+        journal.reserve(record)
+        port = ForeignLane(journal)
+        engine = current.engine(orders=port)
+        engine.bind_order_machine(port)
+        before = journal.record(record.key)
+        assert asyncio.run(engine.resume()) == ()
+        assert port.seen == [(engine, record)]
+        assert port.lifetime == ["begin", "end"]
+        assert journal.record(record.key) == before
+        assert journal.dispatch_state(record.key) == "CREATED"
+        assert current.publisher.acknowledged == []
+        assert current.publisher.outcomes == []
         assert current.gate.calls == []

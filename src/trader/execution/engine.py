@@ -275,6 +275,7 @@ class NativeOrderMachinePort(OrderRecords, AsyncDispatchClaim, Protocol):
     def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None: ...
     def begin_recovery(self, engine: "ExecEngine") -> None: ...
     def end_recovery(self, engine: "ExecEngine") -> None: ...
+    def owns_recovery(self, engine: "ExecEngine", record: DispatchRecord) -> bool: ...
 
 
 class OrderAcknowledger(Protocol):
@@ -1074,6 +1075,9 @@ class ExecEngine:
                 or record.journal_source != "DB"
             ):
                 continue
+            port = self._machine_port
+            if port is not None and not port.owns_recovery(self, record):
+                continue
             lock = self._locks.setdefault(record.instrument, asyncio.Lock())
             async with lock:
                 state = self._journal.dispatch_state(key)
@@ -1081,7 +1085,9 @@ class ExecEngine:
                     reports.append(await self._settle_never_sent(record))
                 elif state == "SENT":
                     reports.append(self._unknown(record))
-        if self._twap is not None:
+        if self._twap is not None and self._machine_port is None:
+            # The legacy restart is global. A scoped native actor must not end
+            # another lane's durable schedules; these remain held for its owner.
             self._twap.restart()
         return tuple(reports)
 
@@ -1115,6 +1121,9 @@ class ExecEngine:
                 continue
             record = self._journal.record(key)
             if type(record) is not DispatchRecord or record.key != key:
+                continue
+            port = self._machine_port
+            if port is not None and not port.owns_recovery(self, record):
                 continue
             lock = self._locks.setdefault(record.instrument, asyncio.Lock())
             async with lock:

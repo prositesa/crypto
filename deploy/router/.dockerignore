@@ -19,3 +19,9 @@
 !safe-box-wheels/
 !safe-box-wheels/*.whl
 !safe-box-wheels/safebox.lock
+!core-builder-subsets.json
+!sbox-bootstrap/
+# Re-exclude children after admitting traversal, then allow only the two fixed leaves.
+sbox-bootstrap/*
+!sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+!sbox-bootstrap/source.json

@@ -13,10 +13,13 @@ HANDSHAKE_SLOTS) no longer than the frame deadline.
 
 from __future__ import annotations
 
+import array
+import os
 import select
 import socket
 import struct
 import threading
+from contextlib import suppress
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
@@ -37,6 +40,9 @@ from trader_safebox.gate.peers import PeerPolicy, SocketPolicy, socket_policy
 _CREDENTIALS = struct.Struct("3i")
 _NS_PER_MS = 1_000_000
 _NS_PER_S = 1_000_000_000
+
+
+_ROOT_IMPORT_DESCRIPTORS = 3
 
 
 class AdmissionError(ValueError):
@@ -107,6 +113,49 @@ class AcceptedConnection:
         self._owner.require_active(self)
         self._raw.settimeout(timeout_s)
         return self._raw.recv(count)
+
+    def receive_import_piece(self, count: int, timeout_s: float) -> tuple[bytes, tuple[int, ...]]:
+        """Only native root.sock import framing may obtain owned readonly metadata FDs.
+
+        Roles/descriptor types are checked by the import owner. Every recvmsg is
+        ancillary-aware, so extra/late rights cannot be silently discarded. A
+        malformed control message closes every integer descriptor actually read.
+        """
+        self._owner.require_active(self)
+        if self._owner.policy.name != "root.sock" or self.uid != 0 or self.pid <= 0:
+            raise AdmissionError("root import transport unavailable")
+        self._raw.settimeout(timeout_s)
+        data, controls, flags, _address = self._raw.recvmsg(
+            count,
+            socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * array.array("i").itemsize),
+            socket.MSG_CMSG_CLOEXEC,
+        )
+        descriptors: list[int] = []
+        invalid = bool(flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC))
+        try:
+            for level, kind, value in controls:
+                if (level, kind) != (socket.SOL_SOCKET, socket.SCM_RIGHTS):
+                    invalid = True
+                    continue
+                rights = array.array("i")
+                usable = len(value) - len(value) % rights.itemsize
+                rights.frombytes(value[:usable])
+                descriptors.extend(rights)
+                invalid |= usable != len(value)
+            if (
+                invalid
+                or len(descriptors) > _ROOT_IMPORT_DESCRIPTORS
+                or len(set(descriptors)) != len(descriptors)
+            ):
+                raise AdmissionError("root import control refused")  # noqa: TRY301 -- Close all received native descriptors before propagating refusal.
+            for descriptor in descriptors:
+                os.set_inheritable(descriptor, False)  # noqa: FBT003 -- Native API is positional-only; never inherit received custody.
+            return data, tuple(descriptors)
+        except BaseException:
+            for descriptor in descriptors:
+                with suppress(OSError):
+                    os.close(descriptor)
+            raise
 
     def send(self, data: bytes, timeout_s: float) -> None:
         """Write one complete reply frame; a failure is the caller's to close (SI5)."""

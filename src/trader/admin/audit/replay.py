@@ -13,10 +13,18 @@ import os
 import stat
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from trader.admin.audit.audit import Audit, AuditContext, now
-from trader.execution.ejournal import BOOT, MERGED_RESERVE_BYTES, MIB, StateDirectory
+from trader.execution.ejournal import (
+    BOOT,
+    MERGED_RESERVE_BYTES,
+    MIB,
+    EmergencyJournal,
+    JournalCustody,
+    StateDirectory,
+)
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.repos.base import load_row
 from trader.store.repos.models import DispatchRow
@@ -34,7 +42,7 @@ from trader_domain.exec_journal import (
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
@@ -267,7 +275,7 @@ class JournalArchive:
 
     def __init__(
         self,
-        directory: Path,
+        directory: Path | JournalCustody,
         owner: WriterThread,
         *,
         owner_uid: int,
@@ -284,14 +292,20 @@ class JournalArchive:
         self.capacity = prealloc_mb * MIB
         self.owner, self.current_boot_id, self.retain_days = owner, current_boot_id, retain_days
         self.replay = EmergencyReplay(owner, db_timeout_ms=db_timeout_ms)
-        self._root = StateDirectory(directory, owner_uid)
+        if type(directory) is JournalCustody:
+            self._root, self._lock = directory.take(owner_uid)
+        else:
+            if not isinstance(directory, Path):
+                raise ValueError("archive native path or custody required")
+            self._root, self._lock = StateDirectory(directory, owner_uid), -1
+        directory = self._root.path
         self._archive: StateDirectory | None = None
-        self._lock = -1
         self._counter = 0
         self._merged_run: set[str] = set()
         self._mutex = threading.RLock()
         try:
-            self._lock = self._root.acquire(".journal.lock")
+            if self._lock < 0:
+                self._lock = self._root.acquire(".journal.lock")
             try:
                 os.mkdir("archive", PRIVATE_DIRECTORY_MODE, dir_fd=self._root.fd)
                 os.fsync(self._root.fd)
@@ -307,6 +321,115 @@ class JournalArchive:
         if self._archive is None:
             raise SinkFailureError("ARCHIVE_CLOSED")
         return self._archive
+
+    def _boot_inventory(self, spare_files: int) -> tuple[set[str], set[str]]:
+        if type(spare_files) is not int or spare_files < 0:
+            raise ValueError("native spare count required")
+        self._root.check()
+        self._root.file_check(".journal.lock", self._lock)
+        fixed = {
+            ".journal.lock",
+            "archive",
+            "control-notes.ejc",
+            ".control-notes.head",
+            ".control-notes.lock",
+            *(f".spare-{i}.ejl" for i in range(spare_files)),
+        }
+        names = set(os.listdir(self._root.fd))  # noqa: PTH208 -- Pinned native FD.
+        if not fixed <= names:
+            raise SinkFailureError("BOOT_EXISTING_INVENTORY_REQUIRED")
+        journals = names - fixed
+        for name in journals:
+            _archive_name(name)
+        historical = {name for name in journals if name != self.current_boot_id + ".ejl"}
+        for name in os.listdir(self.directory.fd):  # noqa: PTH208 -- Pinned native FD.
+            if name.endswith(".merged.ejl"):
+                historical.add(_archive_name(name, suffix=".merged.ejl") + ".ejl")
+            elif ".raw-" not in name and not (
+                name.startswith(".copy-") and name.endswith(".pending")
+            ):
+                raise SinkFailureError("BOOT_ARCHIVE_INVENTORY_REFUSED")
+        if not journals and not historical:
+            raise SinkFailureError("BOOT_HISTORY_REQUIRED")
+        for i in range(spare_files):
+            name = f".spare-{i}.ejl"
+            fd = self._root.file(name, os.O_RDONLY)
+            try:
+                data = os.pread(fd, self.capacity + 1, 0)
+                self._root.file_check(name, fd)
+                if len(data) != self.capacity or any(data):
+                    raise SinkFailureError("BOOT_SPARE_REFUSED")
+            finally:
+                os.close(fd)
+        return journals, historical
+
+    def _verify_boot_sources(self, journals: set[str]) -> None:
+        for name in sorted(journals):
+            fd = self._open(self._root, name, writing=False)
+            if fd is None:
+                raise SinkFailureError("BOOT_HISTORY_CHANGED")
+            try:
+                data = self._read(self._root, name, fd, readonly=False, links=(1, 2))
+                original, _marker = self._original(name, data)
+                if not ej_chain_verify(original).verified:
+                    raise SinkFailureError("BOOT_CHAIN_REFUSED")
+                replay = self.replay.merge(name, original)
+                if not replay.verified or replay.unresolved_keys:
+                    raise SinkFailureError("BOOT_REPLAY_REFUSED")
+            finally:
+                os.close(fd)
+
+    def recover_existing(
+        self,
+        *,
+        spare_files: int,
+        validate_companions: Callable[[StateDirectory], None],
+    ) -> tuple[ArchiveReceipt, ...]:
+        """Whole existing inventory/replay checkpoint; no current creation or pruning.
+
+        The mandatory callback only aborts on actual companion custody/codec failure;
+        it supplies no permission. Unknown artifacts stay preserved and refuse.
+        """
+        with self._mutex:
+            journals, historical = self._boot_inventory(spare_files)
+            validate_companions(self._root)
+            self._verify_boot_sources(journals)
+            receipts = []
+            for name in sorted(historical):
+                self._root.file_check(".journal.lock", self._lock)
+                receipts.append(self.finish(name))
+            expected = {receipt.archive_name for receipt in receipts}
+            expected.update(receipt.raw_artifact for receipt in receipts if receipt.raw_artifact)
+            if set(os.listdir(self.directory.fd)) != expected:  # noqa: PTH208 -- Held native FD.
+                raise SinkFailureError("BOOT_UNRECEIPTED_ARTIFACT")
+            validate_companions(self._root)
+            self._root.file_check(".journal.lock", self._lock)
+            return tuple(receipts)
+
+    def prepare_current(
+        self,
+        *,
+        spare_files: int,
+        validate_companions: Callable[[StateDirectory], None],
+    ) -> EmergencyJournal:
+        """Verify/recover and allocate while retaining the same kernel flock."""
+        with self._mutex:
+            clock = self.owner.clock
+            self.recover_existing(spare_files=spare_files, validate_companions=validate_companions)
+            if self.owner.clock is not clock:
+                raise SinkFailureError("BOOT_CLOCK_CHANGED")
+            custody = JournalCustody.duplicate(self._root, self._lock)
+            try:
+                return EmergencyJournal(
+                    custody,
+                    self.current_boot_id,
+                    clock,
+                    owner_uid=self._root.owner_uid,
+                    prealloc_mb=self.capacity // MIB,
+                    spare_files=spare_files,
+                )
+            finally:
+                custody.close()
 
     def _check(
         self,

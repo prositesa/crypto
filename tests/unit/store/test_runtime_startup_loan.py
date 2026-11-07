@@ -1,7 +1,8 @@
 """E17 startup-only core Writer loan: actual core.db, actual WriterThread, deterministic holds.
 
 The loan waits unbounded and lock-free on the SAME opened native owner, revalidates that owner,
-Store and Clock on the Writer thread, and invokes its operation at most once.
+Store and Clock on the Writer thread, and invokes ``operation(owner, writer)`` at most once with
+that same owner (Root/UID decision F8), so a repository built on it runs inline in the job.
 """
 
 import asyncio
@@ -21,6 +22,7 @@ from tests.unit.store.runtime_support import (
 )
 from trader.store import DatabaseSettings
 from trader.store.connection import WriterConnection
+from trader.store.repos.events import Outbox
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.clock import ManualClock
@@ -45,17 +47,19 @@ def _owner(runtime: ExecutionStoreRuntime) -> WriterThread:
 
 
 class Recorder:
-    """The startup operation: counts its runs and checks it ran on the owner's own connection."""
+    """The startup operation: counts its runs and records the owner and connection it got."""
 
     def __init__(self, owner: WriterThread) -> None:
         self.owner = owner
         self.calls = 0
+        self.owners: list[WriterThread] = []
         self.owned: list[bool] = []
         self.result = object()
 
-    def __call__(self, writer: WriterConnection) -> object:
+    def __call__(self, owner: WriterThread, writer: WriterConnection) -> object:
         self.calls += 1
-        self.owned.append(self.owner.audit_connection_is_owned(writer))
+        self.owners.append(owner)
+        self.owned.append(owner.audit_connection_is_owned(writer))
         return self.result
 
 
@@ -81,6 +85,8 @@ def test_startup_call_waits_lock_free_and_runs_the_operation_once(
             assert operation.calls == 0
         assert loan.result() is operation.result
         assert operation.calls == 1
+        assert operation.owners == [owner]
+        assert operation.owners[0] is owner
         assert operation.owned == [True]
     finally:
         runtime.close()
@@ -127,7 +133,7 @@ def test_close_waits_for_the_running_startup_operation(runtime: ExecutionStoreRu
     entered, release = threading.Event(), threading.Event()
     result = object()
 
-    def operation(_writer: WriterConnection) -> object:
+    def operation(_owner: WriterThread, _writer: WriterConnection) -> object:
         entered.set()
         assert release.wait(FUNCTIONAL_S)
         return result
@@ -162,13 +168,15 @@ def test_startup_call_before_open_after_close_and_without_an_operation(
     seen: list[WriterConnection] = []
     try:
         with pytest.raises(WriterClosedError, match=r"^EXECUTION_STORE_NOT_OPEN$"):
-            runtime.startup_call(seen.append)
+            runtime.startup_call(lambda _owner, writer: seen.append(writer))
         runtime.open_writer(core_settings, wait_for_dead_holder=True)
         with pytest.raises(TypeError, match=r"^STORE_STARTUP_OPERATION_REQUIRED$"):
-            runtime.startup_call(cast("Callable[[WriterConnection], object]", object()))
+            runtime.startup_call(
+                cast("Callable[[WriterThread, WriterConnection], object]", object())
+            )
         runtime.close()
         with pytest.raises(WriterClosedError, match=r"^EXECUTION_STORE_NOT_OPEN$"):
-            runtime.startup_call(seen.append)
+            runtime.startup_call(lambda _owner, writer: seen.append(writer))
     finally:
         runtime.close()
     assert seen == []
@@ -179,11 +187,97 @@ def test_operation_exception_propagates_unchanged_and_leaves_no_lock_held(
 ) -> None:
     failure = LookupError("startup operation failed")
 
-    def failing(_writer: WriterConnection) -> None:
+    def failing(_owner: WriterThread, _writer: WriterConnection) -> None:
         raise failure
 
     with pytest.raises(LookupError) as caught:
         runtime.startup_call(failing)
     assert caught.value is failure
-    assert runtime.startup_call(lambda _writer: 7) == 7
+    assert runtime.startup_call(lambda _owner, _writer: 7) == 7
     assert runtime.core_writer is _owner(runtime)
+
+
+def test_the_paired_loan_runs_a_repository_on_the_same_owner_inline_without_a_probe(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner = _owner(runtime)
+    bounds: list[int | None] = []
+    original_call = WriterThread.call
+
+    def recording_call(
+        self: WriterThread,
+        operation: Callable[[WriterConnection], object],
+        *,
+        wait_timeout_ms: int | None = None,
+    ) -> object:
+        bounds.append(wait_timeout_ms)
+        return original_call(self, operation, wait_timeout_ms=wait_timeout_ms)
+
+    def no_probe(_runtime: ExecutionStoreRuntime) -> WriterThread:
+        raise AssertionError("the loan must not use core_writer's finite probe")
+
+    monkeypatch.setattr(WriterThread, "call", recording_call)
+    monkeypatch.setattr(ExecutionStoreRuntime, "core_writer", property(no_probe))
+
+    def capture(loaned: WriterThread, writer: WriterConnection) -> tuple[object, ...]:
+        # The consumer's shape: a repository on the passed owner, its public call inline.
+        events = Outbox(loaned).read(after=0, limit=10)
+        same = loaned.call(lambda inner: inner is writer)
+        return (loaned, events, same, threading.current_thread().name)
+
+    loaned, events, same, thread = runtime.startup_call(capture)
+    assert loaned is owner
+    assert loaned is runtime.outbox.owner
+    assert events == ()
+    assert same is True
+    assert str(thread).startswith("store-writer")
+    # The loan's own submission and the two inline calls: no finite bound anywhere.
+    assert bounds == [None, None, None]
+
+
+def test_a_cancelled_waiter_neither_cancels_nor_repeats_the_loan(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    owner = _owner(runtime)
+    operation = Recorder(owner)
+
+    async def queued() -> None:
+        # The loop must run to start the waiter's thread: wait with a real tick (lesson 5).
+        for _ in range(FUNCTIONAL_JOURNAL_WAIT_MS):
+            if queued_jobs(owner) == 2:
+                return
+            await asyncio.sleep(0.001)
+        raise AssertionError("the loan never reached the Writer queue")
+
+    async def cancelled_waiter() -> None:
+        with HeldWriter(owner):
+            waiter = asyncio.create_task(asyncio.to_thread(runtime.startup_call, operation))
+            await queued()
+            waiter.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await waiter
+            assert operation.calls == 0
+        # The abandoned job still runs once on the same owner; nothing re-submits it.
+        wait_until(lambda: queued_jobs(owner) == 0)
+
+    asyncio.run(cancelled_waiter())
+    assert operation.calls == 1
+    assert operation.owners == [owner]
+    assert runtime.startup_call(lambda _owner, _writer: "next") == "next"
+    assert operation.calls == 1
+
+
+def test_a_retired_owner_refuses_the_loan_and_every_later_call(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    retained: list[WriterThread] = []
+    runtime.startup_call(lambda owner, _writer: retained.append(owner))
+    runtime.close()
+    (owner,) = retained
+    assert owner.closed
+    with pytest.raises(WriterClosedError, match=r"^WRITER_CLOSED$"):
+        owner.call(lambda _writer: None)
+    operation = Recorder(owner)
+    with pytest.raises(WriterClosedError, match=r"^EXECUTION_STORE_NOT_OPEN$"):
+        runtime.startup_call(operation)
+    assert operation.calls == 0

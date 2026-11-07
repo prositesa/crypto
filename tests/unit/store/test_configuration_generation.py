@@ -3,6 +3,8 @@
 The generation is DATA observed on the one Writer connection: its own config-write epoch (every
 execution, cached statements included), its schema epoch, and its PRAGMA data_version and
 schema_version (other connections' commits). Config rows are inserted only by these tests.
+A fresh observation is the Writer's own coalesced metadata job (Root/UID lease F3): never a write
+job, never queued behind finance, at most one queued or running.
 """
 
 import asyncio
@@ -11,7 +13,7 @@ import sqlite3
 import threading
 from collections.abc import Iterator
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -28,8 +30,11 @@ from trader.store import DatabaseSettings, core_database_settings
 from trader.store.authorizer import WriterAuthorizer
 from trader.store.connection import SqlValue, WriterConnection
 from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
-from trader.store.writer_thread import WriterClosedError
-from trader_domain.clock import NS_PER_MS, ManualClock
+from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
+
+if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
 
 INSERT = (
     "INSERT INTO config (key, version, class_tag, value_json, value_hash, actor, ts_utc_ns,"
@@ -40,7 +45,6 @@ INSERT_MANY = (
     "INSERT INTO config (key, version, class_tag, value_json, value_hash, actor, ts_utc_ns,"
     " audit_seq)  VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 )
-_SHORT_MS = 20
 
 
 class _RollbackError(Exception):
@@ -63,11 +67,12 @@ def _row(version: int) -> tuple[SqlValue, ...]:
 
 
 def _generation(runtime: ExecutionStoreRuntime) -> ConfigurationGeneration:
-    return runtime.startup_call(runtime.configuration_generation)
+    return runtime.startup_call(lambda _owner, writer: runtime.configuration_generation(writer))
 
 
 def _count(runtime: ExecutionStoreRuntime) -> SqlValue:
-    return runtime.startup_call(lambda writer: writer.query("SELECT count(*) FROM config"))[0][0]
+    rows = runtime.startup_call(lambda _owner, writer: writer.query("SELECT count(*) FROM config"))
+    return rows[0][0]
 
 
 def _deadline(runtime: ExecutionStoreRuntime, ms: int = FUNCTIONAL_JOURNAL_WAIT_MS) -> int:
@@ -95,7 +100,7 @@ def test_same_cached_config_insert_invalidates_on_every_execution(
     baseline = _generation(runtime)
 
     def execute(version: int) -> int:
-        def run(writer: WriterConnection) -> int:
+        def run(_owner: WriterThread, writer: WriterConnection) -> int:
             callbacks.clear()
             writer.execute(INSERT, _row(version))
             return len(callbacks)
@@ -115,9 +120,9 @@ def test_same_cached_config_insert_invalidates_on_every_execution(
         baseline.schema_version,
         baseline.schema_epoch,
     )
-    runtime.startup_call(lambda writer: writer.executemany(INSERT_MANY, [_row(3), _row(4)]))
+    runtime.startup_call(lambda _owner, writer: writer.executemany(INSERT_MANY, [_row(3), _row(4)]))
     returned = runtime.startup_call(
-        lambda writer: writer.query(INSERT + " RETURNING version", _row(5))
+        lambda _owner, writer: writer.query(INSERT + " RETURNING version", _row(5))
     )
     third = _generation(runtime)
     assert returned == [(5,)]
@@ -131,7 +136,7 @@ def test_rolled_back_config_insert_keeps_the_baseline_invalid(
 ) -> None:
     baseline = _generation(runtime)
 
-    def rolled_back(writer: WriterConnection) -> None:
+    def rolled_back(_owner: WriterThread, writer: WriterConnection) -> None:
         with writer.transaction():
             writer.execute(INSERT, _row(1))
             raise _RollbackError
@@ -175,7 +180,7 @@ def test_external_commit_and_schema_drop_restore_are_detected(
     assert committed.config_epoch == baseline.config_epoch  # not a write of this connection
 
     trigger = "SELECT sql FROM sqlite_schema WHERE type='trigger' AND name='config_no_update'"
-    text = runtime.startup_call(lambda writer: writer.query(trigger))[0][0]
+    text = runtime.startup_call(lambda _owner, writer: writer.query(trigger))[0][0]
     assert type(text) is str
     stamps = _stamps(files)
     external = sqlite3.connect(path, autocommit=True)
@@ -189,7 +194,7 @@ def test_external_commit_and_schema_drop_restore_are_detected(
     assert restored is not None
     assert restored != committed
     assert restored.schema_version != committed.schema_version
-    assert runtime.startup_call(lambda writer: writer.query(trigger)) == [(text,)]
+    assert runtime.startup_call(lambda _owner, writer: writer.query(trigger)) == [(text,)]
 
 
 def test_native_financial_commit_keeps_the_generation(runtime: ExecutionStoreRuntime) -> None:
@@ -199,19 +204,30 @@ def test_native_financial_commit_keeps_the_generation(runtime: ExecutionStoreRun
     assert runtime.observe_configuration(baseline, deadline_ns=_deadline(runtime)) == baseline
 
 
-def test_held_writer_answers_unavailable_without_queueing(
+def test_held_writer_answers_unavailable_at_once_without_queueing(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     baseline = _generation(runtime)
     owner = runtime.outbox.owner
-    with HeldWriter(owner):
-        short = _deadline(runtime, _SHORT_MS)
-        assert runtime.observe_configuration(baseline, deadline_ns=short) is None
-        assert queued_jobs(owner) == 2  # the hold and ONE metadata job
-        for _ in range(5):
-            short = _deadline(runtime, _SHORT_MS)
-            assert runtime.observe_configuration(baseline, deadline_ns=short) is None
-        assert queued_jobs(owner) == 2  # later callers share the one queued job
+    # Twice the functional wait: a caller that queued behind the hold could not answer
+    # within the functional bound below while the hold is still in place.
+    long = 2 * FUNCTIONAL_JOURNAL_WAIT_MS
+    with HeldWriter(owner) as hold:
+        assert queued_jobs(owner) == 1
+        observers = [
+            Background(
+                lambda: runtime.observe_configuration(
+                    baseline, deadline_ns=_deadline(runtime, long)
+                )
+            )
+            for _ in range(5)
+        ]
+        for observer in observers:
+            assert observer.done.wait(FUNCTIONAL_S)
+        assert not hold.release.is_set()  # every answer came while finance held the Writer
+        assert [observer.result() for observer in observers] == [None] * 5
+        assert queued_jobs(owner) == 1  # the hold alone: nothing queued behind it
+        assert owner._config_future is None  # no metadata job was even submitted
     wait_until(lambda: queued_jobs(owner) == 0)
     assert runtime.observe_configuration(baseline, deadline_ns=_deadline(runtime)) == baseline
 
@@ -234,7 +250,7 @@ def test_foreign_or_revoked_baseline(
         runtime.observe_configuration(
             cast("ConfigurationGeneration", object()), deadline_ns=_deadline(runtime)
         )
-    writer = runtime.startup_call(lambda current: current)
+    writer = runtime.startup_call(lambda _owner, current: current)
     with pytest.raises(WriterClosedError, match=r"^CONFIGURATION_GENERATION_OWNER_REQUIRED$"):
         runtime.configuration_generation(writer)  # not on the Writer thread
     passed = runtime.clock.monotonic_ns()
@@ -279,7 +295,7 @@ def test_close_retains_a_running_configuration_job(
 def test_in_process_ddl_changes_the_generation(runtime: ExecutionStoreRuntime) -> None:
     baseline = _generation(runtime)
     runtime.startup_call(
-        lambda writer: writer.execute("CREATE INDEX e17_config_actor ON config(actor)")
+        lambda _owner, writer: writer.execute("CREATE INDEX e17_config_actor ON config(actor)")
     )
     after = _generation(runtime)
     assert after.schema_epoch > baseline.schema_epoch
@@ -296,3 +312,129 @@ def test_observe_refuses_the_event_loop_thread(runtime: ExecutionStoreRuntime) -
 
     with pytest.raises(WriterClosedError, match=r"^STORE_METADATA_WAIT_ON_EVENT_LOOP_REFUSED$"):
         asyncio.run(on_loop())
+
+
+def test_a_caller_after_the_job_started_gets_none_and_queued_callers_share_it(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    baseline = _generation(runtime)
+    owner = runtime.outbox.owner
+    entered, release = threading.Event(), threading.Event()
+    marks: list[int] = []
+    original = WriterConnection.configuration_mark
+
+    def held_mark(self: WriterConnection) -> tuple[int, int, int, int]:
+        marks.append(1)
+        entered.set()
+        assert release.wait(FUNCTIONAL_S)
+        return original(self)
+
+    def observe() -> ConfigurationGeneration | None:
+        return runtime.observe_configuration(baseline, deadline_ns=_deadline(runtime))
+
+    monkeypatch.setattr(WriterConnection, "configuration_mark", held_mark)
+    # A non-write job occupies the Writer's executor, so the metadata job stays queued.
+    gate, opened = threading.Event(), threading.Event()
+
+    def occupy() -> None:
+        opened.set()
+        assert gate.wait(FUNCTIONAL_S)
+
+    occupied = owner._executor.submit(occupy)
+    assert opened.wait(FUNCTIONAL_S)
+    first = Background(observe, name="first")
+    wait_until(lambda: owner._config_future is not None)
+    queued = owner._config_future
+    assert queued is not None
+    second = Background(observe, name="second")  # arrives while the job is still queued
+    # Both callers are admitted and wait on the ONE queued job's result before it may start.
+    wait_until(lambda: len(queued._condition._waiters) == 2)  # type: ignore[attr-defined]
+    gate.set()
+    occupied.result(FUNCTIONAL_S)
+    assert entered.wait(FUNCTIONAL_S)
+    assert owner._config_future is queued  # both share ONE job
+    late = Background(observe, name="late")  # arrives after the job STARTED
+    assert late.done.wait(FUNCTIONAL_S)
+    assert not first.done.is_set()
+    assert late.result() is None
+    release.set()
+    assert first.result() == baseline
+    assert second.result() == baseline
+    assert marks == [1]
+    assert queued_jobs(owner) == 0
+
+
+def test_observation_on_the_writer_thread_or_in_an_open_transaction_is_none(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    baseline = _generation(runtime)
+    owner = runtime.outbox.owner
+    deadline = _deadline(runtime)
+
+    def on_writer(_owner: WriterThread, writer: WriterConnection) -> tuple[object, object]:
+        outside = runtime.observe_configuration(baseline, deadline_ns=deadline)
+        with writer.transaction():
+            inside = runtime.observe_configuration(baseline, deadline_ns=deadline)
+        return outside, inside
+
+    assert runtime.startup_call(on_writer) == (None, None)
+    assert owner._config_future is None  # the Writer never queued a job behind itself
+    # A transaction one job left open: the metadata job itself answers None.
+    left_open: list[AbstractContextManager[None]] = []
+
+    def open_and_leave(_owner: WriterThread, writer: WriterConnection) -> None:
+        manager = writer.transaction()
+        manager.__enter__()
+        left_open.append(manager)
+
+    runtime.startup_call(open_and_leave)
+    assert runtime.startup_call(lambda _owner, writer: writer.transaction_active) is True
+    assert runtime.observe_configuration(baseline, deadline_ns=_deadline(runtime)) is None
+    (manager,) = left_open
+
+    def commit(_owner: WriterThread, _writer: WriterConnection) -> None:
+        manager.__exit__(None, None, None)
+
+    runtime.startup_call(commit)
+    assert runtime.observe_configuration(baseline, deadline_ns=_deadline(runtime)) == baseline
+
+
+def test_a_stale_flag_counts_once_and_never_classifies_a_later_statement(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    baseline = _generation(runtime)
+
+    def leave_flag(_owner: WriterThread, writer: WriterConnection) -> None:
+        writer._config_prepared = True  # what an unwrapped path would leave behind
+
+    runtime.startup_call(leave_flag)
+    runtime.journal.reserve(make_record(1))  # an unrelated native financial commit
+    first = _generation(runtime)
+    runtime.journal.reserve(make_record(2))  # the same financial statements again
+    second = _generation(runtime)
+    assert first.config_epoch == baseline.config_epoch + 1
+    assert second == first
+    assert runtime.startup_call(lambda _owner, writer: set(writer._config_statements)) == set()
+
+
+def test_real_clock_observation_answers_and_expires(
+    core_settings: DatabaseSettings,
+) -> None:
+    # Lesson 3: the deadline path once with the host clock, not only a ManualClock.
+    clock = SystemClock()
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        runtime.open_writer(core_settings, wait_for_dead_holder=True)
+        baseline = _generation(runtime)
+        deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        assert runtime.observe_configuration(baseline, deadline_ns=deadline) == baseline
+        owner = runtime.outbox.owner
+        with HeldWriter(owner):
+            deadline = clock.monotonic_ns() + 2 * FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            started = clock.monotonic_ns()
+            assert runtime.observe_configuration(baseline, deadline_ns=deadline) is None
+            assert clock.monotonic_ns() - started < FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        expired = clock.monotonic_ns()
+        assert runtime.observe_configuration(baseline, deadline_ns=expired) is None
+    finally:
+        runtime.close()

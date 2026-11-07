@@ -816,14 +816,20 @@ def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
 
-        async def scenario() -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- One complete actual actor/TX1/recovery/cleanup lifetime.
             scope = VenueScope(
                 book=risk.world.intents[0].book,
                 venue_id=VenueId.BINANCE,
                 segment=ContractVenue.COIN_M,
             )
             async with compose_records(settings, risk, additional_scopes=(scope,)) as current:
-                record = await commit_created(current)
+                # The direct native TX1 fixture uses the exact registered task
+                # lifetime that the original Engine wraps around its operation.
+                current.owner.enter_primary(current.engine)
+                try:
+                    record = await commit_created(current)
+                finally:
+                    current.owner.leave(current.engine)
                 assert record.scope != scope
                 other = current.owner._engine_scopes[scope]
                 machine, token = current.records._machine, current.records._token

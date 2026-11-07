@@ -133,16 +133,18 @@ def _row(
     return {**body, "hash": canonical_sha256(body)}
 
 
-def _chain(rows: list[dict[str, object]], **head_changes: object) -> tuple[bytes, bytes]:
+def _chain(
+    rows: list[dict[str, object]], *, capacity: int = CAPACITY, **head_changes: object
+) -> tuple[bytes, bytes]:
     lines = b"".join(canonical_bytes(row) + b"\n" for row in rows)
     head = {
-        **initial(5, 6, CAPACITY),
+        **initial(5, 6, capacity),
         "seq": len(rows),
         "head": rows[-1]["hash"],
         "end": len(lines),
         **head_changes,
     }
-    return canonical_bytes(head) + b"\n", lines + bytes(CAPACITY - len(lines))
+    return canonical_bytes(head) + b"\n", lines + bytes(capacity - len(lines))
 
 
 def _valid_rows() -> list[dict[str, object]]:
@@ -193,6 +195,12 @@ def _damaged(case: str) -> tuple[bytes, bytes, int]:  # noqa: C901, PLR0911, PLR
     if case == "row-seq":
         renumbered = _row(3, first["hash"], second["action"], second["payload"], second["actor"])
         return *_chain([first, renumbered]), CAPACITY
+    if case == "row-bool-seq":
+        # true == 1: only the native int type check refuses row 1's stored seq.
+        true_seq: int = True
+        flagged = _row(true_seq, "0" * 64, first["action"], first["payload"], first["actor"])
+        relinked = _row(2, flagged["hash"], second["action"], second["payload"], second["actor"])
+        return *_chain([flagged, relinked]), CAPACITY
     if case == "head-count":
         return *_chain(rows, seq=1), CAPACITY
     if case == "head-link":
@@ -242,6 +250,7 @@ def _damaged(case: str) -> tuple[bytes, bytes, int]:  # noqa: C901, PLR0911, PLR
         "row-hash",
         "previous",
         "row-seq",
+        "row-bool-seq",
         "head-count",
         "head-link",
         "row-noncanonical",
@@ -294,6 +303,30 @@ def test_caller_note_refusal_keeps_its_own_value_error_family(
             NOW,
         )
     assert not isinstance(refused.value, SinkFailureError)
+
+
+def _sized_payload(size: int) -> dict[str, object]:
+    """A closed note payload whose canonical bytes are exactly ``size`` long."""
+    base = len(canonical_bytes({"at_utc_ns": 1, "reason": ""}))
+    payload: dict[str, object] = {"at_utc_ns": 1, "reason": "x" * (size - base)}
+    assert len(canonical_bytes(payload)) == size
+    return payload
+
+
+def test_note_payload_bound_is_4096_canonical_bytes_for_new_and_stored_notes() -> None:
+    largest, oversized = _sized_payload(4096), _sized_payload(4097)
+    head = initial(5, 6, CAPACITY)
+    row, _ = encode_note(head, "control.stop_live", largest, "HUMAN", NOW)
+    assert row["payload"] == largest  # At the bound a new note is recorded.
+    with pytest.raises(ValueError, match=r"^CONTROL_NOTE_REFUSED$") as refused:
+        encode_note(head, "control.stop_live", oversized, "HUMAN", NOW)
+    assert not isinstance(refused.value, SinkFailureError)
+    capacity = 3 * CAPACITY  # Room for one bounded row; the journal size is not the subject.
+    kept = _row(1, "0" * 64, "control.stop_live", largest, "HUMAN")
+    assert _decode(*_chain([kept], capacity=capacity), capacity=capacity)
+    stored = _row(1, "0" * 64, "control.stop_live", oversized, "HUMAN")
+    with pytest.raises(SinkFailureError, match=CHAIN):
+        _decode(*_chain([stored], capacity=capacity), capacity=capacity)
 
 
 @pytest.mark.parametrize("now", [True, -1, 1.0])

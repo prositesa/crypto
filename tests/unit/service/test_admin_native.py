@@ -4,6 +4,11 @@ Root fixture alone forks fixed roles. Product imports occur only after genuine
 Core1001/client privilege drop. Public market/health are unused refusing DATA;
 SystemClock, Store, ServerFactory, socket, SO_PEERCRED and AdminApi are actual.
 No vault/credentials/venue/full-service/ARM proof is implied.
+
+UNEXECUTED (claude/p5-read-surface, 2026-11-07): ported byte for byte from PR83 (f194f8482); it
+has no pytest test function and no runner registers it (scripts/linux_gate.py's native lists
+are Root's), so it is NOT counted as acceptance evidence until Root registers it and one run on
+the integrated source is recorded.
 """
 
 from __future__ import annotations

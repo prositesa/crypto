@@ -380,6 +380,38 @@ they stay where Claude Code keeps them and on claude.ai.
   (34) Updating current HANDOFF status asserts exactly one match for every affected Now, board, summary and priority-queue entry, then checks that no superseded current claim survives. A missed prefix or silent zero-match replacement is a failed update, not a published result; preserve the latest shared bytes before fixing it.
   (35) A native corrected UTC cut is not comparable with a raw host UTC reading as an authority check. Preserve the exact captured cut and its strict storage bounds in row primitives; the actual Source authenticates its original Clock/controller/epoch and deadline. Never reject a valid positive exchange offset or replace source proof with a raw-host future-time fence.
   (36) A shared development venv can still import the canonical checkout when a tool runs in a task worktree. Qualify the actual module/source origin and set the tool process task source explicitly for import-graph checks; the working directory alone proves nothing. Preserve the failed/foreign-source result and never call it a product pass or replay native work to diagnose it.
+- PRE-GATE, MANDATORY UNTIL PHASE 20 ENDS (user 2026-11-07, «حطو قاعده او سوو شي لها عشان ماتتكرر من الآن إلى
+  نهايه المراحل كامله إلى ٢٠»): no full gate, and no gate whose result may support a merge, starts until
+  `C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree>` is GREEN on that exact clean tree AND the
+  focused leg it prints (every affected test by the import graph, the safe-box MANIFEST test, tests/architecture,
+  tests/hardening when named) is GREEN with a source receipt. The tool checks in seconds what cost 3 h gates on
+  2026-11-07: ruff/format/mypy on changed files, the safe-box MANIFEST against the committed bytes, every literal
+  sha256 pin of a changed file, and the affected-test list. A full gate started without both is a process
+  violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
+  in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
+- NO GUESSING, for every assistant and helper (user 2026-11-07, «ممنوع التخمين سواء لك او لكوديكس»): a change
+  that claims to fix a failure states its MEASURED cause in the commit message and HANDOFF: a stack dump, a timing
+  or counter measurement, an exact log line, or a causal test that fails before the change and passes after it.
+  When the cause is not measured yet, the next step is the measurement, never a change. 'Try a bigger budget /
+  a warm-up / a retry / another order and see' is forbidden; a reviewer rejects any fix without causal evidence,
+  and a guessed change already pushed is reverted when the real cause is found.
+- PARALLEL WORK LAW (user 2026-11-07, «حطو قانون منظم للتوازي بالعمل»); it binds Claude, Codex and every helper
+  (UID, P6, E11, agents), who count as their owner:
+  1. One writer per file. Before editing a file, check every open branch's diff against main for it (the open PR
+     file lists; `git diff --name-only origin/main...<head>`). If another owner's open branch changes it, ask in
+     HANDOFF (TO <owner>) and edit only after RELEASED, or on a later branch merged after theirs.
+  2. Cross-impact is the changer's duty. Before pushing a change to a PR, run the affected tests of EVERY owner
+     (pre-gate import graph), not only your own. If your change breaks another owner's test anyway, its repair is
+     your first priority, agreed with the file's owner in HANDOFF.
+  3. Integration only through trains: a PR merges only from a train carrier built from exact heads on current
+     main, pre-gated, full-gated and router-checked with receipts; one train holds the full gate at a time.
+  4. Shared infrastructure (scripts/linux_gate.py and its fixtures, tests/conftest.py and tests/support, the
+     safe-box MANIFEST, source-pin tables, AGENTS.md, the HANDOFF format) changes only after a HANDOFF notice with
+     the reason, and rules land on main as numbered lessons, never only inside a feature PR.
+  5. Laptop Docker: a full gate runs alone (every other owner at 0 slots until its owner releases the turn in
+     HANDOFF); focused legs use at most 2 slots per owner; announce a full gate before starting it.
+  6. Messages follow the live-coordination rule below; a helper's output for another owner is published at its
+     canonical path and announced at once (lesson 15).
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

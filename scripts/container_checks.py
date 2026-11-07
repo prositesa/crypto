@@ -1,7 +1,7 @@
 """Local, synthetic IMAGE controls C1/C3/C4, Linux PLAN L9 and scoped C3 amendment.
 
 Never run against a user container or real credentials. The image must already
-exist by immutable ID; ten build-context files and supplied build artifacts must
+exist by immutable ID; all router context sources and supplied build artifacts must
 be pinned. New labelled resources only, same-image SSH client/internal network,
 no host mounts/ports/socket, no pull/build or capability relaxation. SSH private
 fixture keys stay in the client's tmpfs, never exported or written to evidence.
@@ -18,14 +18,18 @@ import argparse
 import base64
 import gzip
 import hashlib
+import io
 import json
 import re
 import secrets
 import shlex
+import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
+import zipfile
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -33,6 +37,15 @@ from typing import TYPE_CHECKING, Final, Protocol, cast
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+# Isolated development CLI imports only this repository's existing audited context reader.
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[1]))
+
+from deploy.router import release_manifest
+
+from scripts.deploy import build_image_context as context_builder
+from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME
 
 SOURCE_FILES: Final = (
     "deploy/router/Dockerfile",
@@ -48,6 +61,13 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_release.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_account_operations.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/release_manifest.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -62,6 +82,18 @@ BAKED_FILES: Final = {
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
+    "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
+    "/usr/local/lib/trader-vps/brain_account_operations.py": (
+        "deploy/router/brain_account_operations.py"
+    ),
+    "/usr/local/lib/trader-vps/brain_clock_probe.py": "deploy/router/brain_clock_probe.py",
+    "/usr/local/lib/trader-vps/brain_runtime_policy.py": "deploy/router/brain_runtime_policy.py",
+    "/usr/local/lib/trader-vps/brain_startup.py": "deploy/router/brain_startup.py",
+    "/usr/local/lib/trader-vps/brain_startup_coordinator.py": (
+        "deploy/router/brain_startup_coordinator.py"
+    ),
+    "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"
@@ -72,6 +104,56 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 MAX_REPLY: Final = 2 * 1024 * 1024
 MAX_SCAN: Final = 4 * 1024 * 1024 * 1024
 LIFETIME: Final = 300
+MAX_CONTEXT_SOURCE: Final = 256 * 1024 * 1024
+MAX_CONTEXT_FILES: Final = 10_000
+MAX_CONTEXT_OUTPUTS: Final = 64
+QUALIFIED_VERSION: Final = 2
+_MIN_PRINTABLE: Final = 32
+_ASCII_DEL: Final = 127
+_ZIP_DOS: Final = 0
+_ZIP_UNIX: Final = 3
+_ZIP_DOS_DIRECTORY: Final = 0x10
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenContextSource:
+    """Captured Git archive DATA; this is never image or deployment approval."""
+
+    head: str
+    inventory_sha256: str
+    archive_sha256: str
+    files: dict[str, bytes] = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ImageContextBinding:
+    """Captured build inputs. Native image observations are still required separately."""
+
+    head: str
+    source_inventory_sha256: str
+    source_archive_sha256: str
+    files: dict[str, bytes] = field(repr=False)
+    baked: dict[str, str]
+
+    def body(self) -> dict[str, object]:
+        return {
+            "source_head": self.head,
+            "source_inventory_sha256": self.source_inventory_sha256,
+            "source_archive_sha256": self.source_archive_sha256,
+            "files": {
+                name: {"sha256": digest(data), "size": len(data)}
+                for name, data in sorted(self.files.items())
+            },
+            "baked": self.baked.copy(),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ImageInputs:
+    source_manifest_sha256: str
+    source_pins: dict[str, str]
+    artifacts: tuple[tuple[Path, str, str], ...]
+    context: ImageContextBinding
 
 
 class ControlError(ValueError):
@@ -257,6 +339,321 @@ def _artifacts(entries: object, base: Path) -> tuple[tuple[Path, str, str], ...]
 def file_digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _context_input(path: Path, maximum: int) -> bytes:
+    """Reuse B10's native held-handle/FD reader, including Windows ChangeTime checks."""
+    absolute = path.absolute()
+    try:
+        context_builder._directory(absolute.parent)  # noqa: SLF001 -- Reuse the audited B10 input boundary.
+        return context_builder._read(absolute, maximum)  # noqa: SLF001 -- Preserve native metadata checks.
+    except (context_builder.ContextError, OSError, AttributeError):
+        raise ControlError("CONTEXT_INPUT_REFUSED") from None
+
+
+def _context_source_name(value: object) -> str:
+    if (
+        type(value) is not str
+        or not value
+        or "\\" in value
+        or any(
+            ord(character) < _MIN_PRINTABLE or ord(character) == _ASCII_DEL for character in value
+        )
+    ):
+        raise ControlError("CONTEXT_SOURCE_NAME")
+    path = Path(value)
+    if (
+        path.is_absolute()
+        or path.as_posix() != value
+        or any(
+            part in {".", "..", ".git", ".cache", ".venv", "__pycache__", ".env"}
+            for part in path.parts
+        )
+    ):
+        raise ControlError("CONTEXT_SOURCE_NAME")
+    return value
+
+
+def _context_git_blobs(head: str) -> dict[str, tuple[str, str]]:
+    """Read the actual known commit from this repository, never a manifest's favourable flag."""
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise ControlError("CONTEXT_SOURCE_HEAD")
+    observed = subprocess.run(
+        ("git", "-C", str(ROOT), "ls-tree", "-rz", "--full-tree", head),
+        capture_output=True,
+        check=False,
+        timeout=45,
+    )
+    if observed.returncode != 0:
+        raise ControlError("CONTEXT_SOURCE_COMMIT")
+    result: dict[str, tuple[str, str]] = {}
+    for entry in observed.stdout.split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.split(b"\t", 1)
+        mode, kind, blob = metadata.decode("ascii").split()
+        decoded = _context_source_name(name.decode("utf-8"))
+        if kind != "blob" or mode not in {"100644", "100755"} or decoded in result:
+            raise ControlError("CONTEXT_SOURCE_TREE")
+        result[decoded] = mode, blob
+    if not result or len(result) > MAX_CONTEXT_FILES:
+        raise ControlError("CONTEXT_SOURCE_COUNT")
+    return result
+
+
+def _context_zip_mode(row: zipfile.ZipInfo, mode: str | None = None) -> bool:
+    # Git on Windows records DOS metadata; actual Git tree mode remains authoritative.
+    if row.create_system == _ZIP_DOS:
+        return row.external_attr == (_ZIP_DOS_DIRECTORY if row.is_dir() else 0)
+    if row.create_system != _ZIP_UNIX:
+        return False
+    native = row.external_attr >> 16
+    return stat.S_ISDIR(native) if row.is_dir() else mode is not None and native == int(mode, 8)
+
+
+def _context_zip_files(
+    archive_bytes: bytes,
+    head: str,
+    pins: dict[str, str],
+    blobs: dict[str, tuple[str, str]],
+) -> dict[str, bytes]:
+    directories = {
+        parent.as_posix() + "/"
+        for name in pins
+        for parent in Path(name).parents
+        if parent != Path()
+    }
+    files: dict[str, bytes] = {}
+    total = 0
+    # ZipFile reads our captured bytes, never a later pathname replacement.
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as bundle:
+        rows = bundle.infolist()
+        if bundle.comment.decode("ascii") != head or len({row.filename for row in rows}) != len(
+            rows
+        ):
+            raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+        for row in rows:
+            if row.is_dir():
+                if row.filename not in directories or not _context_zip_mode(row):
+                    raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+                continue
+            name = _context_source_name(row.filename)
+            if name not in blobs or not _context_zip_mode(row, blobs[name][0]):
+                raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+            total += row.file_size
+            if row.file_size > MAX_CONTEXT_SOURCE or total > MAX_CONTEXT_SOURCE:
+                raise ControlError("CONTEXT_SOURCE_SIZE")
+            data = bundle.read(row)
+            blob = hashlib.sha1(
+                b"blob " + str(len(data)).encode("ascii") + b"\0" + data, usedforsecurity=False
+            ).hexdigest()
+            if digest(data) != pins[name] or blob != blobs[name][1]:
+                raise ControlError("CONTEXT_SOURCE_BYTES")
+            files[name] = data
+    if set(files) != set(pins):
+        raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+    return files
+
+
+def _frozen_context_source(inventory: Path, archive: Path) -> FrozenContextSource:
+    """Verify every captured archive member against both inventory and actual Git blobs."""
+    inventory_bytes = _context_input(inventory, MAX_REPLY)
+    archive_bytes = _context_input(archive, MAX_CONTEXT_SOURCE)
+    value = strict_json(inventory_bytes)
+    if type(value) is not dict or set(value) != {"head", "files", "archive_sha256"}:
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    head, pins = value["head"], value["files"]
+    if (
+        type(head) is not str
+        or type(pins) is not dict
+        or value["archive_sha256"] != digest(archive_bytes)
+    ):
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    blobs = _context_git_blobs(head)
+    if set(pins) != set(blobs) or any(
+        type(item) is not str or HEX.fullmatch(item) is None for item in pins.values()
+    ):
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    files = _context_zip_files(archive_bytes, head, cast("dict[str, str]", pins), blobs)
+    if (
+        _context_input(inventory, MAX_REPLY) != inventory_bytes
+        or _context_input(archive, MAX_CONTEXT_SOURCE) != archive_bytes
+    ):
+        raise ControlError("CONTEXT_INPUT_CHANGED")
+    return FrozenContextSource(head, digest(inventory_bytes), digest(archive_bytes), files)
+
+
+def frozen_context_source(inventory: Path, archive: Path) -> FrozenContextSource:
+    """Closed source-capture boundary; malformed input never echoes native exceptions."""
+    try:
+        return _frozen_context_source(inventory, archive)
+    except ControlError:
+        raise
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        EOFError,
+        NotImplementedError,
+        zipfile.BadZipFile,
+        subprocess.SubprocessError,
+    ):
+        raise ControlError("CONTEXT_SOURCE_REFUSED") from None
+
+
+def _context_reference(value: object, base: Path, maximum: int) -> tuple[Path, bytes]:
+    if type(value) is not dict or set(value) != {"path", "sha256"}:
+        raise ControlError("CONTEXT_REFERENCE")
+    expected = value["sha256"]
+    if type(expected) is not str or HEX.fullmatch(expected) is None:
+        raise ControlError("CONTEXT_REFERENCE")
+    path = safe_relative(base, value["path"])
+    data = _context_input(path, maximum)
+    if digest(data) != expected:
+        raise ControlError("CONTEXT_REFERENCE_CHANGED")
+    return path, data
+
+
+def _context_tree(directory: Path) -> dict[str, bytes]:
+    try:
+        context_builder._directory(directory)  # noqa: SLF001 -- Same B10 native filesystem boundary.
+        names, directories = context_builder._scan(directory)  # noqa: SLF001 -- Reject all links/extras.
+    except (OSError, context_builder.ContextError):
+        raise ControlError("CONTEXT_TREE_REFUSED") from None
+    expected_dirs = {
+        parent.as_posix() for name in names for parent in Path(name).parents if parent != Path()
+    }
+    if directories != expected_dirs or len(names) > MAX_CONTEXT_OUTPUTS:
+        raise ControlError("CONTEXT_TREE_SCOPE")
+    result: dict[str, bytes] = {}
+    total = 0
+    for name in sorted(names):
+        _context_source_name(name)
+        data = _context_input(
+            directory / name, min(release_manifest.MAX_MEMBER, MAX_CONTEXT_SOURCE - total)
+        )
+        result[name] = data
+        total += len(data)
+    return result
+
+
+def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
+    """Closed COPY census, including every wrapper alias and all seven artifacts."""
+    expected = {path: name.removeprefix("deploy/router/") for path, name in BAKED_FILES.items()}
+    wheels = sorted(
+        name for name in files if name.startswith("safe-box-wheels/") and name.endswith(".whl")
+    )
+    if len(wheels) != len(context_builder.SAFEBOX_REQUIREMENTS) or any(
+        "/" in name.removeprefix("safe-box-wheels/") for name in wheels
+    ):
+        raise ControlError("CONTEXT_WHEEL_SCOPE")
+    expected.update({"/opt/wheels/safebox/" + Path(name).name: name for name in wheels})
+    expected["/opt/wheels/safebox.lock"] = "safe-box-wheels/safebox.lock"
+    expected["/opt/bootstrap/" + WHEEL_NAME] = "sbox-bootstrap/" + WHEEL_NAME
+    expected["/opt/sbox-bootstrap/source.json"] = "sbox-bootstrap/source.json"
+    observed: dict[str, str] = {}
+    for line in files["Dockerfile"].decode("utf-8").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        words = shlex.split(line)[1:]
+        flags = [word for word in words if word.startswith("--")]
+        if not any(re.fullmatch(r"--chmod=0[0-7]{3}", flag) for flag in flags) or any(
+            not re.fullmatch(r"--chmod=0[0-7]{3}|--chown=0:0", flag) for flag in flags
+        ):
+            raise ControlError("CONTEXT_COPY_SCOPE")
+        arguments = [word for word in words if not word.startswith("--")]
+        sources, target = arguments[:-1], arguments[-1]
+        if sources == ["safe-box-wheels/*.whl"]:
+            sources = wheels
+        for name in sources:
+            path = target + Path(name).name if target.endswith("/") else target
+            if path in observed or expected.get(path) != name or name not in files:
+                raise ControlError("CONTEXT_COPY_SCOPE")
+            observed[path] = name
+    if observed != expected:
+        raise ControlError("CONTEXT_COPY_SCOPE")
+    return {path: digest(files[name]) for path, name in sorted(observed.items())}
+
+
+def _verified_context(value: object, base: Path, pins: dict[str, str]) -> ImageContextBinding:
+    if type(value) is not dict or set(value) != {"manifest", "source_inventory", "source_archive"}:
+        raise ControlError("CONTEXT_BINDING")
+    context_path, context_bytes = _context_reference(value["manifest"], base, MAX_REPLY)
+    inventory, _ = _context_reference(value["source_inventory"], base, MAX_REPLY)
+    archive, _ = _context_reference(value["source_archive"], base, MAX_CONTEXT_SOURCE)
+    if context_path.name != context_builder.MANIFEST:
+        raise ControlError("CONTEXT_MANIFEST_NAME")
+    source = frozen_context_source(inventory, archive)
+    if any(digest(source.files[name]) != pin for name, pin in pins.items()):
+        raise ControlError("CONTEXT_ROUTER_SOURCE")
+    # These are the actual trusted producer inputs, not a manifest's assertion that they ran.
+    producers = (
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    if any(_context_input(ROOT / name, MAX_REPLY) != source.files[name] for name in producers):
+        raise ControlError("CONTEXT_PRODUCER_SOURCE")
+    files = _context_tree(context_path.parent)
+    wheels = {
+        name.removeprefix("safe-box-wheels/"): data
+        for name, data in files.items()
+        if name.startswith("safe-box-wheels/") and name.endswith(".whl")
+    }
+    try:
+        expected = context_builder.context_files(
+            source.files,
+            wheels,
+            release_manifest.Target("cp314", context_builder.PRODUCT_PLATFORM),
+            source_head=source.head,
+        )
+    except (ValueError, KeyError):
+        raise ControlError("CONTEXT_PROVENANCE_REFUSED") from None
+    if files != expected or files.get(context_builder.MANIFEST) != context_bytes:
+        raise ControlError("CONTEXT_BYTES")
+    binding = ImageContextBinding(
+        source.head, source.inventory_sha256, source.archive_sha256, files, _context_baked(files)
+    )
+    if (
+        _context_tree(context_path.parent) != files
+        or frozen_context_source(inventory, archive) != source
+    ):
+        raise ControlError("CONTEXT_INPUT_CHANGED")
+    return binding
+
+
+def _qualified_manifest(path: Path, image: str) -> ImageInputs:
+    """V2 alone can start current IMAGE controls; legacy V1 receipts stay readable."""
+    before = _context_input(path, MAX_REPLY)
+    value = strict_json(before)
+    if type(value) is not dict or set(value) != {"v", "image_id", "files", "artifacts", "context"}:
+        raise ControlError("QUALIFIED_MANIFEST_SHAPE")
+    if type(value["v"]) is not int or value["v"] != QUALIFIED_VERSION or value["image_id"] != image:
+        raise ControlError("QUALIFIED_MANIFEST_BINDING")
+    pins = value["files"]
+    if (
+        type(pins) is not dict
+        or set(pins) != set(SOURCE_FILES)
+        or any(type(pin) is not str or HEX.fullmatch(pin) is None for pin in pins.values())
+    ):
+        raise ControlError("SOURCE_SCOPE")
+    held = cast("dict[str, str]", pins).copy()
+    if any(digest(_context_input(ROOT / name, MAX_REPLY)) != pin for name, pin in held.items()):
+        raise ControlError("SOURCE_CHANGED")
+    binding = _verified_context(value["context"], path.absolute().parent, held)
+    artifacts = _artifacts(value["artifacts"], path.absolute().parent)
+    if _context_input(path, MAX_REPLY) != before:
+        raise ControlError("INPUT_CHANGED")
+    return ImageInputs(digest(before), held, artifacts, binding)
+
+
+def qualified_manifest(path: Path, image: str) -> ImageInputs:
+    try:
+        return _qualified_manifest(path, image)
+    except ControlError:
+        raise
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        raise ControlError("QUALIFIED_INPUT_REFUSED") from None
 
 
 @dataclass(frozen=True)
@@ -462,6 +859,41 @@ def cleanup(docker: Docker, resources: list[Resource], run: str, source: str) ->
 ROOT_PROBE = r"""
 import base64, errno, hashlib, json, os, platform, stat, sys, time
 
+def baked_file(path, expected):
+    parents=[]
+    leaf=None
+    try:
+        parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        parents.append(parent)
+        parts=path.split('/')
+        if not path.startswith('/') or any(part in ('','.','..') for part in parts[1:]):
+            return False
+        for name in parts[1:-1]:
+            parent=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+            parents.append(parent)
+        if any(os.fstat(fd).st_uid!=0 or os.fstat(fd).st_gid!=0 or
+               os.fstat(fd).st_mode&0o022 for fd in parents):
+            return False
+        leaf=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+        before=os.fstat(leaf)
+        identity=lambda info:(info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,
+                              info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+        if not (stat.S_ISREG(before.st_mode) and before.st_nlink==1 and
+                before.st_uid==before.st_gid==0 and not before.st_mode&0o022 and
+                0<before.st_size<=128*1024*1024):
+            return False
+        observed=hashlib.sha256()
+        while True:
+            block=os.read(leaf,1024*1024)
+            if not block: break
+            observed.update(block)
+        current=os.stat(parts[-1],dir_fd=parent,follow_symlinks=False)
+        return (observed.hexdigest()==expected and
+                identity(before)==identity(os.fstat(leaf))==identity(current))
+    finally:
+        if leaf is not None: os.close(leaf)
+        for descriptor in reversed(parents): os.close(descriptor)
+
 def run():
     request=json.load(sys.stdin)
     complete=True
@@ -482,8 +914,7 @@ def run():
             needles.update((item,item.hex().encode(),item.hex().upper().encode(),
                 base64.b64encode(item),base64.urlsafe_b64encode(item),
                 base64.urlsafe_b64encode(item).rstrip(b'=')))
-    baked_match=all(hashlib.sha256(open(path,'rb').read()).hexdigest()==expected
-                    for path,expected in request['baked'].items())
+    baked_match=all(baked_file(path,expected) for path,expected in request['baked'].items())
     limit=time.monotonic()+90
     scanned=0; count=0; leaked=False; suid=False; caps=False; cap_complete=True
     errors=[]
@@ -1344,7 +1775,9 @@ CASE_FIELDS: Final = {
 
 
 def validate_report(value: object) -> dict[str, object]:
-    if type(value) is not dict or set(value) != {
+    if type(value) is not dict:
+        raise ControlError("REPORT_SHAPE")
+    fields = {
         "v",
         "scope",
         "outcome",
@@ -1358,7 +1791,10 @@ def validate_report(value: object) -> dict[str, object]:
         "command_receipts",
         "failure",
         "resources",
-    }:
+    }
+    if value.get("v") == QUALIFIED_VERSION:
+        fields.add("context_binding")
+    if set(value) != fields:
         raise ControlError("REPORT_SHAPE")
     _report_binding(value)
     outcomes = _report_cases(value["cases"])
@@ -1372,10 +1808,15 @@ def validate_report(value: object) -> dict[str, object]:
     pins = value["source_pins"]
     if (
         type(pins) is not dict
-        or set(pins) != set(SOURCE_FILES)
+        or (
+            set(pins) != set(SOURCE_FILES)
+            and not (value["v"] == 1 and set(pins) == set(SOURCE_FILES[:13]))
+        )
         or any(type(item) is not str or HEX.fullmatch(item) is None for item in pins.values())
     ):
         raise ControlError("REPORT_SOURCE_PINS")
+    if value["v"] == QUALIFIED_VERSION:
+        _report_context(value["context_binding"], pins)
     _report_receipts(value["command_receipts"])
     resources = value["resources"]
     if type(resources) is not list or any(
@@ -1394,7 +1835,7 @@ def validate_report(value: object) -> dict[str, object]:
 def _report_binding(value: dict[str, object]) -> None:
     if (
         type(value["v"]) is not int
-        or value["v"] != 1
+        or value["v"] not in {1, QUALIFIED_VERSION}
         or value["scope"] != "C1_C3_C4_AFFECTED_IMAGE"
         or type(value["image_id"]) is not str
         or IMAGE.fullmatch(value["image_id"]) is None
@@ -1405,6 +1846,72 @@ def _report_binding(value: dict[str, object]) -> None:
         or value["phase_complete"] is not False
     ):
         raise ControlError("REPORT_BINDING")
+
+
+def _report_context(value: object, pins: Mapping[str, object]) -> None:
+    if type(value) is not dict or set(value) != {
+        "source_head",
+        "source_inventory_sha256",
+        "source_archive_sha256",
+        "files",
+        "baked",
+    }:
+        raise ControlError("REPORT_CONTEXT")
+    if (
+        type(value["source_head"]) is not str
+        or re.fullmatch(r"[0-9a-f]{40}", value["source_head"]) is None
+    ):
+        raise ControlError("REPORT_CONTEXT")
+    for name in ("source_inventory_sha256", "source_archive_sha256"):
+        if type(value[name]) is not str or HEX.fullmatch(value[name]) is None:
+            raise ControlError("REPORT_CONTEXT")
+    files = value["files"]
+    if type(files) is not dict:
+        raise ControlError("REPORT_CONTEXT")
+    checked: dict[str, str] = {}
+    for name, row in files.items():
+        if (
+            type(row) is not dict
+            or set(row) != {"sha256", "size"}
+            or (
+                type(row["sha256"]) is not str
+                or HEX.fullmatch(row["sha256"]) is None
+                or type(row["size"]) is not int
+                or not 0 < row["size"] <= release_manifest.MAX_MEMBER
+            )
+        ):
+            raise ControlError("REPORT_CONTEXT")
+        checked[_context_source_name(name)] = row["sha256"]
+    wheels = {
+        name for name in checked if name.startswith("safe-box-wheels/") and name.endswith(".whl")
+    }
+    expected = (
+        {name.removeprefix("deploy/router/") for name in SOURCE_FILES}
+        | {
+            context_builder.MANIFEST,
+            "safe-box-wheels/safebox.lock",
+            "sbox-bootstrap/" + WHEEL_NAME,
+            "sbox-bootstrap/source.json",
+        }
+        | wheels
+    )
+    if (
+        set(checked) != expected
+        or len(wheels) != len(context_builder.SAFEBOX_REQUIREMENTS)
+        or any("/" in name.removeprefix("safe-box-wheels/") for name in wheels)
+    ):
+        raise ControlError("REPORT_CONTEXT")
+    if any(checked[name.removeprefix("deploy/router/")] != pin for name, pin in pins.items()):
+        raise ControlError("REPORT_CONTEXT")
+    baked = {
+        path: checked[name.removeprefix("deploy/router/")] for path, name in BAKED_FILES.items()
+    }
+    baked.update({"/opt/wheels/safebox/" + Path(name).name: checked[name] for name in wheels})
+    baked["/opt/wheels/safebox.lock"] = checked["safe-box-wheels/safebox.lock"]
+    baked["/opt/bootstrap/" + WHEEL_NAME] = checked["sbox-bootstrap/" + WHEEL_NAME]
+    baked["/opt/sbox-bootstrap/source.json"] = checked["sbox-bootstrap/source.json"]
+    if value["baked"] != baked:
+        raise ControlError("REPORT_CONTEXT")
 
 
 def _report_cases(rows: object) -> list[str]:
@@ -1665,6 +2172,7 @@ class RunState:
     needles: tuple[bytes, ...] = field(repr=False)
     source_pins: dict[str, str]
     artifacts: tuple[tuple[Path, str, str], ...]
+    context: ImageContextBinding | None = None
 
 
 def _measure_image(session: RunState, cases: dict[str, Case]) -> None:
@@ -1701,7 +2209,12 @@ def _measure_image(session: RunState, cases: dict[str, Case]) -> None:
         {
             "complete": any(kind == "BUILD_LOG" for _, _, kind in session.artifacts),
             "source_context_clean": all(
-                not contains((ROOT / name).read_bytes(), session.needles) for name in SOURCE_FILES
+                not contains(data, session.needles)
+                for data in (
+                    session.context.files.values()
+                    if session.context is not None
+                    else ((ROOT / name).read_bytes() for name in SOURCE_FILES)
+                )
             ),
             "provided_artifacts_clean": artifact_clean,
         },
@@ -1845,6 +2358,8 @@ def _launch_fixture(session: RunState) -> tuple[Resource, Resource, Resource, tu
 def _observe_fixture(
     session: RunState, server: Resource, ssh: tuple[str, ...], cases: dict[str, Case]
 ) -> None:
+    if session.context is None:
+        raise ControlError("CONTEXT_BINDING")
     cases["C3_RUNTIME"] = judge(
         "C3_RUNTIME",
         runtime_metadata(session.docker.inspect(server), session.image, session.keys),
@@ -1863,7 +2378,7 @@ def _observe_fixture(
                         strict=True,
                     )
                 ),
-                "baked": {path: session.source_pins[name] for path, name in BAKED_FILES.items()},
+                "baked": session.context.baked,
             },
         ),
         ROOT_FACTS | {"complete"},
@@ -2034,8 +2549,9 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
         raise ControlError("LOCAL_CONTEXT")
     if output.exists() or output.is_symlink() or output.parent.is_symlink():
         raise ControlError("OUTPUT_MUST_BE_FRESH")
-    source_pins, artifacts = manifest(source_manifest, image)
-    source_hash = digest(source_manifest.read_bytes())
+    inputs = qualified_manifest(source_manifest, image)
+    source_pins, artifacts = inputs.source_pins, inputs.artifacts
+    source_hash = inputs.source_manifest_sha256
     output.mkdir(parents=False, exist_ok=False)
     docker = Docker(context)
     resources: list[Resource] = []
@@ -2045,7 +2561,17 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
     needles = variants(keys)
     cases = {name: Case(name, Outcome.UNQUALIFIED, {}) for name in REQUESTED}
     session = RunState(
-        docker, image, resources, run_id, source_hash, prefix, keys, needles, source_pins, artifacts
+        docker,
+        image,
+        resources,
+        run_id,
+        source_hash,
+        prefix,
+        keys,
+        needles,
+        source_pins,
+        artifacts,
+        inputs.context,
     )
     failure = None
     try:
@@ -2063,9 +2589,7 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
         docker.call(("container", "stop", "--time", "45", server.name), timeout=55)
         _logs(session, server, cases)
         # Full source/artifact identity is checked again after observations.
-        if manifest(source_manifest, image) != (source_pins, artifacts):
-            raise ControlError("INPUT_CHANGED")
-        if digest(source_manifest.read_bytes()) != source_hash:
+        if qualified_manifest(source_manifest, image) != inputs:
             raise ControlError("INPUT_CHANGED")
     except (
         OSError,
@@ -2093,12 +2617,13 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
     if failure and all(row.outcome is Outcome.PASS for row in cases.values()):
         cases["SOURCE_IMAGE"] = Case("SOURCE_IMAGE", Outcome.UNQUALIFIED, {})
     report = {
-        "v": 1,
+        "v": QUALIFIED_VERSION,
         "scope": "C1_C3_C4_AFFECTED_IMAGE",
         "outcome": outcome.value,
         "image_id": image,
         "source_manifest_sha256": source_hash,
         "source_pins": source_pins,
+        "context_binding": inputs.context.body(),
         "cases": [cases[name].body() for name in sorted(cases)],
         "not_measured": NOT_MEASURED,
         "original_global_C3_satisfied": False,

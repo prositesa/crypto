@@ -749,3 +749,43 @@ def test_actual_async_observed_stream_fill_commits_native_financial_state_once(
                 assert row.sent_mono_ns == accepted.order.sent_mono_ns
 
         asyncio.run(run())
+
+
+def test_native_read_binding_refuses_replaced_positions_operation_before_any_read(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real owner method substitution is refused; no network/read success is supplied."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        source.bind_recon(recon, account, settings=settings)
+        reader = next(iter(recon._reads.values()))
+        before = db_state(current)
+        try:
+            with monkeypatch.context() as changed:
+                changed.setattr(reader, "positions", reader.working_orders)
+                with pytest.raises(NativeReconHeldError, match="NATIVE_READ_OPERATION_CHANGED"):
+                    source.local_state()
+            assert db_state(current) == before
+        finally:
+            source.close()
+
+            async def retire() -> None:
+                await opener.close()
+                await profile.close()
+
+            asyncio.run(retire())

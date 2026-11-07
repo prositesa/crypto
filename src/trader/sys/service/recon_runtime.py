@@ -70,6 +70,29 @@ if TYPE_CHECKING:
     from trader_domain.venue_ports import VenueReads
 
 
+_NATIVE_RECON_READ_METHODS = (
+    "positions",
+    "working_orders",
+    "working_algos",
+    "order_by_client_id",
+    "order_by_id",
+    "algo_by_client_id",
+    "orders_since",
+    "algos_since",
+    "fills_since",
+    "liquidations_since",
+    "income_window",
+    "balances",
+    "symbol_config",
+    "account_config",
+    "position_mode",
+    "asset_mode",
+    "trading_status",
+    "brackets",
+    "commission",
+)
+
+
 class NativeReconHeldError(ValueError):
     """A genuine native prerequisite is unavailable or changed."""
 
@@ -254,7 +277,10 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
         for operation, owner, original in (
+            (recon._run, recon, Recon._run),
             (recon._run_pass, recon, Recon._run_pass),
+            (recon.position_receipts, recon, Recon.position_receipts),
+            (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
             (recon._judge, recon, Recon._judge),
             (recon._segment, recon, Recon._segment),
             (account.update, account, RetainedAccountReader.update),
@@ -287,6 +313,11 @@ class NativeLocalStateSource:
                 or profile._closed
             ):
                 raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
+            for name in _NATIVE_RECON_READ_METHODS:
+                if not native_method_matches(
+                    getattr(reader, name), reader, getattr(BinanceReconReads, name)
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
             for operation, owner, original in (
                 (reader._get, reader, BinanceReconReads._get),
                 (gate.read, gate, SboxGateReader.read),

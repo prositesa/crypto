@@ -7,20 +7,23 @@ Owner documents: .cache/mv-design/PLAN.md rule MV-0 (lines 351-355: a stale or U
 Every test opens a real ``WriterThread`` on a fresh ``core.db`` (the E4 fixtures). Functional
 waits on the writer use ``FUNCTIONAL_JOURNAL_WAIT_MS`` (tests/support/journal_wait.py); a test
 whose SUBJECT is the bound (``flush``) keeps its own small bound with a deterministic hold of the
-writer. The read path is measured with the host clock (``SystemClock``) over a production-sized
-history (``test_the_seed_read_path_at_production_size_with_a_real_clock``). The check
+writer. The read paths are measured with the host clock (``SystemClock``) over a
+production-sized history (``test_the_seed_read_path_at_production_size_with_a_real_clock``): the
+seed load by key, and the cold book-wide audit scan of the ownership read that walks every seed's
+audit row. The golden V1 texts (data/account_seed_v1.json) pin the stored format. The check
 ``check_persist_never_blocks_the_loop`` also runs against its mutant M21-BL
 (tests/unit/sys/venues/test_mv21_mutations.py).
 """
 
 import asyncio
+import json
 import tempfile
 import threading
 from collections.abc import Callable
 from decimal import Decimal
 from functools import partial
 from pathlib import Path
-from typing import Final, Self
+from typing import Final, Self, cast
 
 import pytest
 
@@ -37,9 +40,11 @@ from tests.unit.sys.venues.mv21_support import SPECS, VENUES, Ledger, account_of
 from trader.store import WriterConnection, core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, now
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.repos import execution as execution_repository
 from trader.store.repos.account_seed import (
     INSERT_ACTION,
     REPLACE_ACTION,
+    SEED_KEY,
     SEED_KIND,
     AccountSeedError,
     AccountSeedStore,
@@ -83,8 +88,18 @@ OTHER_CURSORS: Final = 3_000
 """Other exchange cursors in the production-size history (one audit row each)."""
 READ_BOUND_NS: Final = NS_PER_S
 """Loading all sixteen seeds reads 32 rows by key: far below a second on any host."""
+SCAN_BOUND_NS: Final = 10 * NS_PER_S
+"""The cold ownership scan of the LIVE book over the production-size history (the whole audit
+chain verified, then one payload parse per audit row of the book): linear, far below ten seconds
+on any host; a scan that re-read the history per row would take minutes."""
 BATCH: Final = 400
 """Rows staged per transaction while the production-size history is built."""
+GOLDEN: Final = Path(__file__).resolve().parent / "data" / "account_seed_v1.json"
+"""Seed texts written by format V1, frozen: they must keep loading byte for byte."""
+SLOW_READ_S: Final = 0.05
+"""Each read of the slow writer of the load-deadline test."""
+LOAD_BOUND_MS: Final = 120
+"""The load-deadline test's bound: above one slow read, below its four."""
 
 
 def account(
@@ -182,7 +197,7 @@ def test_every_venues_account_round_trips_through_its_one_row(owner: WriterThrea
         assert _read(owner, LIVE, venue) == held
         row = _row(owner, LIVE, venue)
         assert row is not None
-        assert row.cursor_id == f"{SEED_KIND}:LIVE:{venue.value}"
+        assert row.cursor_id == f"{SEED_KEY}:LIVE:{venue.value}"
         assert row.kind == SEED_KIND
         assert row.venue is SEGMENTS_OF[venue][0]
         assert row.symbol is None
@@ -248,6 +263,67 @@ def test_another_row_under_the_seed_key_is_refused(owner: WriterThread) -> None:
         _read(owner, LIVE, VenueId.KRAKEN)
     with pytest.raises(RepositoryError, match="ACCOUNT_SEED_ROW_REFUSED"):
         _write(owner, LIVE, account(VenueId.KRAKEN))
+
+
+def test_a_seed_of_a_format_this_source_does_not_know_is_refused(owner: WriterThread) -> None:
+    """A seed row of another format (``kind``) under the seed key fails the start closed with its
+    own reason, and no write goes over it: the format change ships its decoder (the audited seed
+    migration), and a row nothing can decode is the Store's restore case."""
+    later = ExchangeCursorRow(
+        cursor_id=seed_cursor_id(LIVE, VenueId.OKX),
+        book=LIVE,
+        venue_id=VenueId.OKX,
+        venue=SEGMENTS_OF[VenueId.OKX][0],
+        symbol=None,
+        kind=f"{SEED_KEY}_V2",
+        cursor_value=canonical_json(account(VenueId.OKX)),
+        covered_until_ms=NOW_UTC_NS // NS_PER_MS,
+        revision=1,
+        ts_utc_ns=STEP_1B_NS,
+    )
+    Repository(owner, AuditContext("SYSTEM", "test.seed", LIVE)).insert(later, event_kind=None)
+    with pytest.raises(RepositoryError, match="ACCOUNT_SEED_FORMAT_UNKNOWN"):
+        _read(owner, LIVE, VenueId.OKX)
+    with pytest.raises(RepositoryError, match="ACCOUNT_SEED_FORMAT_UNKNOWN"):
+        _write(owner, LIVE, account(VenueId.OKX, as_of=NOW_UTC_NS + NS_PER_S))
+    assert _write(owner, LIVE, account(VenueId.BINANCE)) is True
+    store = _store(owner, [])
+    with pytest.raises(AccountSeedError, match="ACCOUNT_SEED_READ_FAILED:OKX:LIVE") as caught:
+        asyncio.run(store.load(VENUES, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
+    assert str(caught.value.__cause__) == "ACCOUNT_SEED_FORMAT_UNKNOWN"
+    assert store.durable(VenueId.BINANCE, LIVE) is None  # a failed load records nothing
+
+
+def test_the_golden_v1_seeds_still_load_byte_for_byte(owner: WriterThread) -> None:
+    """Seed texts written by format V1 (one account per venue: a position each, a Binance working
+    entry, Kraken's settlement pool) must load, re-encode to the same bytes and store as V1. A
+    failure here means ``AccountState``'s serialization changed: that change needs an audited seed
+    migration (account_seed.py, "Format"), never an edit of the fixture."""
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    assert golden["kind"] == SEED_KIND == "RECONCILED_ACCOUNT_V1"
+    texts = cast("dict[str, str]", golden["accounts"])
+    assert sorted(texts) == sorted(venue.value for venue in VENUES)
+    loaded: dict[VenueId, AccountState] = {}
+    for name, text in texts.items():
+        venue = VenueId(name)
+        held = seed_account(text, venue)
+        assert seed_text(held) == text  # this source still writes the V1 bytes
+        assert _write(owner, LIVE, held) is True
+        row = _row(owner, LIVE, venue)
+        assert row is not None
+        assert (row.kind, row.cursor_value) == (SEED_KIND, text)
+        assert _read(owner, LIVE, venue) == held
+        loaded[venue] = held
+    assert {venue: [row.quantity for row in held.positions] for venue, held in loaded.items()} == {
+        VenueId.BINANCE: [Decimal("0.03")],
+        VenueId.BYBIT: [Decimal("0.01")],
+        VenueId.OKX: [Decimal(1)],
+        VenueId.KRAKEN: [Decimal("0.004")],
+    }
+    assert [entry.quantity for entry in loaded[VenueId.BINANCE].working_entries] == [Decimal("0.1")]
+    pool = loaded[VenueId.KRAKEN].settlement_pool
+    assert pool is not None
+    assert (pool.collateral_value, pool.margin_equity) == (Decimal("1497.5"), Decimal("1472.5"))
 
 
 def test_only_a_reconciled_account_in_its_canonical_bytes_is_a_seed() -> None:
@@ -498,7 +574,35 @@ def test_load_returns_every_stored_seed_and_an_older_account_never_overwrites_it
     assert _seed_actions(owner) == [INSERT_ACTION] * 5
 
 
-# --- the read path at production size --------------------------------------------------------
+class SlowWriter:
+    """A stand-in for the Store's writer whose every read takes ``SLOW_READ_S`` and finds the
+    venue's account (the subject is the load's deadline, not the Store)."""
+
+    def __init__(self) -> None:
+        self.clock = ManualClock(STEP_1B_NS)
+        self.reads = 0
+
+    async def run(self, operation: partial[AccountState | None]) -> AccountState | None:
+        self.reads += 1
+        await asyncio.sleep(SLOW_READ_S)
+        return account(operation.keywords["venue"])
+
+
+def test_one_deadline_bounds_the_whole_load() -> None:
+    """``timeout_ms`` bounds the whole load, not each read: four reads of ``SLOW_READ_S`` each
+    pass ``LOAD_BOUND_MS`` one by one, never together. A load past its deadline fails closed
+    before its last read and records no seed committed."""
+    slow = SlowWriter()
+    store = AccountSeedStore(
+        cast("WriterThread", slow), books=frozenset({LIVE}), on_failure=_ignore
+    )
+    with pytest.raises(AccountSeedError, match="ACCOUNT_SEED_READ_TIMEOUT:"):
+        asyncio.run(store.load(VENUES, timeout_ms=LOAD_BOUND_MS))
+    assert slow.reads < len(VENUES)
+    assert all(store.durable(venue, LIVE) is None for venue in VENUES)
+
+
+# --- the read paths at production size -------------------------------------------------------
 
 
 def _history(writer: WriterConnection, clock: SystemClock, start: int, stop: int) -> None:
@@ -535,10 +639,28 @@ def _history(writer: WriterConnection, clock: SystemClock, start: int, stop: int
             insert_pending(writer, row, head.sequence)
 
 
+def _count(writer: WriterConnection, sql: str, values: tuple[str, ...] = ()) -> int:
+    count = writer.query(sql, values)[0][0]
+    assert type(count) is int
+    return count
+
+
+def _cold_ownership_scan(
+    writer: WriterConnection, clock: SystemClock
+) -> tuple[tuple[object, ...], tuple[tuple[str, int], ...]]:
+    """The book-wide audit scan of the ownership read (``execution._ownership_history``) on a
+    writer that has not scanned yet, as the first ownership read after a start: every audit row
+    of the LIVE book, the seeds' included, is read and its payload parsed."""
+    with writer.transaction():
+        return execution_repository._ownership_history(writer, LIVE, clock, (), ())
+
+
 def test_the_seed_read_path_at_production_size_with_a_real_clock(data_dir: Path) -> None:
     """Sixteen seeds (every book of every venue) after ``REVISIONS`` revisions each, beside
     ``OTHER_CURSORS`` other cursors: the start reads each seed by key and verifies it against its
-    audit row, so loading all sixteen stays far below a second on the host clock."""
+    audit row, so loading all sixteen stays far below a second on the host clock. Every seed
+    write also leaves one audit row of its book, which the ownership read's book-wide scan walks:
+    after a restart that scan, cold, over this history stays linear (``SCAN_BOUND_NS``)."""
     clock = SystemClock()
     owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
     try:
@@ -547,9 +669,7 @@ def test_the_seed_read_path_at_production_size_with_a_real_clock(data_dir: Path)
             owner.call(
                 partial(_history, clock=clock, start=start, stop=min(start + step, REVISIONS))
             )
-        audit_rows = owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
-        count = audit_rows[0][0]
-        assert type(count) is int
+        count = owner.call(partial(_count, sql="SELECT COUNT(*) FROM audit_log"))
         assert count >= REVISIONS * len(RiskBook) * len(VENUES) + OTHER_CURSORS
         store = AccountSeedStore(owner, books=frozenset(RiskBook), on_failure=_ignore)
         began = clock.monotonic_ns()
@@ -563,3 +683,20 @@ def test_the_seed_read_path_at_production_size_with_a_real_clock(data_dir: Path)
         expected = account(venue, as_of=NOW_UTC_NS + last * NS_PER_S, quantity=str(last + 1))
         assert seeded[venue] == dict.fromkeys(RiskBook, expected)
         assert seeded[venue][LIVE].positions[0].quantity == Decimal(last + 1)
+    restarted = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    try:
+        seeds = restarted.call(
+            partial(
+                _count,
+                sql="SELECT COUNT(*) FROM audit_log WHERE book=? AND action IN (?,?)",
+                values=(LIVE.value, INSERT_ACTION, REPLACE_ACTION),
+            )
+        )
+        began = clock.monotonic_ns()
+        scanned = restarted.call(partial(_cold_ownership_scan, clock=clock))
+        scan_took = clock.monotonic_ns() - began
+    finally:
+        restarted.close()
+    assert seeds == REVISIONS * len(VENUES)
+    assert scanned == ((), ())  # no order or position history: every seed row parsed, skipped
+    assert scan_took < SCAN_BOUND_NS, f"the cold ownership scan took {scan_took} ns"

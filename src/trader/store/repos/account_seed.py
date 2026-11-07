@@ -6,25 +6,44 @@ Owner documents: .cache/mv-design/PLAN.md rule MV-0 (lines 351-355: a stale or U
 loop"; "kill -9 at each state"); design note .cache/mv-impl/MV21/SEED-DESIGN.md.
 
 The registry's ``RetainedAccountReader`` keeps each venue's newest reconciled ``AccountState`` per
-book; this module keeps it DURABLE, so a venue that is UNKNOWN at the next start (kill -9
-included) still counts its exposure in full at its last reconciled quantities.
+book; this module keeps the newest COMMITTED one DURABLE, so a venue that is UNKNOWN at the next
+start (kill -9 included) still counts its exposure in full at the quantities of its last
+committed reconciled account. Residual window: an account handed to ``persist`` but not yet
+committed when the process dies (pending, or its write in flight) is lost, and the restart serves
+the previous committed one. If that lost account was the first FULL read to show a newly opened
+or increased position, an UNKNOWN venue counts the older quantities after the restart until its
+first FULL read: for that window it is the M21-3 outcome. The non-blocking hand-off the plan
+requires ("Venue I/O never blocks core's loop") makes the window inherent; it lasts one writer
+latency (one write in flight and one pending account per key), and an orderly stop closes it
+(``close`` flushes). This store does not cover it (design note, section 5).
 
 Home, without a migration: ONE ``exchange_cursor`` row per (book, venue) (0001_core.sql).
 ``cursor_id`` is ``RECONCILED_ACCOUNT:<book>:<venue>`` (the primary key, so the start reads each
-seed by key whatever the history), ``kind`` is ``RECONCILED_ACCOUNT``, ``symbol`` is NULL (an
-account is not per symbol), ``venue`` is the venue's first listing segment (an account spans all
-of them; the column only satisfies the row's segment check), ``cursor_value`` is the canonical
-JSON of the WHOLE account (pools, positions, working entries, modes, settlement pool) and
-``covered_until_ms`` the exchange moment it covers. A newer account REPLACES the row (revision
-CAS), so the table keeps one row per key. ``exchange_cursor`` is a generic observation table with
-no dedicated writer (``base.GENERIC_WRITE_TABLES``); every write checks that it still is. The
-``account_snapshot`` and ``position`` tables cannot hold a seed: both are LIVE-only, and neither
-holds working entries, account modes, the Kraken settlement pool or the reconciled flag (the
-design note, section 2).
+seed by key whatever the history), ``kind`` names the FORMAT of ``cursor_value``
+(``RECONCILED_ACCOUNT_V1``), ``symbol`` is NULL (an account is not per symbol), ``venue`` is the
+venue's first listing segment (an account spans all of them; the column only satisfies the row's
+segment check), ``cursor_value`` is the canonical JSON of the WHOLE account (pools, positions,
+working entries, modes, settlement pool) and ``covered_until_ms`` the exchange moment it covers.
+A newer account REPLACES the row (revision CAS), so the table keeps one row per key.
+``exchange_cursor`` is a generic observation table with no dedicated writer
+(``base.GENERIC_WRITE_TABLES``); every write checks that it still is. The ``account_snapshot`` and
+``position`` tables cannot hold a seed: both are LIVE-only, and neither holds working entries,
+account modes, the Kraken settlement pool or the reconciled flag (the design note, section 2).
+
+Format: a V1 text loads only when it re-encodes to the same bytes under the current
+``AccountState``, and the golden V1 texts (tests/unit/store/data/account_seed_v1.json) must keep
+loading byte for byte. A change of how ``AccountState`` or its rows serialize therefore needs an
+audited seed migration in the same change: a new ``kind`` and a decoder in ``_FORMATS`` for every
+older kind still stored (the next ``persist`` replaces the row with the new kind). A stored seed of
+a kind this source does not know is refused (``ACCOUNT_SEED_FORMAT_UNKNOWN``), as a damaged one is.
 
 Every write is audit-before-effect in ONE FULL transaction (``insert_pending`` /
 ``replace_pending``); every read verifies the row against its audited effect hash
-(``load_row``), so a damaged seed is refused, never served.
+(``load_row``), so a damaged seed is refused, never served: the start fails closed (HALTED).
+The operator recovery is the one the architecture names for any damaged Store row (AR-FM-07
+"restore last verified backup", run while core is stopped, SW-5 ``ctl restore``; that tool is
+not built yet), after which the venue's next FULL read writes a fresh seed. This module adds no
+other way to discard a seed.
 
 ``AccountSeedStore`` is the service's port pair: ``load`` gives ``VenueSpec.seed`` at start and
 ``persist`` is ``VenueSpec.persist``. ``persist`` is called synchronously from the E13 projection
@@ -34,7 +53,9 @@ commit happens) one key at a time; accounts that arrive meanwhile replace the pe
 their key (coalescing), so only the newest account per (venue, book) is ever written. A failed
 write is never taken for a success: the store latches FAILED, the account stays pending (not
 durable), ``on_failure`` is told once, and ``flush`` / ``close`` raise ``AccountSeedError``
-(fail closed: the service maps it to HALTED, as every Store refusal).
+(fail closed: the service maps it to HALTED, as every Store refusal). ``persist`` never raises
+for a reconciled ``AccountState`` on core's loop (a failed write latches instead); a wiring fault
+raises ``ValueError`` into its caller (``persist``'s docstring).
 """
 
 from __future__ import annotations
@@ -71,8 +92,12 @@ if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
 
-SEED_KIND: Final = "RECONCILED_ACCOUNT"
-"""The ``exchange_cursor.kind`` of a seed row (and the prefix of its ``cursor_id``)."""
+SEED_KEY: Final = "RECONCILED_ACCOUNT"
+"""The namespace of the seed rows in ``exchange_cursor``: the prefix of every seed ``cursor_id``
+and of every seed ``kind`` (a cursor reader of that table filters by ``kind``)."""
+SEED_KIND: Final = "RECONCILED_ACCOUNT_V1"
+"""The ``exchange_cursor.kind`` of a seed row this source writes: the format version of its
+``cursor_value`` (module docstring, "Format")."""
 SEED_COMPONENT: Final = "recon.account_seed"
 """The audit component of every seed write."""
 INSERT_ACTION: Final = "ACCOUNT_SEED_INSERT"
@@ -94,12 +119,12 @@ def seed_cursor_id(book: RiskBook, venue: VenueId) -> str:
     """The primary key of the (book, venue) seed row."""
     if type(book) is not RiskBook or type(venue) is not VenueId:
         raise RepositoryError("ACCOUNT_SEED_KEY_REFUSED")
-    return f"{SEED_KIND}:{book.value}:{venue.value}"
+    return f"{SEED_KEY}:{book.value}:{venue.value}"
 
 
 def seed_account(text: str, venue: VenueId) -> AccountState:
-    """The reconciled account of ``venue`` stored as ``text``; the text must be its canonical
-    JSON exactly (one encoder: ``risk_records.canonical_json``)."""
+    """The reconciled account of ``venue`` stored as the V1 ``text``; the text must be its
+    canonical JSON exactly (one encoder: ``risk_records.canonical_json``)."""
     if type(text) is not str:
         raise RepositoryError("ACCOUNT_SEED_TEXT_REFUSED")
     try:
@@ -124,6 +149,13 @@ def seed_text(account: AccountState) -> str:
     return text
 
 
+_FORMATS: Final[Mapping[str, Callable[[str, VenueId], AccountState]]] = MappingProxyType(
+    {SEED_KIND: seed_account}
+)
+"""The decoder of every seed ``kind`` this source reads. A format change adds its kind here and
+keeps a decoder for every older kind still stored (the audited seed migration)."""
+
+
 def _seed_row(
     book: RiskBook, account: AccountState, text: str, *, revision: int, ts_utc_ns: int
 ) -> ExchangeCursorRow:
@@ -143,16 +175,20 @@ def _seed_row(
 
 
 def _stored(row: ExchangeCursorRow, book: RiskBook, venue: VenueId) -> AccountState:
-    """The account of a stored seed row, every column checked against its key."""
+    """The account of a stored seed row, every column checked against its key and decoded by
+    the decoder of its format (``kind``)."""
     if (
-        row.kind != SEED_KIND
+        not row.kind.startswith(SEED_KEY)
         or row.book is not book
         or row.venue_id is not venue
         or row.venue is not SEGMENTS_OF[venue][0]
         or row.symbol is not None
     ):
         raise RepositoryError("ACCOUNT_SEED_ROW_REFUSED")
-    account = seed_account(row.cursor_value, venue)
+    decode = _FORMATS.get(row.kind)
+    if decode is None:
+        raise RepositoryError("ACCOUNT_SEED_FORMAT_UNKNOWN")
+    account = decode(row.cursor_value, venue)
     if row.covered_until_ms != account.as_of_utc_ns // NS_PER_MS:
         raise RepositoryError("ACCOUNT_SEED_ROW_REFUSED")
     return account
@@ -232,7 +268,9 @@ class AccountSeedStore:
     ``books`` are the books whose accounts outlive the process (the start's durable books); an
     account of another book is not kept. ``on_failure`` is REQUIRED: it is told, once, that a
     seed could not be made durable (the service halts, as for every Store refusal); it must not
-    raise (a raise is noted on the failure and ignored)."""
+    raise (a raise is noted on the failure and ignored). It may run synchronously inside
+    ``persist``, so inside Recon's projection: it must only latch or schedule the halt, never
+    call back into Recon or VenueStart."""
 
     def __init__(
         self,
@@ -282,37 +320,56 @@ class AccountSeedStore:
         self, venues: Iterable[VenueId], *, timeout_ms: int
     ) -> dict[VenueId, dict[RiskBook, AccountState]]:
         """The stored seed of every (venue, book of ``books``), read by key on the writer thread
-        before the registry is built: ``{venue: {book: account}}`` for ``VenueSpec.seed``. A
-        missing row is no seed; a row that cannot be read, decoded or verified fails the start
-        closed (``AccountSeedError``), never "no seed"."""
+        before the registry is built: ``{venue: {book: account}}`` for ``VenueSpec.seed``. ONE
+        deadline, ``timeout_ms``, bounds the whole load (every read of it), not each read. A
+        missing row is no seed; a row that cannot be read, decoded or verified, or a load past
+        its deadline, fails the start closed (``AccountSeedError``), never "no seed", and then
+        no seed is recorded committed."""
         bound_s = _bound_s(timeout_ms)
-        found: dict[VenueId, dict[RiskBook, AccountState]] = {}
+        keys: list[SeedKey] = []
         for venue in venues:
             if type(venue) is not VenueId:
                 raise ValueError("ACCOUNT_SEED_VENUE_REFUSED")
-            for book in sorted(self._books):
-                account = await self._read(venue, book, bound_s)
-                if account is None:
-                    continue
-                self._committed[(venue, book)] = account
-                found.setdefault(venue, {})[book] = account
-        return found
-
-    async def _read(self, venue: VenueId, book: RiskBook, bound_s: float) -> AccountState | None:
-        where = f"{venue.value}:{book.value}"
-        operation = partial(read_seed, clock=self._owner.clock, book=book, venue=venue)
+            keys += [(venue, book) for book in sorted(self._books)]
+        found: dict[VenueId, dict[RiskBook, AccountState]] = {}
+        where = "NONE"
         try:
             async with asyncio.timeout(bound_s):
-                return await self._owner.run(operation)
+                for venue, book in keys:
+                    where = f"{venue.value}:{book.value}"
+                    account = await self._read(venue, book)
+                    if account is None:
+                        continue
+                    found.setdefault(venue, {})[book] = account
         except TimeoutError:
             raise AccountSeedError(f"ACCOUNT_SEED_READ_TIMEOUT:{where}") from None
+        for venue, accounts in found.items():
+            for book, account in accounts.items():
+                self._committed[(venue, book)] = account
+        return found
+
+    async def _read(self, venue: VenueId, book: RiskBook) -> AccountState | None:
+        operation = partial(read_seed, clock=self._owner.clock, book=book, venue=venue)
+        try:
+            return await self._owner.run(operation)
         except Exception as error:
-            raise AccountSeedError(f"ACCOUNT_SEED_READ_FAILED:{where}") from error
+            raise AccountSeedError(
+                f"ACCOUNT_SEED_READ_FAILED:{venue.value}:{book.value}"
+            ) from error
 
     def persist(self, book: RiskBook, account: AccountState) -> None:
         """The ``VenueSpec.persist`` port, on core's loop: hand the account off, never write or
         wait here. An account older than the newest one held for its key is dropped (the reader
-        never sends one); a newer one replaces the pending one (coalescing)."""
+        never sends one); a newer one replaces the pending one (coalescing).
+
+        It never raises for a reconciled ``AccountState`` on core's loop: a failed write latches
+        the store FAILED, and a persist after ``close`` is a failure (``on_failure``), never a
+        raise. A WIRING fault raises ``ValueError`` into its caller (Recon's projection, after the
+        reader retained the account): an argument that is not a ``RiskBook`` / ``AccountState``
+        or an unreconciled account (``ACCOUNT_SEED_REFUSED``), no running loop
+        (``ACCOUNT_SEED_LOOP_REQUIRED``), or a loop other than the first persist's
+        (``ACCOUNT_SEED_LOOP_REFUSED``). A correctly wired ``RetainedAccountReader`` sends none
+        of these."""
         if (
             type(book) is not RiskBook
             or type(account) is not AccountState

@@ -376,7 +376,12 @@ class ProductionExecutionBootstrap:
                     actual_inputs.revoke()
                     raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
             yield MarketRuntime(
-                hub=hub, rest=bundle.market, clock=clock, waiter=waiter, policy=config.policy
+                hub=hub,
+                rest=bundle.market,
+                clock=clock,
+                waiter=waiter,
+                policy=config.policy,
+                exchange_time=bundle.exchange_time,
             )
         finally:
             # No transport can be released while its native constructor still borrows it.

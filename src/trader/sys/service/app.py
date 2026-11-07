@@ -14,7 +14,7 @@ import signal
 import stat
 import sys
 from collections.abc import Callable, Sequence
-from contextlib import AsyncExitStack, suppress
+from contextlib import AsyncExitStack, closing, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
@@ -30,15 +30,18 @@ from trader.config.keys import (
 )
 from trader.config.settings import Settings, load_settings
 from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
-from trader.store.migrate import SchemaFact
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.admin_composition import AdminServerFactory
+from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
+from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
 if TYPE_CHECKING:
@@ -49,6 +52,7 @@ EXIT_TEMPORARY: Final = 75
 EXIT_CONFIG: Final = 78
 _FD_MAX: Final = 2**31 - 1
 _OPTION_WORDS: Final = 2
+_PROVISION_WORDS: Final = 3
 HEARTBEAT_NAME: Final = "core.alive"
 _FILE_MODE: Final = 0o600
 _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -176,6 +180,7 @@ class ServicePorts:
     socket_gid: int
     log: JsonLog
     server_factory: ServerFactory = CoreServer
+    brain_factory: BrainFactory | None = None
     # No exchange account is composed in this L8 service yet: both heartbeat facts are unknown.
     protection: ProtectionHeartbeat | None = None
     execution: ExecutionFactory | None = None
@@ -205,10 +210,11 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
-        server_factory=AdminServerFactory(store),
+        server_factory=AdminServerFactory(store, settings=settings),
         execution=bootstrap.factory,
         protection=bootstrap,
         bootstrap=bootstrap,
+        brain_factory=production_brain,
     )
 
 
@@ -539,6 +545,29 @@ async def _start_execution(
             await ports.bootstrap.start_execution(execution)
 
 
+async def _start_brain(
+    settings: Settings,
+    ports: ServicePorts,
+    owned: AsyncExitStack,
+    hub: PublicMarketHub,
+    exchange_time: OwnedExchangeTime,
+    core: ServerPort,
+) -> None:
+    if ports.brain_factory is None:
+        return
+    try:
+        brain = ports.brain_factory(settings, ports.clock, ports.log)
+        owned.push_async_callback(brain.close)
+        if type(brain) is BrainService:
+            bind_market(brain, settings, hub, exchange_time)
+        await brain.start()
+        if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
+            core.bind_brain_admin(brain.admin)
+    except (OSError, ValueError, RuntimeError):
+        # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
+        ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+
+
 async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
     settings: Settings,
     ports: ServicePorts,
@@ -552,6 +581,8 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
     owned = AsyncExitStack()
     resources = _ResourceClose(ports)
     owned.push_async_callback(resources.close)
+    shutdown = owned
+    brain_owned = owned
     installed: tuple[signal.Signals, ...] = ()
     try:
         installed = _signals(halted, enabled=install_signals)
@@ -587,7 +618,8 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
         if halted.is_set():
             return EXIT_OK
 
-        async def start_owned() -> None:  # noqa: PLR0911 -- Independent stopping barriers and typed uncomposed READ continuation.
+        async def start_owned() -> None:  # noqa: C901, PLR0911, PLR0912 -- One owned READ/Brain/execution startup with separate stopping barriers.
+            nonlocal shutdown, brain_owned
             if ports.bootstrap is not None:
                 actual = await ports.bootstrap.prepare(ports.vault)
                 if resources.stopping_now():
@@ -627,10 +659,22 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
                 socket_gid=ports.socket_gid,
                 allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
             )
-            owned.push_async_callback(server.close)
+            if type(server) is CoreServer:
+                brain_owned = AsyncExitStack()
+                server.before_disposal(brain_owned.aclose)
+                server.after_quiescence(owned.aclose)
+                shutdown = AsyncExitStack()
+                shutdown.push_async_callback(server.close)
+            else:
+                owned.push_async_callback(server.close)
             await server.start()
             if resources.stopping_now():
                 await server.close()
+                return
+            await _start_brain(
+                settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server
+            )
+            if resources.stopping_now():
                 return
             if ports.bootstrap is not None:
                 try:
@@ -662,17 +706,20 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
             except TimeoutError:
                 ports.log.emit("execution", state="PENDING", reason="NATIVE_STARTUP_RETAINED")
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
-        owned.callback(heartbeat.close)
+        shutdown.callback(heartbeat.close)
         await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
         return EXIT_OK
     finally:
+        resources.stopping = True
+        if type(ports.bootstrap) is ProductionExecutionBootstrap:
+            ports.bootstrap.revoke()
         health.service_state = "STOPPING"
         try:
             ports.log.emit("service", state="STOPPING")
         finally:
             try:
                 async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
-                    await owned.aclose()
+                    await shutdown.aclose()
             finally:
                 for signum in installed:
                     asyncio.get_running_loop().remove_signal_handler(signum)
@@ -718,12 +765,47 @@ def _load_configuration(parsed: Arguments) -> Settings:
     return settings
 
 
+def _provision_entry(arguments: Sequence[str]) -> int:
+    """Called only after guarded entry; no key descriptor or network is accepted."""
+    from trader.sys.service.safety_boot import provision  # noqa: PLC0415
+
+    words = tuple(arguments)
+    if words[:2] != ("--provision-safety", "--bootstrap") or len(words) != _PROVISION_WORDS:
+        return EXIT_CONFIG
+    log = JsonLog(sys.stdout)
+    try:
+        settings = _load_configuration(parse_arguments(words[1:]))
+        budget = _journal_timeout_ms(settings)
+        with (
+            ExecutionStoreRuntime.startup_refusals(),
+            closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store,
+        ):
+            store.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            provision(settings, store, settings.bootstrap.data_path() / "emergency")
+    except (
+        ConfigError,
+        OSError,
+        ValueError,
+        RuntimeError,
+        StoreError,
+        MigrationError,
+    ):
+        log.emit("service", state="SAFETY_PROVISION_REFUSED")
+        return EXIT_TEMPORARY
+    else:
+        return EXIT_OK
+
+
 def main(arguments: Sequence[str]) -> int:
     """Called by the already hardened entry; never log source exceptions or master material.
 
     ``--emergency STOP|CLOSE_ALL --bootstrap PATH`` is P5 E16 emergency mode: it never opens
     core.db and never starts this service (trader.sys.service.emergency_entry).
     """
+    if "--provision-safety" in tuple(arguments):
+        return _provision_entry(arguments)
     if EMERGENCY_FLAG in tuple(arguments):
         from trader.sys.service.emergency_entry import main as emergency  # noqa: PLC0415
 

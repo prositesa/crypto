@@ -1,4 +1,11 @@
-"""Actual factory/SQLite queue isolation; hooks delay work, never supply financial data."""
+"""Actual factory/SQLite queue isolation; hooks delay work, never supply financial data.
+
+The runtime's journal_timeout_ms becomes the read's real-time asyncio.timeout in compose_admin.
+Functional tests use the patient FUNCTIONAL_JOURNAL_WAIT_MS (tests/support/journal_wait.py: one
+loaded FULL COMMIT can take the whole 500 ms). Only tests whose SUBJECT is that read budget (the
+real timeout, the clock expiry and the in-history clock check) ask for READ_BUDGET_MS through the
+indirect runtime parameter.
+"""
 
 import asyncio
 from collections.abc import Iterator
@@ -22,10 +29,17 @@ from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.risk_intent import RiskBook
 
+# The product read budget (exec.journal.db_timeout_ms), only where it IS the test's subject.
+READ_BUDGET_MS = 500
+
 
 @pytest.fixture
-def runtime(data_dir: Path) -> Iterator[ExecutionStoreRuntime]:
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
+def runtime(data_dir: Path, request: pytest.FixtureRequest) -> Iterator[ExecutionStoreRuntime]:
+    wait_ms = getattr(request, "param", FUNCTIONAL_JOURNAL_WAIT_MS)
+    assert wait_ms in {FUNCTIONAL_JOURNAL_WAIT_MS, READ_BUDGET_MS}
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=wait_ms
+    )
     try:
         store.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
         DbJournal(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
@@ -130,7 +144,16 @@ def test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("finish", ["cancel", "timeout", "clock-expiry", "close"])
+@pytest.mark.parametrize(
+    ("finish", "runtime"),
+    [
+        pytest.param("cancel", FUNCTIONAL_JOURNAL_WAIT_MS, id="cancel"),
+        pytest.param("timeout", READ_BUDGET_MS, id="timeout"),
+        pytest.param("clock-expiry", READ_BUDGET_MS, id="clock-expiry"),
+        pytest.param("close", FUNCTIONAL_JOURNAL_WAIT_MS, id="close"),
+    ],
+    indirect=["runtime"],
+)
 def test_active_read_retires_without_late_result_and_writer_stays_usable(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, finish: str
 ) -> None:
@@ -153,7 +176,7 @@ def test_active_read_retires_without_late_result_and_writer_stays_usable(
             elif finish == "clock-expiry":
                 clock = runtime.clock
                 assert isinstance(clock, ManualClock)
-                clock.advance_ns(500 * NS_PER_MS)
+                clock.advance_ns(runtime.journal_timeout_ms * NS_PER_MS)
             else:
                 closing = asyncio.create_task(asyncio.to_thread(runtime.close))
                 async with asyncio.timeout(timeout_s()):
@@ -180,6 +203,7 @@ def test_active_read_retires_without_late_result_and_writer_stays_usable(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("runtime", [pytest.param(READ_BUDGET_MS, id="read-budget")], indirect=True)
 def test_reader_full_audit_verification_honours_same_clock_inside_python_history(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -195,7 +219,7 @@ def test_reader_full_audit_verification_honours_same_clock_inside_python_history
         calls += 1
         clock = runtime.clock
         assert isinstance(clock, ManualClock)
-        clock.advance_ns(500 * NS_PER_MS)
+        clock.advance_ns(runtime.journal_timeout_ms * NS_PER_MS)
         return result
 
     monkeypatch.setattr(audit_db, "_body", advance)

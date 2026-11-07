@@ -11,6 +11,8 @@ from trader.store.audit_db import AuditIntegrityError, AuditLog, now
 from trader.store.migrate import MigrationError
 from trader.store.repos.base import RepositoryError, load_row
 from trader.store.repos.models import FillRow, OrderRow
+from trader.store.repos.risk_publication import PublicationRow
+from trader.store.repos.risk_publication import _payload as publication_payload
 from trader.store.writer_thread import WriterThread
 from trader_domain.admin_wire import MAX_ROWS
 from trader_domain.risk_intent import RiskBook
@@ -169,33 +171,63 @@ class AdminReadRepository:
         self, capture: Callable[[Callable[[], None]], T]
     ) -> tuple[T, str | None]:
         """ONE snapshot: the caller's bounded in-memory capture, the verified audit chain, then
-        the newest risk_publication row, whose stored body must hash to its stored digest.
+        the newest risk_publication row, which must be exactly the row its verified audit
+        record names (RiskPublicationRepository's own audit payload shape) and whose stored
+        body must hash to its stored digest.
 
         Returns the capture and that digest (None when no row exists). The capture runs on the
         reader thread with the snapshot's deadline check. Native SQLite errors stay inside
-        Store; a damaged head row raises AuditIntegrityError.
+        Store. Any stored fault of the head row (a column type or encoding no writer produces,
+        bytes that do not hash to the digest, a row its audit record does not name, even a
+        self-consistent body+digest rewrite) raises AuditIntegrityError: the audit chain was
+        verified in this same snapshot, so a mismatch is tampering, never a benign race.
         """
 
         def read(reader: ReaderConnection, check: Callable[[], None]) -> tuple[T, str | None]:
             if reader.settings != self.owner.settings:
                 raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
             captured = capture(check)
-            AuditLog(reader, self._clock, abort_check=check).verify_new()
+            audit = AuditLog(reader, self._clock, abort_check=check)
+            audit.verify_new()
             rows = reader.query(
-                "SELECT snapshot_json,snapshot_sha256 FROM risk_publication "
-                "ORDER BY seq DESC LIMIT 1"
+                "SELECT seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,risk_head,"
+                "audit_seq,ts_utc_ns FROM risk_publication ORDER BY seq DESC LIMIT 1"
             )
             check()
             if not rows:
                 return captured, None
-            body, stored = rows[0]
-            if type(body) is not str or type(stored) is not str:
-                raise AdminReadError("ADMIN_RISK_HEAD_CHANGED")
-            if hashlib.sha256(body.encode("ascii")).hexdigest() != stored:
-                raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_BYTES_CHANGED")
-            return captured, stored
+            row = _publication_row(rows[0])
+            if audit.payload(row.audit_sequence) != publication_payload(row):
+                raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_AUDIT_CHANGED")
+            check()
+            return captured, row.sha256
 
         try:
             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
         except (sqlite3.Error, MigrationError):
             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+
+
+def _publication_row(values: tuple[object, ...]) -> PublicationRow:
+    """The stored head row as RiskPublicationRepository wrote it, or AuditIntegrityError."""
+    seq, body, digest, previous, risk_head, audit_seq, timestamp = values
+    if (
+        type(seq) is not int
+        or seq <= 0
+        or type(body) is not str
+        or type(digest) is not str
+        or (previous is not None and type(previous) is not str)
+        or type(risk_head) is not str
+        or type(audit_seq) is not int
+        or audit_seq <= 0
+        or type(timestamp) is not int
+        or timestamp < 0
+    ):
+        raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_ROW_CHANGED")
+    try:
+        data = body.encode("ascii")
+    except UnicodeEncodeError:
+        raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_BYTES_CHANGED") from None
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_BYTES_CHANGED")
+    return PublicationRow(seq, data, digest, previous, risk_head, audit_seq, timestamp)

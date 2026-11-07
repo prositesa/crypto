@@ -20,11 +20,14 @@ from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.paper_config import (
     PaperFeeSelection,
     PaperRiskSelection,
     copy_paper_fee_selection,
     copy_paper_risk_selection,
+    native_paper_risk_selection_record,
+    paper_fee_selection_record,
 )
 from trader_domain.risk_intent import RiskBook
 
@@ -59,6 +62,7 @@ class _ConfigurationOrigin:
     settings: Settings
     selection: PaperFeeSelection
     risk_selection: PaperRiskSelection
+    publication_inputs: tuple[bytes, bytes]
 
 
 class NativePaperConfiguration:
@@ -128,6 +132,10 @@ class NativePaperConfiguration:
                 compiled.settings,
                 copy_paper_fee_selection(compiled.selection),
                 copy_paper_risk_selection(compiled.risk_selection),
+                (
+                    canonical_bytes(paper_fee_selection_record(compiled.selection)),
+                    canonical_bytes(native_paper_risk_selection_record(compiled.risk_selection)),
+                ),
             )
 
         self._origin = _STARTUP_CALL(store, capture)
@@ -171,6 +179,19 @@ class NativePaperConfiguration:
         self.check_capture()
         return _STARTED(self._origin.runtime)
 
+    def runtime(self) -> NativePaperRuntime:
+        self.check_capture()
+        return self._origin.runtime
+
+    def publication_inputs(self) -> tuple[bytes, bytes]:
+        """Actual compiler bytes prepared on its original worker, not a new cache owner."""
+        self.check_capture()
+        return self._origin.publication_inputs
+
+    def configuration_audit(self) -> tuple[int, str]:
+        self.check_capture()
+        return self._origin.audit_head.sequence, self._origin.audit_head.row_hash
+
     def check_generation(self, *, deadline_ns: int) -> None:
         """Original bounded off-loop observer; missing/busy is never current approval."""
         self.check_capture()
@@ -181,6 +202,37 @@ class NativePaperConfiguration:
         self.check_capture()
         if observed is None or observed != origin.generation:
             raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_GENERATION_UNAVAILABLE")
+
+    def check_historical_origin(self, sequence: int, row_hash: str, *, deadline_ns: int) -> None:
+        """Initial-only retained loan checks the original prefix, not today's head."""
+        self.check_generation(deadline_ns=deadline_ns)
+        origin = self._origin
+        if (
+            type(sequence) is not int
+            or not 0 <= sequence <= origin.audit_head.sequence
+            or type(row_hash) is not str
+        ):
+            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_AUDIT_ORIGIN_REFUSED")
+        if sequence == origin.audit_head.sequence and row_hash == origin.audit_head.row_hash:
+            return
+        if sequence == 0:
+            if row_hash != "0" * 64:
+                raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_AUDIT_ORIGIN_REFUSED")
+            return
+
+        def prefix(owner: WriterThread, writer: WriterConnection) -> None:
+            now = owner.clock.monotonic_ns()
+            if type(now) is not int or now >= deadline_ns:
+                raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_OBSERVATION_EXPIRED")
+            before = _GENERATION(origin.store, writer)
+            if owner is not origin.owner or before != origin.generation:
+                raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_GENERATION_UNAVAILABLE")
+            rows = writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (sequence,))
+            if rows != [(row_hash,)] or _GENERATION(origin.store, writer) != before:
+                raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_AUDIT_ORIGIN_CHANGED")
+
+        _STARTUP_CALL(origin.store, prefix)
+        self.check_generation(deadline_ns=deadline_ns)
 
     def close(self) -> None:
         """Local withdrawal only; the borrowed runtime owns physical job retirement."""
@@ -208,6 +260,10 @@ def _make_configuration_construction() -> tuple[
                 "risk_selection",
                 "historical_settings",
                 "repository",
+                "runtime",
+                "publication_inputs",
+                "configuration_audit",
+                "check_historical_origin",
             )
         }
     )
@@ -249,6 +305,10 @@ _NATIVE_CONFIGURATION_COMPOSITION = MappingProxyType(
         "risk_selection": NativePaperConfiguration.risk_selection,
         "historical_settings": NativePaperConfiguration.historical_settings,
         "repository": NativePaperConfiguration.repository,
+        "runtime": NativePaperConfiguration.runtime,
+        "publication_inputs": NativePaperConfiguration.publication_inputs,
+        "configuration_audit": NativePaperConfiguration.configuration_audit,
+        "check_historical_origin": NativePaperConfiguration.check_historical_origin,
         "construct": _CONSTRUCT_CONFIGURATION,
         "check": _CHECK_CONFIGURATION,
     }

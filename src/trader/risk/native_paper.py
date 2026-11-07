@@ -78,6 +78,12 @@ from trader.risk.memory_store import (
     _Root,
     _stamp,
 )
+from trader.risk.paper_config import (
+    NativePaperConfigurationCommit,
+    NativePaperConfigurationOwner,
+    NativePaperConfigurationResult,
+    NativePaperConfigurationWork,
+)
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.paper_financial import native_paper_projection
@@ -400,6 +406,7 @@ def prepare_native_paper_expiry(
 
 
 NativePaperCalculation = PaperDecisionCalculation | PaperExpiryCalculation
+NativePaperOperationResult = NativePaperCalculation | NativePaperConfigurationResult
 
 
 def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native source/original request/context calculation; no publication.
@@ -660,14 +667,33 @@ class NativePaperBackend:
     """Closed original-paper.db binding; issued by the actual PaperRepository only."""
 
     _restore: Callable[[], NativePaperRestoreData]
-    _publish: Callable[[NativePaperWork], NativePaperCalculation]
+    _publish: Callable[[NativePaperWork | NativePaperConfigurationWork], NativePaperOperationResult]
     _bind: Callable[[NativePaperRiskRepository, NativePaperBackend], None]
     _verify: Callable[[], None]
-    _current: Callable[[NativePaperWork], None]
+    _current: Callable[[NativePaperWork | NativePaperConfigurationWork], None]
     _capture: Callable[[NativePaperWork], NativePaperSourceV2]
-    _committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None]
-    _retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None]
-    _returned: Callable[[NativePaperWork, NativePaperCalculation | NativePaperSourceV2], None]
+    _committed: Callable[
+        [
+            NativePaperWork | NativePaperConfigurationWork,
+            NativePaperPhysicalCommit | NativePaperConfigurationCommit,
+        ],
+        None,
+    ]
+    _retire: Callable[
+        [
+            NativePaperWork | NativePaperConfigurationWork,
+            NativePaperPhysicalCommit | NativePaperConfigurationCommit | None,
+        ],
+        None,
+    ]
+    _returned: Callable[
+        [
+            NativePaperWork | NativePaperConfigurationWork,
+            NativePaperOperationResult | NativePaperSourceV2,
+        ],
+        None,
+    ]
+    _configuration_read: Callable[[NativePaperWork], object | None]
     _source: object
     _writer: object
     _clock: object
@@ -685,7 +711,18 @@ class NativePaperBackend:
             raise InvalidCommit("native PAPER canonical concrete issuer required")
         issuer.canonical()
         operations, origin = issuer._materialize(source, ticket, self)  # noqa: SLF001 -- Closed actual issuer consumes original binding ticket.
-        restore, publish, bind, verify, current, capture, committed, retire, returned = operations
+        (
+            restore,
+            publish,
+            bind,
+            verify,
+            current,
+            capture,
+            committed,
+            retire,
+            returned,
+            configuration_read,
+        ) = operations
         writer = getattr(source, "owner", None)
         for name, value in (
             ("_restore", restore),
@@ -697,6 +734,7 @@ class NativePaperBackend:
             ("_committed", committed),
             ("_retire", retire),
             ("_returned", returned),
+            ("_configuration_read", configuration_read),
             ("_source", source),
             ("_writer", writer),
             ("_clock", getattr(writer, "clock", None)),
@@ -751,7 +789,11 @@ class NativePaperBackend:
             ):
                 raise InvalidCommit("native PAPER backend original operation changed")
 
-    def verify_physical(self, work: NativePaperWork, receipt: NativePaperPhysicalCommit) -> None:
+    def verify_physical(
+        self,
+        work: NativePaperWork | NativePaperConfigurationWork,
+        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit,
+    ) -> None:
         # Financial accounting authenticates the original post-FULL registry,
         # not current observation permission or an arbitrary publisher result.
         if type(self) is not NativePaperBackend or self._seal is not _NATIVE_PAPER_BACKEND_SEAL:
@@ -768,6 +810,21 @@ class NativePaperBackend:
             raise InvalidCommit("native PAPER original physical registry changed")
         operation(work, receipt)
 
+    def configuration_observation(self, work: NativePaperWork) -> object | None:
+        """O(1) original Store observation registry; no supplied work field is proof."""
+        self.check_metadata()
+        operation = self._configuration_read
+        original = self._operations[-1]
+        if not native_method_matches(
+            operation, self._source, original
+        ) or not native_method_matches(
+            getattr(self._source, operation.__name__, None),
+            self._source,
+            original,
+        ):
+            raise InvalidCommit("native configuration original observation method changed")
+        return operation(work)
+
     def restore(self) -> NativePaperRestoreData:
         self.check_metadata()
         self._verify()
@@ -777,8 +834,10 @@ class NativePaperBackend:
         self.check_metadata()
         return result
 
-    def publish(self, work: NativePaperWork) -> NativePaperCalculation:
-        if type(work) is not NativePaperWork:
+    def publish(
+        self, work: NativePaperWork | NativePaperConfigurationWork
+    ) -> NativePaperOperationResult:
+        if type(work) not in (NativePaperWork, NativePaperConfigurationWork):
             raise InvalidCommit("issued native PAPER work required before Writer observation")
         work.check(caller=False)
         self.check_metadata()
@@ -806,6 +865,10 @@ class NativePaperPublisher:
     _backend: NativePaperBackend
     _operations: tuple[object, ...]
     _seal: object
+    _configuration: (
+        Callable[[NativePaperConfigurationWork], Awaitable[NativePaperConfigurationResult]] | None
+    )
+    _configuration_operation: object
 
     def __init__(
         self,
@@ -816,8 +879,18 @@ class NativePaperPublisher:
         backend: NativePaperBackend,
         *,
         seal: object,
+        configuration: Callable[
+            [NativePaperConfigurationWork], Awaitable[NativePaperConfigurationResult]
+        ]
+        | None = None,
     ) -> None:
         operations = (publish, capture, retire)
+        if configuration is not None and (
+            not isinstance(configuration, MethodType)
+            or not isinstance(publish, MethodType)
+            or configuration.__self__ is not publish.__self__
+        ):
+            raise InvalidCommit("native configuration requires the same retained publisher")
         if seal is not _NATIVE_PAPER_PUBLISHER_SEAL or any(
             not isinstance(op, MethodType) for op in operations
         ):
@@ -840,6 +913,8 @@ class NativePaperPublisher:
             ("_backend", backend),
             ("_operations", tuple(op.__func__ for op in operations if isinstance(op, MethodType))),
             ("_seal", seal),
+            ("_configuration", configuration),
+            ("_configuration_operation", None if configuration is None else configuration.__func__),
         ):
             object.__setattr__(self, name, value)
 
@@ -871,6 +946,16 @@ class NativePaperPublisher:
                 getattr(self._source, operation.__name__, None), self._source, original
             ):
                 raise InvalidCommit("native PAPER retained publisher original operation changed")
+        configured = self._configuration
+        if configured is not None and (
+            not native_method_matches(configured, self._source, self._configuration_operation)
+            or not native_method_matches(
+                getattr(self._source, configured.__name__, None),
+                self._source,
+                self._configuration_operation,
+            )
+        ):
+            raise InvalidCommit("native configuration retained publisher changed")
 
 
 def _issue_native_paper_publisher(
@@ -879,9 +964,20 @@ def _issue_native_paper_publisher(
     retire: Callable[[], Awaitable[None]],
     repository: NativePaperRiskRepository,
     backend: NativePaperBackend,
+    *,
+    configuration: Callable[
+        [NativePaperConfigurationWork], Awaitable[NativePaperConfigurationResult]
+    ]
+    | None = None,
 ) -> NativePaperPublisher:
     return NativePaperPublisher(
-        publish, capture, retire, repository, backend, seal=_NATIVE_PAPER_PUBLISHER_SEAL
+        publish,
+        capture,
+        retire,
+        repository,
+        backend,
+        seal=_NATIVE_PAPER_PUBLISHER_SEAL,
+        configuration=configuration,
     )
 
 
@@ -1188,9 +1284,9 @@ class NativePaperRiskRepository:
         self._store, self._digest, self._source = store, capture.risk_digest, capture.source
         self._publication = Lock()
         self._admissions = {RiskBook.PAPER: AdmissionLock()}
-        self._paper_configurations: MappingProxyType[RiskBook, PaperConfigurationOwner] = (
-            MappingProxyType({})
-        )
+        self._paper_configurations: MappingProxyType[
+            RiskBook, PaperConfigurationOwner | NativePaperConfigurationOwner
+        ] = MappingProxyType({})
         self._configuration: object | None = None
         self._clock_controller: OwnedClockController = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
@@ -1233,10 +1329,26 @@ class NativePaperRiskRepository:
             raise InvalidCommit("exact native PAPER book required")
         return None
 
-    def paper_configuration(self, book: RiskBook) -> PaperConfigurationOwner | None:
+    def paper_configuration(
+        self, book: RiskBook
+    ) -> PaperConfigurationOwner | NativePaperConfigurationOwner | None:
         if type(book) is not RiskBook:
             raise InvalidCommit("exact native PAPER book required")
-        return None
+        return self._paper_configurations.get(book)
+
+    def bind_configuration(self, source: object) -> None:
+        if self._closed or self._paper_configurations:
+            raise InvalidCommit("native PAPER configuration binds once")
+        configured = NativePaperConfigurationOwner(self, source)
+        self._paper_configurations = MappingProxyType({RiskBook.PAPER: configured})
+        self._configuration = configured._epoch  # noqa: SLF001 -- Exact original native configured owner token.
+
+    def pending_configuration_work(self) -> bool:
+        return any(
+            bool(owner._works)  # noqa: SLF001 -- Actual native owner work, never readiness.
+            for owner in self._paper_configurations.values()
+            if type(owner) is NativePaperConfigurationOwner
+        )
 
     def paper_guard(self, book: RiskBook) -> PaperGuardOwner | None:
         if type(book) is not RiskBook:
@@ -1351,12 +1463,17 @@ class NativePaperRiskRepository:
                 if work._capture.expiry is not None:  # noqa: SLF001 -- Actual accounted physical retirement.
                     self._expiry_cuts.pop(work._capture.expiry, None)  # noqa: SLF001
                 del self._works[work]
+
             elif work._physical_result is not None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 work._capture.backend._returned(work, work._physical_result)  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 if work._capture.expiry is not None:  # noqa: SLF001 -- Actual accounted physical retirement.
                     self._expiry_cuts.pop(work._capture.expiry, None)  # noqa: SLF001
                 del self._works[work]
+
+        for configured in self._paper_configurations.values():
+            if type(configured) is NativePaperConfigurationOwner:
+                configured.retire_completed()
 
     async def commit_async(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
         publisher = self._publisher
@@ -1466,6 +1583,9 @@ class NativePaperRiskRepository:
             return result.result
 
     async def capture_source_async(self, expected: AdmissionStamp) -> NativePaperSourceV2:
+        configured = self._paper_configurations.get(RiskBook.PAPER)
+        if type(configured) is NativePaperConfigurationOwner:
+            configured.begin_native_read()
         publisher = self._publisher
         if self._closed or self._works or type(publisher) is not NativePaperPublisher:
             raise InvalidCommit("native PAPER source publisher unavailable")
@@ -1480,6 +1600,9 @@ class NativePaperRiskRepository:
             work.check(caller=True)
             publisher.check(self)
             self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            configured = self._paper_configurations.get(RiskBook.PAPER)
+            if type(configured) is NativePaperConfigurationOwner:
+                configured.observe_native_read(work, source)
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
             del self._works[work]
@@ -1506,6 +1629,9 @@ class NativePaperRiskRepository:
     def close(self) -> None:
         """Immediate restrictive withdrawal; not physical retirement or debt clearance."""
         self._closed = True
+        for configured in self._paper_configurations.values():
+            if type(configured) is NativePaperConfigurationOwner:
+                configured.close()
 
     async def quiesce(self) -> None:
         self.close()
@@ -1598,6 +1724,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         "_verify_native_commit",
         "_retire_native_commit",
         "_verify_native_return",
+        "_configuration_read_observation",
     )
     operations = tuple(vars(kind).get(name) for name in names)
     if (

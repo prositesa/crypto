@@ -25,6 +25,7 @@ from trader.risk.native_paper import (
     PaperExpiryCalculation,
     _issue_native_paper_publisher,
 )
+from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
@@ -214,7 +215,10 @@ class NativePaperRuntime:
         if (
             not self._retired
             or self._failure is not None
-            or (self.repository is not None and self.repository._works)  # noqa: SLF001 -- Same actual captured native owner.
+            or (
+                self.repository is not None
+                and (self.repository._works or self.repository.pending_configuration_work())  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            )
         ):
             self._timer = self._loop.call_later(1.0, self._retain)
 
@@ -285,7 +289,7 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
         self.require_current_metadata()
 
-    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915 -- One original constructor/work observation and actual retirement boundary.
+    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915, PLR0912 -- One original constructor/work observation and actual retirement boundary.
         """Observe the SAME startup job; None is pending, never entry authority."""
         try:
             async with self._start_lock:
@@ -327,6 +331,7 @@ class NativePaperRuntime:
                                 self.close,
                                 repository,
                                 backend,
+                                configuration=self._publish_configuration,
                             )
                         )
                         return repository
@@ -370,6 +375,14 @@ class NativePaperRuntime:
                     self._begin_retirement()
                     raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
                 self._startup_result = result
+                if self._configuration_load is not None:
+                    try:
+                        result.bind_configuration(self._configuration_load)
+                    except BaseException:
+                        self._startup_result = None
+                        self._withdraw()
+                        self._begin_retirement()
+                        raise
                 return result
         except asyncio.CancelledError:
             self._withdraw()
@@ -377,7 +390,11 @@ class NativePaperRuntime:
             raise
 
     async def _observe(
-        self, operation: Callable[[], object], *, wait_ms: int, work: NativePaperWork | None = None
+        self,
+        operation: Callable[[], object],
+        *,
+        wait_ms: int,
+        work: NativePaperWork | NativePaperConfigurationWork | None = None,
     ) -> object:
         self._current()
         if self._job.uncollected:
@@ -439,6 +456,30 @@ class NativePaperRuntime:
             work.check(caller=True)
             if not isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
+        except BaseException:
+            self._withdraw()
+            self._begin_retirement()
+            raise
+        else:
+            return result
+
+    async def _publish_configuration(
+        self, work: NativePaperConfigurationWork
+    ) -> NativePaperConfigurationResult:
+        if type(work) is not NativePaperConfigurationWork:
+            raise RuntimeError("PAPER_RUNTIME_ISSUED_CONFIGURATION_WORK_REQUIRED")
+        try:
+            self._current()
+            backend = self._backend
+            if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_CONFIGURATION_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work.check(caller=True)
+            result = await self._observe(
+                lambda: backend.publish(work), wait_ms=self._read_wait, work=work
+            )
+            work.check(caller=True)
+            if type(result) is not NativePaperConfigurationResult:
+                raise RuntimeError("PAPER_RUNTIME_ACTUAL_CONFIGURATION_RESULT_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
         except BaseException:
             self._withdraw()
             self._begin_retirement()
@@ -512,6 +553,8 @@ class NativePaperRuntime:
             repository._retire_accounted_work()  # noqa: SLF001 -- Original issued work/Store receipt custody.
             if repository._works and self._failure is None:  # noqa: SLF001 -- Original registered work/physical Store proof.
                 self._failure = RuntimeError("PAPER_RUNTIME_WORK_RETIREMENT_UNCONFIRMED")
+            if repository.pending_configuration_work() and self._failure is None:
+                self._failure = RuntimeError("PAPER_RUNTIME_CONFIGURATION_RETIREMENT_UNCONFIRMED")
         if self._retired and self._failure is None and self._timer is not None:
             self._timer.cancel()
             self._timer = None

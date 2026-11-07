@@ -45,6 +45,7 @@ from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.paper_config import (
     NativePaperConfigActivation,
+    NativePaperConfigOrigins,
     native_paper_configuration_bytes,
     native_paper_configuration_from_bytes,
 )
@@ -545,6 +546,43 @@ class PaperRiskRepository:
             for instrument in policy.instruments
         ):
             raise RepositoryConflictError("PAPER_CONFIGURATION_FINANCIAL_FEES_MISMATCH")
+
+    def configuration_origins(
+        self,
+        writer: WriterConnection,
+        cut: PaperFinancialCut,
+        *,
+        core_sequence: int,
+        core_head: str,
+    ) -> NativePaperConfigOrigins:
+        """Original current native coordinates; Core provenance is checked by its own owner."""
+        self._home(writer)
+        current, graph = self._publication, self._risk_graph
+        if current is None or graph is None:
+            raise AuditIntegrityError("PAPER_CONFIGURATION_NATIVE_GENESIS_REQUIRED")
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq LIMIT 1",
+            (PAPER_RISK_EVENT_KIND,),
+        )
+        if len(rows) != 1 or len(rows[0]) != 1 or not isinstance(rows[0][0], str):
+            raise AuditIntegrityError("PAPER_CONFIGURATION_ORIGINAL_GENESIS_MISSING")
+        genesis = self._event(writer, rows[0][0])
+        original = PaperRiskEvent.from_bytes(canonical_bytes(genesis.payload))
+        economic = self._economic(writer, current.value, cut)
+        return NativePaperConfigOrigins(
+            economic_genesis_id=original.economic_event_id,
+            risk_genesis_id=genesis.event_id,
+            risk_publication_id=current.event_id,
+            risk_audit_sequence=current.audit_sequence,
+            risk_payload_sha256=graph.digest,
+            economic_event_id=economic.event_id,
+            economic_audit_sequence=economic.audit_sequence,
+            economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+            policy_sha256=cut.policy_sha256,
+            configuration_audit_sequence=core_sequence,
+            configuration_audit_head=core_head,
+            prior_configuration_id=None,
+        )
 
     def verify_configuration(
         self,

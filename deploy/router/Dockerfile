@@ -103,6 +103,7 @@ COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
 COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
 COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
 COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+COPY --chown=0:0 --chmod=0444 core-builder-subsets.json /opt/sbox-bootstrap/core-builder-subsets.json
 RUN set -eux; \
     groupadd --gid 1010 sbox; \
     useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \

@@ -117,6 +117,11 @@ class CompositionData:
                 if policy_failure == "publish":
                     raise image.ImageError("DATA channel publication refusal")
 
+            def publish_registry(self) -> None:
+                # Explicit new prerequisite DATA. Registry semantics have their own
+                # real parser/publication controls, not a native approval here.
+                pass
+
             def close(self) -> None:
                 outer.events.append("channel.close")
                 if close_failure:
@@ -270,6 +275,7 @@ def test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_st
 ) -> None:
     policy = image._ImageChannelPolicy.__new__(image._ImageChannelPolicy)
     policy.closed, policy.cleanup_failed, policy.publication = False, False, None
+    policy.registry = None  # New sibling is absent in this FD-only DATA case.
     policy.fds = [10, 11, 12]
     closed: list[int] = []
 
@@ -522,6 +528,7 @@ def test_data_fresh_directory_link_count_change_is_not_parent_replacement(
     """Actual mkdir/nlink transition with explicit DATA owner projection, not Root proof."""
     policy = image._ImageChannelPolicy.__new__(image._ImageChannelPolicy)
     policy.closed, policy.cleanup_failed, policy.publication = False, False, None
+    policy.registry = None  # This isolated directory DATA case owns no registry sibling.
     policy.fds, policy.directories = [], []
     policy.lock_identity = None
     policy.native = ("DATA_BOOT", 1, 2, 3, "DATA_NAMESPACE")

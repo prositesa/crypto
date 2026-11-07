@@ -63,7 +63,10 @@ def test_native_configuration_absence_does_not_create_or_infer_user_rows(tmp_pat
         store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
         owner = store.core_writer
         assert NativeConfigurationRepository(owner).capture() is None
-        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM config")) == [(0,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM config"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(0,)]
     finally:
         store.close()
 
@@ -116,7 +119,10 @@ def test_audit_actor_string_or_mismatched_materialization_never_becomes_original
         )
         with pytest.raises((ConfigurationUnavailableError, AuditIntegrityError)):
             NativeConfigurationRepository(owner).capture()
-        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM config")) == [(1,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM config"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(1,)]
     finally:
         store.close()
 
@@ -133,6 +139,9 @@ def test_rolled_back_original_document_is_never_captured(tmp_path: Path) -> None
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
         assert NativeConfigurationRepository(owner).capture() is None
-        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM config")) == [(0,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM config"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(0,)]
     finally:
         store.close()

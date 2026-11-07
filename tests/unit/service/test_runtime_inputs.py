@@ -77,7 +77,13 @@ def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows
         assert restored.repository.financial_snapshot() == before
         assert restored.repository.clock_source().capture().snapshot.samples == ()
         assert transport.requests == []
-        assert owner.call(lambda writer: AuditLog(writer, clock).verify().sequence) == count
+        assert (
+            owner.call(
+                lambda writer: AuditLog(writer, clock).verify().sequence,
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == count
+        )
     finally:
         store.close()
 

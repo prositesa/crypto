@@ -57,6 +57,8 @@ if TYPE_CHECKING:
 
 # The product's registered wait (exec.journal.db_timeout_ms) where the wait IS the subject.
 PRODUCT_WAIT_MS = 500
+# The off-loop held-lock test: room for the reader's own open and prefix check under load.
+HELD_LOCK_WAIT_MS = 5_000
 
 
 def states(reads: NativeRiskReads) -> tuple[RiskState, ...] | None:
@@ -521,11 +523,17 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
     tmp_path: Path,
 ) -> None:
     """The actual NativeRiskReads through StoreAdminReads: while the real publication lock is
-    held, the read's lock wait runs on the store reader thread and the loop keeps running."""
+    held, the read's lock wait runs on the store reader thread and the loop keeps running.
+
+    The subject is WHERE the wait runs, not the size of the budget. Each read opens its own
+    reader and offers the audit prefix before it reaches the lock; on the router under a full
+    test run that took the whole 500 ms (train6c-arm run-0001: ADMIN_READER_EXPIRED before the
+    lock), so the test never saw the wait it is about. ``HELD_LOCK_WAIT_MS`` leaves room for
+    that; the 500 ms budget itself is held by the busy-lock test above."""
     with handoff_rig(tmp_path) as rig:
-        rig.runtime.journal_timeout_ms = PRODUCT_WAIT_MS  # The subject: the registered wait.
+        rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
         reads = NativeRiskReads(rig.runtime, rig.durable)
-        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=PRODUCT_WAIT_MS, risk=reads)
+        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
         repository = rig.durable.repository
         inner, waiting = repository._publication, Event()
         waiters: list[str] = []
@@ -563,7 +571,7 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
         assert ticks > 0
         assert waiters
         assert all(name.startswith("store-reader") for name in waiters)
-        assert PRODUCT_WAIT_MS // 2 <= elapsed_ms < timeout_s() * 1000
+        assert HELD_LOCK_WAIT_MS // 2 <= elapsed_ms < timeout_s() * 1000
         assert states(reads) is not None
 
 

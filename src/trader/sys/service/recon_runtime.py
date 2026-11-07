@@ -967,7 +967,7 @@ class NativeLocalStateSource:
             received.record != dispatch
             or received.order.client_id not in cover.trade.entry_client_ids
             or received.order.cumulative_quantity != cover.trade.filled_quantity
-            or received.first_evidence.observed_mono_ns != cover.trade.first_fill_mono_ns
+            or received.first_received_mono_ns != cover.trade.first_fill_mono_ns
             or cover.trade.reference_price != facts.reference_price
         ):
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_FILL_CHANGED")
@@ -1299,7 +1299,7 @@ class NativeLocalStateSource:
         received = self._native._fill_observation_owned(dispatch.key, before)
         if received.order != order:
             raise NativeReconHeldError("RECON_NATIVE_FIRST_FILL_CHANGED")
-        first = received.first_evidence.observed_mono_ns
+        first = received.first_received_mono_ns
         settings = self._bound_settings
         if settings is None:
             raise NativeReconHeldError("RECON_BOUND_PROTECTION_SETTINGS_REQUIRED")

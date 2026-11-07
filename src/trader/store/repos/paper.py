@@ -374,6 +374,7 @@ class PaperRepository:
                 self._verify_native_commit,
                 self._retire_native_commit,
                 self._verify_native_return,
+                self._configuration_read_observation,
             )
             originals = (
                 PaperRepository.restore_native_risk,
@@ -385,6 +386,7 @@ class PaperRepository:
                 PaperRepository._verify_native_commit,
                 PaperRepository._retire_native_commit,
                 PaperRepository._verify_native_return,
+                PaperRepository._configuration_read_observation,
             )
             if any(
                 not native_method_matches(op, self, original)

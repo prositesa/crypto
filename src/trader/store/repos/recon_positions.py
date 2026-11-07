@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from trader.store.audit_db import AuditContext, AuditLog, now
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
 from trader.store.repos.base import (
@@ -113,7 +113,6 @@ class NativeReportedPositions:
             or type(reported) is not tuple
             or type(ts_utc_ns) is not int
             or not 0 <= ts_utc_ns <= (1 << 63) - 1
-            or ts_utc_ns > now(self._clock)
         ):
             raise RepositoryConflictError("RECON_POSITIONS_INPUT_REFUSED")
         prior: dict[_Key, PositionRow] = {}
@@ -140,6 +139,8 @@ class NativeReportedPositions:
             raise RepositoryConflictError("RECON_POSITIONS_PRIOR_CHANGED")
         # Validate all successors before any mutation, including later rows whose
         # native values cannot be represented by the original PositionRow codec.
+        # The Source owns the actual corrected cut. Its UTC DATA cannot be
+        # qualified against this Store Clock's different raw host-time epoch.
         final = dict(prior)
         final.update(
             (

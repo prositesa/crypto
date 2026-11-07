@@ -344,6 +344,7 @@ they stay where Claude Code keeps them and on claude.ai.
   reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
+  (35) A native corrected UTC cut is not comparable with a raw host UTC reading as an authority check. Preserve the exact captured cut and its strict storage bounds in row primitives; the actual Source authenticates its original Clock/controller/epoch and deadline. Never reject a valid positive exchange offset or replace source proof with a raw-host future-time fence.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

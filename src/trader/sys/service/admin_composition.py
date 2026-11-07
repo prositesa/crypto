@@ -8,13 +8,16 @@ native DurableRiskPublication of this same Store, when their owners pass them in
 """
 
 import asyncio
+import os
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from trader.admin.api.api import AdminApi, AdminPorts
 from trader.config.settings import Settings
+from trader.execution.ejournal import StateDirectory
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
@@ -26,6 +29,7 @@ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
 from trader.sys.service.safety_boot import prepare_existing
 from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
@@ -77,6 +81,10 @@ def compose_admin(
     )
 
 
+class SafetyLifetimeRevokedError(RuntimeError):
+    """The same completed metadata task cannot lend its retired native owner."""
+
+
 @dataclass(frozen=True, slots=True)
 class _SafetySnapshot:
     owner: SafetyRuntime
@@ -106,6 +114,7 @@ class _AdminLifetime:
         self._api: AdminApi | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
+        self._safety_owner: SafetyRuntime | None = None
         self._withdrawn = self._closing = self._integrity_failed = False
         self._jobs: list[RetainedJob[object]] = []
         self._retirement: asyncio.Task[None] | None = None
@@ -147,7 +156,7 @@ class _AdminLifetime:
         job.start(operation, deadline_ns=self._store.clock.monotonic_ns() + wait * 1_000_000)
         return await job.quiesce()
 
-    async def _prepare(self) -> None:
+    async def _prepare(self) -> None:  # noqa: C901 -- One original metadata/Safety task, held native custody and publication barriers.
         self._publication = self._bootstrap.metadata_publication()
 
         def initial_snapshot() -> AdminApi:
@@ -170,29 +179,43 @@ class _AdminLifetime:
         # Optional safety is independently opened after public reads are bound.
         # Missing existing state is not provisioned and grants no authority.
         def open_safety() -> _SafetySnapshot | None:
-            safety = None
-            try:
-                with self._store.startup_refusals():
-                    prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
-                    safety = SafetyRuntime.open_existing(
-                        self._settings,
+            # StateDirectory normalizes missing/unsafe OSErrors. Observe ONLY
+            # genuine absent child while its original native parent is held;
+            # every existing/partial/corrupt/foreign failure must propagate.
+            directory = EMERGENCY_DIRECTORY
+            with closing(StateDirectory(directory.parent, os.geteuid())) as parent:
+                try:
+                    named = os.stat(directory.name, dir_fd=parent.fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    parent.check()
+                    try:
+                        os.stat(directory.name, dir_fd=parent.fd, follow_symlinks=False)
+                    except FileNotFoundError:
+                        parent.check()
+                        return None
+                    raise SinkFailureError("SAFETY_ABSENCE_CHANGED") from None
+                with closing(StateDirectory(directory, os.geteuid())) as existing:
+                    if existing.identity != (named.st_dev, named.st_ino):
+                        raise SinkFailureError("SAFETY_DIRECTORY_CHANGED")
+                    parent.check()
+                    with self._store.startup_refusals():
+                        prepare_existing(self._settings, self._store, directory)
+                        safety = SafetyRuntime.open_existing(self._settings, self._store, directory)
+                        # Capture physical ownership before ANY fallible validation
+                        # or held-FD cleanup. Failure cannot orphan a late open.
+                        self._safety_owner = safety
+                    parent.check()
+                    existing.check()
+                    if safety._emergency._directory.identity != existing.identity:  # noqa: SLF001 -- Compare the ORIGINAL opened Safety owner's held directory.
+                        raise SinkFailureError("SAFETY_OPENED_DIRECTORY_CHANGED")
+                    authority = safety.control.authority
+                    api = compose_admin(
                         self._store,
-                        EMERGENCY_DIRECTORY,
+                        authority=authority,
+                        publication=self._publication,
+                        integrity=self.integrity_failed,
                     )
-            except (OSError, ValueError, SinkFailureError, StoreError, MigrationError):
-                return None
-            try:
-                authority = safety.control.authority
-                api = compose_admin(
-                    self._store,
-                    authority=authority,
-                    publication=self._publication,
-                    integrity=self.integrity_failed,
-                )
-                return _SafetySnapshot(safety, authority, api)
-            except BaseException:
-                safety.close()
-                raise
+                    return _SafetySnapshot(safety, authority, api)
 
         result = await self._native(open_safety)
         if result is not None:
@@ -201,6 +224,20 @@ class _AdminLifetime:
             self._safety = result
             if self._current():
                 self._api = result.api
+
+    async def require_execution_safety(self) -> SafetyRuntime:
+        """Borrow the SAME native owner; pending/error cannot release execution.
+
+        A cancelled observer cannot cancel the original classification/open job.
+        Missing state is typed unavailable, never provisioned or declared safe.
+        """
+        await asyncio.shield(self._startup)
+        if not self._current():
+            raise SafetyLifetimeRevokedError("ADMIN_SAFETY_LIFETIME_REVOKED")
+        snapshot = self._safety
+        if snapshot is None:
+            raise RuntimeInputsPendingError("NATIVE_SAFETY_OWNER_UNAVAILABLE")
+        return snapshot.owner
 
     def integrity_failed(self, verb: str) -> None:
         # Called by the original read verifier, on this service loop. This is
@@ -247,18 +284,22 @@ class _AdminLifetime:
             await asyncio.shield(self._startup)
         except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
             failures.append(error)
-        safety = self._safety
+        safety = self._safety_owner
+        snapshot = self._safety
         if safety is not None:
 
             def retire_safety() -> None:
                 errors: list[BaseException] = []
                 if self._integrity_failed:
                     try:
-                        safety.authority.void(VoidReason.AUDIT_FAILURE, actor="SYSTEM")
+                        authority = (
+                            safety.control.authority if snapshot is None else snapshot.authority
+                        )
+                        authority.void(VoidReason.AUDIT_FAILURE, actor="SYSTEM")
                     except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
                         errors.append(error)
                 try:
-                    safety.owner.close()
+                    safety.close()
                 except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
                     errors.append(error)
                 if errors:
@@ -307,6 +348,14 @@ class AdminServerFactory:
         if self._bootstrap is None or self._halted is not None or type(halted) is not asyncio.Event:
             raise TypeError("ADMIN_SERVICE_LIFETIME_BINDING_REQUIRED")
         self._halted = halted
+
+    async def require_execution_safety(
+        self,
+        bootstrap: ProductionExecutionBootstrap,
+    ) -> SafetyRuntime:
+        if self._bootstrap is not bootstrap or self._lifetime is None:
+            raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
+        return await self._lifetime.require_execution_safety()
 
     async def reap(self) -> None:
         if self._lifetime is not None:

@@ -35,6 +35,8 @@ from trader.sys.service import app
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+from trader.sys.service.safety_boot import prepare_existing
 from trader.sys.service.safety_runtime import SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
@@ -49,6 +51,7 @@ from trader_domain.admin_wire import (
     RiskStatusRequest,
 )
 from trader_domain.clock import ManualClock, SystemClock
+from trader_domain.exec_journal import SinkFailureError
 from trader_domain.health_wire import CoreHealth
 from trader_domain.risk_intent import RiskBook
 
@@ -489,6 +492,11 @@ def current_admin(lifetime: composition._AdminLifetime) -> AdminApi | None:
     return lifetime._api
 
 
+def current_safety_owner(lifetime: composition._AdminLifetime) -> SafetyRuntime | None:
+    """Observe the same native resource after an await, without stale type narrowing."""
+    return lifetime._safety_owner
+
+
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_actual_native_metadata_snapshot_and_integrity_retirement(  # noqa: PLR0915 -- One genuine native owner/integrity/retirement schedule.
     tmp_path: Path,
@@ -531,6 +539,8 @@ def test_actual_native_metadata_snapshot_and_integrity_retirement(  # noqa: PLR0
             snapshot = lifetime._safety
             assert type(snapshot) is composition._SafetySnapshot
             assert type(snapshot.owner) is SafetyRuntime
+            assert lifetime._safety_owner is snapshot.owner
+            assert await factory.require_execution_safety(bootstrap) is snapshot.owner
             assert snapshot.authority is await asyncio.to_thread(
                 lambda: snapshot.owner.control.authority
             )
@@ -666,4 +676,254 @@ def test_native_metadata_pending_close_retains_same_job_and_store_until_reaped( 
         release.set()
         if holder.ident is not None:
             holder.join(wait_s)
+        store.close()
+
+
+@pytest.mark.parametrize(
+    "condition", ["absent", "corrupt_head", "partial", "symlink", "wrong_mode", "foreign_parent"]
+)
+def test_native_safety_absence_is_distinct_from_existing_integrity_failure(  # noqa: PLR0915 -- One real custody/classification/retirement schedule.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    condition: str,
+) -> None:
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = settings.bootstrap.data_path() / "emergency"
+    if condition == "foreign_parent":
+        from uuid import uuid4  # noqa: PLC0415 -- Native root-owned parent metadata only, no payload is opened.
+
+        directory = Path("/tmp") / ("si5-safety-foreign-" + uuid4().hex)  # noqa: S108 -- Fixed native foreign-parent negative; no file is created.
+        assert directory.parent.lstat().st_uid != os.geteuid()
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    if condition not in {"absent", "symlink", "foreign_parent"}:
+        directory.mkdir(mode=0o700)
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+        if condition == "corrupt_head":
+            from trader.sys.service.control_fallback_files import HEAD  # noqa: PLC0415 -- Exact public test artifact name.
+
+            (directory / HEAD).write_bytes(b"corrupt-DATA")
+        elif condition == "partial":
+            from trader.sys.service.control_fallback_files import HEAD  # noqa: PLC0415 -- Exact public test artifact name.
+
+            (directory / HEAD).unlink()
+        else:
+            directory.chmod(0o755)
+    elif condition == "symlink":
+        target = settings.bootstrap.data_path() / "foreign-DATA"
+        target.mkdir(mode=0o700)
+        directory.symlink_to(target, target_is_directory=True)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        halted = asyncio.Event()
+        factory.bind_lifetime(halted)
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "classified.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            if condition == "absent":
+                await asyncio.shield(lifetime._startup)
+                assert not directory.exists()
+                assert lifetime._safety is None
+                assert lifetime._safety_owner is None
+                assert not halted.is_set()
+                assert not bootstrap.closed_now()
+                assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
+                with pytest.raises(
+                    RuntimeInputsPendingError, match="NATIVE_SAFETY_OWNER_UNAVAILABLE"
+                ):
+                    await factory.require_execution_safety(bootstrap)
+                await factory.reap()
+            else:
+                with pytest.raises((SinkFailureError, OSError, ValueError)):
+                    await asyncio.shield(lifetime._startup)
+                await asyncio.sleep(0)
+                assert halted.is_set()
+                assert bootstrap.closed_now()
+                assert current_admin(lifetime) is None
+                assert lifetime._safety_owner is None
+                with pytest.raises((SinkFailureError, OSError, ValueError)):
+                    await factory.require_execution_safety(bootstrap)
+                with pytest.raises(BaseExceptionGroup):
+                    await factory.reap()
+            assert all(job.physical_reaped for job in lifetime._jobs)
+        finally:
+            await server.close()
+            if condition == "absent":
+                await factory.reap()
+            else:
+                with pytest.raises(BaseExceptionGroup):
+                    await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
+        store.close()
+
+
+def test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel(  # noqa: PLR0915 -- Same actual native open, public read and cancellation/reap lifetime.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = settings.bootstrap.data_path() / "emergency"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    SafetyRuntime.provision_fresh(settings, store, directory).close()
+    entered, release = Event(), Event()
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    original = prepare_existing
+    calls = 0
+
+    def held_prepare(settings: Settings, runtime: ExecutionStoreRuntime, path: Path) -> None:
+        nonlocal calls
+        calls += 1
+        entered.set()
+        assert release.wait(wait_s)
+        original(settings, runtime, path)
+
+    monkeypatch.setattr(composition, "prepare_existing", held_prepare)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        halted = asyncio.Event()
+        factory.bind_lifetime(halted)
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "pending-safety.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            assert await asyncio.to_thread(entered.wait, wait_s)
+            assert calls == 1
+            assert len(lifetime._jobs) == 2
+            assert lifetime._jobs[-1].pending
+            assert lifetime._safety_owner is None
+            assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
+            observer = asyncio.create_task(factory.require_execution_safety(bootstrap))
+            for _ in range(32):
+                await asyncio.sleep(0)
+            assert not observer.done()
+            observer.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await observer
+            assert lifetime._jobs[-1].pending
+            assert calls == 1
+            close = asyncio.create_task(factory.reap())
+            for _ in range(32):
+                await asyncio.sleep(0)
+            assert not close.done()
+            assert not all(job.physical_reaped for job in lifetime._jobs)
+            release.set()
+            await close
+            assert calls == 1
+            assert current_admin(lifetime) is None
+            closed_owner = current_safety_owner(lifetime)
+            assert closed_owner is not None
+            assert closed_owner._closed
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            with pytest.raises(RuntimeError, match="ADMIN_SAFETY_LIFETIME_REVOKED"):
+                await factory.require_execution_safety(bootstrap)
+        finally:
+            release.set()
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
+        release.set()
+        store.close()
+
+
+def test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement(  # noqa: PLR0915 -- Native open succeeds before the metadata-FD cleanup fault.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = settings.bootstrap.data_path() / "emergency"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    SafetyRuntime.provision_fresh(settings, store, directory).close()
+    from trader.execution.ejournal import StateDirectory  # noqa: PLC0415 -- Exact existing FD owner; no fake Safety.
+
+    original_close = StateDirectory.close
+    closed_parent: list[StateDirectory] = []
+
+    def failed_parent_close(native: StateDirectory) -> None:
+        original_close(native)
+        if native.path == directory.parent:
+            closed_parent.append(native)
+            raise RuntimeError("test parent close failure after actual close")
+
+    monkeypatch.setattr(StateDirectory, "close", failed_parent_close)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        halted = asyncio.Event()
+        factory.bind_lifetime(halted)
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "close-fault.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            with pytest.raises(RuntimeError, match="test parent close failure"):
+                await asyncio.shield(lifetime._startup)
+            await asyncio.sleep(0)
+            assert halted.is_set()
+            assert bootstrap.closed_now()
+            owner = current_safety_owner(lifetime)
+            assert type(owner) is SafetyRuntime
+            assert not owner._closed
+            assert current_admin(lifetime) is None
+            assert lifetime._safety is None
+            with pytest.raises(BaseExceptionGroup):
+                await factory.reap()
+            retired_owner = current_safety_owner(lifetime)
+            assert retired_owner is not None
+            assert retired_owner is owner
+            assert retired_owner._closed
+            assert len(closed_parent) == 1
+            assert all(job.physical_reaped for job in lifetime._jobs)
+        finally:
+            await server.close()
+            with pytest.raises(BaseExceptionGroup):
+                await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
         store.close()

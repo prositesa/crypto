@@ -34,11 +34,14 @@ from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
-from trader.sys.service.admin_composition import AdminServerFactory
+from trader.sys.service.admin_composition import AdminServerFactory, SafetyLifetimeRevokedError
 from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
-from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+from trader.sys.service.runtime_inputs import (
+    RuntimeInputsPendingError,
+    RuntimeInputsUnavailableError,
+)
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.clock_service import OwnedExchangeTime
@@ -541,6 +544,30 @@ async def _start_execution(
     else:
         if type(inputs) is not ExecutionFactory or type(ports.store) is not ExecutionStoreRuntime:
             raise TypeError("ACTUAL_EXECUTION_COMPOSITION_REQUIRED")
+        if ports.bootstrap is not None and ports.bootstrap.metadata_publication() is not None:
+            # This original restored Core LIVE root depends on its native Safety
+            # lifetime. Public READ is already live; no root means this barrier
+            # does not impose LIVE custody on independent lawful PAPER startup.
+            factory = ports.server_factory
+            if type(factory) is not AdminServerFactory:
+                raise TypeError("ACTUAL_NATIVE_SAFETY_FACTORY_REQUIRED")
+            try:
+                safety = await factory.require_execution_safety(ports.bootstrap)
+            except SafetyLifetimeRevokedError:
+                # Only this exact same-owner revocation can be ordinary stop.
+                # Native corruption/constructor/cleanup failures still propagate.
+                if resources.stopping_now():
+                    return
+                raise
+            if resources.stopping_now():
+                return
+            if (
+                ports.bootstrap.closed_now()
+                or safety._closed  # noqa: SLF001 -- Same returned actual native owner; no property/Writer wait.
+                or safety._store is not ports.store  # noqa: SLF001 -- Exact borrowed owner, not approval DATA.
+                or safety._clock is not ports.clock  # noqa: SLF001 -- Same original Clock domain.
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SAFETY_REVOKED")
         # Transfer lifetime ownership before the first native startup await.
         execution = inputs.create(settings, ports.store)
         resources.execution = execution

@@ -31,7 +31,7 @@ from trader.adapters.base.sbox_verbs import FRAME_CAP_BYTES, StreamLink, VerbRef
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE as _BINANCE_ROWS
 from trader.adapters.bybit.trade_endpoints import WRITE_TABLE as _BYBIT_ROWS
 from trader.adapters.okx.trade_endpoints import WRITE_TABLE as _OKX_ROWS
-from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
+from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS
 from trader.config.settings import Settings
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.retained_job import RetainedJob
@@ -289,6 +289,64 @@ def _peer(writer: asyncio.StreamWriter, pin: ImagePeerPin) -> None:
     _pid, uid, _gid = _PEER.unpack(raw)
     if uid != pin.uid:
         raise VerbRefusedError("SBOX_PEER_REFUSED")
+
+
+class NativeGateWriteProfile:
+    """Borrow the same protected peer DATA for the original SignedVenueClient.
+
+    The policy's read/stream purposes and parser stay exact. This view grants
+    neither a connection nor write authority; the original client still checks
+    its software lock and the native SafeBox still judges each request. The
+    composition owner alone retires the shared metadata worker.
+    """
+
+    def __init__(
+        self,
+        settings: Settings,
+        clock: Clock,
+        *,
+        metadata: NativeImageChannelProfile,
+    ) -> None:
+        if (
+            type(settings) is not Settings
+            or type(metadata) is not NativeImageChannelProfile
+            or metadata._settings is not settings
+            or metadata._clock is not clock
+        ):
+            raise TypeError("SBOX_WRITE_PROFILE_OWNER_REQUIRED")
+        self._settings, self._clock, self._metadata = settings, clock, metadata
+
+    def _current(self) -> bool:
+        return (
+            self._metadata._settings is self._settings
+            and self._metadata._clock is self._clock
+            and not self._metadata.closed_now()
+        )
+
+    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_WRITE_PROFILE_DEADLINE_REFUSED")
+        if not self._current():
+            return None
+        duration = self._settings.get(EXEC_GATE_WRITE_TIMEOUT_MS)
+        end = min(deadline_ns, self._metadata._timeouts.write_deadline_ns())
+        started = self._clock.monotonic_ns()
+        if type(started) is not int or not 0 <= started < end:
+            return None
+        # The original shared observation retains its stricter read bound and
+        # late-result rules. No second executor, cached pass or policy is made.
+        observed = await self._metadata.channel_profile(deadline_ns=end)
+        if not self._current() or type(observed) is not ChannelProfile:
+            return None
+        now = self._clock.monotonic_ns()
+        if type(now) is not int or not started <= now < end:
+            return None
+        pin, limits = observed.peer_pin, observed.limits
+        if type(pin) is not ImagePeerPin or type(limits) is not ChannelLimits:
+            return None
+        return ChannelProfile(
+            pin, ChannelLimits(duration, limits.frame_timeout_ms, limits.reply_cap_bytes)
+        )
 
 
 class NativeReadOpener:

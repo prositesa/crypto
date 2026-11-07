@@ -119,7 +119,7 @@ if TYPE_CHECKING:
         StreamControl,
         TermsSink,
     )
-    from trader.risk.memory_store import DecisionReceipt
+    from trader.risk.memory_store import DecisionReceipt, _Root
     from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import OrderEvidence, OrderRecord
     from trader_domain.venue_ports import VenueReads
@@ -209,7 +209,7 @@ class _NativeFillReceipt:
 @dataclass(frozen=True, slots=True, eq=False)
 class _NativeLocalResult:
     source: NativeLocalStateSource
-    root: object
+    root: _Root
     financial_sha256: str
     inventory: NativeReconInventory
     checkpoint: ReconLocalState | None
@@ -259,7 +259,17 @@ class _NativeCapturedPass:
     receptions: tuple[NativeQueryFillReception, ...]
     orders: tuple[ReconOrderData, ...]
     desk_images: tuple[tuple[VenueScope, tuple[tuple[str, bytes], ...]], ...]
+    clock_cut: _NativeClockCut
+    market: object
     projection: _NativeProjectionCapture | None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeClockCut:
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    clock: object
+    utc_ns: int
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -303,7 +313,7 @@ class _NativeCommittedPass:
 @dataclass(frozen=True, slots=True, eq=False)
 class _NativeFinalizedPass:
     committed: _NativeCommittedPass
-    root: object
+    root: _Root
     financial_sha256: str
 
 
@@ -345,6 +355,11 @@ class NativeLocalStateSource:
         self._machine, self._book, self._venue = machine, book, venue_id
         self._boot_id = machine.boot_id
         self._clock_source = self._repository.clock_source()
+        self._corrected_clock = RepositoryClock(self._repository)
+        self._owned_corrected_clock = self._corrected_clock
+        self._corrected_policy = self._clock_source._policy
+        self._last_clock_sample: _NativeClockCut | None = None
+        self._captured_clock_cut: _NativeClockCut | None = None
         self._budget = store.journal_timeout_ms
         self._closed = False
         self._admission_closed = False
@@ -496,6 +511,15 @@ class NativeLocalStateSource:
             or self._financial_store.owner is not self._writer
             or self._repository.clock_source() is not self._clock_source
             or self._clock_source._clock is not self._clock
+            or self._clock_source._repository is not self._repository
+            or self._clock_source._policy is not self._corrected_policy
+            or type(self._corrected_clock) is not RepositoryClock
+            or self._corrected_clock is not self._owned_corrected_clock
+            or self._corrected_clock._repository is not self._repository
+            or self._corrected_clock._clock is not self._clock
+            or not native_method_matches(
+                self._corrected_clock.now_utc_ns, self._corrected_clock, RepositoryClock.now_utc_ns
+            )
             or self._machine.owner is not self._writer
             or self._machine.clock is not self._clock
             or self._machine.boot_id != self._boot_id
@@ -510,6 +534,9 @@ class NativeLocalStateSource:
                     NativeLocalStateSource._commit_full_owned,
                     NativeLocalStateSource._recon_policy,
                     NativeLocalStateSource._desk_images,
+                    NativeLocalStateSource._financial_frame,
+                    NativeLocalStateSource.corrected_utc_ns,
+                    NativeLocalStateSource.capture_clock_cut,
                 )
             )
         ):
@@ -1683,11 +1710,10 @@ class NativeLocalStateSource:
                     physical is None
                     or physical.source is not self
                     or physical.local is not result
-                    or physical.root is not self._repository._root
-                    or physical.financial_sha256 != self._repository._digest
                     or task is None
                 ):
                     raise NativeReconHeldError("RECON_NATIVE_LOCAL_RESULT_CHANGED")  # noqa: TRY301 -- Only the actual owned result can enter this pass.
+                self._financial_frame(physical.root, physical.financial_sha256)
                 account = self._account
                 self._local_observation = _NativeLocalObservation(
                     physical,
@@ -1702,6 +1728,59 @@ class NativeLocalStateSource:
 
     def local_state(self) -> ReconLocalState:
         return self._read_local_state(owned=False)
+
+    def _financial_frame(self, expected: _Root, digest: str) -> _Root:
+        """Market/clock shells are not a new native financial predecessor."""
+        current, actual = self._repository._capture_published()
+        if (
+            actual != digest
+            or current.head != expected.head
+            or current.books is not expected.books
+            or current.receipts is not expected.receipts
+            or current.contexts is not expected.contexts
+            or current.records is not expected.records
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_FINANCIAL_PREDECESSOR_CHANGED")
+        return current
+
+    def corrected_utc_ns(self) -> int | None:
+        """Use only this native repository's original Binance corrected clock."""
+        self._check()
+        if self._venue is not VenueId.BINANCE or self._clock_source._source is not VenueId.BINANCE:
+            return None
+        before, _ = self._repository._capture_published()
+        value = self._corrected_clock.now_utc_ns()
+        after, _ = self._repository._capture_published()
+        if before.clock is not after.clock:
+            value = None  # No retry or timestamp refresh across a changed native clock.
+        try:
+            task = asyncio.current_task()
+        except RuntimeError:
+            task = None  # Read-only observation outside an event loop grants no pass cut.
+        recon = self._recon
+        if task is not None and recon is not None and recon._pass_task is task:
+            self._last_clock_sample = (
+                None if value is None else _NativeClockCut(self, task, before.clock, value)
+            )
+        return value
+
+    def capture_clock_cut(self, utc_ns: int) -> None:
+        """Retain the immediately preceding actual corrected read on this pass task."""
+        self._check()
+        recon, task, sample = self._recon, asyncio.current_task(), self._last_clock_sample
+        if (
+            recon is None
+            or recon._corrected is not self
+            or task is None
+            or recon._pass_task is not task
+            or sample is None
+            or sample.source is not self
+            or sample.task is not task
+            or type(utc_ns) is not int
+            or sample.utc_ns != utc_ns
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_NATIVE_CLOCK_CUT_REQUIRED")
+        self._captured_clock_cut = sample
 
     def _read_local_state(self, *, owned: bool) -> ReconLocalState:
         self._check()  # Refuse sticky observer debt before waiting on its worker lock.
@@ -1855,8 +1934,6 @@ class NativeLocalStateSource:
             or observation.task is not task
             or observation.physical.source is not self
             or observation.physical.local is not observed_local
-            or observation.physical.root is not self._repository._root
-            or observation.physical.financial_sha256 != self._repository._digest
             or recon._pass_task is not task
             or recon._pass_capture is not self
             or recon._position_receipt_read is not read
@@ -1866,6 +1943,18 @@ class NativeLocalStateSource:
             or type(targets) is not frozenset
         ):
             raise NativeReconHeldError("RECON_ACTUAL_CAPTURED_PASS_REQUIRED")
+        frame = self._financial_frame(
+            observation.physical.root, observation.physical.financial_sha256
+        )
+        clock_cut = self._captured_clock_cut
+        if (
+            clock_cut is None
+            or clock_cut.source is not self
+            or clock_cut.task is not task
+            or clock_cut.utc_ns != read.as_of_utc_ns
+            or recon._corrected is not self
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_NATIVE_CLOCK_CUT_REQUIRED")
         coverage = (
             ("FULL",)
             if read.full
@@ -1924,6 +2013,8 @@ class NativeLocalStateSource:
             tuple(receptions),
             orders,
             self._desk_images(),
+            clock_cut,
+            frame.market,
             projection,
         )
 
@@ -2245,6 +2336,8 @@ class NativeLocalStateSource:
         if retired is not None and not retired.done():
             retired.set_result(None)  # Logical retirement only, never pass success.
         self._pass_observer = None
+        self._captured_clock_cut = None
+        self._last_clock_sample = None
         physical, jobs = self._physical_pass, self._owned_jobs
         if (
             physical is not None
@@ -2306,13 +2399,14 @@ class NativeLocalStateSource:
         self._check_recon()
         captured = value.captured
         physical = captured.observation.physical
+        self._financial_frame(physical.root, physical.financial_sha256)
+        if self._corrected_clock.now_utc_ns() is None:
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_CLOCK_UNAVAILABLE")
         account, execution = self._account, self._execution
         if (
             self._captured_pass is not captured
             or self._admission_closed
             or self._sample_now() >= value.deadline_ns
-            or self._repository._root is not physical.root
-            or self._repository._digest != physical.financial_sha256
             or self._desk_images() != captured.desk_images
             or account is None
             or account._held.get((self._book, self._venue)) is not captured.account
@@ -2560,12 +2654,8 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_NATIVE_PUBLICATION_RESULT_CHANGED")  # noqa: TRY301 -- A changed result cannot authorize account publication.
                 self._check()
                 execution.check_local_idle()
-                root, digest = self._repository._capture_published()
-                if (
-                    self._admission_closed
-                    or root is not finalized.root
-                    or digest != finalized.financial_sha256
-                ):
+                self._financial_frame(finalized.root, finalized.financial_sha256)
+                if self._admission_closed:
                     raise NativeReconHeldError("RECON_PUBLISHED_ACCOUNT_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Actual financial installation survives this observer refusal.
         except BaseException:
             self._observation_failed = True
@@ -2595,9 +2685,13 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PUBLICATION_REQUIRED")
         execution.check_local_idle()
-        root, digest = self._repository._capture_published()
-        if root is not lease.finalized.root or digest != lease.finalized.financial_sha256:
-            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_ROOT_CHANGED")
+        root = self._financial_frame(lease.finalized.root, lease.finalized.financial_sha256)
+        if (
+            root.clock is not captured.clock_cut.clock
+            or root.market is not captured.market
+            or self._corrected_clock.now_utc_ns() is None
+        ):
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_CLOCK_CONTROL_CHANGED")
         if self._desk_images() != captured.desk_images:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PROTECTION_CHANGED")
         current_guards = self._guard_work()
@@ -2814,7 +2908,7 @@ class NativeReconRuntime:
         book: RiskBook,
         venue_id: VenueId,
         reads: Mapping[ContractVenue, VenueReads],
-        corrected: CorrectedTime,
+        corrected: CorrectedTime | None = None,
         boot_id: str,
         desk: ProtectionDesk | tuple[ProtectionDesk, ...],
         repairs: RepairExecutor,
@@ -2873,7 +2967,7 @@ class NativeReconRuntime:
             venue_id=venue_id,
             reads=reads,
             clock=store.clock,
-            corrected=corrected,
+            corrected=self.local if corrected is None else corrected,
             local=self.local,
             keys=keys,
             boot_id=boot_id,

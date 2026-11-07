@@ -463,6 +463,8 @@ class OwnedPassPublication(OwnedPassCapture, Protocol):
 
     def projection_facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
 
+    def capture_clock_cut(self, utc_ns: int) -> None: ...
+
 
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
@@ -1430,6 +1432,8 @@ class Recon:
         if as_of is None:
             self.incidents.append("RECON_CLOCK_UNUSABLE")
             return None
+        if self._async_publication is not None:
+            self._async_publication.capture_clock_cut(as_of)
         if collected.banned:
             return None
         if collected.accepted == 0 and collected.transport > 0:

@@ -2225,3 +2225,136 @@ def test_native_full_marker_refuses_without_its_own_active_transaction(tmp_path:
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
         assert db_state(current) == before
+
+
+def test_native_financial_predecessor_distinguishes_clock_shell_from_real_full_winner(
+    tmp_path: Path,
+) -> None:
+    """Actual SystemClock/Store; original state transition is declared financial DATA."""
+    from tests.unit.risk.test_durable_metadata_frame import (  # noqa: PLC0415
+        native_case,
+        restored_data,
+    )
+    from trader.risk.memory_store import StateEventsCommitted  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+
+    with native_case(tmp_path) as current:
+        repository = current.publication.repository
+        machine = OrderMachineRepository(
+            current.runtime.intents.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            settle_window_ns=0,
+        )
+        current.publication._store.bind_order_machine(machine)
+        current.runtime.journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.publication,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        initial, digest = repository._capture_published()
+        try:
+            asyncio.run(repository.clock_source().probe_once())
+            frame = source._financial_frame(initial, digest)
+            assert frame is not initial
+            assert frame.clock is not initial.clock
+            before = source._owned_corrected_clock.now_utc_ns()
+            actual = source.corrected_utc_ns()
+            after = source._owned_corrected_clock.now_utc_ns()
+            assert before is not None
+            assert actual is not None
+            assert after is not None
+            assert before <= actual <= after
+            repository.clock_source().invalidate()
+            assert source._financial_frame(initial, digest).clock is not frame.clock
+            assert source.corrected_utc_ns() is None
+            assert repository.financial_digest() == digest
+            assert isinstance(
+                repository.commit_state_events(restored_data(current, current.publication)),
+                StateEventsCommitted,
+            )
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_NATIVE_FINANCIAL_PREDECESSOR_CHANGED"
+            ):
+                source._financial_frame(initial, digest)
+        finally:
+            source.close()
+
+
+@pytest.mark.parametrize("changed", ["equal-instance", "foreign-controller"])
+def test_native_corrected_clock_refuses_replaced_owned_producer(
+    tmp_path: Path, changed: str
+) -> None:
+    from trader.risk.inputs import RepositoryClock  # noqa: PLC0415
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir(mode=0o700)
+    second.mkdir(mode=0o700)
+    with machine_rig(first) as current, machine_rig(second) as foreign:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        original = source._corrected_clock
+        controller = source._clock_source._repository
+        try:
+            if changed == "equal-instance":
+                source._corrected_clock = RepositoryClock(current.risk.durable.repository)
+            else:
+                source._clock_source._repository = foreign.risk.durable.repository
+            with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                source.corrected_utc_ns()
+        finally:
+            source._corrected_clock = original
+            source._clock_source._repository = controller
+            source.close()
+        assert db_state(current) == before
+
+
+def test_native_corrected_timestamp_alone_cannot_issue_a_pass_clock_cut(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        before = db_state(current)
+
+        async def scenario() -> None:
+            try:
+                value = source.corrected_utc_ns()
+                assert value is not None
+                assert source._last_clock_sample is None
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_ORIGINAL_NATIVE_CLOCK_CUT_REQUIRED"
+                ):
+                    source.capture_clock_cut(value)
+                assert source._captured_clock_cut is None
+                assert account._held == {}
+            finally:
+                source.close()
+                await opener.close()
+                await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before

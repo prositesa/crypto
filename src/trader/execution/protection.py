@@ -43,6 +43,8 @@ from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
+from pydantic import TypeAdapter
+
 from trader.config.keys import (
     EXEC_STOP_LOOSEN_POLICY,
     EXEC_TP_KIND,
@@ -62,6 +64,7 @@ from trader.execution.system import (
     SystemWriter,
     send_class,
 )
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
 from trader_domain.exec_ids import (
@@ -154,6 +157,7 @@ _BOOKS: Final = {
     RiskBook.SIMULATION: BookLetter.SIMULATION,
 }
 _IMMEDIATE_RETRIES: Final = 2
+_NATIVE_ALGO_SELECTION_LENGTH: Final = 4
 _REPLACING: Final = frozenset(
     {
         AlgoEffectKind.FALLBACK_QUANTITY_COVER,
@@ -625,6 +629,37 @@ class _AdjustmentCheckpointOwner(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class _NativeReconAlgoCheckpointOwner(Protocol):
+    def _validate_native_algo_commit(
+        self, desk: "ProtectionDesk", prepared: "_NativeReconAlgoPreparation", receipt: object
+    ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeReconAlgoPreparation:
+    """Private staged DATA; only its actual Source can authenticate a COMMIT."""
+
+    desk: "ProtectionDesk"
+    owner: ProtectionCheckpointOwner
+    task: asyncio.Task[object]
+    lock: asyncio.Lock
+    cover: Cover
+    selected: tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+    before: AlgoRecord
+    after: AlgoRecord
+    evidence: AlgoEvidence
+    effects: tuple[AlgoEffect, ...]
+    before_image: bytes
+    after_image: bytes
+    staged: Cover
+
+
+def _native_recon_cover_image(cover: Cover) -> bytes:
+    """Complete canonical DATA only, never an adoption or publication capability."""
+    return canonical_bytes(loads_strict(TypeAdapter(Cover).dump_json(cover, warnings="error")))
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -648,6 +683,122 @@ class ProtectionDesk:
         self._locks: dict[str, asyncio.Lock] = {}
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
+        self._native_recon_prepared: dict[str, _NativeReconAlgoPreparation] = {}
+
+    async def _prepare_native_recon_algo(
+        self,
+        owner: ProtectionCheckpointOwner,
+        cover: Cover,
+        selected: tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]],
+    ) -> _NativeReconAlgoPreparation:
+        """Stage one original reducer result while its physical task owns the lock.
+
+        The Source acquires trades in sorted scope/identity order. No reducer,
+        live effect or cover mutation occurs here. The actual same task must
+        retain this lock until real completion, independently of its observer.
+        """
+        if type(selected) is not tuple or len(selected) != _NATIVE_ALGO_SELECTION_LENGTH:
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_SELECTION_REQUIRED")
+        before, after, evidence, effects = selected
+        task = asyncio.current_task()
+        identity = cover.trade.trade_id
+        if (
+            task is None
+            or owner is not self._checkpoint_owner
+            or self._covers.get(identity) is not cover
+            or identity in self._native_recon_prepared
+            or self._checkpoint_failed
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_OWNER_REQUIRED")
+        lock = self._lock(identity)
+        await lock.acquire()
+        try:
+            if (
+                owner is not self._checkpoint_owner
+                or self._covers.get(identity) is not cover
+                or identity in self._native_recon_prepared
+                or cover.algo != before
+                or type(before) is not AlgoRecord
+                or type(after) is not AlgoRecord
+                or type(evidence) is not AlgoEvidence
+                or type(effects) is not tuple
+                or any(type(effect) is not AlgoEffect for effect in effects)
+                or (before.scope, before.key, before.family, before.client_id)
+                != (after.scope, after.key, after.family, after.client_id)
+                or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
+                != (before.scope, before.key, before.family, before.client_id)
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_CHANGED")  # noqa: TRY301 -- Always release this actual acquired lock on preparation failure.
+            # Copy every mutable DATA collection, keeping the original actor,
+            # binding, trade and timing. Existing original algorithms stay put.
+            staged = replace(
+                cover,
+                algo=after,
+                closes=dict(cover.closes),
+                cancel_attempts=dict(cover.cancel_attempts),
+                cancels_owed=dict(cover.cancels_owed),
+                alarms=list(cover.alarms),
+                incidents=list(cover.incidents),
+            )
+            prepared = _NativeReconAlgoPreparation(
+                self,
+                owner,
+                task,
+                lock,
+                cover,
+                selected,
+                before,
+                after,
+                evidence,
+                effects,
+                _native_recon_cover_image(cover),
+                _native_recon_cover_image(staged),
+                staged,
+            )
+            self._native_recon_prepared[identity] = prepared
+        except BaseException:
+            lock.release()
+            raise
+        return prepared
+
+    def _check_native_recon_algo(self, prepared: _NativeReconAlgoPreparation) -> None:
+        if type(prepared) is not _NativeReconAlgoPreparation:
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARATION_CHANGED")
+        identity = prepared.cover.trade.trade_id
+        if (
+            prepared.desk is not self
+            or prepared.owner is not self._checkpoint_owner
+            or prepared.task is not asyncio.current_task()
+            or self._native_recon_prepared.get(identity) is not prepared
+            or self._covers.get(identity) is not prepared.cover
+            or self._locks.get(identity) is not prepared.lock
+            or not prepared.lock.locked()
+            or _native_recon_cover_image(prepared.cover) != prepared.before_image
+            or _native_recon_cover_image(prepared.staged) != prepared.after_image
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARATION_CHANGED")
+
+    def _abort_native_recon_algo(self, prepared: _NativeReconAlgoPreparation) -> None:
+        """Only the original physical task can retire its pre-COMMIT preparation."""
+        self._check_native_recon_algo(prepared)
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
+
+    def _install_native_recon_algo(
+        self, prepared: _NativeReconAlgoPreparation, receipt: object
+    ) -> None:
+        """Require the bound Source's actual post-COMMIT receipt before installation.
+
+        This does not dispatch any effect or release the owned lock. Pending
+        effects and physical retirement remain the Source completion task's debt.
+        """
+        self._check_native_recon_algo(prepared)
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconAlgoCheckpointOwner):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- The actual bound native Source must authenticate its own physical COMMIT.
+        self._check_native_recon_algo(prepared)
+        prepared.cover.algo = prepared.after
 
     def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
         """Bind once; the actual service independently checks this same owner."""

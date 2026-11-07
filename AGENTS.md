@@ -326,7 +326,7 @@ they stay where Claude Code keeps them and on claude.ai.
   regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
   seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
   timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
-  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at the 3 h limit with no
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at its time limit with no
   faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
   most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
   registered the same settings reads them from Settings, or pins its copies to the registered defaults with an

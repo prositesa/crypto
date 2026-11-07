@@ -528,8 +528,9 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
     The subject is WHERE the wait runs, not the size of the budget. Each read opens its own
     reader and offers the audit prefix before it reaches the lock; on the router under a full
     test run that took the whole 500 ms (train6c-arm run-0001: ADMIN_READER_EXPIRED before the
-    lock), so the test never saw the wait it is about. ``HELD_LOCK_WAIT_MS`` leaves room for
-    that; the 500 ms budget itself is held by the busy-lock test above."""
+    lock), so the test never saw the wait it is about. A first read with the lock free warms the
+    reader path, and ``HELD_LOCK_WAIT_MS`` leaves room for the rest; the 500 ms budget itself is
+    held by the busy-lock test above."""
     with handoff_rig(tmp_path) as rig:
         rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
         reads = NativeRiskReads(rig.runtime, rig.durable)
@@ -554,6 +555,9 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
             result = await pending
             return result, ticks
 
+        # Warm the reader path with the lock free: the first read's prefix offer is not the subject.
+        assert states(reads) is not None
+        asyncio.run(reader_retired(rig.runtime))
         real = SystemClock()
         repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
         try:

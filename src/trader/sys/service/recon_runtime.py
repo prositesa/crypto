@@ -704,12 +704,58 @@ class NativeLocalStateSource:
             raise TypeError("RECON_NATIVE_ALGO_DATA_REQUIRED")
         raise NativeReconHeldError("RECON_OWNED_ASYNC_PASS_REQUIRED")
 
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        """Retain the original N13 inventory read without blocking the service loop."""
+        self._check()
+        if self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        observed: list[tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]] = []
+
+        def read() -> str:
+            self._check()
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED_BEFORE_WORK")
+            result = self._read_surviving_intents(owned=True)
+            observed.append(result)
+            return _survivors_digest(result)
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED")  # noqa: TRY301 -- Keep sticky observer debt and original exception.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(read, deadline_ns=deadline)
+                digest = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if len(observed) != 1 or digest != _survivors_digest(observed[0]):
+                    raise NativeReconHeldError("RECON_SURVIVORS_RESULT_CHANGED")  # noqa: TRY301 -- Actual callback result only.
+                return observed[0]
+        except BaseException:
+            self._observation_failed = True
+            raise
+
     def surviving_intents(
         self,
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        return self._read_surviving_intents(owned=False)
+
+    def _read_surviving_intents(
+        self, *, owned: bool
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
         with self._lock, self._repository._publication:
             self._check()
-            inventory = self._native.inventory(self._book, self._venue, self._repository._digest)
+            inventory = (
+                self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+                if owned
+                else self._native.inventory(self._book, self._venue, self._repository._digest)
+            )
             self._check()
             result: set[tuple[VenueScope, InstrumentKey, ContractFamily, str]] = set()
             for row in inventory.ownership.intents:
@@ -830,6 +876,27 @@ class NativeReconRuntime:
 
     async def close(self) -> None:
         await self.local.quiesce()
+
+
+def _survivors_digest(
+    rows: tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...],
+) -> str:
+    # Closed observation bytes, not a permission or adoption receipt.
+    encoded = canonical_bytes(
+        [
+            [
+                scope.book.value,
+                scope.venue_id.value,
+                scope.segment.value,
+                key.segment.value,
+                key.symbol,
+                family.value,
+                intent,
+            ]
+            for scope, key, family, intent in rows
+        ]
+    )
+    return sha256(encoded).hexdigest()
 
 
 def _registered_int(settings: Settings, name: str) -> int:

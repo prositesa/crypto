@@ -415,6 +415,10 @@ class AsyncLocalObservation(LocalStateSource, Protocol):
 
     async def read_local_state(self) -> ReconLocalState: ...
 
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
+
 
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
@@ -2189,7 +2193,12 @@ class Recon:
         observations: list[ReadObservation[VenueOrder]] = []
         found: list[str] = []
         letter = _BOOKS[self._book]
-        for scope, key, family, intent in self._local.surviving_intents():
+        survivors = (
+            self._local.surviving_intents()
+            if self._async_local is None
+            else await self._async_local.read_surviving_intents()
+        )
+        for scope, key, family, intent in survivors:
             if key not in keys or scope.book is not self._book:
                 continue
             reader = self._reads.get(key.segment)

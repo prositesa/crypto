@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+Native N13 survivor inventory now runs off the service loop through the same retained source worker. The original actual inventory completes after caller cancellation; no new operation is admitted and physical reap remains required. The synchronous simulation path is unchanged. Two new held-writer completion/cancellation controls are authored and UNRUN, alongside the new method-substitution control. Three-file Ruff/format/strict mypy pass; old test nodes and current H5 anchors remain exact. Full native adoption/protection is still NOT READY.
+
 The unfinished native adoption boundary now also pins every actual Binance read operation used by Recon, plus the original pass and receipt-capture methods. Replacing positions with another real bound reader method is a new negative control; no read or successful peer is supplied. Whole source/test statics pass and all old test nodes remain exact. This new control is UNRUN. No original read/adoption guard is relaxed.
 
 The actual async OMS consumer now routes genuine STREAM partial/full fills through the existing retained FinancialOwner.fill and its original native financial publication. It keeps one original deadline. QUERY evidence is not converted into STREAM. The two actual Engine/Store partial/full/duplicate controls now pass2 on immutable07ec2dea4/full2206/ZIP05ce0708, rawb0b4e785. Source/archive/image guards held; whole source/test Ruff/format/strict mypy pass. All other production methods and old test nodes are exact. This does not complete fill-to-desk protection or QUERY adoption.

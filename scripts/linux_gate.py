@@ -327,12 +327,13 @@ ARM64_SPOT_TESTS: Final = (
 # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
 # slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
 # 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30), so the budget is 3 h.
-PYTEST_TIMEOUT_S: Final = 10800
+# User 2026-11-07: all long gate budgets 6 h; reviewed PR148 source dependency.
+PYTEST_TIMEOUT_S: Final = 21600
 TOOLS_TIMEOUT_S: Final = 2400
-ARM64_TIMEOUT_S: Final = 5400
+ARM64_TIMEOUT_S: Final = 21600
 BUILD_TIMEOUT_S: Final = 5400
 QUICK_TIMEOUT_S: Final = 120
-SLOT_WAIT_S: Final = 7200
+SLOT_WAIT_S: Final = 21600
 SLOT_POLL_S: Final = 10
 NS_PER_S: Final = 1_000_000_000
 

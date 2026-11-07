@@ -347,6 +347,9 @@ they stay where Claude Code keeps them and on claude.ai.
   (15) Concurrency fixture observations must not call a getter taking the lock deliberately held by the barrier.
   Observe actual nonblocking metadata or the real RAM fields under their short RAM-only lock, then retain the final
   public-getter oracles after physical completion. A blocked observation is a fixture contract fault, not source proof.
+  (16) A native fixture includes its constructor's durable rows, such as SQLITE_STARTUP_GRADE. Capture the actual
+  pre-operation head and assert the exact new rows and delta; never assume a fresh database starts at audit zero
+  or repair an oracle by changing an unexplained absolute count.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

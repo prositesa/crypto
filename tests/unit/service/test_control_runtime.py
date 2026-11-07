@@ -791,6 +791,15 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
     ):
         state = runtime.authority
         built = package()
+        before = _history_sequence(store)
+        startup = store.core_writer.call(
+            lambda writer: AuditLog(writer, at).rows_with_prefix("SQLITE_STARTUP_GRADE"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert [action for action, _ in startup] == ["SQLITE_STARTUP_GRADE"]
+        audit = StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert tuple(audit.control_rows()) == ()
+        assert _history_sequence(store) == before
 
         def grant() -> None:
             try:
@@ -829,4 +838,12 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
         assert isinstance(failures[0], AuthorityRefusedError)
         assert (state.live_authorized, state.lva) == (False, None)
         assert state.stop_live_active
-        assert _history_sequence(store) == 2
+        assert _history_sequence(store) == before + 2
+        rows = tuple(audit.control_rows())
+        assert [action for action, _ in rows] == ["control.go_live", "control.lva_void"]
+        assert rows[1][1] == {
+            "reason": "STOP_LIVE",
+            "lva_id": None,
+            "consent_id": None,
+            "at_utc_ns": at.now_utc_ns(),
+        }

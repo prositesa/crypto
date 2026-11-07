@@ -1788,3 +1788,20 @@ The user approved adding Hummingbot to the plan and asked which phases it affect
 Hummingbot repository license is Apache-2.0 (https://github.com/hummingbot/hummingbot/blob/master/LICENSE). Pin actual upstream commit/version, selected file notices and dependencies before reuse, qualify LinuxARM64/Python3.14/resources and run the normal affected gates/review/merge/release. Full-project installation, a second live executor/ledger/risk engine, key store, DEX/Gateway/wallet integration or unrestricted AI authority is not approved. A library's lost-order heuristic is not proof of no exchange exposure; retain our original fail-closed UNKNOWN and durable reconciliation rules. No LIVE/paid request, sign-in/import, router change or waived acceptance follows.
 
 Updated existing plans: ROADMAP, P5, MV, FV, P10 (phases10-11), P12 (12-13), learning (15-16). Evidence/original inputs live at .cache/external-components-20261107/hummingbot-20261108/. Notify Claude AND Root through addressed HANDOFF; no assignment of extra source work to Claude or claim of acknowledgment until actual reply. Reference qualification is pending; no installation, new gate result or phase completion claimed.
+
+## 2026-11-08 - Selective Jesse research integration
+
+The user approved adding Jesse where it fits the project. Decision JESSE-20261108 supplements EXTERNAL-COMPONENTS-20261107 and HUMMINGBOT-20261108; thirteen distinct candidate projects are now allocated. Affected phases:12,13,14,15,16,17 only. No change to5/6 source or acceptance scope, no repeated completed checks and no extra assignment to an active source owner.
+
+| Phase/tasks | Approved useful scope |
+|---|---|
+| 12 BT7/BT11-13 | Multi-symbol/timeframe availability and no-lookahead reference cases, narrow entry-rule significance/bootstrap, Monte Carlo robustness comparison. |
+| 13 BT19/BT21-22 | Offline comparison/reporting from our own PAPER outcomes; our original simulator/ledger remains authoritative. |
+| 14 LE10/LE11 | Point-in-time feature/label dataset lineage, temporal train/test isolation and reproducibility. |
+| 15 LE12 | Optional research functions/Optuna parameter search and constrained ML experiments with all trials journaled, held-out data and bounded resources. |
+| 16 LE13 | Normal OOS/cost/FM2/PAPER/Champion-Challenger, admission and rollback for qualified candidates. |
+| 17 LE14b/research/replay views | Trade explanations on synchronized candles/indicators/fills using our existing portal and journals. |
+
+Repository source is MIT (https://github.com/jesse-ai/jesse/blob/master/LICENSE). Review actual selected source/notices/transitive licenses and freeze upstream version before reuse. Advertised live/paper/premium features and usage entitlements are separate (https://jesse.trade/pricing); no paid purchase, premium extraction or dependence is approved. Its dependency pins differ from ours: qualify any optional adapter in an isolated lab, not Core. No automatic full Jesse/Ray/PostgreSQL/MCP/runtime installation, second executor/risk/financial store, expanded brain tool authority, live/paid call, sign-in/import or router deployment follows.
+
+Rule Significance Testing concerns next-bar predictive direction, not net profitability; preserve our original multiple-testing, temporal OOS/FM2/PAPER and promotion requirements. Monte Carlo/model/indicator outputs need independent numerical/lineage/resource checks. Prefer measured-gap reference/selected functions over another complete research framework, and record an explicit disposition. This is approved planned integration, not installed or qualified code. Existing ROADMAP, P12, learning and P17 plans are amended in place; original bytes/hashes and document checks: .cache/external-components-20261107/jesse-20261108/. HANDOFF notifies Claude/Root; acknowledgment is not assumed.

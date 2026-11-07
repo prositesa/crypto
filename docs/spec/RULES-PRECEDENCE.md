@@ -93,3 +93,7 @@ Within P17 only, it supersedes C18's blanket rejection of Lightweight Charts/own
 ## User amendment: Hummingbot selective integration (2026-11-08)
 
 HUMMINGBOT-20261108 in readme-answers supplements EXTERNAL-COMPONENTS-20261107 with Hummingbot as the twelfth candidate: P5 order/connector/throttle comparisons, P10-11 execution methods, P12-13 fill/paper/recovery comparisons and P15-16 strategy research/promotion. Scope is selective measured-gap reuse under existing phase owners; current5/6 priority and all source leases/acceptance remain. No P6 rewrite, second financial/order/risk authority, runtime install, DEX/wallet, LIVE/paid call, credential import or router deployment is authorized. Existing reference passes are reused; no completed gate is rerun without a changed/failed/concretely affected input.
+
+## User amendment: selective Jesse research integration (2026-11-08)
+
+JESSE-20261108 in readme-answers adds the thirteenth selective candidate to existing P12/P13 validation/PAPER outcome analysis, P14-16 learning/research/promotion and P17 research/replay views. Current5/6 source/scope/priority, leases and all product acceptance remain. Selected source MIT license does not grant every advertised premium feature. No full-framework or second financial/execution/risk engine, paid feature, unrestricted MCP/brain tools, new live authority or router change is approved. Original FM2/PAPER/statistical/point-in-time/risk/learning contracts prevail over library scores or marketing claims.

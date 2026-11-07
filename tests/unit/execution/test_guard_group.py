@@ -16,6 +16,7 @@ from trader.execution.guard import MAX_JOB_FAULTS, Guard, GuardJob, GuardJobKind
 from trader.execution.protection import Cover, ProtectionDesk, ProtectionError, ProtectionStatus
 from trader.sys.service.guard_group import GuardGroup
 from trader.sys.venues.registry import GuardJobs
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueCapabilities, VenueScope
 
@@ -42,9 +43,24 @@ def owners() -> tuple[E12Rig, Owner, Owner]:
         venue_id=rig.binding.trade.scope.venue_id,
         segment=rig.binding.trade.scope.segment,
     )
+    assert rig.binding.trade.entry_client_ids == (rig.binding.trade.entry_client_id,)
+    assert rig.binding.trade.closing_client_id is None
+    assert rig.binding.trade.closing_order_id is None
+    paper_entry = client_id(
+        DispatchKey(rig.binding.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+        ClientIdRole.ENT,
+        BookLetter.PAPER,
+        scope.segment,
+        0,
+    )
     binding = replace(
         rig.binding,
-        trade=replace(rig.binding.trade, scope=scope),
+        trade=replace(
+            rig.binding.trade,
+            scope=scope,
+            entry_client_id=paper_entry,
+            entry_client_ids=(paper_entry,),
+        ),
         capabilities=VenueCapabilities.model_validate(
             rig.binding.capabilities.model_dump(mode="python") | {"scope": scope}
         ),

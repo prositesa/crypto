@@ -1935,7 +1935,7 @@ class PaperNativeProjection:
     @property
     def reservation_ledger(self) -> ReservationLedger:
         if type(self.source) is NativePaperSourceV2:
-            return self.source.reservation_ledger
+            return self.source.evaluation_ledger
         return self.cut.inputs.reservation_ledger
 
 

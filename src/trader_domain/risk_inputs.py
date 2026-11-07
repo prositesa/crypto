@@ -158,6 +158,8 @@ from trader_domain.venues import (
 )
 
 if TYPE_CHECKING:
+    from trader_domain.risk_ports import GateAnswer
+    from trader_domain.risk_records import RiskCheckRecord
     from trader_domain.risk_reservations import ReservationLedger
 
 # ---------------------------------------------------------------------------------------------
@@ -2074,6 +2076,128 @@ class NativePaperSource(_Input):
         return content_hash(self.model_dump())
 
 
+def _canonical_recheck_model[ModelT: BaseModel](kind: type[ModelT], text: str) -> ModelT:
+    from trader_domain.canonical_json import canonical_bytes, loads_strict  # noqa: PLC0415 -- Pure codec only.
+
+    raw = text.encode("ascii")
+    value = kind.model_validate_json(raw, strict=True)
+    if (
+        type(value) is not kind
+        or canonical_bytes(loads_strict(TypeAdapter(kind).dump_json(value))) != raw
+    ):
+        raise ValueError("native PAPER recheck requires canonical original model bytes")
+    return value
+
+
+class NativePaperRecheckData(_Input):
+    """One historical answer/record pair, not native issuance or a release token."""
+
+    prior_answer_json: StrictStr
+    prior_record_json: StrictStr
+    evaluation_utc_ns: TimeNs
+
+    @property
+    def prior_answer(self) -> "GateAnswer":
+        from trader_domain.risk_ports import GateAnswer  # noqa: PLC0415 -- Original model cycle.
+
+        return _canonical_recheck_model(GateAnswer, self.prior_answer_json)
+
+    @property
+    def prior_record(self) -> "RiskCheckRecord":
+        from trader_domain.risk_records import RiskCheckRecord  # noqa: PLC0415 -- Original model only.
+
+        return _canonical_recheck_model(RiskCheckRecord, self.prior_record_json)
+
+    @model_validator(mode="after")
+    def _original_pair(self) -> Self:
+        from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415 -- Pure codec.
+        from trader_domain.exchange_models import Side as OrderSide  # noqa: PLC0415 -- Original side mapping.
+        from trader_domain.risk_intent import IntentEffect, parse_intent_json  # noqa: PLC0415 -- Original parser.
+        from trader_domain.risk_verdict import RiskVerdict  # noqa: PLC0415 -- Original model cycle.
+
+        answer, record = self.prior_answer, self.prior_record
+        approval = answer.approval
+        if approval is None or answer.protection_approval is not None:
+            raise ValueError("native PAPER recheck needs its original entry answer")
+        approval.verify()  # Content integrity ONLY; actual native receipt custody is separate.
+        record.verify()
+        intent = parse_intent_json(canonical_bytes(record.intent).decode("ascii"))
+        verdict = _canonical_recheck_model(
+            RiskVerdict, canonical_bytes(record.verdict).decode("ascii")
+        )
+        if (
+            verdict != answer.verdict
+            or verdict.dry_run
+            or verdict.effect is not IntentEffect.RISK_INCREASING
+            or record.book is not RiskBook.PAPER
+            or intent.book is not RiskBook.PAPER
+            or (record.intent_id, intent.intent_id) != (approval.intent_id, approval.intent_id)
+            or intent.action not in ENTRY_ACTIONS
+            or (approval.book, approval.venue, approval.symbol)
+            != (intent.book, intent.venue, intent.symbol)
+            or (
+                intent.entry_direction is not None
+                and approval.side
+                is not (
+                    OrderSide.BUY
+                    if intent.entry_direction is PositionDirection.LONG
+                    else OrderSide.SELL
+                )
+            )
+            or approval.reservation_id is None
+        ):
+            raise ValueError("native PAPER recheck original pair disagrees")
+        return self
+
+    def evaluation_ledger(self, current: "ReservationLedger") -> "ReservationLedger":
+        from trader_domain.exchange_models import Side as OrderSide  # noqa: PLC0415 -- Original side mapping.
+        from trader_domain.risk_reservations import revoke  # noqa: PLC0415 -- Original H1 math.
+
+        approval = self.prior_answer.approval
+        if (
+            approval is None
+            or approval.reservation_id is None
+            or current.book is not RiskBook.PAPER
+            or approval.provenance is None
+            or approval.entry_price is None
+        ):
+            raise ValueError("native PAPER recheck original reservation is absent")
+        originals = tuple(
+            item.spec.original
+            for item in current.items
+            if item.spec.original.reservation_id == approval.reservation_id
+        )
+        if len(originals) != 1:
+            raise ValueError("native PAPER recheck reservation is not unique")
+        original = originals[0]
+        if (
+            original.book,
+            original.intent_id,
+            original.venue,
+            original.symbol,
+            original.direction,
+            original.quantity,
+            original.margin_asset,
+            original.entry_price,
+            original.stop_price,
+            original.valid_until_utc_ns,
+        ) != (
+            approval.book,
+            approval.intent_id,
+            approval.venue,
+            approval.symbol,
+            PositionDirection.LONG if approval.side is OrderSide.BUY else PositionDirection.SHORT,
+            approval.quantity,
+            approval.margin_asset,
+            approval.entry_price,
+            approval.provenance.declared_stop,
+            approval.valid_until_utc_ns,
+        ):
+            raise ValueError("native PAPER recheck changes original reservation identity")
+        # Includes the original EXPIRED duplicate retry, and all original refusals.
+        return revoke(current, approval.reservation_id, self.evaluation_utc_ns).ledger
+
+
 _NATIVE_PAPER_SOURCE_V2: Final = 2
 
 
@@ -2092,6 +2216,7 @@ class NativePaperSourceV2(_Input):
     risk_revision: Count
     risk_audit_head: Sha256Hex
     risk_ledger_json: StrictStr
+    recheck: NativePaperRecheckData | None = Field(default=None, exclude_if=_absent)
 
     @field_validator("version", mode="before")
     @classmethod
@@ -2130,7 +2255,13 @@ class NativePaperSourceV2(_Input):
 
         cut = decode_financial(self.economic_source.cut_json.encode("ascii"))
         _reservation_prefix(cut.inputs.reservation_ledger, self.reservation_ledger)
+        _ = self.evaluation_ledger
         return self
+
+    @property
+    def evaluation_ledger(self) -> "ReservationLedger":
+        current = self.reservation_ledger
+        return current if self.recheck is None else self.recheck.evaluation_ledger(current)
 
     @property
     def sha256(self) -> str:
@@ -2573,6 +2704,12 @@ class RiskInputs(_Input):
         )
 
         projection = native_paper_projection(self.native_paper)
+        if (
+            type(self.native_paper) is NativePaperSourceV2
+            and self.native_paper.recheck is not None
+            and self.native_paper.recheck.evaluation_utc_ns != self.now_utc_ns
+        ):
+            raise ValueError("native PAPER recheck evaluation time differs from its input epoch")
         if (
             self.accounts != projection.accounts
             or self.reservations != reservation_views(projection.reservation_ledger).views

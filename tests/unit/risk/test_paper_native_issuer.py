@@ -9,7 +9,12 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.test_memory_store import _case, _repo
-from tests.unit.risk.test_paper_native_context import anchors, native_context, paper_native_case
+from tests.unit.risk.test_paper_native_context import (
+    anchors,
+    native_context,
+    paper_native_case,
+    pending_native_source,
+)
 from tests.unit.risk.test_paper_native_inputs import native_source
 from trader.risk.cash import opening_cash_requirement_from_context
 from trader.risk.memory_store import InvalidCommit, _Book, _Root
@@ -20,6 +25,7 @@ from trader.risk.native_paper import (
     encode_paper_step,
     replay_paper_step,
 )
+from trader.risk.reservations import reservation_spec_from_context
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -38,9 +44,10 @@ from trader_domain.risk_ceilings import (
     native_guard_record,
     native_paper_guard_facts,
 )
-from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
+from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_reservations import ReservationLedger, empty_ledger, reserve, revoke
 from trader_domain.venue_models import VenueScope
 
 
@@ -403,3 +410,119 @@ def test_original_graph_metadata_advances_only_the_checked_paper_step() -> None:
     with pytest.raises(InvalidCommit, match="parent changed"):
         graph.prepare(raw)
     assert graph.revision == 1
+
+
+def _recheck_data() -> tuple[NativePaperSourceV2, NativePaperRecheckData]:
+    source = _source()
+    case = paper_native_case(source.economic_source)
+    context = native_context(case)
+    prior = context.replay(**anchors(context)).answer
+    spec = reservation_spec_from_context(context.to_bytes(), **anchors(context))
+    ledger = reserve(empty_ledger(RiskBook.PAPER), spec).ledger
+    source = NativePaperSourceV2.model_validate(
+        source.model_dump()
+        | {
+            "risk_revision": 1,
+            "risk_audit_head": context.cited_record().record_hash,
+            "risk_ledger_json": canonical_bytes(
+                loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger))
+            ).decode("ascii"),
+        },
+        strict=True,
+    )
+    view = NativePaperRecheckData(
+        prior_answer_json=canonical_bytes(
+            loads_strict(TypeAdapter(GateAnswer).dump_json(prior))
+        ).decode("ascii"),
+        prior_record_json=context.cited_record().to_json(),
+        evaluation_utc_ns=case[1].now_utc_ns,
+    )
+    return source, view
+
+
+def test_explicit_recheck_preserves_current_root_and_original_expired_retry() -> None:
+    base, view = _recheck_data()
+    old_bytes = canonical_bytes(base.model_dump(mode="json"))
+    assert "recheck" not in base.model_dump()
+    assert (
+        NativePaperSourceV2.model_validate(
+            base.model_dump() | {"recheck": None}, strict=True
+        ).sha256
+        == base.sha256
+    )
+    combined = NativePaperSourceV2.model_validate(
+        base.model_dump() | {"recheck": view}, strict=True
+    )
+    approval = view.prior_answer.approval
+    assert approval is not None
+    assert approval.reservation_id is not None
+    original = base.reservation_ledger
+    expected = revoke(original, approval.reservation_id, view.evaluation_utc_ns)
+    assert combined.reservation_ledger == original
+    assert combined.risk_ledger_json == base.risk_ledger_json
+    assert combined.evaluation_ledger == expected.ledger
+    assert expected.changed
+    assert not expected.duplicate
+    assert combined.economic_source == base.economic_source
+    assert canonical_bytes(base.model_dump(mode="json")) == old_bytes
+    expired = NativePaperSourceV2.model_validate(
+        base.model_dump()
+        | {
+            "risk_revision": 2,
+            "risk_ledger_json": canonical_bytes(
+                loads_strict(TypeAdapter(ReservationLedger).dump_json(expected.ledger))
+            ).decode("ascii"),
+            "recheck": view,
+        },
+        strict=True,
+    )
+    duplicate = revoke(expired.reservation_ledger, approval.reservation_id, view.evaluation_utc_ns)
+    assert duplicate.duplicate
+    assert not duplicate.changed
+    assert expired.evaluation_ledger == expired.reservation_ledger
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_recheck_does_not_release_dispatched_or_unknown_original_work(unknown: bool) -> None:
+    economic, _retained, context = pending_native_source(unknown=unknown)
+    ledger = native_paper_projection(economic).reservation_ledger
+    prior = context.replay(**anchors(context)).answer
+    view = NativePaperRecheckData(
+        prior_answer_json=canonical_bytes(
+            loads_strict(TypeAdapter(GateAnswer).dump_json(prior))
+        ).decode("ascii"),
+        prior_record_json=context.cited_record().to_json(),
+        evaluation_utc_ns=context.payload.decision.inputs.now_utc_ns,
+    )
+    base = _source().model_dump() | {
+        "economic_source": economic,
+        "risk_ledger_json": canonical_bytes(
+            loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger))
+        ).decode("ascii"),
+        "recheck": view,
+    }
+    with pytest.raises(ValidationError, match="never-dispatched"):
+        NativePaperSourceV2.model_validate(base, strict=True)
+    assert ledger == native_paper_projection(economic).reservation_ledger
+
+
+def test_recheck_original_seal_is_checked_and_cannot_be_an_exclusion_flag() -> None:
+    base, view = _recheck_data()
+    altered = loads_strict(view.prior_answer_json.encode("ascii"))
+    assert isinstance(altered, dict)
+    approval = altered["approval"]
+    assert isinstance(approval, dict)
+    approval["approval_hash"] = "f" * 64
+    with pytest.raises(ValidationError):
+        NativePaperRecheckData.model_validate(
+            view.model_dump()
+            | {
+                "prior_answer_json": canonical_bytes(altered).decode("ascii"),
+            },
+            strict=True,
+        )
+    with pytest.raises(ValidationError):
+        NativePaperRecheckData.model_validate(
+            view.model_dump() | {"excluded_id": "caller-data"}, strict=True
+        )
+    assert "recheck" not in base.model_dump()

@@ -188,6 +188,13 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         "EXECUTION",
         human_rows_only=True,
     ),
+    NamespaceRule(
+        "exec.gate.",
+        KeyClass.H,
+        AiReach.NEVER,
+        "EXECUTION",
+        human_rows_only=True,
+    ),
     *_h_never("SECURITY", "sec.", "privacy."),
     *_h_never(
         "EXECUTION",

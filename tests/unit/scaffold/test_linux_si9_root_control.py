@@ -704,3 +704,51 @@ def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
         reaped = True
     finally:
         control._retire((timer,), sandbox, reaped=reaped)
+
+
+def test_role_native_proc_record_matches_actual_self_parent_and_birth() -> None:
+    """Ordinary Linux metadata evidence, not Root or installed-role acceptance."""
+    root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        parent, birth = control._RoleChildren._record(root, os.getpid())
+        assert parent == os.getppid()
+        assert birth > 0
+        assert control._RoleChildren._record(root, os.getpid()) == (parent, birth)
+    finally:
+        os.close(root)
+
+
+@pytest.mark.parametrize("damage", ["pid", "parent", "birth", "truncated", "newline"])
+def test_role_proc_record_refuses_malformed_data(tmp_path: Path, damage: str) -> None:
+    """Parser DATA only; this directory is never admitted as native procfs."""
+    process = tmp_path / "123"
+    process.mkdir()
+    fields = ["S", "1", "123", "123", *(["0"] * 15), "42"]
+    assert len(fields) == 20
+    prefix = "123"
+    ending = "\n"
+    if damage == "pid":
+        prefix = "124"
+    elif damage == "parent":
+        fields[1] = "-1"
+    elif damage == "birth":
+        fields[19] = "0"
+    elif damage == "truncated":
+        fields = fields[:2]
+    else:
+        ending = ""
+    (process / "stat").write_text(
+        f"{prefix} (DATA ) name) {' '.join(fields)}{ending}", encoding="ascii"
+    )
+    root = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(control.ControlError):
+            control._RoleChildren._record(root, 123)
+    finally:
+        os.close(root)
+
+
+def test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process() -> None:
+    """ECHILD alone cannot turn a missing record into an empty process view."""
+    with pytest.raises(control.ControlError, match="SBOX_ROLE_PROCESS_CENSUS_CHANGED"):
+        control._RoleChildren._gone_unowned(os.getpid())

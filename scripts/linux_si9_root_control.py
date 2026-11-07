@@ -582,6 +582,12 @@ class _RolePrefixes:
             raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
 
 
+_ROLE_PROC_LIMIT = 65536
+_ROLE_PROC_BIRTH_INDEX = 19
+_ROLE_NATIVE_LONG_BYTES = 8
+_ROLE_PROCFS_MAGIC = 0x9FA0
+
+
 class _RoleChildren:
     """Exclusive single-thread control process, owning only descendants it starts.
 
@@ -598,17 +604,134 @@ class _RoleChildren:
         self.libc = ctypes.CDLL(None, use_errno=True)
         require(self.libc.prctl(37, ctypes.byref(self.previous), 0, 0, 0) == 0)
         require({path.name for path in Path("/proc/self/task").iterdir()} == {str(self.pid)})
+        self._empty_wait()
+        self.birth: int | None = None
+        self.namespace: tuple[int, int, int, int, int] | None = None
         require(not self.children())
         require(self.libc.prctl(36, 1, 0, 0, 0) == 0)
         self.enabled = True
 
+    @staticmethod
+    def _empty_wait() -> None:
+        """Only native ECHILD proves there is no pre-existing or hidden child."""
+        try:
+            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except ChildProcessError:
+            return
+        raise ControlError("SBOX_ROLE_EXISTING_OR_HIDDEN_CHILD")
+
+    @staticmethod
+    def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
+        # Directory link counts change with the live process population.
+        return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+    @classmethod
+    def _record(cls, root: int, pid: int) -> tuple[int, int]:
+        directory = os.open(
+            str(pid),
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=root,
+        )
+        try:
+            before = cls._identity(os.fstat(directory))
+            fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            try:
+                meta = cls._identity(os.fstat(fd))
+                data = os.read(fd, _ROLE_PROC_LIMIT + 1)
+                require(len(data) <= _ROLE_PROC_LIMIT and not os.read(fd, 1))
+                require(cls._identity(os.fstat(fd)) == meta)
+                require(
+                    cls._identity(os.stat("stat", dir_fd=directory, follow_symlinks=False)) == meta
+                )
+            finally:
+                os.close(fd)
+            require(cls._identity(os.fstat(directory)) == before)
+            require(cls._identity(os.stat(str(pid), dir_fd=root, follow_symlinks=False)) == before)
+            require(data.startswith(str(pid).encode("ascii") + b" (") and data.endswith(b"\n"))
+            require(b") " in data)
+            fields = data.rsplit(b") ", 1)[1].split()
+            require(
+                len(fields) > _ROLE_PROC_BIRTH_INDEX
+                and fields[1].isdigit()
+                and fields[_ROLE_PROC_BIRTH_INDEX].isdigit()
+            )
+            parent, birth = int(fields[1]), int(fields[_ROLE_PROC_BIRTH_INDEX])
+            require(parent >= 0 and birth > 0)
+            return parent, birth
+        finally:
+            os.close(directory)
+
+    @staticmethod
+    def _gone_unowned(pid: int) -> None:
+        """A racing foreign entry is ignorable only after two native refusals."""
+        try:
+            os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except ChildProcessError:
+            pass
+        else:
+            raise ControlError("SBOX_ROLE_CHILD_CENSUS_CHANGED")
+        try:
+            fd = os.pidfd_open(pid)
+        except ProcessLookupError:
+            return
+        else:
+            os.close(fd)
+            raise ControlError("SBOX_ROLE_PROCESS_CENSUS_CHANGED")
+
     def children(self) -> set[int]:
+        """Complete native proc PPID census; PPID never grants signal authority."""
         require(os.getpid() == self.pid)
-        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
-        words = raw.split()
-        require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
-        require(len(words) == len(set(words)))
-        return {int(word) for word in words}
+        root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            before = self._identity(os.fstat(root))
+            storage = ctypes.create_string_buffer(256)
+            require(ctypes.sizeof(ctypes.c_long) == _ROLE_NATIVE_LONG_BYTES)
+            require(self.libc.fstatfs(root, ctypes.byref(storage)) == 0)
+            require(ctypes.c_long.from_buffer(storage).value == _ROLE_PROCFS_MAGIC)
+            require(os.readlink("self", dir_fd=root) == str(self.pid))
+            namespace = self._identity(Path("/proc/self/ns/pid").stat())
+            require(self.namespace is None or self.namespace == namespace)
+            self.namespace = namespace
+            parent, birth = self._record(root, self.pid)
+            require(parent == os.getppid())
+            require(self.birth is None or self.birth == birth)
+            self.birth = birth
+            status = Path(f"/proc/{self.pid}/status").read_bytes()
+            required = {b"Pid", b"Tgid", b"NSpid", b"NStgid"}
+            observed: dict[bytes, bytes] = {}
+            for line in status.splitlines():
+                key, separator, value = line.partition(b":")
+                if key in required:
+                    require(bool(separator) and key not in observed)
+                    observed[key] = value.strip()
+            require(observed == dict.fromkeys(required, str(self.pid).encode("ascii")))
+            found: dict[int, int] = {}
+            with os.scandir(root) as entries:
+                for entry in entries:
+                    if not entry.name.isascii() or not entry.name.isdecimal():
+                        continue
+                    pid = int(entry.name)
+                    require(0 < pid <= (1 << 31) - 1 and str(pid) == entry.name)
+                    try:
+                        owner, ticks = self._record(root, pid)
+                    except FileNotFoundError:
+                        self._gone_unowned(pid)
+                        continue
+                    if owner == self.pid:
+                        require(pid not in found)
+                        found[pid] = ticks
+            for pid, ticks in found.items():
+                require(self._record(root, pid) == (self.pid, ticks))
+            require(self._record(root, self.pid) == (parent, birth))
+            require(os.readlink("self", dir_fd=root) == str(self.pid))
+            require(self._identity(Path("/proc/self/ns/pid").stat()) == namespace)
+            require(self._identity(os.fstat(root)) == before)
+            require(self._identity(os.lstat("/proc")) == before)
+            if not found:
+                self._empty_wait()
+            return set(found)
+        finally:
+            os.close(root)
 
     def _signal_children(self) -> tuple[bool, OSError | ControlError | None]:
         live = False

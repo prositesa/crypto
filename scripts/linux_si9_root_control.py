@@ -80,6 +80,15 @@ def protected_hash(path: Path) -> str:
 
 # This second purpose uses DATA identity, never a provider/account/approval declaration.
 ROLE_CASE = "sbox-installed-role"
+METADATA_CASE = "sbox-installed-metadata"
+METADATA_PAYLOAD_FORMAT = "linux-gate.sbox-metadata-payload.v1"
+METADATA_FORMAT = "linux-gate.root-control.sbox-installed-metadata.v1"
+METADATA_ARTIFACT = "core-builder-subsets.json"
+METADATA_PREFIX = "/run/trader-sbox-channel"
+METADATA_RECEIPT_LIMIT = 4096
+METADATA_IDENTITY_FIELDS = 9
+METADATA_ORACLE_AST_SHA256 = "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538"
+METADATA_NATIVE_ASSERTIONS = 15
 ROLE_PAYLOAD_FORMAT = "linux-gate.sbox-role-payload.v1"
 ROLE_FORMAT = "linux-gate.root-control.sbox-installed-role.v1"
 ROLE_SECONDS = 180
@@ -176,7 +185,7 @@ def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def role_payload_document(raw: bytes) -> dict[str, Any]:
+def role_payload_document(raw: bytes, *, metadata: bool = False) -> dict[str, Any]:
     """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
     try:
@@ -195,7 +204,7 @@ def role_payload_document(raw: bytes) -> dict[str, Any]:
             "artifacts",
         }
     )
-    require(body["format"] == ROLE_PAYLOAD_FORMAT)
+    require(body["format"] == (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT))
     require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
     sources, artifacts = body["source_files"], body["artifacts"]
     require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
@@ -203,7 +212,11 @@ def role_payload_document(raw: bytes) -> dict[str, Any]:
     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
     source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
-    require(type(artifacts) is dict and set(artifacts) == ROLE_PAYLOAD_NAMES)
+    require(
+        type(artifacts) is dict
+        and set(artifacts)
+        == (ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES)
+    )
     for row in artifacts.values():
         require(type(row) is dict and set(row) == {"sha256", "size"})
         require(_role_hex(row["sha256"]))
@@ -518,11 +531,13 @@ def _role_write(parent: int, name: str, data: bytes, mode: int, timer: int) -> N
 class _RolePrefixes:
     """Fresh fixed prefixes, with native parent/created identities held before children."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, metadata: bool = False) -> None:
+        self.metadata = metadata
+        self.names = (*ROLE_PREFIXES, METADATA_PREFIX) if metadata else ROLE_PREFIXES
         self.parents: dict[Path, int] = {}
         self.prefixes: dict[str, _OwnedPrefix] = {}
         try:
-            for raw in ROLE_PREFIXES:
+            for raw in self.names:
                 path = Path(raw)
                 if path.parent not in self.parents:
                     self.parents[path.parent] = _role_parent(path.parent)
@@ -534,7 +549,7 @@ class _RolePrefixes:
                 else:
                     raise ControlError("SBOX_ROLE_FIXED_PREFIX_ALREADY_EXISTS")
             # No prefix is created until ALL fixed destinations have passed preabsence.
-            for raw in ROLE_PREFIXES:
+            for raw in self.names:
                 path = Path(raw)
                 self.prefixes[raw] = _OwnedPrefix(self.parents[path.parent], path.name)
         except BaseException:
@@ -555,7 +570,11 @@ class _RolePrefixes:
             _role_active(timer)
             prefix.create()
             created(raw, prefix)
-            if raw == "/run/sbox-local":
+            if raw == METADATA_PREFIX:
+                # Governed fixture custody only; no product mkdir acceptance.
+                os.fchown(prefix.fd, 0, 1001)
+                os.fchmod(prefix.fd, 0o750)
+            elif raw == "/run/sbox-local":
                 # Actual fixture preparation; product mkdir/chown branch is NOT ARM-qualified.
                 os.fchown(prefix.fd, 1010, 1010)
                 os.fchmod(prefix.fd, 0o700)
@@ -894,7 +913,10 @@ def _role_retire_prefixes(prefixes: _RolePrefixes, owner: _RoleChildren, timer: 
                     require(
                         stat.S_IMODE(meta.st_mode) == (0o600 if name.startswith(".") else 0o644)
                     )
-            prefix.seal(lambda: _role_active(timer))
+            if raw == METADATA_PREFIX:
+                _metadata_retirement(prefix, timer)
+            else:
+                prefix.seal(lambda: _role_active(timer))
             prefix.remove(lambda: _role_active(timer))
             removed.append(raw)
         except (OSError, ControlError) as error:
@@ -1064,6 +1086,181 @@ def _role_install(base: Path, prefixes: _RolePrefixes, timer: int) -> None:
     _role_execute((target + "/bin/python", "-I", "-B", "-c", probe), base, timer)
 
 
+def _metadata_read(prefix: _OwnedPrefix, name: str) -> bytes:
+    prefix.check_root()
+    before = os.stat(name, dir_fd=prefix.fd, follow_symlinks=False)
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1)
+    require((before.st_uid, before.st_gid, stat.S_IMODE(before.st_mode)) == (0, 1001, 0o440))
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=prefix.fd)
+    try:
+        identity = _OwnedPrefix.identity_of(before)
+        require(_OwnedPrefix.identity_of(os.fstat(fd)) == identity)
+        raw = os.read(fd, 65537)
+        require(len(raw) <= 64 * 1024 and os.read(fd, 1) == b"")
+        require(_OwnedPrefix.identity_of(os.fstat(fd)) == identity)
+        require(
+            _OwnedPrefix.identity_of(os.stat(name, dir_fd=prefix.fd, follow_symlinks=False))
+            == identity
+        )
+        return raw
+    finally:
+        os.close(fd)
+
+
+def _metadata_retirement(prefix: _OwnedPrefix, timer: int) -> None:
+    # Only the lock inode captured by the real producer oracle can be retired.
+    prefix.check_root()
+    require(_role_directory_entries(prefix.fd) == ["policy.lock"])
+    if prefix.entries is None or set(prefix.entries) != {"policy.lock"}:
+        raise ControlError("SBOX_METADATA_LOCK_OWNERSHIP_REQUIRED")
+    meta = os.stat("policy.lock", dir_fd=prefix.fd, follow_symlinks=False)
+    require(_OwnedPrefix.identity_of(meta) == prefix.entries["policy.lock"][0])
+    require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1 and meta.st_size == 0)
+    require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o600))
+    _role_active(timer)
+
+
+def _metadata_oracle_case(work: Path, timer: int, prefix: _OwnedPrefix) -> tuple[int, ...]:  # noqa: PLR0912, PLR0915 -- One fixed installed resource lifecycle.
+    """Actual installed IMAGE publisher/parser, never a key/slot/initialization oracle."""
+    _role_active(timer)
+    path = Path("/usr/local/lib/trader-vps/supervisor_image.py")
+    raw = _role_source_data(path)
+    require(raw == (work / "deploy/router/supervisor_image.py").read_bytes())
+    name = "_governed_installed_metadata_image"
+    require(name not in sys.modules)
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None:
+        raise ControlError("SBOX_METADATA_IMAGE_SPEC_REQUIRED")
+    image = importlib.util.module_from_spec(spec)
+    sys.modules[name] = image
+    lease = publisher = None
+    try:
+        exec(compile(raw, str(path), "exec"), image.__dict__)  # noqa: S102 -- Exact owned installed IMAGE, no later source/pyc read.
+        image._prepare_role("vps")  # noqa: SLF001 -- Actual fixed IMAGE Role transition.
+        lease = image._role_live("vps")  # noqa: SLF001
+        kernel = image.load_kernel()
+        publisher = image._ImageChannelPolicy(kernel)  # noqa: SLF001
+        publisher.publish()
+        policy = _metadata_read(prefix, "policy.json")
+        assert policy == image._CHANNEL_BYTES  # noqa: S101, SLF001 -- Fixed actual DATA body.
+        publisher.publish_registry()
+        registry = _metadata_read(prefix, "registry.json")
+        parsed = image._registry_rows(registry, build=False)  # noqa: SLF001
+        assert parsed["format"] == "trader.sbox-registry-metadata.v1"  # noqa: S101 -- Closed supplemental native oracle.
+        assert [row["venue"] for row in parsed["registries"]] == ["BINANCE", "BYBIT", "OKX"]  # noqa: S101 -- Closed supplemental native oracle.
+        assert [len(row["rows"]) for row in parsed["registries"]] == [14, 7, 5]  # noqa: S101 -- Closed supplemental native oracle.
+        expected = image._registry_rows(  # noqa: SLF001
+            Path("/opt/sbox-bootstrap/core-builder-subsets.json").read_bytes(), build=True
+        )
+        for observed, original in zip(parsed["registries"], expected["registries"], strict=True):
+            assert observed["rows"] == original["rows"]  # noqa: S101 -- Closed supplemental native oracle.
+            table = Path(
+                "/opt/sbox-bootstrap/venv/lib/python3.14/site-packages/trader_safebox/data/allowlist"
+            ) / (observed["venue"].lower() + ".json")
+            assert observed["source_sha256"] == hashlib.sha256(table.read_bytes()).hexdigest()  # noqa: S101 -- Closed supplemental native oracle.
+        assert policy == _metadata_read(prefix, "policy.json")  # noqa: S101 -- Closed supplemental native oracle.
+        assert registry == _metadata_read(prefix, "registry.json")  # noqa: S101 -- Closed supplemental native oracle.
+        lock = os.stat("policy.lock", dir_fd=prefix.fd, follow_symlinks=False)
+        assert stat.S_ISREG(lock.st_mode) and lock.st_nlink == 1 and lock.st_size == 0  # noqa: S101, PT018 -- Closed supplemental native oracle.
+        assert (lock.st_uid, lock.st_gid, stat.S_IMODE(lock.st_mode)) == (0, 0, 0o600)  # noqa: S101 -- Closed supplemental native oracle.
+        publisher.close()
+        publisher = None
+        assert _role_directory_entries(prefix.fd) == ["policy.lock"]  # noqa: S101 -- Closed supplemental native oracle.
+        # Capture only the original lock while the closed publisher and exact Role are known.
+        prefix.seal(lambda: _role_active(timer))
+        assert prefix.entries is not None and set(prefix.entries) == {"policy.lock"}  # noqa: S101, PT018 -- Closed supplemental native oracle.
+        # Both fixed publications must preserve an explicitly oracle-owned replacement inode.
+        for target in ("policy.json", "registry.json"):
+            publisher = image._ImageChannelPolicy(kernel)  # noqa: SLF001
+            publisher.publish()
+            if target == "registry.json":
+                publisher.publish_registry()
+            os.unlink(target, dir_fd=prefix.fd)
+            foreign = b"PUBLIC FOREIGN POLICY DATA\n"
+            _role_write(prefix.fd, target, foreign, 0o440, timer)
+            fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=prefix.fd)
+            try:
+                os.fchown(fd, 0, 1001)
+                os.fchmod(fd, 0o440)
+                os.fsync(fd)
+                identity = _OwnedPrefix.identity_of(os.fstat(fd))
+                try:
+                    publisher.close()
+                except image.ImageError:
+                    pass
+                else:
+                    raise ControlError("SBOX_METADATA_FOREIGN_POLICY_WAS_ACCEPTED")
+                publisher = None
+                assert os.read(fd, len(foreign) + 1) == foreign  # noqa: S101 -- Closed supplemental native oracle.
+                assert (  # noqa: S101 -- Exact oracle-owned replacement.
+                    _OwnedPrefix.identity_of(
+                        os.stat(target, dir_fd=prefix.fd, follow_symlinks=False)
+                    )
+                    == identity
+                )
+                os.unlink(target, dir_fd=prefix.fd)
+                os.fsync(prefix.fd)
+            finally:
+                os.close(fd)
+            assert _role_directory_entries(prefix.fd) == ["policy.lock"]  # noqa: S101 -- Closed supplemental native oracle.
+        _metadata_retirement(prefix, timer)
+    finally:
+        failures: list[BaseException] = []
+        if publisher is not None:
+            try:
+                publisher.close()
+            except BaseException as error:  # noqa: BLE001 -- Independent owned lifetime retirement.
+                failures.append(error)
+        if lease is not None:
+            try:
+                lease.close()
+            except BaseException as error:  # noqa: BLE001 -- Role lifetime cannot borrow publisher success.
+                failures.append(error)
+        sys.modules.pop(name, None)
+        if failures:
+            raise ControlError(
+                "SBOX_METADATA_ORACLE_RETIREMENT_UNCONFIRMED"
+            ) from BaseExceptionGroup("metadata retirement", failures)
+    _role_active(timer)
+    require(prefix.entries is not None)
+    return prefix.entries["policy.lock"][0]
+
+
+def _metadata_oracle(work: Path, timer: int, prefix: _OwnedPrefix) -> None:
+    """Original operation-timer containment owns the complete fixed oracle child."""
+    reader, writer = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)
+    pid = -1
+    try:
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                os.close(reader)
+                identity = _metadata_oracle_case(work, timer, prefix)
+                raw = json.dumps(list(identity), separators=(",", ":")).encode("ascii")
+                require(len(raw) < METADATA_RECEIPT_LIMIT and os.write(writer, raw) == len(raw))
+                status = 0
+            finally:
+                os._exit(status)
+        closing, writer = writer, -1
+        os.close(closing)
+        status = _wait(pid, timer)
+        require(status == 0)
+        raw = os.read(reader, METADATA_RECEIPT_LIMIT + 1)
+        require(0 < len(raw) <= METADATA_RECEIPT_LIMIT and os.read(reader, 1) == b"")
+        identity = json.loads(raw)
+        require(type(identity) is list and len(identity) == METADATA_IDENTITY_FIELDS)
+        require(all(type(value) is int for value in identity))
+        require(raw == json.dumps(identity, separators=(",", ":")).encode("ascii"))
+        require(prefix.entries is None)
+        prefix.entries = {"policy.lock": (tuple(identity), hashlib.sha256(b"").hexdigest())}
+        _metadata_retirement(prefix, timer)
+    finally:
+        # The existing outer _RoleChildren owns failure signalling/reap under its ONE
+        # shared two-second cleanup timer. No additional containment budget is minted.
+        _role_close((reader, writer))
+
+
 def _role_oracle(work: Path, timer: int) -> None:
     """Execute exactly the two source-pinned original stdlib native oracle functions."""
     _role_active(timer)
@@ -1224,7 +1421,7 @@ def _role_cleanup(
     return removed
 
 
-def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
@@ -1250,7 +1447,7 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
         require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o700))
         require((meta.st_dev, meta.st_ino) == (base.lstat().st_dev, base.lstat().st_ino))
         document = role_payload_document(
-            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT)
+            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), metadata=metadata
         )
         payload = os.open(
             "payload",
@@ -1259,10 +1456,11 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
         )
         info = os.fstat(payload)
         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
-        require(set(_role_directory_entries(payload)) == ROLE_PAYLOAD_NAMES)
+        payload_names = ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES
+        require(set(_role_directory_entries(payload)) == payload_names)
         artifacts = {
             name: _role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT)
-            for name in sorted(ROLE_PAYLOAD_NAMES)
+            for name in sorted(payload_names)
         }
         for name, data in artifacts.items():
             row = document["artifacts"][name]
@@ -1271,7 +1469,7 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
         package_files = _role_package_census(source, artifacts)
         _role_uid_preabsence()
         owner = _RoleChildren()
-        prefixes = _RolePrefixes()
+        prefixes = _RolePrefixes(metadata=metadata)
 
         def record_created(raw: str, prefix: _OwnedPrefix) -> None:
             facts = json.dumps(
@@ -1283,7 +1481,7 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
                 sort_keys=True,
                 separators=(",", ":"),
             ).encode("ascii")
-            _role_write(directory, f"prefix-{ROLE_PREFIXES.index(raw)}.json", facts, 0o444, timer)
+            _role_write(directory, f"prefix-{prefixes.names.index(raw)}.json", facts, 0o444, timer)
 
         prefixes.create(timer, record_created)
         # Every prefix inode is owned before any installer or Role child is started.
@@ -1292,7 +1490,7 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
             for raw, prefix in prefixes.prefixes.items()
             if prefix.identity is not None
         }
-        require(len(identities) == len(ROLE_PREFIXES))
+        require(len(identities) == len(prefixes.names))
         encoded = json.dumps(
             {"format": "linux-gate.role-prefix-ownership.v1", "prefixes": identities},
             sort_keys=True,
@@ -1301,9 +1499,20 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
         _role_write(directory, "prefixes.json", encoded, 0o444, timer)
         os.mkdir("tmp", mode=0o700, dir_fd=directory)
         _role_copy_cohort(source, prefixes, artifacts, timer)
+        if metadata:
+            _role_write(
+                prefixes.prefixes["/opt/sbox-bootstrap"].fd,
+                METADATA_ARTIFACT,
+                artifacts[METADATA_ARTIFACT],
+                0o444,
+                timer,
+            )
         _role_install(base, prefixes, timer)
         prefixes.check_parents()
-        _role_oracle(work, timer)
+        if metadata:
+            _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
+        else:
+            _role_oracle(work, timer)
         require(_role_source_census(work, document, timer) == source)
         for name, data in artifacts.items():
             _role_active(timer)
@@ -1329,8 +1538,8 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
     require(not signals.interrupted)
     _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
     return {
-        "format": ROLE_FORMAT,
-        "case": ROLE_CASE,
+        "format": METADATA_FORMAT if metadata else ROLE_FORMAT,
+        "case": METADATA_CASE if metadata else ROLE_CASE,
         "root_uid": list(os.getresuid()),
         "root_gid": list(os.getresgid()),
         "root_pid": os.getpid(),
@@ -1340,9 +1549,9 @@ def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted reso
         "source_sha256": document["source_sha256"],
         "source_files": len(source),
         "package_files": package_files,
-        "payload_files": len(ROLE_PAYLOAD_NAMES),
-        "oracle_ast_sha256": ROLE_ORACLE_AST_SHA256,
-        "oracle_assertions": ROLE_NATIVE_ASSERTIONS,
+        "payload_files": len(payload_names),
+        "oracle_ast_sha256": METADATA_ORACLE_AST_SHA256 if metadata else ROLE_ORACLE_AST_SHA256,
+        "oracle_assertions": METADATA_NATIVE_ASSERTIONS if metadata else ROLE_NATIVE_ASSERTIONS,
         "oracle_wait_status": 0,
         "source_before_after_held": True,
         "cleanup": "COMPLETE",

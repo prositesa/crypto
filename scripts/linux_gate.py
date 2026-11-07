@@ -1879,7 +1879,7 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         validate_router_pytest_args(self.args)
         if self.root_control and (
-            self.root_control not in {"si9-fd3", "sbox-installed-role"}
+            self.root_control not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata"}
             or self.mode != "pytest"
             or self.args
         ):
@@ -1888,8 +1888,8 @@ class RouterJob:
     @property
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
-        if self.root_control == "sbox-installed-role":
-            return "root-control-sbox-installed-role"
+        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+            return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
 
     @property
@@ -2345,7 +2345,7 @@ class _RootRoleFence:
         ):
             raise InfraError("installed-role uncertainty marker changed")
 
-    def retire(self, scope: _RootRoleScope) -> None:
+    def retire(self, scope: _RootRoleScope, *, metadata: bool = False) -> None:
         self.verify(scope)
         try:
             os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
@@ -2366,6 +2366,13 @@ class _RootRoleFence:
             except FileNotFoundError:
                 continue
             raise InfraError("installed-role global prefixes are not proven retired")
+        if metadata:
+            try:
+                Path("/run/trader-sbox-channel").lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("installed metadata prefix is not proven retired")
         self.verify(scope)
         if scope.directory is None:
             raise InfraError("installed-role namespace is retired")
@@ -3151,10 +3158,12 @@ def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str
 
 
 def _role_packet_files(
-    record: Mapping[str, Any], packet: Path, source: Mapping[str, bytes]
+    record: Mapping[str, Any], packet: Path, source: Mapping[str, bytes], *, metadata: bool = False
 ) -> dict[str, bytes]:
     expected_names = {"safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"}
     expected_names.update(_ROLE_ARM_WHEELS)
+    if metadata:
+        expected_names.add("core-builder-subsets.json")
     rows = record["files"]
     if type(rows) is not dict or set(rows) != expected_names:
         raise InfraError("installed-role current producer flat payload refused")
@@ -3186,6 +3195,7 @@ _ROLE_HELPER_IMPORTS: Final = {
             {
                 "__future__",
                 "argparse",
+                "ast",
                 "ctypes",
                 "ctypes._layout",
                 "errno",
@@ -3368,12 +3378,41 @@ def _role_record_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
     return record
 
 
-def _role_fresh_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+def _role_metadata_artifact(source: Mapping[str, bytes]) -> bytes:
+    """Invoke only the actual captured original public DATA builder and dependencies."""
+    builder = _role_captured_helper(
+        "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]
+    )
+    verifier = _role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
+    context = _role_captured_helper(
+        "scripts/deploy/build_image_context.py",
+        source["scripts/deploy/build_image_context.py"],
+        dependencies={
+            "scripts.deploy.build_sbox_bootstrap": builder,
+            "deploy.router.release_manifest": verifier,
+        },
+    )
+    result = context.core_builder_subsets(source)
+    if type(result) is not bytes:
+        raise InfraError("installed metadata original builder result refused")
+    return result
+
+
+def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus fixed metadata extension.
+    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False
+) -> dict[str, bytes]:
     """Validate fixed current producer DATA; no installation or approval is inferred."""
     packet = (
         cache
         / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
     )
+    if metadata:
+        packet = (
+            cache
+            / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-metadata-current-v1"
+        )
     raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
     record = json.loads(raw, object_pairs_hook=_role_record_pairs)
     keys = {
@@ -3432,14 +3471,31 @@ def _role_fresh_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str,
         "deploy/router/release_manifest.py",
         "deps/locks/safebox.lock",
     }
+    if metadata:
+        names.update(
+            {
+                "scripts/deploy/build_image_context.py",
+                *[
+                    "src/trader/adapters/" + venue + "/trade_endpoints.py"
+                    for venue in ("binance", "bybit", "okx")
+                ],
+            }
+        )
     inputs = {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(names)}
     if record["inputs"] != inputs:
         raise InfraError("installed-role current producer input census refused")
-    artifacts = _role_packet_files(record, packet, source)
-    _role_verify_distributions(source, artifacts)
+    artifacts = _role_packet_files(record, packet, source, metadata=metadata)
+    _role_verify_distributions(
+        source,
+        {name: data for name, data in artifacts.items() if name != "core-builder-subsets.json"},
+    )
+    if metadata:
+        expected = _role_metadata_artifact(source)
+        if artifacts["core-builder-subsets.json"] != expected:
+            raise InfraError("installed metadata original builder output changed")
     if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != raw:
         raise InfraError("installed-role current producer record changed")
-    if _role_packet_files(record, packet, source) != artifacts:
+    if _role_packet_files(record, packet, source, metadata=metadata) != artifacts:
         raise InfraError("installed-role current artifact cohort changed")
     return artifacts
 
@@ -3498,10 +3554,16 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
     )
 
 
-def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]:
+def _role_prepare_courier(
+    staging: Path, pack: Path, cache: Path, *, metadata: bool = False
+) -> dict[str, Any]:
     """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
     source, rows = _role_pack_inputs(pack)
-    artifacts = _role_fresh_artifacts(source, cache)
+    artifacts = (
+        _role_fresh_artifacts(source, cache, metadata=True)
+        if metadata
+        else _role_fresh_artifacts(source, cache)
+    )
     payload = staging / "payload.tar.gz"
     with (
         payload.open("xb") as raw,
@@ -3522,7 +3584,9 @@ def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, A
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
         raise InfraError("installed-role actual Git identity refused")
     document = {
-        "format": "linux-gate.sbox-role-payload.v1",
+        "format": "linux-gate.sbox-metadata-payload.v1"
+        if metadata
+        else "linux-gate.sbox-role-payload.v1",
         "head": head,
         "source_archive_sha256": pack_sha,
         "source_files": source_sha,
@@ -3554,7 +3618,8 @@ def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, A
         "current_producer": {
             "format": "trader.sbox-role-artifacts.v2",
             "source_head": head,
-            "input_files": sum(name.startswith("src/trader_safebox/") for name in source) + 3,
+            "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
+            + (7 if metadata else 3),
         },
         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
@@ -4702,7 +4767,7 @@ def _router_run(
 
 
 class _InstalledRoleControl(Protocol):
-    def run_installed_role(self) -> dict[str, Any]: ...
+    def run_installed_role(self, *, metadata: bool = False) -> dict[str, Any]: ...
 
 
 def _root_role_cache() -> Path:
@@ -4800,7 +4865,11 @@ def _router_role_run(
     counts = write_pack(
         ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
     )
-    inputs = _role_prepare_courier(staging, pack, _root_role_cache())
+    inputs = (
+        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+        if job.root_control == "sbox-installed-metadata"
+        else _role_prepare_courier(staging, pack, _root_role_cache())
+    )
     source, _rows = _role_pack_inputs(pack)
     before_head = _role_git_bytes("rev-parse", "HEAD")
     before_index = _role_git_bytes("ls-files", "--stage", "-z")
@@ -5045,7 +5114,11 @@ def router_role_inner_main(run: str) -> int:
     if problems := this_target_problems():
         raise InfraError("installed-role target refused: " + "; ".join(problems))
     job, files, _key = load_job(base / "source" / ROUTER_JOB)
-    if job.root_control != "sbox-installed-role" or job.mode != "pytest" or job.args:
+    if (
+        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
+        or job.mode != "pytest"
+        or job.args
+    ):
         raise InfraError("installed-role closed job refused")
     if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
         raise InfraError("installed-role native process owner refused")
@@ -5065,8 +5138,15 @@ def router_role_inner_main(run: str) -> int:
             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
-        report = module.run_installed_role()
-        fence.retire(scope)  # Native ECHILD + prefix absence, never a report Boolean.
+        report = (
+            module.run_installed_role(metadata=True)
+            if job.root_control == "sbox-installed-metadata"
+            else module.run_installed_role()
+        )
+        if job.root_control == "sbox-installed-metadata":
+            fence.retire(scope, metadata=True)
+        else:
+            fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
         result = {
             "machine": os.uname().machine,
             "root_control": report,
@@ -5216,7 +5296,9 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
     return [] if matches else failure
 
 
-def root_role_findings(result: Mapping[str, Any], inputs: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - strict closed grammar
+def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
+    result: Mapping[str, Any], inputs: Mapping[str, Any], *, metadata: bool = False
+) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
     report = result.get("root_control")
@@ -5261,6 +5343,23 @@ def root_role_findings(result: Mapping[str, Any], inputs: Mapping[str, Any]) -> 
         "slot_or_initialization_accepted": False,
         "final_arm_image_accepted": False,
     }
+    if metadata:
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-metadata.v1",
+            case="sbox-installed-metadata",
+            payload_files=8,
+            oracle_ast_sha256="c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+            oracle_assertions=15,
+        )
+        expected["removed_prefixes"] = [
+            "/run/trader-sbox-channel",
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ]
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -5314,13 +5413,15 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 "verdict": "INFRA",
                 "qualification": "UNQUALIFIED",
                 "error_class": type(error).__name__,
-                "native_case": "sbox-installed-role",
+                "native_case": job.root_control,
                 "pytest_leg_accepted": False,
                 "phase_accepted": False,
             },
         )
         return EXIT_INFRA
-    findings = root_role_findings(result or {}, counts["role_inputs"])
+    findings = root_role_findings(
+        result or {}, counts["role_inputs"], metadata=job.root_control == "sbox-installed-metadata"
+    )
     if not removed:
         findings.append("the owned namespace was not proven retired")
     verdict = "RED" if findings else "GREEN"
@@ -5331,7 +5432,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "verdict": verdict,
             "qualification": "UNQUALIFIED"
             if findings
-            else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY",
+            else (
+                "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-metadata"
+                else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
+            ),
             "findings": findings,
             "pack": counts,
             "run": str(Path(ROOT_ROLE_RUNS) / run),
@@ -5340,13 +5445,13 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "phase_accepted": False,
         },
     )
-    print(f"{verdict} {label}: installed ARM maintenance component only; {shown(run_dir)}")
+    print(f"{verdict} {label}: {job.root_control} component only; {shown(run_dir)}")
     return EXIT_RED if findings else EXIT_GREEN
 
 
 def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """One router job: run it (``_router_run``) and judge its result strictly."""
-    if job.root_control == "sbox-installed-role":
+    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
         return router_role_main(label, job, link)
     link = link or RouterLink.default()
     run_dir = new_run_directory(label)
@@ -5426,7 +5531,9 @@ def _parser() -> argparse.ArgumentParser:
     router_pytest.add_argument("--leg", choices=LEGS, required=True)
     router_pytest.add_argument("--label", default="adhoc")
     router_pytest.add_argument(
-        "--root-control", choices=("si9-fd3", "sbox-installed-role"), default=""
+        "--root-control",
+        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata"),
+        default="",
     )
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")

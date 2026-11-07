@@ -1,5 +1,6 @@
 """Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
 
+import ast
 import copy
 import errno
 import hashlib
@@ -752,3 +753,70 @@ def test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process
     """ECHILD alone cannot turn a missing record into an empty process view."""
     with pytest.raises(control.ControlError, match="SBOX_ROLE_PROCESS_CENSUS_CHANGED"):
         control._RoleChildren._gone_unowned(os.getpid())
+
+
+def test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact() -> None:
+    """Codec DATA only; no Root/native installation authority is synthesized."""
+    original = _role_manifest()
+    assert control.role_payload_document(_role_bytes(original)) == original
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(original), metadata=True)
+    body = _role_manifest()
+    body["format"] = control.METADATA_PAYLOAD_FORMAT
+    body["artifacts"][control.METADATA_ARTIFACT] = {"sha256": "e" * 64, "size": 10}
+    assert control.role_payload_document(_role_bytes(body), metadata=True) == body
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body))
+    body["artifacts"]["caller-choice.json"] = {"sha256": "f" * 64, "size": 10}
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body), metadata=True)
+
+
+@pytest.mark.parametrize(("field", "bad"), [("size", True), ("sha256", "X" * 64), ("size", 0)])
+def test_metadata_payload_rejects_noncanonical_eighth_artifact(field: str, bad: object) -> None:
+    body = _role_manifest()
+    body["format"] = control.METADATA_PAYLOAD_FORMAT
+    body["artifacts"][control.METADATA_ARTIFACT] = {"sha256": "e" * 64, "size": 10}
+    body["artifacts"][control.METADATA_ARTIFACT][field] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body), metadata=True)
+
+
+def test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling(tmp_path: Path) -> None:
+    """Real local files, no declared/native Root UID acceptance."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    prefix = control._OwnedPrefix(parent, "metadata")
+    try:
+        prefix.create()
+        (tmp_path / "metadata/policy.lock").write_bytes(b"")
+        with pytest.raises(control.ControlError):
+            control._metadata_retirement(prefix, -1)
+        foreign = tmp_path / "metadata/foreign.json"
+        foreign.write_bytes(b"PUBLIC FOREIGN DATA")
+        prefix.seal()
+        with pytest.raises(control.ControlError):
+            control._metadata_retirement(prefix, -1)
+        assert foreign.read_bytes() == b"PUBLIC FOREIGN DATA"
+        assert (tmp_path / "metadata/policy.lock").read_bytes() == b""
+    finally:
+        prefix.close()
+        os.close(parent)
+
+
+def test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct() -> None:
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    names = {"_metadata_read", "_metadata_retirement", "_metadata_oracle_case", "_metadata_oracle"}
+    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert len(nodes) == len(names)
+    actual = hashlib.sha256(
+        ast.dump(
+            ast.Module(body=list[ast.stmt](nodes), type_ignores=[]), include_attributes=False
+        ).encode()
+    ).hexdigest()
+    assert actual == control.METADATA_ORACLE_AST_SHA256
+    assert (
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == control.METADATA_NATIVE_ASSERTIONS
+    )
+    assert control.ROLE_NATIVE_ASSERTIONS == 18
+    assert control.METADATA_PREFIX not in control.ROLE_PREFIXES

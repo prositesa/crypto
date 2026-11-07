@@ -248,7 +248,7 @@ def _cancel_record(engine: ExecEngine, index: int) -> DispatchRecord:
 def test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held(  # noqa: PLR0915 -- One actual original scan, production dispatch fixture, causal hold and unconditional physical cleanup.
     tmp_path: Path,
 ) -> None:
-    settings = settings_at(tmp_path / "configuration")
+    settings = _system_settings(tmp_path / "configuration")
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
     with _real_clock_risk(directory) as risk:

@@ -352,6 +352,9 @@ they stay where Claude Code keeps them and on claude.ai.
   checked Writer call times out before the subject, preserve that setup failure and retain every record,
   original producer and per-call budget when batching setup; never report a setup timeout as the intended
   product cause or weaken the subject watchdog, physical-state assertions or cleanup.
+  When a synchronous functional operation gains a bounded async observer, explicitly configure
+  its registered functional caller wait too: a long Writer wait does not set exec.report_wait_ms.
+  Preserve actual product defaults and the separate watchdog when that watchdog is the subject.
   (51) Native SYSTEM recovery journal operations use the existing retained worker and original registered
   actor, scope and journal. Freeze original bound primitive functions at genuine binding and revalidate
   their custody before use. A missing/None observation, timeout or cancellation never proves physical

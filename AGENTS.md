@@ -459,6 +459,9 @@ they stay where Claude Code keeps them and on claude.ai.
   frozen, sha256-pinned copy of that base's input, never against a source path that later work keeps changing.
   (53) A test that pins a whole table imports it in any form, including `from package import module`; the
   affected-test graph (pregate) resolves every import form, so a changed table file always selects its pins.
+  (54) A 64-hex literal beside a path is not always that file's sha256 (exec_static pins an AST digest). Judge a
+  pin as stale only when its merge-base form equalled the file's merge-base sha256; leave other digests to their
+  own test. Keep a positive control: a real whole-file pin must still go RED after the file changes.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

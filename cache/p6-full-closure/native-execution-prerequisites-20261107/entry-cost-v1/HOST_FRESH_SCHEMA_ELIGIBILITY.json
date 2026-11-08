@@ -1,0 +1,368 @@
+{
+  "utc": "2026-11-08T22:29:44.098090+00:00",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "source": "C:\\Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-actor/src\\trader_domain\\paper_financial.py",
+  "grade": "HOST_PURE_METADATA_ONLY_NOT_NATIVE_TIMING_OR_CAUSE",
+  "rows": [
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Literal[1]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.CeilingView'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.guard_wire.CeilingKey, decimal.Decimal | trader_domain.guard_wire.MarginMode]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.LiquidityLimits'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.contract_family.ContractFamily, decimal.Decimal]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.contract_family.ContractFamily, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, decimal.Decimal]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'decimal.Decimal'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'decimal.Decimal'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "decimal.Decimal | trader_domain.guard_wire.BandToleranceRule",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'int'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'str'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'int'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperSteps'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.VenueSteps]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.GlobalSteps'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.StepsPending]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.B3Steps]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolPrice, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperFundingForecast, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperIntentFinancial, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_reservations.ReservationLedger'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<enum 'RiskBook'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'int'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.risk_reservations.ReservationItem, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperCashFlow, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperDayOpening, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialCut'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Literal[1]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=1), Strict(strict=True)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_ports.PaperState, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperAccount'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<enum 'RiskBook'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.risk_ceilings.PaperVenueAccount, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'int'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'int'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolLedger, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperInstrumentLedger, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperReservationSettlement, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>)], ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x000001F5C5194510>)], ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "tuple[trader_domain.venue_models.VenueScope, ...]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "declaration_none": false,
+      "declaration_matches": true,
+      "dependency_mismatches": []
+    }
+  ]
+}

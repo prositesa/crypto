@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-entry-cost-frontier",
+ "label": "ROOT-ENTRY-COST-E896-DIAG-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ENTRY-COST-E896-DIAG-ARM",
+  "--",
+  "tests/unit/risk/test_native_paper_entry_cost_frontier.py::test_native_entry_cost_frontier_diagnostic_only"
+ ],
+ "before": {
+  "utc": "2026-11-08T22:45:54Z",
+  "head": "e89678e0f69cefa8fdddb0b8262c5192ce64c50d",
+  "tree": "1ff7c549ed30d0974cae502ad83e67286378774e",
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "4c21fbd5ab5434be830c218fa1af457779a325ab9d42d2bccceeb98ea0c9db40"
+ },
+ "after": {
+  "utc": "2026-11-08T22:47:01Z",
+  "head": "e89678e0f69cefa8fdddb0b8262c5192ce64c50d",
+  "tree": "1ff7c549ed30d0974cae502ad83e67286378774e",
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "4c21fbd5ab5434be830c218fa1af457779a325ab9d42d2bccceeb98ea0c9db40"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/risk/test_native_paper_entry_cost_frontier.py::test_native_entry_cost_frontier_diagnostic_only",
+  "RED ROOT-ENTRY-COST-E896-DIAG-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-ENTRY-COST-E896-DIAG-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

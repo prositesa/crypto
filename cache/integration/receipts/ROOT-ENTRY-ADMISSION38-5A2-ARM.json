@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-actor",
+ "label": "ROOT-ENTRY-ADMISSION38-5A2-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ENTRY-ADMISSION38-5A2-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_paper_entry_kernel.py",
+  "tests/unit/service/test_native_paper_entry_publication.py",
+  "tests/unit/service/test_native_paper_entry_admission.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T21:48:22Z",
+  "head": "5a2a01a530abc11c5284386e85fe9ac26e635142",
+  "tree": "b5ff1a511a9e71dab01ed220b00136f651dff3f9",
+  "status_porcelain": [],
+  "tracked_files": 2533,
+  "tracked_index_sha256": "6d18103f3396b7f5b2951595fc50c1302bafe027bdfb136b7d7a88429765e3b7"
+ },
+ "after": {
+  "utc": "2026-11-08T22:25:55Z",
+  "head": "5a2a01a530abc11c5284386e85fe9ac26e635142",
+  "tree": "b5ff1a511a9e71dab01ed220b00136f651dff3f9",
+  "status_porcelain": [],
+  "tracked_files": 2533,
+  "tracked_index_sha256": "6d18103f3396b7f5b2951595fc50c1302bafe027bdfb136b7d7a88429765e3b7"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 2",
+  "RED ROOT-ENTRY-ADMISSION38-5A2-ARM: router pytest-A: 1 strict finding(s); pytest-A {'passed': 5}; .cache/linux-gate/ROOT-ENTRY-ADMISSION38-5A2-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

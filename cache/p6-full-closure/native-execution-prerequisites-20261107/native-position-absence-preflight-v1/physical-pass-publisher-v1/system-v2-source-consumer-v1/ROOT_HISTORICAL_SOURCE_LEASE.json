@@ -1,0 +1,179 @@
+{
+  "utc": "2026-11-08T22:16:41.205510+00:00",
+  "owner": "Recon / recon_takeover / SAME156 / win-naji; Root coordinator",
+  "goal": "Adopt an original reducing fill already financially committed in a prior actual FULL into its actual current Cover once, under a genuine complete current Source pass, without applying its money again or weakening Protection.",
+  "proposal_sha256": "d63be07581906510826b3ab1f317d97126322d54e0cfc05b11eb542e6060f82b",
+  "actual_cause_sha256": "2274a39b41205936a991dbd451a3db61c994d84e52ba3d45d96911559e2378d3",
+  "files_and_nodes": {
+    "src/trader/store/repos/execution.py": {
+      "modify": [
+        "_OwnershipHistory (append DATA-only system query causes)",
+        "_ownership_history (capture actual prior tuple around existing unchanged SYSTEM projection call, cache construction only)"
+      ],
+      "add": [
+        "OwnershipSystemQueryCause",
+        "IntentRepository._system_query_history_pending",
+        "defining EOF finite original-method/type census for this getter"
+      ],
+      "preserve_exact": [
+        "_ownership_order_projection and all original PRIMARY/SYSTEM grammar/helper bodies",
+        "_validate_native_system_query_projection_pending and its original11helpers/4codecs/capsule",
+        "OwnershipSnapshot existing shape/return ABI",
+        "_ownership_history two-item return and all original position/economic validation"
+      ]
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "modify": [
+        "NativeReconInventory (append default empty historical DATA tuple)",
+        "NativeReconRepository._inventory_pending actual same-Writer census acquisition",
+        "existing close-pending/source-boundary dispatch branches for distinct new history format only"
+      ],
+      "add": [
+        "NativeTradeFillHistoricalReference",
+        "NativeTradeFillHistoryCloseData",
+        "NativeReconRepository._trade_fill_history_references_pending",
+        "NativeReconRepository._trade_fill_history_checkpoint_pending",
+        "closed manual history reference/data encode/decode and original historical/current FULL binding helpers"
+      ],
+      "preserve_exact": [
+        "existing NativeTradeFillCloseData B2 ten fields/format",
+        "existing nil-fill B1",
+        "existing full-pass five-field format",
+        "all existing current B2 marker/financial/owner/callback guards"
+      ]
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "modify": [
+        "_capture_native_system_trade_fills",
+        "_validate_native_system_trade_fills",
+        "_capture_native_close_contexts",
+        "_validate_native_close_context",
+        "owned current close write/receipt/replay/restore branches only where new history type must be dispatched"
+      ],
+      "add": [
+        "_NativeHistoricalSystemTradeFill and separate historical tuple on private _NativeCloseContext (defaultempty)",
+        "_capture_native_historical_system_trade_fills",
+        "_validate_native_historical_system_trade_fills",
+        "exact current-source versus immutable-prior-cause validation and defining original method capture entries"
+      ],
+      "preserve": [
+        "actual current Task/Source/read/boot/Clock/root/account/all-selected/Guard scope",
+        "one sorted Cover lock and one retained original completion/FULL/final install/retire",
+        "original live reducer once and all effects/debt"
+      ]
+    },
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": "NEW whole typed/native Store protocol controls; no fake Source owner or detached DATA positive",
+    "tests/unit/service/test_native_system_query_receiver.py": "Existing failed historical selector retained as genuine first functional control; only specifically required new guarded variants after Root scope, all old14 bodies preserved"
+  },
+  "new_data_shapes": {
+    "OwnershipSystemQueryCause": [
+      [
+        "book",
+        "RiskBook"
+      ],
+      [
+        "client_id",
+        "str"
+      ],
+      [
+        "before",
+        "OrderRow"
+      ],
+      [
+        "before_sequence",
+        "int"
+      ],
+      [
+        "before_economic_sequence",
+        "int"
+      ],
+      [
+        "after",
+        "OrderRow"
+      ],
+      [
+        "query_sequence",
+        "int"
+      ],
+      [
+        "query_row_hash",
+        "str"
+      ]
+    ],
+    "NativeTradeFillHistoricalReference": [
+      [
+        "dispatch_key",
+        "DispatchKey"
+      ],
+      [
+        "fill_key",
+        "tuple[str,str,str,str]"
+      ],
+      [
+        "history",
+        "OwnershipSystemQueryCause"
+      ],
+      [
+        "event_sequence",
+        "int"
+      ],
+      [
+        "fill_sequence",
+        "int"
+      ],
+      [
+        "snapshot_sequence",
+        "int"
+      ],
+      [
+        "reception_sequence",
+        "int"
+      ],
+      [
+        "first_full_marker_sequence",
+        "int"
+      ],
+      [
+        "first_full_marker_row_hash",
+        "str"
+      ]
+    ],
+    "NativeTradeFillHistoryCloseData": [
+      "previous",
+      "image",
+      "before",
+      "after",
+      "fills",
+      "evidence",
+      "effects",
+      "source",
+      "parent_algo_key",
+      "references",
+      "historical_references"
+    ],
+    "old_B2_current_references_type": "tuple[NativeTradeFillReference,...] exact unchanged",
+    "new_historical_references_type": "tuple[NativeTradeFillHistoricalReference,...], nonempty; no duplicate/ambiguous/native-scope alias",
+    "format": "trader.native-trade-fill-close.history.v1 (distinct closed tag, no v1/v2 field addition)",
+    "inventory_field": "NativeReconInventory.system_query_history: tuple[OwnershipSystemQueryCause,...] = () inside the original actual NativeLocalCensus; DATA only"
+  },
+  "getter": "IntentRepository._system_query_history_pending(self, writer:WriterConnection, book:RiskBook, through_sequence:int) -> tuple[OwnershipSystemQueryCause,...]",
+  "conditions": [
+    "Capture only actual original prior tuple around unchanged verified SYSTEM QUERY fold; no reconstructed before-row/caller history proof",
+    "Retain only actual nonempty original authenticated contiguous SYSTEM FILL_RECORDED block after existing projection succeeds; cumdelta alone is not proof. Cause count <= actual reducing fills, zero-delta/no-fill polls never retained",
+    "SAME existing incremental verified history only; no new cache/schema or duplicate full scans. Production-sized real-clock read/retention qualification required and failure fixed in SAMEbatch; no unmeasured performance acceptance",
+    "Original exact8/9/11field typed DATA/closed historical tag only; class/constructor/field/hash/eq/code/globals before getter/registry use. Actual current Source/Task/Scope/Cover/root/boot/Clock/fullread remains ONLY permission",
+    "Independently prove original earlier FIRSTFULL/financial/audit/effects/reception/dispatch and actual current FIRSTFULL; unchanged B1/B2/full5/11helper+4codec bodies and fresh guards held",
+    "Historical original fills only original Cover reducer once in original order; no oldFillRow reinsertion, restamp or money replay. Protection/Domain/OMS source untouched",
+    "Original sortedCover locks/beforeimageCAS/retainedcompletion/FULL/final install/retire/unknown effects unchanged",
+    "Claim+commit+normal sync before source, source inverses/named selectors/budgets/architecture/currentPG/ONEintegratedreview, original failedONE first then meaningful newcontrols. Prior14 only affected-case reruns with actualinput reason, no blind replay"
+  ],
+  "scope": "P5 native reconciliation producer under currentP5 d89bdc11; no Core exchange effects/LIVE/paidcall or phase acceptance",
+  "excluded": [
+    "Protection/Domain/OMS edits",
+    "old B1/B2/full5 codec change",
+    "DB schema/new pool/cache or caller-ready flags",
+    "invented old Source ReadSet membership/Origin/Task/boot/clock/deadline",
+    "phase/default/whole historical acceptance from the first mixed-case pass"
+  ],
+  "state": "SOURCE_RELEASED_NOW_NO_NATIVE_RELEASE"
+}

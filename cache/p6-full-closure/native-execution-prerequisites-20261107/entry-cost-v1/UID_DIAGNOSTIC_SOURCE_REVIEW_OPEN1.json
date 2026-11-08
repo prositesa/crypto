@@ -1,0 +1,36 @@
+{
+  "grade": "BOUNDED_INTEGRATED_DIAGNOSTIC_SOURCE_REVIEW_OPEN1",
+  "head": "65bf022341cdd98d68c157448d311ec589d57641",
+  "base": "5a2a01a530abc11c5284386e85fe9ac26e635142",
+  "test_sha256": "d7ce87158309800738dcc011de24736a88b01d3d8d62251a0ab245d1a042019a",
+  "source_proof_sha256": "c70ae2cbe387ee072f8d4af41a93f3807130a3788532f904e3ae0b1fdb793f3c",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/risk/test_native_paper_entry_cost_frontier.py"
+  ],
+  "all_product_and_old_tests_exact_base": true,
+  "reviewed": "whole new diagnostic file plus original first test and selected codec helper source; no test/product import, execution, native or edits",
+  "qualified": [
+    "13 fixed callable CodeObject refs only; duplicate-code check",
+    "LOCAL PY_START/PY_RETURN only; no global events, frames/argument/return retention",
+    "same unchanged original first ENTRY test body called directly; no data/math replacement",
+    "unused tool claim before callback installation; unconditional local-events/callback cleanup/free and all tool slots equality check",
+    "diagnostic always RED, including original completion; ordinary original failure preserved with scalar note, no acceptance/performance claim",
+    "selected event/depth census finite;30s is next selected checkpoint not process watchdog; collection/import costs outside timer"
+  ],
+  "findings": [
+    {
+      "id": "ENTRY-COST-RETURN-UNKNOWN-01",
+      "kind": "diagnostic accounting/cut ordering only, not product/native failure",
+      "lines": {
+        "callback": 83,
+        "early_unknown_return": 85,
+        "budget_check_after_early_return": 103
+      },
+      "source_cause": "returned increments event count, then missing/mismatched stack returns before event/time cut. It leaves stale ancestry active and later callbacks continue completed/exclusive aggregation although missing RETURN made that nesting unknown.",
+      "required_change": "Enforce selected checkpoint budget before early mismatch return. On unmatched return stop/cut collection as UNKNOWN, or permanently invalidate subsequent interval accounting for that thread; do not continue matching stale parent stacks. No extra monitoring events or product changes required.",
+      "bounds": "source-only deterministic control-flow finding; no claim this path occurred in original native first test or that reported old timing is actual performance."
+    }
+  ],
+  "remaining": "current hostPG/native diagnostic UNRUN; source review does not stop/alter original owned native38; diagnostic branch never merged and original test acceptance remains unqualified"
+}

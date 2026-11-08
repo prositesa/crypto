@@ -1,0 +1,108 @@
+{
+  "grade": "HOST_STDLIB_EXACT_GUARD_METADATA_ONLY",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "actual_product_source_sha256": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+  "guard_AST_sha256": "7c789f706527c4b09ea4b37702d33d1c815d218ae0b215f3e8e7fb8b32872705",
+  "source_guard_ast_preserved": "Original firstguard AST/line shape in DATA stubs only, no product imports/nativeauthority. Restafterfirstguard intentionallyoutsideharness.",
+  "results": [
+    {
+      "mismatch_DATA_only": false,
+      "raised_original_guard": false,
+      "all_line_events": [
+        1280,
+        1281,
+        1282,
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292,
+        1293,
+        1292,
+        1294
+      ],
+      "guard_line_events": [
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292,
+        1292,
+        1294
+      ],
+      "old_len10_overflow": true,
+      "coalesced_guard_visits": [
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292,
+        1294
+      ],
+      "coalesced_prefix": true,
+      "new_unique_count": 10,
+      "duplicate_count": 1
+    },
+    {
+      "mismatch_DATA_only": true,
+      "raised_original_guard": true,
+      "all_line_events": [
+        1280,
+        1281,
+        1282,
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292,
+        1293,
+        1292,
+        1296
+      ],
+      "guard_line_events": [
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292,
+        1292
+      ],
+      "old_len10_overflow": false,
+      "coalesced_guard_visits": [
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292
+      ],
+      "coalesced_prefix": true,
+      "new_unique_count": 9,
+      "duplicate_count": 1
+    }
+  ],
+  "native_truth": "FE4overflowactualUNKNOWN with4starts/9events; no Rootpredicate inferred. Hostrepetition mayexplain observercounter but isnotnative3.14.8predicate proof."
+}

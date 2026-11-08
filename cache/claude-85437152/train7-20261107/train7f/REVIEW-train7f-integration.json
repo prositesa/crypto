@@ -1,0 +1,116 @@
+{
+  "summary": "Integrated delta review of merging current main (train 8) into the train 7e carrier",
+  "agentCount": 3,
+  "logs": [
+    "1 finding(s) reported"
+  ],
+  "result": {
+    "reviews": [
+      {
+        "verdict": "DEFECTS",
+        "findings": [
+          {
+            "severity": "MINOR",
+            "title": "docs/HANDOFF.md was a third conflict, resolved wholesale to main: the carrier's open serial-schedule task row and its three Now entries are gone",
+            "evidence": "The merge commit d5187e901 lists '# Conflicts: docs/HANDOFF.md, src/trader/store/runtime.py, src/trader/sys/service/admin_composition.py'. That is three conflicts, not the two in the brief. `git diff --name-only 753351c5a d5187e901` does not list docs/HANDOFF.md, so the merged HANDOFF is byte-identical to main's. The carrier's own 8-line delta since 9789d355e8c3 is missing from it: the board row '| Gate full-leg optional serial schedule | Root01a187fc successor / E11 preserved handback / win-naji | ... Source/static/currentPG/review/officialnative/draftPR/fullacceptance stillOPEN ...' (2ea3da335:docs/HANDOFF.md line 461) and three Now entries dated 2026-11-08 at 15:47, 15:53 and 16:04 UTC (CLAIM/ANSWER for GateSERIAL). Main's board (753351c5a lines 584-624) has no row for this task. It only mentions the TRAIN7E '--serial' gate runs in messages at lines 451-460.",
+            "failing_scenario": "Doc-only, so no test or gate fails. After this composition reaches main, the work board no longer has a row for the optional --serial gate-schedule task. The carrier's own row says that task's review, draft PR and full acceptance are still OPEN, and the serial runner source in scripts/linux_gate.py is not on main yet. AGENTS.md section 4 asks for one row per open task. Fix: either re-add the row, updated to the current state, in a HANDOFF commit on this branch, or record explicitly that the TRAIN7E entries supersede it. The 15:47-16:04 Now entries are historical and can be dropped legitimately."
+          }
+        ],
+        "checked": "Every check below was a git object read from C:/Users/NSDAA/CRYPTO, plus local tools run on a `git archive` copy of d5187e901 in scratchpad/tree7f. Nothing ran in .claude/worktrees.\n\n1) The 25 main-delta files. Parents of d5187e901 are 2ea3da335 and 753351c5a; the merge base is 9789d355e8c3.\n- 22 files were changed only on main: 8 source files, the 3 exec_static/secret-canary tests, mv21_support.py, test_signing.py, and 11 test files that are new on main and absent at the base and the carrier. Each blob in d5187e901 equals main's blob.\n- The other 3 were changed on both sides: virtual_account.py, store/runtime.py and admin_composition.py. For each I ran `git merge-file` (carrier, base, main) and diffed the result against d5187e901.\n- virtual_account.py merges with no conflict and is identical to d5187e901. It has both the carrier's `_copy_bootstrap` dashboard/port change (line 304) and main's NativePaperReader/native_paper wiring (lines 213, 3001, 3035, 3070).\n- runtime.py: the bodies merge cleanly and are byte-equal; only the 2 import hunks were hand-resolved. The merged imports are exactly the union of both sides: carrier's sqlite3, contextmanager, StoreError/StoreRefusal and Iterator; main's asyncio, dataclass, PaperRepository, Callable, WriterConnection and PaperFinancialPolicy/Source. The reused rerere resolution `from collections.abc import Callable, Iterator` fits this merge: Iterator types the carrier's startup_refusals, Callable types main's startup_call. The carrier's startup_refusals sits alongside main's _require_off_loop, ConfigurationGeneration, startup_call, configuration_generation, observe_configuration, open_paper_repository and the _lifetime-guarded open/close.\n- admin_composition.py: the body merges cleanly; only the import hunk was resolved. The merged imports are main's expanded admin.api.api import plus inspect, dataclass and ControlDesk, together with the carrier's Settings, StoreError, MigrationError, safety_boot, safety_runtime and SinkFailureError. Main's AdminControls, controls kwarg and desk/authority identity check are present, and so is the carrier's AdminServerFactory(settings=), startup_refusals/SafetyRuntime and own_shutdown. They do not interact badly: the factory passes only authority, never controls.\n- Set check: the files that differ from both parents are exactly AGENTS.md (a clean 3-way merge, byte-equal) plus the 3 files above. The files that differ from main are exactly the carrier's changed set, and the files that differ from the carrier are exactly main's set, except docs/HANDOFF.md (the finding).\n\n2) Static tools on the merged tree:\n- ruff check src/tests: passed. ruff format --check: 1981 files already formatted.\n- mypy strict over src, tests, scripts, tools and deploy: no issues in 1977 files.\n- lint-imports: 32 contracts kept, 0 broken, including the acyclic-siblings contract and the SQL-in-store contract.\n- pytest on tests/architecture (test_tripwires, test_exec_static, test_source_text, test_status_current_scope) with the merged src first on sys.path: 343 passed.\n- Unit tests test_desk_authority, test_risk_engine_native_paper, test_signing and test_virtual_account_wiring: 115 passed. The 4 failures are Windows path separators in test_native_bootstrap_copy_keeps_ipc_and_service_fields, a platform artifact unrelated to the merge.\n- Tests that need fcntl (the store/service tests) cannot run on Windows and are left to the gate.\n\n3) Pins and anchors:\n- The signing.py AST sha256 of the merged bytes is 1c09417e..., which matches LEGACY_SIGNING_AST in both rules/exec_static.py and test_exec_static.py.\n- No byte sha256, git blob id or AST digest of any base, main or carrier version of the 25 files appears anywhere else in the tree. MANIFEST.toml has no rows for them.\n- All 222 h5 mutation-row anchors occur exactly once in the merged source, including the carrier-retargeted authority rows and the trader.sys.control.actions row.\n- The mojibake scan over 1977 code files finds nothing.\n\n4) Cross-side test helpers:\n- Main's new tests use tests.unit.control.support/test_actions; the carrier's added prefix methods let the merged authority.py run them, and test_desk_authority passes on the merged tree.\n- No carrier test asserts an exact runtime API set or private fields that main changed; the remaining `_closed` uses still hold.\n- No import cycle: admin_composition is imported only by app.py, and sys.control.actions does not import back into service."
+      },
+      {
+        "verdict": "NO_DEFECT",
+        "findings": [],
+        "checked": "I found no cross-delta defect in d5187e901 (merge of main 753351c5a into carrier 2ea3da335, base 9789d355e8c3). All checks were git object reads or ran on a copy extracted with `git archive` to C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/m7f. I did not touch .claude/worktrees.\n\n1. The merge text is right. Only three code files changed on both sides: store/runtime.py, sys/service/admin_composition.py and admin/ctl/virtual_account.py. Every other file in either delta is byte-identical to its own side in the merge.\n   - runtime.py keeps the carrier's `startup_refusals` (with its sqlite3, contextmanager and StoreError/StoreRefusal imports). It also keeps all of main's additions: `_lifetime` RLock, `_require_off_loop`, ConfigurationGeneration, startup_call, configuration_generation, observe_configuration, open_paper_repository, and the locked lifetime fields in open_writer, open_paper and close.\n   - The TYPE_CHECKING block imports Callable and Iterator together, so nothing is lost.\n   - admin_composition.py keeps main's AdminControls, the `controls=` argument and the desk/authority identity check. It also keeps the carrier's AdminServerFactory(settings=), the safety lifetime and the SAFETY_HELD path.\n   - virtual_account.py has the carrier's `_copy_bootstrap` dashboard/port fix and main's `build_risk_engine(native_paper=)` change, in separate regions.\n\n2. No call site uses an old signature, removed name or changed return type.\n   - Main removed no public name. Its only removed definitions are `_governors` and `_clock_policy`, both private to registry.py.\n   - None of main's new store/writer symbols (startup_call, open_paper_repository, configuration_generation, observe_configuration, ConfigurationGeneration, configuration_mark, config_write_epoch, AdminControls) is used anywhere in carrier src.\n   - VenueRegistry/VenueStart (main's FINALIZED/closed precondition) has no carrier user.\n   - The carrier's AdminServerFactory calls `compose_admin(store, authority=...)`. That still works because `controls` defaults to None, so the desk/resumer/limits/recon/run_id ports stay None. The carrier tests that assert this (`_assert_sql_held_server`, `test_composed_api...`) still hold.\n   - SafetyRuntime, ControlRuntime and prepare_existing use only core_writer, clock and journal_timeout_ms. Main did not change those.\n   - The carrier tests use monkeypatched `close` and real sqlite errors. They are compatible with main's `_config_execution` wrapper, which uses try/finally and never swallows an exception.\n\n3. Main's new tests hold under the carrier's changes.\n   - test_desk_authority and test_admin_controls use `_live`/`_desk` from test_actions, which the carrier did not change. The carrier added prefix_snapshot, prefix_suffix and prefix_guard to RecordingFallback in support.py, so go_live still works. `live_authorized` and `stop_live_active` still exist.\n   - AdminApi and actions.py are unchanged by the carrier.\n   - test_risk_engine_native_paper depends on no carrier-changed helper.\n\n4. Static checks on the merged copy:\n   - Every first-party `from X import name` in src and tests resolves (AST scan, 0 unresolved).\n   - lint-imports: 32 contracts kept, 0 broken. The only new edge is admin_composition → actions → execution.emergency.\n   - No import cycle through any module main changed, and no cycle among the sibling packages of trader.\n   - ruff check and ruff format --check pass on src and tests.\n   - mypy (strict, cache disabled) on the three merged files, app.py and main's plus the carrier's runtime/admin tests is clean. Its one error comes from deploy/ not being in the extracted copy.\n   - All 215 h5 mutation anchors whose module lives under src occur exactly once in the merged source, including the trader.sys.control.actions row. The 7 protect.json rows anchored in tests.contract.venue.binance_venue were not checked: my script only looked under src, and neither side changed that file.\n   - The carrier's mojibake rule finds nothing in main's code.\n   - The LEGACY_SIGNING_AST pin (1c09...) matches main's signing.py, which the carrier did not touch. The old hash appears nowhere else.\n   - Main's new test files clash with no existing test name (each directory has __init__.py and the importlib import mode is used).\n   - No test reads AGENTS.md.\n   - The gate's ARM64 spot test list is unchanged by main.\n\n5. I ran test_tripwires, test_exec_static, test_source_text, test_status_current_scope and the rest of tests/architecture on Windows against the extracted tree. 342 and 777 tests passed. Every failure was caused by the environment: no fcntl on Windows, a sandbox that blocks temp directories, or `trader` being imported from the canonical editable install instead of the extracted copy.\n\nNot proven: the behaviour-level unit tests could not run natively here (Linux-only imports and tmp_path writes). The whole gate on d5187e901 must still run on the laptop Docker legs and the router."
+      }
+    ],
+    "verified": {
+      "results": [
+        {
+          "title": "docs/HANDOFF.md was a third conflict, resolved wholesale to main: the carrier's open serial-schedule task row and its three Now entries are gone",
+          "confirmed": false,
+          "reproduction": "Some facts check out but the claimed defect does not. Checked from git objects in C:/Users/NSDAA/CRYPTO. (1) The facts that hold: `git log -1 d5187e901` lists three conflicts: docs/HANDOFF.md, src/trader/store/runtime.py and src/trader/sys/service/admin_composition.py. `git diff --name-only 753351c5a d5187e901 -- docs/HANDOFF.md` is empty, so the merged HANDOFF matches main byte for byte. `git diff 9789d355e8c3 2ea3da335 -- docs/HANDOFF.md` is the carrier's whole 8-line delta: three GateSERIAL Now entries dated 2026-11-08 15:47, 15:53 and 16:04 UTC, one blank line, and the board row 'Gate full-leg optional serial schedule | Root01a187fc successor / E11 preserved handback ...', which says review, draft PR and full acceptance are still OPEN. None of these lines is in d5187e901. (2) The claim that fails: the finding says main's board has no row for this task, and that is wrong. Main's work board starts at line 773 ('## Work board ...'), not at lines 584-624. At 753351c5a:docs/HANDOFF.md line 868, and at the same line 868 in d5187e901, there is the row '| Full gate serial schedule | Root01a187fc / SAME PR163 / Claude current TRAIN7E integrator | Exact64fe source originalworkers/specs/judge unchanged, currentPG193CLEAN +UID independentreviewCLOSED0_SOURCE, actualARM116PASS/0fail/0skip clean ... Released exactsource toClaude ordinaryTRAIN7E union/currentPG then ONE --serial tools/fullA/fullB. OldTRAIN7CRED retained; wholecurrentgate/verifiedmerge/release/deploy/phaseOPEN. |'. This is the same task: the optional --serial runner built from source 64fe (main line 461 calls its router run ROOT-GATE-SERIAL-64F-ARM, and line 454 records PR163's head 60b12447f). It records a later state than the carrier's row: the review is closed, ARM ran 116 PASS, and the source was released for the TRAIN7E --serial gate. The things still open are listed explicitly: whole gate, verified merge, release, deploy and the phase. So the carrier's row was replaced by a newer row for the same task, not lost. The three Now entries from 15:47 to 16:04 are older states that later entries replace, which AGENTS.md section 4 allows. Nothing is lost from either side and no 'one row per open task' rule is broken. It is doc-only, so no test or gate is affected."
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:conflicts",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ac6f0f21e7b639c18",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794176433340,
+      "queuedAt": 1794176433304,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "DEFECTS",
+      "promptPreview": "Read-only review. Repository: canonical C:/Users/NSDAA/CRYPTO. Use ONLY git object reads from there:\nGIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO show <rev>:<path>, git diff <a> <b> -- <paths>, git log, git grep <rev>.\nDo NOT run commands inside .claude/worktrees/* (focused gate legs are running there; the worktree must stay untouched).\nNo Docker, ssh, router, linux_gate.py, sync_state.py, ed…",
+      "promptFramed": true,
+      "lastProgressAt": 1794177958615,
+      "tokens": 215155,
+      "toolCalls": 87,
+      "durationMs": 1525275,
+      "resultPreview": "{\"verdict\":\"DEFECTS\",\"findings\":[{\"severity\":\"MINOR\",\"title\":\"docs/HANDOFF.md was a third conflict, resolved wholesale to main: the carrier's open serial-schedule task row and its three Now entries are gone\",\"evidence\":\"The merge commit d5187e901 lists '# Conflicts: docs/HANDOFF.md, src/trader/store/runtime.py, src/trader/sys/service/admin_composition.py'. That is three conflicts, not the two in t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:interactions",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a491ae97c37e48119",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794176433340,
+      "queuedAt": 1794176433304,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "NO_DEFECT",
+      "promptPreview": "Read-only review. Repository: canonical C:/Users/NSDAA/CRYPTO. Use ONLY git object reads from there:\nGIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO show <rev>:<path>, git diff <a> <b> -- <paths>, git log, git grep <rev>.\nDo NOT run commands inside .claude/worktrees/* (focused gate legs are running there; the worktree must stay untouched).\nNo Docker, ssh, router, linux_gate.py, sync_state.py, ed…",
+      "promptFramed": true,
+      "lastProgressAt": 1794177967128,
+      "tokens": 255244,
+      "toolCalls": 79,
+      "durationMs": 1529473,
+      "resultPreview": "{\"verdict\":\"NO_DEFECT\",\"findings\":[],\"checked\":\"I found no cross-delta defect in d5187e901 (merge of main 753351c5a into carrier 2ea3da335, base 9789d355e8c3). All checks were git object reads or ran on a copy extracted with `git archive` to C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/m7f. I did not touch .claude/worktrees.\\n\\n1. The me…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "verify",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a0ead98a83d46a781",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794177967158,
+      "queuedAt": 1794177967133,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Read-only review. Repository: canonical C:/Users/NSDAA/CRYPTO. Use ONLY git object reads from there:\nGIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO show <rev>:<path>, git diff <a> <b> -- <paths>, git log, git grep <rev>.\nDo NOT run commands inside .claude/worktrees/* (focused gate legs are running there; the worktree must stay untouched).\nNo Docker, ssh, router, linux_gate.py, sync_state.py, ed…",
+      "promptFramed": true,
+      "lastProgressAt": 1794178010165,
+      "tokens": 85805,
+      "toolCalls": 4,
+      "durationMs": 43006,
+      "resultPreview": "{\"results\":[{\"title\":\"docs/HANDOFF.md was a third conflict, resolved wholesale to main: the carrier's open serial-schedule task row and its three Now entries are gone\",\"confirmed\":false,\"reproduction\":\"Some facts check out but the claimed defect does not. Checked from git objects in C:/Users/NSDAA/CRYPTO. (1) The facts that hold: `git log -1 d5187e901` lists three conflicts: docs/HANDOFF.md, src/t…"
+    }
+  ],
+  "totalTokens": 556204,
+  "totalToolCalls": 170
+}

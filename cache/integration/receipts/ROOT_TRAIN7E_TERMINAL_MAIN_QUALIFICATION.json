@@ -1,0 +1,137 @@
+{
+  "utc": "2026-11-08T22:13:45.354566+00:00",
+  "carrier": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "grade": "ACTUAL_WHOLE_GATE_GREEN_SOURCE_BOUND_MERGE_NOT_RELEASED",
+  "full_gate": {
+    "receipt_sha256": "fe6ea74fcb78085f361a77c61071e060deed2c5d3d915fe996e7231fe02f1e49",
+    "summary_sha256": "46e81045b1c47caef23ee891f3399f38515949f5a80fb5fc0c1274267d13f5be",
+    "counts": {
+      "pytest-A": {
+        "passed": 56623,
+        "skipped": 1
+      },
+      "pytest-B": {
+        "passed": 56623,
+        "skipped": 1
+      }
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "summary_head_unknown": "wrapper before/after binds exact2ea3; no retroactive summary rewrite"
+  },
+  "target": {
+    "receipt_sha256": "4257e657515c4b6afd8eecabf2c23fef50cecebaed9636f75be2d17ce092760a",
+    "passed": 1983,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "heads": [
+    {
+      "pr": 25,
+      "head": "9df9162e5d1907c9a7ba9b8b6f9d1ecdfedf2085",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 48,
+      "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 51,
+      "head": "c7fb61eb914f900e0cf87d8c7e1c53efbc09da1c",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 68,
+      "head": "1628d98756ae01b3600d4b037b0afe7ce279582f",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 106,
+      "head": "943ba460c1f5b9e4dea921a0b73dd13faf692cf1",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 124,
+      "head": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 128,
+      "head": "7d2dbf42042bc11b166b0cb981290f02bea5535c",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 131,
+      "head": "8bc0a96ed397ee34605542d6b701c1c892122429",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 135,
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 136,
+      "head": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 140,
+      "head": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 142,
+      "head": "597c6f19d3315420134a96bffdcdb6caf6ebeeb4",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    },
+    {
+      "pr": 158,
+      "head": "518926fcf23d31f9c267866704c57ad7276529b3",
+      "source_ancestor": true,
+      "disposition": "currentcarrier source qualified; finalmaincomposition mergeACK HOLD"
+    }
+  ],
+  "main_at_check": "3ce18d06e0964e7c8828834e5f31fa5a488ad41e",
+  "mergebase": "9789d355e8c3689afe9cc428f7708941363a398f",
+  "new_main_nondoc_inputs": [
+    "src/trader/adapters/base/transport/signing.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/runtime.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/sys/control/actions.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/venues/registry.py",
+    "src/trader/sys/venues/start.py",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/unit/control/test_desk_authority.py",
+    "tests/unit/ctl/test_risk_engine_native_paper.py",
+    "tests/unit/service/test_admin_controls.py",
+    "tests/unit/store/runtime_support.py",
+    "tests/unit/store/test_configuration_generation.py",
+    "tests/unit/store/test_paper_startup_repository.py",
+    "tests/unit/store/test_runtime_startup_loan.py",
+    "tests/unit/sys/venues/mv21_staged_seed_child.py",
+    "tests/unit/sys/venues/mv21_support.py",
+    "tests/unit/sys/venues/test_mv21_staged_mutations.py",
+    "tests/unit/sys/venues/test_staged.py",
+    "tests/unit/sys/venues/test_staged_seed_kill.py",
+    "tests/unit/transport/test_signing.py"
+  ],
+  "finding": "Main has25 non-doc files beyondcommonbase, including9productionpaths; all differfromcarrier,11newtests absentcarrier. Claude docs-only integration assumption isfalse. Do not drop main/train8 source or label priorcarrier gate a composed-main pass.",
+  "next": "Claude ordinary currentmain union preservingboth source histories/conflictstages; frozen candidate/inputqualification/focusedaffected/native/integrateddelta review and authoritativecurrentgate asrequired before finalperheadACK. Reuse thisactualGREEN andnative evidence onlywhereinputs provenunchanged. No permission question."
+}

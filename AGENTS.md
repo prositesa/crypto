@@ -366,6 +366,11 @@ they stay where Claude Code keeps them and on claude.ai.
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  (62) When a real producer adds an audited action, integrate its consumer with the complete original
+  causal protocol, not an action-name allowlist. Trace the actual closed payloads, predecessor and
+  immutable fields, genuine Writer/audit owner, physical rows and conditional outboxes. Qualify multiple
+  fresh fills, a zero-new-fill nonterminal update and terminal outcomes with the original producer;
+  preserve existing action calls and reject missing or donated context before granting authority.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -556,6 +556,9 @@ they stay where Claude Code keeps them and on claude.ai.
   complete element annotation rather than an inferred permanently empty tuple.
   A missing native closure producer is not repaired by a legacy CLOSED row, Cover status or
   a new reduced-equals-filled policy. Retain the original reducer and genuine producer custody.
+  Trace each native fixture transport response through its original parser container shape and
+  verify the actual callback keyword before dispatch. A similar request name is not the same ABI;
+  static/fixture preparation refusals are not product failures or native execution evidence.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

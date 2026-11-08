@@ -398,3 +398,36 @@ def test_retired_original_clock_registry_does_not_keep_its_owner_alive(tmp_path:
     reference = retired()
     gc.collect()
     assert reference() is None
+
+
+def test_original_retained_clock_mro_refuses_before_an_inserted_property(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with parts(tmp_path) as (paper, native, _transport):
+
+        async def scenario() -> None:
+            owner = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
+            await _started(owner)
+            bundle = NativePaperClockBundle(parts=native, runtime=owner)
+            touched: list[str] = []
+
+            class Inserted(_BinanceClockService):
+                @property
+                def _read_time(self) -> Any:
+                    touched.append("inserted MRO property")
+                    return None
+
+            retained = type(bundle._service._original)
+            assert retained.__bases__ == (_BinanceClockService,)
+            try:
+                with monkeypatch.context() as local:
+                    local.setattr(retained, "__bases__", (Inserted,))
+                    with pytest.raises(RuntimeError, match="ORIGINAL_SERVICE_METHOD_REQUIRED"):
+                        native_paper_market_bundle_values(bundle)
+                    assert touched == []
+                native_paper_market_bundle_values(bundle)
+            finally:
+                await bundle.quiesce()
+                await owner.close()
+
+        asyncio.run(scenario())

@@ -22,6 +22,7 @@ from trader.marketdata.restmeter import MeteredRest
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader_domain.clock import Clock
 from trader_domain.clock_service import OwnedClockService, OwnedExchangeTime
+from trader_domain.market_quality import RestRttWindow
 
 
 class NativePaperMarketBundle(Protocol):
@@ -34,9 +35,10 @@ class NativePaperMarketBundle(Protocol):
     _repository: NativePaperRiskRepository
     _settings: BinanceReadSettings
     _budgets: Mapping[HostKind, WeightBudget]
+    _window: RestRttWindow
 
     @property
-    def _reader(self) -> object: ...
+    def _reader(self) -> OwnedExchangeTime: ...
 
     @property
     def _handler(self) -> Callable[[], None]: ...

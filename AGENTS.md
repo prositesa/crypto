@@ -624,6 +624,10 @@ they stay where Claude Code keeps them and on claude.ai.
   before piping to Python. Preserve original bytes before any decoding repair; a display/decoding
   artifact is not a source change.
 
+- A new union/Protocol must describe every original concrete port consumed by all affected modules.
+  Qualify unchanged downstream consumers with the actual annotation and original object, not an
+  author-only focused mypy pass; fix the contract annotation without inventing runtime authority.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

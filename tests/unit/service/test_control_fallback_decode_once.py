@@ -272,6 +272,7 @@ _REFUSED_SPECS: list[dict[str, object]] = [
     {"hash": "0" * 63},
     {"hash": 12},
     {"hash": None},
+    {"hash": "\u00e9" * 64},
     {"row": {"hash": "e" * 64}},
     {"row": {"extra": 1}},
     {"drop": ("actor",)},
@@ -358,3 +359,83 @@ def test_encoded_notes_still_decode_through_the_writer_path() -> None:
     data += b"\0" * (_CAPACITY - len(data))
     anchor = canonical_bytes(head) + b"\n"
     assert _same(anchor, data)[0] == "ok"
+
+
+def test_a_bool_seq_on_the_first_row_refuses_identically() -> None:
+    # true == 1 on row 1, so the seq value matches and only its native int type is wrong.
+    outcome = _same(*_journal([{"body": {"seq": True}}]))
+    assert outcome[0] == "refused"
+
+
+def _self_hashed(raw_payload: bytes) -> tuple[bytes, bytes]:
+    """One NON-canonical stored row whose digest is the sha256 of its own body bytes."""
+    lead = b'{"action":"control.stop_live","actor":"HUMAN",'
+    tail = b',"previous":"%s","seq":1}' % _ZERO.encode("ascii")
+    digest = hashlib.sha256(lead + b'"payload":' + raw_payload + tail).hexdigest()
+    line = lead + b'"hash":"%s","payload":' % digest.encode("ascii") + raw_payload + tail + b"\n"
+    head = initial(_DEVICE, _INODE, _CAPACITY)
+    head.update({"seq": 1, "head": digest, "end": len(line)})
+    return canonical_bytes(head) + b"\n", line + b"\0" * (_CAPACITY - len(line))
+
+
+@pytest.mark.parametrize(
+    "raw_payload",
+    [
+        b'{"at_utc_ns":1,"live\\u005fauthorized":true}',
+        b'{"at_utc_ns":1, "index":2}',
+        b'{"index":2,"at_utc_ns":1}',
+        b'{"\\u0061t_utc_ns":1}',
+        b'{"at_utc_ns":1,"note":"\\u0041"}',
+    ],
+    ids=["escaped-live-key", "space", "unsorted", "escaped-at-key", "escaped-letter"],
+)
+def test_noncanonical_rows_hashed_over_their_own_bytes_refuse_identically(
+    raw_payload: bytes,
+) -> None:
+    # The payload slice is sound only because _stored proves the row canonical first.
+    outcome = _same(*_self_hashed(raw_payload))
+    assert outcome == ("refused", "SinkFailureError", "CONTROL_FALLBACK_CHAIN")
+
+
+def _pair() -> tuple[bytes, dict[str, object]]:
+    body: dict[str, object] = {
+        "seq": 1,
+        "previous": _ZERO,
+        "action": "control.stop_live",
+        "payload": _payload(1),
+        "actor": "HUMAN",
+    }
+    row = {**body, "hash": canonical_sha256(body)}
+    return canonical_bytes(row) + b"\n", row
+
+
+def test_stored_note_accepts_its_consistent_pair() -> None:
+    line, row = _pair()
+    assert codec._stored_note(line, row, 1, _ZERO) == row["payload"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"previous": "f" * 64}, {"seq": True}, {"seq": 2}, {"hash": "\u00e9" * 64}, {"payload": [1]}],
+    ids=["previous", "bool-seq", "seq", "non-ascii-hash", "list-payload"],
+)
+def test_each_stored_note_guard_refuses_alone(change: dict[str, object]) -> None:
+    # The parsed row disagrees with its own canonical line in ONE field, a state _stored never
+    # lets through; each guard must refuse it by itself (the tail would otherwise match).
+    line, row = _pair()
+    with pytest.raises(SinkFailureError, match=r"^CONTROL_FALLBACK_CHAIN$"):
+        codec._stored_note(line, {**row, **change}, 1, _ZERO)
+
+
+def test_the_tail_guard_refuses_a_line_whose_tail_is_not_the_expected_one() -> None:
+    # Same-length foreign tail; the digest covers the EXPECTED body, so only the tail comparison
+    # can tell that the stored line does not end with the expected previous and seq.
+    line, row = _pair()
+    tail = b',"previous":"%s","seq":1}' % _ZERO.encode("ascii")
+    foreign = b',"previous":"%s","seq":1}' % (b"f" * 64)
+    lead = line[: line.index(b'"hash":')]
+    payload = line[line.index(b'"payload":') + len(b'"payload":') : len(line) - len(tail) - 1]
+    digest = hashlib.sha256(lead + b'"payload":' + payload + tail).hexdigest()
+    forged = lead + b'"hash":"%s","payload":' % digest.encode("ascii") + payload + foreign + b"\n"
+    with pytest.raises(SinkFailureError, match=r"^CONTROL_FALLBACK_CHAIN$"):
+        codec._stored_note(forged, {**row, "hash": digest}, 1, _ZERO)

@@ -1,7 +1,11 @@
 """Closed note/chain DATA controls; no filesystem, UID, approval or native claim.
 
-Each damaged-chain case below breaks exactly ONE check of decode (the others still hold), so
-deleting that check makes its case decode and fail here.
+Each damaged-chain case below breaks ONE stored fact. The head and padding cases trip exactly one
+check of decode, so deleting that check makes its case decode and fail here. Since the
+decode-once change (TRAIN7C) a row's previous, seq and hash are also re-checked by the canonical
+tail and hash body rebuilt from the expected values, so the row cases (previous, row-bool-seq,
+row-noncanonical) can trip more than one check; each row check alone is pinned by the direct
+_stored_note cases in test_control_fallback_decode_once.py.
 """
 
 from __future__ import annotations
@@ -196,7 +200,8 @@ def _damaged(case: str) -> tuple[bytes, bytes, int]:  # noqa: C901, PLR0911, PLR
         renumbered = _row(3, first["hash"], second["action"], second["payload"], second["actor"])
         return *_chain([first, renumbered]), CAPACITY
     if case == "row-bool-seq":
-        # true == 1: only the native int type check refuses row 1's stored seq.
+        # true == 1: the native int type check (and the rebuilt canonical tail) refuse row 1's
+        # stored seq.
         true_seq: int = True
         flagged = _row(true_seq, "0" * 64, first["action"], first["payload"], first["actor"])
         relinked = _row(2, flagged["hash"], second["action"], second["payload"], second["actor"])

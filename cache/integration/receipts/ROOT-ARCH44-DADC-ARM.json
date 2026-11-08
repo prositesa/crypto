@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-system1-stp30d",
+ "label": "ROOT-ARCH44-DADC-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ARCH44-DADC-ARM",
+  "--",
+  "-x",
+  "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+  "tests/unit/execution/test_native_crash_propagation.py",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover",
+  "tests/unit/execution/test_execution_tools.py::test_engine_slices_a_large_entry_and_sends_a_small_one_whole"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:41:26Z",
+  "head": "dadcb7c34577dd24e8459b6f4ff6afbfd0c2418e",
+  "tree": "3c7edae10c1077148534520cd3ca5df05ea9c341",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "88677c772cd62ae83422155922cc91c50074e60167789b1914fd0c4ae9c9e54f"
+ },
+ "after": {
+  "utc": "2026-11-08T16:42:45Z",
+  "head": "dadcb7c34577dd24e8459b6f4ff6afbfd0c2418e",
+  "tree": "3c7edae10c1077148534520cd3ca5df05ea9c341",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "88677c772cd62ae83422155922cc91c50074e60167789b1914fd0c4ae9c9e54f"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-ARCH44-DADC-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 44}; .cache/linux-gate/ROOT-ARCH44-DADC-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

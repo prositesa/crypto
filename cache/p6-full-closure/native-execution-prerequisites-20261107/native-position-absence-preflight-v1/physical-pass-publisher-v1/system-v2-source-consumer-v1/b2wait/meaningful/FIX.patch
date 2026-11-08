@@ -1,0 +1,107 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 79f92b9a3..28d284bc6 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -508,6 +508,8 @@ they stay where Claude Code keeps them and on claude.ai.
+   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
+   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
+   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
++  Shared Writer helpers report original-code exceptions only; successful progress belongs to the
++  enclosing owned operation's phase boundaries, so unrelated successful reads cannot exhaust the cap.
+   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
+   and retain its INTENT before local cleanup can append state. Retire previous operations before
+   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+diff --git a/tests/unit/service/test_native_system_query_receiver.py b/tests/unit/service/test_native_system_query_receiver.py
+index 29ee59cf2..babfac930 100644
+--- a/tests/unit/service/test_native_system_query_receiver.py
++++ b/tests/unit/service/test_native_system_query_receiver.py
+@@ -862,6 +862,7 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+ ) -> Iterator[None]:
+     import json  # noqa: PLC0415
+     from threading import Lock  # noqa: PLC0415
++    from time import perf_counter_ns  # noqa: PLC0415
+     from types import CodeType  # noqa: PLC0415
+ 
+     from trader.execution.oms import OMS  # noqa: PLC0415
+@@ -898,8 +899,9 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+     }
+     aliases[original_write[0]] = "SOURCE_WRITE"
+     assert len(aliases) == 16
+-    trace: list[tuple[str, str, int, str]] = []
++    trace: list[tuple[str, str, int, str, int]] = []
+     trace_lock = Lock()
++    started_ns = perf_counter_ns()
+     overflow = False
+     snapshot: dict[str, object] = {}
+ 
+@@ -909,16 +911,23 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+             return
+         with trace_lock:
+             if len(trace) < 1024:
+-                trace.append((aliases[code], event, location, detail))
++                source_line = next(
++                    (
++                        number
++                        for begin, end, number in code.co_lines()
++                        if number is not None and begin <= location < end
++                    ),
++                    0,
++                )
++                trace.append(
++                    (aliases[code], event, source_line, detail, perf_counter_ns() - started_ns)
++                )
+             else:
+                 overflow = True
+ 
+     def entered(code: CodeType, offset: int) -> None:
+         record(code, "START_OR_RESUME", offset)
+ 
+-    def line(code: CodeType, number: int) -> None:
+-        record(code, "LINE", number)
+-
+     def yielded(code: CodeType, offset: int, _value: object) -> None:
+         record(code, "YIELD", offset)
+ 
+@@ -937,7 +946,6 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+     callbacks = (
+         (sys.monitoring.events.PY_START, entered),
+         (sys.monitoring.events.PY_RESUME, entered),
+-        (sys.monitoring.events.LINE, line),
+         (sys.monitoring.events.PY_YIELD, yielded),
+         (sys.monitoring.events.PY_RETURN, returned),
+         (sys.monitoring.events.PY_UNWIND, unwound),
+@@ -945,15 +953,15 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+     local_events = (
+         sys.monitoring.events.PY_START
+         | sys.monitoring.events.PY_RESUME
+-        | sys.monitoring.events.LINE
+         | sys.monitoring.events.PY_YIELD
+         | sys.monitoring.events.PY_RETURN
+     )
+     try:
+         for event, callback in callbacks:
+             sys.monitoring.register_callback(tool, event, callback)
+-        for code in aliases:
+-            sys.monitoring.set_local_events(tool, code, local_events)
++        for code, label in aliases.items():
++            if label not in {"WRITER_CALL", "WRITER_WORK"}:
++                sys.monitoring.set_local_events(tool, code, local_events)
+         sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
+         try:
+             yield
+@@ -1009,7 +1017,14 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
+         for event, _callback in callbacks:
+             sys.monitoring.register_callback(tool, event, None)
+         sys.monitoring.free_tool_id(tool)
+-        snapshot.update(events=trace, overflow=overflow, retired=True)
++        snapshot.update(
++            events=trace,
++            event_columns=("original_code", "phase", "source_line", "detail", "elapsed_ns"),
++            elapsed_ns=perf_counter_ns() - started_ns,
++            sample_phase="AFTER_ORIGINAL_RECON_FULL_EXIT",
++            overflow=overflow,
++            retired=True,
++        )
+         print("SOURCE_B2_PUBLICATION_DIAG " + json.dumps(snapshot, sort_keys=True))  # noqa: T201 -- Fixed bounded causal evidence only, no payloads or frame locals.
+ 
+ 

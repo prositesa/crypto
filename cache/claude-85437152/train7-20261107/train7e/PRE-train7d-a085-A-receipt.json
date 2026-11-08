@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7d",
+ "label": "PRE-train7d-a085-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-train7d-a085-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/service/test_control_fallback.py",
+  "tests/unit/service/test_control_fallback_codec.py",
+  "tests/unit/service/test_control_fallback_decode_once.py",
+  "tests/unit/service/test_control_fallback_files.py",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_safety_boot.py",
+  "tests/unit/service/test_safety_boot_causal.py",
+  "tests/unit/service/test_safety_runtime.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:12:13Z",
+  "head": "a085358232c51cdc9554681c951cc58cdeaa7b5a",
+  "tree": "a9ed2446ecdca831ab4f6bed5124f3d413d75a45",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "a5eed676b8a3cd536d5c1eb6b2c03a7d32953cb6352a43b492b17e3fdad6f153"
+ },
+ "after": {
+  "utc": "2026-11-08T16:56:03Z",
+  "head": "a085358232c51cdc9554681c951cc58cdeaa7b5a",
+  "tree": "a9ed2446ecdca831ab4f6bed5124f3d413d75a45",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "a5eed676b8a3cd536d5c1eb6b2c03a7d32953cb6352a43b492b17e3fdad6f153"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-train7d-a085-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

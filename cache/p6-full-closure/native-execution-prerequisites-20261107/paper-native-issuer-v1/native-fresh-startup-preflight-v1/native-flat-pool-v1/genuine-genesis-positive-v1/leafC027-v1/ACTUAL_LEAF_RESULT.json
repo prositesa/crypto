@@ -1,0 +1,201 @@
+{
+  "utc": "2026-11-08T17:12:59.068710+00:00",
+  "actual_result": "CLEAN RED1/0PASS complete/removed44.78s; genuineG1UNQUALIFIED/S9held",
+  "head": "32235a39e71849139d0f5f1b968a83e52b4b235d",
+  "product201": true,
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-LEAF322-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "7c0f6f5c12ffca2457221ecfac47fbe243461749b77a5da79e3add336eed5cfe",
+  "receipt_sha256": "090276b84b08e26b19578de7ed6463668ada66fbfab70c8187369def92a914f9",
+  "aggregate": {
+    "aggregate_cap": 256,
+    "aggregates": [
+      {
+        "inclusive_ns": 633799789,
+        "leaf": "DERIVE_FINANCIAL",
+        "maximum_ns": 633799789,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 484205931,
+        "leaf": "FINANCIAL_CODEC",
+        "maximum_ns": 83139311,
+        "phase": "after-cut",
+        "returned": 11,
+        "role": "worker",
+        "started": 11,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 272573331,
+        "leaf": "POLICY_HASH",
+        "maximum_ns": 88261635,
+        "phase": "after-cut",
+        "returned": 5,
+        "role": "worker",
+        "started": 5,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 633999748,
+        "leaf": "PROPOSE",
+        "maximum_ns": 633999748,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 591062,
+        "leaf": "PUBLISH_ECONOMIC",
+        "maximum_ns": 591062,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 128836151,
+        "leaf": "PUBLISH_FINANCIAL",
+        "maximum_ns": 128836151,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 4691381,
+        "leaf": "TRANSITION_DECODE",
+        "maximum_ns": 4691381,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 48203261,
+        "leaf": "TRANSITION_ENCODE",
+        "maximum_ns": 16716576,
+        "phase": "after-cut",
+        "returned": 6,
+        "role": "worker",
+        "started": 6,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 45985998,
+        "leaf": "STORE_GENERATION",
+        "maximum_ns": 45832279,
+        "phase": "after-cut",
+        "returned": 3,
+        "role": "worker",
+        "started": 3,
+        "thread_id": 281474422927712
+      },
+      {
+        "inclusive_ns": 619506211,
+        "leaf": "FINANCIAL_CODEC",
+        "maximum_ns": 23278183,
+        "phase": "after-cut",
+        "returned": 31,
+        "role": "loop",
+        "started": 31,
+        "thread_id": 281474842444992
+      },
+      {
+        "inclusive_ns": 4645060,
+        "leaf": "TRANSITION_DECODE",
+        "maximum_ns": 4645060,
+        "phase": "after-cut",
+        "returned": 1,
+        "role": "loop",
+        "started": 1,
+        "thread_id": 281474842444992
+      },
+      {
+        "inclusive_ns": 18954628,
+        "leaf": "TRANSITION_ENCODE",
+        "maximum_ns": 6432208,
+        "phase": "after-cut",
+        "returned": 3,
+        "role": "loop",
+        "started": 3,
+        "thread_id": 281474842444992
+      },
+      {
+        "inclusive_ns": 83373,
+        "leaf": "STORE_GENERATION",
+        "maximum_ns": 83373,
+        "phase": "before-cut",
+        "returned": 1,
+        "role": "worker",
+        "started": 1,
+        "thread_id": 281474422927712
+      },
+      {
+        "inclusive_ns": 120406596,
+        "leaf": "FINANCIAL_CODEC",
+        "maximum_ns": 20309871,
+        "phase": "before-cut",
+        "returned": 6,
+        "role": "loop",
+        "started": 6,
+        "thread_id": 281474842444992
+      },
+      {
+        "inclusive_ns": 162506062,
+        "leaf": "FINANCIAL_CODEC",
+        "maximum_ns": 91965862,
+        "phase": "pre-bootstrap",
+        "returned": 2,
+        "role": "worker",
+        "started": 2,
+        "thread_id": 281474397565280
+      },
+      {
+        "inclusive_ns": 62690654,
+        "leaf": "FINANCIAL_CODEC",
+        "maximum_ns": 42652501,
+        "phase": "pre-bootstrap",
+        "returned": 2,
+        "role": "worker",
+        "started": 2,
+        "thread_id": 281474414473568
+      },
+      {
+        "inclusive_ns": 58105340,
+        "leaf": "STORE_GENERATION",
+        "maximum_ns": 57966301,
+        "phase": "pre-bootstrap",
+        "returned": 3,
+        "role": "worker",
+        "started": 3,
+        "thread_id": 281474422927712
+      }
+    ],
+    "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY",
+    "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed",
+    "open_calls": 0,
+    "original_code_sha256": {
+      "DERIVE_FINANCIAL": "54b156a7dd420479e99f5d107bfc487b28ade2243a7dbc2e74c13e366d92d9fc",
+      "FINANCIAL_CODEC": "2777ece695119191f83e1ffe7a26aa998c2fbe06d85d30f93a63379c3095dbc7",
+      "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067",
+      "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca",
+      "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261",
+      "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79",
+      "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431",
+      "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e",
+      "TRANSITION_ENCODE": "fcb455dfd49a7b7742efe7b5eb33eb35f22223de5314265da54bc353402fe690"
+    },
+    "stack_cap": 16
+  },
+  "math": "counts/times inclusive nested; propose includesderive and policyhash includescodec; do not sum them together",
+  "sourcefinding": "Repeated declaredschema TypeAdapter construction in original _codec_typed526; hostmetadata confirms actualfixedannotation schemas rebuilt. Final4s guard unchanged; no sourcefix or native speedup proved."
+}

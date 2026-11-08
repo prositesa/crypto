@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7e",
+ "label": "PRE-train7e-2ea3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-train7e-2ea3-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:56:21Z",
+  "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+  "status_porcelain": [],
+  "tracked_files": 2475,
+  "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+ },
+ "after": {
+  "utc": "2026-11-08T17:04:02Z",
+  "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+  "status_porcelain": [],
+  "tracked_files": 2475,
+  "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-train7e-2ea3-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

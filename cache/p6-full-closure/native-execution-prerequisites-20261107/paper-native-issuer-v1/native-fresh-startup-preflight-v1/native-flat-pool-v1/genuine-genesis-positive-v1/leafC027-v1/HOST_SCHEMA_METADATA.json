@@ -1,0 +1,1136 @@
+{
+  "grade": "HOST_WINDOWS_METADATA_ONLY_NOT_NATIVE_PERFORMANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\src\\trader_domain\\paper_financial.py",
+  "source_sha256": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4",
+  "policy_values_constructed": 0,
+  "financial_or_runtime_owners_constructed": 0,
+  "product_operations_invoked": 0,
+  "fields": [
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "version",
+      "annotation": "typing.Literal[1]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "policy_id",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "pools",
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "instruments",
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "ceilings",
+      "annotation": "<class 'trader_domain.guard_wire.CeilingView'>",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "values",
+      "annotation": "collections.abc.Mapping[trader_domain.guard_wire.CeilingKey, decimal.Decimal | trader_domain.guard_wire.MarginMode]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "liquidity",
+      "annotation": "<class 'trader_domain.guard_wire.LiquidityLimits'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "max_slippage_bps",
+      "annotation": "collections.abc.Mapping[trader_domain.contract_family.ContractFamily, decimal.Decimal]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "allowed_families",
+      "annotation": "tuple[trader_domain.contract_family.ContractFamily, ...]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "gap_budget_on",
+      "annotation": "<class 'bool'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "f_v",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, decimal.Decimal]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "slippage_allowance",
+      "annotation": "<class 'decimal.Decimal'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "m_min",
+      "annotation": "<class 'decimal.Decimal'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "band_tol_bps",
+      "annotation": "decimal.Decimal | trader_domain.guard_wire.BandToleranceRule",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "version",
+      "annotation": "<class 'int'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "sha256",
+      "annotation": "<class 'str'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "CeilingView",
+      "field": "as_of_ns",
+      "annotation": "<class 'int'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperFinancialPolicy",
+      "field": "steps",
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperSteps'>",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperSteps",
+      "field": "venues",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.VenueSteps]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperSteps",
+      "field": "fast",
+      "annotation": "<class 'trader_domain.guard_wire.GlobalSteps'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperSteps",
+      "field": "pending",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.StepsPending]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperSteps",
+      "field": "b3",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.B3Steps]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "source",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "prices",
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolPrice, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "funding",
+      "annotation": "tuple[trader_domain.paper_financial.PaperFundingForecast, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "intents",
+      "annotation": "tuple[trader_domain.paper_financial.PaperIntentFinancial, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "reservation_ledger",
+      "annotation": "<class 'trader_domain.risk_reservations.ReservationLedger'>",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "ReservationLedger",
+      "field": "book",
+      "annotation": "<enum 'RiskBook'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "ReservationLedger",
+      "field": "revision",
+      "annotation": "<class 'int'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "ReservationLedger",
+      "field": "items",
+      "annotation": "tuple[trader_domain.risk_reservations.ReservationItem, ...]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "flows",
+      "annotation": "tuple[trader_domain.paper_financial.PaperCashFlow, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "day_openings",
+      "annotation": "tuple[trader_domain.paper_financial.PaperDayOpening, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialInputs",
+      "field": "registered_authorities",
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "version",
+      "annotation": "typing.Literal[1]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "revision",
+      "annotation": "typing.Annotated[int, Ge(ge=1), Strict(strict=True)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "previous_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "policy_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "transition_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "inputs",
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "states",
+      "annotation": "tuple[trader_domain.paper_ports.PaperState, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "account_graph",
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperAccount'>",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "book",
+      "annotation": "<enum 'RiskBook'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "venues",
+      "annotation": "tuple[trader_domain.risk_ceilings.PaperVenueAccount, ...]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "as_of_ns",
+      "annotation": "<class 'int'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "facts_seq",
+      "annotation": "<class 'int'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "registered_authorities",
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "total_latch",
+      "annotation": "<class 'bool'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperAccount",
+      "field": "fast_latch_total",
+      "annotation": "<class 'bool'>",
+      "field_type": "dataclass.Field"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "genesis_utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "pools",
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolLedger, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "instruments",
+      "annotation": "tuple[trader_domain.paper_financial.PaperInstrumentLedger, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "settlements",
+      "annotation": "tuple[trader_domain.paper_financial.PaperReservationSettlement, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "fill_ids",
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)], ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "income_ids",
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)], ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "unpublished_scopes",
+      "annotation": "tuple[trader_domain.venue_models.VenueScope, ...]",
+      "field_type": "FieldInfo"
+    },
+    {
+      "owner": "PaperFinancialCut",
+      "field": "day_start_utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "field_type": "FieldInfo"
+    }
+  ],
+  "schema_construction": [
+    {
+      "field": "PaperFinancialPolicy",
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+      "construct_samples_ns": [
+        28900,
+        25400,
+        7600,
+        5800,
+        4700
+      ],
+      "unique_schema_objects": 1,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.version",
+      "annotation": "typing.Literal[1]",
+      "construct_samples_ns": [
+        1223000,
+        59800,
+        40200,
+        36200,
+        35800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.policy_id",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)]",
+      "construct_samples_ns": [
+        203800,
+        110800,
+        105000,
+        82900,
+        81000
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.pools",
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]",
+      "construct_samples_ns": [
+        357200,
+        305000,
+        223000,
+        203100,
+        195400
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.instruments",
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)]",
+      "construct_samples_ns": [
+        1251200,
+        1245600,
+        1234200,
+        1111200,
+        1146600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.ceilings",
+      "annotation": "<class 'trader_domain.guard_wire.CeilingView'>",
+      "construct_samples_ns": [
+        3502600,
+        2450000,
+        2525400,
+        2496900,
+        2452900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.values",
+      "annotation": "collections.abc.Mapping[trader_domain.guard_wire.CeilingKey, decimal.Decimal | trader_domain.guard_wire.MarginMode]",
+      "construct_samples_ns": [
+        266100,
+        198300,
+        180300,
+        178600,
+        174500
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.liquidity",
+      "annotation": "<class 'trader_domain.guard_wire.LiquidityLimits'>",
+      "construct_samples_ns": [
+        701000,
+        640800,
+        582100,
+        612700,
+        596600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.max_slippage_bps",
+      "annotation": "collections.abc.Mapping[trader_domain.contract_family.ContractFamily, decimal.Decimal]",
+      "construct_samples_ns": [
+        150800,
+        126300,
+        122500,
+        119700,
+        118300
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.allowed_families",
+      "annotation": "tuple[trader_domain.contract_family.ContractFamily, ...]",
+      "construct_samples_ns": [
+        118600,
+        106300,
+        101500,
+        101900,
+        120400
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.gap_budget_on",
+      "annotation": "<class 'bool'>",
+      "construct_samples_ns": [
+        48100,
+        33600,
+        30900,
+        29800,
+        29600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.f_v",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, decimal.Decimal]",
+      "construct_samples_ns": [
+        133300,
+        120800,
+        116500,
+        114100,
+        113700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.slippage_allowance",
+      "annotation": "<class 'decimal.Decimal'>",
+      "construct_samples_ns": [
+        41600,
+        34300,
+        33300,
+        31200,
+        30700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.m_min",
+      "annotation": "<class 'decimal.Decimal'>",
+      "construct_samples_ns": [
+        32100,
+        30400,
+        29300,
+        29800,
+        29600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.band_tol_bps",
+      "annotation": "decimal.Decimal | trader_domain.guard_wire.BandToleranceRule",
+      "construct_samples_ns": [
+        460600,
+        442600,
+        389200,
+        381400,
+        353600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.version",
+      "annotation": "<class 'int'>",
+      "construct_samples_ns": [
+        48000,
+        36300,
+        33700,
+        32500,
+        30700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.sha256",
+      "annotation": "<class 'str'>",
+      "construct_samples_ns": [
+        35700,
+        30700,
+        30400,
+        31600,
+        31900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "CeilingView.as_of_ns",
+      "annotation": "<class 'int'>",
+      "construct_samples_ns": [
+        32600,
+        31800,
+        31400,
+        30600,
+        29700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialPolicy.steps",
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperSteps'>",
+      "construct_samples_ns": [
+        2337000,
+        2252900,
+        2238400,
+        2254600,
+        2254700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperSteps.venues",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.VenueSteps]",
+      "construct_samples_ns": [
+        705900,
+        666400,
+        627900,
+        610000,
+        637900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperSteps.fast",
+      "annotation": "<class 'trader_domain.guard_wire.GlobalSteps'>",
+      "construct_samples_ns": [
+        401700,
+        364700,
+        350900,
+        346800,
+        361600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperSteps.pending",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.StepsPending]",
+      "construct_samples_ns": [
+        558300,
+        499100,
+        482200,
+        489700,
+        477500
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperSteps.b3",
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.B3Steps]",
+      "construct_samples_ns": [
+        432400,
+        399200,
+        390900,
+        423200,
+        402500
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs",
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "construct_samples_ns": [
+        26500,
+        10600,
+        9500,
+        9200,
+        8700
+      ],
+      "unique_schema_objects": 1,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "construct_samples_ns": [
+        179900,
+        131300,
+        121500,
+        121400,
+        118200
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.source",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)]",
+      "construct_samples_ns": [
+        180600,
+        140700,
+        151300,
+        138200,
+        133100
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.prices",
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolPrice, ...]",
+      "construct_samples_ns": [
+        162700,
+        128300,
+        121900,
+        117400,
+        116300
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.funding",
+      "annotation": "tuple[trader_domain.paper_financial.PaperFundingForecast, ...]",
+      "construct_samples_ns": [
+        131500,
+        121700,
+        119500,
+        126600,
+        121900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.intents",
+      "annotation": "tuple[trader_domain.paper_financial.PaperIntentFinancial, ...]",
+      "construct_samples_ns": [
+        125600,
+        120100,
+        120900,
+        299900,
+        116800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.reservation_ledger",
+      "annotation": "<class 'trader_domain.risk_reservations.ReservationLedger'>",
+      "construct_samples_ns": [
+        2941500,
+        2779700,
+        3699200,
+        4191800,
+        4372800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "ReservationLedger.book",
+      "annotation": "<enum 'RiskBook'>",
+      "construct_samples_ns": [
+        184600,
+        83400,
+        63500,
+        57600,
+        54100
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "ReservationLedger.revision",
+      "annotation": "<class 'int'>",
+      "construct_samples_ns": [
+        43300,
+        31800,
+        29300,
+        27800,
+        27900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "ReservationLedger.items",
+      "annotation": "tuple[trader_domain.risk_reservations.ReservationItem, ...]",
+      "construct_samples_ns": [
+        2857300,
+        2765400,
+        2432100,
+        2413800,
+        2401900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.flows",
+      "annotation": "tuple[trader_domain.paper_financial.PaperCashFlow, ...]",
+      "construct_samples_ns": [
+        141500,
+        87200,
+        76800,
+        73100,
+        72000
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.day_openings",
+      "annotation": "tuple[trader_domain.paper_financial.PaperDayOpening, ...]",
+      "construct_samples_ns": [
+        1015700,
+        982400,
+        882700,
+        853100,
+        837300
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialInputs.registered_authorities",
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "construct_samples_ns": [
+        959600,
+        930300,
+        831100,
+        743100,
+        745900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut",
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialCut'>",
+      "construct_samples_ns": [
+        25700,
+        6800,
+        5300,
+        4500,
+        4300
+      ],
+      "unique_schema_objects": 1,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.version",
+      "annotation": "typing.Literal[1]",
+      "construct_samples_ns": [
+        70400,
+        42900,
+        39700,
+        38100,
+        35100
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.revision",
+      "annotation": "typing.Annotated[int, Ge(ge=1), Strict(strict=True)]",
+      "construct_samples_ns": [
+        115300,
+        79000,
+        73500,
+        73400,
+        71200
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.previous_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "construct_samples_ns": [
+        186500,
+        140400,
+        124700,
+        116800,
+        117000
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.policy_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "construct_samples_ns": [
+        122000,
+        120800,
+        122900,
+        122500,
+        114100
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.transition_sha256",
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "construct_samples_ns": [
+        119600,
+        131000,
+        126300,
+        114500,
+        111200
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.inputs",
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "construct_samples_ns": [
+        13000,
+        6100,
+        4700,
+        4400,
+        4500
+      ],
+      "unique_schema_objects": 1,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.states",
+      "annotation": "tuple[trader_domain.paper_ports.PaperState, ...]",
+      "construct_samples_ns": [
+        966400,
+        871300,
+        802500,
+        754800,
+        723700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.account_graph",
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperAccount'>",
+      "construct_samples_ns": [
+        4302900,
+        4810500,
+        4047700,
+        4005400,
+        4622200
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.book",
+      "annotation": "<enum 'RiskBook'>",
+      "construct_samples_ns": [
+        193700,
+        67400,
+        53400,
+        49600,
+        49300
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.venues",
+      "annotation": "tuple[trader_domain.risk_ceilings.PaperVenueAccount, ...]",
+      "construct_samples_ns": [
+        4392100,
+        2889800,
+        3165700,
+        2966600,
+        3073800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.as_of_ns",
+      "annotation": "<class 'int'>",
+      "construct_samples_ns": [
+        88700,
+        24900,
+        20000,
+        17900,
+        16700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.facts_seq",
+      "annotation": "<class 'int'>",
+      "construct_samples_ns": [
+        15700,
+        15200,
+        14200,
+        15200,
+        13900
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.registered_authorities",
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "construct_samples_ns": [
+        774300,
+        695600,
+        963600,
+        815400,
+        894700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.total_latch",
+      "annotation": "<class 'bool'>",
+      "construct_samples_ns": [
+        48200,
+        23500,
+        19600,
+        17400,
+        16600
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperAccount.fast_latch_total",
+      "annotation": "<class 'bool'>",
+      "construct_samples_ns": [
+        16800,
+        15400,
+        15100,
+        15000,
+        14800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.genesis_utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "construct_samples_ns": [
+        119200,
+        76000,
+        227400,
+        138600,
+        82100
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.pools",
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolLedger, ...]",
+      "construct_samples_ns": [
+        282400,
+        247400,
+        204200,
+        194300,
+        187500
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.instruments",
+      "annotation": "tuple[trader_domain.paper_financial.PaperInstrumentLedger, ...]",
+      "construct_samples_ns": [
+        111400,
+        89500,
+        75200,
+        75500,
+        73700
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.settlements",
+      "annotation": "tuple[trader_domain.paper_financial.PaperReservationSettlement, ...]",
+      "construct_samples_ns": [
+        88400,
+        80300,
+        79800,
+        80000,
+        77800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.fill_ids",
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)], ...]",
+      "construct_samples_ns": [
+        208700,
+        164600,
+        117000,
+        112100,
+        112800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.income_ids",
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x00000219E9E13A00>)], ...]",
+      "construct_samples_ns": [
+        110100,
+        109000,
+        107300,
+        107800,
+        106800
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.unpublished_scopes",
+      "annotation": "tuple[trader_domain.venue_models.VenueScope, ...]",
+      "construct_samples_ns": [
+        117300,
+        88000,
+        81900,
+        79700,
+        79000
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    },
+    {
+      "field": "PaperFinancialCut.day_start_utc_ns",
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "construct_samples_ns": [
+        100900,
+        75400,
+        71300,
+        74000,
+        72000
+      ],
+      "unique_schema_objects": 5,
+      "construction_error": null
+    }
+  ],
+  "limits": "Only the original fixed declared schema annotations are compiled; values/validation/dump parity and native speedup remain unqualified."
+}

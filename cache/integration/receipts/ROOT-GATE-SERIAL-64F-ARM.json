@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/linux-gate-serial-full-legs",
+ "label": "ROOT-GATE-SERIAL-64F-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GATE-SERIAL-64F-ARM",
+  "--",
+  "-x",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_gate.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:23:46Z",
+  "head": "64fe25acfb48d1012d7d1c832bc662c5e3f8ad96",
+  "tree": "92d13c14ecdf0c323bb49cae50a5aec261b2ffef",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "8538924ae154069057f59c35d43a198513780842d5cc0fc26a5b1ef261ece14f"
+ },
+ "after": {
+  "utc": "2026-11-08T16:24:49Z",
+  "head": "64fe25acfb48d1012d7d1c832bc662c5e3f8ad96",
+  "tree": "92d13c14ecdf0c323bb49cae50a5aec261b2ffef",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "8538924ae154069057f59c35d43a198513780842d5cc0fc26a5b1ef261ece14f"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-GATE-SERIAL-64F-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 116}; .cache/linux-gate/ROOT-GATE-SERIAL-64F-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

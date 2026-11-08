@@ -1,0 +1,323 @@
+{
+  "grade": "ACTUAL_PHASE_TIMING_ONLY_NO_PRODUCT_CAUSE_INFERRED",
+  "source_head": "e310158d141d7ff579f44d5ee35778ea70390168",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "native_outcomes": {
+    "failed": 1
+  },
+  "event_count": 64,
+  "overflow": false,
+  "metadata_after_original_recon_full_exit": {
+    "bridge_done": null,
+    "completion_cancelled": false,
+    "completion_done": true,
+    "completion_error_type": null,
+    "completion_fixed_stack": [],
+    "completion_present": true,
+    "cover_lock": false,
+    "elapsed_ns": 36284277994,
+    "event_columns": [
+      "original_code",
+      "phase",
+      "source_line",
+      "detail",
+      "elapsed_ns"
+    ],
+    "lease_present": false,
+    "observer_error_type": "TimeoutError",
+    "overflow": false,
+    "retained_last_error": null,
+    "retired": true,
+    "sample_phase": "AFTER_ORIGINAL_RECON_FULL_EXIT",
+    "source_job_lock": false,
+    "worker_present": false
+  },
+  "phase_counts": [
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "START_OR_RESUME",
+      "count": 12
+    },
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "YIELD",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_WORKER",
+      "event": "START_OR_RESUME",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_WORKER",
+      "event": "RETURN",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "RETURN",
+      "count": 6
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "START_OR_RESUME",
+      "count": 2
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "START_OR_RESUME",
+      "count": 2
+    },
+    {
+      "code": "SOURCE_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_LOCK_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_LOCK_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "COVER_CLOSE_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_CLOSE_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "YIELD",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "YIELD",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMMIT",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "OMS_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "OMS_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PUBLISH",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_CLOSE_DATA",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_CLOSE_DATA",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_WRITE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_REFS",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_REFS",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_WRITE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_WRITE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_WRITE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PUBLISH",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMMIT",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "RETURN",
+      "count": 1
+    }
+  ],
+  "phase_spans": {
+    "RETAINED_COLLECT": {
+      "first_ms": 2.688555,
+      "last_ms": 31042.900652,
+      "event_count": 24,
+      "start_or_resume_count": 12,
+      "return_count": 6,
+      "first_start_to_last_return_ms": 31040.212097,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "RETAINED_WORKER": {
+      "first_ms": 2.782821,
+      "last_ms": 31042.518575,
+      "event_count": 12,
+      "start_or_resume_count": 6,
+      "return_count": 6,
+      "first_start_to_last_return_ms": 31039.735754,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COMPLETE": {
+      "first_ms": 4460.531756,
+      "last_ms": 36283.823491,
+      "event_count": 4,
+      "start_or_resume_count": 2,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 31823.291735,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_PREPARE": {
+      "first_ms": 4460.572223,
+      "last_ms": 4750.677298,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 290.105075,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "COVER_LOCK_PREPARE": {
+      "first_ms": 4461.136232,
+      "last_ms": 4495.366059,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 34.229827,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "COVER_CLOSE_PREPARE": {
+      "first_ms": 4495.405725,
+      "last_ms": 4639.782061,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 144.376336,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COLLECT": {
+      "first_ms": 4751.40308,
+      "last_ms": 31042.914025,
+      "event_count": 4,
+      "start_or_resume_count": 2,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 26291.510945,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COMMIT": {
+      "first_ms": 4751.588372,
+      "last_ms": 31042.502535,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 26290.914163,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "OMS_PREPARE": {
+      "first_ms": 4752.149554,
+      "last_ms": 5974.48177,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 1222.332216,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_PUBLISH": {
+      "first_ms": 14234.275738,
+      "last_ms": 27701.771898,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 13467.49616,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_CLOSE_DATA": {
+      "first_ms": 15985.669983,
+      "last_ms": 15995.727152,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 10.057169,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_WRITE": {
+      "first_ms": 15996.494173,
+      "last_ms": 27701.346395,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 11704.852222,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "STORE_B2_REFS": {
+      "first_ms": 22659.707347,
+      "last_ms": 22853.977,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 194.269653,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "STORE_B2_WRITE": {
+      "first_ms": 23021.680106,
+      "last_ms": 23648.558011,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 626.877905,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    }
+  },
+  "raw_sha256": "75a40bba416c73f68b6f4f78fc6300fe60572d0618073c657adae7d3d959df2b",
+  "receipt_sha256": "8b3781eb264d9100a6f4469d87887bf19b88ed58d397240937862e0c1d88c7b7",
+  "limits": "No causality from after-retirement success metadata. Original product Clock/30-second setting unchanged. Native physical/default/phase acceptance remains OPEN."
+}

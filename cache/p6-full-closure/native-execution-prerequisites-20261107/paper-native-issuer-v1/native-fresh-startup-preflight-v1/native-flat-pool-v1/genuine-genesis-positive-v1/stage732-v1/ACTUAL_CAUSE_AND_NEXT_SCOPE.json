@@ -1,0 +1,118 @@
+{
+  "utc": "2026-11-08T16:39:41.428811+00:00",
+  "native_result": "ROOT-G1-STAGE-C027-ARM CLEAN RED1/0PASS complete/removed;46.75s; no genuineG1PASS",
+  "head": "c027edf9b0cde547755149b5ce97e98448c032ab",
+  "original_production": "201c02504eb95fd88b16a7715120713a1aed4e35",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-STAGE-C027-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "b09d052d4bd636f183f318f57d03180d37078bfa2089630dc985568d554418a3",
+  "receipt_sha256": "1782547b9347c0637364c7244a188428954f2c67d1c7ae77ef836a5cd22ecd14",
+  "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY",
+  "bounded_events": 74,
+  "cap": 256,
+  "measured": {
+    "mark_age_at_original_capture_ns": 1131747049,
+    "capture_return_to_final_validate_start_ns": 3229756107,
+    "final_guard_monotonic_age_ns": 4363673621,
+    "final_guard_utc_age_ns": 4365552132,
+    "guard_maximum_ns": 4000000000,
+    "pause_bootstrap_to_refresh_start_ns": 87715186,
+    "all_sync_inclusive_ns": 22662655,
+    "dominant_non_additive_spans": [
+      {
+        "stage": "CORE_GENERATION",
+        "role": "bootstrap-task",
+        "start_ns": 5200664161,
+        "end_ns": 5242294923,
+        "inclusive_ns": 41630762
+      },
+      {
+        "stage": "DATA_HTTP_GATE",
+        "role": "worker",
+        "start_ns": 5252657197,
+        "end_ns": 6178822806,
+        "inclusive_ns": 926165609
+      },
+      {
+        "stage": "GENESIS",
+        "role": "bootstrap-task",
+        "start_ns": 6312577762,
+        "end_ns": 9312413172,
+        "inclusive_ns": 2999835410
+      },
+      {
+        "stage": "COMMIT",
+        "role": "bootstrap-task",
+        "start_ns": 6465477505,
+        "end_ns": 9078764541,
+        "inclusive_ns": 2613287036
+      },
+      {
+        "stage": "PREPARE_COMMIT",
+        "role": "bootstrap-task",
+        "start_ns": 6479690032,
+        "end_ns": 7132295303,
+        "inclusive_ns": 652605271
+      },
+      {
+        "stage": "CORE_GENERATION",
+        "role": "bootstrap-task",
+        "start_ns": 6573549722,
+        "end_ns": 6964778663,
+        "inclusive_ns": 391228941
+      },
+      {
+        "stage": "COMMIT_PENDING",
+        "role": "worker",
+        "start_ns": 7462178047,
+        "end_ns": 8642593075,
+        "inclusive_ns": 1180415028
+      },
+      {
+        "stage": "AFTER_FULL",
+        "role": "bootstrap-task",
+        "start_ns": 8644327410,
+        "end_ns": 9078681195,
+        "inclusive_ns": 434353785
+      },
+      {
+        "stage": "CORE_GENERATION",
+        "role": "bootstrap-task",
+        "start_ns": 8685829146,
+        "end_ns": 9076883208,
+        "inclusive_ns": 391054062
+      },
+      {
+        "stage": "CORE_GENERATION",
+        "role": "bootstrap-task",
+        "start_ns": 9352662317,
+        "end_ns": 9455313665,
+        "inclusive_ns": 102651348
+      }
+    ]
+  },
+  "causal_disposition": [
+    "Actual original post-cut production work consumes3.230s beforefinalvalidate: GENESIS3.000s inclusive/COMMIT2.613s inclusive; _commit_pending1.180s is largest measured leaf boundary. It includes derive/publish/pair internals not yet separatelymeasured. No exact leaf optimization is authorized by these aggregate timings alone.",
+    "The paused DATA peer is already1.132s old at cut, with original DATA HTTP gate0.926s. This fixture cost compounds real producerwork; it does not show every production deployment is over4s.",
+    "Moving pause only frombootstrap torefresh saves87.715ms, while observed final excess is363.674ms. That proposed trial is quantitatively insufficient evenbeforeunprofiled variability; do not implement it as a fix.",
+    "All original _sync calls total 22662655 ns inclusive. Nested spans are not added to parents. Prior configuration trust/cache remedy addresses the wrong measured stage here.",
+    "Original COMMIT and GENESIS returned before _core_generation530/final531 refusal. Keep physical accounting truth; this is not a FULL rollback or absentGENESIS claim. Runtime complete startup stillfailed."
+  ],
+  "proposed_precise_next_scope": {
+    "product_edit": "NONE until concrete expensive substage causal identified; C027 stays frozen",
+    "additional_test_only_measurement_nodes": [
+      "PaperFinancialRepository.propose -> original derive_financial",
+      "PaperFinancialRepository.publish_pending",
+      "PaperRiskRepository.publish_economic_pending",
+      "original trader_domain.paper_financial.encode_financial / policy_hash",
+      "original trader_domain.paper_ports.encode_transition / decode_transition",
+      "actual ExecutionStoreRuntime.configuration_generation callback vs outer _core_generation wait"
+    ],
+    "method": "Same original case/schedule/4s guard; fixed concrete original code refs. Aggregate counts and inclusive duration for hot codec calls by thread after actual bootstrap to avoid event overflow; existing coarse20 stages retained. Only byte lengths/scalars, no arguments/frame locals/policy/root/payload. No all-function profiler.",
+    "paths_for_root_release": [
+      "existing tests/unit/service/test_native_paper_fresh_bootstrap.py ONLY diagnostic helpers/imports; product201 exact"
+    ],
+    "alternative_fixture_scope_only_after_root_disposition": "A genuine final emitted-frame->actual native/raw reception acknowledgement can replace artificial fixed-period quiet wait; it must prove original producer/message/custody and adds no timestamp/root/guardchange. Not implemented or acceptanceclaimed.",
+    "next_product_scope_if_leaf_cause_proven": "Reviewable native initialGENESIS encode/derive/publication continuation on original oneWriter/FULL, preserving every original math, policy/currentness, receipt and legacy API; no generic cache or skipping validation."
+  },
+  "limits": "Observeroverhead explicit/inclusive; no speedup/pureCPU/fsync attribution inside1.180s without leafmeasurement; no sourcefix/phase/GR1 acceptance; no149/Serial mutation; Root B2diag ownsnextnative."
+}

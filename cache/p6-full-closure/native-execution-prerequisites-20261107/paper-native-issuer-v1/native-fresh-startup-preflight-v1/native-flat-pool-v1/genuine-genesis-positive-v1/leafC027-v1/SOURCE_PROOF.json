@@ -1,0 +1,41 @@
+{
+  "utc": "2026-11-08T16:48:33.123565+00:00",
+  "owner": "E11/e11_takeover/win-naji SAMEdiag201 G1",
+  "before_test": "c027edf9b0cde547755149b5ce97e98448c032ab",
+  "claim_before_source": "520da1d03db53fd6c36bf99e1ab606f9de6acb64",
+  "original_product": "201c02504eb95fd88b16a7715120713a1aed4e35",
+  "test_sha256": "f78e981cd025e8dd2d0e3a8b053437825df79150b331d4cc5d2743ef0067d6dd",
+  "whole_module_inverse": "EXACTC027 after ONLY two new helpers/five imports/one observercontext; every old helper including all20stage/cap256/peer scheduling bodies EXACT",
+  "all_case_oracles_schedule_4s_cleanup": "EXACTC027, no producer or fixture schedule fix",
+  "all_working_src_files_exact201": 747,
+  "fixed_leaf_targets": {
+    "PROPOSE": "PaperFinancialRepository.propose",
+    "DERIVE_FINANCIAL": "financial_codec.derive_financial",
+    "PUBLISH_FINANCIAL": "PaperFinancialRepository.publish_pending",
+    "PUBLISH_ECONOMIC": "PaperRiskRepository.publish_economic_pending",
+    "FINANCIAL_CODEC": "financial_codec.encode_financial",
+    "POLICY_HASH": "financial_codec.policy_hash",
+    "TRANSITION_ENCODE": "transition_codec.encode_transition",
+    "TRANSITION_DECODE": "transition_codec.decode_transition",
+    "STORE_GENERATION": "ExecutionStoreRuntime.configuration_generation"
+  },
+  "marker_codes": "original actual FinancialSource.bootstrap start / NativePaperFunding.capture return; only change diagnostic phase labels",
+  "collection": "no percall eventstream: START/RETURN aggregate by actualthreadid+prebootstrap/beforecut/aftercut; counts returned/inclusive/maxns. Nested times notsummable. ActualThreadIDs operationalDATA notActor authority.",
+  "bounds": {
+    "coarse_stages": 20,
+    "original_coarse_event_cap": 256,
+    "aggregate_key_cap": 256,
+    "pending_depth_cap": 16,
+    "overflow_or_unreturned": "UNKNOWN_OVERFLOW_OR_INCOMPLETE; no original exception swallowed or replaced"
+  },
+  "privacy": "no arguments/frame locals/policy/root/payload/bytes/privatepaths; fixedlabels/counts/times/threadID only",
+  "api": "same verified localSTART/RETURN only; no global eventmask/PY_UNWIND",
+  "native": "UNRUN ROOT-only after currentdefaultPG/sourcefreeze; previousC027 RED retained",
+  "checks": {
+    "FORMAT": "1 file reformatted",
+    "RUFF": "All checks passed!",
+    "MYPY": "Success: no issues found in 1 source file"
+  },
+  "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "phase_claim": "No genuineGR1PASS/S9/5-6acceptance; no149/Serial edits"
+}

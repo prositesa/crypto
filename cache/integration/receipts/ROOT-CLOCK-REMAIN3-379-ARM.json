@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock",
+ "label": "ROOT-CLOCK-REMAIN3-379-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CLOCK-REMAIN3-379-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+  "tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:26:48Z",
+  "head": "379fc9990f7ef89314d3045135fd4295dbd59025",
+  "tree": "573e6301a392f71ae3b106ea3d54d71937def468",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "109c1e55dc8cf6744ba95df54f70320d94606fe2d5dabea820cad6cfcd6b7e5d"
+ },
+ "after": {
+  "utc": "2026-11-08T16:28:30Z",
+  "head": "379fc9990f7ef89314d3045135fd4295dbd59025",
+  "tree": "573e6301a392f71ae3b106ea3d54d71937def468",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "109c1e55dc8cf6744ba95df54f70320d94606fe2d5dabea820cad6cfcd6b7e5d"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-CLOCK-REMAIN3-379-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 3}; .cache/linux-gate/ROOT-CLOCK-REMAIN3-379-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

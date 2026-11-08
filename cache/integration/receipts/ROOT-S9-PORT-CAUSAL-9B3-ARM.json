@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-PORT-CAUSAL-9B3-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-PORT-CAUSAL-9B3-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_initial_port_custody.py::test_started_runtime_refuses_unissued_flat_ports_before_any_callback"
+ ],
+ "before": {
+  "utc": "2026-11-08T17:00:32Z",
+  "head": "9b3c7c3a3f7642520054b4766cc8f5fe10d26ad4",
+  "tree": "1c63da7b8ed7b0ed1dcb13c6079f7dc3783a1fd3",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "7e6cc3ce765ce7198e59b2d18372584beb663f0b05d2010987b250ba0e4421ce"
+ },
+ "after": {
+  "utc": "2026-11-08T17:01:02Z",
+  "head": "9b3c7c3a3f7642520054b4766cc8f5fe10d26ad4",
+  "tree": "1c63da7b8ed7b0ed1dcb13c6079f7dc3783a1fd3",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "7e6cc3ce765ce7198e59b2d18372584beb663f0b05d2010987b250ba0e4421ce"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 4",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest collect in leg A: tests/unit/service/test_native_paper_initial_port_custody.py",
+  "RED ROOT-S9-PORT-CAUSAL-9B3-ARM: router pytest-A: 3 strict finding(s); pytest-A {'collect': 1}; .cache/linux-gate/ROOT-S9-PORT-CAUSAL-9B3-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

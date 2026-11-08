@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "Found 1 error (1 fixed, 0 remaining).\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "test_sha256": "a80d7990235869de06c6ebf30628adc5e5c9f9e01128c5ec43a0fbccbb588a47",
+  "product": "ALLsrc EXACTd073/no remedy yet",
+  "selector": "tests/unit/service/test_native_paper_initial_port_custody.py::test_started_runtime_refuses_unissued_flat_ports_before_any_callback",
+  "native": "UNRUN beforeproductfix",
+  "prep_failures": "fixtureimport styleprepREDs preserved; originalfixture explicit module attribute binding/actual installedpytest parsefactories confirmed. No setup/payload/assertion or rule waiver."
+}

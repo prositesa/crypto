@@ -1,0 +1,22 @@
+{
+  "scope": "HOST_METADATA_ONLY exact actual _Surface declaration AST +stdlib decorators; no Risk/Sys/Store imports or native acceptance",
+  "source_head": "9b3c7c3a3f7642520054b4766cc8f5fe10d26ad4",
+  "source_sha256": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
+  "declaration_ast_sha256": "c4f75ccc5ef25175038d50cf7c011e1a45982bedc06e6984a059129be4245845",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "before": {
+    "ok": false,
+    "type": "TypeError",
+    "error": "non-default argument 'slots' follows default argument 'mro'"
+  },
+  "after": {
+    "ok": true,
+    "actual_fields": [
+      "cls",
+      "mro",
+      "slots",
+      "functions"
+    ],
+    "mro_value_is_original_tuple": true
+  }
+}

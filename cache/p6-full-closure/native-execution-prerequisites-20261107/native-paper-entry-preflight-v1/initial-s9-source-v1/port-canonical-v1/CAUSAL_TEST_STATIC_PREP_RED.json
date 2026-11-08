@@ -1,0 +1,38 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 1,
+    "stdout": "useless-import-alias: Import alias does not rename original package\n  --> tests\\unit\\service\\test_native_paper_initial_port_custody.py:12:5\n   |\n10 | )\n11 | from tests.unit.risk.test_native_paper_prepared_entry import (\n12 |     financial_case as financial_case,\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n13 | )\n14 | from trader.store.repos.base import RepositoryError\n   |\nhelp: Remove import alias\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  }
+]

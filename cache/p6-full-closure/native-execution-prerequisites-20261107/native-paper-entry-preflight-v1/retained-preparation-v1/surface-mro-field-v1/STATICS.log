@@ -1,0 +1,1309 @@
+All checks passed!
+unformatted: File would be reformatted
+   --> src\trader\risk\paper_prepared.py:1:79
+    |
+    - """Retained PAPER preparation; a lease on original DATA, never TX1 permission.
+    -
+    - The canonical runtime completion captures storage and original functions before
+    - any consumer can bind them. No Sys import, donor callback or mutable declaration
+    - can install a producer here. New preparation requires the original Store-backed
+    - Runtime origin; the legacy direct-Paper Runtime API is unchanged.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - # Concrete original PAPER owner/lease pins; no structural port grants.
+    - # ruff: noqa: SLF001
+    - import asyncio
+    - import sys
+    - import weakref
+    - from contextlib import asynccontextmanager
+    - from dataclasses import dataclass, field, replace
+    - from threading import get_ident
+    - from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
+    - from typing import TYPE_CHECKING, cast
+    -
+    - from trader.risk.memory_store import (
+    -     DecisionReceipt,
+    -     EvaluationRequest,
+    -     InvalidCommit,
+    -     RecheckRequest,
+    -     _model,
+    -     _spec,
+    - )
+    - from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
+    - from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
+    - from trader.risk.prepared import _fingerprint
+    - from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
+    - from trader_domain.risk_ports import GateAnswer
+    -
+    - if TYPE_CHECKING:
+    -     from collections.abc import AsyncIterator, Callable
+    -
+    -     from trader.risk.engine import RiskEngine
+    -     from trader_domain.clock import Clock
+    -     from trader_domain.risk_reservations import ReservationSpec
+    -
+    - _ABSENT = object()
+    -
+    -
+    - @dataclass(frozen=True, slots=True, weakref_slot=True)
+    - class _Surface:
+    -     cls: type[object]
+    -     mro: tuple[type[object], ...] = field()
+    -     slots: tuple[tuple[str, object], ...]
+    -     functions: tuple[tuple[FunctionType, object, object], ...]
+    -
+    -     def check(self) -> None:
+    -         if (
+    -             self.cls.__mro__ != self.mro
+    -             or any(vars(self.cls).get(name, _ABSENT) is not value for name, value in self.slots)
+    -             or any(
+    -                 fn.__code__ is not code or fn.__globals__ is not namespace
+    -                 for fn, code, namespace in self.functions
+    -             )
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED")
+    -
+    -
+    - def _surface(cls: type[object], fields: tuple[str, ...] = ()) -> _Surface:
+    -     names = set(fields) | set(cast("tuple[str, ...]", vars(cls).get("__static_attributes__", ())))
+    -     names.update(
+    -         ("__dict__", "__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+    -     )
+    -     functions = []
+    -     for name, value in vars(cls).items():
+    -         if isinstance(
+    -             value,
+    -             (
+    -                 FunctionType,
+    -                 property,
+    -                 classmethod,
+    -                 staticmethod,
+    -                 GetSetDescriptorType,
+    -                 MemberDescriptorType,
+    -             ),
+    -         ):
+    -             names.add(name)
+    -             fn = (
+    -                 value.fget
+    -                 if isinstance(value, property)
+    -                 else (value.__func__ if isinstance(value, (classmethod, staticmethod)) else value)
+    -             )
+    -             if type(fn) is FunctionType:
+    -                 functions.append((fn, fn.__code__, fn.__globals__))
+    -     return _Surface(
+    -         cls,
+    -         cls.__mro__,
+    -         tuple((name, vars(cls).get(name, _ABSENT)) for name in sorted(names)),
+    -         tuple(functions),
+    -     )
+    -
+    -
+    - def _module(name: str) -> ModuleType:
+    -     module = sys.modules.get(name)
+    -     if type(module) is not ModuleType:
+    -         raise InvalidCommit("PAPER_PREPARATION_CANONICAL_MODULE_REQUIRED")
+    -     return module
+    -
+    -
+    - @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+    - class _RuntimeMetadata:
+    -     runtime: _Surface
+    -     settings: _Surface
+    -     storage: GetSetDescriptorType
+    -     get: FunctionType
+    -     values: MemberDescriptorType
+    -     versions: MemberDescriptorType
+    -     key: object
+    -     declaration: object
+    -     started: FunctionType
+    -     store: FunctionType
+    -     store_origin: FunctionType
+    -
+    -     def check(self) -> None:
+    -         module = _module("trader.sys.service.paper_runtime")
+    -         settings = _module("trader.config.settings")
+    -         if (
+    -             not _runtime_metadata_issued(self)
+    -             or vars(module).get("_NATIVE_PAPER_PREPARATION_METADATA") is not self
+    -             or vars(module).get("NativePaperRuntime") is not self.runtime.cls
+    -             or vars(module).get("_NATIVE_FLAT_RUNTIME_DECLARATION") is not self.declaration
+    -             or vars(module).get("_REQUIRE_STORE_ORIGIN") is not self.store_origin
+    -             or vars(settings).get("Settings") is not self.settings.cls
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED")
+    -         self.runtime.check()
+    -         self.settings.check()
+    -
+    -
+    - def _capture_runtime_declaration() -> _RuntimeMetadata:
+    -     """Zero-argument defining-module completion, not caller registration."""
+    -     module = _module("trader.sys.service.paper_runtime")
+    -     namespace = vars(module)
+    -     if "_NATIVE_PAPER_PREPARATION_METADATA" in namespace:
+    -         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_ALREADY_COMPLETED")
+    -     cls = namespace.get("NativePaperRuntime")
+    -     settings = vars(_module("trader.config.settings")).get("Settings")
+    -     if type(cls) is not type or type(settings) is not type:
+    -         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_REQUIRED")
+    -     declaration = namespace.get("_NATIVE_FLAT_RUNTIME_DECLARATION")
+    -     if type(declaration) is not tuple or declaration[0] is not cls:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_DECLARATION_REQUIRED")
+    -     storage, started = vars(cls).get("__dict__"), vars(cls).get("require_started_repository")
+    -     store = vars(cls).get("require_configuration_store")
+    -     store_origin = namespace.get("_REQUIRE_STORE_ORIGIN")
+    -     get = vars(settings).get("get")
+    -     values, versions = vars(settings).get("values"), vars(settings).get("versions")
+    -     keys = namespace.get("PHASE_5_JOURNAL_KEYS")
+    -     if (
+    -         type(storage) is not GetSetDescriptorType
+    -         or storage.__objclass__ is not cls
+    -         or type(started) is not FunctionType
+    -         or started.__globals__ is not namespace
+    -         or type(store) is not FunctionType
+    -         or store.__globals__ is not namespace
+    -         or type(store_origin) is not FunctionType
+    -         or store_origin.__globals__ is not namespace
+    -         or type(get) is not FunctionType
+    -         or get.__globals__ is not vars(_module("trader.config.settings"))
+    -         or type(values) is not MemberDescriptorType
+    -         or type(versions) is not MemberDescriptorType
+    -         or type(keys) is not tuple
+    -     ):
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+    -     candidates = [key for key in keys if key.name == "exec.journal.db_timeout_ms"]
+    -     if len(candidates) != 1:
+    -         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_REQUIRED")
+    -     surface = _surface(cls)
+    -     surface = replace(
+    -         surface,
+    -         functions=(
+    -             *surface.functions,
+    -             (store_origin, store_origin.__code__, store_origin.__globals__),
+    -         ),
+    -     )
+    -     return _RuntimeMetadata(
+    -         surface,
+    -         _surface(settings),
+    -         storage,
+    -         get,
+    -         values,
+    -         versions,
+    -         candidates[0],
+    -         declaration,
+    -         started,
+    -         store,
+    -         store_origin,
+    -     )
+    -
+    -
+    - def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, object]:
+    -     metadata.check()
+    -     if type(runtime) is not metadata.runtime.cls:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RUNTIME_REQUIRED")
+    -     storage: object = metadata.storage.__get__(runtime, metadata.runtime.cls)
+    -     if type(storage) is not dict:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+    -     # Original methods may bind other original self methods internally. Reject
+    -     # instance shadows BEFORE invoking even the captured outer method.
+    -     for name, original in metadata.runtime.slots:
+    -         if name in storage and isinstance(
+    -             original,
+    -             (
+    -                 FunctionType,
+    -                 property,
+    -                 classmethod,
+    -                 staticmethod,
+    -                 GetSetDescriptorType,
+    -                 MemberDescriptorType,
+    -             ),
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METHOD_SHADOW_REFUSED")
+    -     return storage
+    -
+    -
+    - def _make_runtime_declaration() -> tuple[
+    -     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]
+    - ]:
+    -     # Closed successful defining-completion origins, not a public register(type,
+    -     # callbacks) hook. A separately constructed capsule has no issued origin.
+    -     issued: weakref.WeakSet[_RuntimeMetadata] = weakref.WeakSet()
+    -
+    -     def declare() -> _RuntimeMetadata:
+    -         result = _capture_runtime_declaration()
+    -         issued.add(result)
+    -         return result
+    -
+    -     def contains(metadata: _RuntimeMetadata) -> bool:
+    -         return metadata in issued
+    -
+    -     return declare, contains
+    -
+    -
+    - _declare_native_paper_preparation_runtime, _runtime_metadata_issued = _make_runtime_declaration()
+    -
+    -
+    - @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+    - class _EngineMetadata:
+    -     surface: _Surface
+    -     retained: FunctionType
+    -
+    -     def check(self, engine: object) -> None:
+    -         # No surface/retained field or callback is trusted merely because an
+    -         # exact-class shell was placed in the mutable canonical module slot.
+    -         origin = _engine_metadata_origin(self)
+    -         if origin is None:
+    -             raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+    -         surface, retained = origin
+    -         if (
+    -             vars(_EngineMetadata).get("surface") is not _ENGINE_SURFACE_SLOT
+    -             or vars(_EngineMetadata).get("retained") is not _ENGINE_RETAINED_SLOT
+    -             or _ENGINE_SURFACE_SLOT.__get__(self, _EngineMetadata) is not surface
+    -             or _ENGINE_RETAINED_SLOT.__get__(self, _EngineMetadata) is not retained
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_ENGINE_METADATA_CHANGED")
+    -         module = _module("trader.risk.engine")
+    -         if (
+    -             vars(module).get("_NATIVE_PAPER_ENTRY_PREPARATION") is not self
+    -             or vars(module).get("RiskEngine") is not surface.cls
+    -             or type(engine) is not surface.cls
+    -             or dict(surface.slots).get("_retained_entry_root") is not retained
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+    -         surface.check()
+    -
+    -
+    - _ENGINE_SURFACE_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["surface"])
+    - _ENGINE_RETAINED_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["retained"])
+    - _ENGINE_METADATA_CHECK = _EngineMetadata.check
+    -
+    -
+    - def _declare_native_paper_entry_engine() -> _EngineMetadata:
+    -     module = _module("trader.risk.engine")
+    -     if "_NATIVE_PAPER_ENTRY_PREPARATION" in vars(module):
+    -         raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
+    -     cls = vars(module).get("RiskEngine")
+    -     if type(cls) is not type:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+    -     retained = vars(cls).get("_retained_entry_root")
+    -     if type(retained) is not FunctionType or retained.__globals__ is not vars(module):
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
+    -     surface = _surface(cls)
+    -     if dict(surface.slots).get("_retained_entry_root") is not retained:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
+    -     return _EngineMetadata(surface, retained)
+    -
+    -
+    - def _make_engine_completion() -> tuple[
+    -     Callable[[], _EngineMetadata], Callable[[_EngineMetadata], tuple[_Surface, FunctionType] | None]
+    - ]:
+    -     # Only this zero-argument defining completion mints an origin. Weak values
+    -     # avoid a registry->function globals->canonical capsule key cycle.
+    -     issued: weakref.WeakKeyDictionary[
+    -         _EngineMetadata,
+    -         tuple[weakref.ReferenceType[_Surface], weakref.ReferenceType[FunctionType]],
+    -     ] = weakref.WeakKeyDictionary()
+    -     constructor = _declare_native_paper_entry_engine
+    -     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+    -     completed = False
+    -
+    -     def complete() -> _EngineMetadata:
+    -         nonlocal completed
+    -         if (
+    -             completed
+    -             or constructor.__code__ is not code
+    -             or constructor.__globals__ is not namespace
+    -             or namespace.get("_declare_native_paper_entry_engine") is not constructor
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
+    -         completed = True
+    -         result: _EngineMetadata = constructor()
+    -         if type(result) is not metadata_type:
+    -             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_METADATA_REQUIRED")
+    -         surface = _ENGINE_SURFACE_SLOT.__get__(result, metadata_type)
+    -         retained = _ENGINE_RETAINED_SLOT.__get__(result, metadata_type)
+    -         issued[result] = (weakref.ref(surface), weakref.ref(retained))
+    -         return result
+    -
+    -     def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:
+    -         if type(metadata) is not metadata_type:
+    -             return None
+    -         captured = issued.get(metadata)
+    -         if captured is None:
+    -             return None
+    -         surface, retained = captured[0](), captured[1]()
+    -         return None if surface is None or retained is None else (surface, retained)
+    -
+    -     return complete, origin
+    -
+    -
+    - _complete_native_paper_entry_engine, _engine_metadata_origin = _make_engine_completion()
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class _Capture:
+    -     engine: RiskEngine
+    -     engine_metadata: _EngineMetadata
+    -     repository: NativePaperRiskRepository
+    -     runtime: object
+    -     metadata: _RuntimeMetadata
+    -     storage: dict[str, object]
+    -     pins: tuple[tuple[str, object], ...]
+    -     backend: object
+    -     publisher: NativePaperPublisher
+    -     writer: object
+    -     clock: Clock
+    -     configuration: object
+    -     configuration_owner: NativePaperConfigurationOwner
+    -     controller: object
+    -     root: object
+    -     intent: TradeIntent
+    -     known: DecisionReceipt
+    -     fingerprint: str
+    -     task: weakref.ReferenceType[asyncio.Task[object]]
+    -     thread: int
+    -     deadline: int
+    -
+    -     def check(self, *, current: bool = False) -> None:
+    -         _ENGINE_METADATA_CHECK(self.engine_metadata, self.engine)
+    -         self.metadata.check()
+    -         raw: object = _runtime_storage(self.metadata, self.runtime)
+    -         if raw is not self.storage or any(
+    -             self.storage.get(name, _ABSENT) is not value for name, value in self.pins
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_STORAGE_CHANGED")
+    -         repository = self.repository
+    -         if (
+    -             self.engine._repository is not repository
+    -             or asyncio.current_task() is not self.task()
+    -             or get_ident() != self.thread
+    -             or repository._closed
+    -             or repository._store is not self.backend
+    -             or repository._publisher is not self.publisher
+    -             or repository._original_publisher is not self.publisher
+    -             or repository._store._writer is not self.writer
+    -             or repository._store._clock is not self.clock
+    -             or repository._configuration is not self.configuration
+    -             or repository._clock_controller is not self.controller
+    -             or self.storage.get("_backend") is not self.backend
+    -             or self.storage.get("repository") is not repository
+    -             or self.storage.get("_startup_result") is not repository
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_LEASE_CHANGED")
+    -         self.metadata.started(self.runtime)
+    -         if self.metadata.store(self.runtime) is not self.storage.get("_store"):
+    -             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
+    -         if (
+    -             _configuration_association(self.metadata, self.storage, repository, self.runtime)
+    -             is not self.configuration_owner
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_OWNER_CHANGED")
+    -         _PUBLISHER_SURFACE.check()
+    -         _PUBLISHER_CHECK(self.publisher, repository)
+    -         repository._store.check_metadata()
+    -         if _fingerprint(self.known) != self.fingerprint or self.known.request.intent != self.intent:
+    -             raise InvalidCommit("PAPER_PREPARATION_RETAINED_RECEIPT_CHANGED")
+    -         if current and (
+    -             repository._capture_root() is not self.root
+    -             or self.clock.monotonic_ns() >= self.deadline
+    -         ):
+    -             raise InvalidCommit("PAPER_PREPARATION_CURRENT_ROOT_OR_DEADLINE_CHANGED")
+    -
+    -
+    - # Values contain no prepared-object or strong Task reference. A Task's frame may
+    - # own its lease, so retaining that Task here would create an immortal registry cycle.
+    - _LEASES: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}
+    -
+    -
+    - @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+    - class NativePaperPreparedEntry:
+    -     """Original retained answer under one admission lease; not a FULL receipt."""
+    -
+    -     def __init__(self) -> None:
+    -         raise InvalidCommit("PAPER_PREPARATION_CLOSED_ISSUER_REQUIRED")
+    -
+    -     def _capture(self) -> _Capture:
+    -         _PREPARED_SURFACE.check()
+    -         item = _LEASES.get(id(self))
+    -         if type(self) is not NativePaperPreparedEntry or item is None or item[0]() is not self:
+    -             raise InvalidCommit("PAPER_PREPARATION_UNISSUED_OR_RETIRED")
+    -         item[1].check()
+    -         return item[1]
+    -
+    -     @property
+    -     def intent(self) -> TradeIntent:
+    -         return _model(TradeIntent, _prepared_capture(self).intent)
+    -
+    -     @property
+    -     def answer(self) -> GateAnswer:
+    -         return _model(GateAnswer, _prepared_capture(self).known.answer)
+    -
+    -     @property
+    -     def reservation_spec(self) -> ReservationSpec | None:
+    -         known = _prepared_capture(self).known
+    -         if known.answer.approval is None:
+    -             return None
+    -         matches = [
+    -             item.spec
+    -             for item in known.ledger_after.items
+    -             if item.spec.original.reservation_id == known.answer.approval.reservation_id
+    -         ]
+    -         if len(matches) != 1:
+    -             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RESERVATION_REQUIRED")
+    -         return _spec(matches[0])
+    -
+    -     def check_current(self) -> None:
+    -         """Pre-effect validation, distinct from reading the immutable retained DATA."""
+    -         _prepared_capture(self).check(current=True)
+    -
+    -
+    - def _configuration_association(
+    -     metadata: _RuntimeMetadata,
+    -     storage: dict[str, object],
+    -     repository: NativePaperRiskRepository,
+    -     runtime: object,
+    - ) -> NativePaperConfigurationOwner:
+    -     """Existing original configured-source metadata only; never Core I/O/ACTIVE."""
+    -     configured = repository._paper_configurations.get(RiskBook.PAPER)
+    -     source = storage.get("_configuration_load")
+    -     if (
+    -         type(configured) is not NativePaperConfigurationOwner
+    -         or configured._closed
+    -         or configured._repository is not repository
+    -         or configured._source is not source
+    -         or configured._epoch is not repository._configuration
+    -     ):
+    -         raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_ASSOCIATION_REQUIRED")
+    -     capsule = _native_configuration_source(source)
+    -     original_runtime = cast("Callable[[object], object]", capsule["runtime"])(source)
+    -     original_repository = cast("Callable[[object], object]", capsule["repository"])(source)
+    -     historical = cast("Callable[[object], object]", capsule["historical_settings"])(source)
+    -     if (
+    -         original_runtime is not runtime
+    -         or original_repository is not repository
+    -         or type(historical) is not metadata.settings.cls
+    -         or metadata.values.__get__(historical, type(historical)) != storage.get("_values")
+    -         or metadata.versions.__get__(historical, type(historical)) != storage.get("_versions")
+    -         or metadata.get(historical, metadata.key) != storage.get("_read_wait")
+    -     ):
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CONFIGURATION_SETTINGS_REQUIRED")
+    -     return configured
+    -
+    -
+    - def _runtime_capture(
+    -     repository: NativePaperRiskRepository,
+    - ) -> tuple[
+    -     object,
+    -     _RuntimeMetadata,
+    -     dict[str, object],
+    -     Clock,
+    -     int,
+    -     tuple[tuple[str, object], ...],
+    -     NativePaperPublisher,
+    -     NativePaperConfigurationOwner,
+    - ]:
+    -     publisher = repository._original_publisher
+    -     if type(publisher) is not NativePaperPublisher or repository._publisher is not publisher:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_PUBLISHER_REQUIRED")
+    -     _PUBLISHER_SURFACE.check()
+    -     runtime: object = _PUBLISHER_SOURCE.__get__(publisher, NativePaperPublisher)
+    -     runtime_metadata = vars(_module("trader.sys.service.paper_runtime")).get(
+    -         "_NATIVE_PAPER_PREPARATION_METADATA"
+    -     )
+    -     if type(runtime_metadata) is not _RuntimeMetadata:
+    -         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
+    -     storage = _runtime_storage(runtime_metadata, runtime)
+    -     if storage.get("_loop") is not asyncio.get_running_loop():
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")
+    -     settings = storage.get("_settings")
+    -     if type(settings) is not runtime_metadata.settings.cls:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_SETTINGS_REQUIRED")
+    -     if runtime_metadata.values.__get__(settings, type(settings)) is not storage.get(
+    -         "_values"
+    -     ) or runtime_metadata.versions.__get__(settings, type(settings)) is not storage.get(
+    -         "_versions"
+    -     ):
+    -         raise InvalidCommit("PAPER_PREPARATION_SETTINGS_GENERATION_CHANGED")
+    -     wait: object = runtime_metadata.get(settings, runtime_metadata.key)
+    -     if type(wait) is not int or wait <= 0 or storage.get("_read_wait") != wait:
+    -         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_CHANGED")
+    -     runtime_metadata.started(runtime)
+    -     if runtime_metadata.store(runtime) is not storage.get("_store"):
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_REQUIRED")
+    -     _PUBLISHER_CHECK(publisher, repository)
+    -     clock = cast("Clock", repository._store._clock)
+    -     pins = tuple(
+    -         (name, storage.get(name, _ABSENT))
+    -         for name in (
+    -             "_configuration_load",
+    -             "_loop",
+    -             "_settings",
+    -             "_values",
+    -             "_versions",
+    -             "_read_wait",
+    -             "_clock",
+    -             "_paper",
+    -             "_writer",
+    -             "_paper_origin",
+    -             "_store",
+    -             "_store_paper_origin",
+    -         )
+    -     )
+    -     configured = _configuration_association(runtime_metadata, storage, repository, runtime)
+    -     return runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured
+    -
+    -
+    - @asynccontextmanager
+    - async def _prepare_native_paper_entry(
+    -     engine: RiskEngine, intent: TradeIntent
+    - ) -> AsyncIterator[NativePaperPreparedEntry]:
+    -     metadata = vars(_module("trader.risk.engine")).get("_NATIVE_PAPER_ENTRY_PREPARATION")
+    -     if type(metadata) is not _EngineMetadata:
+    -         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+    -     _ENGINE_METADATA_CHECK(metadata, engine)
+    -     repository = engine._repository
+    -     if type(repository) is not NativePaperRiskRepository:
+    -         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_NATIVE_OWNER_REQUIRED")
+    -     original = _model(TradeIntent, intent)
+    -     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
+    -         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
+    -     runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured = _runtime_capture(
+    -         repository
+    -     )
+    -     deadline = clock.monotonic_ns() + wait * 1_000_000
+    -     backend, writer = repository._store, repository._store._writer
+    -     configuration, controller = repository._configuration, repository._clock_controller
+    -     task = asyncio.current_task()
+    -     if task is None:
+    -         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
+    -     async with asyncio.timeout(wait / 1000) as observation:
+    -         async with repository.admission(RiskBook.PAPER):
+    -             _ENGINE_METADATA_CHECK(metadata, engine)
+    -             runtime_metadata.check()
+    -             # The original Store witness itself requires the SAME observed startup.
+    -             if runtime_metadata.store(runtime) is not storage.get("_store"):
+    -                 raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
+    -             if (
+    -                 engine._repository is not repository
+    -                 or repository._store is not backend
+    -                 or repository._publisher is not publisher
+    -                 or repository._original_publisher is not publisher
+    -                 or repository._configuration is not configuration
+    -                 or repository._clock_controller is not controller
+    -                 or _configuration_association(runtime_metadata, storage, repository, runtime)
+    -                 is not configured
+    -             ):
+    -                 raise InvalidCommit("PAPER_PREPARATION_OWNER_CHANGED_DURING_ADMISSION")
+    -             known = repository.lookup(EvaluationRequest(original))
+    -             while known is not None:
+    -                 following = repository.lookup(
+    -                     RecheckRequest(original, known.records[-1].record_hash)
+    -                 )
+    -                 if following is None:
+    -                     break
+    -                 known = following
+    -             if known is None:
+    -                 raise InvalidCommit("PAPER_PREPARATION_RETAINED_COMMITTED_RECEIPT_REQUIRED")
+    -             root = repository._capture_root()
+    -             if known.answer.approval is not None:
+    -                 root = await metadata.retained(engine, original, known)
+    -             capture = _Capture(
+    -                 engine,
+    -                 metadata,
+    -                 repository,
+    -                 runtime,
+    -                 runtime_metadata,
+    -                 storage,
+    -                 pins,
+    -                 backend,
+    -                 publisher,
+    -                 writer,
+    -                 clock,
+    -                 configuration,
+    -                 configured,
+    -                 controller,
+    -                 root,
+    -                 original,
+    -                 known,
+    -                 _fingerprint(known),
+    -                 weakref.ref(task),
+    -                 get_ident(),
+    -                 deadline,
+    -             )
+    -             capture.check(current=True)
+    -             entry = object.__new__(NativePaperPreparedEntry)
+    -             identity = id(entry)
+    -             reference = weakref.ref(entry, lambda _ref: _LEASES.pop(identity, None))
+    -             _LEASES[identity] = (reference, capture)
+    -             # The observation completed. Its immutable pre-effect horizon remains
+    -             # captured; it must not cancel arbitrary caller work after yielding.
+    -             observation.reschedule(None)
+    -             try:
+    -                 yield entry
+    -             finally:
+    -                 item = _LEASES.get(identity)
+    -                 if item is not None and item[0] is reference:
+    -                     del _LEASES[identity]
+    -
+    -
+    - _PREPARED_SURFACE = _surface(NativePaperPreparedEntry)
+    - _prepared_capture = NativePaperPreparedEntry._capture
+    -
+    - _PUBLISHER_SURFACE = _surface(NativePaperPublisher)
+    - _PUBLISHER_CHECK = NativePaperPublisher.check
+    - _PUBLISHER_SOURCE = cast("MemberDescriptorType", vars(NativePaperPublisher)["_source"])
+1   + """Retained PAPER preparation; a lease on original DATA, never TX1 permission.
+2   +
+3   + The canonical runtime completion captures storage and original functions before
+4   + any consumer can bind them. No Sys import, donor callback or mutable declaration
+5   + can install a producer here. New preparation requires the original Store-backed
+6   + Runtime origin; the legacy direct-Paper Runtime API is unchanged.
+7   + """
+8   +
+9   + from __future__ import annotations
+10  +
+11  + # Concrete original PAPER owner/lease pins; no structural port grants.
+12  + # ruff: noqa: SLF001
+13  + import asyncio
+14  + import sys
+15  + import weakref
+16  + from contextlib import asynccontextmanager
+17  + from dataclasses import dataclass, field, replace
+18  + from threading import get_ident
+19  + from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
+20  + from typing import TYPE_CHECKING, cast
+21  +
+22  + from trader.risk.memory_store import (
+23  +     DecisionReceipt,
+24  +     EvaluationRequest,
+25  +     InvalidCommit,
+26  +     RecheckRequest,
+27  +     _model,
+28  +     _spec,
+29  + )
+30  + from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
+31  + from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
+32  + from trader.risk.prepared import _fingerprint
+33  + from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
+34  + from trader_domain.risk_ports import GateAnswer
+35  +
+36  + if TYPE_CHECKING:
+37  +     from collections.abc import AsyncIterator, Callable
+38  +
+39  +     from trader.risk.engine import RiskEngine
+40  +     from trader_domain.clock import Clock
+41  +     from trader_domain.risk_reservations import ReservationSpec
+42  +
+43  + _ABSENT = object()
+44  +
+45  +
+46  + @dataclass(frozen=True, slots=True, weakref_slot=True)
+47  + class _Surface:
+48  +     cls: type[object]
+49  +     mro: tuple[type[object], ...] = field()
+50  +     slots: tuple[tuple[str, object], ...]
+51  +     functions: tuple[tuple[FunctionType, object, object], ...]
+52  +
+53  +     def check(self) -> None:
+54  +         if (
+55  +             self.cls.__mro__ != self.mro
+56  +             or any(vars(self.cls).get(name, _ABSENT) is not value for name, value in self.slots)
+57  +             or any(
+58  +                 fn.__code__ is not code or fn.__globals__ is not namespace
+59  +                 for fn, code, namespace in self.functions
+60  +             )
+61  +         ):
+62  +             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED")
+63  +
+64  +
+65  + def _surface(cls: type[object], fields: tuple[str, ...] = ()) -> _Surface:
+66  +     names = set(fields) | set(cast("tuple[str, ...]", vars(cls).get("__static_attributes__", ())))
+67  +     names.update(
+68  +         ("__dict__", "__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+69  +     )
+70  +     functions = []
+71  +     for name, value in vars(cls).items():
+72  +         if isinstance(
+73  +             value,
+74  +             (
+75  +                 FunctionType,
+76  +                 property,
+77  +                 classmethod,
+78  +                 staticmethod,
+79  +                 GetSetDescriptorType,
+80  +                 MemberDescriptorType,
+81  +             ),
+82  +         ):
+83  +             names.add(name)
+84  +             fn = (
+85  +                 value.fget
+86  +                 if isinstance(value, property)
+87  +                 else (value.__func__ if isinstance(value, (classmethod, staticmethod)) else value)
+88  +             )
+89  +             if type(fn) is FunctionType:
+90  +                 functions.append((fn, fn.__code__, fn.__globals__))
+91  +     return _Surface(
+92  +         cls,
+93  +         cls.__mro__,
+94  +         tuple((name, vars(cls).get(name, _ABSENT)) for name in sorted(names)),
+95  +         tuple(functions),
+96  +     )
+97  +
+98  +
+99  + def _module(name: str) -> ModuleType:
+100 +     module = sys.modules.get(name)
+101 +     if type(module) is not ModuleType:
+102 +         raise InvalidCommit("PAPER_PREPARATION_CANONICAL_MODULE_REQUIRED")
+103 +     return module
+104 +
+105 +
+106 + @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+107 + class _RuntimeMetadata:
+108 +     runtime: _Surface
+109 +     settings: _Surface
+110 +     storage: GetSetDescriptorType
+111 +     get: FunctionType
+112 +     values: MemberDescriptorType
+113 +     versions: MemberDescriptorType
+114 +     key: object
+115 +     declaration: object
+116 +     started: FunctionType
+117 +     store: FunctionType
+118 +     store_origin: FunctionType
+119 +
+120 +     def check(self) -> None:
+121 +         module = _module("trader.sys.service.paper_runtime")
+122 +         settings = _module("trader.config.settings")
+123 +         if (
+124 +             not _runtime_metadata_issued(self)
+125 +             or vars(module).get("_NATIVE_PAPER_PREPARATION_METADATA") is not self
+126 +             or vars(module).get("NativePaperRuntime") is not self.runtime.cls
+127 +             or vars(module).get("_NATIVE_FLAT_RUNTIME_DECLARATION") is not self.declaration
+128 +             or vars(module).get("_REQUIRE_STORE_ORIGIN") is not self.store_origin
+129 +             or vars(settings).get("Settings") is not self.settings.cls
+130 +         ):
+131 +             raise InvalidCommit("PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED")
+132 +         self.runtime.check()
+133 +         self.settings.check()
+134 +
+135 +
+136 + def _capture_runtime_declaration() -> _RuntimeMetadata:
+137 +     """Zero-argument defining-module completion, not caller registration."""
+138 +     module = _module("trader.sys.service.paper_runtime")
+139 +     namespace = vars(module)
+140 +     if "_NATIVE_PAPER_PREPARATION_METADATA" in namespace:
+141 +         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_ALREADY_COMPLETED")
+142 +     cls = namespace.get("NativePaperRuntime")
+143 +     settings = vars(_module("trader.config.settings")).get("Settings")
+144 +     if type(cls) is not type or type(settings) is not type:
+145 +         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_REQUIRED")
+146 +     declaration = namespace.get("_NATIVE_FLAT_RUNTIME_DECLARATION")
+147 +     if type(declaration) is not tuple or declaration[0] is not cls:
+148 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_DECLARATION_REQUIRED")
+149 +     storage, started = vars(cls).get("__dict__"), vars(cls).get("require_started_repository")
+150 +     store = vars(cls).get("require_configuration_store")
+151 +     store_origin = namespace.get("_REQUIRE_STORE_ORIGIN")
+152 +     get = vars(settings).get("get")
+153 +     values, versions = vars(settings).get("values"), vars(settings).get("versions")
+154 +     keys = namespace.get("PHASE_5_JOURNAL_KEYS")
+155 +     if (
+156 +         type(storage) is not GetSetDescriptorType
+157 +         or storage.__objclass__ is not cls
+158 +         or type(started) is not FunctionType
+159 +         or started.__globals__ is not namespace
+160 +         or type(store) is not FunctionType
+161 +         or store.__globals__ is not namespace
+162 +         or type(store_origin) is not FunctionType
+163 +         or store_origin.__globals__ is not namespace
+164 +         or type(get) is not FunctionType
+165 +         or get.__globals__ is not vars(_module("trader.config.settings"))
+166 +         or type(values) is not MemberDescriptorType
+167 +         or type(versions) is not MemberDescriptorType
+168 +         or type(keys) is not tuple
+169 +     ):
+170 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+171 +     candidates = [key for key in keys if key.name == "exec.journal.db_timeout_ms"]
+172 +     if len(candidates) != 1:
+173 +         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_REQUIRED")
+174 +     surface = _surface(cls)
+175 +     surface = replace(
+176 +         surface,
+177 +         functions=(
+178 +             *surface.functions,
+179 +             (store_origin, store_origin.__code__, store_origin.__globals__),
+180 +         ),
+181 +     )
+182 +     return _RuntimeMetadata(
+183 +         surface,
+184 +         _surface(settings),
+185 +         storage,
+186 +         get,
+187 +         values,
+188 +         versions,
+189 +         candidates[0],
+190 +         declaration,
+191 +         started,
+192 +         store,
+193 +         store_origin,
+194 +     )
+195 +
+196 +
+197 + def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, object]:
+198 +     metadata.check()
+199 +     if type(runtime) is not metadata.runtime.cls:
+200 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RUNTIME_REQUIRED")
+201 +     storage: object = metadata.storage.__get__(runtime, metadata.runtime.cls)
+202 +     if type(storage) is not dict:
+203 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+204 +     # Original methods may bind other original self methods internally. Reject
+205 +     # instance shadows BEFORE invoking even the captured outer method.
+206 +     for name, original in metadata.runtime.slots:
+207 +         if name in storage and isinstance(
+208 +             original,
+209 +             (
+210 +                 FunctionType,
+211 +                 property,
+212 +                 classmethod,
+213 +                 staticmethod,
+214 +                 GetSetDescriptorType,
+215 +                 MemberDescriptorType,
+216 +             ),
+217 +         ):
+218 +             raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METHOD_SHADOW_REFUSED")
+219 +     return storage
+220 +
+221 +
+222 + def _make_runtime_declaration() -> tuple[
+223 +     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]
+224 + ]:
+225 +     # Closed successful defining-completion origins, not a public register(type,
+226 +     # callbacks) hook. A separately constructed capsule has no issued origin.
+227 +     issued: weakref.WeakSet[_RuntimeMetadata] = weakref.WeakSet()
+228 +
+229 +     def declare() -> _RuntimeMetadata:
+230 +         result = _capture_runtime_declaration()
+231 +         issued.add(result)
+232 +         return result
+233 +
+234 +     def contains(metadata: _RuntimeMetadata) -> bool:
+235 +         return metadata in issued
+236 +
+237 +     return declare, contains
+238 +
+239 +
+240 + _declare_native_paper_preparation_runtime, _runtime_metadata_issued = _make_runtime_declaration()
+241 +
+242 +
+243 + @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+244 + class _EngineMetadata:
+245 +     surface: _Surface
+246 +     retained: FunctionType
+247 +
+248 +     def check(self, engine: object) -> None:
+249 +         # No surface/retained field or callback is trusted merely because an
+250 +         # exact-class shell was placed in the mutable canonical module slot.
+251 +         origin = _engine_metadata_origin(self)
+252 +         if origin is None:
+253 +             raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+254 +         surface, retained = origin
+255 +         if (
+256 +             vars(_EngineMetadata).get("surface") is not _ENGINE_SURFACE_SLOT
+257 +             or vars(_EngineMetadata).get("retained") is not _ENGINE_RETAINED_SLOT
+258 +             or _ENGINE_SURFACE_SLOT.__get__(self, _EngineMetadata) is not surface
+259 +             or _ENGINE_RETAINED_SLOT.__get__(self, _EngineMetadata) is not retained
+260 +         ):
+261 +             raise InvalidCommit("PAPER_PREPARATION_ENGINE_METADATA_CHANGED")
+262 +         module = _module("trader.risk.engine")
+263 +         if (
+264 +             vars(module).get("_NATIVE_PAPER_ENTRY_PREPARATION") is not self
+265 +             or vars(module).get("RiskEngine") is not surface.cls
+266 +             or type(engine) is not surface.cls
+267 +             or dict(surface.slots).get("_retained_entry_root") is not retained
+268 +         ):
+269 +             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+270 +         surface.check()
+271 +
+272 +
+273 + _ENGINE_SURFACE_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["surface"])
+274 + _ENGINE_RETAINED_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["retained"])
+275 + _ENGINE_METADATA_CHECK = _EngineMetadata.check
+276 +
+277 +
+278 + def _declare_native_paper_entry_engine() -> _EngineMetadata:
+279 +     module = _module("trader.risk.engine")
+280 +     if "_NATIVE_PAPER_ENTRY_PREPARATION" in vars(module):
+281 +         raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
+282 +     cls = vars(module).get("RiskEngine")
+283 +     if type(cls) is not type:
+284 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+285 +     retained = vars(cls).get("_retained_entry_root")
+286 +     if type(retained) is not FunctionType or retained.__globals__ is not vars(module):
+287 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
+288 +     surface = _surface(cls)
+289 +     if dict(surface.slots).get("_retained_entry_root") is not retained:
+290 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
+291 +     return _EngineMetadata(surface, retained)
+292 +
+293 +
+294 + def _make_engine_completion() -> tuple[
+295 +     Callable[[], _EngineMetadata], Callable[[_EngineMetadata], tuple[_Surface, FunctionType] | None]
+296 + ]:
+297 +     # Only this zero-argument defining completion mints an origin. Weak values
+298 +     # avoid a registry->function globals->canonical capsule key cycle.
+299 +     issued: weakref.WeakKeyDictionary[
+300 +         _EngineMetadata,
+301 +         tuple[weakref.ReferenceType[_Surface], weakref.ReferenceType[FunctionType]],
+302 +     ] = weakref.WeakKeyDictionary()
+303 +     constructor = _declare_native_paper_entry_engine
+304 +     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+305 +     completed = False
+306 +
+307 +     def complete() -> _EngineMetadata:
+308 +         nonlocal completed
+309 +         if (
+310 +             completed
+311 +             or constructor.__code__ is not code
+312 +             or constructor.__globals__ is not namespace
+313 +             or namespace.get("_declare_native_paper_entry_engine") is not constructor
+314 +         ):
+315 +             raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
+316 +         completed = True
+317 +         result: _EngineMetadata = constructor()
+318 +         if type(result) is not metadata_type:
+319 +             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_METADATA_REQUIRED")
+320 +         surface = _ENGINE_SURFACE_SLOT.__get__(result, metadata_type)
+321 +         retained = _ENGINE_RETAINED_SLOT.__get__(result, metadata_type)
+322 +         issued[result] = (weakref.ref(surface), weakref.ref(retained))
+323 +         return result
+324 +
+325 +     def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:
+326 +         if type(metadata) is not metadata_type:
+327 +             return None
+328 +         captured = issued.get(metadata)
+329 +         if captured is None:
+330 +             return None
+331 +         surface, retained = captured[0](), captured[1]()
+332 +         return None if surface is None or retained is None else (surface, retained)
+333 +
+334 +     return complete, origin
+335 +
+336 +
+337 + _complete_native_paper_entry_engine, _engine_metadata_origin = _make_engine_completion()
+338 +
+339 +
+340 + @dataclass(frozen=True, slots=True)
+341 + class _Capture:
+342 +     engine: RiskEngine
+343 +     engine_metadata: _EngineMetadata
+344 +     repository: NativePaperRiskRepository
+345 +     runtime: object
+346 +     metadata: _RuntimeMetadata
+347 +     storage: dict[str, object]
+348 +     pins: tuple[tuple[str, object], ...]
+349 +     backend: object
+350 +     publisher: NativePaperPublisher
+351 +     writer: object
+352 +     clock: Clock
+353 +     configuration: object
+354 +     configuration_owner: NativePaperConfigurationOwner
+355 +     controller: object
+356 +     root: object
+357 +     intent: TradeIntent
+358 +     known: DecisionReceipt
+359 +     fingerprint: str
+360 +     task: weakref.ReferenceType[asyncio.Task[object]]
+361 +     thread: int
+362 +     deadline: int
+363 +
+364 +     def check(self, *, current: bool = False) -> None:
+365 +         _ENGINE_METADATA_CHECK(self.engine_metadata, self.engine)
+366 +         self.metadata.check()
+367 +         raw: object = _runtime_storage(self.metadata, self.runtime)
+368 +         if raw is not self.storage or any(
+369 +             self.storage.get(name, _ABSENT) is not value for name, value in self.pins
+370 +         ):
+371 +             raise InvalidCommit("PAPER_PREPARATION_STORAGE_CHANGED")
+372 +         repository = self.repository
+373 +         if (
+374 +             self.engine._repository is not repository
+375 +             or asyncio.current_task() is not self.task()
+376 +             or get_ident() != self.thread
+377 +             or repository._closed
+378 +             or repository._store is not self.backend
+379 +             or repository._publisher is not self.publisher
+380 +             or repository._original_publisher is not self.publisher
+381 +             or repository._store._writer is not self.writer
+382 +             or repository._store._clock is not self.clock
+383 +             or repository._configuration is not self.configuration
+384 +             or repository._clock_controller is not self.controller
+385 +             or self.storage.get("_backend") is not self.backend
+386 +             or self.storage.get("repository") is not repository
+387 +             or self.storage.get("_startup_result") is not repository
+388 +         ):
+389 +             raise InvalidCommit("PAPER_PREPARATION_LEASE_CHANGED")
+390 +         self.metadata.started(self.runtime)
+391 +         if self.metadata.store(self.runtime) is not self.storage.get("_store"):
+392 +             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
+393 +         if (
+394 +             _configuration_association(self.metadata, self.storage, repository, self.runtime)
+395 +             is not self.configuration_owner
+396 +         ):
+397 +             raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_OWNER_CHANGED")
+398 +         _PUBLISHER_SURFACE.check()
+399 +         _PUBLISHER_CHECK(self.publisher, repository)
+400 +         repository._store.check_metadata()
+401 +         if _fingerprint(self.known) != self.fingerprint or self.known.request.intent != self.intent:
+402 +             raise InvalidCommit("PAPER_PREPARATION_RETAINED_RECEIPT_CHANGED")
+403 +         if current and (
+404 +             repository._capture_root() is not self.root
+405 +             or self.clock.monotonic_ns() >= self.deadline
+406 +         ):
+407 +             raise InvalidCommit("PAPER_PREPARATION_CURRENT_ROOT_OR_DEADLINE_CHANGED")
+408 +
+409 +
+410 + # Values contain no prepared-object or strong Task reference. A Task's frame may
+411 + # own its lease, so retaining that Task here would create an immortal registry cycle.
+412 + _LEASES: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}
+413 +
+414 +
+415 + @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+416 + class NativePaperPreparedEntry:
+417 +     """Original retained answer under one admission lease; not a FULL receipt."""
+418 +
+419 +     def __init__(self) -> None:
+420 +         raise InvalidCommit("PAPER_PREPARATION_CLOSED_ISSUER_REQUIRED")
+421 +
+422 +     def _capture(self) -> _Capture:
+423 +         _PREPARED_SURFACE.check()
+424 +         item = _LEASES.get(id(self))
+425 +         if type(self) is not NativePaperPreparedEntry or item is None or item[0]() is not self:
+426 +             raise InvalidCommit("PAPER_PREPARATION_UNISSUED_OR_RETIRED")
+427 +         item[1].check()
+428 +         return item[1]
+429 +
+430 +     @property
+431 +     def intent(self) -> TradeIntent:
+432 +         return _model(TradeIntent, _prepared_capture(self).intent)
+433 +
+434 +     @property
+435 +     def answer(self) -> GateAnswer:
+436 +         return _model(GateAnswer, _prepared_capture(self).known.answer)
+437 +
+438 +     @property
+439 +     def reservation_spec(self) -> ReservationSpec | None:
+440 +         known = _prepared_capture(self).known
+441 +         if known.answer.approval is None:
+442 +             return None
+443 +         matches = [
+444 +             item.spec
+445 +             for item in known.ledger_after.items
+446 +             if item.spec.original.reservation_id == known.answer.approval.reservation_id
+447 +         ]
+448 +         if len(matches) != 1:
+449 +             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RESERVATION_REQUIRED")
+450 +         return _spec(matches[0])
+451 +
+452 +     def check_current(self) -> None:
+453 +         """Pre-effect validation, distinct from reading the immutable retained DATA."""
+454 +         _prepared_capture(self).check(current=True)
+455 +
+456 +
+457 + def _configuration_association(
+458 +     metadata: _RuntimeMetadata,
+459 +     storage: dict[str, object],
+460 +     repository: NativePaperRiskRepository,
+461 +     runtime: object,
+462 + ) -> NativePaperConfigurationOwner:
+463 +     """Existing original configured-source metadata only; never Core I/O/ACTIVE."""
+464 +     configured = repository._paper_configurations.get(RiskBook.PAPER)
+465 +     source = storage.get("_configuration_load")
+466 +     if (
+467 +         type(configured) is not NativePaperConfigurationOwner
+468 +         or configured._closed
+469 +         or configured._repository is not repository
+470 +         or configured._source is not source
+471 +         or configured._epoch is not repository._configuration
+472 +     ):
+473 +         raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_ASSOCIATION_REQUIRED")
+474 +     capsule = _native_configuration_source(source)
+475 +     original_runtime = cast("Callable[[object], object]", capsule["runtime"])(source)
+476 +     original_repository = cast("Callable[[object], object]", capsule["repository"])(source)
+477 +     historical = cast("Callable[[object], object]", capsule["historical_settings"])(source)
+478 +     if (
+479 +         original_runtime is not runtime
+480 +         or original_repository is not repository
+481 +         or type(historical) is not metadata.settings.cls
+482 +         or metadata.values.__get__(historical, type(historical)) != storage.get("_values")
+483 +         or metadata.versions.__get__(historical, type(historical)) != storage.get("_versions")
+484 +         or metadata.get(historical, metadata.key) != storage.get("_read_wait")
+485 +     ):
+486 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CONFIGURATION_SETTINGS_REQUIRED")
+487 +     return configured
+488 +
+489 +
+490 + def _runtime_capture(
+491 +     repository: NativePaperRiskRepository,
+492 + ) -> tuple[
+493 +     object,
+494 +     _RuntimeMetadata,
+495 +     dict[str, object],
+496 +     Clock,
+497 +     int,
+498 +     tuple[tuple[str, object], ...],
+499 +     NativePaperPublisher,
+500 +     NativePaperConfigurationOwner,
+501 + ]:
+502 +     publisher = repository._original_publisher
+503 +     if type(publisher) is not NativePaperPublisher or repository._publisher is not publisher:
+504 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_PUBLISHER_REQUIRED")
+505 +     _PUBLISHER_SURFACE.check()
+506 +     runtime: object = _PUBLISHER_SOURCE.__get__(publisher, NativePaperPublisher)
+507 +     runtime_metadata = vars(_module("trader.sys.service.paper_runtime")).get(
+508 +         "_NATIVE_PAPER_PREPARATION_METADATA"
+509 +     )
+510 +     if type(runtime_metadata) is not _RuntimeMetadata:
+511 +         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
+512 +     storage = _runtime_storage(runtime_metadata, runtime)
+513 +     if storage.get("_loop") is not asyncio.get_running_loop():
+514 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")
+515 +     settings = storage.get("_settings")
+516 +     if type(settings) is not runtime_metadata.settings.cls:
+517 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_SETTINGS_REQUIRED")
+518 +     if runtime_metadata.values.__get__(settings, type(settings)) is not storage.get(
+519 +         "_values"
+520 +     ) or runtime_metadata.versions.__get__(settings, type(settings)) is not storage.get(
+521 +         "_versions"
+522 +     ):
+523 +         raise InvalidCommit("PAPER_PREPARATION_SETTINGS_GENERATION_CHANGED")
+524 +     wait: object = runtime_metadata.get(settings, runtime_metadata.key)
+525 +     if type(wait) is not int or wait <= 0 or storage.get("_read_wait") != wait:
+526 +         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_CHANGED")
+527 +     runtime_metadata.started(runtime)
+528 +     if runtime_metadata.store(runtime) is not storage.get("_store"):
+529 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_REQUIRED")
+530 +     _PUBLISHER_CHECK(publisher, repository)
+531 +     clock = cast("Clock", repository._store._clock)
+532 +     pins = tuple(
+533 +         (name, storage.get(name, _ABSENT))
+534 +         for name in (
+535 +             "_configuration_load",
+536 +             "_loop",
+537 +             "_settings",
+538 +             "_values",
+539 +             "_versions",
+540 +             "_read_wait",
+541 +             "_clock",
+542 +             "_paper",
+543 +             "_writer",
+544 +             "_paper_origin",
+545 +             "_store",
+546 +             "_store_paper_origin",
+547 +         )
+548 +     )
+549 +     configured = _configuration_association(runtime_metadata, storage, repository, runtime)
+550 +     return runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured
+551 +
+552 +
+553 + @asynccontextmanager
+554 + async def _prepare_native_paper_entry(
+555 +     engine: RiskEngine, intent: TradeIntent
+556 + ) -> AsyncIterator[NativePaperPreparedEntry]:
+557 +     metadata = vars(_module("trader.risk.engine")).get("_NATIVE_PAPER_ENTRY_PREPARATION")
+558 +     if type(metadata) is not _EngineMetadata:
+559 +         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+560 +     _ENGINE_METADATA_CHECK(metadata, engine)
+561 +     repository = engine._repository
+562 +     if type(repository) is not NativePaperRiskRepository:
+563 +         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_NATIVE_OWNER_REQUIRED")
+564 +     original = _model(TradeIntent, intent)
+565 +     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
+566 +         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
+567 +     runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured = _runtime_capture(
+568 +         repository
+569 +     )
+570 +     deadline = clock.monotonic_ns() + wait * 1_000_000
+571 +     backend, writer = repository._store, repository._store._writer
+572 +     configuration, controller = repository._configuration, repository._clock_controller
+573 +     task = asyncio.current_task()
+574 +     if task is None:
+575 +         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
+576 +     async with asyncio.timeout(wait / 1000) as observation:
+577 +         async with repository.admission(RiskBook.PAPER):
+578 +             _ENGINE_METADATA_CHECK(metadata, engine)
+579 +             runtime_metadata.check()
+580 +             # The original Store witness itself requires the SAME observed startup.
+581 +             if runtime_metadata.store(runtime) is not storage.get("_store"):
+582 +                 raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
+583 +             if (
+584 +                 engine._repository is not repository
+585 +                 or repository._store is not backend
+586 +                 or repository._publisher is not publisher
+587 +                 or repository._original_publisher is not publisher
+588 +                 or repository._configuration is not configuration
+589 +                 or repository._clock_controller is not controller
+590 +                 or _configuration_association(runtime_metadata, storage, repository, runtime)
+591 +                 is not configured
+592 +             ):
+593 +                 raise InvalidCommit("PAPER_PREPARATION_OWNER_CHANGED_DURING_ADMISSION")
+594 +             known = repository.lookup(EvaluationRequest(original))
+595 +             while known is not None:
+596 +                 following = repository.lookup(
+597 +                     RecheckRequest(original, known.records[-1].record_hash)
+598 +                 )
+599 +                 if following is None:
+600 +                     break
+601 +                 known = following
+602 +             if known is None:
+603 +                 raise InvalidCommit("PAPER_PREPARATION_RETAINED_COMMITTED_RECEIPT_REQUIRED")
+604 +             root = repository._capture_root()
+605 +             if known.answer.approval is not None:
+606 +                 root = await metadata.retained(engine, original, known)
+607 +             capture = _Capture(
+608 +                 engine,
+609 +                 metadata,
+610 +                 repository,
+611 +                 runtime,
+612 +                 runtime_metadata,
+613 +                 storage,
+614 +                 pins,
+615 +                 backend,
+616 +                 publisher,
+617 +                 writer,
+618 +                 clock,
+619 +                 configuration,
+620 +                 configured,
+621 +                 controller,
+622 +                 root,
+623 +                 original,
+624 +                 known,
+625 +                 _fingerprint(known),
+626 +                 weakref.ref(task),
+627 +                 get_ident(),
+628 +                 deadline,
+629 +             )
+630 +             capture.check(current=True)
+631 +             entry = object.__new__(NativePaperPreparedEntry)
+632 +             identity = id(entry)
+633 +             reference = weakref.ref(entry, lambda _ref: _LEASES.pop(identity, None))
+634 +             _LEASES[identity] = (reference, capture)
+635 +             # The observation completed. Its immutable pre-effect horizon remains
+636 +             # captured; it must not cancel arbitrary caller work after yielding.
+637 +             observation.reschedule(None)
+638 +             try:
+639 +                 yield entry
+640 +             finally:
+641 +                 item = _LEASES.get(identity)
+642 +                 if item is not None and item[0] is reference:
+643 +                     del _LEASES[identity]
+644 +
+645 +
+646 + _PREPARED_SURFACE = _surface(NativePaperPreparedEntry)
+647 + _prepared_capture = NativePaperPreparedEntry._capture
+648 +
+649 + _PUBLISHER_SURFACE = _surface(NativePaperPublisher)
+650 + _PUBLISHER_CHECK = NativePaperPublisher.check
+651 + _PUBLISHER_SOURCE = cast("MemberDescriptorType", vars(NativePaperPublisher)["_source"])
+    |
+
+1 file would be reformatted, 4 files already formatted

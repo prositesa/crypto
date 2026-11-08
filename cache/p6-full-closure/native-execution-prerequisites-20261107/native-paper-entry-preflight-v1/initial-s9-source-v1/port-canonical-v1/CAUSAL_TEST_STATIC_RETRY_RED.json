@@ -1,0 +1,24 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-import: [*] `tests.unit.risk.test_native_paper_prepared_entry.financial_case` imported but unused\n  --> tests\\unit\\service\\test_native_paper_initial_port_custody.py:12:23\n   |\n10 | )\n11 | from tests.unit.risk.test_native_paper_prepared_entry import (\n12 |     financial_case as native_financial_case,\n   |                       ^^^^^^^^^^^^^^^^^^^^^\n13 | )\n14 | from trader.store.repos.base import RepositoryError\n   |\nhelp: Remove unused import: `tests.unit.risk.test_native_paper_prepared_entry.financial_case`\n   |\n10 | )\n   - from tests.unit.risk.test_native_paper_prepared_entry import (\n   -     financial_case as native_financial_case,\n   - )\n11 | from trader.store.repos.base import RepositoryError\n   |\n\nredefined-while-unused: Redefinition of unused `native_financial_case` from line 12\n  --> tests\\unit\\service\\test_native_paper_initial_port_custody.py:19:5\n   |\n18 | def test_started_runtime_refuses_unissued_flat_ports_before_any_callback(\n19 |     native_financial_case: _FinancialCase,\n   |     ^^^^^^^^^^^^^^^^^^^^^ `native_financial_case` redefined here\n20 | ) -> None:\n21 |     async def scenario() -> None:\n   |\n  ::: tests\\unit\\service\\test_native_paper_initial_port_custody.py:12:23\n   |\n10 | )\n11 | from tests.unit.risk.test_native_paper_prepared_entry import (\n12 |     financial_case as native_financial_case,\n   |                       --------------------- previous definition of `native_financial_case` here\n13 | )\n14 | from trader.store.repos.base import RepositoryError\n   |\nhelp: Remove definition: `native_financial_case`\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

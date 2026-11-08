@@ -1,0 +1,162 @@
+--- a/tests/unit/service/test_native_paper_fresh_bootstrap.py
++++ b/tests/unit/service/test_native_paper_fresh_bootstrap.py
+@@ -44,6 +44,9 @@
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos.base import RepositoryError
+ from trader.store.repos.paper import PaperRepository
++from trader.store.repos.paper_financial import PaperFinancialRepository
++from trader.store.repos.paper_risk import PaperRiskRepository
++from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service import paper_financial_source as owned_financial
+ from trader.sys.service import paper_funding as owned_funding
+ from trader.sys.service.paper_financial_source import (
+@@ -52,6 +55,8 @@
+ )
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
++from trader_domain import paper_financial as financial_codec
++from trader_domain import paper_ports as transition_codec
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_source import _SourceFamily
+@@ -313,6 +318,132 @@
+         assert original.__code__ is code
+ 
+ 
++def _bootstrap_leaf_originals() -> dict[str, Callable[..., object]]:
++    return {
++        "PROPOSE": PaperFinancialRepository.propose,
++        "DERIVE_FINANCIAL": financial_codec.derive_financial,
++        "PUBLISH_FINANCIAL": PaperFinancialRepository.publish_pending,
++        "PUBLISH_ECONOMIC": PaperRiskRepository.publish_economic_pending,
++        "FINANCIAL_CODEC": financial_codec.encode_financial,
++        "POLICY_HASH": financial_codec.policy_hash,
++        "TRANSITION_ENCODE": transition_codec.encode_transition,
++        "TRANSITION_DECODE": transition_codec.decode_transition,
++        "STORE_GENERATION": ExecutionStoreRuntime.configuration_generation,
++    }
++
++
++@contextmanager
++def _note_original_bootstrap_leaves(  # noqa: PLR0915 -- Fixed nine-code aggregate probe keeps admission, masks and unconditional cleanup together.
++    clock: Clock, capsys: pytest.CaptureFixture[str]
++) -> Iterator[None]:
++    """Aggregate exact original leaves only; never stream hot calls or read their inputs."""
++    functions = _bootstrap_leaf_originals()
++    codes = {name: cast("FunctionType", fn).__code__ for name, fn in functions.items()}
++    labels = {code: name for name, code in codes.items()}
++    bootstrap = NativePaperFinancialSource.bootstrap.__code__
++    capture = cast("FunctionType", dict(owned_funding._OWNER_METHODS)["capture"]).__code__
++    watched = (*labels, bootstrap, capture)
++    assert len(set(watched)) == 11
++    monitor = sys.monitoring
++    before = tuple(monitor.get_tool(i) for i in range(6))
++    tool = next(i for i in range(6) if before[i] is None)
++    loop_thread = threading.get_ident()
++    phase = "pre-bootstrap"
++    pending: dict[tuple[int, CodeType], list[tuple[str, int]]] = {}
++    totals: dict[tuple[str, int, str], list[int]] = {}
++    overflow = False
++
++    def entered(code: CodeType, _offset: int) -> None:
++        nonlocal phase, overflow
++        if code is bootstrap:
++            phase = "before-cut"
++            return
++        if code is capture:
++            return
++        thread = threading.get_ident()
++        key = (thread, code)
++        aggregate = (phase, thread, labels[code])
++        if aggregate not in totals and len(totals) >= 256:
++            overflow = True
++            return
++        stack = pending.setdefault(key, [])
++        if len(stack) >= 16:
++            overflow = True
++            return
++        totals.setdefault(aggregate, [0, 0, 0, 0])[0] += 1
++        stack.append((phase, clock.monotonic_ns()))
++
++    def returned(code: CodeType, _offset: int, _value: object) -> None:
++        nonlocal phase, overflow
++        if code is capture:
++            phase = "after-cut"
++            return
++        if code is bootstrap:
++            return
++        thread = threading.get_ident()
++        stack = pending.get((thread, code))
++        if not stack:
++            overflow = True
++            return
++        entered_phase, began = stack.pop()
++        elapsed = clock.monotonic_ns() - began
++        aggregate = totals[(entered_phase, thread, labels[code])]
++        aggregate[1] += 1
++        aggregate[2] += elapsed
++        aggregate[3] = max(aggregate[3], elapsed)
++
++    monitor.use_tool_id(tool, "original-bootstrap-fixed-leaf-aggregates")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        for code in watched:
++            monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
++        yield
++    finally:
++        for code in watched:
++            monitor.set_local_events(tool, code, 0)
++        monitor.register_callback(tool, monitor.events.PY_START, None)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(i) for i in range(6)) == before
++        assert all(
++            cast("FunctionType", fn).__code__ is codes[name] for name, fn in functions.items()
++        )
++        open_calls = sum(len(stack) for stack in pending.values())
++        document = {
++            "grade": "UNKNOWN_OVERFLOW_OR_INCOMPLETE"
++            if overflow or open_calls
++            else "BOUNDED_LEAF_DIAGNOSTIC_ONLY",
++            "aggregate_cap": 256,
++            "stack_cap": 16,
++            "open_calls": open_calls,
++            "observer_overhead": (
++                "fixed-code callbacks and clock reads; inclusive nested times must not be summed"
++            ),
++            "original_code_sha256": {
++                name: sha256(code.co_code).hexdigest() for name, code in codes.items()
++            },
++            "aggregates": [
++                {
++                    "phase": at,
++                    "thread_id": thread,
++                    "role": "loop" if thread == loop_thread else "worker",
++                    "leaf": name,
++                    "started": stats[0],
++                    "returned": stats[1],
++                    "inclusive_ns": stats[2],
++                    "maximum_ns": stats[3],
++                }
++                for (at, thread, name), stats in sorted(totals.items())
++            ],
++        }
++        with capsys.disabled():
++            print(  # noqa: T201 -- Required bounded scalar leaf diagnostic in the official native log.
++                "GENESIS-LEAF-DIAGNOSTIC " + json.dumps(document, sort_keys=True), flush=True
++            )
++
++
+ def _bootstrap_stage_originals() -> tuple[
+     dict[str, Callable[..., object]], dict[str, CodeType], dict[CodeType, str]
+ ]:
+@@ -708,6 +839,7 @@
+                             with (
+                                 original_gr1_order() as events,
+                                 _note_original_bootstrap_stages(rig.clock, capsys),
++                                _note_original_bootstrap_leaves(rig.clock, capsys),
+                                 _note_original_funding_pair_failure(),
+                                 _quiesce_peer_at_original_bootstrap(
+                                     emitting, bootstrap_entered, response_gate

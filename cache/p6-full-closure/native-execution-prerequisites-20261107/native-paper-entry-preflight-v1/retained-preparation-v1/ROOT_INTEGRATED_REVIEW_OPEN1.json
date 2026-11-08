@@ -1,0 +1,26 @@
+{
+  "reviewer": "Root01a187fc independent nonauthor",
+  "utc": "2026-11-08T16:21:21.899230+00:00",
+  "source_head": "dd379b6478c95b862edf03b9e7fdca0c60180444",
+  "disposition": "ONE integrated source review OPEN1; native16 ALL UNRUN; no ENTRY approval or phase acceptance",
+  "source_sha256": {
+    "src/trader/risk/engine.py": "980793957a638146439815e09208bf33ceed614bf9b7006e5a2360a2728ed67c",
+    "src/trader/risk/paper_prepared.py": "069583d29534aa3cdedc978021ee8abc7b813a3fa1f0798a64b423e4137a1b3c",
+    "src/trader/sys/service/paper_runtime.py": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "a28b6970a23cca2cd13baafa9125435ca418ee9ab3351529a729822b9455b426"
+  },
+  "reviewed": "All four files and all sixteen cases read completely. Runtime completed origin and original Store witness, configuration/Settings joins, actual retained refusal/lease/deadline/Task/cancellation/data-vs-current boundaries source-qualified within bounded scope.",
+  "finding": {
+    "id": "PREP-ENGINE-COMPLETED-ORIGIN-01",
+    "source": "src/trader/risk/paper_prepared.py",
+    "lines": [
+      244,
+      269
+    ],
+    "class": "SOURCE-only unissued Engine metadata capsule",
+    "cause": "_EngineMetadata.check treats the mutable Engine-module constant identity as issuance, then reads self.surface and calls surface.check without an independent completed-origin record. A separately constructed exact capsule can self-authenticate after that module constant is replaced; donated surface callback can execute before later owner refusal. No native exploit, forged financial receipt or approved ENTRY claim.",
+    "required": "Authenticate private completed EngineMetadata identity BEFORE surface/retained fields or callbacks; bind exact original surface and retained method membership. Closed zero-argument defining-module completion, no generic callback/type registration or old method moves. Genuine Engine unissued capsule/donated callback zero and original restoration authentic refusal control."
+  },
+  "owner": "UID same149 existing source lease; narrow remedy accepted; Root delta review after frozen current checks",
+  "preserve": "dd379/current171 GREEN preserved, not replayed or upgraded; G1/S9/actual approved preparation/ENTRY FULL/default/gates/merge/deploy/whole5/6 OPEN"
+}

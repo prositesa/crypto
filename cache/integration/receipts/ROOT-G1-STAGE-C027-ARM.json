@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-G1-STAGE-C027-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-G1-STAGE-C027-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:30:54Z",
+  "head": "c027edf9b0cde547755149b5ce97e98448c032ab",
+  "tree": "729012c61d7cf4c47fcab49213195399cb627f8c",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a9c3ed52069dd04aad03a46237a3149a91ec6183801edd741b2f5ab703837433"
+ },
+ "after": {
+  "utc": "2026-11-08T16:32:39Z",
+  "head": "c027edf9b0cde547755149b5ce97e98448c032ab",
+  "tree": "729012c61d7cf4c47fcab49213195399cb627f8c",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a9c3ed52069dd04aad03a46237a3149a91ec6183801edd741b2f5ab703837433"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "RED ROOT-G1-STAGE-C027-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-G1-STAGE-C027-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

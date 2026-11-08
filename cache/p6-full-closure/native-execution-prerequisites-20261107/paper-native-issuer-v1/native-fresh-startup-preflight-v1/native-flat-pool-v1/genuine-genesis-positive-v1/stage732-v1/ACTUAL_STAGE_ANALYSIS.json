@@ -1,0 +1,740 @@
+{
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-STAGE-C027-ARM\\run-0001\\router-pytest-A.log",
+  "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY",
+  "event_count": 74,
+  "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance",
+  "spans_inclusive_do_not_sum_nested": [
+    {
+      "stage": "DRAIN",
+      "role": "other-loop-task",
+      "start_ns": 690902,
+      "end_ns": 6178676953,
+      "inclusive_ns": 6177986051
+    },
+    {
+      "stage": "CORE_GENERATION",
+      "role": "bootstrap-task",
+      "start_ns": 5200664161,
+      "end_ns": 5242294923,
+      "inclusive_ns": 41630762
+    },
+    {
+      "stage": "HISTORY",
+      "role": "bootstrap-task",
+      "start_ns": 5242314976,
+      "end_ns": 5247876990,
+      "inclusive_ns": 5562014
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 5244054177,
+      "end_ns": 5247060889,
+      "inclusive_ns": 3006712
+    },
+    {
+      "stage": "REFRESH",
+      "role": "bootstrap-task",
+      "start_ns": 5247911843,
+      "end_ns": 6182476553,
+      "inclusive_ns": 934564710
+    },
+    {
+      "stage": "DATA_HTTP_GATE",
+      "role": "worker",
+      "start_ns": 5252657197,
+      "end_ns": 6178822806,
+      "inclusive_ns": 926165609
+    },
+    {
+      "stage": "MARK_READ",
+      "role": "other-loop-task",
+      "start_ns": 5938108131,
+      "end_ns": 5938144837,
+      "inclusive_ns": 36706
+    },
+    {
+      "stage": "MARK_READ",
+      "role": "other-loop-task",
+      "start_ns": 6178593020,
+      "end_ns": 6178630314,
+      "inclusive_ns": 37294
+    },
+    {
+      "stage": "CAPTURE",
+      "role": "bootstrap-task",
+      "start_ns": 6223403413,
+      "end_ns": 6225578558,
+      "inclusive_ns": 2175145
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "bootstrap-task",
+      "start_ns": 6265841316,
+      "end_ns": 6267786529,
+      "inclusive_ns": 1945213
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 6269999754,
+      "end_ns": 6271647516,
+      "inclusive_ns": 1647762
+    },
+    {
+      "stage": "GENESIS",
+      "role": "bootstrap-task",
+      "start_ns": 6312577762,
+      "end_ns": 9312413172,
+      "inclusive_ns": 2999835410
+    },
+    {
+      "stage": "LATEST",
+      "role": "bootstrap-task",
+      "start_ns": 6312648175,
+      "end_ns": 6418902085,
+      "inclusive_ns": 106253910
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 6416957725,
+      "end_ns": 6418475421,
+      "inclusive_ns": 1517696
+    },
+    {
+      "stage": "ENROLL",
+      "role": "bootstrap-task",
+      "start_ns": 6422879390,
+      "end_ns": 6465461119,
+      "inclusive_ns": 42581729
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "bootstrap-task",
+      "start_ns": 6463637678,
+      "end_ns": 6465443225,
+      "inclusive_ns": 1805547
+    },
+    {
+      "stage": "COMMIT",
+      "role": "bootstrap-task",
+      "start_ns": 6465477505,
+      "end_ns": 9078764541,
+      "inclusive_ns": 2613287036
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 6477795859,
+      "end_ns": 6479269542,
+      "inclusive_ns": 1473683
+    },
+    {
+      "stage": "PREPARE_COMMIT",
+      "role": "bootstrap-task",
+      "start_ns": 6479690032,
+      "end_ns": 7132295303,
+      "inclusive_ns": 652605271
+    },
+    {
+      "stage": "CORE_GENERATION",
+      "role": "bootstrap-task",
+      "start_ns": 6573549722,
+      "end_ns": 6964778663,
+      "inclusive_ns": 391228941
+    },
+    {
+      "stage": "HISTORY",
+      "role": "bootstrap-task",
+      "start_ns": 6964795889,
+      "end_ns": 7089623442,
+      "inclusive_ns": 124827553
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 7087459217,
+      "end_ns": 7088854981,
+      "inclusive_ns": 1395764
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "bootstrap-task",
+      "start_ns": 7130267544,
+      "end_ns": 7132053625,
+      "inclusive_ns": 1786081
+    },
+    {
+      "stage": "FINANCIAL_CAPTURE",
+      "role": "bootstrap-task",
+      "start_ns": 7132312303,
+      "end_ns": 7235686339,
+      "inclusive_ns": 103374036
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "bootstrap-task",
+      "start_ns": 7193515434,
+      "end_ns": 7195207636,
+      "inclusive_ns": 1692202
+    },
+    {
+      "stage": "BEFORE_FULL",
+      "role": "worker",
+      "start_ns": 7338105542,
+      "end_ns": 7462124434,
+      "inclusive_ns": 124018892
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "worker",
+      "start_ns": 7460395779,
+      "end_ns": 7462109567,
+      "inclusive_ns": 1713788
+    },
+    {
+      "stage": "COMMIT_PENDING",
+      "role": "worker",
+      "start_ns": 7462178047,
+      "end_ns": 8642593075,
+      "inclusive_ns": 1180415028
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 7462191940,
+      "end_ns": 7463755129,
+      "inclusive_ns": 1563189
+    },
+    {
+      "stage": "AFTER_FULL",
+      "role": "bootstrap-task",
+      "start_ns": 8644327410,
+      "end_ns": 9078681195,
+      "inclusive_ns": 434353785
+    },
+    {
+      "stage": "CORE_GENERATION",
+      "role": "bootstrap-task",
+      "start_ns": 8685829146,
+      "end_ns": 9076883208,
+      "inclusive_ns": 391054062
+    },
+    {
+      "stage": "VALIDATE",
+      "role": "bootstrap-task",
+      "start_ns": 9076906674,
+      "end_ns": 9078666116,
+      "inclusive_ns": 1759442
+    },
+    {
+      "stage": "INSTALL",
+      "role": "bootstrap-task",
+      "start_ns": 9078805501,
+      "end_ns": 9312341693,
+      "inclusive_ns": 233536192
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 9245125737,
+      "end_ns": 9255646903,
+      "inclusive_ns": 10521166
+    },
+    {
+      "stage": "SYNC",
+      "role": "worker",
+      "start_ns": 9266418161,
+      "end_ns": 9267954844,
+      "inclusive_ns": 1536683
+    },
+    {
+      "stage": "CORE_GENERATION",
+      "role": "bootstrap-task",
+      "start_ns": 9352662317,
+      "end_ns": 9455313665,
+      "inclusive_ns": 102651348
+    }
+  ],
+  "open_at_original_failure_or_observer_exit": [
+    {
+      "elapsed_ns": 5160196657,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "BOOTSTRAP"
+    },
+    {
+      "elapsed_ns": 9455334665,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    }
+  ],
+  "cut": [
+    {
+      "cut_mono_ns": 1376012840849005,
+      "cut_utc_ns": 1794155552295625533,
+      "elapsed_ns": 6225578558,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CAPTURE"
+    }
+  ],
+  "observed_fixture_receptions": [
+    1376011709101956,
+    1376011709101956
+  ],
+  "cut_age_from_last_fixture_reception_ns": 1131747049,
+  "events": [
+    {
+      "elapsed_ns": 690902,
+      "event": "start",
+      "role": "other-loop-task",
+      "stage": "DRAIN"
+    },
+    {
+      "elapsed_ns": 5160196657,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "BOOTSTRAP"
+    },
+    {
+      "elapsed_ns": 5200664161,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 5242294923,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 5242314976,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "HISTORY"
+    },
+    {
+      "elapsed_ns": 5244054177,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 5247060889,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 5247876990,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "HISTORY"
+    },
+    {
+      "elapsed_ns": 5247911843,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "REFRESH"
+    },
+    {
+      "elapsed_ns": 5252657197,
+      "event": "start",
+      "role": "worker",
+      "stage": "DATA_HTTP_GATE"
+    },
+    {
+      "elapsed_ns": 5938108131,
+      "event": "start",
+      "role": "other-loop-task",
+      "stage": "MARK_READ"
+    },
+    {
+      "elapsed_ns": 5938144837,
+      "event": "return",
+      "received_mono_ns": 1376011709101956,
+      "role": "other-loop-task",
+      "stage": "MARK_READ"
+    },
+    {
+      "elapsed_ns": 6178593020,
+      "event": "start",
+      "role": "other-loop-task",
+      "stage": "MARK_READ"
+    },
+    {
+      "elapsed_ns": 6178630314,
+      "event": "return",
+      "received_mono_ns": 1376011709101956,
+      "role": "other-loop-task",
+      "stage": "MARK_READ"
+    },
+    {
+      "elapsed_ns": 6178676953,
+      "event": "return",
+      "role": "other-loop-task",
+      "stage": "DRAIN"
+    },
+    {
+      "elapsed_ns": 6178822806,
+      "event": "return",
+      "role": "worker",
+      "stage": "DATA_HTTP_GATE"
+    },
+    {
+      "elapsed_ns": 6182476553,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "REFRESH"
+    },
+    {
+      "elapsed_ns": 6223403413,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "CAPTURE"
+    },
+    {
+      "cut_mono_ns": 1376012840849005,
+      "cut_utc_ns": 1794155552295625533,
+      "elapsed_ns": 6225578558,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CAPTURE"
+    },
+    {
+      "elapsed_ns": 6265841316,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 6267786529,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 6269999754,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6271647516,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6312577762,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "GENESIS"
+    },
+    {
+      "elapsed_ns": 6312648175,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "LATEST"
+    },
+    {
+      "elapsed_ns": 6416957725,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6418475421,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6418902085,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "LATEST"
+    },
+    {
+      "elapsed_ns": 6422879390,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "ENROLL"
+    },
+    {
+      "elapsed_ns": 6463637678,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 6465443225,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 6465461119,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "ENROLL"
+    },
+    {
+      "elapsed_ns": 6465477505,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "COMMIT"
+    },
+    {
+      "elapsed_ns": 6477795859,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6479269542,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 6479690032,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "PREPARE_COMMIT"
+    },
+    {
+      "elapsed_ns": 6573549722,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 6964778663,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 6964795889,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "HISTORY"
+    },
+    {
+      "elapsed_ns": 7087459217,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 7088854981,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 7089623442,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "HISTORY"
+    },
+    {
+      "elapsed_ns": 7130267544,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7132053625,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7132295303,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "PREPARE_COMMIT"
+    },
+    {
+      "elapsed_ns": 7132312303,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "FINANCIAL_CAPTURE"
+    },
+    {
+      "elapsed_ns": 7193515434,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7195207636,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7235686339,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "FINANCIAL_CAPTURE"
+    },
+    {
+      "elapsed_ns": 7338105542,
+      "event": "start",
+      "role": "worker",
+      "stage": "BEFORE_FULL"
+    },
+    {
+      "elapsed_ns": 7460395779,
+      "event": "start",
+      "role": "worker",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7462109567,
+      "event": "return",
+      "role": "worker",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 7462124434,
+      "event": "return",
+      "role": "worker",
+      "stage": "BEFORE_FULL"
+    },
+    {
+      "elapsed_ns": 7462178047,
+      "event": "start",
+      "role": "worker",
+      "stage": "COMMIT_PENDING"
+    },
+    {
+      "elapsed_ns": 7462191940,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 7463755129,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 8642593075,
+      "event": "return",
+      "role": "worker",
+      "stage": "COMMIT_PENDING"
+    },
+    {
+      "elapsed_ns": 8644327410,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "AFTER_FULL"
+    },
+    {
+      "elapsed_ns": 8685829146,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 9076883208,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 9076906674,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 9078666116,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    },
+    {
+      "elapsed_ns": 9078681195,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "AFTER_FULL"
+    },
+    {
+      "elapsed_ns": 9078764541,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "COMMIT"
+    },
+    {
+      "elapsed_ns": 9078805501,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "INSTALL"
+    },
+    {
+      "elapsed_ns": 9245125737,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 9255646903,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 9266418161,
+      "event": "start",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 9267954844,
+      "event": "return",
+      "role": "worker",
+      "stage": "SYNC"
+    },
+    {
+      "elapsed_ns": 9312341693,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "INSTALL"
+    },
+    {
+      "elapsed_ns": 9312413172,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "GENESIS"
+    },
+    {
+      "elapsed_ns": 9352662317,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 9455313665,
+      "event": "return",
+      "role": "bootstrap-task",
+      "stage": "CORE_GENERATION"
+    },
+    {
+      "elapsed_ns": 9455334665,
+      "event": "start",
+      "role": "bootstrap-task",
+      "stage": "VALIDATE"
+    }
+  ],
+  "limits": "Timing diagnostic only; use original traceback for failed site and physical receipt for commits. No producer remedy/phase/native acceptance inferred."
+}

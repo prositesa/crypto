@@ -1,0 +1,33 @@
+{
+  "grade": "HOST_STDLIB_ONLY_NO_PRODUCT_NATIVE_AUTHORITY",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "measured_old_fanout47_success_calls": "zero helper-success events",
+  "later_declared_exception": "original shared-code UNWIND observed; callback alive",
+  "phase_events": [
+    [
+      "PHASE",
+      "START",
+      7,
+      "",
+      795100
+    ],
+    [
+      "SHARED",
+      "UNWIND",
+      5,
+      "ValueError",
+      809700
+    ],
+    [
+      "PHASE",
+      "RETURN",
+      11,
+      "",
+      815600
+    ]
+  ],
+  "source_line_mapping": "actual CodeType.co_lines positive",
+  "relative_perf_ns": "nonnegative/ordered diagnosticDATA only",
+  "cap": 1024,
+  "tool_retired": true
+}

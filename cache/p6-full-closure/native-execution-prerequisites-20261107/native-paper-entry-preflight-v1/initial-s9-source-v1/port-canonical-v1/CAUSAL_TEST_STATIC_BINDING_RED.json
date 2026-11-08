@@ -1,0 +1,24 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_paper_initial_port_custody.py"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n --> tests\\unit\\service\\test_native_paper_initial_port_custody.py:3:1\n  |\n1 |   \"\"\"Actual Store/Runtime port custody refusal; no genuine G1 or restored S9 claim.\"\"\"\n2 |\n3 | / import asyncio\n4 | |\n5 | | import pytest\n6 | |\n7 | | from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases\n8 | | from trader.store.repos.base import RepositoryError\n9 | | from trader.store.repos.paper import _NativeFlatSourcePorts\n  | |___________________________________________________________^\nhelp: Organize imports\n   |\n10 |\n   -\n11 | native_financial_case = prepared_cases.financial_case\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

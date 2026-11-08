@@ -1,0 +1,5 @@
+The parallel full gate reproduced a disk fsync stall that exceeded the unchanged STOP deadline. Add an explicit `gate --serial` schedule that runs the original tools job, full leg A, and full leg B sequentially through the existing worker. The default stays parallel; job specifications, environments, timeouts, cleanup and strict judging stay unchanged.
+
+This is stacked on TRAIN7C `bc3d37391a02c21ce88b6862508ae83d26767f25`. The incremental change is the gate runner, its new controls, and the shared lesson/handoff; the carrier will preserve the existing TRAIN7 scope.
+
+Validation: four distinct host controls passed; Ruff/format/strict mypy and current default static pregate passed. Independent integrated source review closed with no findings. Official router tests on frozen `64fe25acfb48d1012d7d1c832bc662c5e3f8ad96` passed all 116 cases (four new and 112 affected scaffold), with clean source identity. Raw logs and the receipt are retained in the canonical evidence cache. Full current carrier acceptance, verified merge and deployment remain open; earlier whole-gate RED is preserved.

@@ -1,0 +1,411 @@
+{
+  "grade": "READONLY_NEXT_BOUNDARY_PROPOSAL_NOT_SOURCE_LEASE_OR_NATIVE_ACCEPTANCE",
+  "owner": "SAME149 UID read-only; Root final producer design/lease; E11 active S9/FinancialSource and Root current Runtime.restore_initial_risk custody repair untouched",
+  "base": "d0732634d820a8a3cdc2f6c9ad759bc5a70d566b",
+  "approved_contract": "PAPER_ENTRY_TX1_CLOSED_CONTRACT_PROPOSAL.json SHA77a65b98062935368c4b6a183b92ecfb3f3158edf9c2858b7cda3883e66af9ef",
+  "source_review": "prepared d073 CLOSED0_SOURCE529217ea/currentPG171; all17nativeUNRUN/frozen",
+  "actual_gap": {
+    "native_work": "NativePaperWorkKind only READ/DECISION/EXPIRY/STATE; no retained ENTRY operation",
+    "store": "PaperRepository._publish_native_decision currently emits RISK/LIFECYCLE and leaves dispatch/order/finalplan null; no ENTRY FULL consumer",
+    "existing_codec": "PaperRiskEvent v2 ALREADY supports exact ENTRY+STEP/UNCHANGED+dispatch/CREATED order/finalplan. _next_machine/current parent+audit+graph/policy/cut checks and same Writer transaction already exist; schema NOT expanded",
+    "admission_plan": "NativeEntryAdmission/NativeMarketPlans/NativeOrderRecords here are concrete Durable/LIVE-bound. They MUST NOT be cast/aliased for PAPER; new generic ExecEngine PlanOriginObserver hook exists but actual PAPER PlanInputs+observer/machine issuer is not delivered",
+    "deadline": "Runtime._observe currently captures new deadline every operation. ENTRY must use immutable prepared deadline plus actual original Engine handoff bound, never renew from wait_ms/read polls"
+  },
+  "proposed_minimum_five_source_lease": [
+    {
+      "file": "src/trader/risk/paper_prepared.py",
+      "nodes": "add private actual lease claim/worker-loan/finish helpers only; existing properties/preparation unchanged",
+      "purpose": "capture actual registered prepared object/root/known receipt/Task/config/Clock/Store/deadline before queue; strong immutable physical loan survives caller context exit, not generic callback or DTO"
+    },
+    {
+      "file": "src/trader/risk/native_paper.py",
+      "nodes": "add ENTRY kind +closed immutable entry capture, PaperEntryCalculation, prepare_native_paper_entry; additive commit_entry_async and exact existing issued-work/physical-result/receipt accounting branches",
+      "purpose": "reuse SAME owner/work registry/backend/physical FULL return lifecycle, no second Writer/pool/ledger or generic register"
+    },
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "nodes": "ONLY ENTRY branch inside _publish_native_decision plus required original native work/result type union; existing paths exact declared inverse",
+      "purpose": "current owner/backend/Writer/config/Clock/root/digest/financial cut/parent checks, ONE same-paper FULL appending ENTRY with dispatch+CREATED order+actual finalplan origin"
+    },
+    {
+      "file": "src/trader/sys/service/paper_runtime.py",
+      "nodes": "ONLY ENTRY deadline admission in _observe/_publish plus exact calculation type additions; not active restore_initial_risk/E11 bodies",
+      "purpose": "use original retained job. Immutable min(prepared original horizon,actual Engine handoff deadline) bound, no new wait policy or renewal; retain/reap cancellation/unknown"
+    },
+    {
+      "file": "NEW src/trader/sys/service/paper_entry_publication.py",
+      "nodes": "proposed NativePaperEntryPublication actual closed owner/actor binding, commit_async receiver, opaque entry stage consumption",
+      "purpose": "actual RiskEngine/prepared +same observed Runtime/Store/backend/Writer/Clock and genuine PAPER final-plan producer/machine; no callback/type registration, raw DTO/approval hash is not issuance"
+    }
+  ],
+  "proposed_APIs_NOT_existing": {
+    "risk": "NativePaperRiskRepository.commit_entry_async(prepared: NativePaperPreparedEntry, stage: NativePaperEntryStage) -> EntryCommitted | Stale",
+    "kernel": "prepare_native_paper_entry(base, original_retained_receipt, original_dispatch_event, record/order/origin DATA, *, parent) -> PaperEntryCalculation; PURE DATA only, not public authority",
+    "service": "NativePaperEntryPublication.commit_async(prepared, actual_closed_stage) -> EntryCommitted | Stale; operational AsyncNativeOrderMachinePort commit consumes actual one-use FULL return on same original Task before None",
+    "stage": "NativePaperEntryStage is closed actual producer work, NOT publicly constructible DTO. It must authenticate original Engine PlanOriginObserver.retain_dispatch -> actual sameTask final record/order/plan/approval refs and immutable bodies; no public stage-from-record/hash helper"
+  },
+  "original_math_and_Full_order": [
+    "Actual intake/evaluate/recheck already published known native decision/H1. No unknown two-STEP decision batching in this increment; missing/foreign/refused receipt cannot publish ENTRY.",
+    "Capture actual registered preparation lease +genuine final-plan stage on original Engine Task; same Scope/PRIMARY/key/approval/spec/request/record/order/nonce/Clock/config/financial owner and immutable deadline. Claim attempted before queue; no second attempt on unknown outcome.",
+    "Original _request/MemoryRiskRepository._find identifies retained actual receipt. Reuse _lifecycle(Dispatch(...)), _transition and _lifecycle_unit; no Durable owner alias or copied financial calculation. Original DISPATCH phase semantics/fault/duplicate unchanged.",
+    "Lifecycle changes only original ledger/revision, not audit head/records/states/cash_holds/valuation. For normal first ENTRY encode original PAPER STEP once; zero new RISK_RECORD rows. Economic event/cut/policy/as-of remain exact current verified predecessor.",
+    "On SAME original paper.db Writer callback, sync/verify actual current publication/digest/root/financial cut/config generation; in ONE original FULL append PaperRiskEvent.v2 ENTRY with original dispatch, exact CREATED OrderRecord, evidence None and original plan-origin bytes for EVERY new PRIMARY incl each TWAP record. Use existing publish_pending/_next_machine/replay algorithms unchanged.",
+    "Immediately after actual transaction exit issue/register original immutable physical receipt, account actual committed financial root independently expired/canceled observer preserving restrictive clock/market siblings; then original replay/currentness/return checks.",
+    "Only actual backend-registered successful return consumed on original Task/current lifetime may become caller success. Cancellation/expiry/changed config after FULL denies entry but retains physical accounting +job until original reap. No mutable work result pointer/None as proof.",
+    "Exact already-committed retry reads/verifies retained original machine/publication/record and does NOT append fake/noop ENTRY or renew send horizon. Any duplicate return must be actual original registered read/return, never a fabricated fresh FULL.",
+    "No schema/root checkpoint per event, no fake venue transition/ACK, no new funding/cash/FX/as-of refresh or financial allocation."
+  ],
+  "critical_real_supplier_required_before_operational_positive": {
+    "name": "genuine PAPER PlanInputs+PlanOriginObserver and actual native PAPER order-machine/admission receiver",
+    "existing_original_hook": "ExecEngine._record invokes PlanOriginObserver.retain_dispatch(engine,approval,spec,facts,request,record); existing LIVE NativeMarketPlans records actual input objects/same Task then take_dispatch_origin consumes exact record identity",
+    "disposition_needed": "Root should assign this exact PAPER final-plan/actor issuer as separate disjoint producer (e.g NEW paper_plans.py) or explicitly include it before SOURCE lease. No five-file implementation may substitute model seals/JSON for that issuer. Store/kernel source can progress but default/positive stays HELD until real stage and genuine G1/S9/ACTIVE context exist.",
+    "not_solved": "SYSTEM/JOURNAL/TX2/O2/fills/slices/restart/venue EntryContext/default factory stay separate real obligations; no disabled configured TWAP or purported full machine from first TX1."
+  },
+  "real_controls_proposed_NO_faked_positive": [
+    "genuine original G1+S9+ACTIVE cfg+Collector evaluate/recheck approval, actual original ExecEngine final-plan hook and native PAPER stage ->same-paper FULL; verify exact original approval/H1, ledger DISPATCH/revision+1, zero added risk records, exact CREATED E2/dispatch/finalplan, same policy/economic cut/as-of and original replay",
+    "missing retained receipt/stage, copied/unissued/foreign owner/Task/Scope/record/body/finalplan and hostile class/instance getters ->before Writer effect/refusal+getter0",
+    "actual current root/Clock/config generation changes across queue/await ->no preeffect FULL; no callback flag/donated actor",
+    "actual rollback before FULL leaves original ledger/machine/audit; actual FULL then observer cancel/timeout/config/clock invalidation still installs finance/digest and persists CREATED E2 while caller denied; original job/loan remains until physical reap",
+    "actual exact duplicate verifies retained original record/order/plan, no new audit/event/horizon; changed body/predecessor refused",
+    "actual close/reopen/replay same paper.db preserves ENTRY +original CREATION facts; no new timestamp/window/RESTORED inference; full recovery consumer remains separately qualified"
+  ],
+  "proposed_tests": [
+    "NEW tests/unit/risk/test_native_paper_entry_kernel.py (explicit pure DATA only)",
+    "NEW tests/unit/service/test_native_paper_entry_publication.py (actual Store/G1/S9/Engine issuer positive, no synthesized approved DTO)"
+  ],
+  "ownership": "NO source writes. Risk native_paper/Runtime are E11/Root active; requested narrow nodes require serialized release/current successor first. Frozen prepared code17 untouched.",
+  "pins": {
+    "src/trader/risk/paper_prepared.py": {
+      "sha256": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
+      "nodes": [
+        {
+          "name": "_Capture",
+          "line": 341,
+          "end": 407,
+          "ast_sha256": "711c0d3c457e609ba493a6108cdc35ee68786cbc9e37a87bca0dd3965750c8b0"
+        },
+        {
+          "name": "NativePaperPreparedEntry",
+          "line": 416,
+          "end": 454,
+          "ast_sha256": "978d07062a9c73576458f548791a63dc5f32671f3c0117eaf85fe1e4958d7ee4"
+        },
+        {
+          "name": "_prepare_native_paper_entry",
+          "line": 554,
+          "end": 643,
+          "ast_sha256": "3a0302d3b724db4793e4fb4ef3d9ba2a6b336ac06c8c58d3cfcbb5d7d23648d1"
+        }
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "nodes": [
+        {
+          "name": "prepare_native_paper_expiry",
+          "line": 397,
+          "end": 409,
+          "ast_sha256": "54d529d285f2c09a40c17d08cdce0999a103de35427164a8c5d73ba5a2ba290d"
+        },
+        {
+          "name": "NativePaperPhysicalCommit",
+          "line": 645,
+          "end": 696,
+          "ast_sha256": "ebbac4253e8db8b09cadf0058e467d1e0140870e8d1b0cbfdfda9d81c8d9981b"
+        },
+        {
+          "name": "NativePaperBackend",
+          "line": 714,
+          "end": 899,
+          "ast_sha256": "8142bde41ee280c53b073c7fc9b560607d42fac743d23e7cb88c8b6f1f3ecea0"
+        },
+        {
+          "name": "NativePaperWorkKind",
+          "line": 1035,
+          "end": 1039,
+          "ast_sha256": "ff0f62f13d1a37934addcfcba2aa10e18fae8f136033a9cdb2d3444286afc856"
+        },
+        {
+          "name": "_WorkCapture",
+          "line": 1054,
+          "end": 1071,
+          "ast_sha256": "bf8f5b6fba6931d337c48532578cad8fd25f64daade932d823363ad156b9120e"
+        },
+        {
+          "name": "NativePaperWork",
+          "line": 1074,
+          "end": 1307,
+          "ast_sha256": "74d4a2af0841cdf45a0700493197348190b2933dbdd4393d9f753875666a5746"
+        },
+        {
+          "name": "NativePaperRiskRepository",
+          "line": 1310,
+          "end": 1743,
+          "ast_sha256": "2daf11c5e1414077fbb8ea67f534046bbec31c4baf5a6afbf0783eaa0970203a"
+        }
+      ]
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "nodes": [
+        {
+          "name": "_publish_native_decision",
+          "line": 941,
+          "end": 1122,
+          "ast_sha256": "89a9c31724a93012e6139613126cb552deb0996be5f09c6fdfff9b6cfbe015fe"
+        }
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+      "nodes": [
+        {
+          "name": "_observe",
+          "line": 428,
+          "end": 463,
+          "ast_sha256": "675772c29dd98cb7124882ea589090b3de66ed19d4520ba32b6657026309c31c"
+        },
+        {
+          "name": "_publish",
+          "line": 474,
+          "end": 502,
+          "ast_sha256": "b2de15fcec5b85136a72b85e519495a945bc5078fb14c1fda4385f8097c8c438"
+        }
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+      "nodes": [
+        {
+          "name": "PaperRiskEvent",
+          "line": 117,
+          "end": 341,
+          "ast_sha256": "44cd3fdf2ca9a4ee24e156708d4e82f78821400d9f853febeb501bd9e6c1a6e9"
+        },
+        {
+          "name": "_next_machine",
+          "line": 353,
+          "end": 389,
+          "ast_sha256": "7ec23a105c48623094384abbd4c71bafbed23044acfa3aa6d47472cfaefb9160"
+        },
+        {
+          "name": "_next_order",
+          "line": 392,
+          "end": 420,
+          "ast_sha256": "c45a6aa0103533a40a60a3d3498c4811d8273bde7d61012fa0e26f7055ef70bf"
+        },
+        {
+          "name": "_next_dispatch_state",
+          "line": 423,
+          "end": 459,
+          "ast_sha256": "1c7433c2b9aa20802cae2e6ebadd0097d3969e4dd66796566a8e1eff0a418cf4"
+        },
+        {
+          "name": "publish_pending",
+          "line": 729,
+          "end": 761,
+          "ast_sha256": "1af83e3fe517bca29aba52e08b55cc6862f701aa8eaa28b310b49a9d19f3f2e2"
+        }
+      ]
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "nodes": [
+        {
+          "name": "_transition",
+          "line": 658,
+          "end": 662,
+          "ast_sha256": "9e3e465a4135b0f831bcb0e37d1ce7157bb97a176cd1d40fda0314ad69c766e1"
+        },
+        {
+          "name": "_request",
+          "line": 694,
+          "end": 713,
+          "ast_sha256": "a11a2f0421a0b3058784fdcd44d32e4785d6b5b902ae026023c43ee8b959004d"
+        },
+        {
+          "name": "_lifecycle_unit",
+          "line": 1158,
+          "end": 1188,
+          "ast_sha256": "36b47bd9ca96a866b64243a2648fab44cda6b5e084cb6e016f6bf8b102d82612"
+        },
+        {
+          "name": "_find",
+          "line": 1998,
+          "end": 2002,
+          "ast_sha256": "f66c5cc358457a4677a2e6adaa3c4c74402ac1023a8b3c244c87819dc3f96a38"
+        }
+      ]
+    },
+    "src/trader/risk/durable_repository.py": {
+      "sha256": "953a1d4fdc61bd99b4c62ff1b3222704a8ab2a57f5b55f87ce28203f5ffbd619",
+      "nodes": [
+        {
+          "name": "_entry_successor",
+          "line": 799,
+          "end": 827,
+          "ast_sha256": "6e0c8f720e8524e29b9488230d4f3cdc39e1ce890fb9d2996e0730c55f881a53"
+        },
+        {
+          "name": "_commit_known_entry",
+          "line": 829,
+          "end": 869,
+          "ast_sha256": "05cece88f8ceca1ff6e68156736d00bcd2a0fba066af8989a282c8cf3a1ecf8b"
+        },
+        {
+          "name": "commit_entry",
+          "line": 877,
+          "end": 957,
+          "ast_sha256": "687d4a480ee0ce68e4d095dd556bf875e7bea95ca6cfd18833c4248d2df29e76"
+        }
+      ]
+    },
+    "src/trader/sys/service/entry_publication.py": {
+      "sha256": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+      "nodes": [
+        {
+          "name": "NativeEntryPublication",
+          "line": 24,
+          "end": 100,
+          "ast_sha256": "fe2614db237809906a849376c33cb15dddee7707ac87bc08a143d68bdc7678ce"
+        }
+      ]
+    },
+    "src/trader/sys/service/runtime_inputs.py": {
+      "sha256": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+      "nodes": [
+        {
+          "name": "NativeMarketPlans",
+          "line": 175,
+          "end": 464,
+          "ast_sha256": "c6c851a4ebd03f5927fadae6485f3f58d583707921a037155236c1c56167f936"
+        },
+        {
+          "name": "retain_dispatch",
+          "line": 394,
+          "end": 443,
+          "ast_sha256": "54312261d62562e04c2ccf5a497668bac1bfea0e5ed8f7f933ba0aa8fb876dfd"
+        },
+        {
+          "name": "take_dispatch_origin",
+          "line": 445,
+          "end": 464,
+          "ast_sha256": "18e748266f8dbe225f6368e592fd24eceb55e073e9e5e0971d305c9844dc956b"
+        }
+      ]
+    },
+    "src/trader/execution/engine.py": {
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "nodes": [
+        {
+          "name": "PlanOriginObserver",
+          "line": 240,
+          "end": 251,
+          "ast_sha256": "917482d0869d2e7ff0d3306ca84a8352793fe4a1ea305430b1fdc07bac793bd6"
+        }
+      ]
+    }
+  },
+  "paper_plans_named_supplier_supplement": {
+    "status": "READONLY_NAMED_SOURCE_LEASE_CANDIDATE_NOT_IMPLEMENTED",
+    "new_files_only": [
+      "src/trader/sys/service/paper_plans.py",
+      "tests/unit/service/test_native_paper_plans.py"
+    ],
+    "constructor": "NativePaperPlans(*, runtime: NativePaperRuntime, financial: NativePaperFinancialSource, clock_bundle: NativePaperClockBundle, market: BinanceMarketSource, intake: IntentIntake, scope: VenueScope) -> None",
+    "methods": [
+      "async inputs(self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int) -> tuple[InstrumentRiskSpec, PlanFacts] | None",
+      "retain_dispatch(self, engine: ExecEngine, approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanFacts, request: OrderRequest, record: DispatchRecord) -> None",
+      "take_dispatch_origin(self, engine: ExecEngine, admitted_approval: ApprovedOrderIntent, record: DispatchRecord) -> bytes"
+    ],
+    "actual_owned_inputs": {
+      "runtime": "Existing original require_configuration_store witness, actual started repository/paper/Writer/Clock; no direct-Paper fallback",
+      "financial": "Original canonical Store _native_flat_source_ports +defining source constructor registry/_CHECK_SOURCE/_bound; SAME runtime/paper/financial/policy; select exact actual binding.venues Scope (not arbitrary supplied Venue)",
+      "clock": "Actual NativePaperClockBundle via admin/ctl/paper_clock_binding defining frozen helpers and canonical clock capsule; same actual runtime/repository/Clock, closed source checked before getter",
+      "market": "Actual BinanceMarketSource original hub/controller/bundle joins to native clock owner; actual currently owned listing/spec and hub mark/top, no supplied profile/root",
+      "intake": "Actual retained original IntentIntake record/result/approval identity and original approval.verify; no approved DTO donated as custody",
+      "scope": "Exact PAPER full Scope, actual owned PaperVenue profile/capabilities; no LIVE owner or first-venue substitute"
+    },
+    "original_hook_path": [
+      "ExecEngine PlanInputs.inputs BEFORE original Domain build_order_plan",
+      "ExecEngine._record invokes original PlanOriginObserver.retain_dispatch AFTER actual final OrderRequest and actual DispatchRecord",
+      "Future PAPER native records/TX1 adapter consumes same Task once take_dispatch_origin BEFORE original ENTRY FULL; no NativeOrderRecords LIVE alias"
+    ],
+    "capture_contract": [
+      "Original exact approval/spec/facts refs+canonical bytes retained per actual Task; value has no Task backref",
+      "Original current corrected RepositoryClock reading; unavailable stays unavailable; no host fallback",
+      "Original actual policy ceiling/configured ages/GTD/GTX/resting/remainder/protection values; no new math/limits/deadline renewal",
+      "Actual final request/record/key/client/scope/family/side/quantity/reduceOnly agreement, every newly created PRIMARY incl TWAP slice",
+      "Origin bytes remain DATA; only closed future PAPER machine/entry issuer consumes exact actor/Task/record registration and FULL receipt; method shape/hashes do not grant"
+    ],
+    "explicit_missing_dependency": "Actual sealed PAPER Engine/native machine actor binding and genuine approved retained native receipt are later ENTRY-publication lease; existing LIVE _origin_engine is not reusable. New file cannot claim full Engine/TX1 positive until that supplier exists. Native Guard/S9/current config missing => original approval/inputs unavailable; no fake approval fixture.",
+    "controls": [
+      "Actual original Store-backed runtime/financial/clock/market/intake joins positive DATA recipe only after actual G1/S9/ACTIVE producers qualify",
+      "Foreign runtime/repository/clock/venue/intake and closed owners refuse before donor getter",
+      "Same Task exact refs vs copy, changed canonical model contents, replay/wrong record/foreign actor and expired deadline refuse",
+      "Real final Domain plan through original Engine hook and later same-paper ENTRY FULL is integration debt, not synthetic passed positive"
+    ],
+    "source_refs": {
+      "src/trader/execution/engine.py": {
+        "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+        "nodes": [
+          {
+            "name": "PlanInputs",
+            "line": 231,
+            "end": 236
+          },
+          {
+            "name": "PlanOriginObserver",
+            "line": 240,
+            "end": 251
+          }
+        ]
+      },
+      "src/trader/sys/service/runtime_inputs.py": {
+        "sha256": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+        "nodes": [
+          {
+            "name": "NativeMarketPlans",
+            "line": 175,
+            "end": 464
+          }
+        ]
+      },
+      "src/trader/sys/service/paper_financial_source.py": {
+        "sha256": "74c785ead072286d2f090c0bf6671e23b67115eb5b4577c6d8943a38da7eb32c",
+        "nodes": [
+          {
+            "name": "NativePaperFinancialSource",
+            "line": 247,
+            "end": 970
+          },
+          {
+            "name": "_bound",
+            "line": 1067,
+            "end": 1090
+          },
+          {
+            "name": "_require_source_policy",
+            "line": 1223,
+            "end": 1228
+          }
+        ]
+      },
+      "src/trader/admin/ctl/paper_clock_binding.py": {
+        "sha256": "cf14298431511a5c7a891aa01b2951188f3815aafb1ada37e745abda6bf7f036",
+        "nodes": [
+          {
+            "name": "native_paper_market_bundle_values",
+            "line": 188,
+            "end": 194
+          },
+          {
+            "name": "native_paper_market_owned_reader",
+            "line": 197,
+            "end": 203
+          }
+        ]
+      }
+    }
+  }
+}

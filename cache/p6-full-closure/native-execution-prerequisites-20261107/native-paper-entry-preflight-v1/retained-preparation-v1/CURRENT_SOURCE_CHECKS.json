@@ -1,9 +1,9 @@
 {
   "inputs": {
-    "src/trader/risk/engine.py": "980793957a638146439815e09208bf33ceed614bf9b7006e5a2360a2728ed67c",
-    "src/trader/risk/paper_prepared.py": "069583d29534aa3cdedc978021ee8abc7b813a3fa1f0798a64b423e4137a1b3c",
+    "src/trader/risk/engine.py": "c9cb9a9a97919c95ec7a4cde3dcb71fcd27ebf416a86b197f4541d615e0d3b59",
+    "src/trader/risk/paper_prepared.py": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
     "src/trader/sys/service/paper_runtime.py": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
-    "tests/unit/risk/test_native_paper_prepared_entry.py": "a28b6970a23cca2cd13baafa9125435ca418ee9ab3351529a729822b9455b426"
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "5ac39b4c753565494f96f3daa7757275ea7e6b8eaa9fb96af0e496b5807efe66"
   },
   "checks": [
     {
@@ -59,5 +59,6 @@
       "stderr": ""
     }
   ],
-  "native16": "UNRUN"
+  "native17": "UNRUN",
+  "prep_failure": "initial new closure result inferred Any; source type annotation/runtime exact result type check restored strict typing, no native run"
 }

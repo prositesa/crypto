@@ -8,6 +8,7 @@ configuration; unknown/late publication stays held until physical retirement.
 from __future__ import annotations
 
 import asyncio
+import weakref
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -16,17 +17,107 @@ from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.native_paper import (
     NativePaperBackend,
+    NativePaperCalculation,
     NativePaperRiskRepository,
     NativePaperWork,
+    NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperExpiryCalculation,
     _issue_native_paper_publisher,
 )
+from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
 from trader.store.repos.paper import PaperRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
+from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.risk_inputs import NativePaperSourceV2
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from trader.store.writer_thread import WriterThread
+    from trader.sys.service.paper_configuration import NativePaperConfiguration
+    from trader_domain.clock import Clock
+
+
+_STORE_OPEN_PAPER = ExecutionStoreRuntime.open_paper_repository
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True)
+class _StorePaperOrigin:
+    store: ExecutionStoreRuntime
+    paper: PaperRepository
+    writer: WriterThread
+    clock: Clock
+
+
+@dataclass(frozen=True, slots=True)
+class _StoreOpenRequest:
+    store: ExecutionStoreRuntime
+    policy: PaperFinancialPolicy
+    source: PaperFinancialSource
+    clock: Clock
+
+
+def _make_store_paper_origin() -> tuple[
+    Callable[[NativePaperRuntime], PaperRepository],
+    Callable[[NativePaperRuntime], ExecutionStoreRuntime],
+]:
+    """Closed actual constructor result registry, never a caller-supplied receipt."""
+    issued: weakref.WeakKeyDictionary[
+        NativePaperRuntime, weakref.ReferenceType[_StorePaperOrigin]
+    ] = weakref.WeakKeyDictionary()
+
+    def open_original(runtime: NativePaperRuntime) -> PaperRepository:
+        if type(runtime) is not NativePaperRuntime or issued.get(runtime) is not None:
+            raise RuntimeError("PAPER_RUNTIME_STORE_OPEN_ALREADY_ISSUED")
+        store = runtime._store  # noqa: SLF001 -- Closed owner/actual constructor result registry.
+        request = runtime._store_request  # noqa: SLF001
+        if (
+            type(store) is not ExecutionStoreRuntime
+            or runtime._closed  # noqa: SLF001
+            or type(request) is not _StoreOpenRequest
+            or request.store is not store
+            or request.clock is not runtime._clock  # noqa: SLF001
+            or request.policy is not runtime._open_policy  # noqa: SLF001
+            or request.source is not runtime._open_source  # noqa: SLF001
+            or store.clock is not runtime._clock  # noqa: SLF001
+            or ExecutionStoreRuntime.open_paper_repository is not _STORE_OPEN_PAPER
+        ):
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+        paper = _STORE_OPEN_PAPER(
+            store,
+            financial_policy=request.policy,
+            financial_source=request.source,
+        )
+        origin = _StorePaperOrigin(store, paper, paper.owner, runtime._clock)  # noqa: SLF001
+        runtime._store_paper_origin = origin  # noqa: SLF001
+        issued[runtime] = weakref.ref(origin)
+        return paper
+
+    def require_original(runtime: NativePaperRuntime) -> ExecutionStoreRuntime:
+        witness = issued.get(runtime)
+        origin = runtime._store_paper_origin  # noqa: SLF001
+        if (
+            witness is None
+            or origin is None
+            or witness() is not origin
+            or origin.store is not runtime._store  # noqa: SLF001
+            or origin.paper is not runtime._paper  # noqa: SLF001
+            or origin.paper is not runtime._opened_paper  # noqa: SLF001
+            or origin.writer is not runtime._writer  # noqa: SLF001
+            or origin.paper.owner is not origin.writer
+            or origin.clock is not runtime._clock  # noqa: SLF001
+            or origin.store.clock is not origin.clock
+            or origin.writer.clock is not origin.clock
+        ):
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+        return origin.store
+
+    return open_original, require_original
+
+
+_OPEN_FROM_STORE, _REQUIRE_STORE_ORIGIN = _make_store_paper_origin()
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,15 +132,51 @@ class NativePaperRuntime:
     """ONE original retained worker; successful observation is not S9 approval."""
 
     def __init__(
-        self, settings: Settings, paper: PaperRepository, clock_config: OwnedClockConfig
+        self,
+        settings: Settings,
+        paper: PaperRepository | ExecutionStoreRuntime,
+        clock_config: OwnedClockConfig,
+        *,
+        financial_policy: PaperFinancialPolicy | None = None,
+        financial_source: PaperFinancialSource | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
-            or type(paper) is not PaperRepository
+            or type(paper) not in (PaperRepository, ExecutionStoreRuntime)
             or type(clock_config) is not OwnedClockConfig
-            or clock_config.clock is not paper.owner.clock
         ):
             raise TypeError("PAPER_RUNTIME_ORIGINAL_OWNERS_REQUIRED")
+        self._store: ExecutionStoreRuntime | None = None
+        self._paper: PaperRepository | None
+        self._writer: WriterThread | None
+        self._paper_origin: tuple[PaperRepository, WriterThread] | None = None
+        self._opened_paper: PaperRepository | None = None
+        self._store_paper_origin: _StorePaperOrigin | None = None
+        self._store_request: _StoreOpenRequest | None = None
+        self._configuration_load: NativePaperConfiguration | None = None
+        if isinstance(paper, ExecutionStoreRuntime):
+            if (
+                type(financial_policy) is not PaperFinancialPolicy
+                or financial_source is None
+                or clock_config.clock is not paper.clock
+                or ExecutionStoreRuntime.open_paper_repository is not _STORE_OPEN_PAPER
+            ):
+                raise TypeError("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+            self._store, self._paper, self._writer = paper, None, None
+            self._clock = paper.clock
+            self._store_request = _StoreOpenRequest(
+                paper, financial_policy, financial_source, self._clock
+            )
+        else:
+            if (
+                clock_config.clock is not paper.owner.clock
+                or financial_policy is not None
+                or financial_source is not None
+            ):
+                raise TypeError("PAPER_RUNTIME_ORIGINAL_OWNERS_REQUIRED")
+            self._paper, self._writer, self._clock = paper, paper.owner, paper.owner.clock
+            self._paper_origin = (paper, paper.owner)
+        self._open_policy, self._open_source = financial_policy, financial_source
         reads = tuple(
             key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"
         )
@@ -64,7 +191,6 @@ class NativePaperRuntime:
         ):
             raise ValueError("PAPER_RUNTIME_REGISTERED_WAITS_REQUIRED")
         self._settings, self._values, self._versions = settings, settings.values, settings.versions
-        self._paper, self._writer, self._clock = paper, paper.owner, paper.owner.clock
         self._clock_config = clock_config
         self._read_wait, self._report_wait = read_wait, report_wait
         self._loop = asyncio.get_running_loop()
@@ -89,23 +215,45 @@ class NativePaperRuntime:
         if (
             not self._retired
             or self._failure is not None
-            or (self.repository is not None and self.repository._works)  # noqa: SLF001 -- Same actual captured native owner.
+            or (
+                self.repository is not None
+                and (self.repository._works or self.repository.pending_configuration_work())  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            )
         ):
             self._timer = self._loop.call_later(1.0, self._retain)
 
     def require_current_metadata(self) -> None:
         """Thread-safe original lifetime DATA; no Writer wait or readiness grant."""
+        origin = self._paper_origin
         if (
             self._closed
-            or self._paper.owner is not self._writer
-            or self._writer.closed
-            or self._writer.clock is not self._clock
+            or (
+                origin is not None
+                and (
+                    self._paper is not origin[0]
+                    or self._writer is not origin[1]
+                    or origin[0].owner is not origin[1]
+                    or origin[1].closed
+                    or origin[1].clock is not self._clock
+                )
+            )
+            or (
+                origin is None
+                and (
+                    type(self._store) is not ExecutionStoreRuntime
+                    or self._store.clock is not self._clock
+                    or self._backend is not None
+                    or self.repository is not None
+                )
+            )
             or (self.repository is not None and self.repository._closed)  # noqa: SLF001 -- One original constructor/work observation and actual retirement boundary.
             or self._settings.values is not self._values
             or self._settings.versions is not self._versions
         ):
             raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
         backend = self._backend
+        if origin is not None and self._store_paper_origin is not None:
+            _REQUIRE_STORE_ORIGIN(self)
         if backend is not None:
             backend.check_metadata()
 
@@ -117,12 +265,31 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STARTUP_NOT_OBSERVED")
         return result
 
+    def require_configuration_store(self) -> ExecutionStoreRuntime:
+        """The actual Store which returned this SAME observed native PAPER root."""
+        repository = self.require_started_repository()
+        store, paper = _REQUIRE_STORE_ORIGIN(self), self._opened_paper
+        if (
+            type(store) is not ExecutionStoreRuntime
+            or type(paper) is not PaperRepository
+            or paper is not self._paper
+            or repository._store._source is not paper  # noqa: SLF001 -- Actual registered native backend origin.
+            or ExecutionStoreRuntime.open_paper_repository is not _STORE_OPEN_PAPER
+        ):
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+        return store
+
+    def require_opened_configuration_store(self) -> ExecutionStoreRuntime:
+        """Actual completed Store constructor origin, not observed startup/ACTIVE."""
+        self.require_current_metadata()
+        return _REQUIRE_STORE_ORIGIN(self)
+
     def _current(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
             raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
         self.require_current_metadata()
 
-    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915 -- One original constructor/work observation and actual retirement boundary.
+    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915, PLR0912 -- One original constructor/work observation and actual retirement boundary.
         """Observe the SAME startup job; None is pending, never entry authority."""
         try:
             async with self._start_lock:
@@ -133,8 +300,44 @@ class NativePaperRuntime:
                     self._starting = True
 
                     def restore() -> NativePaperRiskRepository:
-                        self._paper.initialize_native_risk()
-                        backend = self._paper.native_binding()
+                        paper = self._paper
+                        if paper is None:
+                            paper = _OPEN_FROM_STORE(self)
+                            # Publish one immutable origin AFTER the actual public
+                            # constructor returns. Before it, metadata is pending;
+                            # only observing this job may establish started state.
+                            self._paper, self._writer = paper, paper.owner
+                            self._opened_paper = paper
+                            self._paper_origin = (paper, paper.owner)
+                            if self._closed:
+                                raise RuntimeError("PAPER_RUNTIME_STORE_OPEN_REVOKED")
+                            self.require_current_metadata()
+                            from trader.sys.service.paper_configuration import (  # noqa: PLC0415 -- This actual Runtime class must be loaded before its native startup supplier.
+                                _CONSTRUCT_CONFIGURATION,
+                            )
+
+                            self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
+                            self.require_current_metadata()
+                            # Native-flat only: physical GENESIS belongs to the
+                            # original Venue/Repository before original Risk init.
+                            # This is the existing retained off-loop worker; it
+                            # never waits from Core/PaperWriter or creates a loop.
+                            if paper._native_flat_ports is not None:  # noqa: SLF001 -- Actual once-open original native-flat composition.
+                                ports = paper._native_flat_ports  # noqa: SLF001
+                                tuple.__getitem__(ports, 1)(self._open_source)
+                                methods = dict(tuple.__getitem__(ports, 3))
+                                methods["prepare_runtime"](
+                                    self._open_source, self, paper, self._configuration_load
+                                )
+                                physical = asyncio.run_coroutine_threadsafe(
+                                    methods["bootstrap"](self._open_source), self._loop
+                                )
+                                # An observer disappearing never cancels this
+                                # physical coroutine. The same job owns its reap.
+                                physical.result()
+                                self.require_current_metadata()
+                        paper.initialize_native_risk()
+                        backend = paper.native_binding()
                         repository = NativePaperRiskRepository(
                             backend, clock_config=self._clock_config
                         )
@@ -146,6 +349,7 @@ class NativePaperRuntime:
                                 self.close,
                                 repository,
                                 backend,
+                                configuration=self._publish_configuration,
                             )
                         )
                         return repository
@@ -189,6 +393,14 @@ class NativePaperRuntime:
                     self._begin_retirement()
                     raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
                 self._startup_result = result
+                if self._configuration_load is not None:
+                    try:
+                        result.bind_configuration(self._configuration_load)
+                    except BaseException:
+                        self._startup_result = None
+                        self._withdraw()
+                        self._begin_retirement()
+                        raise
                 return result
         except asyncio.CancelledError:
             self._withdraw()
@@ -196,7 +408,11 @@ class NativePaperRuntime:
             raise
 
     async def _observe(
-        self, operation: Callable[[], object], *, wait_ms: int, work: NativePaperWork | None = None
+        self,
+        operation: Callable[[], object],
+        *,
+        wait_ms: int,
+        work: NativePaperWork | NativePaperConfigurationWork | None = None,
     ) -> object:
         self._current()
         if self._job.uncollected:
@@ -237,7 +453,7 @@ class NativePaperRuntime:
             # retirement Task. Preserve the actual object for its caller.
             return _Outcome(error=failure)
 
-    async def _publish(self, work: NativePaperWork) -> PaperDecisionCalculation:
+    async def _publish(self, work: NativePaperWork) -> NativePaperCalculation:
         if type(work) is not NativePaperWork:
             raise RuntimeError("PAPER_RUNTIME_ISSUED_NATIVE_WORK_REQUIRED")
         try:
@@ -247,11 +463,41 @@ class NativePaperRuntime:
                 raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLICATION_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
             work.check(caller=True)
             result = await self._observe(
-                lambda: backend.publish(work), wait_ms=self._report_wait, work=work
+                lambda: backend.publish(work),
+                wait_ms=(
+                    self._read_wait
+                    if work._kind is NativePaperWorkKind.EXPIRY  # noqa: SLF001 -- Original issued native work custody.
+                    else self._report_wait
+                ),
+                work=work,
             )
             work.check(caller=True)
-            if type(result) is not PaperDecisionCalculation:
-                raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+            if not isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation):
+                raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
+        except BaseException:
+            self._withdraw()
+            self._begin_retirement()
+            raise
+        else:
+            return result
+
+    async def _publish_configuration(
+        self, work: NativePaperConfigurationWork
+    ) -> NativePaperConfigurationResult:
+        if type(work) is not NativePaperConfigurationWork:
+            raise RuntimeError("PAPER_RUNTIME_ISSUED_CONFIGURATION_WORK_REQUIRED")
+        try:
+            self._current()
+            backend = self._backend
+            if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_CONFIGURATION_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work.check(caller=True)
+            result = await self._observe(
+                lambda: backend.publish(work), wait_ms=self._read_wait, work=work
+            )
+            work.check(caller=True)
+            if type(result) is not NativePaperConfigurationResult:
+                raise RuntimeError("PAPER_RUNTIME_ACTUAL_CONFIGURATION_RESULT_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
         except BaseException:
             self._withdraw()
             self._begin_retirement()
@@ -285,6 +531,9 @@ class NativePaperRuntime:
 
     def _withdraw(self) -> None:
         self._closed = True
+        configuration = self._configuration_load
+        if configuration is not None:
+            configuration.close()
         repository = self.repository
         if repository is not None:
             repository.close()
@@ -322,9 +571,14 @@ class NativePaperRuntime:
             repository._retire_accounted_work()  # noqa: SLF001 -- Original issued work/Store receipt custody.
             if repository._works and self._failure is None:  # noqa: SLF001 -- Original registered work/physical Store proof.
                 self._failure = RuntimeError("PAPER_RUNTIME_WORK_RETIREMENT_UNCONFIRMED")
+            if repository.pending_configuration_work() and self._failure is None:
+                self._failure = RuntimeError("PAPER_RUNTIME_CONFIGURATION_RETIREMENT_UNCONFIRMED")
         if self._retired and self._failure is None and self._timer is not None:
             self._timer.cancel()
             self._timer = None
+        if self._retired and self._paper is not None and self._paper._native_flat_ports is not None:  # noqa: SLF001 -- Close only after the original physical job reaped.
+            ports = self._paper._native_flat_ports  # noqa: SLF001
+            dict(tuple.__getitem__(ports, 3))["close"](self._open_source)
 
     async def close(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -333,3 +587,19 @@ class NativePaperRuntime:
         await asyncio.shield(self._begin_retirement())
         if self._failure is not None:
             raise self._failure
+
+
+_NATIVE_FLAT_RUNTIME_ABSENT = object()
+_NATIVE_FLAT_RUNTIME_DECLARATION = (
+    NativePaperRuntime,
+    tuple(
+        (name, value)
+        for name, value in vars(NativePaperRuntime).items()
+        if callable(value) or isinstance(value, (property, classmethod))
+    )
+    + tuple(
+        (name, vars(NativePaperRuntime).get(name, _NATIVE_FLAT_RUNTIME_ABSENT))
+        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+    ),
+    _NATIVE_FLAT_RUNTIME_ABSENT,
+)

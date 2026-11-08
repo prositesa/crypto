@@ -8,6 +8,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.execution.test_journal_model import make_record
+from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_memory_store import _case, _repo
 from tests.unit.risk.test_paper_native_context import (
     anchors,
@@ -35,13 +36,15 @@ from trader.risk.native_paper import (
     encode_paper_root,
     encode_paper_step,
     prepare_native_paper_decision,
+    prepare_native_paper_expiry,
     replay_paper_step,
 )
 from trader.risk.reservations import reservation_spec_from_context
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exchange_models import OrderKind
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchPurpose, client_id
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     LocalAction,
@@ -59,9 +62,11 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import plain_object
 from trader_domain.risk_reservations import (
     ReservationLedger,
     empty_ledger,
+    expire,
     reservation_views,
     reserve,
     revoke,
@@ -179,7 +184,7 @@ def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluatio
     inputs = original_case[1].model_copy(
         update={"native_paper": source, "accounts": projection.accounts}
     )
-    inputs = RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True)
+    inputs = RiskInputs.model_validate_json(canonical_bytes(plain_object(inputs)), strict=True)
     policy = replace(original_case[5], guard=native_paper_guard_facts(source, None))
     combined_case = (*original_case[:1], inputs, *original_case[2:5], policy)
     original = native_context(original_case)
@@ -244,13 +249,25 @@ def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrad
         PaperRiskEvent.from_bytes(canonical_bytes(document))
 
 
+def _paper_dispatch_record(
+    *,
+    purpose: DispatchPurpose = DispatchPurpose.PRIMARY,
+    slice_number: int = 0,
+    kind: OrderKind | None = OrderKind.ORDER,
+) -> DispatchRecord:
+    """Joint original DATA construction; an OWN-shaped ID never grants native authority."""
+    template = make_record()
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=template.scope.venue_id, segment=template.scope.segment
+    )
+    key = replace(template.key, purpose=purpose, slice=slice_number)
+    placement = client_id(key, ClientIdRole.ENT, BookLetter.PAPER, scope.segment, revision=0)
+    return make_record(scope=scope, key=key, client_id=placement, kind=kind)
+
+
 @pytest.mark.parametrize("slice_number", [0, 1, 7])
 def test_every_primary_slice_requires_its_own_original_plan(slice_number: int) -> None:
-    original = make_record()
-    scope = VenueScope(
-        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
-    )
-    record = replace(original, scope=scope, key=replace(original.key, slice=slice_number))
+    record = _paper_dispatch_record(slice_number=slice_number)
     with pytest.raises(ValidationError, match="PAPER_RISK_NEW_PRIMARY_ORIGIN_REQUIRED"):
         _publication_v2(
             operation="JOURNAL",
@@ -272,16 +289,7 @@ def test_publication_does_not_accept_detached_order_metadata(field: str) -> None
 
 
 def _system_publication() -> tuple[DispatchRecord, PaperRiskEvent]:
-    original = make_record(client_id="entP00" + "0" * 26)
-    scope = VenueScope(
-        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
-    )
-    record = replace(
-        original,
-        scope=scope,
-        key=replace(original.key, purpose=DispatchPurpose.SETTING_LEVERAGE),
-        kind=None,
-    )
+    record = _paper_dispatch_record(purpose=DispatchPurpose.SETTING_LEVERAGE, kind=None)
     value = _publication_v2(
         operation="JOURNAL",
         parent_publication_id="d" * 64,
@@ -410,12 +418,16 @@ def test_paper_step_reuses_bounded_original_graph_and_preserves_source_time() ->
 
 
 def test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor() -> None:
-    live = _repo(_case())._capture_root()
+    live = _repo(on_book(entry_case(), RiskBook.LIVE))._capture_root()
     with pytest.raises(InvalidCommit, match="PAPER-only"):
         encode_paper_step(live, live, "a" * 64)
     before = _paper_graph_data()
+    wrong_successor = replace(
+        before,
+        books=MappingProxyType({RiskBook.PAPER: replace(before.books[RiskBook.PAPER], revision=2)}),
+    )
     with pytest.raises(InvalidCommit, match="successor"):
-        encode_paper_step(before, before, "a" * 64)
+        encode_paper_step(before, wrong_successor, "a" * 64)
     with pytest.raises(InvalidCommit, match="parent digest"):
         encode_paper_step(before, before, "not-a-digest")
 
@@ -705,3 +717,56 @@ def test_native_genesis_never_reconstructs_original_pending_or_unknown_work(unkn
     with pytest.raises(InvalidCommit, match="existing financial work"):
         encode_native_paper_genesis(source)
     assert source.model_dump_json() == before
+
+
+def test_native_expiry_reuses_original_transition_without_new_decision_records() -> None:
+    before, unit, source = _native_decision_calculation_data()
+    calculated = prepare_native_paper_decision(
+        before, unit, source, parent=sha256(encode_paper_root(before)).hexdigest()
+    )
+    base = calculated.after
+    assert base is not None
+    now = 2**62
+    expected = expire(base.books[RiskBook.PAPER].ledger, now)
+    assert expected.changed
+    parent = sha256(encode_paper_root(base)).hexdigest()
+    expiry = prepare_native_paper_expiry(base, now, parent=parent)
+    assert expiry.result is not None
+    assert expiry.after is not None
+    assert expiry.step is not None
+    assert expiry.result.ledger == expected.ledger
+    assert expiry.after.books[RiskBook.PAPER].revision == base.books[RiskBook.PAPER].revision + 1
+    assert expiry.after.records is base.records
+    assert expiry.after.head == base.head
+    assert expiry.after.receipts is base.receipts
+    assert expiry.after.contexts is base.contexts
+    assert expiry.after.clock is base.clock
+    assert expiry.after.market is base.market
+    replayed = replay_paper_step(base, expiry.step, parent)
+    assert encode_paper_root(replayed) == encode_paper_root(expiry.after)
+    duplicate = prepare_native_paper_expiry(
+        expiry.after, now, parent=sha256(expiry.step).hexdigest()
+    )
+    assert duplicate.after is None
+    assert duplicate.result is None
+    assert duplicate.step is None
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_native_expiry_keeps_original_dispatched_and_unknown_holds(unknown: bool) -> None:
+    economic, _retained, _context = pending_native_source(unknown=unknown)
+    ledger = native_paper_projection(economic).reservation_ledger
+    base = _paper_graph_data()
+    base = replace(
+        base,
+        books=MappingProxyType(
+            {RiskBook.PAPER: replace(base.books[RiskBook.PAPER], ledger=ledger)}
+        ),
+    )
+    result = prepare_native_paper_expiry(base, 2**62, parent="a" * 64)
+    assert result.before is base
+    assert result.after is None
+    assert result.result is None
+    assert result.step is None
+    assert base.books[RiskBook.PAPER].ledger is ledger
+    assert expire(ledger, 2**62).ledger == ledger

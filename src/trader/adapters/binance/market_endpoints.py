@@ -256,6 +256,20 @@ COIN_M_FUNDING_HISTORY: Final = _row(
     ),
 )
 
+USD_M_FUNDING_HISTORY: Final = _row(
+    "usdm_funding_history",
+    "/fapi/v1/fundingRate",
+    host=HostKind.FUTURES,
+    weight=1,
+    source=(
+        "Binance USD-M fundingRate official docs 2026-11-08: shared500/5min/IP with fundingInfo; "
+        "explicit limit1000/inclusive window. Public counter observation9a28b3f3 shows increment0. "
+        "The original budget minimum1 is charged conservatively as engineering overhead, "
+        "NOT a claim that the API documents weight1; separate shared request quota is required."
+    ),
+)
+
+
 MARKET_ENDPOINTS: Final = MappingProxyType(
     {
         endpoint.name: endpoint
@@ -272,6 +286,7 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             COIN_M_PREMIUM_INDEX,
             TRADING_SCHEDULE,
             COIN_M_FUNDING_HISTORY,
+            USD_M_FUNDING_HISTORY,
         )
     }
 )
@@ -378,6 +393,7 @@ __all__ = [
     "START_TIME_PARAM",
     "SYMBOL_PARAM",
     "TRADING_SCHEDULE",
+    "USD_M_FUNDING_HISTORY",
     "book_ticker_endpoint",
     "depth_endpoint",
     "depth_weight",

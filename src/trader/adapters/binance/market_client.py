@@ -72,6 +72,7 @@ from trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS
 from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget
 from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient, _ObservedJson
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
+from trader.adapters.binance.funding_budget import reserve_funding_request
 from trader.adapters.binance.market_endpoints import (
     COIN_M_FUNDING_HISTORY,
     END_TIME_PARAM,
@@ -81,6 +82,7 @@ from trader.adapters.binance.market_endpoints import (
     START_TIME_PARAM,
     SYMBOL_PARAM,
     TRADING_SCHEDULE,
+    USD_M_FUNDING_HISTORY,
     book_ticker_endpoint,
     depth_endpoint,
     exchange_info_endpoint,
@@ -100,6 +102,7 @@ from trader.adapters.binance.parse_market_rest import (
     parse_listing,
     parse_mark_prices,
     parse_trading_schedule,
+    parse_usdm_funding_history,
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
@@ -138,6 +141,11 @@ from trader_domain.market_source import (
 from trader_domain.order_book import DepthSnapshot
 from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
 from trader_domain.risk_inputs import InstrumentRiskListing
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryObservation,
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+)
 
 HTTP_SERVER_ERROR_FIRST: Final = 500
 """The first HTTP status that is a server error (5XX)."""
@@ -618,6 +626,86 @@ class BinanceMarketClient:
             ),
         )
 
+    def _usdm_funding_request(
+        self,
+        symbol: str,
+        limit: int,
+        start_ms: int | None,
+        end_ms: int | None,
+    ) -> tuple[UsdFundingHistoryRequest, tuple[tuple[str, str], ...]]:
+        endpoint = USD_M_FUNDING_HISTORY
+        request = self._local(
+            endpoint.name,
+            lambda: UsdFundingHistoryRequest(
+                venue=ContractVenue.USD_M,
+                symbol=symbol,
+                limit=limit,
+                start_ms=start_ms,
+                end_ms=end_ms,
+            ),
+        )
+        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
+        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
+        if request.start_ms is not None:
+            params.append((START_TIME_PARAM, str(request.start_ms)))
+        if request.end_ms is not None:
+            params.append((END_TIME_PARAM, str(request.end_ms)))
+        try:
+            self._local(
+                endpoint.name,
+                lambda: reserve_funding_request(self._budgets[endpoint.host], self._clock),
+            )
+        except BudgetRefusal as refusal:
+            raise self._fail(
+                MarketRestFault.BUDGET_REFUSED,
+                endpoint.name,
+                "usdm_funding_shared_request_quota",
+                retry_after_ns=refusal.retry_after_ns,
+            ) from None
+        return request, tuple(params)
+
+    async def fetch_usdm_funding_history(
+        self,
+        *,
+        symbol: str,
+        limit: int,
+        start_ms: int | None = None,
+        end_ms: int | None = None,
+    ) -> UsdFundingHistoryPage:
+        """One explicit USD-M history page through the original unsigned pipeline."""
+        request, params = self._usdm_funding_request(symbol, limit, start_ms, end_ms)
+        payload = await self._get(USD_M_FUNDING_HISTORY, params)
+        return self._whole(
+            USD_M_FUNDING_HISTORY,
+            lambda: parse_usdm_funding_history(payload, request=request),
+        )
+
+    async def fetch_usdm_funding_history_observed(
+        self,
+        *,
+        symbol: str,
+        limit: int,
+        start_ms: int | None = None,
+        end_ms: int | None = None,
+    ) -> UsdFundingHistoryObservation:
+        """Original body/page samples, still DATA without native or UTC authority."""
+        request, params = self._usdm_funding_request(symbol, limit, start_ms, end_ms)
+        observed = await self._get_observed(USD_M_FUNDING_HISTORY, params)
+        page = self._whole(
+            USD_M_FUNDING_HISTORY,
+            lambda: parse_usdm_funding_history(observed.payload, request=request),
+        )
+        accepted = self._clock.monotonic_ns()
+        return self._whole(
+            USD_M_FUNDING_HISTORY,
+            lambda: UsdFundingHistoryObservation(
+                page=page,
+                body_available_mono_ns=observed.body_available_mono_ns,
+                page_accepted_mono_ns=accepted,
+                body_sha256=observed.body_sha256,
+            ),
+        )
+
     async def _get_observed(
         self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...]
     ) -> _ObservedJson:
@@ -803,3 +891,17 @@ __all__ = [
     "MarketReadDiagnostics",
     "exchange_now_from_owned",
 ]
+
+# Defining-module originals for the concrete native funding owner. A later
+# consumer never authenticates a replacement against its current class slot.
+_USDM_FUNDING_NATIVE_METHODS = (
+    ("_usdm_funding_request", BinanceMarketClient._usdm_funding_request),  # noqa: SLF001
+    ("fetch_usdm_funding_history", BinanceMarketClient.fetch_usdm_funding_history),
+    (
+        "fetch_usdm_funding_history_observed",
+        BinanceMarketClient.fetch_usdm_funding_history_observed,
+    ),
+    ("_get_observed", BinanceMarketClient._get_observed),  # noqa: SLF001
+    ("_local", BinanceMarketClient._local),  # noqa: SLF001
+    ("_whole", BinanceMarketClient._whole),  # noqa: SLF001
+)

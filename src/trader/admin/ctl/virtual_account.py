@@ -210,6 +210,7 @@ from trader_domain.risk_ports import (
     DepthSource,
     InstrumentSource,
     IntegritySource,
+    NativePaperReader,
     OutcomeReader,
     SessionCalendar,
 )
@@ -2997,6 +2998,7 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
     stage_a: Callable[[TradeIntent], NativeStageA] | None = None,
     leverage: LeverageBoundSource | None = None,
     outcomes: OutcomeReader | None = None,
+    native_paper: NativePaperReader | None = None,
 ) -> RiskEngine:
     """The read-only RiskEngine of one virtual runtime, composed from ``settings`` (R11-C6).
 
@@ -3017,14 +3019,21 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
     per build and passes it as the engine's ``release_sha256`` (decision D8), which every
     executable answer binds.
 
+    ``native_paper`` (PAPER book only) is passed through unchanged to the collector's original
+    native PAPER hook (one same-cut financial read, reservation-cut equality, native GR1 guard);
+    None keeps the previous composition exactly. It grants no PAPER executable path.
+
     Raises:
-        TypeError: ``settings`` or ``runtime`` is not exact, or a port does not serve its slot.
+        TypeError: ``settings`` or ``runtime`` is not exact, a port does not serve its slot, or
+            a native PAPER reader is given for a book other than PAPER.
         ValueError: ``runtime`` was built from other settings, or a term lies out of range.
         PaperConfigurationUnavailable: the runtime has no active configured model.
     """
     if type(settings) is not Settings or type(runtime) is not VirtualAccountRuntime:
         raise TypeError("the risk engine composes exact Settings and a VirtualAccountRuntime")
     book, repository = runtime.genesis.book, runtime.clock_bundle.repository
+    if native_paper is not None and book is not RiskBook.PAPER:
+        raise TypeError("a native PAPER source composes only the PAPER book")
     terms = policy_terms_from_settings(settings, unkeyed=unkeyed)
     limits = _offline_limits(settings)
     fees = _configured_model(settings, runtime, terms, limits)
@@ -3058,6 +3067,7 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
         ),
         stage_a=stage_a,
         outcomes=outcomes,
+        native_paper=native_paper,
     )
     return RiskEngine(repository, collector, release_sha256=risk_release_sha256())
 

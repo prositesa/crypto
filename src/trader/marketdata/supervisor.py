@@ -745,9 +745,6 @@ class _LinkRunner:
                 return failure_from_fault(fault)
             except StreamClosedError:
                 return LinkFailure(LinkFailureKind.LOCAL_CLOSE, "the session was closed")
-            source_operation = self._s.source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
-                _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._read_frame"
-            )
             try:
                 handled = ingest.handle(frame, conn.source)
                 now = frame.received_mono_ns
@@ -756,6 +753,22 @@ class _LinkRunner:
                     conn.canary.set()
                 else:
                     watch.frame_seen(now)
+            except BaseException:
+                failed = self._s.source_operations._begin(  # noqa: SLF001 - original same-frame failure custody
+                    _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._read_frame"
+                )
+                try:
+                    self._s.source_operations._abort(failed)  # noqa: SLF001 - original same-frame failure custody
+                finally:
+                    self._s.source_operations._end(failed)  # noqa: SLF001 - original same-frame failure custody
+                raise
+            # Ingest may publish its genuine instrument child. Start this
+            # connection's own terminal after that synchronous work, without
+            # rebasing an older invocation onto an unrelated current Root.
+            source_operation = self._s.source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+                _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._read_frame"
+            )
+            try:
                 self._complete_source_connection(source_operation, conn)
             except BaseException:
                 self._s.source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol

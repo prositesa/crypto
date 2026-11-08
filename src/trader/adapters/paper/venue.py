@@ -32,6 +32,7 @@ from trader_domain.outcomes import (
     classify_read_outcome,
     classify_write_outcome,
 )
+from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.paper_ports import (
     PaperDelivery,
     PaperEngineRecord,
@@ -224,11 +225,28 @@ class PaperVenue:
         return {row.profile.key: self._restore(row, clock) for row in state.engines}
 
     async def _genesis(self, clock: PaperOperationClock) -> PaperState:
-        current = self.store.latest(self.scope)
+        native = any(type(row) is NativeFlatCapital for row in self.settings.capital)
+        ports = getattr(self.store, "_native_flat_ports", None) if native else None
+        if native and ports is None:
+            raise ValueError("native flat genesis requires the original financial Source")
+        source = (
+            None
+            if ports is None
+            else getattr(getattr(self.store, "financial", None), "source", None)
+        )
+        methods = {} if ports is None else dict(tuple.__getitem__(ports, 3))
+        if ports is None:
+            current = self.store.latest(self.scope)
+        else:
+            tuple.__getitem__(ports, 1)(source)
+            current = await methods["latest"](source, self)
         if current is not None and (
             self._saved is None or current.revision != self._saved.revision
         ):
-            self._install(current)
+            if ports is None:
+                self._install(current)
+            else:
+                await methods["install"](source, self, current)
         if self._state is not None:
             return self._state
         capital = {row.key: row for row in self.settings.capital}
@@ -240,6 +258,7 @@ class PaperVenue:
                     wallet=capital[profile.key].wallet,
                     isolated_collateral=capital[profile.key].isolated_collateral,
                     leverage=capital[profile.key].leverage,
+                    native_flat_pool=type(capital[profile.key]) is NativeFlatCapital,
                 ),
                 book_update_id=None,
                 mark_event_ms=None,
@@ -272,7 +291,15 @@ class PaperVenue:
             reply_kind="NONE",
             reply_json="null",
         )
-        self._install(await self.store.commit(transition))
+        if ports is None:
+            self._install(await self.store.commit(transition))
+        else:
+            methods["enroll"](source, self, transition)
+            try:
+                saved = await self.store.commit(transition)
+                await methods["install"](source, self, saved)
+            finally:
+                methods["retire_transition"](source, transition)
         return state
 
     def _plan(self, state: PaperState, clock: PaperOperationClock) -> WirePlan:
@@ -386,6 +413,23 @@ class PaperVenue:
             price_match_raw=None,
         )
 
+    def _pool_event_wallet(self, core: VenueCore, cores: dict[InstrumentKey, VenueCore]) -> Decimal:
+        if core.native_allocation is None:
+            return _total(
+                c.wallet
+                for c in cores.values()
+                if c.profile.margin_asset == core.profile.margin_asset
+            )
+        capital = {row.key: row for row in self.settings.capital}
+        selected = [
+            c for c in cores.values() if c.profile.margin_asset == core.profile.margin_asset
+        ]
+        references = {capital[c.profile.key].wallet for c in selected}
+        if len(references) != 1 or any(c.native_allocation is None for c in selected):
+            raise ValueError("native pool event requires one genuine common accounting reference")
+        base = next(iter(references))
+        return _total([base, _total(c.wallet - base for c in selected)])
+
     def _account_event(
         self,
         core: VenueCore,
@@ -402,11 +446,7 @@ class PaperVenue:
             balances=(
                 AccountBalanceUpdate(
                     asset=core.profile.margin_asset,
-                    wallet_balance=_total(
-                        c.wallet
-                        for c in cores.values()
-                        if c.profile.margin_asset == core.profile.margin_asset
-                    ),
+                    wallet_balance=self._pool_event_wallet(core, cores),
                     cross_wallet_balance=None,
                     balance_change=change,
                 ),
@@ -1004,7 +1044,10 @@ class PaperVenue:
                 raise ValueError("leverage changes require a flat unencumbered explicit target")
             if request.leverage > core.profile.brackets.tiers[0].max_leverage:
                 raise ValueError("leverage exceeds configured bracket")
-            core.leverage = request.leverage
+            if core.native_allocation is None:
+                core.leverage = request.leverage
+            else:
+                core.select_native_leverage(request.leverage)
         elif request.margin_type is not MarginType.ISOLATED or request.leverage is not None:
             raise ValueError("only explicit implemented isolated model accepted")
         return self._config(ConfigKind.SYMBOL_CONFIG, core)
@@ -1038,7 +1081,11 @@ class PaperVenue:
             scope=self.scope,
             kind=kind,
             key=None if core is None else core.profile.key,
-            leverage=core.leverage
+            leverage=(
+                core.leverage
+                if core.native_allocation is None
+                else core.native_allocation.selected_leverage
+            )
             if core is not None and kind is ConfigKind.SYMBOL_CONFIG
             else None,
             margin_type=MarginType.ISOLATED if kind is ConfigKind.SYMBOL_CONFIG else None,
@@ -1422,3 +1469,21 @@ class PaperVenue:
             if cursor is None:
                 raise RuntimeError("committed event cursor unavailable")
             sequence, revision = cursor
+
+
+# Native bootstrap uses THIS completed module declaration, never a later
+# consumer's snapshot of current attributes. This is DATA about fixed callees.
+_NATIVE_FLAT_VENUE_ABSENT = object()
+_NATIVE_FLAT_VENUE_DECLARATION = (
+    PaperVenue,
+    tuple(
+        (name, value)
+        for name, value in vars(PaperVenue).items()
+        if callable(value) or isinstance(value, (property, classmethod))
+    )
+    + tuple(
+        (name, vars(PaperVenue).get(name, _NATIVE_FLAT_VENUE_ABSENT))
+        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+    ),
+    _NATIVE_FLAT_VENUE_ABSENT,
+)

@@ -39,7 +39,7 @@ from trader.risk.memory_store import (
     NativeRiskRepository,
     is_native_repository,
 )
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
 from trader_domain.candles import Timeframe
@@ -58,6 +58,8 @@ from trader_domain.guard_wire import (
 from trader_domain.market_quality import GlobalState
 from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
 from trader_domain.paper_config import (
+    NativePaperConfigActivation,
+    NativePaperConfigView,
     PaperConfigActivation,
     PaperConfigAvailability,
     PaperConfigView,
@@ -1887,7 +1889,7 @@ class RiskCollector:
         now = self._clock.now_utc_ns()
         return now if type(now) is int and now >= 0 else _UNREAD_MOMENT
 
-    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:
+    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:  # noqa: PLR0911 -- Preserve the original legacy reader and add its explicit native branch.
         """The configured paper fee model of a virtual book (P4:1334): the selection its ACTIVE
         paper configuration activated and that activation's original time, which every
         configured FeeRates row carries (``PaperConfigurationOwner.fee_rates``). L0's
@@ -1899,6 +1901,17 @@ class RiskCollector:
         owner = self._repository.paper_configuration(book)
         if owner is None:
             return None
+        if type(owner) is NativePaperConfigurationOwner:
+            native = owner.capture()
+            native_activation = native.activation
+            if (
+                type(native) is not NativePaperConfigView
+                or native.book is not book
+                or native.availability is not PaperConfigAvailability.ACTIVE
+                or type(native_activation) is not NativePaperConfigActivation
+            ):
+                return None
+            return native_activation.selection, native_activation.final_time.activation_utc_ns
         try:
             view = owner.capture()
         except PaperConfigurationUnavailable:
@@ -2155,3 +2168,8 @@ class RepositoryClock:
             return _owned_reading(root, self._clock)[3]
         except VirtualGenesisUnavailable:
             return None
+
+
+# Original operations frozen at defining-module completion for native PAPER profile DATA.
+# No constructor, read, dispatch or authority is created by these references.
+_PAPER_PROFILE_INSTRUMENT = OwnedInstruments.instrument

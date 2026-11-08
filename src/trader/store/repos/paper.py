@@ -29,27 +29,47 @@ from genesis, exactly as before.
 
 from __future__ import annotations
 
+import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
-from typing import TYPE_CHECKING, Final
+from types import FunctionType, ModuleType
+from typing import TYPE_CHECKING, Any, Final
 
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.native_paper import (
     NativePaperBackend,
+    NativePaperCalculation,
+    NativePaperOperationResult,
     NativePaperPhysicalCommit,
     NativePaperRestoreData,
     NativePaperRiskRepository,
     NativePaperWork,
+    NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperExpiryCalculation,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
+    _make_native_paper_issuer,
     decode_paper_root,
     encode_native_paper_genesis,
     prepare_native_paper_decision,
+    prepare_native_paper_expiry,
+)
+from trader.risk.paper_config import (
+    _CONFIGURATION_COMMIT_SEAL,
+    NativePaperConfigurationCommit,
+    NativePaperConfigurationOwner,
+    NativePaperConfigurationResult,
+    NativePaperConfigurationWork,
+    PaperConfigurationUnavailable,
+    _issue_native_configuration_commit,
+    _issue_native_configuration_result,
+    _NativeConfigurationObservation,
+    _NativeConfigurationRecord,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
@@ -70,16 +90,21 @@ from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
+    PAPER_CONFIGURATION_EVENT_KIND,
     PAPER_RISK_EVENT_KIND,
+    PaperConfigurationEvent,
+    PaperConfigurationPublication,
     PaperRiskEvent,
     PaperRiskPublication,
     PaperRiskRepository,
 )
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_machine import EvidenceSource
+from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
+from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import (
     PaperFillFacts,
     PaperOrderFacts,
@@ -90,12 +115,12 @@ from trader_domain.paper_ports import (
 )
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.venue_models import VenueOrder, VenueScope
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import (
@@ -285,6 +310,155 @@ class _Known:
     cut: PaperFinancialCut | None = None
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativeFlatHistory:
+    """Original startup read DATA. Copies never carry its actual read witness."""
+
+    scopes: tuple[VenueScope, ...]
+    latest: tuple[PaperSaved | None, ...]
+    financial: PaperFinancialCut | None
+    risk: NativePaperSourceV2 | None
+    fingerprint: tuple[int, int]
+
+
+def _native_flat_history_bytes(snapshot: _NativeFlatHistory) -> bytes:
+    return canonical_bytes(
+        {
+            "scopes": tuple(_scope(scope) for scope in snapshot.scopes),
+            "latest": tuple(
+                None
+                if row is None
+                else {
+                    "event_id": row.event_id,
+                    "sequence": row.sequence,
+                    "audit_sequence": row.audit_sequence,
+                    "revision": row.revision,
+                    "transition": sha256(encode_transition(row.transition)).hexdigest(),
+                }
+                for row in snapshot.latest
+            ),
+            "financial": None
+            if snapshot.financial is None
+            else sha256(encode_financial(snapshot.financial)).hexdigest(),
+            "risk": None if snapshot.risk is None else snapshot.risk.model_dump_json(),
+            "fingerprint": snapshot.fingerprint,
+        }
+    )
+
+
+class _NativeFlatSourcePorts(tuple[Any, ...]):
+    """One concrete Source declaration, never a donated tuple/callback grant."""
+
+    __slots__ = ()
+
+
+_NATIVE_FLAT_PORTS_KIND = _NativeFlatSourcePorts
+# This finite module declaration retains no Source instance, Runtime, Task or
+# resource. Instance issuance stays in the Source's original weak registry.
+_NATIVE_FLAT_PORTS_ISSUED: list[tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType]] = []
+
+
+def _native_flat_ports_canonical(ports: _NativeFlatSourcePorts) -> None:
+    module = sys.modules.get("trader.sys.service.paper_financial_source")
+    witness = next((row for row in _NATIVE_FLAT_PORTS_ISSUED if row[0] is ports), None)
+    if (
+        type(module) is not ModuleType
+        or type(ports) is not _NATIVE_FLAT_PORTS_KIND
+        or witness is None
+    ):
+        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+    namespace, constructor = witness[1], witness[2]
+    kind, check, require, methods = (tuple.__getitem__(ports, i) for i in range(4))
+    if (
+        type(kind) is not type
+        or type(check) is not FunctionType
+        or type(require) is not FunctionType
+    ):
+        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+    check_globals, require_globals = check.__globals__, require.__globals__
+    if (
+        vars(module) is not namespace
+        or namespace.get("_NATIVE_FLAT_SOURCE_PORTS") is not ports
+        or namespace.get("NativePaperFinancialSource") is not kind
+        or namespace.get("_CHECK_SOURCE") is not check
+        or namespace.get("_require_source_policy") is not require
+        or constructor.__globals__ is not namespace
+        or vars(kind).get("__init__") is not constructor
+        or check_globals is not namespace
+        or require_globals is not namespace
+        or any(
+            type(method) is not FunctionType
+            or method.__globals__ is not namespace
+            or vars(kind).get(name) is not method
+            for name, method in methods
+        )
+    ):
+        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+
+
+_NATIVE_FLAT_PORTS_CANONICAL = _native_flat_ports_canonical
+
+
+def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePorts]:
+    kind = _NATIVE_FLAT_PORTS_KIND
+
+    def declare() -> _NativeFlatSourcePorts:
+        module = sys.modules.get("trader.sys.service.paper_financial_source")
+        if type(module) is not ModuleType:
+            raise RepositoryError("PAPER_NATIVE_FLAT_SOURCE_MODULE_REQUIRED")
+        namespace = vars(module)
+        source, check, require = (
+            namespace.get("NativePaperFinancialSource"),
+            namespace.get("_CHECK_SOURCE"),
+            namespace.get("_require_source_policy"),
+        )
+        if (
+            "_NATIVE_FLAT_SOURCE_PORTS" in namespace
+            or type(source) is not type
+            or type(check) is not FunctionType
+            or type(require) is not FunctionType
+            or type(vars(source).get("__init__")) is not FunctionType
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_SOURCE_DECLARATION_REFUSED")
+        result = tuple.__new__(
+            kind,
+            (
+                source,
+                check,
+                require,
+                tuple(
+                    (name, method)
+                    for name, method in vars(source).items()
+                    if type(method) is FunctionType
+                ),
+            ),
+        )
+        _NATIVE_FLAT_PORTS_ISSUED.append((result, namespace, vars(source)["__init__"]))
+        return result
+
+    return declare
+
+
+_DECLARE_NATIVE_FLAT_SOURCE = _make_native_flat_declaration_factory()
+
+
+def _native_flat_source_ports(
+    source: object, policy: PaperFinancialPolicy
+) -> _NativeFlatSourcePorts:
+    # The canonical trusted loaded module is only an address to its closed
+    # original constructor registry; there is no type/callback registration.
+    module = sys.modules.get("trader.sys.service.paper_financial_source")
+    ports = None if module is None else vars(module).get("_NATIVE_FLAT_SOURCE_PORTS")
+    if type(ports) is not _NATIVE_FLAT_PORTS_KIND:
+        raise RepositoryError("PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED")
+    _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    if type(source) is not tuple.__getitem__(ports, 0):
+        raise RepositoryError("PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED")
+    tuple.__getitem__(ports, 1)(source)
+    tuple.__getitem__(ports, 2)(source, policy)
+    return ports
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -297,6 +471,15 @@ class PaperRepository:
     ) -> None:
         if type(owner) is not WriterThread or owner.settings.path.name != "paper.db":
             raise RepositoryError("ORIGINAL_PAPER_WRITER_REQUIRED")
+        # Authenticate before the first callback, Restore or SQL effect.
+        self._native_flat_ports = (
+            _native_flat_source_ports(financial_source, financial_policy)
+            if financial_policy is not None
+            and any(
+                type(row) is NativeFlatInstrumentGenesis for row in financial_policy.instruments
+            )
+            else None
+        )
         self.owner = owner
         self.context = AuditContext("SYSTEM", "paper.venue", RiskBook.PAPER)
         self.outbox = Outbox(owner)
@@ -321,12 +504,94 @@ class PaperRepository:
         self._known: dict[str, _Known] = {}
         self._risk: PaperRiskRepository | None = None
         self._risk_publication: PaperRiskPublication | None = None
+        self._configuration_publication: PaperConfigurationPublication | None = None
         self._native_backend: NativePaperBackend | None = None
         self._native_owner: NativePaperRiskRepository | None = None
         self._native_commits: dict[NativePaperWork, NativePaperPhysicalCommit] = {}
-        self._native_returns: dict[
-            NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2
+        self._configuration_commits: dict[
+            NativePaperConfigurationWork,
+            tuple[NativePaperConfigurationCommit, bytes, str, _NativeConfigurationRecord],
         ] = {}
+        self._configuration_returns: dict[
+            NativePaperConfigurationWork, NativePaperConfigurationResult
+        ] = {}
+        self._configuration_current: set[NativePaperConfigurationWork] = set()
+        self._configuration_read_scopes: dict[NativePaperWork, _NativeConfigurationObservation] = {}
+        self._native_returns: dict[
+            NativePaperWork, NativePaperCalculation | NativePaperSourceV2
+        ] = {}
+        self._native_flat_reads: weakref.WeakKeyDictionary[
+            _NativeFlatHistory, tuple[weakref.ReferenceType[WriterConnection], bytes]
+        ] = weakref.WeakKeyDictionary()
+
+    async def native_flat_history(self) -> _NativeFlatHistory:
+        """ONE actual same-Writer startup census, without blocking the caller loop."""
+        owner, financial = self.owner, self.financial
+        if (
+            type(self) is not PaperRepository
+            or type(owner) is not WriterThread
+            or type(financial) is not PaperFinancialRepository
+            or financial.owner is not owner
+            or not all(
+                type(row) is NativeFlatInstrumentGenesis for row in financial.policy.instruments
+            )
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_ORIGINAL_OWNER_REQUIRED")
+
+        def read(writer: WriterConnection) -> _NativeFlatHistory:
+            if (
+                writer.transaction_active
+                or not owner.audit_connection_is_owned(writer)
+                or self.owner is not owner
+                or self.financial is not financial
+            ):
+                raise RepositoryError("PAPER_NATIVE_FLAT_COMMITTED_READER_REQUIRED")
+            # This is the SAME original journal binding that initialization
+            # uses; binding DATA early makes an existing risk history visible.
+            if self._risk is None:
+                self.bind_native_risk(PaperRiskRepository(owner))
+            self._sync(writer, self._financial_scopes)
+            if set(self._chains) - self._financial_keys:
+                raise RepositoryConflictError("PAPER_NATIVE_FLAT_UNDECLARED_HISTORY")
+            fingerprint = self._fingerprint(writer)
+            latest = tuple(
+                None if (chain := self._chains.get(_scope(scope))) is None else chain.latest
+                for scope in self._financial_scopes
+            )
+            risk = None
+            if self._risk_publication is not None:
+                if self._risk is None or self._financial_cut is None:
+                    raise RepositoryError("PAPER_NATIVE_FLAT_RISK_HISTORY_INCOMPLETE")
+                risk = self._risk.capture_source(writer, self._financial_cut)
+            if self._fingerprint(writer) != fingerprint:
+                raise RepositoryConflictError("PAPER_NATIVE_FLAT_READ_CHANGED")
+            snapshot = _NativeFlatHistory(
+                self._financial_scopes, latest, self._financial_cut, risk, fingerprint
+            )
+            self._native_flat_reads[snapshot] = (
+                weakref.ref(writer),
+                _native_flat_history_bytes(snapshot),
+            )
+            return snapshot
+
+        return await owner.run(read)
+
+    def _check_native_flat_history(
+        self, snapshot: _NativeFlatHistory, writer: WriterConnection
+    ) -> None:
+        """Authenticate the actual read AND recheck its physical predecessor."""
+        issued = (
+            self._native_flat_reads.get(snapshot) if type(snapshot) is _NativeFlatHistory else None
+        )
+        if (
+            issued is None
+            or issued[0]() is not writer
+            or not self.owner.audit_connection_is_owned(writer)
+            or snapshot.scopes != self._financial_scopes
+            or issued[1] != _native_flat_history_bytes(snapshot)
+            or self._fingerprint(writer) != snapshot.fingerprint
+        ):
+            raise RepositoryConflictError("PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED")
 
     def native_binding(self) -> NativePaperBackend:
         """Issue only the original repository methods over this same paper.db owner."""
@@ -342,6 +607,7 @@ class PaperRepository:
                 self._verify_native_commit,
                 self._retire_native_commit,
                 self._verify_native_return,
+                self._configuration_read_observation,
             )
             originals = (
                 PaperRepository.restore_native_risk,
@@ -353,13 +619,14 @@ class PaperRepository:
                 PaperRepository._verify_native_commit,
                 PaperRepository._retire_native_commit,
                 PaperRepository._verify_native_return,
+                PaperRepository._configuration_read_observation,
             )
             if any(
                 not native_method_matches(op, self, original)
                 for op, original in zip(methods, originals, strict=True)
             ):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_METHOD_REQUIRED")
-            self._native_backend = _issue_native_paper_backend(*methods)
+            self._native_backend = _issue_native_paper_backend(self)
         return self._native_backend
 
     def _verify_native_owner(self) -> None:
@@ -409,8 +676,16 @@ class PaperRepository:
         # actual current graph digest/source without a second full ROOT.
         self.owner.call(bind)
 
-    def _current_native_work(self, work: NativePaperWork) -> None:
+    def _current_native_work(self, work: NativePaperWork | NativePaperConfigurationWork) -> None:
         """RAM custody only; SQL/FULL checks remain on the actual writer callback."""
+        if type(work) is NativePaperConfigurationWork:
+            work.check(caller=False)
+            if (
+                work not in self._configuration_current
+                or self._configuration_returns.get(work) is not work._physical_result  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            ):
+                raise RepositoryConflictError("PAPER_CONFIGURATION_CURRENT_RETURN_REQUIRED")
+            return
         if (
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -422,9 +697,17 @@ class PaperRepository:
         work.check(caller=False)
 
     def _verify_native_commit(
-        self, work: NativePaperWork, receipt: NativePaperPhysicalCommit
+        self,
+        work: NativePaperWork | NativePaperConfigurationWork,
+        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit,
     ) -> None:
         """Only the actual post-FULL registry can authenticate financial accounting."""
+        if (
+            type(work) is NativePaperConfigurationWork
+            and type(receipt) is NativePaperConfigurationCommit
+        ):
+            self._verify_configuration_commit(work, receipt)
+            return
         if (
             type(self) is not PaperRepository
             or type(work) is not NativePaperWork
@@ -439,9 +722,30 @@ class PaperRepository:
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
 
+    def _configuration_read_observation(self, work: NativePaperWork) -> object | None:
+        """Original returned read's cfg scope, or no cfg availability; never SQL here."""
+        self._current_native_work(work)
+        result = work._physical_result  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if result is None:
+            raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_READ_REQUIRED")
+        self._verify_native_return(work, result)
+        return self._configuration_read_scopes.get(work)
+
     def _verify_native_return(
-        self, work: NativePaperWork, result: PaperDecisionCalculation | NativePaperSourceV2
+        self,
+        work: NativePaperWork | NativePaperConfigurationWork,
+        result: NativePaperOperationResult | NativePaperSourceV2,
     ) -> None:
+        if type(work) is NativePaperConfigurationWork:
+            if (
+                type(result) is not NativePaperConfigurationResult
+                or self._configuration_returns.get(work) is not result
+            ):
+                raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_WRITER_RETURN_REQUIRED")
+            work._issued()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            if result.work is not work or result.capture is not work._capture:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_WRITER_RETURN_REQUIRED")
+            return
         if (
             type(self) is not PaperRepository
             or type(work) is not NativePaperWork
@@ -450,15 +754,33 @@ class PaperRepository:
             or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
-        if type(result) is PaperDecisionCalculation and result.after is not None:
+        if (
+            isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation)
+            and result.after is not None
+        ):
             receipt = self._native_commits.get(work)
             if receipt is None or receipt.calculation is not result:
                 raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_RETURN_REQUIRED")
             self._verify_native_commit(work, receipt)
 
     def _retire_native_commit(
-        self, work: NativePaperWork, receipt: NativePaperPhysicalCommit | None
+        self,
+        work: NativePaperWork | NativePaperConfigurationWork,
+        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit | None,
     ) -> None:
+        if type(work) is NativePaperConfigurationWork:
+            if receipt is not None:
+                if type(receipt) is not NativePaperConfigurationCommit:
+                    raise RepositoryError("PAPER_CONFIGURATION_PHYSICAL_RECEIPT_REQUIRED")
+                self._verify_configuration_commit(work, receipt)
+                if not work._accounted:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                    raise RepositoryError("PAPER_CONFIGURATION_ACCOUNTING_REQUIRED")
+                del self._configuration_commits[work]
+            self._configuration_returns.pop(work, None)
+            self._configuration_current.discard(work)
+            return
+        if type(work) is not NativePaperWork:
+            raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
         if receipt is not None:
             self._verify_native_commit(work, receipt)
             if work._accounted_root is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
@@ -473,9 +795,151 @@ class PaperRepository:
                 raise RepositoryError("PAPER_NATIVE_COMPLETED_RETURN_REQUIRED_BEFORE_RETIREMENT")
             self._verify_native_return(work, result)
             del self._native_returns[work]
+        self._configuration_read_scopes.pop(work, None)
 
-    def _publish_native_decision(self, work: NativePaperWork) -> PaperDecisionCalculation:
+    def _verify_configuration_commit(
+        self,
+        work: NativePaperConfigurationWork,
+        receipt: NativePaperConfigurationCommit,
+    ) -> None:
+        witness = self._configuration_commits.get(work)
+        if (
+            witness is None
+            or witness[0] is not receipt
+            or receipt._seal is not _CONFIGURATION_COMMIT_SEAL  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or receipt.work is not work
+            or receipt.capture is not work._capture  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or receipt.capture.registry.get(work) is not receipt.capture
+            or receipt.capture.backend is not work._backend  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or receipt.writer is not work._backend._writer  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or receipt.record is not witness[3]
+            or receipt.record.raw is not witness[1]
+            or receipt.digest != witness[2]
+        ):
+            raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_FULL_REGISTRY_REQUIRED")
+
+    def _publish_native_configuration(  # noqa: PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
+        self, work: NativePaperConfigurationWork
+    ) -> NativePaperConfigurationResult:
+        if (
+            work._owner is not self._native_owner  # noqa: SLF001 -- Exact actual registered owner before any Writer observation.
+            or work._backend is not self._native_backend  # noqa: SLF001 -- Same backend that issued the original work.
+        ):
+            raise RepositoryError("PAPER_CONFIGURATION_ORIGINAL_OWNER_REQUIRED")
+        work.check(caller=False)
+        self._verify_native_owner()
+        owner, financial, clock = self.owner, self.financial, self.owner.clock
+        configured = work._configuration  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        deadline = work._capture.deadline_ns  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if type(configured) is not NativePaperConfigurationOwner or deadline is None:
+            raise RepositoryError("PAPER_CONFIGURATION_ORIGINAL_WORK_REQUIRED")
+        configured.check_generation(deadline_ns=deadline)
+
+        def preflight(writer: WriterConnection) -> PaperConfigurationPublication | None:
+            work.check(caller=False)
+            self._sync(writer, self._financial_scopes)
+            return self._configuration_publication
+
+        previous = owner.call(preflight)
+        if previous is not None:
+            previous_activation = previous.activation()
+            configured.check_historical_origin(
+                previous_activation.origins.configuration_audit_sequence,
+                previous_activation.origins.configuration_audit_head,
+                deadline_ns=deadline,
+            )
+        core_sequence, core_head = configured.configuration_audit()
+
+        def publish(writer: WriterConnection) -> NativePaperConfigurationResult:
+            work.check(caller=False)
+            if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+                raise RepositoryError("PAPER_CONFIGURATION_COMMITTED_WRITER_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            trusted = self._trust
+            journal, current, cut = self._risk, self._risk_publication, self._financial_cut
+            if journal is None or current is None or cut is None or financial is None:
+                raise RepositoryError("PAPER_CONFIGURATION_CURRENT_NATIVE_ROOT_REQUIRED")
+            if (
+                self._configuration_publication is not previous
+                or journal.current_digest(writer) != work._owner._digest  # noqa: SLF001 -- Exact original native owner/work custody.
+            ):
+                raise RepositoryConflictError("PAPER_CONFIGURATION_CURRENT_ROOT_CHANGED")
+            if previous is not None:
+                activation = previous.activation()
+                record = _NativeConfigurationRecord(
+                    native_paper_configuration_bytes(activation),
+                    previous.event_id,
+                    activation,
+                )
+                configured._match_record(record)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                return _issue_native_configuration_result(work, record, None)
+            origins = journal.configuration_origins(
+                writer,
+                cut,
+                core_sequence=core_sequence,
+                core_head=core_head,
+            )
+            with writer.transaction():
+                work.check(caller=False)
+                if (
+                    self._fingerprint(writer) != before
+                    or self.owner is not owner
+                    or self.financial is not financial
+                    or owner.clock is not clock
+                    or self._risk_publication is not current
+                    or self._financial_cut is not cut
+                ):
+                    raise RepositoryConflictError("PAPER_CONFIGURATION_CAPTURE_CHANGED")
+                activation = work.activation(origins)
+                raw = native_paper_configuration_bytes(activation)
+                value = PaperConfigurationEvent(
+                    format="trader.paper-configuration-activation.v1",
+                    parent_configuration_id=origins.prior_configuration_id,
+                    activation_json=raw.decode("ascii"),
+                )
+                configured._match_record(_NativeConfigurationRecord(raw, "0" * 64, activation))  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                work.check(caller=False)
+                publication_id = journal.publish_configuration_pending(
+                    writer, value, cut, financial.policy
+                )
+            record = _NativeConfigurationRecord(raw, publication_id, activation)
+            receipt = _issue_native_configuration_commit(work, record, owner)
+            self._configuration_commits[work] = (receipt, raw, receipt.digest, record)
+            work._physical_commit = receipt  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            configured._account_physical(work, receipt)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            after = self._fingerprint(writer)
+            if (
+                trusted is not None
+                and self._trust is trusted
+                and trusted.writer() is writer
+                and trusted.fingerprint == before
+                and after[1] == before[1]
+            ):
+                # Only this original Writer's confirmed FULL append extended the
+                # verified prefix. The unchanged sync verifies every new row.
+                self._trust = _Trust(weakref.ref(writer), after)
+            else:
+                self._trust = None
+            self._sync(writer, self._financial_scopes)
+            return _issue_native_configuration_result(work, record, receipt)
+
+        result = owner.call(publish)
+        # Physical return and post-FULL accounting remain truthful even when the
+        # subsequent current-generation observation loses caller permission.
+        self._configuration_returns[work] = result
+        work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
+        configured.check_generation(deadline_ns=deadline)
+        work.check(caller=False)
+        self._configuration_current.add(work)
+        return result
+
+    def _publish_native_decision(  # noqa: C901, PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
+        self, work: NativePaperWork | NativePaperConfigurationWork
+    ) -> NativePaperOperationResult:
         """Calculate, append original risk records and STEP in ONE original FULL unit."""
+        if type(work) is NativePaperConfigurationWork:
+            return self._publish_native_configuration(work)
         if (
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -485,8 +949,27 @@ class PaperRepository:
         work.check(caller=False)
         self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock
+        configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Actual original native configuration owner.
+        executable = False
+        if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
+            unit = work.unit()
+            executable = (
+                work._owner.lookup(unit.request) is None  # noqa: SLF001 -- Original exact request/duplicate algorithm; no new publication for a duplicate.
+                and unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+                and (
+                    unit.answer.approval is not None or unit.answer.protection_approval is not None
+                )
+            )
+        if executable:
+            if type(configured) is not NativePaperConfigurationOwner:
+                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+            deadline = work._deadline_ns  # noqa: SLF001
+            if deadline is None:
+                raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+            configured.check_executable(work)
 
-        def publish(writer: WriterConnection) -> PaperDecisionCalculation:
+        def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             before = self._fingerprint(writer)
@@ -503,19 +986,32 @@ class PaperRepository:
                 or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger  # noqa: SLF001 -- Exact original native owner/work custody.
             ):
                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
-            calculated = prepare_native_paper_decision(
-                work._before,  # noqa: SLF001 -- Exact original native owner/work custody.
-                work.unit(),
-                source,
-                parent=work._owner._digest,  # noqa: SLF001 -- Exact original native owner/work custody.
-            )
+            if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
+                work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
+                expiry = work._capture.expiry  # noqa: SLF001
+                if expiry is None:
+                    raise RepositoryError("PAPER_NATIVE_ISSUED_EXPIRY_REQUIRED")
+                calculated: NativePaperCalculation = prepare_native_paper_expiry(
+                    work._before,  # noqa: SLF001 -- Original issued native work custody.
+                    expiry.now_utc_ns,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
+            elif work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
+                calculated = prepare_native_paper_decision(
+                    work._before,  # noqa: SLF001 -- Original issued native work custody.
+                    work.unit(),
+                    source,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
+            else:
+                raise RepositoryError("PAPER_NATIVE_PUBLICATION_KIND_REQUIRED")
             if calculated.after is not None:
                 raw = calculated.step
                 if raw is None:
                     raise RepositoryError("PAPER_NATIVE_CALCULATED_STEP_REQUIRED")
                 value = PaperRiskEvent(
                     format="trader.paper-risk-publication.v2",
-                    operation="RISK",
+                    operation=("LIFECYCLE" if work._kind is NativePaperWorkKind.EXPIRY else "RISK"),  # noqa: SLF001
                     parent_publication_id=current.event_id,
                     policy_sha256=cut.policy_sha256,
                     economic_event_id=current.value.economic_event_id,
@@ -535,6 +1031,10 @@ class PaperRepository:
                 )
                 with writer.transaction():
                     work.check(caller=False)
+                    if executable:
+                        if type(configured) is not NativePaperConfigurationOwner:
+                            raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+                        configured.check_executable(work)
                     captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
                     if (
                         self._fingerprint(writer) != before
@@ -567,6 +1067,14 @@ class PaperRepository:
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
+        if executable:
+            if type(configured) is not NativePaperConfigurationOwner:
+                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+            deadline = work._deadline_ns  # noqa: SLF001
+            if deadline is None:
+                raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+            work.check(caller=False)
         return result
 
     def _capture_native_work(self, work: NativePaperWork) -> NativePaperSourceV2:
@@ -574,11 +1082,25 @@ class PaperRepository:
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
+            or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Exact original read-only operation kind.
             or work._unit_json is not None  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_READ_REQUIRED")
         work.check(caller=False)
         self._verify_native_owner()
+        configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        cfg_scope = False
+        deadline = work._deadline_ns  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if (
+            type(configured) is NativePaperConfigurationOwner
+            and configured._record is not None  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            and deadline is not None
+        ):
+            try:
+                configured.check_generation(deadline_ns=deadline)
+                cfg_scope = True
+            except PaperConfigurationUnavailable:
+                pass
 
         def read(writer: WriterConnection) -> NativePaperSourceV2:
             if writer.transaction_active:
@@ -603,6 +1125,20 @@ class PaperRepository:
         result = self.owner.call(read)
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
+        if cfg_scope and type(configured) is NativePaperConfigurationOwner and deadline is not None:
+            try:
+                configured.check_generation(deadline_ns=deadline)
+            except PaperConfigurationUnavailable:
+                pass
+            else:
+                record = configured._record  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                if record is not None:
+                    self._configuration_read_scopes[work] = _NativeConfigurationObservation(
+                        work._before,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                        configured._epoch,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                        record,
+                        deadline,
+                    )
         return result
 
     def bind_native_risk(self, repository: PaperRiskRepository) -> None:
@@ -664,6 +1200,7 @@ class PaperRepository:
         self._unpublished = {}
         self._known = {}
         self._risk_publication = None
+        self._configuration_publication = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -695,6 +1232,17 @@ class PaperRepository:
             chain.fills_removed = False
         self._trust = _Trust(weakref.ref(writer), fingerprint)
 
+    def _configuration_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        if self._risk is None or self.financial is None or self._financial_cut is None:
+            raise AuditIntegrityError("PAPER_CONFIGURATION_NATIVE_OWNER_NOT_BOUND")
+        self._configuration_publication = self._risk.verify_configuration(
+            writer,
+            event,
+            self._financial_cut,
+            self.financial.policy,
+            self._configuration_publication,
+        )
+
     def _consume(self, writer: WriterConnection) -> None:
         while events := read_events(writer, after=self._after, limit=_BATCH):
             for event in events:
@@ -710,6 +1258,8 @@ class PaperRepository:
                     self._risk_publication = self._risk.verify(
                         writer, event, self._financial_cut, self._risk_publication
                     )
+                elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
+                    self._configuration_event(writer, event)
                 self._after = event.sequence
         if self._risk is not None:
             self._risk.check_complete(writer)
@@ -1376,19 +1926,38 @@ class PaperRepository:
             self._pair_native_economic(writer, financial_cut, published)
         return saved, known
 
-    async def commit(self, transition: PaperTransition) -> PaperSaved:
+    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901 -- Keep the original FULL/accounting algorithm in its original method.
         proposed = decode_transition(encode_transition(transition))
         financial_inputs = None
+        ports = self._native_flat_ports
+        source = None if self.financial is None else self.financial.source
+        methods = {} if ports is None else dict(tuple.__getitem__(ports, 3))
         if self.financial is not None:
-            known = self.operation(proposed.scope, proposed.operation_id)
+            if ports is None:
+                known = self.operation(proposed.scope, proposed.operation_id)
+            else:
+                tuple.__getitem__(ports, 1)(source)
+                known = await self.owner.run(
+                    lambda _writer: self.operation(proposed.scope, proposed.operation_id)
+                )
             if known is not None:
                 if encode_transition(known.transition) != encode_transition(proposed):
                     raise RepositoryConflictError("PAPER_OPERATION_CONTENT_CHANGED")
                 return known
-            financial_inputs = self.financial.capture(proposed)
+            if ports is not None:
+                await methods["prepare_commit"](source, self, transition, proposed)
+            try:
+                financial_inputs = self.financial.capture(proposed)
+            except BaseException:
+                if ports is not None:
+                    methods["finish_commit"](source, proposed)
+                raise
 
         def apply(writer: WriterConnection) -> PaperSaved:
             self._home(writer)
+            if ports is not None:
+                tuple.__getitem__(ports, 1)(source)
+                methods["before_full"](source, self, proposed, writer)
             try:
                 with writer.transaction():
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
@@ -1402,7 +1971,14 @@ class PaperRepository:
             return saved
 
         # WriterThread delivers only after the original FULL transaction exits.
-        return await self.owner.run(apply)
+        try:
+            saved = await self.owner.run(apply)
+            if ports is not None:
+                await methods["after_full"](source, proposed)
+            return saved
+        finally:
+            if ports is not None:
+                methods["finish_commit"](source, proposed)
 
     def cursor(self, scope: VenueScope) -> tuple[int, int] | None:
         return self.outbox.cursor("paper-events:" + _scope(scope))
@@ -1422,3 +1998,11 @@ class PaperRepository:
                 self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
 
         await self.owner.run(apply)
+
+
+# One actual loaded Store declaration; no runtime caller registration.
+_NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
+
+# Defining-module originals for the finite new startup read/physical predicate.
+_NATIVE_FLAT_HISTORY = PaperRepository.native_flat_history
+_NATIVE_FLAT_CHECK_HISTORY = PaperRepository._check_native_flat_history  # noqa: SLF001

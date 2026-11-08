@@ -11,10 +11,13 @@ callbacks run off-lock.
 
 from __future__ import annotations
 
+import asyncio
 import sys
-from dataclasses import dataclass, fields, is_dataclass
+import weakref
+from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
+from hashlib import sha256
 from types import (
     FunctionType,
     GetSetDescriptorType,
@@ -29,6 +32,7 @@ from pydantic import BaseModel
 
 from trader.risk.clock_source import _copy_clock_snapshot
 from trader_domain import clock_plan as _clock_plan_module
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import (
     NS_PER_MS,
     ClockBracketRead,
@@ -53,6 +57,9 @@ from trader_domain.paper_config import (
     _LIMIT_MODEL_FIELDS,
     _METHOD_MODEL_FIELDS,
     PAPER_RISK_KEYS,
+    NativePaperConfigActivation,
+    NativePaperConfigOrigins,
+    NativePaperConfigView,
     PaperConfigActivation,
     PaperConfigActivationPayload,
     PaperConfigAvailability,
@@ -76,15 +83,22 @@ from trader_domain.paper_config import (
     copy_paper_config_final_time,
     copy_paper_fee_selection,
     copy_paper_risk_selection,
+    native_paper_configuration_bytes,
+    native_paper_configuration_from_bytes,
+    native_paper_risk_selection_from_record,
+    native_paper_risk_selection_record,
     paper_fee_model_record,
+    paper_fee_selection_from_record,
+    paper_fee_selection_record,
     same_paper_risk_selection,
 )
 from trader_domain.risk_book import BookTerms
 from trader_domain.risk_evaluate import EvaluationPolicy, GatePolicy
-from trader_domain.risk_inputs import FeeRates
+from trader_domain.risk_inputs import FeeRates, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import LIMIT_FAMILIES, FamilyLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import RiskStoreError
+from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
@@ -97,6 +111,7 @@ if TYPE_CHECKING:
     from typing import Concatenate
 
     from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
+    from trader.risk.native_paper import NativePaperRiskRepository, NativePaperWork
     from trader.risk.paper_guard import _GuardState
     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
     from trader_domain.clock import Clock
@@ -1418,7 +1433,7 @@ class PaperConfigurationOwner:
     ) -> None:
         repository = self._repository
         guards = self._core_guards
-        with repository._publication:  # noqa: SLF001 - same-root native registration
+        with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
             if not core_check(guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
             if self._binding_started or self._load is not None:
@@ -1458,7 +1473,7 @@ class PaperConfigurationOwner:
         _checked_load(load)
         if not core_check(self._core_guards):
             raise PaperConfigurationUnavailable("owned configuration constructors changed")
-        with repository._publication:  # noqa: SLF001
+        with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
             if not core_check(guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
             if repository._root is not base or not _binding_current(binding):  # noqa: SLF001
@@ -1745,7 +1760,7 @@ class PaperConfigurationOwner:
         copy_selection = _copy_retained_paper_risk_selection
         same_selection = _same_risk_native
         models_current = _risk_read_models_current
-        root = self._repository._capture_root()  # noqa: SLF001 - pointer capture only
+        root = self._repository._capture_root()  # noqa: SLF001 - same-lock pointer only
         if type(root) is not self._shells.root or type(root.books) is not MappingProxyType:
             raise PaperConfigurationUnavailable("owned risk source root changed")
         current = root.books.get(self._book)
@@ -1884,7 +1899,7 @@ class PaperConfigurationOwner:
             raise TypeError("paper configuration close requires its fixed native reason")
         repository = self._repository
         guards = self._control_guards
-        with repository._publication:  # noqa: SLF001 - latest-root control, never stale-drop
+        with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
             if not core_check(guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
             dispatch = self._shells.dispatch
@@ -2030,7 +2045,7 @@ class PaperConfigurationOwner:
     def _retire(self, core_check: Callable[[_CoreGuards], bool], token: object) -> None:
         repository = self._repository
         guards = self._control_guards
-        with repository._publication:  # noqa: SLF001 - retire only this actual attempt
+        with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
             if not core_check(guards):
                 # A changed native constructor cannot safely publish a new
                 # negative shell. Preserve the old unavailable root and the
@@ -2066,7 +2081,7 @@ class PaperConfigurationOwner:
         prepare_activation = _prepare_config_activation
         token: object | None = None
         binding: _NativeBinding | None = None
-        with repository._publication:  # noqa: SLF001 - reserve exactly one initial attempt
+        with repository._publication:  # noqa: SLF001 - pinned scalar observation and one swap
             if not core_check(control_guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
             dispatch = self._shells.dispatch
@@ -2284,3 +2299,675 @@ def _make_prepare_config_activation(
 _prepare_config_activation = _make_prepare_config_activation(
     _OWNER_DISPATCH_NATIVE, _core_current, _binding_current, _owner_storage_preflight
 )
+
+
+_NATIVE_CONFIGURATION_INPUTS = 2
+
+
+def _native_configuration_source(source: object) -> MappingProxyType[str, object]:
+    """Actual closed service composition, following the original loaded-module boundary."""
+    module = sys.modules.get("trader.sys.service.paper_configuration")
+    if type(module) is not ModuleType:
+        raise PaperConfigurationUnavailable("native configuration producer is not loaded")
+    namespace = vars(module)
+    capsule = namespace.get("_NATIVE_CONFIGURATION_COMPOSITION")
+    kind = namespace.get("NativePaperConfiguration")
+    if type(capsule) is not MappingProxyType or type(kind) is not type or type(source) is not kind:
+        raise PaperConfigurationUnavailable("native configuration requires its actual producer")
+    methods = (
+        "check_capture",
+        "check_generation",
+        "close",
+        "fee_selection",
+        "risk_selection",
+        "historical_settings",
+        "repository",
+        "runtime",
+        "publication_inputs",
+        "configuration_audit",
+        "check_historical_origin",
+    )
+    if set(capsule) != {"kind", "constructor", "construct", "check", *methods}:
+        raise PaperConfigurationUnavailable("native configuration composition changed")
+    if capsule["kind"] is not kind or capsule["constructor"] is not vars(kind).get("__init__"):
+        raise PaperConfigurationUnavailable("native configuration constructor changed")
+    for name in ("constructor", *methods, "construct", "check"):
+        operation = capsule[name]
+        if type(operation) is not FunctionType or operation.__globals__ is not namespace:
+            raise PaperConfigurationUnavailable("native configuration original operation changed")
+        if name in methods and vars(kind).get(name) is not operation:
+            raise PaperConfigurationUnavailable("native configuration original method changed")
+    if capsule["construct"] is not namespace.get("_CONSTRUCT_CONFIGURATION") or capsule[
+        "check"
+    ] is not namespace.get("_CHECK_CONFIGURATION"):
+        raise PaperConfigurationUnavailable("native configuration closed registry changed")
+    cast("Callable[[object], None]", capsule["check"])(source)
+    cast("Callable[[object], None]", capsule["check_capture"])(source)
+    return cast("MappingProxyType[str, object]", capsule)
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeConfigurationRecord:
+    """Detached historical activation DATA; no Task, Source or Runtime reference."""
+
+    raw: bytes
+    publication_id: str
+    activation: NativePaperConfigActivation
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeConfigurationObservation:
+    """Only immutable DATA in a weak Task association, never a Task back-reference."""
+
+    root: _Root
+    epoch: object
+    record: _NativeConfigurationRecord
+    deadline_ns: int
+
+
+class NativePaperConfigurationOwner:
+    """Native PAPER configured-model owner, distinct from the original Memory owner."""
+
+    def __init__(self, repository: NativePaperRiskRepository, source: object) -> None:
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+        if type(repository) is not NativePaperRiskRepository:
+            raise PaperConfigurationUnavailable("native configuration requires its original root")
+        capsule = _native_configuration_source(source)
+        actual = cast("Callable[[object], object]", capsule["repository"])(source)
+        if actual is not repository:
+            raise PaperConfigurationUnavailable("native configuration belongs to another root")
+        inputs_raw = cast("Callable[[object], object]", capsule["publication_inputs"])(source)
+        if (
+            type(inputs_raw) is not tuple
+            or len(inputs_raw) != _NATIVE_CONFIGURATION_INPUTS
+            or any(type(raw) is not bytes for raw in inputs_raw)
+        ):
+            raise PaperConfigurationUnavailable(
+                "native configuration original compiler inputs lost"
+            )
+        self._repository, self._source, self._capsule = repository, source, capsule
+        self._inputs = cast("tuple[bytes, bytes]", inputs_raw)
+        self._epoch: object = object()
+        self._closed = self._attempted = False
+        self._record: _NativeConfigurationRecord | None = None
+        self._historical: _NativeConfigurationRecord | None = None
+        self._works: dict[NativePaperConfigurationWork, _ConfigurationWorkCapture] = {}
+        self._observations: weakref.WeakKeyDictionary[
+            asyncio.Task[object], _NativeConfigurationObservation
+        ] = weakref.WeakKeyDictionary()
+
+    def _current(self) -> None:
+        repository = self._repository
+        if (
+            type(self) is not NativePaperConfigurationOwner
+            or self._closed
+            or repository._closed  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or repository._paper_configurations.get(RiskBook.PAPER) is not self  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or _native_configuration_source(self._source) is not self._capsule
+        ):
+            raise PaperConfigurationUnavailable("native configuration is not this current source")
+        if (
+            cast("Callable[[object], object]", self._capsule["repository"])(self._source)
+            is not repository
+        ):
+            raise PaperConfigurationUnavailable("native configuration root was replaced")
+
+    def check_generation(self, *, deadline_ns: int) -> None:
+        self._current()
+        operation = cast("Callable[..., None]", self._capsule["check_generation"])
+        operation(self._source, deadline_ns=deadline_ns)
+        self._current()
+
+    def configuration_audit(self) -> tuple[int, str]:
+        self._current()
+        return cast("Callable[[object], tuple[int, str]]", self._capsule["configuration_audit"])(
+            self._source
+        )
+
+    def check_historical_origin(self, sequence: int, row_hash: str, *, deadline_ns: int) -> None:
+        self._current()
+        cast("Callable[..., None]", self._capsule["check_historical_origin"])(
+            self._source,
+            sequence,
+            row_hash,
+            deadline_ns=deadline_ns,
+        )
+        self._current()
+
+    def capture(self) -> NativePaperConfigView:
+        """Only an actual same-task read/activation observation supplies ACTIVE DATA."""
+        try:
+            self._current()
+            task = asyncio.current_task()
+            observed = None if task is None else self._observations.get(task)
+            clock = self._repository._store._clock  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            record = self._record
+            if (
+                observed is None
+                or record is None
+                or observed.record is not record
+                or observed.epoch is not self._epoch
+                or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                or self._repository._capture_root() is not observed.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                or type(clock) is not SystemClock
+                or SystemClock.monotonic_ns is not _NATIVE_MONOTONIC
+                or type(now := _NATIVE_MONOTONIC(clock)) is not int
+                or now >= observed.deadline_ns
+            ):
+                raise PaperConfigurationUnavailable("native configuration has no current task read")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+        except (PaperConfigurationUnavailable, RuntimeError):
+            return NativePaperConfigView(
+                book=RiskBook.PAPER,
+                availability=PaperConfigAvailability.CLOSED
+                if self._closed
+                else PaperConfigAvailability.UNAVAILABLE,
+                activation=None,
+                publication_id=None,
+            )
+        return NativePaperConfigView(
+            book=RiskBook.PAPER,
+            availability=PaperConfigAvailability.ACTIVE,
+            activation=record.activation,
+            publication_id=record.publication_id,
+        )
+
+    def _match_record(self, record: _NativeConfigurationRecord) -> None:
+        activation = native_paper_configuration_from_bytes(record.raw)
+        actual = (
+            canonical_bytes(paper_fee_selection_record(activation.selection)),
+            canonical_bytes(native_paper_risk_selection_record(activation.risk_selection)),
+        )
+        if (
+            actual != self._inputs
+            or native_paper_configuration_bytes(record.activation) != record.raw
+        ):
+            raise PaperConfigurationUnavailable(
+                "native activation differs from its original loader"
+            )
+
+    def _account_physical(
+        self, work: NativePaperConfigurationWork, receipt: NativePaperConfigurationCommit
+    ) -> None:
+        """Record a real FULL independently of caller horizon/closed permission."""
+        if (
+            type(work) is not NativePaperConfigurationWork
+            or type(receipt) is not NativePaperConfigurationCommit
+            or work._configuration is not self  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or receipt.work is not work
+            or receipt.capture is not self._works.get(work)
+        ):
+            raise PaperConfigurationUnavailable("native configuration accounting source changed")
+        work._backend.verify_physical(work, receipt)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        self._historical = receipt.record
+        work._accounted = True  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+    async def activate_initial_async(self) -> NativePaperConfigView:
+        from trader.risk.native_paper import NativePaperPublisher  # noqa: PLC0415 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+        self._current()
+        if self._attempted:
+            return self.capture()
+        self._attempted = True
+        repository = self._repository
+        publisher = repository._publisher  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        actual_runtime = cast("Callable[[object], object]", self._capsule["runtime"])(self._source)
+        if (
+            type(publisher) is not NativePaperPublisher
+            or publisher._configuration is None  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or publisher._source is not actual_runtime  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or repository._works  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._works
+        ):
+            raise PaperConfigurationUnavailable(
+                "native configuration retained publisher unavailable"
+            )
+        publisher.check(repository)
+        work = NativePaperConfigurationWork(self, seal=_CONFIGURATION_WORK_SEAL)
+        self._works[work] = work._capture  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        try:
+            result = await publisher._configuration(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work._issued()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work._backend._returned(work, result)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work.check(caller=True)
+            publisher.check(repository)
+            work._backend._current(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            if result.work is not work or result.capture is not work._capture:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                raise PaperConfigurationUnavailable("native configuration result identity changed")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+            record = result.record
+            self._match_record(record)
+            self._record = self._historical = record
+            self._epoch = record
+            repository._configuration = record  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            deadline = work._capture.deadline_ns  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            if deadline is None:
+                raise PaperConfigurationUnavailable("native configuration horizon missing")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+            self._observations[work._task] = _NativeConfigurationObservation(  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                work._before,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                record,
+                record,
+                deadline,
+            )
+            work._consumed = True  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            work._backend._retire(work, result.commit)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            del self._works[work]
+        except BaseException:
+            self.close()
+            repository.close()
+            raise
+        else:
+            return self.capture()
+
+    def retire_completed(self) -> None:
+        """Called only after the original Runtime worker's actual physical reap."""
+        for work in tuple(self._works):
+            receipt = work._physical_commit  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            if receipt is not None:
+                if not work._accounted:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                    self._account_physical(work, receipt)
+                work._backend._retire(work, receipt)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                del self._works[work]
+            elif work._physical_result is not None:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                work._backend._returned(work, work._physical_result)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                work._backend._retire(work, None)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                del self._works[work]
+
+    def observe_native_read(self, work: object, result: NativePaperSourceV2) -> None:
+        from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind  # noqa: PLC0415 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+        if type(work) is not NativePaperWork or work._owner is not self._repository:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            raise PaperConfigurationUnavailable(
+                "native configuration needs its original source read"
+            )
+        work._issued()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        work._backend._returned(work, result)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        work._backend._current(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        task = asyncio.current_task()
+        record, deadline = self._record, work._deadline_ns  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if record is None:
+            return
+        proof = work._backend.configuration_observation(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if proof is None:
+            return
+        self._current()
+        if (
+            type(proof) is not _NativeConfigurationObservation
+            or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or task is not work._task  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or deadline is None
+            or self._repository._capture_root() is not work._before  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or proof.root is not work._before  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or proof.record is not record
+            or proof.epoch is not self._epoch
+            or proof.deadline_ns != deadline
+        ):
+            raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
+        self._observations[task] = proof
+
+    def begin_native_read(self) -> None:
+        task = asyncio.current_task()
+        if task is not None:
+            self._observations.pop(task, None)
+
+    def check_executable(self, work: NativePaperWork) -> None:
+        """Match the actual issued decision to its original same-task configuration read."""
+        from trader.risk.memory_store import _replayed_context  # noqa: PLC0415 -- Original anchored replay validator.
+
+        self._current()
+        work._issued()  # noqa: SLF001 -- Actual registered decision, not caller context DATA.
+        observed = self._observations.get(work._task)  # noqa: SLF001
+        record = self._record
+        clock = self._repository._store._clock  # noqa: SLF001 -- Original actual native backend clock.
+        if (
+            type(clock) is not SystemClock
+            or observed is None
+            or record is None
+            or observed.record is not record
+            or observed.root is not work._before  # noqa: SLF001
+            or observed.epoch is not self._epoch
+            or _NATIVE_MONOTONIC(clock) >= observed.deadline_ns
+        ):
+            raise PaperConfigurationUnavailable("native executable configuration read unavailable")
+        unit = work.unit()
+        self._match_record(record)
+        if unit.context is None or not unit.records:
+            raise PaperConfigurationUnavailable("native executable original context unavailable")
+        context = _replayed_context(unit.context, unit.records[-1], unit.answer)
+        if type(context) is not DecisionContextV3:
+            raise PaperConfigurationUnavailable(
+                "native executable requires its original v3 context"
+            )
+        policy = context.evaluation_policy()
+        selected = record.activation.risk_selection
+        controls = selected.controls
+        gate = policy.gate_policy
+        if gate is None or policy.book_terms is None:
+            raise PaperConfigurationUnavailable("native executable configured controls unavailable")
+        pairs = (
+            (context.payload.decision.limits, selected.configured_limits),
+            (policy.method, selected.method),
+            (policy.intent_ttl_ns, controls.intent_ttl_ns),
+            (policy.verdict_max_age_ns, controls.execution_verdict_max_age_ns),
+            (policy.max_guard_age_ns, controls.facts_max_age_ns),
+            (policy.authority_margin_ns, controls.authority_margin_ns),
+            (policy.fence_margin, controls.fence_margin),
+            (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
+            (gate.instrument_max_age_ns, controls.instrument_max_age_ns),
+            (gate.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (policy.funding_intervals, selected.method.funding_intervals),
+        )
+        if any(not _same_context_risk_value(actual, expected) for actual, expected in pairs):
+            raise PaperConfigurationUnavailable("native executable changes original configuration")
+        if context.payload.paper_fee_model != paper_fee_model_record(
+            record.activation.selection, record.activation.final_time.activation_utc_ns
+        ):
+            raise PaperConfigurationUnavailable("native executable changes original fee activation")
+
+    def fee_rates(self, key: InstrumentKey) -> FeeRates | None:
+        view = self.capture()
+        activation = view.activation
+        if type(key) is not InstrumentKey or type(activation) is not NativePaperConfigActivation:
+            return None
+        require_binance_segment(key.segment)
+        return FeeRates(
+            symbol=key.symbol,
+            venue=key.segment,
+            maker_rate=activation.selection.maker_rate,
+            taker_rate=activation.selection.taker_rate,
+            as_of_utc_ns=activation.final_time.activation_utc_ns,
+        )
+
+    def read_configured(self, root: _Root) -> tuple[RiskMethod, object]:
+        view = self.capture()
+        if view.activation is None or self._repository._capture_root() is not root:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            raise PaperConfigurationUnavailable("native configured Stage A has no same-task source")
+        settings = cast("Callable[[object], object]", self._capsule["historical_settings"])(
+            self._source
+        )
+        return view.activation.risk_selection.method, settings
+
+    def close(self) -> None:
+        self._closed = True
+        self._observations.clear()
+        if self._repository._configuration is self._epoch:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            self._epoch = object()
+            self._repository._configuration = self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+
+_CONFIGURATION_WORK_SEAL = object()
+_CONFIGURATION_COMMIT_SEAL = object()
+_CONFIGURATION_RESULT_SEAL = object()
+_NATIVE_MONOTONIC = SystemClock.monotonic_ns
+
+
+@dataclass(frozen=True, slots=True)
+class _ConfigurationWorkCapture:
+    configuration: NativePaperConfigurationOwner
+    registry: dict[NativePaperConfigurationWork, _ConfigurationWorkCapture]
+    root: _Root
+    task: asyncio.Task[object]
+    backend: object
+    epoch: object
+    clock: SystemClock
+    controller: object
+    inputs: tuple[bytes, bytes]
+    snapshot: ClockOffsetSnapshot
+    reading: ClockBracketRead
+    plan: CompiledClockPlan
+    selected_index: int
+    publisher: object
+    deadline_ns: int | None
+    seal: object
+
+
+class NativePaperConfigurationWork:
+    """A separate actual configuration operation, never a fabricated risk STEP."""
+
+    def __init__(self, configuration: NativePaperConfigurationOwner, *, seal: object) -> None:
+        configuration._current()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        task = asyncio.current_task()
+        repository = configuration._repository  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        clock = repository._store._clock  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if (
+            seal is not _CONFIGURATION_WORK_SEAL
+            or type(configuration) is not NativePaperConfigurationOwner
+            or task is None
+            or type(clock) is not SystemClock
+            or SystemClock.read_bracket is not _READ_BRACKET
+            or SystemClock.monotonic_ns is not _NATIVE_MONOTONIC
+        ):
+            raise PaperConfigurationUnavailable("native configuration original operation required")
+        root = repository._capture_root()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if root.clock.source is not VenueId.BINANCE:
+            raise PaperConfigurationUnavailable(
+                "native configuration original clock source missing"
+            )
+        snapshot = _copy_clock_snapshot(root.clock.snapshot)
+        reading = _READ_BRACKET(clock)
+        projected = _PROJECT_BRACKET(
+            snapshot,
+            host_utc_ns=reading.host_utc_ns,
+            monotonic_before_ns=reading.monotonic_before_ns,
+            monotonic_after_ns=reading.monotonic_after_ns,
+        )
+        index = projected.selected_sample_index
+        if (
+            index is None
+            or not projected.selection_stable
+            or not projected.state_reasons_stable
+            or not projected.before.estimate.usable_for_signing
+            or not projected.after.estimate.usable_for_signing
+        ):
+            raise PaperConfigurationUnavailable(
+                "native configuration original clock is unavailable"
+            )
+        self._owner, self._configuration = repository, configuration
+        self._task, self._before, self._clock = task, root, clock
+        self._backend = repository._store  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        self._consumed = self._accounted = False
+        self._physical_result: NativePaperConfigurationResult | None = None
+        self._physical_commit: NativePaperConfigurationCommit | None = None
+        self._capture = _ConfigurationWorkCapture(
+            configuration=configuration,
+            registry=configuration._works,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            root=root,
+            task=task,
+            backend=self._backend,
+            epoch=repository._configuration,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            clock=clock,
+            controller=repository._clock_controller,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            inputs=configuration._inputs,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            snapshot=snapshot,
+            reading=reading,
+            plan=_COMPILE_PLAN(
+                snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
+            ),
+            selected_index=index,
+            publisher=repository._original_publisher,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            deadline_ns=None,
+            seal=seal,
+        )
+
+    def _issued(self) -> None:
+        captured = self._capture
+        if (
+            type(self) is not NativePaperConfigurationWork
+            or type(captured) is not _ConfigurationWorkCapture
+            or captured.seal is not _CONFIGURATION_WORK_SEAL
+            or captured.registry.get(self) is not captured
+            or captured.registry is not self._configuration._works  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or captured.configuration is not self._configuration
+            or captured.configuration._repository is not self._owner  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or captured.task is not self._task
+            or captured.root is not self._before
+            or captured.clock is not self._clock
+            or captured.backend is not self._backend
+            or captured.inputs is not self._configuration._inputs  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        ):
+            raise PaperConfigurationUnavailable("native configuration work was not issued")
+
+    def arm(self, publisher: object, deadline_ns: int) -> None:
+        self._issued()
+        if (
+            self._capture.deadline_ns is not None
+            or publisher is not self._capture.publisher
+            or type(deadline_ns) is not int
+            or deadline_ns <= _NATIVE_MONOTONIC(self._clock)
+        ):
+            raise PaperConfigurationUnavailable("native configuration horizon changed")
+        captured = replace(self._capture, deadline_ns=deadline_ns)
+        self._capture = captured
+        captured.registry[self] = captured
+
+    def check(self, *, caller: bool) -> None:
+        self._issued()
+        captured = self._capture
+        self._configuration._current()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if (
+            self._consumed
+            or self._owner._capture_root() is not captured.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._owner._configuration is not captured.epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._owner._clock_controller is not captured.controller  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._owner._store is not captured.backend  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or self._owner._original_publisher is not captured.publisher  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or SystemClock.monotonic_ns is not _NATIVE_MONOTONIC
+            or (caller and asyncio.current_task() is not captured.task)
+            or (
+                captured.deadline_ns is not None
+                and _NATIVE_MONOTONIC(captured.clock) >= captured.deadline_ns
+            )
+        ):
+            raise PaperConfigurationUnavailable(
+                "native configuration operation is no longer current"
+            )
+
+    def activation(self, origins: NativePaperConfigOrigins) -> NativePaperConfigActivation:
+        """Original final bracket/plan math at the actual publisher's effect point."""
+        self.check(caller=False)
+        captured = self._capture
+        if SystemClock.read_bracket is not _READ_BRACKET:
+            raise PaperConfigurationUnavailable("native configuration bracket primitive changed")
+        reading = _READ_BRACKET(captured.clock)
+        match = _CHECK_PLAN(captured.plan, reading=reading)
+        if (
+            isinstance(match, ClockMismatch)
+            or match[0] < 0
+            or match[2] >= captured.snapshot.policy.max_uncertainty_ms * NS_PER_MS
+        ):
+            raise PaperConfigurationUnavailable("native configuration final clock is unavailable")
+        fee_record = loads_strict(captured.inputs[0])
+        if type(fee_record) is not dict:
+            raise PaperConfigurationUnavailable("native configuration original fee bytes missing")
+        return NativePaperConfigActivation(
+            format="trader.native-paper-configuration.v1",
+            book=RiskBook.PAPER,
+            origins=origins,
+            selection=paper_fee_selection_from_record(fee_record),
+            risk_selection=native_paper_risk_selection_from_record(
+                loads_strict(captured.inputs[1])
+            ),
+            clock_source=VenueId.BINANCE,
+            clock_snapshot=captured.snapshot,
+            preparation_read=captured.reading,
+            selected_sample_index=captured.selected_index,
+            selected_offset_ns=captured.snapshot.samples[captured.selected_index].offset_ns,
+            final_time=PaperConfigFinalTime(
+                monotonic_before_ns=reading.monotonic_before_ns,
+                host_utc_ns=reading.host_utc_ns,
+                monotonic_after_ns=reading.monotonic_after_ns,
+                activation_utc_ns=match[0],
+                uncertainty_before_ns=match[1],
+                uncertainty_after_ns=match[2],
+                corrected_ms=match[3],
+                upper_uncertainty_ms=match[4],
+                usable_membership_stable=match[5],
+            ),
+        )
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativePaperConfigurationCommit:
+    """Post-FULL DATA; only the original Store registry authenticates this receipt."""
+
+    work: NativePaperConfigurationWork
+    capture: _ConfigurationWorkCapture
+    record: _NativeConfigurationRecord
+    writer: object
+    digest: str
+    _seal: object
+
+    def __init__(
+        self,
+        work: NativePaperConfigurationWork,
+        record: _NativeConfigurationRecord,
+        writer: object,
+        *,
+        seal: object,
+    ) -> None:
+        work._issued()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if seal is not _CONFIGURATION_COMMIT_SEAL or type(record) is not _NativeConfigurationRecord:
+            raise PaperConfigurationUnavailable("native configuration physical receipt required")
+        if native_paper_configuration_bytes(record.activation) != record.raw:
+            raise PaperConfigurationUnavailable("native configuration receipt DATA changed")
+        for name, value in (
+            ("work", work),
+            ("capture", work._capture),  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            ("record", record),
+            ("writer", writer),
+            ("digest", sha256(record.raw).hexdigest()),
+            ("_seal", seal),
+        ):
+            object.__setattr__(self, name, value)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativePaperConfigurationResult:
+    """An actual returned configuration operation; model shape is never return proof."""
+
+    work: NativePaperConfigurationWork
+    capture: _ConfigurationWorkCapture
+    record: _NativeConfigurationRecord
+    commit: NativePaperConfigurationCommit | None
+    _seal: object
+
+    def __init__(
+        self,
+        work: NativePaperConfigurationWork,
+        record: _NativeConfigurationRecord,
+        commit: NativePaperConfigurationCommit | None,
+        *,
+        seal: object,
+    ) -> None:
+        work._issued()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if seal is not _CONFIGURATION_RESULT_SEAL or type(record) is not _NativeConfigurationRecord:
+            raise PaperConfigurationUnavailable("native configuration actual return required")
+        for name, value in (
+            ("work", work),
+            ("capture", work._capture),  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            ("record", record),
+            ("commit", commit),
+            ("_seal", seal),
+        ):
+            object.__setattr__(self, name, value)
+
+
+def _issue_native_configuration_commit(
+    work: NativePaperConfigurationWork,
+    record: _NativeConfigurationRecord,
+    writer: object,
+) -> NativePaperConfigurationCommit:
+    """Actual publisher calls only AFTER the original FULL context returns.
+
+    The original Store registry remains mandatory even for an exact constructed
+    receipt: this helper/its private seal cannot authenticate a transaction.
+    """
+    return NativePaperConfigurationCommit(work, record, writer, seal=_CONFIGURATION_COMMIT_SEAL)
+
+
+def _issue_native_configuration_result(
+    work: NativePaperConfigurationWork,
+    record: _NativeConfigurationRecord,
+    commit: NativePaperConfigurationCommit | None,
+) -> NativePaperConfigurationResult:
+    return NativePaperConfigurationResult(work, record, commit, seal=_CONFIGURATION_RESULT_SEAL)

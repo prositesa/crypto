@@ -8,6 +8,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.execution.test_journal_model import make_record
+from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_memory_store import _case, _repo
 from tests.unit.risk.test_paper_native_context import (
     anchors,
@@ -417,12 +418,16 @@ def test_paper_step_reuses_bounded_original_graph_and_preserves_source_time() ->
 
 
 def test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor() -> None:
-    live = _repo(_case())._capture_root()
+    live = _repo(on_book(entry_case(), RiskBook.LIVE))._capture_root()
     with pytest.raises(InvalidCommit, match="PAPER-only"):
         encode_paper_step(live, live, "a" * 64)
     before = _paper_graph_data()
+    wrong_successor = replace(
+        before,
+        books=MappingProxyType({RiskBook.PAPER: replace(before.books[RiskBook.PAPER], revision=2)}),
+    )
     with pytest.raises(InvalidCommit, match="successor"):
-        encode_paper_step(before, before, "a" * 64)
+        encode_paper_step(before, wrong_successor, "a" * 64)
     with pytest.raises(InvalidCommit, match="parent digest"):
         encode_paper_step(before, before, "not-a-digest")
 

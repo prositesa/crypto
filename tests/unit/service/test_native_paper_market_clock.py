@@ -92,6 +92,27 @@ def test_only_original_completed_clock_instance_can_bind_market_metadata(
                 shell = (
                     copy.copy(bundle) if kind == "copy" else object.__new__(NativePaperClockBundle)
                 )
+                changes = []
+                for owner_kind, originals, mro, bases, _error in paper_clock._CLOCK_NAMESPACES:
+                    current = vars(owner_kind)
+                    expected = dict(originals)
+                    changes.append(
+                        {
+                            "kind": owner_kind.__name__,
+                            "added": sorted(current.keys() - expected.keys()),
+                            "removed": sorted(expected.keys() - current.keys()),
+                            "changed": [
+                                name
+                                for name, value in originals
+                                if name in current and current[name] is not value
+                            ],
+                            "same_mro": owner_kind.__mro__ == mro,
+                            "same_bases": owner_kind.__bases__ == bases,
+                        }
+                    )
+                print(  # noqa: T201 -- Bounded actual class-name/field-name diagnostic only.
+                    "CLOCK-COPY-CLASS-DELTA " + json.dumps(changes, sort_keys=True), flush=True
+                )
                 with pytest.raises(RuntimeError, match="ORIGINAL_CONSTRUCTION_REQUIRED"):
                     native_paper_market_bundle_values(shell)
                 native_paper_market_bundle_values(bundle)

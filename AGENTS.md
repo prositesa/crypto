@@ -556,6 +556,11 @@ they stay where Claude Code keeps them and on claude.ai.
   explicit profile with complete native facts, retain old wire bytes when those new facts are
   absent, and reject unsupported/partial observations instead of inventing a step or bound.
   Qualify the producer and its actual matching consumer; host-only logic is not native acceptance.
+  (66) Before asking for a product decision or reporting a user-dependent blocker, qualify the
+  existing answers, precedence and delegated defaults against the original producer contract.
+  Missing composition code is implementation debt, not a new user decision. Never require a new
+  manual setup or real deposit for PAPER when existing policy already delegates its configuration;
+  preserve approved limits, actual market facts and separate LIVE authorization.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -7,7 +7,7 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
-from threading import Event
+from threading import Event, get_ident
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -989,20 +989,27 @@ def test_native_query_fill_reception_is_separate_from_order_time_and_association
         assert db_state(current) == before
         actual_writer = runtime.core_writer
 
+        def associations_pending(writer: WriterConnection) -> tuple[tuple[str, object], ...]:
+            return tuple(
+                AuditLog(writer, runtime.clock).rows_with_prefix("execution.native.trade.")
+            )
+
         def associations() -> tuple[tuple[str, object], ...]:
             return tuple(
                 actual_writer.call(
-                    lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
-                        "execution.native.trade."
-                    ),
+                    associations_pending,
                     wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
                 )
             )
 
         failure = RuntimeError("DECLARED_QUERY_ASSOCIATION_ABORT_DATA")
+        assert associations() == ()
 
         def abort_after_actual_append() -> None:
-            if associations():
+            assert get_ident() == actual_writer._owner
+            writer = actual_writer._writer
+            assert writer is not None
+            if associations_pending(writer):
                 raise failure
 
         with pytest.raises(RuntimeError) as caught:

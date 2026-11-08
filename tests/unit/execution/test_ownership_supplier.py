@@ -1153,7 +1153,7 @@ def test_actual_query_order_history_requires_its_native_producer_protocol(
         "missing-note",
     ],
 )
-def test_actual_query_order_history_refuses_audited_donated_successors(
+def test_actual_query_order_history_refuses_audited_donated_successors(  # noqa: C901, PLR0915 -- Keep real audited defects and their exact original guard/site oracles together.
     tmp_path: Path, damage: str
 ) -> None:
     """Malformed but genuinely appended audit DATA never becomes a Query successor."""
@@ -1228,15 +1228,55 @@ def test_actual_query_order_history_refuses_audited_donated_successors(
                 actual = audit.payload(sequence)
                 previous = {old.client_id: (old, old_sequence, old_sequence)}
                 if damage == "missing-context":
-                    with pytest.raises(RepositoryConflictError):
+                    with pytest.raises(RepositoryConflictError) as caught:
                         execution_repository._ownership_order_projection(
                             actual, action, old.book, sequence, previous
                         )
                 else:
-                    with pytest.raises(RepositoryConflictError):
+                    with pytest.raises(RepositoryConflictError) as caught:
                         execution_repository._ownership_order_projection(
                             actual, action, old.book, sequence, previous, writer=writer, audit=audit
                         )
+                expected = {
+                    "unknown-action": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED",
+                    "missing-context": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "extra-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "missing-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "wrong-key": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "before-hash": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "effect-hash": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED",
+                    "revision-gap": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "utc-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-symbol": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-origin": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "changed-quantity": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "cum-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "overfill": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "bound-order-id": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-actor": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED",
+                    "foreign-component": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED",
+                }
+                if damage != "missing-note":
+                    assert str(caught.value) == expected[damage]
+                if damage in {"foreign-actor", "foreign-component"}:
+                    query_code = execution_repository._ownership_query_projection.__code__
+                    context_codes = tuple(
+                        value
+                        for value in query_code.co_consts
+                        if isinstance(value, type(write.__code__)) and value.co_name == "context"
+                    )
+                    assert len(context_codes) == 1
+                    actual_context_sequences: list[int] = []
+                    trace = caught.value.__traceback__
+                    while trace is not None:
+                        if trace.tb_frame.f_code is context_codes[0]:
+                            at = trace.tb_frame.f_locals["at"]
+                            assert type(at) is int
+                            actual_context_sequences.append(at)
+                        trace = trace.tb_next
+                    # A later missing-note context has the same error label;
+                    # only this actual order-audit site proves the selected guard.
+                    assert actual_context_sequences == [sequence]
                 assert previous == {old.client_id: (old, old_sequence, old_sequence)}
 
         runtime.core_writer.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

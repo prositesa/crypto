@@ -381,6 +381,12 @@ they stay where Claude Code keeps them and on claude.ai.
   Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
   a display/member name can differ from its persisted value and make a healthy assertion fail or a
   corruption fixture select zero rows. Qualify every such new predicate before native execution.
+  A negative must prove its intended guard, not pass through a later unrelated refusal. Assert the
+  original guard-specific error; if that error occurs at multiple sites, prove the actual original
+  code object and fixed causal sequence in the exception. Keep genuine positive and physical joins.
+  A callback already on the original Writer reads that same captured connection directly; never
+  submit a bounded synchronous wait to its own Writer. Preserve the off-thread functional wait,
+  actual append-before-abort observation, rollback, restart and idempotence oracles.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

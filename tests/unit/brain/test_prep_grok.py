@@ -218,6 +218,7 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
     assert tuple(
         (grant.path, grant.rule, grant.detail) for grant in scope_brain.EARLY_BRAIN_GRANTS
     ) == (
+        ("src/trader/sys/service/brain_account_operation.py", "SCOPE-NET", "imports socket"),
         ("src/trader_harness/supervisor/attest_client.py", "SCOPE-NET", "imports socket"),
         (
             "src/trader_harness/supervisor/attest_client.py",
@@ -230,6 +231,21 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
             "SCOPE-NET",
             "calls open_unix_connection",
         ),
+        (
+            "src/trader_harness/supervisor/control_worker.py",
+            "SCOPE-NET",
+            "calls open_unix_connection",
+        ),
+        (
+            "src/trader_harness/supervisor/account_control.py",
+            "SCOPE-NET",
+            "calls open_unix_connection",
+        ),
+        ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_accept"),
+        ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_sendall"),
+        ("src/trader/sys/service/brain_status_framing.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/brain_status_listener.py", "SCOPE-NET", "imports socket"),
     )
     assert scope_brain.PINNED_BRAIN_RESTRICTED == ()
 

@@ -490,6 +490,7 @@ they stay where Claude Code keeps them and on claude.ai.
   A SQLite Connection context manager commits or rolls back but does not close the connection. Test-owned raw adversarial connections require explicit finally/closing retirement and an immediate real-close witness, so a later test cannot inherit their ResourceWarning.
   Before serializing a new producer return value, check its exact native type against the original codec's accepted domain. A frozen dataclass is not a BaseModel or Mapping. If no original codec exists, retain and validate the original typed DATA with its original copier; do not invent asdict/generic JSON conversion or repair defaults.
   New optional native state must traverse the original explicit capture and restore nodes as well as its Domain record. Prove that propagation in both directions and preserve absent-field legacy wire bytes; adding a dataclass/model field alone does not update a hand-written codec.
+  Configuration identity must use the original registry per-key typed codec: valid nonfinancial float settings are not Risk record values. Retain original codec bytes in a canonical type/name envelope; never str(float), discard fields or weaken the financial float refusal to make whole-settings hashing pass.
   (59) A native binding fence compares each bound operation with the original function captured from
   its defining module before caller construction. Comparing it with the current class attribute lets
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve

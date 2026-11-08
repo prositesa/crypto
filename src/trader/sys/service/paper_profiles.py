@@ -48,6 +48,7 @@ from trader.store.runtime import (
 )
 from trader.sys.service.paper_configuration import (
     _BOOTSTRAP_PROFILE_DATA,
+    _SETTINGS_VALUE_IDENTITY,
     NativePaperConfiguration,
     PaperBootstrapProfileData,
 )
@@ -64,7 +65,6 @@ from trader_domain.paper_config import (
 )
 from trader_domain.risk_inputs import synthetic_paper_table
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import plain_object
 from trader_domain.venue_models import (
     AckSemantics,
     CapabilityStatus,
@@ -213,7 +213,7 @@ class NativePaperProfileInputs:
                 before,
                 head,
                 rows,
-                canonical_bytes(plain_object(dict(compiled.settings.values))),
+                _SETTINGS_VALUE_IDENTITY(compiled.settings),
                 canonical_bytes(dict(compiled.settings.versions)),
                 (
                     canonical_bytes(paper_fee_selection_record(compiled.selection)),
@@ -242,7 +242,7 @@ class NativePaperProfileInputs:
             or compiled.bundle is not None
             or compiled.account is not None
             or compiled.genesis is not None
-            or canonical_bytes(plain_object(dict(compiled.settings.values))) != data.settings_values
+            or _SETTINGS_VALUE_IDENTITY(compiled.settings) != data.settings_values
             or canonical_bytes(dict(compiled.settings.versions)) != data.settings_versions
             or canonical_bytes(paper_fee_selection_record(compiled.selection))
             != data.publication_inputs[0]

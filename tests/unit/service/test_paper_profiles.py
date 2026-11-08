@@ -34,7 +34,7 @@ from tests.unit.service.test_paper_runtime import (
 from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.adapters.paper.settings import PaperCapital
-from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, default_registry
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.risk.paper_config import PaperConfigurationUnavailable
@@ -43,19 +43,24 @@ from trader.store.connection import WriterConnection
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
-from trader.sys.service.paper_configuration import NativePaperConfiguration
+from trader.sys.service.paper_configuration import (
+    _SETTINGS_VALUE_IDENTITY,
+    NativePaperConfiguration,
+)
 from trader.sys.service.paper_profiles import (
     NativePaperProfileInputs,
     load_native_paper_profile_inputs,
     native_usdm_paper_profile,
 )
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.market_ports import MarketRestError
 from trader_domain.risk_intent import OrderKind, RiskBook
+from trader_domain.risk_records import plain
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import OrderRequest, RespType, StpMode
 from trader_domain.venues import InstrumentKey
@@ -96,6 +101,47 @@ def _public_market(world: NativeWorld) -> None:
     _serve(world)
     _read(world)
     run_async(world.bundle.metered_rest.fetch_server_time())
+
+
+def test_actual_mixed_core_configuration_uses_original_value_codecs_without_float_hashing(
+    tmp_path: Path,
+) -> None:
+    world = native_world()
+    configured = row(PAPER_FEE_MAKER_RATE, '"0.0003"')
+    with _core(tmp_path, world.clock, (configured,)) as (settings, store):
+        assert {bool, int, float, str, Decimal}.issubset(
+            {type(value) for value in settings.values.values()}
+        )
+        assert any(type(value) is float and value == 0.5 for value in settings.values.values())
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        loan.check_current(deadline_ns=_deadline(world.clock))
+        encoded = _SETTINGS_VALUE_IDENTITY(settings)
+        envelope = loads_strict(encoded)
+        assert isinstance(envelope, dict)
+        assert set(envelope) == set(settings.values)
+        registry = default_registry()
+        for name, record in envelope.items():
+            assert isinstance(name, str)
+            assert isinstance(record, list)
+            assert len(record) == 2
+            key = registry.resolve(name)
+            assert record[0] == key.type_name
+            text = record[1]
+            assert isinstance(text, str)
+            restored = registry.parse_value(key, text)
+            assert type(restored) is type(settings.values[name])
+            assert restored == settings.values[name]
+        assert envelope[PAPER_FEE_MAKER_RATE.name][1] == '"0.0003"'
+        assert encoded == _SETTINGS_VALUE_IDENTITY(settings)
+        assert (
+            loan.fee_selection(deadline_ns=_deadline(world.clock)).maker_origin.source
+            == "CONFIG_ROW"
+        )
+        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()
+    with pytest.raises(TypeError, match="float"):
+        plain(0.5)
+    with pytest.raises(CanonicalJsonError, match="float"):
+        canonical_bytes(0.5)
 
 
 def test_original_core_load_selects_owned_profile_for_original_venue_core(tmp_path: Path) -> None:

@@ -19,7 +19,9 @@ from trader.admin.ctl.virtual_account import (
     _LOCAL_METHODS,
     _NativePaperConfiguration,
 )
+from trader.config.keys import default_registry
 from trader.config.rows import ConfigRow
+from trader.config.settings import Settings
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.repos.configuration import NativeConfigurationRepository
@@ -41,12 +43,10 @@ from trader_domain.paper_config import (
     paper_fee_selection_record,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import plain_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader.config.settings import Settings
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
@@ -69,6 +69,29 @@ _PROFILE_SEED = cast(
     "Callable[[Settings, tuple[ConfigRow, ...], RiskBook], VirtualAccountConfig]",
     dict(_LOCAL_FUNCTIONS)["_seed_config"],
 )
+
+
+def _settings_value_identity(settings: Settings) -> bytes:
+    """Canonical envelope of the ORIGINAL registry value-codec bytes.
+
+    Settings include legitimate nonfinancial floats as well as strict Decimal,
+    enum and sequence keys. They are not Risk record values. Retain each key's
+    original typed JSON codec, then hash its opaque text and type name; no float
+    is passed to the financial canonicalizer or converted by a new codec here.
+    """
+    if type(settings) is not Settings:
+        raise TypeError("original Settings required for configuration identity")
+    registry = default_registry()
+    values: dict[str, tuple[str, str]] = {}
+    for name, value in sorted(settings.values.items()):
+        key = registry.resolve(name)
+        raw = registry.adapter(key).dump_json(value, round_trip=True, warnings="error")
+        text = raw.decode("utf-8")
+        restored = registry.parse_value(key, text)
+        if type(restored) is not type(value) or restored != value:
+            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_CODEC_CHANGED")
+        values[name] = key.type_name, text
+    return canonical_bytes(values)
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,7 +266,7 @@ class NativePaperConfiguration:
             origin.generation,
             origin.audit_head,
             origin.rows,
-            canonical_bytes(plain_object(dict(origin.settings.values))),
+            _SETTINGS_VALUE_IDENTITY(origin.settings),
             canonical_bytes(dict(origin.settings.versions)),
             origin.publication_inputs,
             _PROFILE_SEED(origin.settings, origin.compiled.rows, RiskBook.PAPER),
@@ -405,3 +428,4 @@ _NATIVE_CONFIGURATION_COMPOSITION = MappingProxyType(
 # Freeze at the defining module's completed trusted load. A later consumer must
 # not authenticate a replacement by reading the then-current class attribute.
 _BOOTSTRAP_PROFILE_DATA = NativePaperConfiguration.bootstrap_profile_data
+_SETTINGS_VALUE_IDENTITY = _settings_value_identity

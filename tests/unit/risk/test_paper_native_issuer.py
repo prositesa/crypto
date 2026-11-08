@@ -42,7 +42,8 @@ from trader.risk.reservations import reservation_spec_from_context
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exchange_models import OrderKind
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchPurpose, client_id
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     LocalAction,
@@ -247,13 +248,25 @@ def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrad
         PaperRiskEvent.from_bytes(canonical_bytes(document))
 
 
+def _paper_dispatch_record(
+    *,
+    purpose: DispatchPurpose = DispatchPurpose.PRIMARY,
+    slice_number: int = 0,
+    kind: OrderKind | None = OrderKind.ORDER,
+) -> DispatchRecord:
+    """Joint original DATA construction; an OWN-shaped ID never grants native authority."""
+    template = make_record()
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=template.scope.venue_id, segment=template.scope.segment
+    )
+    key = replace(template.key, purpose=purpose, slice=slice_number)
+    placement = client_id(key, ClientIdRole.ENT, BookLetter.PAPER, scope.segment, revision=0)
+    return make_record(scope=scope, key=key, client_id=placement, kind=kind)
+
+
 @pytest.mark.parametrize("slice_number", [0, 1, 7])
 def test_every_primary_slice_requires_its_own_original_plan(slice_number: int) -> None:
-    original = make_record()
-    scope = VenueScope(
-        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
-    )
-    record = replace(original, scope=scope, key=replace(original.key, slice=slice_number))
+    record = _paper_dispatch_record(slice_number=slice_number)
     with pytest.raises(ValidationError, match="PAPER_RISK_NEW_PRIMARY_ORIGIN_REQUIRED"):
         _publication_v2(
             operation="JOURNAL",
@@ -275,16 +288,7 @@ def test_publication_does_not_accept_detached_order_metadata(field: str) -> None
 
 
 def _system_publication() -> tuple[DispatchRecord, PaperRiskEvent]:
-    original = make_record(client_id="entP00" + "0" * 26)
-    scope = VenueScope(
-        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
-    )
-    record = replace(
-        original,
-        scope=scope,
-        key=replace(original.key, purpose=DispatchPurpose.SETTING_LEVERAGE),
-        kind=None,
-    )
+    record = _paper_dispatch_record(purpose=DispatchPurpose.SETTING_LEVERAGE, kind=None)
     value = _publication_v2(
         operation="JOURNAL",
         parent_publication_id="d" * 64,

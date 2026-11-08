@@ -1511,7 +1511,9 @@ def test_actual_system_startup_cancelled_observer_revoke_retains_physical_read(
                         await retirement
                         assert actual.done()
                         assert not actual.cancelled()
-                        assert isinstance(actual.exception(), RuntimeInputsUnavailableError)
+                        error = actual.exception()
+                        assert type(error) is RuntimeInputsUnavailableError
+                        assert str(error) == "NATIVE_SYSTEM_STARTUP_OWNER_CHANGED"
                         assert events == []
                     assert owner._users == {}
                     assert not owner._reads.uncollected

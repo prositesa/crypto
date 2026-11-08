@@ -1534,7 +1534,9 @@ def _check_system_origin_engine(engine: ExecEngine) -> None:
     if type(engine) is not ExecEngine:
         raise ExecEngineError("EXEC_ORIGINAL_SYSTEM_ENGINE_REQUIRED")
     for name, original in _SYSTEM_ORIGIN_ENGINE_METHODS:
-        bound = getattr(engine, name)
+        if ExecEngine.__dict__.get(name) is not original:
+            raise ExecEngineError("EXEC_ORIGINAL_SYSTEM_PRODUCER_CHANGED")
+        bound = object.__getattribute__(engine, name)
         if (
             type(bound) is not MethodType
             or bound.__self__ is not engine

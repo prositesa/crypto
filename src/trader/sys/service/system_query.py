@@ -8,7 +8,7 @@ does not create a pass, an account fact, a receipt or permission from a DTO.
 from __future__ import annotations
 
 from types import FunctionType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.risk.durable_repository import native_method_matches
 from trader.store.journal_db import DbJournal, system_orders_for
@@ -33,12 +33,15 @@ class NativeSystemQuery:
             or type(execution) is not AsyncOmsRuntime
         ):
             raise TypeError("SYSTEM_QUERY_ACTUAL_SOURCE_AND_RUNTIME_REQUIRED")
-        original = getattr(defining, "_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT", None)
+        original = vars(defining).get("_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT")
         if (
             type(original) is not FunctionType
             or original.__globals__ is not vars(defining)
+            or type(source).__dict__.get("_validate_native_system_query_context") is not original
             or not native_method_matches(
-                getattr(source, "_validate_native_system_query_context", None), source, original
+                object.__getattribute__(source, "_validate_native_system_query_context"),
+                source,
+                original,
             )
         ):
             raise ValueError("SYSTEM_QUERY_SOURCE_SUPPLIER_REQUIRED")
@@ -46,7 +49,7 @@ class NativeSystemQuery:
         if native is None:
             raise ValueError("SYSTEM_QUERY_ACTUAL_NATIVE_RUNTIME_REQUIRED")
         self._source, self._execution, self._native = source, execution, native
-        self._module, self._validate = defining, original
+        self._module, self._validate = defining, cast("FunctionType", original)
         self._writer, self._clock = native._writer, native._clock
         self._financial, self._journal = native._financial, native._journal
         self._snapshots = system_orders_for(self._journal)
@@ -79,10 +82,12 @@ class NativeSystemQuery:
             or system_orders_for(self._journal) is not self._snapshots
             or self._snapshots.machine is not source._machine
             or self._snapshots.machine._reader is not execution._orders
-            or getattr(self._module, "_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT", None)
+            or vars(self._module).get("_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT")
+            is not self._validate
+            or type(source).__dict__.get("_validate_native_system_query_context")
             is not self._validate
             or not native_method_matches(
-                getattr(source, "_validate_native_system_query_context", None),
+                object.__getattribute__(source, "_validate_native_system_query_context"),
                 source,
                 self._validate,
             )

@@ -641,7 +641,9 @@ class AsyncOmsRuntime:
                 raise ValueError("ASYNC_OMS_SHARED_SYSTEM_SNAPSHOTS_REQUIRED")
             engine.bind_async_settlement(self, system_recovery=self)
             for name, original in _SYSTEM_ORIGIN_ENGINE_METHODS:
-                if not native_method_matches(getattr(engine, name), engine, original):
+                if ExecEngine.__dict__.get(name) is not original or not native_method_matches(
+                    object.__getattribute__(engine, name), engine, original
+                ):
                     raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_ENGINE_REQUIRED")
             engine._bind_native_system_origin(
                 snapshots.bind_engine(

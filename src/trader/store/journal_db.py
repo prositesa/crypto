@@ -33,9 +33,13 @@ from trader.store.repos.order_machine import (
 )
 from trader.store.repos.system_orders import (
     _SYSTEM_ORDER_METADATA_CHECK,
+    _SYSTEM_ORIGIN_FINISH,
     _SYSTEM_ORIGIN_OBSERVE_RETURN,
+    _SYSTEM_ORIGIN_REJECT,
     _SYSTEM_ORIGIN_RETAIN,
     _SYSTEM_ORIGIN_RETAIN_O2,
+    _SYSTEM_ORIGIN_RETIRE_OBSERVED,
+    _SYSTEM_ORIGIN_START,
     SystemOrderSnapshots,
     _OriginStage,
     _SystemPhysicalOrigin,
@@ -170,19 +174,26 @@ class DbJournal:
     ) -> T:
         try:
             if origin is not None:
-                bound = self.owner.call
+                bound = (
+                    object.__getattribute__(self.owner, "call")
+                    if WriterThread.__dict__.get("call") is _SYSTEM_ORIGIN_WRITER_CALL
+                    else None
+                )
                 if (
                     type(cast("object", bound)) is not MethodType
                     or getattr(bound, "__func__", None) is not _SYSTEM_ORIGIN_WRITER_CALL
+                    or getattr(bound, "__self__", None) is not self.owner
                 ):
                     error = JournalConflictError("DB_ORIGINAL_SYSTEM_WRITER_CHANGED")
-                    origin.snapshots.reject_unqueued(origin, error)
+                    _SYSTEM_ORIGIN_REJECT(origin.snapshots, origin, error)
                     raise error
                 try:
-                    value = bound(operation, wait_timeout_ms=self.timeout_ms)
+                    value: T = _SYSTEM_ORIGIN_WRITER_CALL(
+                        self.owner, operation, wait_timeout_ms=self.timeout_ms
+                    )
                 except WriterClosedError as error:
                     if not origin.started.is_set():
-                        origin.snapshots.reject_unqueued(origin, error)
+                        _SYSTEM_ORIGIN_REJECT(origin.snapshots, origin, error)
                     raise
                 else:
                     _SYSTEM_ORIGIN_OBSERVE_RETURN(origin.snapshots, origin)
@@ -211,15 +222,15 @@ class DbJournal:
 
         def owned(writer: WriterConnection) -> T:
             try:
-                origin.snapshots.start_origin(writer, origin)
+                _SYSTEM_ORIGIN_START(origin.snapshots, writer, origin)
                 value = operation(writer)
             except BaseException as error:
                 try:
-                    origin.snapshots.finish_origin(writer, origin, error)
+                    _SYSTEM_ORIGIN_FINISH(origin.snapshots, writer, origin, error)
                 except BaseException as finalization:  # noqa: BLE001 -- Preserve the same primary exception and retain the actual accounting debt.
                     origin.finalization_error = finalization
                 raise
-            origin.snapshots.finish_origin(writer, origin, None)
+            _SYSTEM_ORIGIN_FINISH(origin.snapshots, writer, origin, None)
             return value
 
         return owned
@@ -389,7 +400,7 @@ class DbJournal:
 
         self._io(self._with_system_origin(apply, origin), origin=origin)
         if origin is not None:
-            origin.snapshots.retire_observed(origin)
+            _SYSTEM_ORIGIN_RETIRE_OBSERVED(origin.snapshots, origin)
 
     def _replace_pending(
         self,
@@ -570,7 +581,7 @@ class DbJournal:
 
         self._io(self._with_system_origin(apply, origin), origin=origin)
         if origin is not None:
-            origin.snapshots.retire_observed(origin)
+            _SYSTEM_ORIGIN_RETIRE_OBSERVED(origin.snapshots, origin)
 
     def mark_sent(self, key: DispatchKey) -> None:
         # Validate before submitting even when the writer queue is delayed.
@@ -601,7 +612,7 @@ class DbJournal:
             origin=origin,
         )
         if origin is not None:
-            origin.snapshots.retire_observed(origin)
+            _SYSTEM_ORIGIN_RETIRE_OBSERVED(origin.snapshots, origin)
         return result
 
     def _claim_sent_owned(self, token: object, record: DispatchRecord) -> bool:
@@ -789,7 +800,9 @@ def check_system_journal_originals(journal: object) -> None:
     if type(journal) is not DbJournal:
         raise JournalConflictError("DB_ACTUAL_SYSTEM_JOURNAL_REQUIRED")
     for name, original in _SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS:
-        bound = getattr(journal, name)
+        if DbJournal.__dict__.get(name) is not original:
+            raise JournalConflictError("DB_ORIGINAL_SYSTEM_SNAPSHOT_OPERATION_CHANGED")
+        bound = object.__getattribute__(journal, name)
         if (
             type(bound) is not MethodType
             or bound.__self__ is not journal

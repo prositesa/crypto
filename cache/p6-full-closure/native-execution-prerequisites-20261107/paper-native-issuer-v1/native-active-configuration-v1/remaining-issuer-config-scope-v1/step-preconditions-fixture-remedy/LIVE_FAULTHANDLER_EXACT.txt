@@ -1,0 +1,17 @@
+Timeout (0:02:00)!
+Thread 0x00007033cdbf0380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 441 in validate_python
+  File "/work/src/trader_domain/paper_financial.py", line 522 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 530 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 510 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 527 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 537 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 554 in encode_financial
+  File "/work/src/trader_domain/paper_financial.py", line 569 in policy_hash
+  File "/work/src/trader_domain/risk_inputs.py", line 2068 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 2028 in native_paper_projection
+  File "/work/src/trader_domain/risk_ceilings.py", line 1539 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>

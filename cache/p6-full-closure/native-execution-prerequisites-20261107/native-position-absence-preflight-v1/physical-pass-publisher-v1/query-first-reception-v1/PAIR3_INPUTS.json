@@ -1,0 +1,42 @@
+{
+  "grade": "STATIC_SELECTED_PAIR_REQUALIFICATION_NO_NATIVE_YET",
+  "head": "421305441e56e6b3245aad69ae9fe861f9e33cde",
+  "literal_selectors_in_order": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit"
+  ],
+  "prior_input_packet_sha256": "2ec17e82859208857f2fceacf9ffe956368d47647ce23c38a2dad520431d1f32",
+  "reachable_test_helper_definitions_unchanged": 73,
+  "all_input_file_sha256": {
+    "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21",
+    "tests/unit/config/support.py": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+    "tests/unit/domain/market_support.py": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+    "tests/unit/domain/quality_support.py": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8",
+    "tests/unit/execution/oms_normal_inputs.py": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9",
+    "tests/unit/execution/test_journal_model.py": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd",
+    "tests/unit/execution/test_native_query_reconciliation.py": "40dad9a083e93dbeea786142e6650db455155072ac8d8a9286f2f85853bbcc09",
+    "tests/unit/execution/test_native_tx1.py": "41c9d739f607419548e5e0ff4eaaa245e2d6ac66dfd7199999d67ec7bb29f18e",
+    "tests/unit/execution/test_oms_fills.py": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+    "tests/unit/execution/test_order_table.py": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+    "tests/unit/execution/test_reservations_handoff.py": "2f0f907401cd276537d4febffe47deb6f231ece8080406f2fd672009aad90594",
+    "tests/unit/execution/test_venue_models.py": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+    "tests/unit/recon/test_compare.py": "c16996b5a910182e12f030dc2b7cdbde62fbe92e630079adfc8a5eef9dc3c5a0",
+    "tests/unit/risk/engine_support.py": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "tests/unit/risk/test_engine_evaluate.py": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+    "tests/unit/service/test_app.py": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+    "tests/unit/service/test_native_recon_adoption.py": "b4dfaae882072eaf8b6dc3b97c22f3138fc674d7093ed13317cacd66cb4b8dfa",
+    "tests/unit/store/test_order_machine.py": "7654b0ddad550e2a2fade5ec6a5a15d9b1eb3810d5311ee044d811aa1551086b",
+    "tests/unit/venues/test_venue_keys.py": "8fd0f475ab3013376ab99e9cd724d698b1f1c9f4e205829950b22929bf44aef7"
+  },
+  "no_source29_shadow_or_wrapper": true,
+  "original_products_held": {
+    "src/trader/sys/service/recon_runtime.py": "3b481aa5837a6d91e4fb4e27c7fd61b9d9c8c972c11dd25cc03f06e45019bc41",
+    "src/trader/store/repos/recon_runtime.py": "7e316647337aec87ba9a136c940fc0d4c3b01a56d367ee4ae721f8079142da8d",
+    "src/trader/execution/oms.py": "4df0c925023f4bd597af6a5891e129d2b325bbc55dd633bad9ad52ddafe573a1",
+    "src/trader/execution/protection.py": "f7d4ab2b6885a688a8fbcc2cd99378f0bcefb4f33b9a489b655e23cb1bf909a4"
+  },
+  "supplier_change": "Only Rootreleased execution.py QUERY nativeconsumer and measuredscalar/list codec fix, proofs dcea/e315/7416. No first-reception/Source/OMS/effect changes.",
+  "launch_prerequisite": "Current clean defaultPG plus actual all28 supplier nativePASS BEFORE thispair; Root one-slot priorrelease. First actualadoptionpositive mustPASS before actualearliest causal can be interpreted."
+}

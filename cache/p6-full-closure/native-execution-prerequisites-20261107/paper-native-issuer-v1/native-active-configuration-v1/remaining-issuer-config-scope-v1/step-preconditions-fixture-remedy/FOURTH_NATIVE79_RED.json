@@ -1,0 +1,35 @@
+{
+  "source": "8a9667bb020a92b9c6d392d5df0b5c1f209538f8",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 25
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+        "kind": "failed",
+        "fingerprint": "5a1cc03ca680fb0dab2c7b4bf369009643020bd338d6180b157413fcf36444ff",
+        "lines": [
+          "E           AssertionError: Regex pattern did not match.",
+          "E             Expected regex: 'backend lifetime changed'",
+          "E             Actual message: 'native PAPER original constructor owner changed'"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha": "b311359d7ad8476644ed1ff275dea574322b388a34e00c622889bfd1df478226",
+  "elapsed_pytest_seconds": 786.65,
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 53,
+  "actual_failure": "Original InvalidCommit correct owner-substitution refusal, earlier stronger original constructor witness now yields precise original constructor owner changed instead of older backend lifetime changed exact message oracle. No native READ/effect entered.",
+  "20k_status": "UNEXECUTED: original exactordered failfast selector index39 afterfailureindex25. Earlier120sfaulthandler is NOT20khistory setup. No exacttestname inferred fromdump.",
+  "passed_scope": "25 actual including21 pure originalDATA/kernel cases +first4 Runtime controls; no whole/performance acceptance",
+  "next": "failed1+unexecuted53=54 only; prior44+functional5PASS reused",
+  "product_changed": false
+}

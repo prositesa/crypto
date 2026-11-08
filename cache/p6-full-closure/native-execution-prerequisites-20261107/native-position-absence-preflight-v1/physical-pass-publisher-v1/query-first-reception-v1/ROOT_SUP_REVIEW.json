@@ -1,0 +1,106 @@
+{
+  "status": "INTEGRATED_REVIEW_OPEN1_TEST_CAUSALITY",
+  "reviewer": "Root01a187fc nonauthor Recon supplier",
+  "head": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+  "base": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "independent_whole_product_module_inverse_exact": true,
+  "independent_whole_old_test_module_inverse_exact": true,
+  "product_imports": [
+    [
+      "fractions",
+      "Fraction",
+      null
+    ],
+    [
+      "pydantic",
+      "TypeAdapter",
+      null
+    ],
+    [
+      "trader.store.repos.events",
+      "read_events",
+      null
+    ],
+    [
+      "trader.store.repos.models",
+      "FillRow",
+      null
+    ],
+    [
+      "trader.store.repos.models",
+      "OrderEventRow",
+      null
+    ],
+    [
+      "trader_domain.canonical_json",
+      "loads_strict",
+      null
+    ],
+    [
+      "trader_domain.exec_ids",
+      "DispatchKey",
+      null
+    ],
+    [
+      "trader_domain.exec_ids",
+      "DispatchPurpose",
+      null
+    ],
+    [
+      "trader_domain.exec_journal",
+      "note_payload",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "EvidenceSource",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderEffect",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderEvidence",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderState",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "PendingOp",
+      null
+    ],
+    [
+      "trader_domain.risk_records",
+      "plain",
+      null
+    ],
+    [
+      "trader_domain.venue_models",
+      "VenueOrder",
+      null
+    ]
+  ],
+  "new_test_imports": [
+    [
+      "trader_domain.exec_machine",
+      "EvidenceSource",
+      null
+    ]
+  ],
+  "source_disposition": "No additional source finding in this bounded batch. Genuine verified sameWriter/FULL/Audit context, exactfivefield payload, originalrow predecessor/revision/identity/quantity anchor, originalcanonicaltypednote/evidence/key/physicaldispatch, contiguousfreshfills/physicalrows/outboxes andconditionaloutcome joined. Oldfivepositional ABI and priorprojectionalgorithm exact. No OMS reducerclone/import/neweffect/schema/grant/cache/position/absence change. Measuredcodec2expressions follow originalproducer plain/_effects_data.",
+  "finding": {
+    "id": "ROOT-SUP-TEST-01",
+    "severity": "test qualification",
+    "cause": "Generic RepositoryConflictError on donated successors without genuine next QUERY note also passes if intended early guard is removed and missing-note rejects later. Need guard-specific exacterror or complete validprerequisites exceptonesingledefect.",
+    "disposition": "Author ACKED exactguard-message fixture correction. Current28 maycomplete/reuse actualpositives; affectednegative18 needmeaningfulnative. No productchange forfinding."
+  },
+  "native": "12b and421 firstpositive RED preserved; f1 enumfixture currentPG/nativepending. Source earliestreception pair remainsUNRUN untilactual28positive/controlPASS.",
+  "remaining": "Close this integrated testfinding afterexactsource/testinverse andaffectednative; downstreamSourcepair/defaultfactory/startup/ARM/fullgates/merge/release/phaseacceptance stillOPEN."
+}

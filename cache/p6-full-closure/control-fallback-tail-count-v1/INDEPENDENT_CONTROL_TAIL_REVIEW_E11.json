@@ -1,0 +1,37 @@
+{
+  "status": "CLOSED0_BOUNDED_CONTROL_TAIL_SOURCE_REVIEW_ONLY",
+  "reviewer": "/root/e11_takeover nonauthor",
+  "utc": "2026-11-08T01:28:06.537586+00:00",
+  "source": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "base": "e78c4fa7161f4ed17526f2ca57b8d4e2b2c42b9f",
+  "author_proof_sha256": "a2e96786011144c16adda0ab8aab113ad398348a82447ec84c6f853f71b69fe9",
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\control-fallback-tail-count-v1\\INDEPENDENT_AST_INPUT_PROOF_E11.json",
+    "sha256": "05da6765a7a45555a51a3083655fed254489e10cfbc77714acb9a0dde4df5406"
+  },
+  "findings": [],
+  "qualifications": {
+    "whole_module": "Independently replaced ONLY secondBoolOpoperand with original any(data[end:]); WHOLEcodecAST inverse exact. Guard firstoperand remains original chainedbounds; all keysets/strictints/canonicalrows/fullhash/predecessors/previoushead/action/payloadlimits unchanged. WHOLEoriginaltestmodule inverse exact after removingnew2 topfunctions.",
+    "actual_bytes": "Allproductionimports traced: ControlFiles.read209-220 and safety_boot._read_companions37-47 receive actual bytes from unchanged ejournal._read_file225-239 os.pread. Descriptor-relative custody/size/inode/stat checks stayoriginal. Data-only direct caller is not a nativeauthority producer; arbitrary memoryview/subclass callbacks are not the actualbytes ABI path.",
+    "mathematics": "After strict nativeint end and0<=end<=len(data)==capacity, tail length L=len(data)-end >=0. Actualbytes elements are0..255. any(tail) iff at least1nonzero iff countzero<L iff countzero!=L. count starts exactlyend, omits prefix, includes byte len(data)-1; everypaddingbyte examined, no cache/sampling. end==len gives count0 andL0, matching emptyanyfalse. Invalidnegative/oversizedend orlengthmismatch shortcircuits BEFOREcount, retaining originalfailuretype.",
+    "new_controls": "9singlebyte refusals=first/middle/last×1/128/255 atdefault16MiB with unchangedprefix/length/rawhead and positiveoriginaldecode first; only changedtailbyte cantrigger. Emptytailpositive uses exact2canonicalrow lengths and checks headend==capacity==len andoriginalNOTES. No invalidfixture/ManualClock/perf/UID/custody/nativeclaim introduced. Alloldhelpers/assertions/paramnames exact; newparamnames notreservedrequest.",
+    "runtime_deadline": "Original ControlFallback.note ordering unchanged: original mutexes→start→fullread→poison→append→anchor; ControlFiles._sync135-139 still fsync then realmonotonic originaldeadline. No clock/budget/actor/CAS/worker/fsync change. Originalnative16MiB/2048row testcase andproductdefaults unchanged; originalARMcc RED remains relevant.",
+    "dependent_census": "Onlyoneproductmodule changed, no import/API/schema/key/row/filepath additions. Allotherproduct/config/deploy files byteexact; pinnedcensus/context inputs remainunchanged. WholeGit/source artifact identities naturally change and mustberebuilt/accepted normally; oldimage hashes notpromoted.",
+    "H1_H5": "No move/rename/split/import/callee/guard-key expansion; allmutationcatalogue/fixture/schema/grant inputs unchanged, no namedcodecoperand/filename anchor inH1-H5. Indirect actualControlFiles consumers see source-equivalent predicate for nativebytes. Currentdefaultpregate/importgraph and affected4controlmodules+finalrequiredintegration/hardening gates remainrequired; no H1-H5nativePASS or waiver inferred."
+  },
+  "execution_limits": {
+    "executed_product_or_tests": false,
+    "native_Docker_router": false,
+    "host_performance_benchmark": false,
+    "author_new10_cases": "UNRUN atreviewedcheckpoint; source inspection isnotexecutionproof",
+    "performance": "Host536a5fc original206ms/any123ms/count12ms diagnostic ONLY; no native/ARM/default500 improvement accepted fromthat."
+  },
+  "remaining": [
+    "currentcleanPG and printedallowner scope",
+    "actualLinux4controlmodules including unchangedrealClock16MiB/2048rows/default500subject",
+    "queuedoriginalARMbaseline + currentcandidate nativeARM qualification",
+    "normaldependencyintegration/sourceidentity/currentfullgates/build/release/deploy/whole5_6acceptance"
+  ],
+  "no_merge_phase_deploy_ACK": true,
+  "shared_inbox": "RootaloneACK aftercanonicalHFresponse; reviewer didnotack/seed/mutatewatcher or136/142/currentfeatureHEAD."
+}

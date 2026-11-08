@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-SUP28-12b5",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-SUP28-12b5",
+  "--",
+  "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol",
+  "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors",
+  "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_broken_physical_causal_rows",
+  "tests/unit/execution/test_ownership_supplier.py::test_ownership_history_projects_only_audit_rows_after_its_verified_head",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T00:46:59Z",
+  "head": "12b5f98f7ed8e187e8e779927dce58d05794ee5e",
+  "tree": "dcf752e15c8a0cce5d1f4fafe8921b8b0ac8af75",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "f23cdc329e29070c31296b1e7f1be15b90d409e674e6e896332e74ecdde7f1ff"
+ },
+ "after": {
+  "utc": "2026-11-08T00:47:52Z",
+  "head": "12b5f98f7ed8e187e8e779927dce58d05794ee5e",
+  "tree": "dcf752e15c8a0cce5d1f4fafe8921b8b0ac8af75",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "f23cdc329e29070c31296b1e7f1be15b90d409e674e6e896332e74ecdde7f1ff"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]",
+  "RED SOURCE-QUERY-SUP28-12b5: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,38 @@
+{
+  "grade": "ORIGINAL_NATIVE_QUERY_ADOPTION_POSITIVE_THEN_EARLIEST_CAUSAL",
+  "before": {
+    "head": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+    "tree": "f9d2931b98d329b0ddd0b35096194219cf420c76",
+    "status": "",
+    "index": "6a9b7957808a7011b49063b1a1e4aded8f31cd79619432d76a59af82d96b3e33",
+    "inputs": {
+      "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+      "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-QUERY-PAIR-f1b3",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-QUERY-PAIR-f1b3",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+    "-x"
+  ],
+  "qualification_sha256": "cde1616303af7c912e97dd8a07264ca3f4bb2358e568be15615389aa66377a86",
+  "actual28_packet_sha256": "310a080facb0e331d9787dcc8d9e44ed15038630d36ccabf54c4eed7bc9e3576",
+  "busy": [
+    "trader-linux-test:c4c2f8cdce5c"
+  ]
+}

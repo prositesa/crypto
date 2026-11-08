@@ -1,0 +1,43 @@
+ce, record, fill)
+        if reception.boot_id != self._machine.boot_id:
+            raise RepositoryConflictError("RECON_QUERY_FILL_FOREIGN_BOOT")
+        # Require the earlier original Source note, not merely a well-shaped
+        # reception embedded in a later financial/outbox effect.
+        notes = []
+        for (note_sequence,) in writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND seq<? ORDER BY seq",
+            ("reconciliation.native.query-fill", sequence),
+        ):
+            if type(note_sequence) is not int:
+                raise RepositoryConflictError("RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED")
+            notes.append(audit.payload(note_sequence))
+        matches = tuple(
+            note
+            for note in notes
+            if note.get("boot_id") == reception.boot_id
+            and note.get("fill_json") == original_reception["fill_json"]
+        )
+        if (
+            not matches
+            or any(
+                _original_query_fill_reception(note, evidence, record, fill).received_mono_ns
+                < reception.received_mono_ns
+                for note in matches
+            )
+            or original_reception not in matches
+        ):
+>           raise RepositoryConflictError("RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED")
+E           trader.store.repos.base.RepositoryConflictError: RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED
+
+src/trader/store/repos/recon_runtime.py:901: RepositoryConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 15.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T01:18:49.430401+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 206440, "steps": {"snapshot": {"exit": 0, "seconds": 35.5, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 17.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit", "kind": "failed", "fingerprint": "eb598ceadb5716fac25924ae6897092b5527584a07ce026317609cf6027de7d9", "lines": ["E           trader.store.repos.base.RepositoryConflictError: RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit
+RED SOURCE-QUERY-EARLY-b31a: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED b31a4cd2c SOURCE-QUERY-EARLY-b31a

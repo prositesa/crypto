@@ -1,0 +1,64 @@
+{
+  "status": "SOURCE_PREPARATION_ONLY_NATIVE_AFTER_UNRUN",
+  "before": "6a7b771bcb8ac91d0c642a925f8c6f17a7b59189",
+  "claim": "de9df93cd5c0cd48a7f7d50ee9fe3d00df0fed4b",
+  "measured_cause_packet": "TERMINAL_OBSERVER_6A7B_MEASURED_CAUSE_E11.json",
+  "source_sha256": {
+    "AGENTS.md": "3b7aaaa6344534fc3a65629552f9efbf2d1da616048e4be3ffc3ea5e6add1840",
+    "src/trader/sys/service/brain_account_operation.py": "107aff4e868294b63de39ab161c585e010b36c9aef5dd8f9542f22b5d8680888",
+    "src/trader/sys/service/brain_admin.py": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d",
+    "tests/unit/service/test_brain_account_status.py": "2bbca903e48782e991d6ac87062c8a3419b3c10fdb573afafca65d044c9c3236"
+  },
+  "inverse_proof": {
+    "WHOLE_admin_module_after_reinserting_only_caller_revoke": true,
+    "WHOLE_operation_module_after_removing_only_first_try_revoke": true,
+    "WHOLE_test_module_after_removing_only_two_new_tests_and_three_imports": true,
+    "AGENTS_byte_inverse_outside_only_Rule61": true,
+    "all_other_product_config_deploy_dependency_files_byte_exact": true,
+    "actual_INTENT_append_immediately_before_existing_try_revoke_and_before_new_pending": true
+  },
+  "new_test_ast_sha256": {
+    "test_signout_retains_human_intent_before_actual_pending_status_retirement": "039f5c17985888dc122c63bba082664777bc221366878a28c115678e362b8a4f",
+    "test_signout_status_unlink_failure_retains_unknown_without_run": "9a63504e78ac697ccde673388635eb39913b404da34ab3989da0e3ae32ec7707"
+  },
+  "qualified_unchanged_inputs": {
+    "src/trader/agent/brain/runtime.py": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+    "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+    "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+    "tests/architecture/rules/scope_brain.py": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+    "tests/unit/brain/test_admin_accounts.py": "0f7079c9a7470c5dbb2baeb2aa0d33ce19b15a0881069e319c9501cb19e0ddfa",
+    "tests/unit/brain/test_admin_account_rules.py": "4e8465cdc0d61bc773f7f50b67c2143fedd917d7674ee976d551cad15c2efbf2",
+    "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75"
+  },
+  "grant_schema_pin_disposition": "No grant/schema/old static policy mutation. Actual rg source refs are scope_brain exact original import grant and test_admin_accounts constructor/enum/source-census assertions, unchanged. Current default pregate must judge additional suppliers; no blind pin rewrite.",
+  "initial_explicit_selectors": [
+    "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+    "tests/unit/service/test_brain_account_status.py::test_signout_retains_human_intent_before_actual_pending_status_retirement",
+    "tests/unit/service/test_brain_account_status.py::test_signout_status_unlink_failure_retains_unknown_without_run",
+    "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context",
+    "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup"
+  ],
+  "native_after": "UNRUN. Further actual affected physical signout/remove/cancel/recovery selectors to be qualified by current all-owner graph before Root dispatch; no prior4/73/385 replay by default.",
+  "statics": {
+    "ruff": {
+      "chunk": "1bbf18",
+      "exit": 0
+    },
+    "format": {
+      "chunk": "d4f9ed",
+      "exit": 0
+    },
+    "mypy3": {
+      "chunk": "fac223",
+      "exit": 0
+    }
+  },
+  "limits": "Actual journal/files original publication DATA controls; no fake terminalCLI completion, realUID/Root/transport proof, wholephase/fullgate/ARM/merge acceptance."
+}

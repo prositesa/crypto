@@ -1,0 +1,25 @@
+{
+  "base": "4f0ca61d82f106d0822eb8954bebb6edd8843590",
+  "production_delta": "3 additive lines in native_paper_risk_selection_record only",
+  "whole_module_inverse": true,
+  "whole_test_old_ast_exact": true,
+  "finite_prevalidation": "copy_paper_risk_selection/_risk_decimal exact Decimal finite and tuple copy before str",
+  "unchanged": [
+    "decoder",
+    "same_paper_risk_selection",
+    "legacy codec",
+    "math",
+    "all original assertions"
+  ],
+  "native": "UNRUN",
+  "sha256": {
+    "src/trader_domain/paper_config.py": "2cf50dea5934ad8c6bfe77cb6ea90a81f5747452e4e01b8b65fb4db87bc81b29",
+    "tests/unit/service/test_paper_configuration.py": "e7517849e4309b95d4aef120e10e65276777aa403b78c114c2c3de328aec911d"
+  },
+  "affected_callers": [
+    "Domain activation encoder/decoder",
+    "service paper_configuration compiled origin record",
+    "risk configuration _match_record and source capture"
+  ],
+  "scope": "failed positive +16 previously unexecuted +new repr1 +affected functional CFG5; previous issuer81 not repeated without callee evidence"
+}

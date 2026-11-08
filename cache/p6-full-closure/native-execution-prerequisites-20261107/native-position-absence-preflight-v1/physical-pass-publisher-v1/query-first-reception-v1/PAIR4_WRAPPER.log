@@ -1,0 +1,36 @@
+ple[str, object], ...]:
+                return tuple(
+                    actual_writer.call(
+                        lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+                            "execution.native.trade."
+                        ),
+                        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    )
+                )
+    
+            failure = RuntimeError("DECLARED_QUERY_ASSOCIATION_ABORT_DATA")
+    
+            def abort_after_actual_append() -> None:
+                if associations():
+                    raise failure
+    
+            with pytest.raises(RuntimeError) as caught:
+                repository._associate_trade_owned(
+                    current.record.key, digest, abort_check=abort_after_actual_append
+                )
+>           assert caught.value is failure
+E           AssertionError: assert WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') is RuntimeError('DECLARED_QUERY_ASSOCIATION_ABORT_DATA')
+E            +  where WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') = <ExceptionInfo WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') tblen=13>.value
+
+tests/unit/service/test_native_recon_adoption.py:1012: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 14.74s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T01:04:00.054911+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 203548, "steps": {"snapshot": {"exit": 0, "seconds": 35.8, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 17.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]", "kind": "failed", "fingerprint": "b5015460ce0d1f5948fc556d78035b35829e8adbe11e0f731fb596c4a44d9509", "lines": ["E           AssertionError: assert WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') is RuntimeError('DECLARED_QUERY_ASSOCIATION_ABORT_DATA')", "E            +  where WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') = <ExceptionInfo WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') tblen=13>.value"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]
+RED SOURCE-QUERY-PAIR-f1b3: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f1b3ed814 SOURCE-QUERY-PAIR-f1b3

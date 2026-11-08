@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-control-native-tail",
+ "label": "ROOT158-CONTROL4-2363",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT158-CONTROL4-2363",
+  "--",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_control_fallback_codec.py",
+  "tests/unit/service/test_control_fallback_files.py",
+  "tests/unit/service/test_control_fallback.py",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:35:06Z",
+  "head": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "tree": "c87e95a04bc93c932eb832bd45ed3fe69c448c6e",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "c68e9cfbd15772384e4f856c318ce9aa8c1698f4c6fc4749b8af6012a70593d6"
+ },
+ "after": {
+  "utc": "2026-11-08T01:37:19Z",
+  "head": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "tree": "c87e95a04bc93c932eb832bd45ed3fe69c448c6e",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "c68e9cfbd15772384e4f856c318ce9aa8c1698f4c6fc4749b8af6012a70593d6"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT158-CONTROL4-2363: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-CFG-LEAF1-4f0c",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-CFG-LEAF1-4f0c",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:07:15Z",
+  "head": "4f0ca61d82f106d0822eb8954bebb6edd8843590",
+  "tree": "c91003a0db934211b720c43ec6ce532b1569b1cc",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "76e384350f309b7d337c7897a756ced385eea2f4e4cd953bbe014e69c100d36e"
+ },
+ "after": {
+  "utc": "2026-11-08T01:07:58Z",
+  "head": "4f0ca61d82f106d0822eb8954bebb6edd8843590",
+  "tree": "c91003a0db934211b720c43ec6ce532b1569b1cc",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "76e384350f309b7d337c7897a756ced385eea2f4e4cd953bbe014e69c100d36e"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_configuration.py::test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis",
+  "RED PAPER-CFG-LEAF1-4f0c: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

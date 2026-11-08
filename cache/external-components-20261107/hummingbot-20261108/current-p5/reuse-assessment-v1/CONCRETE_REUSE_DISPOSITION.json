@@ -1,0 +1,709 @@
+{
+  "status": "BOUNDED_CONCRETE_MODULE_ASSESSMENT_DONE_NO_CODE_SELECTED",
+  "owner": "Root01a187fc",
+  "upstream_pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+  "initial_reference": "917ce5 14 comparisons/5 rejected alternatives independently reviewed; static reference/control conclusions only, not14features or runtimeadoption",
+  "product_code_copied": 0,
+  "product_packages_installed": 0,
+  "upstream_code_executed": false,
+  "router_files_published": false,
+  "decision": "Keep current native financial/order/risk authority. Do not install the whole bot or add duplicate code. None of these five bounded module candidates proved a missing P5 operational capability worth direct adoption. Existing useful reference conclusions are retained; new useful measuredgap reuse remains permitted in its allocatedphase.",
+  "candidates": [
+    {
+      "module": "TWAPExecutor.create_order_plan/evaluate_create_order",
+      "upstream": {
+        "path": ".cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\reuse-assessment-v1\\twap_executor.py",
+        "sha256": "0480ac908b17d5086bf92dc6d48d42d1637ab3a82e4ea8be319a080f559d98b9",
+        "anchors": [
+          {
+            "name": "create_order_plan",
+            "line": 50,
+            "ast_sha256": "4c89cb7f33cee93a43e094be99d8a92c536f91aabec5f7b6b76e59db59a10826"
+          },
+          {
+            "name": "evaluate_create_order",
+            "line": 98,
+            "ast_sha256": "4d8165334e1007b1b22630cb4b063141d70cff671257d23e37d341870e14cb88"
+          }
+        ]
+      },
+      "native": {
+        "path": "src/trader_domain/exec_plan.py",
+        "sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+        "anchors": [
+          {
+            "name": "_build_schedule",
+            "line": 726,
+            "ast_sha256": "4681d5f2561ffee37a578e89304461cfc7bbde76ba7fcb1fb729692d5bd7094d"
+          },
+          {
+            "name": "twap_schedule",
+            "line": 781,
+            "ast_sha256": "52e583e88bb2d9b11d4cbb3f8acd16df19fad903dfd397eb7d54c184ed3da11a"
+          },
+          {
+            "name": "slice_request",
+            "line": 830,
+            "ast_sha256": "86b4e304052071ce5fba788f2081ee2a0917924d5448d115e0e0cde884565d41"
+          }
+        ]
+      },
+      "disposition": "NOT_SELECTED_FOR_DIRECT_COPY_P5_DUPLICATE_CAPABILITY",
+      "reason": "Current P5 already has quantity-step/depth based approved slices and distinct dispatch identities, monotonic schedule and cappedIOC. Upstream strategy-timestamp map does not close current nativeproducer/factory/physicalreceipt gaps. Neither implementation is proved operational merely by this source comparison."
+    },
+    {
+      "module": "TWAPExecutor maker refresh and dynamicquote reallocation",
+      "upstream": {
+        "path": ".cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\reuse-assessment-v1\\twap_executor.py",
+        "sha256": "0480ac908b17d5086bf92dc6d48d42d1637ab3a82e4ea8be319a080f559d98b9",
+        "anchors": [
+          {
+            "name": "evaluate_refresh_orders",
+            "line": 103,
+            "ast_sha256": "2350b8ca52b4eb6164c63f0cf907bae73519db7944a58572d03cf6c145a1707e"
+          },
+          {
+            "name": "evaluate_max_retries",
+            "line": 119,
+            "ast_sha256": "a32c3b94b1b22222e68d123e0eead84899d159f204bfa8a01f1c7003128ad912"
+          },
+          {
+            "name": "create_order",
+            "line": 123,
+            "ast_sha256": "25c24eec9cee16d3ca31da5ddc6fb78e07aabda76fb8761a1844f677e7a1fe89"
+          }
+        ]
+      },
+      "native": {
+        "path": "src/trader/execution/tools.py",
+        "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+        "anchors": [
+          {
+            "name": "plan_twap",
+            "line": 290,
+            "ast_sha256": "119d2bcb8575eccc51035c921e54ff21f416bc41e0a8306178b31da4120cebb4"
+          },
+          {
+            "name": "slice_quantity",
+            "line": 402,
+            "ast_sha256": "de0ba5a2278b486ae057afae0a6721c7ea385da170aa9657af26962f7b8cf19e"
+          }
+        ]
+      },
+      "disposition": "RETAINED_RESEARCH_CASES_NO_P5_EXPANSION_OR_COPY",
+      "reason": "Native P5 accepted slicing is cappedIOC in SIMULATION/PAPER with original risk/protection/UNKNOWN and noreslice onrestart. Maker refresh/recancel/recreate and dynamic remainingquote constitute a different execution policy, not a dropin speedup. Evaluate only at allocated strategy/execution research scope with actualneed and its original gates."
+    },
+    {
+      "module": "OrderExecutor.control_limit_chaser/control_shutdown_process",
+      "upstream": {
+        "path": ".cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\reuse-assessment-v1\\order_executor.py",
+        "sha256": "7ba680564d3b68edf78f8d80a885d599598035c7c6748abd9a37c89c293a4b09",
+        "anchors": [
+          {
+            "name": "control_limit_chaser",
+            "line": 138,
+            "ast_sha256": "aecebfb114b3ad8a44c440d5bdd18c51b57a400849666bc4dd993f4f6b82b4d2"
+          },
+          {
+            "name": "control_shutdown_process",
+            "line": 197,
+            "ast_sha256": "c9668b179c35513565686b9cbd161201bab6b4c3e749574a5646b93f7e6e3ac7"
+          }
+        ]
+      },
+      "native": {
+        "path": "src/trader_domain/exec_machine.py",
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+        "anchors": [
+          {
+            "name": "_terminal_step",
+            "line": 568,
+            "ast_sha256": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25"
+          },
+          {
+            "name": "_absence",
+            "line": 857,
+            "ast_sha256": "bb33cdbcff2e636515a3761cef85351138d73bcf2de60db53df7f5d2b91f9809"
+          },
+          {
+            "name": "apply_evidence",
+            "line": 880,
+            "ast_sha256": "d8847a9167db59f442199b8b1148526bfae5f578bd7c58a61eec6dd71306eb61"
+          }
+        ]
+      },
+      "disposition": "REFERENCE_CASE_RETAINED_NO_SECOND_ORDER_AUTHORITY",
+      "reason": "Pending cancel confirmation/partialfill and shutdown cases useful for current nativeorder review. Whole class depends on upstream StrategyV2/Connector/ExecutorBase and owns its own lifecycle; direct integration would duplicate the native durable order authority. No novel missing currentnativecase proven in this assessment."
+    },
+    {
+      "module": "PositionExecutor.open_filled_amount/close_position_action",
+      "upstream": {
+        "path": ".cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\reuse-assessment-v1\\position_executor.py",
+        "sha256": "09aef3092e616822568272e2b75181267913240398779f4cf57791cddae60c09",
+        "anchors": [
+          {
+            "name": "open_filled_amount",
+            "line": 83,
+            "ast_sha256": "96bcae4d60df7ae28c838ab13ff7119935f64ca7db016adda4a20bc195e73368"
+          },
+          {
+            "name": "close_position_action",
+            "line": 208,
+            "ast_sha256": "7f194292ec670d8566c9c2fbd8da7c10a804544c41aa1fb54021f1f464accc61"
+          }
+        ]
+      },
+      "disposition": "PER_FAMILY_FEE_AND_CLOSE_REFERENCE_NOT_COPIED",
+      "reason": "Pinned source deducts baseassetfees before quantityquantization and selects PositionAction using connector positionmode. Native allproduct/contractunit/fee associations and reduce-only policy require original pervenue/family validation. These methods are not generic contractquantity/close primitives and no currentgap hasbeenproved by copying them."
+    },
+    {
+      "module": "AsyncThrottler linked weighted pools",
+      "upstream": {
+        "path": ".cache/external-components-20261107/hummingbot-20261108/current-p5/primary/hummingbot/core/api_throttler/async_throttler.py",
+        "sha256": "347ef9b7952c61915e8658d3f492847a993b2eb326a50c8dd74d5f092c4f7a20",
+        "anchors": [
+          {
+            "name": "within_capacity",
+            "line": 20,
+            "ast_sha256": "63d5e4625ea83b6bdb2cc1baaeecc72923a3d323b67ac86c2c6284e8a4c0568b"
+          },
+          {
+            "name": "_time",
+            "line": 50,
+            "ast_sha256": "688256c60a21c6ef6a9a58579e453d1f940383a3505d3704300eebc66273b5a6"
+          },
+          {
+            "name": "execute_task",
+            "line": 66,
+            "ast_sha256": "1734673086af6f5ce92a0aa7e320b224a0d4ef80fdd14236191ac385aca929af"
+          }
+        ]
+      },
+      "native": {
+        "path": "src/trader/execution/rate.py",
+        "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+        "anchors": [
+          {
+            "name": "admit",
+            "line": 101,
+            "ast_sha256": "7240218fb1a4e5a5dc8ae8ab551929a9d0187b5691ecd0983d38b35c7861ba96"
+          },
+          {
+            "name": "refund",
+            "line": 115,
+            "ast_sha256": "498954136f2db4e3307cc296cf479109a6194569e7bbc227a1803d2ba98a7948"
+          },
+          {
+            "name": "record_response",
+            "line": 118,
+            "ast_sha256": "db1c909cfb8388252e99c38a4af5b71c42b56d27319b9bfc52ae54b0c8762bed"
+          },
+          {
+            "name": "refund",
+            "line": 176,
+            "ast_sha256": "7ad0929c05fb4a1dca7858c0aa02ab1c83184bff51231e96ef6f81d92f52f00f"
+          },
+          {
+            "name": "admit",
+            "line": 243,
+            "ast_sha256": "aa0cc4c424905588fa3f0f39e9a1a33c72d3704ae089f9e860e7867e8530eee7"
+          },
+          {
+            "name": "refund",
+            "line": 282,
+            "ast_sha256": "822ddce608d19bde93a1cda4e44b6d607314a361d8a2c68add02ed3a847c39af"
+          },
+          {
+            "name": "record_response",
+            "line": 297,
+            "ast_sha256": "68f26a7d992ab326a01276a16fabdacbd0b45cb883c39075fc04072ceaed01ad"
+          },
+          {
+            "name": "record_throttle",
+            "line": 319,
+            "ast_sha256": "5e50b9cceaf73e614f89826f9881691dda820d8debbf6dc708434715c2d08f1b"
+          }
+        ]
+      },
+      "disposition": "DESIGN_REFERENCE_KEEP_NATIVE_ADMISSION",
+      "reason": "Upstream models related weightedpools/FIFO and wallclock time. Native already has sameadmission weight+order+CORE_REDUCE budgets, originalmonotonic Clock/PROTECT route lock and once refund. Arbitrary linkedpool configuration is a candidate only after an actual required missingpool is established; not proven here. No race/performance superiority assertion without measurement."
+    }
+  ],
+  "native_baseline": {
+    "src/trader_domain/exec_plan.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+      "classes": [
+        "RemainderPolicy",
+        "Refusal",
+        "PlanFacts",
+        "ProtectionPlan",
+        "DispatchPlan",
+        "ProtectionContext",
+        "SystemIntent",
+        "TwapSlice",
+        "_StopIdentity"
+      ],
+      "named_functions": [
+        "_money",
+        "_uint",
+        "_native_bool",
+        "_rounded",
+        "cap_price",
+        "_facts",
+        "_envelope",
+        "_quantity",
+        "_entry_tif",
+        "_stop_request",
+        "_entry_stop",
+        "replace_request_side",
+        "_entry_quote_matches",
+        "_dispatch_price",
+        "_initial_refusal",
+        "_build_dispatch",
+        "plan_dispatch",
+        "_build_protection",
+        "plan_protection",
+        "system_intent",
+        "_visible_depth",
+        "_build_schedule",
+        "twap_schedule",
+        "_build_slice",
+        "slice_request",
+        "__post_init__"
+      ]
+    },
+    "src/trader/execution/tools.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "classes": [
+        "ToolError",
+        "ToolConfig",
+        "EntryResultKind",
+        "EntryResult",
+        "TwapEnd",
+        "TwapRun",
+        "SliceGate",
+        "TwapControl",
+        "Waiter",
+        "SliceFills",
+        "SliceProtection",
+        "DepthReading",
+        "SliceLedger",
+        "SliceReservation",
+        "TwapRunner",
+        "QueryFills",
+        "FailoverAction",
+        "FailoverResolver"
+      ],
+      "named_functions": [
+        "cap_applies",
+        "_band",
+        "check_entry_cap",
+        "entry_result",
+        "ttl_due",
+        "_inside",
+        "plan_twap",
+        "slice_quantity",
+        "restore_twap",
+        "query_order",
+        "failover_action",
+        "__post_init__",
+        "interval_ns",
+        "__post_init__",
+        "sent_quantity",
+        "report",
+        "recheck",
+        "stop_reason",
+        "until",
+        "settled_fill",
+        "cover",
+        "depth",
+        "schedule",
+        "open",
+        "commit",
+        "release",
+        "end",
+        "end_open",
+        "__init__",
+        "open",
+        "outstanding",
+        "commit",
+        "release",
+        "end",
+        "__init__",
+        "_now",
+        "applies",
+        "schedule",
+        "shape",
+        "reservation",
+        "restart",
+        "run",
+        "_next",
+        "_released",
+        "_settle",
+        "__init__",
+        "settled_fill",
+        "__init__",
+        "may_carry",
+        "resolve"
+      ]
+    },
+    "src/trader/execution/rate.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "classes": [
+        "VenueRatePolicy",
+        "GovernorTicket",
+        "VenueRateSnapshot",
+        "_OrderCharge",
+        "_OrderObservation",
+        "_OrderBudget",
+        "_ReduceBudget",
+        "_VenueBudget",
+        "RateGovernor"
+      ],
+      "named_functions": [
+        "_positive_int",
+        "_cap",
+        "_admission_inputs",
+        "__post_init__",
+        "__init__",
+        "admit",
+        "add",
+        "refund",
+        "record_response",
+        "snapshot",
+        "_used",
+        "_next_relief",
+        "_expire",
+        "__init__",
+        "check",
+        "add",
+        "refund",
+        "used",
+        "_expire",
+        "__init__",
+        "admit",
+        "refund",
+        "record_response",
+        "record_throttle",
+        "snapshot",
+        "_route",
+        "_take"
+      ]
+    },
+    "src/trader_domain/exec_machine.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "classes": [
+        "OrderState",
+        "EvidenceSource",
+        "LocalAction",
+        "PendingOp",
+        "EffectKind",
+        "OrderEffect",
+        "OrderRecord",
+        "LocalEvidence",
+        "OrderEvidence",
+        "ReadObservation",
+        "AbsenceFacts",
+        "TimerEvidence",
+        "_Native",
+        "AlgoState",
+        "AlgoEffectKind",
+        "AlgoEffect",
+        "AlgoRecord",
+        "AlgoEvidence",
+        "AlgoEngineEvidence",
+        "AlgoPositionEvidence",
+        "_AlgoNative",
+        "_AlgoEngineNative",
+        "IntentState",
+        "IntentEffectKind",
+        "IntentRecord",
+        "IntentDecisionEvidence",
+        "IntentDispatchEvidence",
+        "IntentTimeEvidence",
+        "IntentOrderEvidence",
+        "ProtectionReadState",
+        "ProtectionEvidence",
+        "ExitReason",
+        "TradeState",
+        "TradeAction",
+        "TradeEffectKind",
+        "TradeRecord",
+        "TradeFillEvidence",
+        "TradeReconcileEvidence",
+        "TradeCommandEvidence",
+        "_TradeFillBatch"
+      ],
+      "named_functions": [
+        "_uint",
+        "_decimal",
+        "_difference",
+        "_time",
+        "_position",
+        "_effect",
+        "_watermark",
+        "_uncertain",
+        "_local",
+        "_scope",
+        "_result",
+        "_order_snapshot",
+        "_native",
+        "_candidate",
+        "_fills",
+        "_older",
+        "_conflict",
+        "_remember",
+        "_terminal_step",
+        "_conflicting_step",
+        "_native_step",
+        "_settled",
+        "_without_snapshot",
+        "_order_evidence",
+        "_matching_read",
+        "_clear_orders",
+        "_clear_trades",
+        "_position_unchanged",
+        "_absence_cutoff",
+        "_two_not_found",
+        "_absence_reads",
+        "_absence",
+        "apply_evidence",
+        "_algo_effect",
+        "_algo_bound",
+        "_algo_read",
+        "_algo_seen",
+        "_algo_pending",
+        "_algo_binance_queries",
+        "_algo_queries",
+        "_algo_stream_native",
+        "_algo_result_native",
+        "_algo_native",
+        "_algo_position",
+        "_algo_replace_or_close",
+        "_algo_expiry",
+        "_algo_lost",
+        "_algo_cover_quantity",
+        "_algo_cancel_wait",
+        "_algo_whole_fallback",
+        "_algo_binance_rejection",
+        "_algo_submit_reply",
+        "_algo_without_snapshot",
+        "_algo_remember",
+        "_algo_stale",
+        "_algo_new",
+        "_algo_trigger",
+        "_algo_status",
+        "_algo_canceled",
+        "_algo_observation",
+        "_algo_engine_native",
+        "_algo_engine",
+        "_algo_local",
+        "_algo_cancel_timer",
+        "_algo_timer",
+        "_algo_position_evidence",
+        "apply_algo_evidence",
+        "_intent_request",
+        "_verdict_fields",
+        "_native_verdict_leaf",
+        "_verdict_leaf",
+        "_verdict_payload",
+        "_same_verdict_values",
+        "_intent_verdict",
+        "_safety_request",
+        "_intent_expired",
+        "_approved_protection_request",
+        "_approved_entry_envelope_matches",
+        "_approved_entry_tif_matches",
+        "_approved_entry_request_matches",
+        "_intent_request_authorized",
+        "_intent_dispatch",
+        "_intent_decision",
+        "intent_step",
+        "_protection_read",
+        "_unique_protection_algos",
+        "_protection_snapshots",
+        "_position_cover",
+        "protection_read",
+        "_intent_query_verified",
+        "_intent_order",
+        "_trade_reduce_fill",
+        "_trade_fill_batch",
+        "_trade_fills",
+        "_trade_flat",
+        "_trade_close_matches",
+        "_trade_protected",
+        "_trade_reconcile",
+        "_trade_timer",
+        "_trade_adjust",
+        "_trade_emergency_allowed",
+        "_trade_command",
+        "trade_step",
+        "__post_init__",
+        "__post_init__",
+        "_check_stamps",
+        "_check_identity",
+        "_copy_position",
+        "scope",
+        "key",
+        "client_id",
+        "__post_init__",
+        "_copy_verdict",
+        "_copy_request",
+        "_check_origin",
+        "__post_init__",
+        "open_quantity"
+      ]
+    },
+    "tests/unit/execution/test_execution_tools.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "46ae1fdad5ccb27947677ba0cb26ae0ada303bd1984e201b055042f0bf049cc5",
+      "classes": [
+        "Recorder",
+        "Capture",
+        "CrashAt",
+        "Plans",
+        "LatePlans",
+        "NoProbe",
+        "LedgerAdmission",
+        "LedgerAdmitted",
+        "Rows",
+        "NoReservation",
+        "Depth",
+        "Runner",
+        "ToolRig",
+        "Control",
+        "Gate",
+        "Cover",
+        "Clocked",
+        "Fills",
+        "Altered",
+        "Twap"
+      ],
+      "named_functions": [
+        "reservation_ledger",
+        "native",
+        "held_item",
+        "bind_entry",
+        "rig",
+        "book",
+        "sealed",
+        "answered",
+        "submit",
+        "test_tool_keys_defaults_build_the_config_and_never_admit_the_live_book",
+        "test_market_entry_never_leaves_core_uncapped",
+        "test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it",
+        "test_check_entry_cap_refuses_a_request_priced_beyond_its_cap",
+        "close_of",
+        "test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes",
+        "test_gtx_would_take_is_a_terminal_no_fill_and_never_a_taker",
+        "test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent",
+        "_order",
+        "test_fok_no_fill_is_terminal",
+        "test_partial_ioc_keeps_the_fill_and_releases_the_remainder_in_the_ledger",
+        "test_entry_result_never_reads_an_impossible_state_as_settled",
+        "twap_case",
+        "test_plan_twap_slices_only_inside_the_cap_and_only_in_its_books",
+        "twap_submit",
+        "executed",
+        "test_engine_slices_a_large_entry_and_sends_a_small_one_whole",
+        "test_twap_sends_each_slice_once_and_protection_covers_after_each",
+        "test_twap_stop_live_mid_schedule_cancels_the_rest",
+        "test_twap_never_starts_while_a_stop_is_in_force",
+        "test_twap_stop_during_the_interval_wait_ends_before_the_recheck",
+        "test_twap_stop_during_the_recheck_sends_nothing_more",
+        "test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule",
+        "test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices",
+        "test_twap_not_sent_slice_releases_its_share_and_the_rest_continue",
+        "test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger",
+        "test_twap_crash_at_cp_t_never_resends_or_reslices",
+        "test_twap_ends_when_a_slice_is_unresolved_or_protection_fails",
+        "test_twap_never_sends_the_next_slice_while_a_slice_order_still_works",
+        "test_twap_ends_unresolved_on_a_fill_reading_no_slice_can_give",
+        "test_query_fills_reads_only_this_terminal_slice",
+        "test_query_order_refuses_a_foreign_client_id",
+        "slice_rows",
+        "test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it",
+        "test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule",
+        "test_twap_runner_refuses_the_live_book_and_foreign_keys",
+        "test_slice_request_never_raises_quantity_and_keeps_the_planned_identity",
+        "test_slice_quantities_never_sum_above_the_approval",
+        "test_failover_resolves_by_query_with_exactly_one_order",
+        "test_failover_action_per_row_state",
+        "test_tool_config_is_built_from_the_registered_keys_in_force",
+        "__init__",
+        "acknowledge",
+        "outcome",
+        "__init__",
+        "scope",
+        "submit_order",
+        "__init__",
+        "scope",
+        "submit_order",
+        "__init__",
+        "inputs",
+        "__init__",
+        "inputs",
+        "server_time_ms",
+        "__init__",
+        "admit",
+        "commit",
+        "reserve",
+        "open",
+        "commit",
+        "release",
+        "end",
+        "depth",
+        "__init__",
+        "run",
+        "__post_init__",
+        "journal",
+        "engine",
+        "submits",
+        "reservation",
+        "stop_reason",
+        "recheck",
+        "cover",
+        "__init__",
+        "until",
+        "settled_fill",
+        "__init__",
+        "order_by_client_id",
+        "runner",
+        "runs",
+        "run",
+        "reading"
+      ]
+    },
+    "tests/unit/execution/test_rate_governor.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "cdfc2e4aef84b09ca9fa72c9fd50dabe88e18047e152005a7c9b51e6f6fbbba3",
+      "classes": [],
+      "named_functions": [
+        "make_governor",
+        "headers",
+        "test_policy_validation_and_missing_venue_policy",
+        "test_venue_weight_pools_are_independent",
+        "test_weight_refund_restores_capacity_once",
+        "test_order_cap_rolls_back_weight_admission",
+        "test_429_protects_only_and_418_stops_everything",
+        "test_copied_and_replayed_tickets_are_refused_without_mutation",
+        "test_response_adopts_native_headers_and_closes_ticket",
+        "test_exchange_order_counter_is_bounded_and_expires",
+        "test_missing_and_malformed_headers_keep_local_accounting",
+        "test_foreign_governor_cannot_consume_ticket",
+        "test_invalid_admission_does_not_create_ticket",
+        "test_response_and_throttle_inputs_are_native",
+        "test_legacy_budget_contract_identity_and_pickle",
+        "test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable",
+        "test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect"
+      ]
+    }
+  },
+  "license": "Pinned root Apache2 bytes retained. No dependency/runtime/SBOM clearance or thirdpartycode incorporation claimed.",
+  "verification": "File hashes/actual scoped AST anchors/nativebaseline exact; source inspection only. No test or measured performance benefit invented, no completed gate replay. This is not exhaustive wholeHummingbot audit.",
+  "scope": "Current P5/6 source producers and acceptance remainunderexistingowners; later allocated Hummingbot phases10/11/12/13/15/16 remaintheir ownobligations. No newphaseclosure orpermission inferred."
+}

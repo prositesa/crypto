@@ -1,0 +1,108 @@
+{
+  "grade": "SOURCE_INVERSE_ONLY_NATIVE_AFTER_UNRUN",
+  "base": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "claim": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+  "source_sha256": "518d2def85284a99fa7b552abffef0885cac0c208ba83e4d26f78fdb0e8dae68",
+  "source_inverse_exact": true,
+  "new_imports": [
+    [
+      "fractions",
+      "Fraction",
+      null
+    ],
+    [
+      "pydantic",
+      "TypeAdapter",
+      null
+    ],
+    [
+      "trader.store.repos.events",
+      "read_events",
+      null
+    ],
+    [
+      "trader.store.repos.models",
+      "FillRow",
+      null
+    ],
+    [
+      "trader.store.repos.models",
+      "OrderEventRow",
+      null
+    ],
+    [
+      "trader_domain.canonical_json",
+      "loads_strict",
+      null
+    ],
+    [
+      "trader_domain.exec_ids",
+      "DispatchKey",
+      null
+    ],
+    [
+      "trader_domain.exec_ids",
+      "DispatchPurpose",
+      null
+    ],
+    [
+      "trader_domain.exec_journal",
+      "note_payload",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "EvidenceSource",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderEffect",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderEvidence",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "OrderState",
+      null
+    ],
+    [
+      "trader_domain.exec_machine",
+      "PendingOp",
+      null
+    ],
+    [
+      "trader_domain.risk_records",
+      "plain",
+      null
+    ],
+    [
+      "trader_domain.venue_models",
+      "VenueOrder",
+      null
+    ]
+  ],
+  "new_validator_only": true,
+  "old_action_call_abi": "five positional unchanged; actual writer/audit only for new QUERY action",
+  "old_named_test_nodes_exact": 34,
+  "new_native_cases": {
+    "test_actual_query_order_history_refuses_audited_donated_successors": 18,
+    "test_actual_query_order_history_refuses_broken_physical_causal_rows": 5,
+    "test_actual_query_order_history_requires_its_native_producer_protocol": 4
+  },
+  "protected_bytes": {
+    "src/trader/sys/service/recon_runtime.py": "3b481aa5837a6d91e4fb4e27c7fd61b9d9c8c972c11dd25cc03f06e45019bc41",
+    "src/trader/store/repos/recon_runtime.py": "7e316647337aec87ba9a136c940fc0d4c3b01a56d367ee4ae721f8079142da8d",
+    "src/trader/execution/protection.py": "f7d4ab2b6885a688a8fbcc2cd99378f0bcefb4f33b9a489b655e23cb1bf909a4",
+    "src/trader/execution/oms.py": "4df0c925023f4bd597af6a5891e129d2b325bbc55dd633bad9ad52ddafe573a1",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "tests/unit/service/test_native_recon_adoption.py": "b4dfaae882072eaf8b6dc3b97c22f3138fc674d7093ed13317cacd66cb4b8dfa"
+  },
+  "domain_all_original": true,
+  "prior_actual": "SOURCE-QUERY-FIRST-d8628 RED1FAIL0PASS; earliest reception causal UNRUN",
+  "limits": "Not native, full Source/default/PAPER/ARM/phase acceptance. No new first reception fix."
+}

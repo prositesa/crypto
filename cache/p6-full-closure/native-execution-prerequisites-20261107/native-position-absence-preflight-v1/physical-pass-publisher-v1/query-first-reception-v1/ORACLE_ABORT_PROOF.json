@@ -1,0 +1,203 @@
+{
+  "grade": "ROOT_OPEN1_EXACT_NEGATIVE_ORACLE_AND_MEASURED_WRITER_FIXTURE_CORRECTION_SOURCE_ONLY",
+  "before": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+  "product_src_all_exact": true,
+  "supplier_whole_module_inverse_except_one_new_negative_node": true,
+  "adoption_whole_original_module_inverse_exact": true,
+  "original_prefix_read_expression_exact": true,
+  "outside_writer_original_bounded_call_preserved": true,
+  "abort_change": "Actual owner thread/get_ident and actual same _writer; original prefix read direct, SAME declared failure only when actual association exists. Initial empty association assertion added; all old rollback/idempotent/restart/dbstate/financial assertions retained.",
+  "native_cause": {
+    "label": "SOURCE-QUERY-PAIR-f1b3",
+    "result": "CLEANRED1FAIL0PASS14.74s positiveFalse; earliestUNRUN",
+    "raw_sha256": "ea46df2bb2db2a06d6281a305f35d674816dc2d894226edb4ff8da5e09f560ea"
+  },
+  "Root_review_sha256": "4e5908026db7f2498e174e82179143c22b77de1b5741c0c4bf1dd45945677a55",
+  "guard_specific_plan": {
+    "grade": "ROOT_INTEGRATED_OPEN1_TEST_INDEPENDENCE_REMEDY_PLAN_SOURCE_ONLY",
+    "base": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+    "file": "tests/unit/execution/test_ownership_supplier.py",
+    "only_node": "test_actual_query_order_history_refuses_audited_donated_successors",
+    "cause": "All synthetic successors deliberately lack a new original note. Generic raises can mask removal of an earlier intended guard. Root independent batch review OPEN1; not a product failure or native mutation claim.",
+    "remedy": "For each earlier intended guard, assert its exact original RepositoryConflictError message. Removing that guard then reaches a different later missing-note error or no exception and fails the test. Keep genuine actual Writer/Audit/payload equality and all original physical joins, healthy4 and other tests unchanged.",
+    "expected_messages": {
+      "unknown-action": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED",
+      "missing-context": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+      "extra-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+      "missing-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+      "wrong-key": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "before-hash": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "effect-hash": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED",
+      "revision-gap": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "utc-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "foreign-symbol": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "foreign-origin": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "changed-quantity": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "cum-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "overfill": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "bound-order-id": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+      "foreign-actor": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED",
+      "foreign-component": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED"
+    },
+    "missing_note": "Intentional missing-note control is explicitly exempt from earlier-guard independence; preceding original order-machine audit may refuse at context before note-action guard. Retain genuine missing-note RepositoryConflictError, not an invented specific error.",
+    "source_order": [
+      "Original _ownership_order_projection action fence",
+      "Original common strict OrderRow/effect fence",
+      "New helper actual native context/closed5fields",
+      "Successor predecessor/key/revision/time/immutable/monotone guard",
+      "Actual query actor/component audit context",
+      "Only then original contiguous note/fill/physical joins"
+    ],
+    "timing": "Do not mutate feature HEAD during current PG/native28/Sourcepair. Same next correction commit includes Rule62/HANDOFF. Only changed18 native after current all28/pair terminal; no positive or other passed replay without affected input. ONE Root integrated review stays OPEN until qualified."
+  },
+  "guards_in_original_order": [
+    {
+      "function": "_ownership_order_projection",
+      "line": 461,
+      "message": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED"
+    },
+    {
+      "function": "_ownership_order_projection",
+      "line": 464,
+      "message": "OWNERSHIP_ORDER_HISTORY_REFUSED"
+    },
+    {
+      "function": "_ownership_order_projection",
+      "line": 473,
+      "message": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "function": "_ownership_order_projection",
+      "line": 483,
+      "message": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "function": "_ownership_order_projection",
+      "line": 489,
+      "message": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 528,
+      "message": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 570,
+      "message": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 574,
+      "message": "OWNERSHIP_QUERY_TERMINAL_QUANTITY_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 585,
+      "message": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 591,
+      "message": "OWNERSHIP_QUERY_OUTBOX_REQUIRED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 600,
+      "message": "OWNERSHIP_QUERY_OUTBOX_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 603,
+      "message": "OWNERSHIP_QUERY_ACTION_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 613,
+      "message": "OWNERSHIP_QUERY_FILL_ACTION_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 617,
+      "message": "OWNERSHIP_QUERY_ORIGINAL_NOTE_REQUIRED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 624,
+      "message": "OWNERSHIP_QUERY_NOTE_SHAPE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 639,
+      "message": "OWNERSHIP_QUERY_PHYSICAL_NOTE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 643,
+      "message": "OWNERSHIP_QUERY_EVIDENCE_SHAPE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 670,
+      "message": "OWNERSHIP_QUERY_ORIGINAL_EVIDENCE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 673,
+      "message": "OWNERSHIP_QUERY_DISPATCH_REQUIRED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 693,
+      "message": "OWNERSHIP_QUERY_NATIVE_DISPATCH_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 704,
+      "message": "OWNERSHIP_QUERY_NATIVE_ORDER_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 724,
+      "message": "OWNERSHIP_QUERY_FILL_SHAPE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 753,
+      "message": "OWNERSHIP_QUERY_FILL_CAUSE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 758,
+      "message": "OWNERSHIP_QUERY_FILL_DELTA_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 773,
+      "message": "OWNERSHIP_QUERY_DISPATCH_CLOSE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 784,
+      "message": "OWNERSHIP_QUERY_DISPATCH_CLOSE_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 794,
+      "message": "OWNERSHIP_QUERY_OUTCOME_REQUIRED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 803,
+      "message": "OWNERSHIP_QUERY_OUTCOME_CHANGED"
+    },
+    {
+      "function": "_ownership_query_projection",
+      "line": 810,
+      "message": "OWNERSHIP_QUERY_OUTCOME_EFFECTS_CHANGED"
+    }
+  ],
+  "foreign_two_site_collision": "Same original nested context code object from actual function co_consts; actual exception frame fixed integer at must equal new orderseq, not later note cursor. No arbitrary locals output/callback/frame substitute.",
+  "counterfactual": "Removing each earlier targeted guard yields different later missing-note error or no error. Foreign actor/component also assert original context orderseq to distinguish repeated same-error sites; intentional missing-note remains exempt.",
+  "source_after": "UNRUN changed18 +positiveFalse/True; priorgeneric28PASS retainedbounded, notintegratedreviewclosure. Earliest onlyaftergenuinepositivesPASS."
+}

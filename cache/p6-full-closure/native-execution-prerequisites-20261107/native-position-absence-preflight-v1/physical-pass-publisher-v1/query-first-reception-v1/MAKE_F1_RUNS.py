@@ -1,0 +1,16 @@
+from pathlib import Path
+Q=Path(__file__).parent
+scope=(Q/'SUP_SCOPE.py').read_text(encoding='utf-8').replace('SUP_NATIVE_SCOPE.json','SUP4_NATIVE_SCOPE.json')
+(Q/'SUP4_SCOPE.py').write_text(scope,encoding='utf-8')
+run=(Q/'RUN_SUP3.py').read_text(encoding='utf-8').replace('421305441e56e6b3245aad69ae9fe861f9e33cde','f1b3ed8141a5bbadcf73e04fb27450127dad56da').replace('SOURCE-QUERY-SUP28-42130','SOURCE-QUERY-SUP28-f1b3').replace('SUP3_','SUP4_')
+(Q/'RUN_SUP4.py').write_text(run,encoding='utf-8')
+qualify=(Q/'PAIR3_QUALIFY.py').read_text(encoding='utf-8').replace('PAIR3_INPUTS','PAIR4_INPUTS')
+(Q/'PAIR4_QUALIFY.py').write_text(qualify,encoding='utf-8')
+pair=(Q/'RUN_PAIR3.py').read_text(encoding='utf-8').replace('421305441e56e6b3245aad69ae9fe861f9e33cde','f1b3ed8141a5bbadcf73e04fb27450127dad56da').replace('SOURCE-QUERY-PAIR-42130','SOURCE-QUERY-PAIR-f1b3').replace('SOURCE-QUERY-SUP28-42130','SOURCE-QUERY-SUP28-f1b3').replace('SUP3_','SUP4_').replace('PAIR3_','PAIR4_')
+(Q/'RUN_PAIR4.py').write_text(pair,encoding='utf-8')
+proof=(Q/'SUPPLIER_PROOF.py').read_text(encoding='utf-8')
+proof=proof.replace("('fractions','Fraction',None),('pydantic','TypeAdapter',None),", "('fractions','Fraction',None),('pydantic','TypeAdapter',None),('trader_domain.risk_records','plain',None),")
+proof=proof.replace("for p in git('ls-tree','-r','--name-only',BASE,'src/trader_domain').decode().splitlines():\n    assert (WT/p).read_bytes()==git('show',BASE+':'+p),p", "assert not git('diff','--name-only',BASE,'--','src/trader_domain').strip()")
+proof=proof.replace('SUPPLIER_PROOF.json','SUP4_SOURCE_PROOF.json')
+(Q/'SUP4_SOURCE_PROOF.py').write_text(proof,encoding='utf-8')
+print('Prepared f1 frozen proof, literal scope, supplier28 and conditional originalpair only.')

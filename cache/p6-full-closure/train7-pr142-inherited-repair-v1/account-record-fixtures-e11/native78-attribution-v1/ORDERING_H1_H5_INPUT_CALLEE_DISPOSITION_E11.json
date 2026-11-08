@@ -1,0 +1,73 @@
+{
+  "status": "H1_H5_INPUT_CALLEE_QUALIFIED_NO_SPECIFIC_ADDITIONAL_REPLAY_FOR_ONLY_TWO_NODE_DELTA",
+  "source": "c7dcde111b50107ad165f474618c384b33471b14",
+  "before": "6a7b771bcb8ac91d0c642a925f8c6f17a7b59189",
+  "frontier": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\train7-pr142-inherited-repair-v1\\account-record-fixtures-e11\\native78-attribution-v1\\ORDERING_HARDENING_IMPORT_FRONTIER_E11.json",
+    "sha256": "194dccd4adce867b7b99b78d2e79f508b5ac4ba5cc3cf13afe90ee5a714d00bc",
+    "roots": 51,
+    "closure_modules": 736,
+    "unchanged_modules": 734,
+    "only_changed": [
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_admin.py"
+    ]
+  },
+  "per_family": {
+    "H1": "Actual transitive frontier is test_instances -> emergency_entry -> app -> brain. emergency_entry app.JsonLog import is inside TYPE_CHECKING (51-53); real instance/emergency tests invoke WriterInstanceLock/run_emergency_mode, not BrainAdmin._action/prepare. H1 mutant helpers compile actual passed function source; actual target imports/arguments/fixtures are unchanged; no changed-module target.",
+    "H2": "Same TYPE_CHECKING-only emergency_entry.JsonLog frontier for test_emergency_store/test_mutations. Real runtime functions use EmergencyModePorts, original Writer/core/recon/emergency/paper fixtures; none constructs or calls the changed physical-account producer. All reached inputs except the unused two bodies byte-exact.",
+    "H3": "Actual service_app import used for JsonLog by emergency/canary cases. test_every_admin_verb_on_the_composed_admin_api_leaves_no_byte constructs original AdminApi/AdminPorts over taa.Ports (613-640), a separate closed trading-admin API, never BrainAdmin or AccountOperationOwner. Global source AST factory/transport scans DO read changed files; exact named-reference and call footprints are unchanged/empty for both original sets, with all other source bytes unchanged. No privilege/import/callsite broadened.",
+    "H4": "Conservative whole-module import closure from every H4 root reaches neither changed module. Its actual dynamic mutation compilers target original recon/protection/venue objects and unchanged source. No changed original H4 fixture/grant/schema/config input or mutation row.",
+    "H5": "Conservative reachability is patient_kills -> test_engine -> test_app -> brain imports. Actual patient_kills invokes only two original test_engine cases through engine_rig, which constructs ExecutionStoreRuntime/IntentIntake/trade face/ExecEngine; no Brain/admin/account operation construction. test_app settings_at only writes bootstrap/path DATA and invokes registered loader. All 8 catalogue JSON files byte-exact with no changed module/target/kill reference; actual child import/plugin mutation compilers cannot select these two modules from unchanged fixed rows."
+  },
+  "H3_actual_named_sets": {
+    "FACTORY_NAMES": [
+      "create_stream_transport",
+      "create_transport"
+    ],
+    "TRANSPORT_NAMES": [
+      "Httpx2Transport",
+      "StdlibHttpTransport",
+      "WebSocketStreamTransport"
+    ]
+  },
+  "H3_whole_source_footprint_qualification": {
+    "src/trader/sys/service/brain_account_operation.py": {
+      "FACTORY_NAMES": {
+        "before": [],
+        "after": [],
+        "equal": true
+      },
+      "TRANSPORT_NAMES": {
+        "before": [],
+        "after": [],
+        "equal": true
+      }
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "FACTORY_NAMES": {
+        "before": [],
+        "after": [],
+        "equal": true
+      },
+      "TRANSPORT_NAMES": {
+        "before": [],
+        "after": [],
+        "equal": true
+      }
+    }
+  },
+  "H5_original_catalogue_sha256": {
+    "tests/hardening/h5/rows/assembly.json": "9c88931c83d30eebad322dfd12d0101bc3ba60a1e1318ce629ea83f2d32ab38b",
+    "tests/hardening/h5/rows/exec.json": "221acbe885c24fa8a1368117d824dfbf728666e2b26faedddc3175d36438e1fe",
+    "tests/hardening/h5/rows/gate.json": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+    "tests/hardening/h5/rows/h1.json": "73ff3763c518300860137abca05114e3dfb04aaeb3deeab30d92375a033ff118",
+    "tests/hardening/h5/rows/hsuites.json": "cb021fffd07f90c15d6afdb934ce18b468ce84bc6bfbcdce8c164e3290907433",
+    "tests/hardening/h5/rows/m5.json": "bcb21adf39d59c4dc5ba1cff2701c08aac1b205f0829d4209d4df5f2af960ac9",
+    "tests/hardening/h5/rows/protect.json": "170e6c468bab4e4e23190f43ec067873baf3d55746e1f94858710a34da3f55d3",
+    "tests/hardening/h5/rows/recon.json": "0dd26ffae9c90ac33575d5cf46e6902014a019fed8cb4b5fd4a48b1d6a3471dd"
+  },
+  "grants_schema_fixture_inputs": "Sourceproofcc452 independently pins unchanged actual Runtime/Journal/AccountBook/contexts/Domainwire-records/brain_specs/scope_brain and original admin/physical fixtures. WHOLE2product inverse proves no new import, argument, class, module-level effect or API, only original synchronous revoke call moved after INTENT within preexisting try; WHOLEall old STATUS test AST inverse exact.",
+  "native": "This packet is source/input qualification, not H1-H5 native PASS or acceptance. Actual changed/affected22funcs expand40PASS in ROOT142-ORDERING-c7dc, original first pending-status and two new controls included. No 1325 replay was dispatched from the whole-branch pregate note.",
+  "remaining": "Current full188 all-owner scope, required authoritative integration/full/native ARM gates and final phase merge/release remain OPEN. Reuse existing valid evidence only for its qualified exact source/component; no cross-branch SYSTEM1332 upgrade."
+}

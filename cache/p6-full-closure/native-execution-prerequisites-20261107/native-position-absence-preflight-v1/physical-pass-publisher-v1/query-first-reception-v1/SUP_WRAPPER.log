@@ -1,0 +1,47 @@
+ = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:134: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:1799: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:970: in _ownership_history
+    _ownership_order_projection(
+src/trader/store/repos/execution.py:486: in _ownership_order_projection
+    _ownership_query_projection(writer, audit, payload, row, sequence, prior)
+src/trader/store/repos/execution.py:748: in _ownership_query_projection
+    {"kind": "PROTECT_FILL", "quantity": plain_object(fill.qty)},
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = Decimal('0.00025')
+
+    def plain_object(value: object) -> JsonObject:
+        """``plain`` of a model or a mapping, which must give a JSON object.
+    
+        Raises:
+            TypeError: ``value`` is not an object (or as ``plain``).
+        """
+        result = plain(value)
+        if not isinstance(result, dict):
+>           raise TypeError("expected a JSON object")
+E           TypeError: expected a JSON object
+
+src/trader_domain/risk_records.py:136: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 9.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T00:47:03.213350+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151716, "steps": {"snapshot": {"exit": 0, "seconds": 34.9, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]", "kind": "failed", "fingerprint": "a4268fb562bdb8644fca5f6874478b2a48182dbe3a092eec55b89916d896b887", "lines": ["E           TypeError: expected a JSON object"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]
+RED SOURCE-QUERY-SUP28-12b5: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 12b5f98f7 SOURCE-QUERY-SUP28-12b5

@@ -1,0 +1,17 @@
+{
+  "grade": "TEST_ONLY_MEDIA_FAULT_PREPARATION_SOURCE_NOT_NATIVE",
+  "before": "ba2a0bc041d508fe87ba94ba380a0a0b31efb704",
+  "product_source_unchanged": true,
+  "schema_unchanged": true,
+  "only_test_node": "test_actual_query_order_history_refuses_broken_physical_causal_rows",
+  "all_other_module_ast_exact": true,
+  "original_trigger_source": "src/trader/store/migrations/0001_core.sql",
+  "original_schema_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+  "original_existing_fixture": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen",
+  "original_fixture_ast_sha256": "3b18034cd6553dd7e447aac49f79010474590cffb7cdfefdd2777876b1497064",
+  "cause": "Native append-only update/delete triggers would refuse before intended consumer. No actual native product failure.",
+  "correction": "First prove original trigger rejection, capture exact SQL; test-only drop selected original trigger, mutate one target with rowcount, restore captured SQL in finally and assert exact restored definition before actual ownership consumer refusal.",
+  "preserved": "Original native consumer refusal and financial invariance oracle; all27 cases/34 old named nodes; no product/schema/permission/timeout change.",
+  "native_after": "UNRUN",
+  "prior_pregate": "ba2 exactclean static GREEN159 only, not acceptance"
+}

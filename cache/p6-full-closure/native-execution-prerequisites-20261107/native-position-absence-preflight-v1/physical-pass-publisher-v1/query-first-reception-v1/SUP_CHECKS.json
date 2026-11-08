@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit_code": 0,
+    "log": "SUP_RUFF.log",
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit_code": 0,
+    "log": "SUP_FORMAT.log",
+    "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit_code": 0,
+    "log": "SUP_MYPY.log",
+    "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\lint-imports.exe",
+      "--no-cache"
+    ],
+    "exit_code": 0,
+    "log": "SUP_IMPORTS.log",
+    "sha256": "f1c6536d843c60a9c8bdffc54469ae397a90ec84f2a3298b9ec7f2bc6142339a"
+  }
+]

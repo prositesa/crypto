@@ -1,0 +1,46 @@
+{
+  "grade": "ROOT_RELEASED_AFFECTED_LITERAL_SCOPE_AST_ONLY_NOT_NATIVE",
+  "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+  "literal_selectors_in_order": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors"
+  ],
+  "scope_cases": 20,
+  "details": [
+    {
+      "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+      "cases": 2,
+      "literal_ids": [
+        false,
+        true
+      ],
+      "ast_sha256": "a9cbbeabd81b8602241d607cde8c98cbfb2f45b6166709b8b60937bc48dc2252"
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors",
+      "cases": 18,
+      "literal_ids": [
+        "unknown-action",
+        "missing-context",
+        "extra-field",
+        "missing-field",
+        "wrong-key",
+        "before-hash",
+        "effect-hash",
+        "revision-gap",
+        "utc-regression",
+        "foreign-symbol",
+        "foreign-origin",
+        "changed-quantity",
+        "cum-regression",
+        "overfill",
+        "bound-order-id",
+        "foreign-actor",
+        "foreign-component",
+        "missing-note"
+      ],
+      "ast_sha256": "f92aa7a5099a182a518d028d971bbcb3b194d9b44035cf982fac1171c2d749b2"
+    }
+  ],
+  "not_rerun": "Priorf1 healthy4/physical5/oldABI1 nativePASS inputsunchanged; no replay. Changednegative18 priorgenericPASSdoesnotproveguard. Originallyunrunearliestseparateonlyafter20actualPASS."
+}

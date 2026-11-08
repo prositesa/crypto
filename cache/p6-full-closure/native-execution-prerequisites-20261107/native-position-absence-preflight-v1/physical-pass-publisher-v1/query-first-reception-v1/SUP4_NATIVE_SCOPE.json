@@ -1,0 +1,63 @@
+{
+  "grade": "PREPARED_LITERAL_AST_NOT_COLLECTION_OR_NATIVE",
+  "head": "f1b3ed8141a5bbadcf73e04fb27450127dad56da",
+  "test_sha256": "e888ab612cd2f80e35f03262fa7544692e39e9ab5e829a341b18fb6cd62a5772",
+  "ordered_nodes": [
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol",
+      "cases": 4,
+      "literal_ids": [
+        "partial",
+        "full",
+        "zero-new-fill",
+        "terminal"
+      ],
+      "ast_sha256": "30a435f17f23db153fdfbbb567dd15d99e6ad8d07af2b946f9539dea3a9e074e"
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors",
+      "cases": 18,
+      "literal_ids": [
+        "unknown-action",
+        "missing-context",
+        "extra-field",
+        "missing-field",
+        "wrong-key",
+        "before-hash",
+        "effect-hash",
+        "revision-gap",
+        "utc-regression",
+        "foreign-symbol",
+        "foreign-origin",
+        "changed-quantity",
+        "cum-regression",
+        "overfill",
+        "bound-order-id",
+        "foreign-actor",
+        "foreign-component",
+        "missing-note"
+      ],
+      "ast_sha256": "7835107b291d2dbf65b42d5deae7e002c4928b0979367f36f1a5c7eaa29382b0"
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_broken_physical_causal_rows",
+      "cases": 5,
+      "literal_ids": [
+        "event-source",
+        "missing-event",
+        "outbox-kind",
+        "missing-outbox",
+        "outcome-outbox"
+      ],
+      "ast_sha256": "32d0011532f48aede03c3fb698bb05d4b3aa684de0ea7532386ac0beaceeea3e"
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_ownership_history_projects_only_audit_rows_after_its_verified_head",
+      "cases": 1,
+      "literal_ids": [],
+      "ast_sha256": "38597515cfd7cdc09ca3a4bf2a742e7d113ac5e0f7b6e61bd1a273712c9cc850"
+    }
+  ],
+  "native_policy": "Original healthy4 first then newnegative23 and genuineold5arg-counted1; -x. No ownership runtime grant/testsource import or bareDocker; Root one-slot release/currentcleanPG/source review first.",
+  "not_acceptance": "Whole159 affected owner leg/H1-H5/fullSource/ARM/default/phase remainUNRUN; earliestQUERY causal remains unmeasured until originaladoptionpositive actuallypasses."
+}

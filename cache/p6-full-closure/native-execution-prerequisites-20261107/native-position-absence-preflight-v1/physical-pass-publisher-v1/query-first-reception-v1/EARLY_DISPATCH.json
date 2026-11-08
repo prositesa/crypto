@@ -1,0 +1,47 @@
+{
+  "grade": "ROOT_RELEASED_ORIGINALLY_UNRUN_EARLIEST_AFTER_ACTUAL_POSITIVES",
+  "before": {
+    "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+    "tree": "9df97d2ede80bb9fb012b293cd0a7135396e53f8",
+    "status": "",
+    "index": "8a283bb53238920aa347e593a07a70ab1001a2d1ec1f5dc9bcc7705e0e873b0b",
+    "inputs": {
+      "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+      "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-QUERY-EARLY-b31a",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-QUERY-EARLY-b31a",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+    "-x"
+  ],
+  "scope": {
+    "grade": "ROOT_RELEASED_ORIGINALLY_UNRUN_EARLIEST_SINGLE_AST_ONLY",
+    "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+    "literal_selectors_in_order": [
+      "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit"
+    ],
+    "scope_cases": 1,
+    "test_function_ast_sha256": "e6981f9db9e33cc8a6dd6c5d8caab4d36342cdb1aa7617e64dba1a83fce1d4d9",
+    "prerequisite": "Actual original healthy partial/full positivesPASS from20current, cleanunchanged PG and tools/plans. No earliestproductfixbeforeactualcause."
+  },
+  "helper_qualification_sha256": "b661e2298d8aeef6f5510af3b841505b1694bebd639a66f99a2b8b9d58998271",
+  "busy": [
+    "trader-linux-test:c4c2f8cdce5c"
+  ],
+  "prior": "f1 supplier28PASS retained; no replayhealthy4/physical5/oldABI1; priorpositivef1RED1/0 retained/earliestUNRUN."
+}

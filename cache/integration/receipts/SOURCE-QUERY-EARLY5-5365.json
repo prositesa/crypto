@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-EARLY5-5365",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-EARLY5-5365",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:37:47Z",
+  "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+  "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9"
+ },
+ "after": {
+  "utc": "2026-11-08T01:39:04Z",
+  "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+  "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SOURCE-QUERY-EARLY5-5365: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-DEFAULT500-6742",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-DEFAULT500-6742",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:36:23Z",
+  "head": "67427b8ab1f3942e8af191c7a96e496cbe914aff",
+  "tree": "565337e6b2655723cd6f0f39b45ee75db30a1f43",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "87217f60317cac0105a21c1c745dc7e7d9e0b39e6724c016f5fa5a291092a50e"
+ },
+ "after": {
+  "utc": "2026-11-08T01:37:17Z",
+  "head": "67427b8ab1f3942e8af191c7a96e496cbe914aff",
+  "tree": "565337e6b2655723cd6f0f39b45ee75db30a1f43",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "87217f60317cac0105a21c1c745dc7e7d9e0b39e6724c016f5fa5a291092a50e"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "RED PAPER-DEFAULT500-6742: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

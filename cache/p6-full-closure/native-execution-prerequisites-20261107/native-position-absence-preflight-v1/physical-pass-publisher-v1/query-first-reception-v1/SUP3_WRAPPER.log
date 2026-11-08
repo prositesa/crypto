@@ -1,0 +1,45 @@
+None
+            status = (
+                OrderStatus.FILLED
+                if scenario == "full"
+                else OrderStatus.CANCELED
+                if scenario == "terminal"
+                else OrderStatus.PARTIALLY_FILLED
+            )
+            prepared, fills = query_oms.prepare(
+                current, status, filled=qty if scenario == "full" else qty / 2
+            )
+            assert len(fills) == 2  # Each original fresh fill has its own audit/outbox.
+            query_oms.commit(current, prepared)
+            if scenario == "zero-new-fill":
+                later, _ = query_oms.prepare(
+                    current, status, filled=qty / 2, existing_fills=fills, exchange_ms=3000
+                )
+                query_oms.commit(current, later)
+            runtime = current.risk.runtime
+            before = db_state(current)
+            financial = current.risk.durable.repository.financial_digest()
+            snapshot = runtime.intents.ownership_snapshot(RiskBook.LIVE, financial)
+            row = next(
+                order for order in snapshot.orders if order.client_id == current.record.client_id
+            )
+            assert row.cum_qty == (qty if scenario == "full" else qty / 2)
+            assert row.state == status.value
+>           assert row.last_source == "QUERY"
+E           AssertionError: assert 'Q' == 'QUERY'
+E             
+E             - QUERY
+E             + Q
+
+tests/unit/execution/test_ownership_supplier.py:1111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 9.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T00:53:04.036058+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 150688, "steps": {"snapshot": {"exit": 0, "seconds": 33.6, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]", "kind": "failed", "fingerprint": "f4ba73b4a251dabd52af8037bed9e33b1d8f02392716d5f86f03b7bc68f8f3db", "lines": ["E           AssertionError: assert 'Q' == 'QUERY'", "E", "E             - QUERY", "E             + Q"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_requires_its_native_producer_protocol[partial]
+RED SOURCE-QUERY-SUP28-42130: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 421305441 SOURCE-QUERY-SUP28-42130

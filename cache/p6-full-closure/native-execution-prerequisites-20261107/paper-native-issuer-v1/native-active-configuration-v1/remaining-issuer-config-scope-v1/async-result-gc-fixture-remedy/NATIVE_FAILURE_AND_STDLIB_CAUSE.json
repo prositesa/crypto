@@ -1,0 +1,41 @@
+{
+  "native_source": "62254fccb1e8d7e823c4bb1bde4b50df57b22063",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 26
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source",
+        "kind": "failed",
+        "fingerprint": "f203bc81b2b99d70fed8d9ea5607ed8152b2b8a5acee8a2c401ad936e68e40fb",
+        "lines": [
+          "E       AssertionError: assert NativePaperBackend(_restore=<bound method PaperRepository.restore_native_risk of <trader.store.repos.paper.PaperRepository object at 0x?>>, _publish=<bound method PaperRepository._publish_native_decision of <trader.store.repos.paper.PaperRepository object at 0x?>>, _bind=<bound method PaperRepository._bind_native_owner of <trader.store.repos.paper.PaperRepository obj",
+          "E        +  where NativePaperBackend(_restore=<bound method PaperRepository.restore_native_risk of <trader.store.repos.paper.PaperRepository object at 0x?>>, _publish=<bound method PaperRepository._publish_native_decision of <trader.store.repos.paper.PaperRepository object at 0x?>>, _bind=<bound method PaperRepository._bind_native_owner of <trader.store.repos.paper.PaperRepository object at 0x?>>,"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha": "699595efa851ed805cff710ee56050f90cca6c9fe5c772a218bc0ebcccfe3a40",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 27,
+  "actual_failure": "GC assertion sees actual backend stillretained immediately after awaited to_thread result before next task scheduling checkpoint. Productremint guard not reached. No productleak cause inferred until ownership refs qualified.",
+  "host_stdlib_metadata_only": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "observed": {
+      "before_gc_collected": false,
+      "after_one_original_loop_checkpoint_collected": true
+    },
+    "no_native_or_store_acceptance": true,
+    "no_product_imports": true
+  },
+  "proposed_test_only": "ONE await asyncio.sleep(0) actual loop checkpoint before existing gc.collect, no polling/spin/no time increase/no owner changes; retain SAME original weakrefNone assertion before same-owner originalbinding mustrefuse. Native actualcase stillrequired.",
+  "next": "failed1+unexecuted27=28 only; prior70+functional5PASS retained",
+  "native_20k": "ActualPASS in this26 prefix, original loop/largehistory asserts held; not production fullgate"
+}

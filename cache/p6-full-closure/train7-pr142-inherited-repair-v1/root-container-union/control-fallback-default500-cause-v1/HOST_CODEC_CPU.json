@@ -1,0 +1,170 @@
+{
+  "grade": "HOST_PURE_CODEC_CPU_DIAGNOSTIC_ONLY_NOT_NATIVE_ARM_OR_DEFAULT500_ACCEPTANCE",
+  "source_head": "597c6f19d3315420134a96bffdcdb6caf6ebeeb4",
+  "source_sha256": {
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "fixed_public_data": {
+    "capacity_bytes": 16777216,
+    "rows": 2048
+  },
+  "no_product_mutation": true,
+  "no_router_or_file_custody_measurement": true,
+  "status": "MEASURED_HOST_ONLY_FIXED_PUBLIC_CODEC",
+  "prefix_bytes": 526167,
+  "original_decode_ns": [
+    196196200,
+    206568600,
+    249806800
+  ],
+  "original_decode_median_ns": 206568600,
+  "profile_fixed_source_functions": [
+    {
+      "file": "control_fallback_codec.py",
+      "line": 89,
+      "name": "decode",
+      "primitive_calls": 1,
+      "total_calls": 1,
+      "own_s": 0.019269,
+      "cumulative_s": 0.45857200000000004
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 139,
+      "name": "canonical_bytes",
+      "primitive_calls": 6145,
+      "total_calls": 6145,
+      "own_s": 0.0097602,
+      "cumulative_s": 0.2078983
+    },
+    {
+      "file": "control_fallback_codec.py",
+      "line": 79,
+      "name": "_stored",
+      "primitive_calls": 2049,
+      "total_calls": 2049,
+      "own_s": 0.004639600000000001,
+      "cumulative_s": 0.1852648
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 115,
+      "name": "_plain",
+      "primitive_calls": 6145,
+      "total_calls": 40969,
+      "own_s": 0.0727633,
+      "cumulative_s": 0.1356215
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.any>",
+      "primitive_calls": 1,
+      "total_calls": 1,
+      "own_s": 0.10986520000000001,
+      "cumulative_s": 0.10986520000000001
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 157,
+      "name": "canonical_sha256",
+      "primitive_calls": 2048,
+      "total_calls": 2048,
+      "own_s": 0.0032028,
+      "cumulative_s": 0.0895012
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 219,
+      "name": "loads_strict",
+      "primitive_calls": 2049,
+      "total_calls": 2049,
+      "own_s": 0.013304400000000001,
+      "cumulative_s": 0.088214
+    },
+    {
+      "file": "control_fallback_codec.py",
+      "line": 55,
+      "name": "_closed_note",
+      "primitive_calls": 2048,
+      "total_calls": 2048,
+      "own_s": 0.009367200000000001,
+      "cumulative_s": 0.0524442
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 79,
+      "name": "_text",
+      "primitive_calls": 49162,
+      "total_calls": 49162,
+      "own_s": 0.0263351,
+      "cumulative_s": 0.0381555
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 193,
+      "name": "nesting_depth",
+      "primitive_calls": 2049,
+      "total_calls": 2049,
+      "own_s": 0.005986,
+      "cumulative_s": 0.033483200000000005
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 212,
+      "name": "_unique_keys",
+      "primitive_calls": 4097,
+      "total_calls": 4097,
+      "own_s": 0.0053299,
+      "cumulative_s": 0.006873300000000001
+    },
+    {
+      "file": "canonical_json.py",
+      "line": 200,
+      "name": "<genexpr>",
+      "primitive_calls": 10243,
+      "total_calls": 10243,
+      "own_s": 0.0024056000000000004,
+      "cumulative_s": 0.0024056000000000004
+    },
+    {
+      "file": "control_fallback_codec.py",
+      "line": 104,
+      "name": "<genexpr>",
+      "primitive_calls": 6,
+      "total_calls": 6,
+      "own_s": 3.1000000000000004e-06,
+      "cumulative_s": 3.1000000000000004e-06
+    }
+  ],
+  "profile_truncated": false,
+  "tail_expression_microbenchmark": [
+    {
+      "expression": "original_any_tail",
+      "median_ns": 123627000,
+      "all_ns": [
+        123627000,
+        116095200,
+        142904700,
+        132673200,
+        122220900
+      ]
+    },
+    {
+      "expression": "equivalent_zero_count_tail",
+      "median_ns": 12320800,
+      "all_ns": [
+        6628100,
+        12938200,
+        13260500,
+        11037900,
+        12320800
+      ]
+    }
+  ],
+  "bounded_tail_equivalence_cases": 56,
+  "qualification": "Host x86Windows pureCPU preflight only. SyntheticDATA uses originalcodec but no Linuxcustody/I/O/fsync/realSTOP/ARM/deadline evidence. No productfix selected; actualARM baseline andnativephasecause stillrequired."
+}

@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-issuer",
+ "label": "PAPER-CFG-REPR22-7e86",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-CFG-REPR22-7e86",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_configuration.py::test_native_risk_codec_preserves_decimal_representation_not_only_value",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[top]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[origins]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[selection]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[risk_selection]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[clock_snapshot]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_refuses_extra_fields_at_each_original_nesting[final_time]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_event_is_distinct_and_cannot_mint_original_risk_step",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_rejects_foreign_or_incoherent_data[book]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_rejects_foreign_or_incoherent_data[selected]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_rejects_foreign_or_incoherent_data[origin]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_rejects_foreign_or_incoherent_data[prior]",
+  "tests/unit/service/test_paper_configuration.py::test_native_activation_rejects_foreign_or_incoherent_data[sequence]",
+  "tests/unit/service/test_paper_configuration.py::test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values[decimal]",
+  "tests/unit/service/test_paper_configuration.py::test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values[enum:DrawdownAction]",
+  "tests/unit/service/test_paper_configuration.py::test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values[list[enum:ContractFamily]]",
+  "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+  "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:21:28Z",
+  "head": "7e86740c39ddd8065b9260d324601db10511cbfb",
+  "tree": "e050e4e57d69178c4396a5926bd28d5ada416096",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "626160b7594e1afdc90a60a2cea35652902c5b8b04e713e4fa810638410b3b2e"
+ },
+ "after": {
+  "utc": "2026-11-08T01:23:13Z",
+  "head": "7e86740c39ddd8065b9260d324601db10511cbfb",
+  "tree": "e050e4e57d69178c4396a5926bd28d5ada416096",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "626160b7594e1afdc90a60a2cea35652902c5b8b04e713e4fa810638410b3b2e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PAPER-CFG-REPR22-7e86: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

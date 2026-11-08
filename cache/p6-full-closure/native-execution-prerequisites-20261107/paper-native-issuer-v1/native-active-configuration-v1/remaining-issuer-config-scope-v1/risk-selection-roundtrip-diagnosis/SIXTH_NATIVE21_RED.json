@@ -1,0 +1,34 @@
+{
+  "source": "09feb8f73a805fabe6ca22121324212409379cae",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 4
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_configuration.py::test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis",
+        "kind": "failed",
+        "fingerprint": "0e7666f7f0b67e01cc4fc1e475fa3658adb0e8f0a28e84475b5454adbd09d5d2",
+        "lines": [
+          "E       assert False",
+          "E        +  where False = same_paper_risk_selection(PaperRiskSelection(book=<RiskBook.PAPER: 'PAPER'>, source_kind='PAPER_CONFIGURED_MODEL', configured_limits=RiskLimitSet(status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multi",
+          "E        +    where PaperRiskSelection(book=<RiskBook.PAPER: 'PAPER'>, source_kind='PAPER_CONFIGURED_MODEL', configured_limits=RiskLimitSet(status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max",
+          "E        +    and   PaperRiskSelection(book=<RiskBook.PAPER: 'PAPER'>, source_kind='PAPER_CONFIGURED_MODEL', configured_limits=RiskLimitSet(status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha": "b2d2be33b977c9bbd391846de9e0b59c201e65548dd413f5f8407d8cd19b637a",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 16,
+  "actual_failure": "Canonicalactivation byte-roundtrip and fee-selection equality PASS; same_paper_risk_selection(decodedrisk,originalrisk) returnsFalse. New positivecodec control reached actualcomparison, no fixtureconstructor/authority failure. Exactfielddiff notyetmeasured.",
+  "source_candidate": "Legacy same_risk_scalar compares Decimal.as_tuple representation, native persistence record uses originalplain_object/decimal_text canonical normalization. Need actualleafdiff before classifyingproductvsoracle. No Product/testpatch.",
+  "priorpass": "New4 originalStorecontrols actualPASS incl uninstalledrisk guard/binding/rollback/nativeGENESIS; prior77+5 retained =>81+5distinct. Nextfailed1+16unexecuted17 only.",
+  "no_perf_or_phase_claim": true
+}

@@ -1,0 +1,32 @@
+{
+  "source": "b5f6f21f21359c68167f71c3319ac211cb0f2d60",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/store/test_e4_paper.py::test_uninstalled_paper_reader_does_not_ignore_actual_combined_risk_event",
+        "kind": "failed",
+        "fingerprint": "6ee4b50684cd16526df18c8f1d175d87e08676f72aa7e0c27b9cc5007a6b3677",
+        "lines": [
+          "E           trader.store.repos.base.RepositoryError: PAPER_FINANCIAL_NOT_BOUND"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha": "eb4e94d7778369236768d2bc1139d87bacdab21fae5080a028a7722f3f1cc717",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 20,
+  "actual_first_failure": "Original financial_cut publicAPI requires actualfinancialrepository; fixture PaperRepository(owner) hasNone andcorrectly refuses PAPER_FINANCIAL_NOT_BOUND before original riskoutboxuninstalled guard.",
+  "proposed_test_only": "Use existing native_source canonicalpolicy/cut +existing_DeclaredFinancialData ONLY as genuine original financial constructor inputs; bind PaperRepository(owner,financial_policy=policy,financial_source=...). No riskjournal/nativeowner/backend/GENESIS installation or extra event, preserve alloriginal AuditIntegrityError/nofinancialwrites/audit/countassertions.",
+  "all_same_pattern_sites_mapped": "Otherfinancial_cut uses in4leasedmodules alreadyconstruct boundoriginalfinancialrepository; bind_native_risk-only negative doesnotcall financial_cut, untouched.",
+  "prior_passes": "New7 includes actualbackendGC+same-owner tombstone refusal/loader4+originalStore2, retained prior70+5. Nextfailed1+20unexecuted=21 only.",
+  "product_changes": false
+}

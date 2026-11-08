@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-ORAC20-b31a",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-ORAC20-b31a",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+  "tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:14:50Z",
+  "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+  "tree": "9df97d2ede80bb9fb012b293cd0a7135396e53f8",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "8a283bb53238920aa347e593a07a70ab1001a2d1ec1f5dc9bcc7705e0e873b0b"
+ },
+ "after": {
+  "utc": "2026-11-08T01:18:15Z",
+  "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+  "tree": "9df97d2ede80bb9fb012b293cd0a7135396e53f8",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "8a283bb53238920aa347e593a07a70ab1001a2d1ec1f5dc9bcc7705e0e873b0b"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SOURCE-QUERY-ORAC20-b31a: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

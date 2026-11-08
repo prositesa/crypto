@@ -1,0 +1,39 @@
+{
+  "grade": "ACTUAL_NATIVE_MEASURED_SUPPLIER_SCALAR_CODEC_CAUSE_SOURCE_SECOND_SHAPE",
+  "head": "12b5f98f7ed8e187e8e779927dce58d05794ee5e",
+  "native": "RED1FAIL0PASS9.34s firstpartial; other27UNRUN/no adoption or earliest causal result",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-QUERY-SUP28-12b5\\run-0001\\pytest-A.log",
+  "raw_sha256": "a9b515f05e7272af3e7906792a99ab00f061693b7eeac027429de695336b041f",
+  "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-QUERY-SUP28-12b5.json",
+  "actual_packet_sha256": "66a8298f668877bd6d6a6f6784f317a56d2cc3ae7c750532a1335f7eec68b1e0",
+  "actual_failure": "new validator plain_object(fill.qty Decimal0.00025) requiresdict but actual plain yieldscanonicalDecimaltext",
+  "known_same_new_helper_fault": "plain_object(effects tuple) also requiresdict; OrderEffect is frozen dataclass so plain(effects) alone is not a valid replacement",
+  "originals": [
+    {
+      "path": "src/trader_domain/risk_records.py",
+      "line": 87,
+      "source": "def plain(value: object) -> JsonValue:\n    \"\"\"``value`` as plain JSON data: Decimals as canonical text, enumerations as their values,\n    tuples as lists, models as their fields. A float, a non-finite Decimal, a key that is not a\n    string or any other type is refused.\n\n    Raises:\n        ValueError: a non-finite Decimal.\n        TypeError: a float, a key that is not a string, or a value of no JSON kind.\n    \"\"\"\n    if (\n        value is None\n        or type(value) is bool\n        or type(value) is str\n        or type(value) is int\n        or (isinstance(value, bool | str | int) and not isinstance(value, Enum))\n    ):\n        return value\n    if isinstance(value, Enum):\n        return plain(value.value)\n    if isinstance(value, float):\n        raise TypeError(\"a float is never hashed (GLOSSARY 0.5)\")\n    if isinstance(value, Decimal):\n        return decimal_text(value)\n    if isinstance(value, BaseModel):\n        return plain(value.model_dump())\n    if isinstance(value, Mapping):\n        return _plain_object(value)\n    if isinstance(value, list | tuple):\n        return [plain(item) for item in value]\n    raise TypeError(f\"{type(value).__name__} has no canonical JSON form\")",
+      "ast_sha256": "c5292b3e7c2c44bf2c955b8b9e4548a9ac5ef6275fce651b6363816073b7017f"
+    },
+    {
+      "path": "src/trader_domain/risk_records.py",
+      "line": 128,
+      "source": "def plain_object(value: object) -> JsonObject:\n    \"\"\"``plain`` of a model or a mapping, which must give a JSON object.\n\n    Raises:\n        TypeError: ``value`` is not an object (or as ``plain``).\n    \"\"\"\n    result = plain(value)\n    if not isinstance(result, dict):\n        raise TypeError(\"expected a JSON object\")\n    return result",
+      "ast_sha256": "152dfeb23701ef0eddb8391796ee04ca02efcd1babbdcb8a8da3b473e901264b"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "line": 1926,
+      "source": "def _effects_data(effects: tuple[OrderEffect, ...]) -> list[dict[str, object]]:\n    return [{\"kind\": effect.kind.value, \"quantity\": plain(effect.quantity)} for effect in effects]",
+      "ast_sha256": "27a8caea0eb2e1ce8bc54dcd9f20d17d6903c14ed07d1ecc72296ca60707f595"
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "line": 143,
+      "source": "class OrderEffect:\n    kind: EffectKind\n    quantity: Decimal | None = None",
+      "ast_sha256": "1e6994e76f7e58154308c9c81d68c0279ea0a044f295a5c78330f48f49620345"
+    }
+  ],
+  "precise_remedy": "Import originalplain; scalarqty usesplain(fill.qty); outcomeeffectssameoriginalproducerclosedlist expression kind.value+plain(quantity). No order object codecs, shape/equality/cause/oldnodes/tests changed.",
+  "after": "UNRUN. Source first-reception algorithm untouched; original4healthy required first, then other24, then adoptionpositive before earliestcausal."
+}

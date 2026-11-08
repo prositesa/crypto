@@ -1,0 +1,49 @@
+{
+  "status": "INDEPENDENT_WHOLE_MODULE_SOURCE_INVERSES_QUALIFIED",
+  "source": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "base": "e78c4fa7161f4ed17526f2ca57b8d4e2b2c42b9f",
+  "whole_codec_module_inverse_only_exact_guard_operand": true,
+  "whole_old_test_module_inverse_only_new2_functions": true,
+  "new_static_cases": 10,
+  "new_nonzero_parameters": {
+    "position": [
+      "first",
+      "middle",
+      "last"
+    ],
+    "nonzero": [
+      1,
+      128,
+      255
+    ]
+  },
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/service/test_control_fallback_codec.py"
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/control_fallback_codec.py": "46ad0e49a9ba30e13290ef26eb8ff7799fa74ac089bdcb0d4169a9b0bb697cda",
+    "tests/unit/service/test_control_fallback_codec.py": "cac35e07df0f2c1d1ec9bc3fc650af74ae72be59f00e67767cc3dcaaff3e4b00"
+  },
+  "unchanged_caller_custody_clock_schema_census_inputs": {
+    "src/trader/execution/ejournal.py": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e",
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "tests/unit/service/test_control_runtime.py": "20d723e2d4723d810349d49cf0d57659d350b28353c45efd8f5271162eb01321",
+    "tests/unit/service/test_control_fallback_files.py": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+    "tests/architecture/rules/scope_brain.py": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+    "scripts/container_checks.py": "352d4b0b6e1a7c578f6015f87714fd4e6075e93a71dc27e35a9df24423c4e132",
+    "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a"
+  },
+  "new_tests_ast_sha256": {
+    "test_every_byte_of_default_capacity_padding_is_checked": "28722a3de3484828baebd89fb5763e050c7942f0aedc3534b7aab3e1f0efd7e2",
+    "test_an_exactly_full_chain_needs_no_padding_bytes": "67fbfc2a048f864815a8f9edc1cbe0f18af51fc77c8d94b32546c136791d5d63"
+  },
+  "no_product_test_import_or_native_or_host_benchmark": true,
+  "source_limit": "Predicate equivalence proven for actual owned os.pread bytes; arbitrary non-bytes/subclass override donation is outside native caller path/typed DATA ABI, and no authority is minted by decode."
+}

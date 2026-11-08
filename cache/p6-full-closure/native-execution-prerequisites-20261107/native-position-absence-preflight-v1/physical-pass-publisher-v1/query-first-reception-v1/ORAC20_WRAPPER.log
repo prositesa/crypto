@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once tests/unit/execution/test_ownership_supplier.py::test_actual_query_order_history_refuses_audited_donated_successors -x
+....................                                                     [100%]
+20 passed in 147.58s (0:02:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T01:14:59.604923+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 203096, "steps": {"snapshot": {"exit": 0, "seconds": 43.3, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 150.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 20}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN SOURCE-QUERY-ORAC20-b31a: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED b31a4cd2c SOURCE-QUERY-ORAC20-b31a

@@ -1,0 +1,23 @@
+{
+  "status": "SOURCE_PREPARATION_NATIVE_AFTER_UNRUN",
+  "base": "e78c4fa7161f4ed17526f2ca57b8d4e2b2c42b9f",
+  "whole_product_module_single_predicate_inverse_exact": true,
+  "whole_original_test_module_inverse_exact": true,
+  "all_other_product_files_exact": true,
+  "new_controls_static_cases": 10,
+  "static_checks": {
+    "ruff": "PASS",
+    "format": "PASS",
+    "mypy_twofiles": "PASS"
+  },
+  "rule": 63,
+  "mathematical_invariant": "For actualbytes and0<=end<=len(data), all tailbytes arezero iff countzero in tail equals tail length. Originalbounds shortcircuit and allcanonicalrow/hash/owner/fsync logic remain exact.",
+  "performance": "OriginalactualARMdefault500 failure preserved; hostbenchmark before536a5fc notnativeacceptance. CurrentLinux/ARM/default500 after UNRUN.",
+  "paths": {
+    "AGENTS.md": "5bbaccef526eb93bd2e5b7727f4ed07f7bba1ae3196ade8d3f71484978069b4b",
+    "docs/HANDOFF.md": "7f626772bf68632b868444a6b9cc8bcdbd0b602efbb65e000b21c203827cff82",
+    "src/trader/sys/service/control_fallback_codec.py": "46ad0e49a9ba30e13290ef26eb8ff7799fa74ac089bdcb0d4169a9b0bb697cda",
+    "tests/unit/service/test_control_fallback_codec.py": "cac35e07df0f2c1d1ec9bc3fc650af74ae72be59f00e67767cc3dcaaff3e4b00"
+  },
+  "source": "2363d3cdc34a4724311baa555ceaf9832b866207"
+}

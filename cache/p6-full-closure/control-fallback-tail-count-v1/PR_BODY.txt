@@ -1,0 +1,5 @@
+The original default-capacity STOP observation failed on ARM with the 500 ms production deadline. The decoder copies and iterates the unused 16 MiB journal tail in Python. This change uses an equivalent full-tail zero-byte count without changing the deadline, authenticated rows, custody, fsync sequence, or restart behavior.
+
+The actual source delta over PR136 b2d8e0bb5 is one predicate, plus ten padding/empty-tail controls and rule 63. PR142/PR136 are dependencies; their broader changes are carried by ancestry.
+
+Validation: Ruff, formatting and mypy on both changed Python files passed. Whole-module inverse proves the original predicate is the only product AST change; all original codec tests remain exact. Current pre-gate, Linux controls and independent review are pending. Existing ARM failure and host-only CPU measurements are retained; no ARM performance fix, full gate, deployment or phase acceptance is claimed.

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-EARLY-b31a",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-EARLY-b31a",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:18:45Z",
+  "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+  "tree": "9df97d2ede80bb9fb012b293cd0a7135396e53f8",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "8a283bb53238920aa347e593a07a70ab1001a2d1ec1f5dc9bcc7705e0e873b0b"
+ },
+ "after": {
+  "utc": "2026-11-08T01:19:46Z",
+  "head": "b31a4cd2c6050544d2e6b5c681a8206f3afa4522",
+  "tree": "9df97d2ede80bb9fb012b293cd0a7135396e53f8",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "8a283bb53238920aa347e593a07a70ab1001a2d1ec1f5dc9bcc7705e0e873b0b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+  "RED SOURCE-QUERY-EARLY-b31a: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "QUALIFIED_WHOLE_BRANCH_NOTE_NOT_ATTRIBUTED_TO_ONLY_TWO_NEW_PRODUCT_FILES",
+  "pregate": "PG_ORDERING_c7dc",
+  "source": "c7dcde111b50107ad165f474618c384b33471b14",
+  "note_algorithm": "pregate332-335 any changedproduct path/basename found in alltrackedhardeningpy/json => tests/hardening",
+  "two_new_product_hits": {
+    "src/trader/sys/service/brain_admin.py": false,
+    "src/trader/sys/service/brain_account_operation.py": false
+  },
+  "further_rg_modules_classes": {
+    "command": "rg brain_admin|brain_account_operation|BrainAdmin|AccountOperationOwner|revoke_account_controls tests/hardening",
+    "exit": 1
+  },
+  "limits": "Textabsence alone is not wholebehavior/indirect-input proof. Full188graph remainsrequired beforefullgate; Rootowns actualintegration/H1-H5 ordering. Earlier suggestion to replay1325 solely from note was overbroad and correctedBEFOREnative."
+}

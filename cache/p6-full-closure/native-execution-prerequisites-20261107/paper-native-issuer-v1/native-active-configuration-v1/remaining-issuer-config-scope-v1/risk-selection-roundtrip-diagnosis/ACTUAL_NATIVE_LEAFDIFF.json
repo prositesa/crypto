@@ -1,0 +1,657 @@
+{
+  "source": "4f0ca61d82f106d0822eb8954bebb6edd8843590",
+  "raw_sha256": "734cadc0e26f8ef8849833101166ec5483fd7feccdce5847c34318f4834b220a",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "verdict": "DIAGNOSTIC_RED1_ORIGINAL_PREDICATE_UNCHANGED",
+  "actual_leafdiff": {
+    "differences": [
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "path": "configured_limits.max_net_exposure_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "path": "configured_limits.max_coin_collateral_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -2
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -3
+        ],
+        "path": "configured_limits.max_cluster_risk_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "path": "configured_limits.max_margin_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -1
+        ],
+        "path": "configured_limits.min_liq_buffer_ratio"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            4
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            4,
+            0
+          ],
+          -1
+        ],
+        "path": "configured_limits.min_liq_sigma_multiple"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "configured_limits.max_drawdown_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "configured_limits.controlled_live_capital_fraction"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "configured_limits.max_notional_share_of_depth"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            2
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            2,
+            0
+          ],
+          -2
+        ],
+        "path": "method.max_zero_range_share"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "path": "method.cluster_rho"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "path": "method.stress_floor_crypto"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "method.stress_floor_commodity"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "method.stress_floor_fx"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "path": "method.stress_floor_premarket"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            2
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            2,
+            0
+          ],
+          -1
+        ],
+        "path": "method.slippage_k"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            9
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            9,
+            0
+          ],
+          -2
+        ],
+        "path": "method.kelly_confidence"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "path": "origins[8].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -1
+        ],
+        "path": "origins[9].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -2
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -3
+        ],
+        "path": "origins[11].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[18].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -1
+        ],
+        "path": "origins[20].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            4
+          ],
+          0
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            4,
+            0
+          ],
+          -1
+        ],
+        "path": "origins[21].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[25].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[38].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[41].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            2
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            2,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[62].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            6
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            6,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[69].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[75].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[77].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            1
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            1,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[78].default_value"
+      },
+      {
+        "decoded": [
+          0,
+          [
+            3
+          ],
+          -1
+        ],
+        "equal_value": true,
+        "kind": "decimal_tuple",
+        "original": [
+          0,
+          [
+            3,
+            0
+          ],
+          -2
+        ],
+        "path": "origins[79].default_value"
+      }
+    ],
+    "format": "trader.test-only.risk-selection-leafdiff.v1",
+    "overflow_unknown": true,
+    "total": 34
+  },
+  "all_recorded_equal_numeric": true,
+  "actual_scope": "Samefailedpositive only;16otherUNRUN; no performance/phase acceptance",
+  "next": "Rootcontract disposition before product/oracle edits"
+}

@@ -595,6 +595,8 @@ def test_genuine_fresh_s9_active_full_and_current_native_paper_market(  # noqa: 
                         assert current is not None
                         assert current.states == restored
                         assert current.ledger == snapshot.ledger
+                        current_read = await case.owner.capture_source_async(current.stamp)
+                        assert current_read.reservation_ledger == current.ledger
                         assert (
                             configuration.capture().availability is PaperConfigAvailability.ACTIVE
                         )

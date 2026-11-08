@@ -96,7 +96,12 @@ def test_uninstalled_paper_reader_does_not_ignore_actual_combined_risk_event(
         paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
     )
     try:
-        repository = PaperRepository(owner)
+        declared = native_source()
+        cut = decode_financial(declared.cut_json.encode("ascii"))
+        policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
+        repository = PaperRepository(
+            owner, financial_policy=policy, financial_source=_DeclaredFinancialData(cut)
+        )
 
         def append(writer: WriterConnection) -> None:
             context = AuditContext("SYSTEM", "public.test.uninstalled", RiskBook.PAPER)

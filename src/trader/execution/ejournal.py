@@ -465,6 +465,17 @@ class EmergencyJournal:
         checked = ej_chain_verify(data)
         if not checked.verified or checked.torn_tail:
             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
+        end = data.find(b"\x00")
+        end = len(data) if end < 0 else end
+        if end and data[end - 1 : end] != b"\n":
+            # H2-D1: a final row whose newline is still filler (a write that stopped one byte
+            # short) decodes as a complete row, but _append writes every row WITH its newline,
+            # so physically it is a torn tail: reopening would append onto its line and break
+            # the chain under a possibly-sent DISPATCH. Refuse exactly like a torn tail and
+            # keep every byte for replay. Fail-closed reading of E5 SC9.2 on this hot path: the
+            # live reopen never newline-repairs it; only the SQL-verified MERGED archive path
+            # (replay.py _seal) writes its separator into the filler after such a row.
+            raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
         replay = ej_replay(data)
         if replay.halted:
             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
@@ -474,9 +485,7 @@ class EmergencyJournal:
         self._sent = {item.key for item in replay.dispatches if item.marked_sent}
         self._sequence = len(checked.rows)
         self._head = GENESIS_HASH if not checked.rows else checked.rows[-1].row_hash
-        self._end = data.find(b"\x00")
-        if self._end < 0:
-            self._end = len(data)
+        self._end = end
 
     def _write_all(self, encoded: bytes) -> None:
         offset = 0

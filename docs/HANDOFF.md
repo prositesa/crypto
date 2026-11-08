@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- E11: فحص GR1 تجاوز التمويل ووصل لإنشاء الخزنة والحساب. بقي افتراض خاطئ في الاختبار عن غياب صاحب الإعدادات؛ صححناه ليثبت وجوده الأصلي وبقاء الإعدادات غير متاحة للتنفيذ. كل كود المنتج مطابق للأصل، ولا نجاح كامل قبل الفحص الأصلي التالي.
+- E11: فحص GR1 تجاوز التمويل ووصل لإنشاء سجل PAPER وحساب المخاطر. بقي افتراض خاطئ في الاختبار عن غياب صاحب الإعدادات؛ صححناه ليثبت وجوده الأصلي وبقاء الإعدادات غير متاحة للتنفيذ. كل كود المنتج مطابق للأصل، ولا نجاح كامل قبل الفحص الأصلي التالي.
 
 - Portal design reaffirmed: keep the SAME approved light developer-console style during React migration; visual parity required, no redesign/template replacement. Decision PORTAL-DESIGN-CONTINUITY-20261108.
 

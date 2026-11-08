@@ -1246,10 +1246,12 @@ def test_actual_query_order_history_refuses_audited_donated_successors(
 @pytest.mark.parametrize(
     "damage", ["event-source", "missing-event", "outbox-kind", "missing-outbox", "outcome-outbox"]
 )
-def test_actual_query_order_history_refuses_broken_physical_causal_rows(
+def test_actual_query_order_history_refuses_broken_physical_causal_rows(  # noqa: PLR0915 -- Keep original protection, one media fault and restored-schema consumer oracle together.
     tmp_path: Path, damage: str
 ) -> None:
     """Corrupt one physical row of an otherwise genuine original Query commit."""
+    import sqlite3  # noqa: PLC0415
+
     from tests.unit.execution import test_native_query_reconciliation as query_oms  # noqa: PLC0415
     from trader.store.audit_db import AuditIntegrityError  # noqa: PLC0415
 
@@ -1266,12 +1268,13 @@ def test_actual_query_order_history_refuses_broken_physical_causal_rows(
 
         def corrupt(writer: WriterConnection) -> None:
             with writer.transaction():
+                params: tuple[int | float | str | bytes | None, ...] = ()
                 if damage == "event-source":
-                    result = writer.execute(
-                        "UPDATE order_event SET source='STREAM' WHERE source='QUERY'"
-                    )
+                    sql = "UPDATE order_event SET source='STREAM' WHERE source='QUERY'"
+                    trigger = "order_event_no_update"
                 elif damage == "missing-event":
-                    result = writer.execute("DELETE FROM order_event WHERE source='QUERY'")
+                    sql = "DELETE FROM order_event WHERE source='QUERY'"
+                    trigger = "order_event_no_delete"
                 else:
                     action = (
                         "OMS_QUERY_OUTCOME_RECORDED"
@@ -1282,15 +1285,40 @@ def test_actual_query_order_history_refuses_broken_physical_causal_rows(
                         "SELECT seq FROM audit_log WHERE action=? ORDER BY seq LIMIT 1", (action,)
                     )
                     assert len(rows) == 1
+                    params = rows[0]
                     if damage == "missing-outbox":
-                        result = writer.execute(
-                            "DELETE FROM event_outbox WHERE audit_seq=?", rows[0]
-                        )
+                        sql = "DELETE FROM event_outbox WHERE audit_seq=?"
+                        trigger = "event_outbox_no_delete"
                     else:
-                        result = writer.execute(
-                            "UPDATE event_outbox SET kind='DONATED' WHERE audit_seq=?", rows[0]
-                        )
+                        sql = "UPDATE event_outbox SET kind='DONATED' WHERE audit_seq=?"
+                        trigger = "event_outbox_no_update"
+                schema = writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (trigger,)
+                )
+                assert len(schema) == 1
+                assert type(schema[0][0]) is str
+                definition = schema[0][0]
+                with pytest.raises(
+                    sqlite3.IntegrityError, match=r"append-only row|Phase5 rows cannot be deleted"
+                ):
+                    writer.execute(sql, params)
+                # Original E4/PAPER media-fault fixture pattern. Restore the
+                # exact original trigger before the real consumer is observed.
+                drop = {
+                    "order_event_no_update": "DROP TRIGGER order_event_no_update",
+                    "order_event_no_delete": "DROP TRIGGER order_event_no_delete",
+                    "event_outbox_no_update": "DROP TRIGGER event_outbox_no_update",
+                    "event_outbox_no_delete": "DROP TRIGGER event_outbox_no_delete",
+                }[trigger]
+                writer.execute(drop)
+                try:
+                    result = writer.execute(sql, params)
+                finally:
+                    writer.execute(definition)
                 assert result.rowcount >= 1
+                assert writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (trigger,)
+                ) == [(definition,)]
 
         runtime.core_writer.call(corrupt, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         with pytest.raises((RepositoryConflictError, AuditIntegrityError)):

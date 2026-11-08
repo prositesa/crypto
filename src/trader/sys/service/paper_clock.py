@@ -10,6 +10,7 @@ composition owns market work, the runtime, Store and transport disposal.
 from __future__ import annotations
 
 import asyncio
+import copyreg
 import weakref
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -701,6 +702,20 @@ class NativePaperClockBundle:
             return False
         with self._loan_lock:
             return self._closed and not self._loans and self._close_failure is None
+
+
+# CPython copy materializes this standard cache lazily. Complete it through
+# the original stdlib operation before freezing the entire class namespace;
+# later copies cannot look like a changed runtime method/property surface.
+_original_slot_names = cast("Callable[[type[object]], list[str]]", vars(copyreg)["_slotnames"])
+for _original_kind in (
+    NativePaperClockBundle,
+    _ExchangeReader,
+    _ClockService,
+    _RetainedClockService,
+    _BinanceClockService,
+):
+    _original_slot_names(_original_kind)
 
 
 _CLOCK_NAMESPACES = tuple(

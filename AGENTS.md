@@ -645,6 +645,11 @@ they stay where Claude Code keeps them and on claude.ai.
   then apply the configured formatter before its check; preserve a formatting refusal and
   stop dependent commit/push steps until corrected.
 
+- A closed class snapshot must account for normal interpreter-owned lazy metadata.
+  Measure the actual namespace delta first; materialize the original stdlib cache before
+  the defining snapshot rather than ignoring added fields or weakening callable/MRO guards.
+  Retain the failed diagnostic and retry only the concretely affected scope.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

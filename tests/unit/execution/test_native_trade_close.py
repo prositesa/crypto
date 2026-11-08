@@ -18,6 +18,7 @@ import pytest
 
 from tests.unit.execution.e12_support import TRADE_ID, filled_rig
 from tests.unit.sim import frame
+from trader.adapters.sim.scripts import FaultKind
 from trader.execution.protection import (
     CloseRole,
     ProtectionError,
@@ -183,19 +184,21 @@ async def _original_close(
     await rig.desk.protect(rig.binding, rig.fills)
     chain = None
     if kind == "group":
-        assert rig.facade is not None
-        rig.facade.noop.add("cancel_algo")
-        cover = rig.desk.cover(TRADE_ID)
+        rig.faults((FaultKind.GATE_DOWN, "cancel_algo"), (FaultKind.GATE_DOWN, "cancel_algo"))
+        before_move = rig.desk.cover(TRADE_ID)
         moved = await rig.desk.move_stop(
             TRADE_ID,
-            cover.trade.stop.trigger_price + Decimal(5),
+            before_move.trade.stop.trigger_price + Decimal(5),
             mark=Decimal("82760.00"),
             coexistence=True,
         )
         assert moved.applied
+        cover = rig.desk.cover(TRADE_ID)
+        assert cover is before_move
         assert cover.algo is not None
         assert len(cover.retired) == 1
-        rig.facade.noop.remove("cancel_algo")
+        assert rig.executed("cancel_algo") == []
+        rig.faults()
     elif kind == "chain":
         chain = await _chain_lineage(rig, rig.desk.cover(TRADE_ID))
     await rig.desk.emergency(TRADE_ID, CloseRole.EMERGENCY)
@@ -305,7 +308,7 @@ async def _held(  # noqa: PLR0912 -- One context owns preparation and every orig
 
 @pytest.mark.parametrize("kind", ["neutral", "single", "group", "chain"])
 def test_original_close_fsm_composes_model_data_without_reacquiring_cover(kind: str) -> None:
-    rig = filled_rig(facade=kind == "group")
+    rig = filled_rig()
 
     async def scenario() -> None:
         async with _held(rig, kind) as (owner, cover, parent, evidence):

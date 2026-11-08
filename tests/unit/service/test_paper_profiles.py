@@ -7,7 +7,7 @@ original physical Store. Neither case qualifies production latency or startup.
 
 import asyncio
 import copy
-import subprocess
+import os
 import sys
 import threading
 from collections.abc import Iterator
@@ -24,6 +24,7 @@ from tests.unit.config.support import row
 from tests.unit.ctl.market_source_support import USD, NativeWorld, native_world
 from tests.unit.ctl.test_risk_instrument_source import _body, _read, _serve
 from tests.unit.marketdata.support import run_async
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_paper_runtime import (
     _existing_financial_store,
@@ -701,7 +702,7 @@ def test_original_operations_reject_replacement_before_first_consumer_import(
 ) -> None:
     """A fresh real import and owner graph, never a reloaded/reset registry shell."""
     root = Path(__file__).resolve().parents[3]
-    result = subprocess.run(
+    result = run_bounded(
         [
             sys.executable,
             "-I",
@@ -714,11 +715,8 @@ def test_original_operations_reject_replacement_before_first_consumer_import(
             replacement,
         ],
         cwd=root,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-        check=False,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert result.stdout.splitlines() == ["PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK"]

@@ -36,7 +36,7 @@ from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.risk.inputs import OwnedInstruments
 from trader.risk.market_source import _compact_fences
 from trader.risk.native_paper import NativePaperRiskRepository
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
@@ -51,6 +51,7 @@ from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_source import _SourceFamily
+from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
@@ -533,7 +534,15 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                                 row.status is StateStatus.UNRESTORED for row in snapshot.states
                             )
                             assert owner.virtual_account(RiskBook.PAPER) is None
-                            assert owner.paper_configuration(RiskBook.PAPER) is None
+                            configured = owner.paper_configuration(RiskBook.PAPER)
+                            assert type(configured) is NativePaperConfigurationOwner
+                            assert configured._repository is owner
+                            assert configured._source is runtime._configuration_load
+                            assert configured._record is None
+                            view = configured.capture()
+                            assert view.availability is PaperConfigAvailability.UNAVAILABLE
+                            assert view.activation is None
+                            assert view.publication_id is None
                             assert owner.paper_guard(RiskBook.PAPER) is None
                             assert len(events) == 2
                         finally:

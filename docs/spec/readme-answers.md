@@ -1874,3 +1874,8 @@ P17 migration acceptance includes visual parity of representative existing/new p
 ## 2026-11-08 - Codex starts and completes phases 7 and 8 without Claude
 
 The user said: «المرحله ٧ و ٨ أبدا اشتغل فيهها لين تتقفل كامل مكمل لحالك بدون كلاودي». Decision P78-CODEX-CONTINUATION-20261108: Codex starts both phases now and continues their full required scope without assigning this work to Claude or asking for routine handovers. This supersedes the earlier source-work deferral of7/8 until5/6; actual prerequisite acceptance, one-writer leases, phase order at formal exit, authoritative x86/native-router gates, mutations, integrated independent review, verified merges and required release/deployment remain. Preserve existing Kimi/Claude/Codex deliveries and reuse qualified evidence. This does not authorize LIVE, paid provider calls, sign-ins, credential access or user-only RouterOS acts.
+
+
+## 2026-11-08 - Pause phases 7 and 8 until phases 5 and 6 finish
+
+The user said: «وقف شوي لين يخلص ٥ و ٦». Decision P78-PAUSE-UNTIL-P56-20261108 stops Codex Phase7/8 implementation, builds, checks, merges and deployment until actual full closure of5/6, or a later explicit user resume. This supersedes the start-now priority of P78-CODEX-CONTINUATION-20261108; it preserves all current7/8 source/evidence and the requirement to complete them without assigning work to Claude when resumed. Existing5/6 owners continue independently. No phase is declared complete, no passed work is replayed, no schedule/takeover service is installed and no additional authority is granted.

@@ -14,6 +14,7 @@ import threading
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from time import perf_counter_ns
 from types import CodeType, FrameType
@@ -33,6 +34,7 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _quiesce_peer_at_original_bootstrap,
     _start_with_original_peer_drain,
 )
+from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
@@ -42,12 +44,14 @@ from trader.risk.clock_source import ClockSourceView
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
+from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_funding as original_funding
 from trader.sys.service.paper_clock import NativePaperClockBundle
+from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_financial_source import (
     _CHECK_SOURCE,
     NativePaperFinancialSource,
@@ -64,6 +68,7 @@ from trader_domain.clock import (
     SystemClock,
 )
 from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import PaperFinancialPolicy, encode_financial
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
@@ -77,6 +82,11 @@ class InitialCase:
     paper: PaperRepository
     financial: NativePaperFinancialSource
     clock: NativePaperClockBundle
+    wiring: BinanceMarketWiring
+    public_source: BinanceMarketSource
+    public_funding: NativePaperFunding
+    peer_emitting: list[bool]
+    peer_quiet: list[bool]
     close_error: BaseException | None = None
 
 
@@ -132,7 +142,10 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     }
     assert len(codes) == 9
     point_code = original_funding._point.__code__
-    clause_lines = tuple(range(218, 228))  # Exact frozen original _point guard.
+    # The reviewed import-only dependency shifts this exact original body by4lines.
+    point_line = point_code.co_firstlineno
+    clause_lines = tuple(range(point_line + 14, point_line + 24))
+    refusal_line = point_line + 25
     monitor = sys.monitoring
     before_tools = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before_tools[i] is None)
@@ -203,7 +216,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                 frame = tb.tb_frame
                 if (
                     frame.f_code is point_code
-                    and tb.tb_lineno == 229
+                    and tb.tb_lineno == refusal_line
                     and type(error) is PaperFundingUnavailableError
                     and error.args == ("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",)
                 ):
@@ -305,9 +318,10 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
     )
     original_frame = exchange_peer.synthetic_frame
     emitting = [True]
+    quiet_public_data = [False]
 
     def period_frame(name: str, now_ms: int, counter: int) -> str | None:
-        raw = original_frame(name, now_ms, counter)
+        raw = None if quiet_public_data[0] else original_frame(name, now_ms, counter)
         if raw is None or name != "!markPrice@arr@1s":
             return raw
         if not emitting[0]:
@@ -398,9 +412,21 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                 calibrated = await native_clock.service.calibrate_adapter()
                 assert calibrated.usable_for_signing
                 assert RepositoryClock(owner).now_utc_ns() is not None
-                case = InitialCase(runtime, owner, paper, financial, native_clock)
+                case = InitialCase(
+                    runtime,
+                    owner,
+                    paper,
+                    financial,
+                    native_clock,
+                    wiring,
+                    source,
+                    warm,
+                    emitting,
+                    quiet_public_data,
+                )
                 yield case
             finally:
+                quiet_public_data[0] = False
                 emitting[0] = True
                 try:
                     try:
@@ -444,6 +470,143 @@ async def physical_census(
             tuple(writer.query("SELECT * FROM paper_fill")),
         )
     )
+
+
+async def fresh_public_peer_then_quiet(case: InitialCase) -> None:
+    """Opt-in fake DATA schedule; require a new real published reception first."""
+    before = original_bootstrap._actual_native_mark(case.public_source)[1]
+    case.peer_quiet[0] = False
+    case.peer_emitting[0] = True
+    clock = case.paper.owner.clock
+    deadline = clock.monotonic_ns() + FUNCTIONAL_NS
+    last: PaperFundingUnavailableError | None = None
+    while clock.monotonic_ns() < deadline:
+        try:
+            await case.public_funding.refresh(BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+        except PaperFundingUnavailableError as error:
+            last = error
+        else:
+            if original_bootstrap._actual_native_mark(case.public_source)[1] > before:
+                break
+        await asyncio.sleep(0.02)
+    else:
+        raise AssertionError("no new actual published public mark reception") from last
+    case.peer_quiet[0] = True
+    # Existing synthetic peer period/drain; no product clock, stamp or budget change.
+    await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+    first = original_bootstrap._actual_native_mark(case.public_source)
+    await asyncio.sleep(exchange_peer.PUSH_EVERY_S)
+    assert original_bootstrap._actual_native_mark(case.public_source) == first
+
+
+def test_genuine_fresh_s9_active_full_and_current_native_paper_market(  # noqa: PLR0915 -- One real GR1/S9/ACTIVE FULL/native market and physical retirement lifecycle.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep real owner/FULL/conservation and borrowed transport lifetime together.
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            try:
+                await fresh_public_peer_then_quiet(case)
+                restored = await case.runtime.restore_initial_risk()
+                assert len(restored) == 2
+                assert all(row.status is StateStatus.RESTORED for row in restored)
+                snapshot = case.owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                configuration = case.owner.paper_configuration(RiskBook.PAPER)
+                assert type(configuration) is NativePaperConfigurationOwner
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+                configuration_source = case.runtime._configuration_load
+                assert type(configuration_source) is NativePaperConfiguration
+                original_audit = configuration_source.configuration_audit()
+                before = await case.paper.native_flat_history()
+                census = await physical_census(case)
+                root = case.owner._capture_root()
+                view = await configuration.activate_initial_async()
+                assert view.availability is PaperConfigAvailability.ACTIVE
+                assert view.activation is not None
+                assert case.owner._capture_root() is root
+                assert view.activation.origins.configuration_audit_sequence == original_audit[0]
+                assert view.activation.origins.configuration_audit_head == original_audit[1]
+                profile = case.financial.policy.instruments[0].profile
+                assert view.activation.selection.maker_rate == profile.maker_fee
+                assert view.activation.selection.taker_rate == profile.taker_fee
+                publication = case.paper._configuration_publication
+                assert publication is not None
+                assert publication.event_id == view.publication_id
+                journal = case.paper._risk
+                assert journal is not None
+                digest = await case.paper.owner.run(journal.current_digest)
+                assert case.owner._digest == digest
+                after = await case.paper.native_flat_history()
+                assert after.financial == before.financial
+                assert after.latest == before.latest
+                now_census = await physical_census(case)
+                assert now_census[2:] == census[2:]
+                assert now_census[1][:-1] == census[1]
+                assert len(now_census[1]) == len(census[1]) + 1
+                assert now_census[1][-1][2] == view.publication_id
+                read = await case.owner.capture_source_async(snapshot.stamp)
+                assert read.reservation_ledger == snapshot.ledger
+                assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                case.clock.require_current_metadata()
+                original_http = case.clock._transport
+                assert type(original_http) is Httpx2Transport
+                assert not original_http._closed
+                case.peer_quiet[0] = False
+                case.peer_emitting[0] = True
+                async with case.wiring.paper_runtime(case.clock) as market:
+                    source = market.hub._store._source_operations._sink
+                    assert type(source) is BinanceMarketSource
+                    assert source._bundle is case.clock
+                    assert source._controller is case.owner.market_source()
+                    assert source._hub_required() is market.hub
+                    assert market.clock is case.paper.owner.clock
+                    # Original strict publication order, before this new hub starts.
+                    await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+                    await market.hub.start()
+                    market.hub.watch((BTC.symbol,))
+                    await case.clock.metered_rest.fetch_server_time()
+                    funding = NativePaperFunding(source, (BTC,))
+                    try:
+                        deadline = market.clock.monotonic_ns() + FUNCTIONAL_NS
+                        while True:
+                            try:
+                                await funding.refresh(
+                                    BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S
+                                )
+                            except PaperFundingUnavailableError:
+                                if market.clock.monotonic_ns() >= deadline:
+                                    raise
+                                await asyncio.sleep(0.02)
+                            else:
+                                break
+                        case.peer_quiet[0] = True
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        cut = funding.capture(max_age_ns=3 * NS_PER_S)
+                        (forecast,) = cut.forecasts
+                        assert (
+                            forecast.predicted_rate.as_tuple() == Decimal("0.00010000").as_tuple()
+                        )
+                        assert forecast.last_rate.as_tuple() == Decimal("-0.0002500").as_tuple()
+                        funding.validate(cut, max_age_ns=3 * NS_PER_S)
+                        assert case.owner._digest == digest
+                        assert (await case.paper.native_flat_history()).financial == after.financial
+                        assert (await physical_census(case))[1:] == now_census[1:]
+                        current = case.owner.read(RiskBook.PAPER)
+                        assert current is not None
+                        assert current.states == restored
+                        assert current.ledger == snapshot.ledger
+                        assert (
+                            configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                        )
+                    finally:
+                        funding.close()
+                assert not original_http._closed
+                case.clock.require_current_metadata()
+            finally:
+                case.peer_quiet[0] = False
+                case.peer_emitting[0] = True
+
+    run_async(scenario())
 
 
 @contextmanager

@@ -1,0 +1,22 @@
+{
+  "utc": "2026-11-08T12:35:01.040896+00:00",
+  "parent_contract_sha256": "7f68cb311784bd9d5894be363a70fa4c9716edcf013bc115185631a338abc522",
+  "status": "READONLY source clarification; no new scope or delivered producer",
+  "clock": "BookFacts.corrected_now_ns must come from ORIGINAL RepositoryClock(actual native PAPER repository).now_utc_ns(), captured with actual root/Task/controller/Clock and rechecked in native work, as existing expiry at native_paper1536-1559. None/unusable is HELD; raw SystemClock UTC is not an exchange-corrected replacement. Root final native PAPER Clock/Source join remains a separate dependency; this proposal grants no pre-clock restore.",
+  "initial_root": "Original verified GR1 ROOT is legitimate native startup history, but its own UNRESTORED RiskState is not independently sufficient reconciliation. The proposed bounded issuer must additionally prove original current same-paper complete census + actual local actor binding. Do not manufacture/seal a state record and feed from_record/restore_state as the proof of restore.",
+  "original_test_to_reuse_as_algorithm_context": {
+    "path": "tests/unit/recon/test_recovery.py",
+    "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+    "sha256": "bcc4b985b34a45f239d5c8ec17eb9fd913dee108271db3946ba27aba804fbaae",
+    "node": "test_rc_ft31_the_real_record_restore_restores_the_book_after_protection",
+    "lines": [
+      398,
+      443
+    ],
+    "qualification": "SIMULATION/MODEL callback test, not native PAPER authority. It explicitly supplies actual algorithm BookFacts after S7/S8 and checks original restore_book; its literalUSDT/1000/callbacks must NOT be copied as production financial facts."
+  },
+  "record_order": "Initial healthy fresh S9 should have no trip event, hence original transition_records chained over slots gives only state records. If future nonempty path can emit events, preserve original resume._unit_records events-all-before-states-all order; do not blindly loop transition_records and interleave.",
+  "native": 0,
+  "tracked_edits": 0,
+  "target_imports": 0
+}

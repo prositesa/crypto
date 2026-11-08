@@ -1,0 +1,45 @@
+{
+  "utc": "2026-11-08T12:36:29.527138+00:00",
+  "parent_contract_sha256": "7f68cb311784bd9d5894be363a70fa4c9716edcf013bc115185631a338abc522",
+  "status": "PRE_IMPLEMENTATION_IMPORT_BOUNDARY_CLARIFICATION",
+  "measured_contract": {
+    "id": "AR-P-04-RISK",
+    "name": "AR-P-04: the risk engine imports no other core package and no satellite",
+    "type": "forbidden",
+    "source_modules": [
+      "trader.risk"
+    ],
+    "forbidden_modules": [
+      "trader.config",
+      "trader.store",
+      "trader.bus",
+      "trader.sys",
+      "trader.marketdata",
+      "trader.intel",
+      "trader.execution",
+      "trader.recon",
+      "trader.adapters",
+      "trader.agent",
+      "trader.tools",
+      "trader.learn",
+      "trader.admin",
+      "trader_harness",
+      "trader_shim",
+      "trader_ctl",
+      "trader_dash",
+      "trader_lab",
+      "trader.plans",
+      "trader.obs"
+    ],
+    "allow_indirect_imports": false,
+    "broken_contract_guidance": "AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports."
+  },
+  "pyproject_commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "explicit_correction": "The parent packet calculation sentence must NOT be implemented as trader.risk.native_paper importing trader.recon.recovery.restore_book. AR-P-04-RISK explicitly prohibits trader.risk -> trader.recon, direct or indirect. No product was edited or executed. This is a proposal dependency correction before source, not a measured runtime RED.",
+  "minimal_preserving_composition": "The actual closed Source service issuer computes ORIGINAL restore_book on verified replayed states/owned facts in trader.sys.service.paper_financial_source (the existing high-level composition home). It creates the exact event-first/state-last original state-unit DATA and privately binds it to the actual S9 cut/Task/root/native work. The native risk pure preparation only applies ORIGINAL _state_audit/_states/_trip_events, preserves original candidate-root semantics and encodes original STEP after verifying actual closed issuance. It does not import Recon or copy restore math. Store publishes the same source-bound calculation in existing FULL.",
+  "effect_on_lease": "Same four named product files and actual tests; no Domain or original Recon algorithm/module relocation, no architectural exemption/grant change. Qualify new sys-service imports and existing closed Source port census in current architecture checks.",
+  "authority": "A bare PreparedStateEvents remains DATA and public sync commit_state_events still refuses. Source ownership/private original issuance is required before native work; moving calculation to Source must not make a callback/DTO currentness grant.",
+  "native": 0,
+  "tracked_edits": 0
+}

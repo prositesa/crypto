@@ -1,0 +1,46 @@
+{
+  "utc": "2026-11-08T12:24:39.029209+00:00",
+  "head": "2ef10fc81800dd0a4bb853a493a81e55327d7ec4",
+  "clean_before_after": true,
+  "grade": "SOURCE_STATIC_READY_FOR_INTEGRATED_REVIEW_NOT_NATIVE_ACCEPTANCE",
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\restart-o2-v1\\COMPLETE_OBSERVATION_SOURCE_PROOF.json",
+  "proof_sha256": "95e97c726dd0e1a9c9ab232e7e44984a9e931328fe6870aafccdb05207135383",
+  "source_sha256": {
+    "src/trader/store/repos/system_orders.py": "0f1ba5fa66d182a78cbdb55937db41d45af3c09279aee6d1d66f7f5cb323716a",
+    "src/trader/store/journal_db.py": "0e0362c255e35cf972e4a3b56d744358dcf0bef0ab330931b4337acfab208d36",
+    "src/trader/sys/service/oms_runtime.py": "2e6609f464742206aac6a2ab4e8fc581c44f12feeaadba54a4faa3fd5a835d97",
+    "tests/unit/service/test_native_system_query.py": "c7cfeb3fe461afe1ef43970d488e8d6730019b14e9aca45895d1fbc7769a2e42",
+    "tests/unit/service/test_system_startup_recovery.py": "49d756db6dd4eec1713a6033765fc89e80548c3e213ada678dc5004606997b5d"
+  },
+  "pg": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\restart-o2-v1\\PREGATE_2EF10_COMPLETE_OBSERVATIONS.log",
+    "sha256": "0044a7b2c907862a403c1f7a4eb641d0f6f8c43531cacee1a804112509d76e79",
+    "session": 72125,
+    "exit_code": 0,
+    "affected_paths": 159
+  },
+  "statics": "Ruff check/format5 PASS, explicit mypy --strict5 PASS, actual import32 kept/0 broken (782 files)",
+  "selectors": [
+    "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch",
+    "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+    "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission",
+    "tests/unit/service/test_native_system_query.py::test_changed_original_reap_property_never_executes_getter_or_drops_actual_task",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]"
+  ],
+  "literal_cases": 11,
+  "new_cases": 3,
+  "retained_existing_unrun_cases": 8,
+  "actual_native": "ALL11 UNRUN; Claude resource HOLD; diagnostic12bb separately frozen; no new native launched",
+  "inputs": {
+    "scripts/linux_gate.py": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+    "AGENTS.md": "597793e2af95d6fdd1314706c40623800e27d43b000cfca7143171a783f06c24",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bc9ccd68ed07ac2de4750f451b467f3f09a20b24ca1c37edb76cda03bb6338ef",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "review": "Original2b8 Root OPEN1 preserved; this remedy requires same integrated source review and real controls",
+  "claims": "Root97cd59e35, branch a8293f4cc; source2ef10fc81",
+  "unchanged": "Original _reap, RECORD/O2 bodies, all old tests; helper default30s. No schema/ledger/FSM/deadline/permission changes."
+}

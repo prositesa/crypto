@@ -1,0 +1,60 @@
+{
+  "utc": "2026-11-08T13:06:16.630403+00:00",
+  "status": "HONEST_SOURCE_WIP_NOT_READY_FOR_NATIVE_OR_MERGE",
+  "parent": "dcb2c19ce1ff4ff3c30625b7f6b4462a7f88a0cc",
+  "statics": "Ruff/format/mypy6 GREEN; defaultPG NOT_RUN yet",
+  "scope": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "74c785ead072286d2f090c0bf6671e23b67115eb5b4577c6d8943a38da7eb32c",
+      "old_functions_changed": [],
+      "new_functions": [
+        "NativePaperFinancialSource.restore_initial_state",
+        "NativePaperFinancialSource.initial_state_unit",
+        "_initial_venue_inputs"
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "old_functions_changed": [
+        "NativePaperPhysicalCommit.__init__",
+        "NativePaperWork.__init__",
+        "NativePaperWork._issued"
+      ],
+      "new_functions": [
+        "prepare_native_paper_states",
+        "NativePaperRiskRepository._restore_initial_async"
+      ]
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "old_functions_changed": [
+        "PaperRepository._verify_native_return",
+        "PaperRepository._publish_native_decision",
+        "PaperRepository._publish_native_decision.publish"
+      ],
+      "new_functions": []
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "faeecc19470313f3b11f5f0a77be9e98b49aa3f58a54021dcd44e3185cf4fb7f",
+      "old_functions_changed": [
+        "NativePaperRuntime._publish"
+      ],
+      "new_functions": [
+        "NativePaperRuntime.restore_initial_risk"
+      ]
+    },
+    "src/trader/recon/recovery.py": {
+      "sha256": "7a7eafdee0cbf7ad85bf3bab6bd8a4dca634f6db2887de65a5b4f7597d54a9b4",
+      "old_functions_changed": [],
+      "new_functions": []
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "8a081a9ab2244971f1aa0c84be31334acf00935a8a2ff5e96162a893bbd6b616",
+      "cases": 4,
+      "native": "ALL_UNRUN; genuineGR1 actual201 fails before target; fixture schedule correction pending original cause diagnosis"
+    }
+  },
+  "recovery_original_git_bytes_prefix_exact": true,
+  "genuine_native": "actual201 cleanRED1+teardownERROR; current priority diagnosis, no S9native",
+  "sync": "2663 terminalLOCK_HELD/no override"
+}

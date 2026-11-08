@@ -1,0 +1,555 @@
+"""Actual retained native flat startup: genuine GR1 before original Risk.
+
+The public source uses real HTTPX2/WebSocket/SystemClock and original producer
+custody. Peer frame values are explicitly synthetic. This proves neither ENTRY,
+S9 nor a completed phase. Original profile refusal remains recorded, not a pass.
+"""
+
+import asyncio
+import json
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
+from decimal import Decimal
+from hashlib import sha256
+from pathlib import Path
+from types import CodeType
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+from tests.unit.marketdata.support import run_async
+from tests.unit.paper import profile
+from tests.unit.paper.test_native_flat_pool import flat_policy
+from tests.unit.service.test_native_paper_financial_source import (
+    actual_core,
+    actual_unstarted_public_source,
+)
+from tests.unit.service.test_paper_runtime import _started
+from tests.unit.store.test_native_paper_flat_root import TrapSource
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
+from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.risk.inputs import OwnedInstruments
+from trader.risk.market_source import _compact_fences
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.store.audit_db import AuditLog
+from trader.store.migrate import paper_database_settings
+from trader.store.repos.base import RepositoryError
+from trader.store.repos.paper import PaperRepository
+from trader.sys.service import paper_funding as owned_funding
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
+    load_native_flat_financial_source,
+)
+from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.market_source import _SourceFamily
+from trader_domain.paper_ports import PaperSaved
+from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import StateStatus
+from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from trader_domain.market_models import SymbolSnapshot
+
+
+def test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1(
+    tmp_path: Path,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, _core):
+        store.open_paper(
+            paper_database_settings(
+                Path(settings.bootstrap.paths.data_dir),
+                busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        )
+        paper = store._paper
+        assert paper is not None
+        before = paper.call(
+            lambda writer: AuditLog(writer, clock).verify(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        supplied = TrapSource()
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                bundle = source._bundle
+                # Original unbound native clock parts, same actual hardware
+                # Clock/transport/shared quotas. No sample or second clock root.
+                parts = BinanceNativeClockParts(
+                    settings=bundle._settings,
+                    transport=bundle._transport,
+                    clock=clock,
+                    budgets=bundle._budgets,
+                )
+                runtime = NativePaperRuntime(
+                    settings,
+                    store,
+                    parts.clock_config,
+                    financial_policy=flat_policy((profile(),)),
+                    financial_source=supplied,
+                )
+                try:
+                    with pytest.raises(
+                        RepositoryError, match=r"^PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED$"
+                    ):
+                        await _started(runtime)
+                    assert runtime.repository is None
+                    assert runtime._startup_result is None
+                    assert runtime._paper is None
+                    assert runtime._job.physical_reaped
+                    assert store._paper_repository_claimed
+                    with pytest.raises(ValueError, match=r"^PAPER_REPOSITORY_ALREADY_CONSTRUCTED$"):
+                        # This is deliberately an off-loop genuine public call.
+                        await asyncio.to_thread(store.open_paper_repository)
+                finally:
+                    with pytest.raises(
+                        RepositoryError, match=r"^PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED$"
+                    ):
+                        await runtime.close()
+
+        run_async(scenario())
+        assert supplied.calls == 0
+        assert paper.call(
+            lambda writer: (
+                AuditLog(writer, clock).verify(),
+                writer.query("SELECT COUNT(*) FROM event_outbox"),
+                writer.query("SELECT COUNT(*) FROM paper_order"),
+                writer.query("SELECT COUNT(*) FROM paper_fill"),
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == (before, [(0,)], [(0,)], [(0,)])
+
+
+BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+
+
+FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+
+
+@contextmanager
+def original_gr1_order() -> Iterator[list[tuple[str, PaperSaved | None]]]:
+    """Two fixed original code objects, no replacement or argument/local tracing."""
+    monitor = sys.monitoring
+    commit, initialize = PaperRepository.commit, PaperRepository.initialize_native_risk
+    commit_code, initialize_code = commit.__code__, initialize.__code__
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    events: list[tuple[str, PaperSaved | None]] = []
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        assert code is commit_code
+        assert len(events) < 8, "bounded original operation observer overflow"
+        events.append(("COMMIT", value if type(value) is PaperSaved else None))
+
+    def entered(code: CodeType, _offset: int) -> None:
+        assert code is initialize_code
+        assert len(events) < 8, "bounded original operation observer overflow"
+        events.append(("RISK_INIT", None))
+
+    monitor.use_tool_id(tool, "native-flat-original-gr1-order")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, commit_code, monitor.events.PY_RETURN)
+        monitor.set_local_events(tool, initialize_code, monitor.events.PY_START)
+        yield events
+    finally:
+        monitor.set_local_events(tool, commit_code, 0)
+        monitor.set_local_events(tool, initialize_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+        assert PaperRepository.commit is commit
+        assert PaperRepository.initialize_native_risk is initialize
+
+
+def _risk_listing_fields(spec: InstrumentRiskSpec | None) -> dict[str, str] | None:
+    if spec is None:
+        return None
+    return {
+        "margin_asset": spec.margin_asset,
+        "quote_asset": spec.quote_asset,
+        "status_raw": spec.status_raw,
+    }
+
+
+def _risk_listing_failure_diagnostic(
+    source: BinanceMarketSource, returned_listing: InstrumentRiskListing
+) -> dict[str, object]:
+    historical = source.reader.capture_risk_listing(ContractVenue.USD_M)
+    current = OwnedInstruments(source._controller).instrument(BTC)
+    market = source._controller._capture().market
+    point = (
+        None
+        if market is None
+        else _compact_fences(market.fences).states.get(
+            (_SourceFamily.RISK_LISTING, (ContractVenue.USD_M.value,))
+        )
+    )
+    return {
+        "returned": _risk_listing_fields(returned_listing.spec(BTC.symbol)),
+        "returned_skipped_btc": BTC.symbol in returned_listing.skipped_symbols,
+        "historical": None
+        if historical is None
+        else _risk_listing_fields(historical.listing.spec(BTC.symbol)),
+        "current": _risk_listing_fields(current),
+        "risk_listing_fence": None
+        if point is None
+        else {
+            "closed": point.closed,
+            "sequence": point.sequence,
+            "cause": None if point.cause is None else point.cause.value,
+        },
+    }
+
+
+@contextmanager
+def _note_risk_listing_refusal(
+    source: BinanceMarketSource, returned_listing: InstrumentRiskListing
+) -> Iterator[None]:
+    try:
+        yield
+    except PaperConfigurationUnavailable as error:
+        # Failure-only DATA, no default or permission. Rethrow the SAME refusal.
+        error.add_note(
+            "GENESIS-RISK-LISTING-DIAGNOSTIC "
+            + json.dumps(_risk_listing_failure_diagnostic(source, returned_listing), sort_keys=True)
+        )
+        raise
+
+
+@contextmanager
+def _note_original_funding_pair_failure() -> Iterator[None]:
+    """Failure ONLY: fixed original code frame, twelve booleans and time scalars.
+
+    No generic locals/argument dump, payload, source Root, credential or guard
+    replacement. The actual exception and every original invocation survive.
+    """
+    original = owned_funding._forecast
+    code = original.__code__
+    try:
+        yield
+    except PaperFundingUnavailableError as error:
+        if str(error) == "PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE":
+            diagnostic: dict[str, object] = {
+                "matched_original_frame": False,
+                "original_code_sha256": sha256(code.co_code).hexdigest(),
+            }
+            trace = error.__traceback__
+            while trace is not None:
+                if trace.tb_frame.f_code is code:
+                    # Read ONLY these original public-data locals from the exact
+                    # failing frame; never serialize their objects or mappings.
+                    fields = trace.tb_frame.f_locals
+                    point = cast("owned_funding._Point", fields["point"])
+                    key = cast("InstrumentKey", fields["key"])
+                    snapshot = cast("SymbolSnapshot", fields["snapshot"])
+                    history = cast("owned_funding._History", fields["history"])
+                    age = cast("int", fields["max_age_ns"])
+                    mark, received = snapshot.mark, snapshot.mark_received_mono_ns
+                    observation = history.observation
+                    assert mark is not None
+                    assert received is not None
+                    rows = observation.page.rows
+                    diagnostic["matched_original_frame"] = True
+                    diagnostic["row_count"] = len(rows)
+                    if len(rows) == 2:
+                        conditions = {
+                            "row_count": len(rows) == owned_funding._HISTORY_ROWS,
+                            "ordered_settlements": rows[0].funding_time_ms
+                            < rows[1].funding_time_ms,
+                            "regular_types": all(
+                                row.rate_type in (None, "Regular") for row in rows
+                            ),
+                            "same_next_funding": history.next_funding_ms == mark.next_funding_ms,
+                            "same_observed_period": mark.next_funding_ms - rows[1].funding_time_ms
+                            == rows[1].funding_time_ms - rows[0].funding_time_ms,
+                            "mark_in_period": rows[1].funding_time_ms
+                            <= mark.event_ms
+                            < mark.next_funding_ms,
+                            "next_is_future": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
+                            "monotonic_fresh": 0 <= point.mono_ns - received <= age,
+                            "utc_fresh": 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= age,
+                            "observed_page_order": observation.body_available_mono_ns
+                            <= observation.page_accepted_mono_ns
+                            <= point.mono_ns,
+                            "same_symbol": observation.page.request.symbol == key.symbol,
+                            "same_venue": observation.page.request.venue is key.segment,
+                        }
+                        diagnostic["conditions"] = conditions
+                        diagnostic["false_conditions"] = [
+                            name for name, good in conditions.items() if not good
+                        ]
+                        diagnostic["monotonic_age_ns"] = point.mono_ns - received
+                        diagnostic["utc_age_ns"] = point.utc_ns - mark.event_ms * NS_PER_MS
+                        diagnostic["maximum_age_ns"] = age
+                    del fields, point, key, snapshot, history, mark, observation, rows
+                    break
+                trace = trace.tb_next
+            del trace
+            error.add_note(
+                "GENESIS-FUNDING-PAIR-DIAGNOSTIC " + json.dumps(diagnostic, sort_keys=True)
+            )
+        raise
+    finally:
+        assert owned_funding._forecast is original
+        assert original.__code__ is code
+
+
+@contextmanager
+def _pause_peer_after_original_bootstrap_cut(
+    emitting: list[bool],
+) -> Iterator[list[owned_funding.NativePaperFundingCut]]:
+    """Only the genuine original bootstrap Task's successful cut pauses the peer."""
+    bootstrap = NativePaperFinancialSource.bootstrap
+    capture = dict(owned_funding._OWNER_METHODS)["capture"]
+    bootstrap_code, capture_code = bootstrap.__code__, capture.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    task: asyncio.Task[object] | None = None
+    cuts: list[owned_funding.NativePaperFundingCut] = []
+
+    def entered(code: CodeType, _offset: int) -> None:
+        nonlocal task
+        assert code is bootstrap_code
+        assert task is None
+        task = asyncio.current_task()
+        assert task is not None
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        assert code is capture_code
+        if task is not None and asyncio.current_task() is task:
+            assert type(value) is owned_funding.NativePaperFundingCut
+            assert not cuts, "one original fresh bootstrap cut only"
+            cuts.append(value)
+            # This changes ONLY controlled exchange emission. The actual cut,
+            # reception, original four-second guard and transition stay intact.
+            emitting[0] = False
+
+    monitor.use_tool_id(tool, "original-bootstrap-fresh-funding-cut")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        monitor.set_local_events(tool, bootstrap_code, monitor.events.PY_START)
+        monitor.set_local_events(tool, capture_code, monitor.events.PY_RETURN)
+        yield cuts
+    finally:
+        monitor.set_local_events(tool, bootstrap_code, 0)
+        monitor.set_local_events(tool, capture_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert NativePaperFinancialSource.bootstrap is bootstrap
+        assert dict(owned_funding._OWNER_METHODS)["capture"] is capture
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+        exchange_peer.serve_rest(rig)
+        assert type(rig.clock) is SystemClock
+        anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
+        interval = exchange_peer.HOUR_MS  # Explicit peer period, never a product default.
+        next_ms = anchor + interval
+        rig.futures.respond(
+            "/fapi/v1/fundingRate",
+            [
+                {
+                    "symbol": "BTCUSDT",
+                    "fundingTime": anchor - interval,
+                    "fundingRate": "0.0003000",
+                    "rateType": "Regular",
+                },
+                {
+                    "symbol": "BTCUSDT",
+                    "fundingTime": anchor,
+                    "fundingRate": "-0.0002500",
+                    "rateType": "Regular",
+                },
+            ],
+        )
+        original_frame = exchange_peer.synthetic_frame
+        emitting = [True]
+
+        def period_frame(name: str, now_ms: int, counter: int) -> str | None:
+            raw = original_frame(name, now_ms, counter)
+            if raw is None or name != "!markPrice@arr@1s":
+                return raw
+            if not emitting[0]:
+                return None
+            document = json.loads(raw)
+            for mark in document["data"]:
+                mark["T"], mark["r"] = next_ms, "0.00010000"
+            return json.dumps(document)
+
+        with actual_core(tmp_path, rig.clock) as (settings, store, _core):
+            store.open_paper(
+                paper_database_settings(
+                    Path(settings.bootstrap.paths.data_dir),
+                    busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+            paper_writer = store._paper
+            assert paper_writer is not None
+            # Actual empty SQL is established before constructing any financial Repo.
+            assert paper_writer.call(
+                lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox"),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ) == [(0,)]
+
+            async def scenario() -> None:  # noqa: PLR0915 -- Retain the genuine same-owner lifecycle and unconditional cleanup together.
+                with monkeypatch.context() as patch:
+                    # Only the controlled exchange emits synthetic frames.
+                    patch.setattr(exchange_peer, "synthetic_frame", period_frame)
+                    wiring = BinanceMarketWiring(
+                        production_market_config(),
+                        rig.settings(),
+                        stream_origins=streams.origins,
+                        allow_plaintext_loopback=True,
+                    )
+                    async with wiring.runtime(rig.clock) as public:
+                        source = public.hub._store._source_operations._sink
+                        assert type(source) is BinanceMarketSource
+                        warm = NativePaperFunding(source, (BTC,))
+                        runtime: NativePaperRuntime | None = None
+                        financial = None
+                        try:
+                            calibrated = await source._bundle.service.calibrate_adapter()
+                            assert calibrated.usable_for_signing
+                            # Complete the genuine initial filter read before
+                            # competing Hub producers; original CAS stays strict.
+                            returned_listing = await source._bundle.market.fetch_instrument_risk(
+                                ContractVenue.USD_M
+                            )
+                            await public.hub.start()
+                            public.hub.watch((BTC.symbol,))
+                            # The genuine measured RTT remains separate from both
+                            # initial filter reading and clock calibration.
+                            await source._bundle.metered_rest.fetch_server_time()
+                            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
+                            last: PaperFundingUnavailableError | None = None
+                            while rig.clock.monotonic_ns() < deadline:
+                                try:
+                                    await warm.refresh(
+                                        BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S
+                                    )
+                                except PaperFundingUnavailableError as failure:
+                                    last = failure
+                                    await asyncio.sleep(0.02)
+                                else:
+                                    break
+                            else:
+                                raise AssertionError(f"actual original funding unavailable: {last}")
+                            with _note_risk_listing_refusal(source, returned_listing):
+                                financial = await asyncio.to_thread(
+                                    load_native_flat_financial_source,
+                                    settings,
+                                    store,
+                                    source,
+                                    (BTC,),
+                                    deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                                )
+                            # Keep real peer observations fresh through original
+                            # Core/config startup. Pause only after its actual cut.
+                            parts = BinanceNativeClockParts(
+                                settings=source._bundle._settings,
+                                transport=source._bundle._transport,
+                                clock=rig.clock,
+                                budgets=source._bundle._budgets,
+                            )
+                            runtime = NativePaperRuntime(
+                                settings,
+                                store,
+                                parts.clock_config,
+                                financial_policy=financial.policy,
+                                financial_source=financial,
+                            )
+                            with (
+                                original_gr1_order() as events,
+                                _note_original_funding_pair_failure(),
+                                _pause_peer_after_original_bootstrap_cut(emitting) as cuts,
+                            ):
+                                owner = await _started(runtime)
+                                assert await runtime.start() is owner
+                            assert type(owner) is NativePaperRiskRepository
+                            assert [name for name, _value in events] == ["COMMIT", "RISK_INIT"]
+                            saved = events[0][1]
+                            assert type(saved) is PaperSaved
+                            assert saved.transition.operation == "GENESIS"
+                            assert saved.transition.operation_id == "GENESIS"
+                            assert saved.transition.expected_revision == 0
+                            assert saved.revision == 1
+                            assert len(cuts) == 1
+                            assert cuts[0].utc_ns == saved.transition.utc_ns
+                            assert runtime.require_started_repository() is owner
+                            assert runtime.require_opened_configuration_store() is store
+                            paper = runtime._paper
+                            assert type(paper) is PaperRepository
+                            assert paper.owner is paper_writer
+                            history = await paper.native_flat_history()
+                            assert history.latest == (saved,)
+                            cut = history.financial
+                            assert cut is not None
+                            assert history.risk is not None
+                            assert cut.inputs.utc_ns == saved.transition.utc_ns
+                            assert cut.states == (saved.transition.state,)
+                            assert len(cut.pools) == 1
+                            pool = cut.pools[0]
+                            assert pool.seed == pool.wallet == pool.available_cash == Decimal(10000)
+                            assert pool.posted_margin == pool.pending_margin == 0
+                            assert pool.undispatched_reservation_margin == 0
+                            assert pool.commissions == pool.external_flows == pool.funding == 0
+                            assert (
+                                cut.inputs.prices[0].source
+                                == "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+                            )
+                            assert not cut.inputs.intents
+                            assert not cut.inputs.reservation_ledger.items
+                            for row in saved.transition.state.engines:
+                                assert row.collateral == row.quantity == 0
+                                assert row.native_allocation is not None
+                                assert row.native_allocation.principal == 0
+                                assert row.native_allocation.selected_leverage is None
+                            snapshot = owner.read(RiskBook.PAPER)
+                            assert snapshot is not None
+                            assert all(
+                                row.status is StateStatus.UNRESTORED for row in snapshot.states
+                            )
+                            assert owner.virtual_account(RiskBook.PAPER) is None
+                            assert owner.paper_configuration(RiskBook.PAPER) is None
+                            assert owner.paper_guard(RiskBook.PAPER) is None
+                            assert len(events) == 2
+                        finally:
+                            emitting[0] = True
+                            try:
+                                if runtime is not None:
+                                    try:
+                                        await runtime.close()
+                                    finally:
+                                        assert runtime._job.physical_reaped
+                                elif financial is not None:
+                                    financial.close()
+                            finally:
+                                # Original close can rethrow the actual startup
+                                # error; the separately owned warm source still closes.
+                                warm.close()
+                                assert not paper_writer.closed  # Store remains the actual owner.
+
+            run_async(scenario())

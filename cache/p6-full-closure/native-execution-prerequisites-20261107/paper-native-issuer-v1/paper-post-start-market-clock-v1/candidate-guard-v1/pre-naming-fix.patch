@@ -1,0 +1,187 @@
+diff --git a/src/trader/admin/ctl/market_real_wiring.py b/src/trader/admin/ctl/market_real_wiring.py
+index f8640992f..3e5cca4bb 100644
+--- a/src/trader/admin/ctl/market_real_wiring.py
++++ b/src/trader/admin/ctl/market_real_wiring.py
+@@ -59,7 +59,7 @@ from trader.admin.ctl.market_source import build_binance_market_source
+ from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
+ from trader.admin.ctl.paper_clock_binding import (
+     NativePaperMarketBundle,
+-    native_paper_market_bundle_values,
++    _ORIGINAL_NATIVE_PAPER_MARKET_BUNDLE_VALUES as native_paper_market_bundle_values,
+ )
+ from trader.admin.ctl.public_settings import (
+     PRODUCTION_COIN_M_ORIGIN,
+diff --git a/src/trader/admin/ctl/market_source.py b/src/trader/admin/ctl/market_source.py
+index 5504b5de0..d052069a5 100644
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -20,8 +20,8 @@ from trader.adapters.binance.market_client import BinanceMarketClient
+ from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+ from trader.admin.ctl.paper_clock_binding import (
+     NativePaperMarketBundle,
+-    is_native_paper_market_bundle,
+-    native_paper_market_bundle_values,
++    _ORIGINAL_IS_NATIVE_PAPER_MARKET_BUNDLE as is_native_paper_market_bundle,
++    _ORIGINAL_NATIVE_PAPER_MARKET_BUNDLE_VALUES as native_paper_market_bundle_values,
+ )
+ from trader.config import keys
+ from trader.config.settings import Settings
+diff --git a/src/trader/admin/ctl/paper_clock_binding.py b/src/trader/admin/ctl/paper_clock_binding.py
+index 8950f5c68..11dd1b1c0 100644
+--- a/src/trader/admin/ctl/paper_clock_binding.py
++++ b/src/trader/admin/ctl/paper_clock_binding.py
+@@ -79,6 +79,8 @@ _GLOBAL_NAMES = (
+     "_CLOCK_STORAGE",
+     "_CLOCK_METADATA",
+     "_CLOCK_ORIGIN_FIELDS",
++    "_CLOCK_STORAGE_FIELDS",
++    "_CLOSED_ISSUANCE",
+ )
+ _PORT_COUNT = 5
+ 
+@@ -201,3 +203,43 @@ def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
+     functions = tuple.__getitem__(ports, 2)
+     operation = cast("Callable[[object], _OwnedExchangeTime]", tuple.__getitem__(functions, 1)[1])
+     return operation(value)
++
++
++def _defining_operations() -> tuple[
++    Callable[[object], TypeGuard[NativePaperMarketBundle]],
++    Callable[[object], dict[str, Any]],
++    Callable[[object], _OwnedExchangeTime],
++]:
++    predicate = is_native_paper_market_bundle
++    values = native_paper_market_bundle_values
++    reader = native_paper_market_owned_reader
++    namespace = globals()
++    originals = tuple((operation, operation.__code__) for operation in (predicate, values, reader))
++
++    def current() -> None:
++        if any(
++            operation.__globals__ is not namespace or operation.__code__ is not code
++            for operation, code in originals
++        ):
++            raise RuntimeError("PAPER_CLOCK_MARKET_ORIGINAL_OPERATION_REQUIRED")
++
++    def original_predicate(value: object) -> TypeGuard[NativePaperMarketBundle]:
++        current()
++        return predicate(value)
++
++    def original_values(value: object) -> dict[str, Any]:
++        current()
++        return values(value)
++
++    def original_reader(value: object) -> _OwnedExchangeTime:
++        current()
++        return reader(value)
++
++    return original_predicate, original_values, original_reader
++
++
++(
++    _ORIGINAL_IS_NATIVE_PAPER_MARKET_BUNDLE,
++    _ORIGINAL_NATIVE_PAPER_MARKET_BUNDLE_VALUES,
++    _ORIGINAL_NATIVE_PAPER_MARKET_OWNED_READER,
++) = _defining_operations()
+diff --git a/src/trader/sys/service/paper_clock.py b/src/trader/sys/service/paper_clock.py
+index d87ad4966..2bb3597b0 100644
+--- a/src/trader/sys/service/paper_clock.py
++++ b/src/trader/sys/service/paper_clock.py
+@@ -82,9 +82,8 @@ _CONTROLLER_METHODS = MappingProxyType(
+ )
+ 
+ _CONSTRUCTED: weakref.WeakSet[NativePaperClockBundle] = weakref.WeakSet()
+-_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, tuple[object, ...]] = (
+-    weakref.WeakKeyDictionary()
+-)
++_CLOSED_ISSUANCE = object()
++_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, object] = weakref.WeakKeyDictionary()
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -358,10 +357,17 @@ class NativePaperClockBundle:
+         origin = _ISSUED.get(self)
+         raw: object = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
+         if (
+-            origin is None
+-            or type(raw) is not dict
++            type(raw) is not dict
+             or any(type(key) is not str for key in raw)
++            or raw.keys() != _CLOCK_STORAGE_FIELDS
+             or type(raw.get("_closed")) is not bool
++        ):
++            raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
++        if origin is _CLOSED_ISSUANCE:
++            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
++        if (
++            type(origin) is not tuple
++            or len(origin) != len(_CLOCK_ORIGIN_FIELDS)
+             or any(
+                 raw.get(name) is not expected
+                 for name, expected in zip(_CLOCK_ORIGIN_FIELDS, origin, strict=True)
+@@ -634,6 +640,11 @@ class NativePaperClockBundle:
+             raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
+         if self._close_failure is not None:
+             raise self._close_failure
++        if not self._closed:
++            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
++        # Keep the completed lifetime, but release the active graph only after
++        # the ORIGINAL physical drain has confirmed every loan/session ended.
++        _ISSUED[self] = _CLOSED_ISSUANCE
+ 
+     async def quiesce(self) -> None:
+         if asyncio.get_running_loop() is not self._loop:
+@@ -648,7 +659,7 @@ class NativePaperClockBundle:
+ 
+ 
+ _CLOCK_NAMESPACES = tuple(
+-    (kind, tuple(vars(kind).items()), error)
++    (kind, tuple(vars(kind).items()), kind.__mro__, kind.__bases__, error)
+     for kind, error in (
+         (NativePaperClockBundle, "PAPER_CLOCK_ORIGINAL_CLASS_CHANGED"),
+         (_ExchangeReader, "PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED"),
+@@ -684,13 +695,26 @@ _CLOCK_ORIGIN_FIELDS = (
+     "_sync",
+     "_service",
+ )
++_CLOCK_STORAGE_FIELDS = frozenset(
++    (*_CLOCK_ORIGIN_FIELDS, "_closed", "_quiescing", "_close_failure")
++)
+ 
+ 
+ def _require_original_clock_class() -> None:
+-    for kind, originals, error in _CLOCK_NAMESPACES:
++    for kind, originals, mro, bases, error in _CLOCK_NAMESPACES:
+         current = vars(kind)
+-        if len(current) != len(originals) or any(
+-            current.get(name) is not original for name, original in originals
++        if (
++            len(current) != len(originals)
++            or any(current.get(name) is not original for name, original in originals)
++            or len(kind.__mro__) != len(mro)
++            or any(
++                actual is not original for actual, original in zip(kind.__mro__, mro, strict=True)
++            )
++            or len(kind.__bases__) != len(bases)
++            or any(
++                actual is not original
++                for actual, original in zip(kind.__bases__, bases, strict=True)
++            )
+         ):
+             raise RuntimeError(error)
+ 
+diff --git a/src/trader/sys/service/paper_funding.py b/src/trader/sys/service/paper_funding.py
+index a0673800f..5c52c63a4 100644
+--- a/src/trader/sys/service/paper_funding.py
++++ b/src/trader/sys/service/paper_funding.py
+@@ -41,8 +41,8 @@ from trader.admin.ctl.market_source import (
+ )
+ from trader.admin.ctl.paper_clock_binding import (
+     NativePaperMarketBundle,
+-    is_native_paper_market_bundle,
+-    native_paper_market_owned_reader,
++    _ORIGINAL_IS_NATIVE_PAPER_MARKET_BUNDLE as is_native_paper_market_bundle,
++    _ORIGINAL_NATIVE_PAPER_MARKET_OWNED_READER as native_paper_market_owned_reader,
+ )
+ from trader.marketdata.state import MarketStateStore
+ from trader.risk.market_source import _market_blocked

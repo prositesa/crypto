@@ -1,0 +1,63 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_fresh_bootstrap.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import asyncio
+ 9 | | import json
+10 | | import sys
+11 | | from collections.abc import Iterator
+12 | | from contextlib import contextmanager
+13 | | from decimal import Decimal
+14 | | from hashlib import sha256
+15 | | from pathlib import Path
+16 | | from types import CodeType
+17 | | from typing import TYPE_CHECKING, cast
+18 | |
+19 | | import pytest
+20 | |
+21 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+22 | | from tests.unit.binance_read.rig import loopback_rig
+23 | | from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+24 | | from tests.unit.marketdata.support import run_async
+25 | | from tests.unit.paper import profile
+26 | | from tests.unit.paper.test_native_flat_pool import flat_policy
+27 | | from tests.unit.service.test_native_paper_financial_source import (
+28 | |     actual_core,
+29 | |     actual_unstarted_public_source,
+30 | | )
+31 | | from tests.unit.service.test_paper_runtime import _started
+32 | | from tests.unit.store.test_native_paper_flat_root import TrapSource
+33 | | from trader.admin.ctl.clock_service import BinanceNativeClockParts
+34 | | from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+35 | | from trader.admin.ctl.market_source import BinanceMarketSource
+36 | | from trader.risk.inputs import OwnedInstruments
+37 | | from trader.risk.market_source import _compact_fences
+38 | | from trader.risk.native_paper import NativePaperRiskRepository
+39 | | from trader.risk.paper_config import PaperConfigurationUnavailable
+40 | | from trader.store.audit_db import AuditLog
+41 | | from trader.store.migrate import paper_database_settings
+42 | | from trader.store.repos.base import RepositoryError
+43 | | from trader.store.repos.paper import PaperRepository
+44 | | from trader.sys.service import paper_funding as owned_funding
+45 | | from trader.sys.service.paper_financial_source import load_native_flat_financial_source
+46 | | from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+47 | | from trader.sys.service.paper_runtime import NativePaperRuntime
+48 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+49 | | from trader_domain.contract_family import ContractVenue
+50 | | from trader_domain.market_source import _SourceFamily
+51 | | from trader_domain.paper_ports import PaperSaved
+52 | | from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+53 | | from trader_domain.risk_intent import RiskBook
+54 | | from trader_domain.risk_state import StateStatus
+55 | | from trader_domain.venues import InstrumentKey
+   | |______________________________________________^
+help: Organize imports
+   |
+56 |
+   -
+57 | if TYPE_CHECKING:
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

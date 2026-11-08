@@ -1,0 +1,61 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-system1-stp30d",
+ "label": "ROOT-SYSTEM-UNRUN26-30D-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SYSTEM-UNRUN26-30D-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query.py::test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task",
+  "tests/unit/service/test_native_system_query.py::test_copy_of_actual_engine_record_does_not_advance_native_snapshot",
+  "tests/unit/service/test_native_system_query.py::test_engine_issued_physical_system_work_survives_same_task_observer_cancellation",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[journal]",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[static]",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[emitter]",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[engine]",
+  "tests/unit/service/test_native_system_query.py::test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue",
+  "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+  "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]",
+  "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+  "tests/unit/service/test_native_system_query.py::test_native_system_query_has_no_source_shaped_fallback",
+  "tests/unit/service/test_native_system_query.py::test_actual_native_source_requires_its_defining_original_system_context_issuer",
+  "tests/unit/service/test_native_system_query.py::test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_instances",
+  "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[False]",
+  "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[True]",
+  "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+  "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+  "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[swap]",
+  "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+  "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+  "tests/unit/service/test_native_system_query.py::test_changed_original_reap_property_never_executes_getter_or_drops_actual_task",
+  "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+  "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+  "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:40:52Z",
+  "head": "30d44a693364de85b92e276732968b90eae0a1cd",
+  "tree": "5bea36d0bdc2e8827d870bf6d683a38e465499d2",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "80eb3c15afefc888c142b32e83ddf33df92440a4ad22c5470a2fd6e4f114b48e"
+ },
+ "after": {
+  "utc": "2026-11-08T13:42:05Z",
+  "head": "30d44a693364de85b92e276732968b90eae0a1cd",
+  "tree": "5bea36d0bdc2e8827d870bf6d683a38e465499d2",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "80eb3c15afefc888c142b32e83ddf33df92440a4ad22c5470a2fd6e4f114b48e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-SYSTEM-UNRUN26-30D-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 26}; .cache/linux-gate/ROOT-SYSTEM-UNRUN26-30D-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

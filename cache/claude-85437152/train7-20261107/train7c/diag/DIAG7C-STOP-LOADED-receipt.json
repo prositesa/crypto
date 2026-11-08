@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diagstop",
+ "label": "DIAG7C-STOP-LOADED",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG7C-STOP-LOADED",
+  "--",
+  "tests/unit/service/test_diag_stop_stages.py",
+  "-s"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:04:25Z",
+  "head": "274b1614f0cd37f4586771d9e871186cf9e23d93",
+  "tree": "68d565045658cc0c4fe585a12dddb6d1d790fc2f",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "04719c9087a44ae72a01d98d0d214c543f6814e38f3f19db4a7444890ccde167"
+ },
+ "after": {
+  "utc": "2026-11-08T14:07:10Z",
+  "head": "274b1614f0cd37f4586771d9e871186cf9e23d93",
+  "tree": "68d565045658cc0c4fe585a12dddb6d1d790fc2f",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "04719c9087a44ae72a01d98d0d214c543f6814e38f3f19db4a7444890ccde167"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG7C-STOP-LOADED: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

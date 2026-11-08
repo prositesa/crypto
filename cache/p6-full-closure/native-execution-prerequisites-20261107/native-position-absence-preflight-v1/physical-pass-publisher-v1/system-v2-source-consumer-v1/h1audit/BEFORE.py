@@ -1,0 +1,1308 @@
+"""Original Engine/SYSTEM census and actual Source/FULL controls.
+
+The primitive controls reach the native census through the original V2 issuer.
+The whole receiver uses historical native TX1/TX2 and the actual current Source;
+its private peer facts are DATA, never Source, financial or LIVE authority.
+Native qualification and complete close/cancel/replay acceptance remain open.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
+from hashlib import sha256
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service.test_system_startup_recovery import (
+    _native_system_actors,
+    _real_clock_risk,
+    _system_settings,
+)
+from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+from trader.store.audit_db import AuditLog
+from trader.store.journal_db import DbJournal, system_orders_for
+from trader.store.repos.recon_runtime import NativeReconRepository
+from trader_domain.clock import ManualClock
+from trader_domain.exec_journal import JournalConflictError
+from trader_domain.exec_machine import OrderState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
+    from types import CodeType
+
+    from tests.unit.risk.test_engine_evaluate import World
+    from tests.unit.service.test_native_recon_absence_receiver import _Receiver
+    from trader.adapters.base.sbox_verbs import GateReadRequest
+    from trader.store.connection import WriterConnection
+    from trader.store.runtime import ExecutionStoreRuntime
+    from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.guard_wire import GateOutcome
+
+
+def test_actual_v2_system_order_is_in_the_original_owned_writer_census(tmp_path: Path) -> None:
+    """Real Engine issuance and original TX1/TX2 precede the same-turn read."""
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with issued_system_actors(settings, risk) as (actors, record):
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                snapshots = system_orders_for(journal)
+                assert snapshots is not None
+                journal.reserve(record)
+                assert journal.claim_sent(record)
+                repository = NativeReconRepository(
+                    risk.runtime.intents,
+                    snapshots.machine,
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                digest = risk.durable.repository._digest
+
+                def physical(writer: WriterConnection) -> tuple[object, ...]:
+                    assert writer is journal.owner._writer
+                    assert journal.owner.audit_connection_is_owned(writer)
+                    audit = AuditLog(writer, journal.clock)
+                    audit.verify()
+                    return (
+                        audit.head(),
+                        tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+                        tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+                        tuple(writer.query("SELECT * FROM order_machine ORDER BY dk")),
+                    )
+
+                before = await asyncio.to_thread(
+                    journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                census = await asyncio.to_thread(
+                    repository._local_census_owned,
+                    RiskBook.LIVE,
+                    VenueId.BINANCE,
+                    digest,
+                    system_journal=journal,
+                )
+                assert census.inventory.machines == ()
+                assert len(census.inventory.orders) == 1
+                assert len(census.inventory.system_orders) == 1
+                retained, order = census.inventory.system_orders[0]
+                assert retained.body() == record.body()
+                assert order is census.inventory.orders[0]
+                assert order.state is OrderState.SENT
+                assert order.client_id == record.client_id
+                assert order.scope == record.scope
+                assert order.key == record.instrument
+                assert order.quantity == record.quantity
+                assert census.inventory.audit == before[0]
+                # Default None retains the old PRIMARY-only observation ABI.
+                old = await asyncio.to_thread(
+                    repository._local_census_owned, RiskBook.LIVE, VenueId.BINANCE, digest
+                )
+                assert old.inventory.orders == ()
+                assert old.inventory.machines == ()
+                assert old.inventory.system_orders == ()
+                assert (
+                    await asyncio.to_thread(
+                        journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                    )
+                    == before
+                )
+                assert risk.durable.repository._digest == digest
+                assert actors.owner._system_unobserved == {}
+
+        asyncio.run(scenario())
+
+
+@dataclass(frozen=True)
+class _NativeSourceHistory:
+    """Original durable history facts, never a current Source or admission owner."""
+
+    directory: Path
+    clock: ManualClock
+    world: World
+    boot_id: str
+    record: DispatchRecord
+    plan_sha256: str
+    audit_sequence: int
+
+
+def _seed_native_primary_history(  # noqa: PLR0915 -- Preserve the original native producer inputs and complete close before reopening its SQLite.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> _NativeSourceHistory:
+    """Use the original fixture593 producer, losing observation only after TX2.
+
+    Synthetic market/Guard facts remain explicit DATA. Neither these nor the
+    historical producer fixture establish current Source/LIVE readiness.
+    """
+    from tests.unit.execution.test_engine import DEADLINE, START_MONO  # noqa: PLC0415
+    from tests.unit.execution.test_reservations_handoff import (  # noqa: PLC0415
+        HandoffRig,
+        HandoffSource,
+    )
+    from tests.unit.marketdata.support import mark_event, receipt_at, tick, top_event  # noqa: PLC0415
+    from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
+    from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
+    from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+    from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+    from tests.unit.service.test_runtime_inputs import _predispatch_projection_data  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+    from trader.marketdata.state import SourceClass  # noqa: PLC0415
+    from trader.risk.engine import RiskEngine  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources, OwnedInstruments  # noqa: PLC0415
+    from trader.store.repos.native import intent_copy  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: PLC0415
+    from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
+    from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+    from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
+    from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+    from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+    from trader_domain.risk_records import plain_object  # noqa: PLC0415
+    from trader_domain.venues import InstrumentKey  # noqa: PLC0415
+
+    directory = tmp_path / "history"
+    directory.mkdir(mode=0o700, parents=True)
+    _publish_data(monkeypatch)
+    history: _NativeSourceHistory | None = None
+    with native_machine_risk(
+        directory, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as baseline:
+        writer_owner = baseline.runtime.core_writer
+        intent_data = plain_object(intent_copy(baseline.world.intents[0]))
+        intent_data["time_in_force"] = "IOC"
+        initial = baseline.world.intents[0]
+        market = next(
+            row
+            for row in baseline.world.inputs.markets
+            if row.key == InstrumentKey(initial.venue, initial.symbol)
+        )
+        assert market.liquidity.top is not None
+        intent_data["entry_price"] = str(market.liquidity.top.best_ask)
+        original = replace(
+            baseline,
+            world=replace(
+                baseline.world,
+                intents=(parse_intent_json(canonical_bytes(intent_data)),),
+            ),
+        )
+        clock = original.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def seed() -> _NativeSourceHistory:  # noqa: PLR0915 -- One genuine native producer lifetime, with no donated origin.
+            async with _native_parts(tmp_path / "market", original, prepare_risk=True) as (
+                capabilities,
+                _clock,
+            ):
+                bundle, source, hub = (
+                    capabilities._bundle,
+                    capabilities._source,
+                    capabilities._hub,
+                )
+                financial = bundle.financial
+                assert type(financial) is DurableRiskPublication
+                key = InstrumentKey(initial.venue, initial.symbol)
+                captured = source.reader.capture_risk_listing(key.segment)
+                assert captured is not None
+                native_spec = OwnedInstruments(bundle.repository.market_source()).instrument(key)
+                assert native_spec is not None
+                assert native_spec == captured.listing.spec(key.symbol)
+                consumed_world = replace(
+                    original.world,
+                    inputs=original.world.inputs.model_copy(
+                        update={
+                            "instruments": tuple(
+                                native_spec if item.key == key else item
+                                for item in original.world.inputs.instruments
+                            )
+                        }
+                    ),
+                )
+                actual = HandoffRig(
+                    original.runtime,
+                    financial,
+                    RiskEngine(
+                        bundle.repository,
+                        HandoffSource(consumed_world, bundle.repository),
+                        release_sha256=RELEASE,
+                    ),
+                    consumed_world,
+                )
+                intent = actual.world.intents[0]
+                observed = next(row for row in actual.world.inputs.markets if row.key == key)
+                assert observed.mark is not None
+                assert observed.liquidity.top is not None
+                event_ms = clock.now_utc_ns() // 1_000_000
+                hub._store.apply_book_top(
+                    top_event(
+                        symbol=intent.symbol,
+                        event_ms=event_ms,
+                        bid=str(observed.liquidity.top.best_bid),
+                        ask=str(observed.liquidity.top.best_ask),
+                    ),
+                    receipt_at(clock),
+                    source_class=SourceClass.REALTIME,
+                    connection="fstream/public",
+                )
+                hub._store.apply_mark(
+                    mark_event(
+                        tick(
+                            symbol=intent.symbol,
+                            event_ms=event_ms,
+                            mark=observed.mark.mark_price,
+                        )
+                    ),
+                    receipt_at(clock),
+                    connection="fstream/market",
+                )
+                policy = actual.world.policy_of(intent)
+                assert policy.ceiling is not None
+                assert type(policy.guard) is GuardFacts
+                assert policy.guard_leverage is not None
+                guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+                registry_source = capabilities._registry.source
+                assert type(registry_source) is NativeImageRegistry
+                settings = registry_source._settings
+                from trader.execution.intake import IntentIntake  # noqa: PLC0415
+
+                intake = IntentIntake(actual.engine)
+                async with _predispatch_projection_data(
+                    monkeypatch, settings, actual.runtime, financial, key
+                ) as (projection, _read_calls):
+                    plans = NativeMarketPlans(
+                        settings,
+                        bundle,
+                        source,
+                        hub,
+                        scope=capabilities._scope,
+                        intake=intake,
+                        capabilities=capabilities,
+                        guards=GuardSources(
+                            live_ceilings=guard_data,
+                            live_facts=guard_data,
+                            live_leverage=StaticLeverage(
+                                {policy.guard_leverage.key: policy.guard_leverage}
+                            ),
+                        ),
+                        terms=_terms(policy),
+                        projection=projection,
+                    )
+                    async with compose_records(
+                        settings, actual, plans=plans, intake=intake
+                    ) as current:
+                        # Observe the original send coroutine AFTER real TX2.
+                        # No return, signed reply, NOT_SENT or readiness is supplied.
+                        code = SignedVenueClient.write.__code__
+                        reached: list[CodeType] = []
+
+                        def lose_observer(actual_code: CodeType, _offset: int) -> None:
+                            assert actual_code is code
+                            reached.append(actual_code)
+                            raise asyncio.CancelledError("controlled observation loss after TX2")
+
+                        available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                        assert available
+                        tool = available[0]
+                        sys.monitoring.use_tool_id(tool, "historical-primary-post-tx2")
+                        try:
+                            sys.monitoring.register_callback(
+                                tool, sys.monitoring.events.PY_START, lose_observer
+                            )
+                            sys.monitoring.set_local_events(
+                                tool, code, sys.monitoring.events.PY_START
+                            )
+                            with pytest.raises(asyncio.CancelledError):
+                                await current.engine.submit(intent, deadline_ns=DEADLINE)
+                        finally:
+                            sys.monitoring.set_local_events(tool, code, 0)
+                            sys.monitoring.register_callback(
+                                tool, sys.monitoring.events.PY_START, None
+                            )
+                            sys.monitoring.free_tool_id(tool)
+                        assert reached == [code]
+                        assert sys.monitoring.get_tool(tool) is None
+                        journal = current.engine._journal
+                        assert type(journal) is DbJournal
+                        record = await asyncio.to_thread(journal.record, current.key)
+                        assert record is not None
+                        assert record.tx2_boot_id == read_boot_id()
+                        assert await asyncio.to_thread(journal.dispatch_state, current.key) in {
+                            "SENT",
+                            "UNKNOWN",
+                        }
+                        raw = await asyncio.to_thread(
+                            current.records._machine._plan_origin_owned, current.key
+                        )
+                        assert raw is not None
+
+                        def audit_sequence(writer: WriterConnection) -> int:
+                            assert writer is writer_owner._writer
+                            assert writer_owner.audit_connection_is_owned(writer)
+                            return AuditLog(writer, clock).verify().sequence
+
+                        sequence = await asyncio.to_thread(
+                            writer_owner.call,
+                            audit_sequence,
+                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        )
+                        return _NativeSourceHistory(
+                            directory,
+                            clock,
+                            consumed_world,
+                            record.tx2_boot_id,
+                            record,
+                            sha256(raw).hexdigest(),
+                            sequence,
+                        )
+
+        history = asyncio.run(seed())
+
+        # Capture the real final physical prefix AFTER original actor/worker
+        # cleanup; that cleanup is allowed to append its own genuine records.
+        def final_sequence(writer: WriterConnection) -> int:
+            assert writer is writer_owner._writer
+            assert writer_owner.audit_connection_is_owned(writer)
+            return AuditLog(writer, clock).verify().sequence
+
+        history = replace(
+            history,
+            audit_sequence=writer_owner.call(
+                final_sequence, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ),
+        )
+    assert writer_owner.closed
+    assert history is not None
+    return history
+
+
+@contextmanager
+def _reopen_native_source_history(history: _NativeSourceHistory) -> Iterator[ExecutionStoreRuntime]:
+    """Open the SAME real SQLite and original Clock, without a state reconstruction."""
+    from trader.store import core_database_settings  # noqa: PLC0415
+    from trader.store.runtime import ExecutionStoreRuntime  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+
+    assert read_boot_id() == history.boot_id
+    assert (history.directory / "core.db").is_file()
+    store = ExecutionStoreRuntime(history.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(
+            core_database_settings(history.directory, busy_timeout_ms=500),
+            wait_for_dead_holder=True,
+        )
+        assert store.clock is history.clock
+        writer_owner = store.core_writer
+
+        def verify(writer: WriterConnection) -> None:
+            assert writer is writer_owner._writer
+            assert writer_owner.audit_connection_is_owned(writer)
+            assert AuditLog(writer, history.clock).verify().sequence == history.audit_sequence
+
+        writer_owner.call(verify, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        yield store
+    finally:
+        store.close()
+
+
+@contextmanager
+def _historical_system_receiver(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[_Receiver, _NativeSourceHistory]]:
+    """Keep the actual Source22 startup/owner graph, borrowing historical real SQL."""
+    from tests.unit.service.test_native_recon_absence_receiver import _receiver  # noqa: PLC0415
+
+    history = _seed_native_primary_history(tmp_path / "seed", monkeypatch)
+    with (
+        _reopen_native_source_history(history) as store,
+        _receiver(tmp_path / "receiver", monkeypatch, preopened=(store, history.world)) as world,
+    ):
+        yield world, history
+
+
+def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # noqa: C901, PLR0915 -- Keep actual historical producer, Source passes, private facts and physical custody in one lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual Source QUERY/financial FULL; current factory/LIVE remain held.
+
+    The synthetic peer supplies ordinary private-read business facts. No Source
+    result, plan origin, Cover, TradeRow, signing answer or readiness is donated.
+    """
+    from decimal import Decimal  # noqa: PLC0415
+
+    from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+    from trader.adapters.base.sbox_verbs import SboxGateReader, read_request_body  # noqa: PLC0415
+    from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: PLC0415
+    from trader.execution.protection import CloseRole, close_request  # noqa: PLC0415
+    from trader.store.repos.base import load_row  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+    from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+    from trader_domain.exchange_models import Side  # noqa: PLC0415
+    from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415
+
+    with _historical_system_receiver(tmp_path, monkeypatch) as (world, history):
+        store, inputs = world.risk.runtime, world.inputs
+        writer_owner = store.core_writer
+        assert store.clock is history.clock
+        clock = history.clock
+        record = history.record
+        assert record.client_id is not None
+        assert record.quantity is not None
+        assert record.side is not None
+        price = history.world.intents[0].entry_price
+        assert price is not None
+        orders: list[dict[str, object]] = []
+        fills: list[dict[str, object]] = []
+        signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
+
+        async def scenario() -> None:  # noqa: C901, PLR0915 -- All real owners and every admitted physical job retire here.
+            owner = world.factory.create(world.settings, store)
+            try:
+                await owner.start()
+                world.factory.bind(owner)
+                await inputs.financial.repository.clock_source().probe_once()
+                await inputs.start_execution(owner)
+                assert len(world.lanes) == len(world.engines) == 1
+                actual = world.lanes[0]
+                source, recon = actual.local, actual.recon
+                assert source._system_query is not None
+                assert source._guard_binding is not None
+                assert source._guard_binding_error is None
+                assert type(inputs._startup) is VenueStart
+                assert not inputs._startup.report.aggregate_open
+                reader = recon._reads[record.scope.segment]
+                assert type(reader) is BinanceReconReads
+                gate = reader._reader
+                assert type(gate) is SboxGateReader
+                original_exchange = gate._exchange
+
+                def order_body(original: DispatchRecord, order_id: int) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "symbol": original.instrument.symbol,
+                        "orderId": order_id,
+                        "clientOrderId": original.client_id,
+                        "side": original.side.value,
+                        "type": "MARKET" if original.reduce_only else "LIMIT",
+                        "timeInForce": "IOC",
+                        "status": "FILLED",
+                        "origQty": str(original.quantity),
+                        "executedQty": str(original.quantity),
+                        "price": "0" if original.reduce_only else str(price),
+                        "avgPrice": str(price),
+                        "reduceOnly": original.reduce_only,
+                        "closePosition": False,
+                        "positionSide": "BOTH",
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "updateTime": clock.now_utc_ns() // 1_000_000,
+                    }
+
+                def fill_body(
+                    original: DispatchRecord,
+                    order_id: int,
+                    trade_id: int,
+                    *,
+                    pnl: str,
+                    commission: str,
+                ) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "id": trade_id,
+                        "orderId": order_id,
+                        "symbol": original.instrument.symbol,
+                        "side": original.side.value,
+                        "qty": str(original.quantity),
+                        "price": str(price),
+                        "quoteQty": str(original.quantity * price),
+                        "commission": commission,
+                        "commissionAsset": "USDT",
+                        "realizedPnl": pnl,
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "buyer": original.side is Side.BUY,
+                        "maker": False,
+                    }
+
+                orders.append(order_body(record, 1001))
+                fills.append(fill_body(record, 1001, 2001, pnl="0", commission="0.01"))
+
+                async def exchange(
+                    request: GateReadRequest, body: bytes, deadline_ns: int
+                ) -> GateOutcome:
+                    assert body == read_request_body(request)
+                    assert clock.monotonic_ns() < deadline_ns
+                    result: object
+                    if request.read_id == "BN-UM-R-ALL-ORDERS":
+                        result = orders
+                    elif request.read_id == "BN-UM-R-OPEN-ORDERS":
+                        result = []
+                    elif request.read_id == "BN-UM-R-USER-TRADES":
+                        result = fills
+                    elif request.read_id == "BN-UM-R-ORDER":
+                        params = dict(request.params)
+                        matched = [
+                            row
+                            for row in orders
+                            if str(row["orderId"]) == params.get("orderId")
+                            or row["clientOrderId"] == params.get("origClientOrderId")
+                        ]
+                        assert len(matched) == 1
+                        result = matched[0]
+                    elif request.read_id == "BN-UM-R-POSITION-RISK":
+                        row = _position_facts_body(record.instrument.symbol)
+                        row.update(
+                            positionAmt=str(signed_quantity[0]),
+                            entryPrice=str(price) if signed_quantity[0] else "0",
+                            markPrice=str(price),
+                            unRealizedProfit="0",
+                            notional=str(signed_quantity[0] * price),
+                            updateTime=clock.now_utc_ns() // 1_000_000,
+                        )
+                        result = [row]
+                    else:
+                        return await original_exchange(request, body, deadline_ns)
+                    world.requests.append(request.read_id)
+                    return sent(request.request_id, result)
+
+                # Only the external peer seam changes. Original Source/read
+                # parser, pass receipts, OMS and physical callbacks all run.
+                monkeypatch.setattr(gate, "_exchange", exchange)
+                first = await recon.full(
+                    "SYSTEM_SOURCE_PRIMARY_QUERY_FILL", boot=True, execute=False
+                )
+                assert first is not None
+                second = await recon.full(
+                    "SYSTEM_SOURCE_ORIGINAL_FIRST_COVER", boot=True, execute=False
+                )
+                assert second is not None
+                desk = source._desks[record.scope]
+                covers = desk.covers()
+                assert len(covers) == 1
+                cover = covers[0]
+                assert cover.binding.intent_id == record.key.intent_id
+                assert cover.trade.entry_client_id == record.client_id
+                assert cover.trade.filled_quantity == record.quantity
+                assert cover.trade.first_fill_mono_ns is not None
+                assert cover.trade.reduced_quantity == 0
+                assert desk._checkpoint_owner is source
+                quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+                request = close_request(
+                    cover.binding,
+                    CloseRole.KILL,
+                    quantity,
+                    long=cover.long,
+                    attempt=cover.closes.get(CloseRole.KILL, 0),
+                )
+                code = SignedVenueClient.write.__code__
+                reached: list[CodeType] = []
+
+                def lose_observer(actual_code: CodeType, _offset: int) -> None:
+                    assert actual_code is code
+                    reached.append(actual_code)
+                    raise asyncio.CancelledError("controlled SYSTEM observation loss after TX2")
+
+                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                assert available
+                tool = available[0]
+                sys.monitoring.use_tool_id(tool, "source-system-post-tx2")
+                try:
+                    sys.monitoring.register_callback(
+                        tool, sys.monitoring.events.PY_START, lose_observer
+                    )
+                    sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+                    with pytest.raises(asyncio.CancelledError):
+                        await world.engines[0].submit_system(
+                            request,
+                            family=cover.trade.family,
+                            envelope=request.envelope,
+                            origin=GateOrigin.SYSTEM,
+                            trade_id=cover.trade.trade_id,
+                            safety_exit=True,
+                            deadline_ns=clock.monotonic_ns()
+                            + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                        )
+                finally:
+                    sys.monitoring.set_local_events(tool, code, 0)
+                    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+                    sys.monitoring.free_tool_id(tool)
+                assert reached == [code]
+                assert sys.monitoring.get_tool(tool) is None
+                journal = world.engines[0]._journal
+                assert type(journal) is DbJournal
+                system = await asyncio.to_thread(journal.record, request.dispatch_key)
+                assert system is not None
+                assert await asyncio.to_thread(journal.dispatch_state, system.key) in {
+                    "SENT",
+                    "UNKNOWN",
+                }
+                assert system.trade_id == cover.trade.trade_id
+                assert system.side is not cover.trade.entry_side
+                assert system.key.intent_id == cover.binding.intent_id
+                orders.append(order_body(system, 1002))
+                fills.append(fill_body(system, 1002, 2002, pnl="7.5", commission="-0.02"))
+                signed_quantity[0] = Decimal(0)
+                third = await recon.full(
+                    "SYSTEM_SOURCE_ACTUAL_QUERY_FULL", boot=True, execute=False
+                )
+                assert third is not None
+                assert source._physical_pass is None
+                assert source._captured_pass is None
+                assert source._owned_jobs is not None
+                assert not source._owned_jobs.uncollected
+                assert desk._native_recon_prepared == {}
+                assert not desk._locks[cover.trade.trade_id].locked()
+
+                def inspect(writer: WriterConnection) -> None:
+                    assert writer is writer_owner._writer
+                    assert writer_owner.audit_connection_is_owned(writer)
+                    assert not writer.transaction_active
+                    audit = AuditLog(writer, clock)
+                    audit.verify()
+                    markers = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq",
+                        ("reconciliation.native.full_pass",),
+                    )
+                    assert len(markers) >= 3
+                    previous_marker, final_marker = markers[-2][0], markers[-1][0]
+                    assert type(previous_marker) is int
+                    assert type(final_marker) is int
+                    marker = audit.payload(final_marker)
+                    assert set(marker) == {
+                        "format",
+                        "native_pass_sha256",
+                        "financial_before_sha256",
+                        "financial_after_sha256",
+                        "position_absence_effects",
+                    }
+                    assert marker["position_absence_effects"] == []
+                    selected = []
+                    for (sequence,) in writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? AND seq>? AND seq<? ORDER BY seq",
+                        ("OMS_SYSTEM_QUERY_ORDER_RECONCILED", previous_marker, final_marker),
+                    ):
+                        assert type(sequence) is int
+                        payload = audit.payload(sequence)
+                        after = payload["after"]
+                        assert type(after) is dict
+                        if after["client_id"] == system.client_id:
+                            selected.append(sequence)
+                    assert len(selected) == 1
+                    row = load_row(
+                        writer,
+                        FillRow,
+                        (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            "2002",
+                        ),
+                        clock,
+                    )
+                    assert row is not None
+                    physical_fill = writer.query(
+                        "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                        "AND symbol=? AND trade_id=?",
+                        (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            "2002",
+                        ),
+                    )
+                    assert len(physical_fill) == 1
+                    fill_sequence = physical_fill[0][0]
+                    assert type(fill_sequence) is int
+                    assert previous_marker < fill_sequence < final_marker
+                    assert row.trade_ref == cover.trade.trade_id
+                    assert row.qty == quantity
+                    assert row.realized_pnl == Decimal("7.5")
+                    assert row.commission == Decimal("-0.02")
+                    snapshots = system_orders_for(journal)
+                    assert snapshots is not None
+                    assert snapshots.current_pending(writer, system).state is OrderState.FILLED
+
+                await asyncio.to_thread(
+                    writer_owner.call, inspect, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                snapshot = await asyncio.to_thread(
+                    store.intents.ownership_snapshot,
+                    RiskBook.LIVE,
+                    inputs.financial.repository._digest,
+                )
+                assert any(row.client_id == system.client_id for row in snapshot.orders)
+                # Actual unresolved policy/effect work is retained; no current
+                # closedB/Root/factory or LIVE acceptance follows this witness.
+                assert not inputs._startup.report.aggregate_open
+            finally:
+                inputs.revoke()
+                try:
+                    await inputs.quiesce()
+                finally:
+                    await owner.reap()
+                    await world.opener.close()
+                    await world.profile.close()
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+
+        asyncio.run(scenario())
+
+
+def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(
+    tmp_path: Path,
+) -> None:
+    """A real legacy row is held; direct DATA never borrows the Engine issuer."""
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with _native_system_actors(settings, risk) as actors:
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                snapshots = system_orders_for(journal)
+                assert snapshots is not None
+                record = system_record(actors.engine)
+                await asyncio.to_thread(journal.reserve, record)
+                repository = NativeReconRepository(
+                    risk.runtime.intents,
+                    snapshots.machine,
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                digest = risk.durable.repository._digest
+
+                def physical(writer: WriterConnection) -> tuple[object, ...]:
+                    assert writer is journal.owner._writer
+                    assert journal.owner.audit_connection_is_owned(writer)
+                    audit = AuditLog(writer, journal.clock)
+                    audit.verify()
+                    return (
+                        audit.head(),
+                        tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+                        tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+                    )
+
+                before = await asyncio.to_thread(
+                    journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                with pytest.raises(
+                    JournalConflictError, match=r"^SYSTEM_ORDER_ORIGINAL_SNAPSHOT_MISSING$"
+                ):
+                    await asyncio.to_thread(
+                        repository._local_census_owned,
+                        RiskBook.LIVE,
+                        VenueId.BINANCE,
+                        digest,
+                        system_journal=journal,
+                    )
+                assert (
+                    await asyncio.to_thread(
+                        journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                    )
+                    == before
+                )
+                assert risk.durable.repository._digest == digest
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("b2_fault", ["none", "write-rollback", "postcommit-cancel"])
+def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, PLR0915 -- Keep actual historical producer, Source passes, private facts and physical custody in one lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, b2_fault: str
+) -> None:
+    """Actual Source QUERY/financial FULL; current factory/LIVE remain held.
+
+    The synthetic peer supplies ordinary private-read business facts. No Source
+    result, plan origin, Cover, TradeRow, signing answer or readiness is donated.
+    """
+    from decimal import Decimal  # noqa: PLC0415
+    from threading import Event  # noqa: PLC0415
+
+    from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+    from trader.adapters.base.sbox_verbs import SboxGateReader, read_request_body  # noqa: PLC0415
+    from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: PLC0415
+    from trader.execution.protection import CloseRole  # noqa: PLC0415
+    from trader.store.repos.base import load_row  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+    from trader.store.repos.recon_runtime import NativeTradeFillCloseData  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import NativeLocalStateSource  # noqa: PLC0415
+    from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+    from trader_domain.exchange_models import OrderKind, Side  # noqa: PLC0415
+    from trader_domain.exec_machine import TradeState  # noqa: PLC0415
+
+    with _historical_system_receiver(tmp_path, monkeypatch) as (world, history):
+        store, inputs = world.risk.runtime, world.inputs
+        writer_owner = store.core_writer
+        assert store.clock is history.clock
+        clock = history.clock
+        record = history.record
+        assert record.client_id is not None
+        assert record.quantity is not None
+        assert record.side is not None
+        price = history.world.intents[0].entry_price
+        assert price is not None
+        orders: list[dict[str, object]] = []
+        fills: list[dict[str, object]] = []
+        signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
+
+        async def scenario() -> None:  # noqa: C901, PLR0915 -- All real owners and every admitted physical job retire here.
+            owner = world.factory.create(world.settings, store)
+            signed_tool: int | None = None
+            fault_tool: int | None = None
+            fault_code: CodeType | None = None
+            committed, release = Event(), Event()
+            unknown_sends: list[CodeType] = []
+            try:
+                await owner.start()
+                world.factory.bind(owner)
+                await inputs.financial.repository.clock_source().probe_once()
+                await inputs.start_execution(owner)
+                assert len(world.lanes) == len(world.engines) == 1
+                actual = world.lanes[0]
+                source, recon = actual.local, actual.recon
+                assert source._system_query is not None
+                assert source._guard_binding is not None
+                assert source._guard_binding_error is None
+                assert type(inputs._startup) is VenueStart
+                assert not inputs._startup.report.aggregate_open
+                reader = recon._reads[record.scope.segment]
+                assert type(reader) is BinanceReconReads
+                gate = reader._reader
+                assert type(gate) is SboxGateReader
+                original_exchange = gate._exchange
+
+                def order_body(original: DispatchRecord, order_id: int) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "symbol": original.instrument.symbol,
+                        "orderId": order_id,
+                        "clientOrderId": original.client_id,
+                        "side": original.side.value,
+                        "type": "MARKET" if original.reduce_only else "LIMIT",
+                        "timeInForce": "IOC",
+                        "status": "FILLED",
+                        "origQty": str(original.quantity),
+                        "executedQty": str(original.quantity),
+                        "price": "0" if original.reduce_only else str(price),
+                        "avgPrice": str(price),
+                        "reduceOnly": original.reduce_only,
+                        "closePosition": False,
+                        "positionSide": "BOTH",
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "updateTime": clock.now_utc_ns() // 1_000_000,
+                    }
+
+                def fill_body(
+                    original: DispatchRecord,
+                    order_id: int,
+                    trade_id: int,
+                    *,
+                    pnl: str,
+                    commission: str,
+                ) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "id": trade_id,
+                        "orderId": order_id,
+                        "symbol": original.instrument.symbol,
+                        "side": original.side.value,
+                        "qty": str(original.quantity),
+                        "price": str(price),
+                        "quoteQty": str(original.quantity * price),
+                        "commission": commission,
+                        "commissionAsset": "USDT",
+                        "realizedPnl": pnl,
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "buyer": original.side is Side.BUY,
+                        "maker": False,
+                    }
+
+                orders.append(order_body(record, 1001))
+                fills.append(fill_body(record, 1001, 2001, pnl="0", commission="0.01"))
+
+                async def exchange(
+                    request: GateReadRequest, body: bytes, deadline_ns: int
+                ) -> GateOutcome:
+                    assert body == read_request_body(request)
+                    assert clock.monotonic_ns() < deadline_ns
+                    result: object
+                    if request.read_id == "BN-UM-R-ALL-ORDERS":
+                        result = orders
+                    elif request.read_id == "BN-UM-R-OPEN-ORDERS":
+                        result = []
+                    elif request.read_id == "BN-UM-R-USER-TRADES":
+                        result = fills
+                    elif request.read_id == "BN-UM-R-ORDER":
+                        params = dict(request.params)
+                        matched = [
+                            row
+                            for row in orders
+                            if str(row["orderId"]) == params.get("orderId")
+                            or row["clientOrderId"] == params.get("origClientOrderId")
+                        ]
+                        if not matched:
+                            return sent(
+                                request.request_id,
+                                {"code": -2013, "msg": "Order does not exist"},
+                                400,
+                            )
+                        assert len(matched) == 1
+                        result = matched[0]
+                    elif request.read_id == "BN-UM-R-POSITION-RISK":
+                        row = _position_facts_body(record.instrument.symbol)
+                        row.update(
+                            positionAmt=str(signed_quantity[0]),
+                            entryPrice=str(price) if signed_quantity[0] else "0",
+                            markPrice=str(price),
+                            unRealizedProfit="0",
+                            notional=str(signed_quantity[0] * price),
+                            updateTime=clock.now_utc_ns() // 1_000_000,
+                        )
+                        result = [row]
+                    else:
+                        return await original_exchange(request, body, deadline_ns)
+                    world.requests.append(request.read_id)
+                    return sent(request.request_id, result)
+
+                # Only the external peer seam changes. Original Source/read
+                # parser, pass receipts, OMS and physical callbacks all run.
+                monkeypatch.setattr(gate, "_exchange", exchange)
+                first = await recon.full(
+                    "SYSTEM_SOURCE_PRIMARY_QUERY_FILL", boot=True, execute=False
+                )
+                assert first is not None
+                signed_code = SignedVenueClient.write.__code__
+
+                def lose_write_observation(actual_code: CodeType, _offset: int) -> None:
+                    assert actual_code is signed_code
+                    unknown_sends.append(actual_code)
+                    # A real exception after original TX2; only the original
+                    # dispatcher classifies it and the original Desk acts on it.
+                    raise OSError("declared post-TX2 observation loss")
+
+                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                assert available
+                signed_tool = available[0]
+                sys.monitoring.use_tool_id(signed_tool, "source-b2-original-write-loss")
+                sys.monitoring.register_callback(
+                    signed_tool, sys.monitoring.events.PY_START, lose_write_observation
+                )
+                sys.monitoring.set_local_events(
+                    signed_tool, signed_code, sys.monitoring.events.PY_START
+                )
+                second = await recon.full(
+                    "SYSTEM_SOURCE_ORIGINAL_FIRST_COVER", boot=True, execute=False
+                )
+                assert second is not None
+                desk = source._desks[record.scope]
+                covers = desk.covers()
+                assert len(covers) == 1
+                cover = covers[0]
+                assert cover.binding.intent_id == record.key.intent_id
+                assert cover.trade.entry_client_id == record.client_id
+                assert cover.trade.filled_quantity == record.quantity
+                assert cover.trade.first_fill_mono_ns is not None
+                assert cover.trade.reduced_quantity == 0
+                assert desk._checkpoint_owner is source
+                quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+                original_first = cover.trade.first_fill_mono_ns
+                original_deadline = cover.trade.protection_deadline_mono_ns
+                await desk.emergency(cover.trade.trade_id, CloseRole.KILL)
+                before_trade = cover.trade
+                assert before_trade.state in {TradeState.CLOSING, TradeState.UNKNOWN}
+                flight = cover.closing
+                assert flight is not None
+                journal = world.engines[0]._journal
+                assert type(journal) is DbJournal
+
+                def original_closing_record() -> DispatchRecord:
+                    records = tuple(journal.record(key) for key in journal.load_keys())
+                    selected = tuple(
+                        row
+                        for row in records
+                        if row is not None
+                        and row.client_id == flight.client_id
+                        and row.kind is OrderKind.ORDER
+                        and row.reduce_only
+                        and row.trade_id == cover.trade.trade_id
+                    )
+                    assert len(selected) == 1
+                    return selected[0]
+
+                system = await asyncio.to_thread(original_closing_record)
+                assert await asyncio.to_thread(journal.dispatch_state, system.key) in {
+                    "SENT",
+                    "UNKNOWN",
+                }
+                assert system.side is not cover.trade.entry_side
+                assert unknown_sends
+                sys.monitoring.set_local_events(signed_tool, signed_code, 0)
+                sys.monitoring.register_callback(signed_tool, sys.monitoring.events.PY_START, None)
+                sys.monitoring.free_tool_id(signed_tool)
+                signed_tool = None
+
+                def native_rows(writer: WriterConnection) -> tuple[object, ...]:
+                    assert writer is writer_owner._writer
+                    assert writer_owner.audit_connection_is_owned(writer)
+                    rows = tuple(
+                        tuple(writer.query(query))
+                        for query in (
+                            'SELECT * FROM "order" ORDER BY client_id',
+                            "SELECT * FROM fill ORDER BY trade_id",
+                            "SELECT * FROM dispatch ORDER BY dk",
+                            'SELECT * FROM "position" ORDER BY book,venue_id,venue,symbol',
+                            (
+                                "SELECT seq FROM audit_log WHERE "
+                                "action='reconciliation.native.full_pass' ORDER BY seq"
+                            ),
+                        )
+                    )
+                    return (
+                        *rows,
+                        source._financial_store._read(writer),
+                        tuple(
+                            writer.query(
+                                "SELECT seq,action,row_hash FROM audit_log WHERE action IN "
+                                "('OMS_SYSTEM_QUERY_FILL_RECORDED','OMS_SYSTEM_QUERY_ORDER_RECONCILED',"
+                                "'execution.native.trade_close.pending','protection.native.cover') "
+                                "ORDER BY seq"
+                            )
+                        ),
+                    )
+
+                before_rows = await asyncio.to_thread(
+                    writer_owner.call, native_rows, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                orders.append(order_body(system, 1002))
+                fills.append(fill_body(system, 1002, 2002, pnl="7.5", commission="-0.02"))
+                signed_quantity[0] = Decimal(0)
+                if b2_fault != "none":
+                    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                    assert available
+                    fault_tool = available[0]
+                    sys.monitoring.use_tool_id(fault_tool, "source-b2-physical-control")
+                if b2_fault == "write-rollback":
+                    fault_code = NativeReconRepository._trade_fill_close_checkpoint_pending.__code__
+
+                    def fail_original_write(actual_code: CodeType, _offset: int) -> None:
+                        assert actual_code is fault_code
+                        raise RuntimeError("declared B2 physical rollback")
+
+                    assert fault_tool is not None
+                    sys.monitoring.register_callback(
+                        fault_tool, sys.monitoring.events.PY_START, fail_original_write
+                    )
+                    sys.monitoring.set_local_events(
+                        fault_tool, fault_code, sys.monitoring.events.PY_START
+                    )
+                    with pytest.raises(RuntimeError, match=r"^declared B2 physical rollback$"):
+                        await recon.full("SYSTEM_SOURCE_B2_ABORT", boot=True, execute=False)
+                    assert (
+                        await asyncio.to_thread(
+                            writer_owner.call,
+                            native_rows,
+                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        )
+                        == before_rows
+                    )
+                    assert cover.trade.state is not TradeState.CLOSED
+                    assert cover.trade.reduced_quantity == 0
+                    assert source._observation_failed
+                    return
+                if b2_fault == "postcommit-cancel":
+                    fault_code = NativeLocalStateSource._publish_full_owned.__code__
+
+                    def hold_after_commit(
+                        actual_code: CodeType, _offset: int, _result: object
+                    ) -> None:
+                        assert actual_code is fault_code
+                        committed.set()
+                        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+                    assert fault_tool is not None
+                    sys.monitoring.register_callback(
+                        fault_tool, sys.monitoring.events.PY_RETURN, hold_after_commit
+                    )
+                    sys.monitoring.set_local_events(
+                        fault_tool, fault_code, sys.monitoring.events.PY_RETURN
+                    )
+                    observer = asyncio.create_task(
+                        recon.full("SYSTEM_SOURCE_B2_CANCEL", boot=True, execute=False)
+                    )
+                    assert await asyncio.to_thread(
+                        committed.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                    )
+                    assert desk._locks[cover.trade.trade_id].locked()
+                    assert cover.trade.state is not TradeState.CLOSED
+                    # A separate original Writer observation sees real COMMIT
+                    # before the Source loop may install its final image.
+                    assert (
+                        await asyncio.to_thread(
+                            writer_owner.call,
+                            native_rows,
+                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        )
+                        != before_rows
+                    )
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                    completion = source._algo_completion
+                    assert completion is not None
+                    release.set()
+                    await asyncio.shield(completion)
+                else:
+                    assert b2_fault == "none"
+                    third = await recon.full(
+                        "SYSTEM_SOURCE_B2_ACTUAL_FULL", boot=True, execute=False
+                    )
+                    assert third is not None
+                assert cover.trade.state is TradeState.CLOSED
+                assert cover.trade.reduced_quantity == quantity
+                assert cover.trade.first_fill_mono_ns == original_first
+                assert cover.trade.protection_deadline_mono_ns == original_deadline
+                pending = await asyncio.to_thread(
+                    source._native._trade_close_pending_owned,
+                    RiskBook.LIVE,
+                    record.scope.venue_id,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                completed = tuple(
+                    item for item in pending if item.data.image.trade_id == cover.trade.trade_id
+                )
+                assert len(completed) == 1
+                assert type(completed[0].data) is NativeTradeFillCloseData
+                assert completed[0].data.after == cover.trade
+                assert completed[0].data.references
+                assert completed[0].data.fills.fills[0].client_id == system.client_id
+                assert source._physical_pass is None
+                assert source._captured_pass is None
+                assert source._owned_jobs is not None
+                assert not source._owned_jobs.uncollected
+                assert desk._native_recon_prepared == {}
+                assert not desk._locks[cover.trade.trade_id].locked()
+
+                def inspect(writer: WriterConnection) -> None:
+                    assert writer is writer_owner._writer
+                    assert writer_owner.audit_connection_is_owned(writer)
+                    assert not writer.transaction_active
+                    audit = AuditLog(writer, clock)
+                    audit.verify()
+                    markers = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq",
+                        ("reconciliation.native.full_pass",),
+                    )
+                    assert len(markers) >= 3
+                    previous_marker, final_marker = markers[-2][0], markers[-1][0]
+                    assert type(previous_marker) is int
+                    assert type(final_marker) is int
+                    marker = audit.payload(final_marker)
+                    assert set(marker) == {
+                        "format",
+                        "native_pass_sha256",
+                        "financial_before_sha256",
+                        "financial_after_sha256",
+                        "position_absence_effects",
+                    }
+                    assert marker["position_absence_effects"] == []
+                    selected = []
+                    for (sequence,) in writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? AND seq>? AND seq<? ORDER BY seq",
+                        ("OMS_SYSTEM_QUERY_ORDER_RECONCILED", previous_marker, final_marker),
+                    ):
+                        assert type(sequence) is int
+                        payload = audit.payload(sequence)
+                        after = payload["after"]
+                        assert type(after) is dict
+                        if after["client_id"] == system.client_id:
+                            selected.append(sequence)
+                    assert len(selected) == 1
+                    row = load_row(
+                        writer,
+                        FillRow,
+                        (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            "2002",
+                        ),
+                        clock,
+                    )
+                    assert row is not None
+                    physical_fill = writer.query(
+                        "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                        "AND symbol=? AND trade_id=?",
+                        (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            "2002",
+                        ),
+                    )
+                    assert len(physical_fill) == 1
+                    fill_sequence = physical_fill[0][0]
+                    assert type(fill_sequence) is int
+                    assert previous_marker < fill_sequence < final_marker
+                    assert row.trade_ref == cover.trade.trade_id
+                    assert row.qty == quantity
+                    assert row.realized_pnl == Decimal("7.5")
+                    assert row.commission == Decimal("-0.02")
+                    snapshots = system_orders_for(journal)
+                    assert snapshots is not None
+                    assert snapshots.current_pending(writer, system).state is OrderState.FILLED
+
+                await asyncio.to_thread(
+                    writer_owner.call, inspect, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                snapshot = await asyncio.to_thread(
+                    store.intents.ownership_snapshot,
+                    RiskBook.LIVE,
+                    inputs.financial.repository._digest,
+                )
+                assert any(row.client_id == system.client_id for row in snapshot.orders)
+                # Actual unresolved policy/effect work is retained; no current
+                # closedB/Root/factory or LIVE acceptance follows this witness.
+                assert not inputs._startup.report.aggregate_open
+            finally:
+                release.set()
+                if signed_tool is not None:
+                    sys.monitoring.set_local_events(
+                        signed_tool, SignedVenueClient.write.__code__, 0
+                    )
+                    sys.monitoring.register_callback(
+                        signed_tool, sys.monitoring.events.PY_START, None
+                    )
+                    sys.monitoring.free_tool_id(signed_tool)
+                if fault_tool is not None:
+                    if fault_code is not None:
+                        sys.monitoring.set_local_events(fault_tool, fault_code, 0)
+                    sys.monitoring.register_callback(
+                        fault_tool, sys.monitoring.events.PY_START, None
+                    )
+                    sys.monitoring.register_callback(
+                        fault_tool, sys.monitoring.events.PY_RETURN, None
+                    )
+                    sys.monitoring.free_tool_id(fault_tool)
+                inputs.revoke()
+                try:
+                    await inputs.quiesce()
+                finally:
+                    await owner.reap()
+                    await world.opener.close()
+                    await world.profile.close()
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+
+        asyncio.run(scenario())

@@ -1,0 +1,317 @@
+{
+  "utc": "2026-11-08T12:33:10.240515+00:00",
+  "owner": "E11 / e11_takeover READONLY preflight; Root final implementation owner",
+  "status": "SOURCE_CONTRACT_PROPOSED_NOT_IMPLEMENTED; first missing native S9 fact issuance plus state publication identified",
+  "claim_sha256": "5d5b19cad916f41b9237a355d43732c878aa5a0f390360e72447c1a527733b21",
+  "initial_map_sha256": "6c02d8fe490cab6ff6c543a8d04f6531150488ec0a19f9cafbe5ae95bfd1a7fc",
+  "paper_pin": "940a3edd45369470cb6190a81b5056c604e79cdb",
+  "clock_pin": "4acde1dc5c876749d0cdc57fb98ab7cf7064f93b",
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "clauses": [
+      "S9 lines911-916: chained records AND reconciled state; durable UNRESTORED until actual restore; midnight history; PAPER automatic resume",
+      "Section8 lines997-1000: separate paper.db, original durable P4 state restored from paper.db",
+      "AM5: Core cannot acquire exchange write authority; this proposal is original local PAPER publication only"
+    ]
+  },
+  "measured_source_gap": [
+    {
+      "node": "NativePaperRiskRepository.commit_state_events",
+      "lines": [
+        1624,
+        1626
+      ],
+      "fact": "Always raises InvalidCommit requiring owned asynchronous source; there is no native state-work kind. READ/DECISION/EXPIRY only at987-990."
+    },
+    {
+      "node": "NativePaperRiskRepository.apply_lifecycle",
+      "lines": [
+        1618,
+        1622
+      ],
+      "fact": "Reservation-ledger lifecycle; enabling it does not implement RiskState S9. Existing asynchronous expiry already uses original expire/_lifecycle_unit."
+    },
+    {
+      "node": "RecordBookRestore",
+      "file": "src/trader/recon/recovery.py",
+      "lines": [
+        279,
+        306
+      ],
+      "fact": "Original callback-based orchestration and pure restore_book exist. No actual src construction/composition found in immutable source. Caller load/facts/commit callbacks and BookFacts.reconciled bool are not native issuer authority."
+    },
+    {
+      "node": "encode_native_paper_genesis",
+      "lines": [
+        524,
+        588
+      ],
+      "fact": "Actual verified fresh financial GR1 creates durable venue+aggregate RiskState.start UNRESTORED in ROOT, revision0/audit GENESIS_HASH. It deliberately is not S9 and has no RiskStateRecord yet."
+    }
+  ],
+  "original_algorithm_reuse": [
+    {
+      "node": "restore_book",
+      "file": "src/trader/recon/recovery.py",
+      "lines": [
+        231,
+        270
+      ],
+      "contract": "StateTransition + BookFacts -> StateTransition. Refuses backward time/unknown income class/wrong asset; preserves ENGINE_FAULT/trips/counters; original same-day re-marking and midnight income windows."
+    },
+    {
+      "node": "establish_restored",
+      "file": "src/trader_domain/risk_state.py",
+      "lines": [
+        1152,
+        1167
+      ],
+      "contract": "Requires clean genuine reconciliation/current UTC day; no checksum of UNRESTORED placeholder. Do not invoke it on a caller assertion."
+    },
+    {
+      "node": "restore_state / transition_records",
+      "file": "src/trader_domain/risk_state.py",
+      "lines": [
+        1171,
+        1209
+      ],
+      "contract": "Original verified saved-record restore and event/state chain. For initial ROOT use only actual replayed verified GR1 baseline, not a manufactured saved RiskStateRecord passed through from_record as proof."
+    },
+    {
+      "node": "_unit_records",
+      "file": "src/trader/risk/resume.py",
+      "lines": [
+        313,
+        334
+      ],
+      "contract": "All events precede ALL state records in one chain. Sequential transition_records per multiple scopes would interleave events/states; preserve original state-audit ordering."
+    },
+    {
+      "node": "_state_audit / _states / _trip_events",
+      "file": "src/trader/risk/memory_store.py",
+      "lines": [
+        989,
+        1097
+      ],
+      "contract": "Reuse these pure original validators and original candidate-root semantics; exact one state record per updated actual configured slot, correct audit prefix, every trip change audited. Do not instantiate Memory/Durable repository or copy its identity."
+    }
+  ],
+  "actual_authority_available": [
+    {
+      "node": "NativePaperFinancialSource._RuntimeBinding / _bound / _venue",
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "lines": [
+        [
+          185,
+          198
+        ],
+        [
+          759,
+          782
+        ],
+        [
+          805,
+          834
+        ]
+      ],
+      "fact": "Original constructor registry binds actual once-open Runtime/PaperRepository/Core configuration/SystemClock/policy and actual constructed PaperVenue instances/inputs. This is available native provenance; a DTO/type name is not."
+    },
+    {
+      "node": "NativePaperFinancialSource.bootstrap",
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "lines": [
+        449,
+        536
+      ],
+      "fact": "Actual loop Task owns construction, registers each original PaperVenue, commits original GENESIS and installs saved state. Binding.task is cleared afterwards; S9 needs its OWN explicitly retained actual work/Task scope, not borrowed bootstrap flag."
+    },
+    {
+      "node": "PaperVenue._genesis / _read",
+      "file": "src/trader/adapters/paper/venue.py",
+      "lines": [
+        [
+          227,
+          303
+        ],
+        [
+          1117,
+          1138
+        ]
+      ],
+      "fact": "Actual local PAPER read reloads original current SQL via closed Source latest/install. It is not an independent exchange or a new risk engine. Metadata can authenticate these actual bound instances; original per-Venue locks must be retained while comparing/staging their state."
+    },
+    {
+      "node": "PaperRepository.native_flat_history / _check_native_flat_history",
+      "file": "src/trader/store/repos/paper.py",
+      "lines": [
+        [
+          527,
+          577
+        ],
+        [
+          579,
+          594
+        ]
+      ],
+      "fact": "ONE original same-Writer off-loop committed census verifies audit/mirrors/full declared scope/economic+risk pair. Private registry authenticates actual object AND writer/fingerprint; copied history grants nothing."
+    },
+    {
+      "node": "NativePaperFinancialSource._pristine_history",
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "lines": [
+        849,
+        912
+      ],
+      "fact": "Existing exact GENESIS-only transition and zero position/order/fill/income/budget/principal/flow checks provide a useful ORIGINAL zero-obligation baseline. This helper alone is not a completed S9 receipt; risk machine/root/states/whole local actor scope and original currentness must also be checked."
+    },
+    {
+      "node": "PaperRepository.restore_native_risk / PaperRiskRepository.restore_snapshot / capture_source",
+      "file": "src/trader/store/repos/paper.py + paper_risk.py",
+      "lines": [
+        [
+          1623,
+          1670
+        ],
+        [
+          804,
+          843
+        ]
+      ],
+      "fact": "Actual complete verified risk replay/current economic pair already available on original Writer. Public NativePaperSource(V2) is calculation DATA; actual registry/task/owner and current root must remain inside retained work."
+    }
+  ],
+  "minimal_bounded_contract": {
+    "entry": "PROPOSED NativePaperRuntime.restore_initial_risk_async() -> tuple[RiskState, ...] (detached result only). No caller state, BookFacts, prepared unit, reconciled bool, arbitrary timestamp, callback, scope list or READY flag.",
+    "genuine_issuer": "A private Source method, captured ORIGINAL in defining module, authenticates SAME runtime/paper/Core-generation/Clock/policy and COMPLETE bound original venue set; takes actual current Task and deterministic original venue locks, checks actual saved state against same-Writer fresh history. It issues one immutable private S9 cut, bound actual Source/Runtime/native Risk owner/root/stamp/Task/Clock/census fingerprint and exact bodies. The private registry is authority, not cut contents.",
+    "first_supported_facts": "Strict initial pristine same-UTC-day post-GR1 only: all declared original local PAPER scopes have exactly verified GENESIS state; no order/dispatch/cash hold/reservation/fill/income/position/settlement/pending scope/other publication or unobserved physical debt; actual replayed risk graph still matches actual GR1 predecessor. Existing _pristine_history is necessary, not sufficient. Derive zero unrealized/income from the COMPLETE actual census; never infer absence from missing data.",
+    "equity": "Use actual verified original financial cut/policy/projection and original exact money conversions used by GR1, under proven pristine equality. Venue seed wallet*original accounting-unit price and aggregate native_paper_projection.reference_equity must agree with actual paired ledger. This is the retained USDT virtual-seed accounting convention, not observed FX/depeg or per-instrument duplicated funding. No new USD/capital/leverage numbers.",
+    "calculation": "Native-only pure preparation takes actual immutable before-root + authenticated cut DATA and calls ORIGINAL restore_book(StateTransition(actual verified replayed GR1 state), facts=actual derived facts) for every original configured venue+aggregate. Build original event-first/state-last records from actual audit head; run original _state_audit/_states/_trip_events and original STEP encoding. Do not invent a saved record just to turn UNRESTORED into RESTORED.",
+    "work": "Add STATE_EVENTS (or S9 specifically) to actual existing NativePaperWorkKind/capture/result union. Private repository async entry accepts ONLY original once-issued S9 witness tied same Task/root and original publisher; public sync commit_state_events/apply_lifecycle remain fail-closed. Do not expose a generic public PreparedStateEvents grant.",
+    "publish": "Extend actual PaperRepository._publish_native_decision existing closed dispatcher for S9 work. Revalidate genuine source metadata before worker and actual writer/census fingerprint/current risk+economic predecessor/clock/current work inside SAME original FULL. No Core/observer wait inside Paper FULL. Original PaperRiskEvent LIFECYCLE + STEP supports it already; append exact sealed RiskStateRecords and matching publication in SAME FULL. No schema/codecs/second ledger required.",
+    "physical_truth": "Use existing successful transaction-exit NativePaperPhysicalCommit issuance/_account_physical before fallible replay/postcheck. Cancellation can remove observer permission but must not erase actual FULL/accounting. Original retained job quiesce/reap owns physical work. Only actual committed/replayed root is installed; no speculative state swap.",
+    "return": "Return detached original states/result after actual physical receipt/currentness; missing/timeout/cancel/foreign/stale proof does not claim RESTORED. A successfully committed state remains real history if observer later refuses; startup remains held until actual current composition accepts it.",
+    "stage_boundary": "This producer does not mark VenueStart S3-S8 complete or bypass original aggregate-registry/type barrier. Default native startup must call it only after genuine complete local-paper reconciliation/no-protection-obligation proof; original VenueStart report is a consumer, not issuer. Any non-pristine history, prior activity, unknown midnight fact, missing actor or outstanding physical job stays explicit HELD/OPEN."
+  },
+  "proposed_file_node_lease_for_root": [
+    {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "nodes": [
+        "ONE private genuine initial-S9 issuer/currentness/once-consumption helper plus defining-original capture",
+        "Existing _RuntimeBinding additive issuance tracking if required"
+      ],
+      "preserve": "Existing bootstrap/genesis/capture/funding/economic math and _pristine_history bodies unchanged unless specific causal need."
+    },
+    {
+      "file": "src/trader/risk/native_paper.py",
+      "nodes": [
+        "private S9 cut/calculation and original-validator-based pure preparation",
+        "NativePaperWorkKind/work capture/check result union exact additive S9",
+        "private restore-initial async publication analogous actual expiry custody"
+      ],
+      "preserve": "Existing decision/expiry/legacy public refusals, original backend registry/class/function census and physical accounting."
+    },
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "nodes": [
+        "Existing _publish_native_decision S9 branch only + exact original work/census validation"
+      ],
+      "preserve": "All original same-Writer FULL, audit/outbox/financial pair/receipt/custody; no copied reducer or Core wait."
+    },
+    {
+      "file": "src/trader/sys/service/paper_runtime.py",
+      "nodes": [
+        "ONE public closed initial-S9 caller and exact native calculation result acceptance"
+      ],
+      "preserve": "Same actual retained worker/job/pool/physical drain and Runtime lifetime; no new loop."
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_fresh_bootstrap.py (or one newly claimed whole native S9 module)",
+      "nodes": [
+        "Genuine GR1-to-S9 positive + closed source/currentness/physical refusal controls"
+      ],
+      "preserve": "Reuse exact genuine funding/Source/Core/Writer construction; no fake RESTORED/Guard/Memory. Root selects explicit test lease."
+    }
+  ],
+  "native_recipe_not_run": {
+    "prerequisite": "First obtain actual successful genuine GR1 case on existing prepared source201c; old ba5/90e failures remain historical. Native6/edge5/clock/whole phase not implied.",
+    "positive": [
+      "Real SystemClock, actual paired Source+Core/Config+Paper Writer from existing genuine-wire fixture; actual calibration and RISK_LISTING BEFORE Hub.start ordering retained. Functional DB waits remain unified30s; no product budget change.",
+      "Open actual Runtime once; prove original same-paper GENESIS financial/risk audit/outbox/cash root complete and all original initial RiskStates UNRESTORED.",
+      "Call original new Runtime S9 caller on same actual actor Task; assert original per-venue+aggregate RESTORED only after one real FULL and exact ordered sealed state records + matching LIFECYCLE/STEP outbox. Economic event/cut/one-pool balance unchanged; no OMS/order/fill/send side effect.",
+      "Close/reopen actual paper.db under original same-Writer native replay, verify exact state chain/counters/trips/day ledger/revision retained. This is bounded initial S9; ENTRY/ACTIVE/startup flags remain held unless their own genuine producers run."
+    ],
+    "refusals": [
+      "Copied cut/history, foreign Runtime/PaperWriter/SystemClock/Task/Core generation or swapped original callbacks: reject before writer effect/donor callback.",
+      "Missing declared actor or changed original Venue inputs/current SQL root/fingerprint: UNKNOWN/held, no state/publication/audit append.",
+      "Non-pristine order/fill/reservation/cashhold/income/dispatch/protection obligation or midnight-unknown facts: hold explicitly; never substitute empty tuple, zero PnL, present boot or current seed.",
+      "Cancellation before FULL: no effect; cancellation after actual successful FULL: original accounting/receipt/reap and exact persisted state survive, no fake observer ACK.",
+      "Actual held Writer with real SystemClock: caller Core remains responsive, owned worker/physical custody drains; no long on-loop property getter.",
+      "Real rollback between state-record append and publication: no partial record/outbox/root installation; retry uses exact current original CAS."
+    ]
+  },
+  "remaining_open": [
+    "General nonempty PAPER state restoration and income/current-mark/midnight fact producer; do not claim fresh initial slice closes it.",
+    "Actual PAPER dispatch/ENTRY machine, prepared actor/Task admission, ACTIVE config/current fee/risk execution contract and final Source/Clock/default factory remain their original owned prerequisites.",
+    "Current source/native architecture/H1-H5/whole-gate/independent integrated review/verified merge/router deployment and full Phase5/6 acceptance."
+  ],
+  "limits": [
+    "READONLY source inspection only; no target imports/product execution/test/native/Docker/router/install.",
+    "All new API/node names are an implementation proposal, not delivered source or acquired authority.",
+    "No native S9 proof/phase completion inferred from existing 22 flat/profile31/SYSTEM1332/funding44 bounded passes."
+  ],
+  "source_pins": {
+    "src/trader/risk/native_paper.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "f8b3e40b519cc72f21709ab0ddf0763ee8ecab6936ab8d0ca69ecd68700ec1ef"
+    },
+    "src/trader/risk/memory_store.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655"
+    },
+    "src/trader/risk/resume.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "b9e00af9b28d59eaa638b2d131cd6c73475abc9f488042b8f887ec52d885687d"
+    },
+    "src/trader/recon/recovery.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6"
+    },
+    "src/trader_domain/risk_state.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "0797ee10ea935f3bb3cb79c9cf009bb296ab557aa5260a82fb5be829f9d9fe1a"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b"
+    },
+    "src/trader_domain/paper_financial.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4"
+    },
+    "src/trader/store/repos/paper.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "f360d0ac7d0cdf4a94d906b38daa9876352ff6fc52a378a2413f42b7ffa04687"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "b3f76fe684e4afdbe5fb469959722780d5b15509bc6a3bdf4bdd4e02eaab1863"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "01230da2b1f0119fc05fc30e7df2319291366c457f3cb13bc7f69647dfd40565"
+    },
+    "src/trader/sys/venues/start.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1"
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+      "sha256": "ff2e06cd9781a55bcc5bede9f2bd4452ce1a2c9c520e8568550690107bace46c"
+    }
+  }
+}

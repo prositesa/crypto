@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-genesis1-order201c",
+ "label": "ROOT-GENESIS1-ORDER201C-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GENESIS1-ORDER201C-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-08T12:55:12Z",
+  "head": "201c02504eb95fd88b16a7715120713a1aed4e35",
+  "tree": "c5ab2ed4bafb68976cab69984cdb29d326cc7f5a",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "9da2723318bd018c8b019aba62d100b56280f85fbaf9e206eb5da21098f3d6db"
+ },
+ "after": {
+  "utc": "2026-11-08T12:56:54Z",
+  "head": "201c02504eb95fd88b16a7715120713a1aed4e35",
+  "tree": "c5ab2ed4bafb68976cab69984cdb29d326cc7f5a",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "9da2723318bd018c8b019aba62d100b56280f85fbaf9e206eb5da21098f3d6db"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "RED ROOT-GENESIS1-ORDER201C-ARM: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/ROOT-GENESIS1-ORDER201C-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

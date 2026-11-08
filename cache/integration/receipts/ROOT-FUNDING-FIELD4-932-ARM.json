@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-funding-field4-932",
+ "label": "ROOT-FUNDING-FIELD4-932-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FUNDING-FIELD4-932-ARM",
+  "--",
+  "tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:12:45Z",
+  "head": "932b93b36aa28d36623fb1d3f59b081c28fa1d5d",
+  "tree": "c83e78cdd385039fac3f3f39f26eb4cf550e26d3",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "2bb589359e3eaf7a59a4828e5d10c4e91ad7bd966411b09116e03fc7f3bee448"
+ },
+ "after": {
+  "utc": "2026-11-08T13:13:52Z",
+  "head": "932b93b36aa28d36623fb1d3f59b081c28fa1d5d",
+  "tree": "c83e78cdd385039fac3f3f39f26eb4cf550e26d3",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "2bb589359e3eaf7a59a4828e5d10c4e91ad7bd966411b09116e03fc7f3bee448"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter[constructor-_bundle]",
+  "  - new pytest failed in leg A: tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter[constructor-_hub]",
+  "  - new pytest failed in leg A: tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter[current-_bundle]",
+  "  - new pytest failed in leg A: tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter[current-_hub]",
+  "RED ROOT-FUNDING-FIELD4-932-ARM: router pytest-A: 5 strict finding(s); pytest-A {'failed': 4}; .cache/linux-gate/ROOT-FUNDING-FIELD4-932-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

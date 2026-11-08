@@ -1,0 +1,18 @@
+{
+  "grade": "PROPOSED_NATIVE_SCOPE_ONLY_NO_LAUNCH_AUTHORITY",
+  "source": "2ef10fc81800dd0a4bb853a493a81e55327d7ec4",
+  "carrier": "694d22475b17cc8316ee1c39c64592c4b4598eeb",
+  "exact_literal_tuple": [
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]"
+  ],
+  "case_count": 3,
+  "order": "KEYS then STATE then legacy NEVER_SENT; all genuine metadata-loan journal500 subjects, original functional setup30s",
+  "independence": "No original reducing SYSTEM submit/STP builder needed. Legacy CANCEL_ENTRY row remains DATA/no V2 issuance, acquired through original actual service RECORD return. Old restart8 remains separate UNRUN dependent on original Engine seed.",
+  "target": "Actual native worker returns original DB_WRITE_FAILED after500 while actual original Writer callback held; census/call/Task preserved. Actual reaper queues original sameWriter barrier, physical false/native notclosed. Release callback, original SQL or FULL completes, barrier retires exact metadata; NEVER_SENT row truly NOT_SENT.",
+  "guards": "Frozen source/current PG159/import32/statics5/AST literals captured. Official wrapper source/index/archive/image and physical before/after guards required. No source edits during native; strict no skips/deselection; preserve first actual failure.",
+  "ready_sha256": "85ccd035a61c172dd73b15284950d5f0da4aaefb051e419db0027c10856cd3f0",
+  "review": "Root original2b8 OPEN1; same integrated current review pending",
+  "native": "UNRUN/HOLD Claude; Root resource coordination required"
+}

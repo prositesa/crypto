@@ -1,0 +1,32 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7c",
+ "label": "TRAIN7C-bc3d37391",
+ "command": [
+  "scripts/linux_gate.py",
+  "gate",
+  "--label",
+  "TRAIN7C-bc3d37391"
+ ],
+ "before": {
+  "utc": "2026-11-08T11:15:54Z",
+  "head": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+  "tree": "e7146acbee59ea293c751e63d252979e0a5b0569",
+  "status_porcelain": [],
+  "tracked_files": 2473,
+  "tracked_index_sha256": "26d606a112b5f8b2c698bff398c37dcf5e2c83db19542a0fc55ed262728b68b8"
+ },
+ "after": {
+  "utc": "2026-11-08T13:56:58Z",
+  "head": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+  "tree": "e7146acbee59ea293c751e63d252979e0a5b0569",
+  "status_porcelain": [],
+  "tracked_files": 2473,
+  "tracked_index_sha256": "26d606a112b5f8b2c698bff398c37dcf5e2c83db19542a0fc55ed262728b68b8"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "RED TRAIN7C-bc3d37391: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 56543, 'skipped': 1}; pytest-A {'passed': 56544, 'skipped': 1}; .cache/linux-gate/TRAIN7C-bc3d37391/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

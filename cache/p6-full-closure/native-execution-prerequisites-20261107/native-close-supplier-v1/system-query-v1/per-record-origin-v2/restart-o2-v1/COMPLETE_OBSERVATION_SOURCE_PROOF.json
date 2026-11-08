@@ -1,0 +1,78 @@
+{
+  "utc": "2026-11-08T12:23:54.745531+00:00",
+  "base": "a8293f4cc",
+  "grade": "SOURCE_STATIC_ONLY_NATIVE_UNRUN",
+  "files": {
+    "src/trader/store/repos/system_orders.py": {
+      "sha256": "0f1ba5fa66d182a78cbdb55937db41d45af3c09279aee6d1d66f7f5cb323716a",
+      "changed_original_nodes": [
+        "SystemOrderSnapshots.__init__",
+        "SystemOrderSnapshots.reap_origins",
+        "SystemOrderSnapshots.recovery_reads"
+      ],
+      "all_other_original_nodes_exact": true,
+      "original_node_count": 40,
+      "added_nodes": [
+        "SystemOrderSnapshots._observation_identity",
+        "SystemOrderSnapshots.begin_observation",
+        "SystemOrderSnapshots.capture_observation",
+        "SystemOrderSnapshots.finish_observation",
+        "SystemOrderSnapshots.observe_observation",
+        "SystemOrderSnapshots.record_observation_return"
+      ]
+    },
+    "src/trader/store/journal_db.py": {
+      "sha256": "0e0362c255e35cf972e4a3b56d744358dcf0bef0ab330931b4337acfab208d36",
+      "changed_original_nodes": [
+        "DbJournal.dispatch_state",
+        "DbJournal.load_keys",
+        "DbJournal.never_sent"
+      ],
+      "all_other_original_nodes_exact": true,
+      "original_node_count": 29,
+      "added_nodes": []
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "sha256": "2e6609f464742206aac6a2ab4e8fc581c44f12feeaadba54a4faa3fd5a835d97",
+      "changed_original_nodes": [
+        "AsyncOmsRuntime._run_system_call",
+        "AsyncOmsRuntime._system_primitive"
+      ],
+      "all_other_original_nodes_exact": true,
+      "original_node_count": 54,
+      "added_nodes": []
+    },
+    "tests/unit/service/test_native_system_query.py": {
+      "sha256": "c7cfeb3fe461afe1ef43970d488e8d6730019b14e9aca45895d1fbc7769a2e42",
+      "changed_original_nodes": [],
+      "all_other_original_nodes_exact": true,
+      "original_node_count": 18,
+      "added_nodes": [
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt"
+      ]
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "sha256": "49d756db6dd4eec1713a6033765fc89e80548c3e213ada678dc5004606997b5d",
+      "changed_original_nodes": [
+        "_real_clock_risk"
+      ],
+      "all_other_original_nodes_exact": true,
+      "original_node_count": 10,
+      "added_nodes": []
+    }
+  },
+  "helper_whole_module_inverse": true,
+  "journal_three_original_bodies_exact_after_only_declared_optional_loan_inverse": true,
+  "AsyncOmsRuntime._reap": "original whole AST exact",
+  "legacy_test_nodes": "all original named bodies exact",
+  "new_literal_native_cases": [
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]"
+  ],
+  "native_count": 3,
+  "static": "Ruff/format/strict mypy5 PASS; current pregate pending",
+  "old_source_finding": "2b8 OPEN1 retained pending integrated review/current native",
+  "native_hold": "Claude resources; no native launched",
+  "diff_sha256": "d059ce1149423a87dc70ceb5357ceacbf7aa37b97a587de0bcc47b96c70908c1"
+}

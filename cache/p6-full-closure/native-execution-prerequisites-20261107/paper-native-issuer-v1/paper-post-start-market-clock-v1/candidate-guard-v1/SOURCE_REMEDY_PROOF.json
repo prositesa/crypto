@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-08T13:27:49.731766+00:00",
+  "grade": "SOURCE_REMEDY_CANDIDATE_NATIVE_AFTER_UNRUN",
+  "base": "2260b549f3a3ca72dac3362cb17a315abd2345e7",
+  "actual_original_native": "ROOT-CLOCK-CUSTODY6-4AC-ARM CLEAN RED6/complete; frozenoriginalexecuted beforeanypostcandidate run",
+  "old_changed_functions": {
+    "src/trader/sys/service/paper_clock.py": [
+      "NativePaperClockBundle.require_current_metadata",
+      "NativePaperClockBundle._drain",
+      "NativePaperClockBundle.release_ready",
+      "_require_original_clock_class"
+    ],
+    "src/trader/admin/ctl/paper_clock_binding.py": [],
+    "src/trader/admin/ctl/market_source.py": [],
+    "src/trader/admin/ctl/market_real_wiring.py": [],
+    "src/trader/sys/service/paper_funding.py": []
+  },
+  "all_other_old_functions_exact": true,
+  "source_fixes": [
+    "successfuloriginaldrain closednonrootingmarker/activephysicalgraph before-after checks/closedonce semantics",
+    "originalMRO/base itemidentity plusclosed26field census beforebinding; no reflectedcallerclassgrant",
+    "threeprivateoriginalfunction wrappers capture originalpublicfunctions/code/globals beforeconsumerimport, all3consumers onlyimportaliaschanges"
+  ],
+  "unchanged": "Clock algorithms/23activeidentityrefs/Runtime/financialRoot/HTTP/loan scheduling/math allpreserved outsideexactguards",
+  "test": "original25ASTexact +newactualheldHTTP/donatedemptyloanmap guard; all26currentnativeUNRUN; old16affectedUNRUN",
+  "statics": "Ruff/format/mypy6GREEN, actualorigin+import32GREEN",
+  "preparation": "FirstRuff8 naming/importRED preservedFIRST_STATIC_RED +patch; newtest1compositeassertionRuff fixedbyexactsplit/no semantics; no source/nativepromotion",
+  "source_sha256": {
+    "src/trader/sys/service/paper_clock.py": "c2b0e0fe3dcbc50f6e8ce4b7db77d91ade60fb636fab568aa7e5fab4b80a3346",
+    "src/trader/admin/ctl/paper_clock_binding.py": "4bce7758712f374a8b6126b513e4546c73b67dd2d44b0f6c035be85adcf39bf9",
+    "src/trader/admin/ctl/market_source.py": "4e367669656bc575eb5abf4af50b4b4e8f034eda5be851bd686008d750df57ef",
+    "src/trader/admin/ctl/market_real_wiring.py": "a0cc327d66562f5b16b33af26c4e7b66d41aa901d9f135b25c6ae8c668a8f97d",
+    "src/trader/sys/service/paper_funding.py": "bece111db4f89e99d74d06c9479358fd91aa778709ac2ecd0cb25ce85cb0388f"
+  }
+}

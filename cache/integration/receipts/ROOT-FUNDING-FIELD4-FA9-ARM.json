@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-funding",
+ "label": "ROOT-FUNDING-FIELD4-FA9-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FUNDING-FIELD4-FA9-ARM",
+  "--",
+  "tests/unit/service/test_paper_funding.py::test_actual_source_field_property_refuses_before_its_getter"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:50:06Z",
+  "head": "fa9fd22875b1273428c3936a1fed2041d6e37085",
+  "tree": "0b06a1167b481c849092636bc325643836b1b982",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "61a3084c5a4df6bb6ee6c7b25c0c78480649792db39a0319886c6163e3261e4c"
+ },
+ "after": {
+  "utc": "2026-11-08T13:51:29Z",
+  "head": "fa9fd22875b1273428c3936a1fed2041d6e37085",
+  "tree": "0b06a1167b481c849092636bc325643836b1b982",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "61a3084c5a4df6bb6ee6c7b25c0c78480649792db39a0319886c6163e3261e4c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-FUNDING-FIELD4-FA9-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 4}; .cache/linux-gate/ROOT-FUNDING-FIELD4-FA9-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

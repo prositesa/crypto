@@ -1,0 +1,154 @@
+{
+  "grade": "FROZEN_HEALTHY_SELECTOR_INPUT_SOURCE_ONLY_NATIVE_UNRUN",
+  "head": "894bb4492267f52b1cbc42001cdc1c1687267339",
+  "selector": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+  "literal_selector_exists_once": true,
+  "no_parameterization": true,
+  "reserved_parameter_check": true,
+  "selected_local_helper_names": [
+    "_historical_system_receiver",
+    "_seed_native_primary_history",
+    "_reopen_native_source_history"
+  ],
+  "selected_calls_shared_system_fixture": false,
+  "shared_fixture_module_still_imported": true,
+  "genuine_producer_dependency": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+  "genuine_producer_ancestor": true,
+  "close_request_fields": {
+    "scope": "trade.scope",
+    "key": "trade.key",
+    "dispatch_key": "key",
+    "envelope": "system_envelope(binding.envelope)",
+    "client_id": "client_id(key, cid_role, book_letter(trade.scope.book), trade.scope.segment, attempt)",
+    "side": "Side.SELL if long else Side.BUY",
+    "stp": "StpMode.EXPIRE_MAKER",
+    "resp_type": "RespType.RESULT",
+    "order_type": "OrderType.MARKET",
+    "quantity": "quantity",
+    "price": "None",
+    "tif": "None",
+    "good_till_date_ms": "None",
+    "reduce_only": "True"
+  },
+  "origin_and_tx_custody": "Original ExecEngine._submit_system creates finalrecord, issues actual emitter witness, then original SystemLedger reserve/TX1 and handoff/TX2. Local monitoring raises only at original SignedVenueClient.write PY_START after physical TX2; no record/reply/origin donated.",
+  "clock_and_source_inputs": [
+    "Same actual Store, original ManualClock and current kernel boot retained across normal close/reopen. No establish_restored replay or state reconstruction.",
+    "Original durable Binance clock restore, explicit clock_source().probe_once and Source RepositoryClock/corrected cut remain intact. capture_clock_cut requires actual Source pass Task and exact immediately sampled original clock root/value. No timestamp resample/fallback/guard waiver.",
+    "Original runtime/startup/registry/reader/desk/Guard/Source graph retained; startup deliberately denies aggregate_open. This is a bounded Source receiver and cannot grant default factory/LIVE operation.",
+    "Synthetic external peer market/private facts and StaticGuard DATA do not replace original Source receipts, original pass selection, actual physical Writer/full or native origin checks."
+  ],
+  "native_oracles": [
+    "Actual primary query/fill FULL, then original first Cover, then original Maker reducing SYSTEM Engine TX1/TX2, then actual Source SYSTEM QUERY/fill/full.",
+    "Real audit verify, unchanged closed full5 marker, exact SYSTEM QUERY/FILL sequence interval, physical fill trade_ref/quantity/nonzeroPnL/commission and snapshots.current_pending FILLED, original ownership projection.",
+    "No uncollected native job, physical/captured pass cleared, original Cover locks retired; all actor/Writer resources close. No default/phase/full claim."
+  ],
+  "anchors": [
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "test_actual_source_system_query_keeps_same_full_and_original_ownership",
+      "line": 432,
+      "ast_sha256": "3ac724f02d9d64051ba0dcb398feab034618d27b46175077b71128b8c41fafdf",
+      "source_sha256": "a88ca07d6a9c0517f1d2c2b98e2d556672bae36554a67a41b69730d84361fe96"
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "_historical_system_receiver",
+      "line": 418,
+      "ast_sha256": "c6a1f757a3be4bf6fc890de93f10108800bfa8dd44e2f259fdca448a67cdb756",
+      "source_sha256": "9f4223d96e119eab5765baa80138fd3737b04b0abfb2da0d0d72d1ebbff6d1c8"
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "_seed_native_primary_history",
+      "line": 136,
+      "ast_sha256": "6937a733e2390084eace940cdc1a24dbef39b18507935337bea737debcd6a35a",
+      "source_sha256": "1b2e635b691c5762c9c2492e03eb4c5dfccdb2c416694366a493857a3344cf7d"
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "_reopen_native_source_history",
+      "line": 389,
+      "ast_sha256": "54c7d5c8a127c3759ad0ad7822ac2a46e9cfbfc63617924de12e103eee8dc05c",
+      "source_sha256": "84a8618868671e0a23facf2db68d230767c2cdd539180bf36aba04da1d5895da"
+    },
+    {
+      "path": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "node": "_receiver",
+      "line": 125,
+      "ast_sha256": "36b2c0f7767f1a634e5e2b1aee8c650667bcd8d760bca0ff53e7ffedd6cb8156",
+      "source_sha256": "b51f126ee21073b620f85989718b2c3e78373e475b2569a0e3ddaed590ff03f2"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "node": "close_request",
+      "line": 420,
+      "ast_sha256": "f144492dc1e205c2ac2ad417b9aae7084c13076cfa30c0b1d4be1dac506f6821",
+      "source_sha256": "374235f26ad79d8114f2ceaa1a766ac73091c7b06c592695f991323210de625e"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "node": "_submit_system",
+      "line": 1249,
+      "ast_sha256": "14ea650c4993be7482b32f6d50c8663bb0ad66dc1f876f3afada0dde10b5ce89",
+      "source_sha256": "fad9b4194111f6a7b1a837837582b0d97f09e6e13bddd2da6ce3aa604b15b53b"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "node": "_system_record",
+      "line": 1321,
+      "ast_sha256": "564b9b73ada2667183d7a8e6acd719e7e2a0909ed9d159e228cfdbafd517326f",
+      "source_sha256": "8d419c7f8c0d4db5a854ed2564da268a70725e4d0cbe1acfe01cd6810f584807"
+    },
+    {
+      "path": "src/trader_domain/binance_write.py",
+      "node": "_stp",
+      "line": 100,
+      "ast_sha256": "44ca38d840fa8d073c07c95447a11a4a96f83b837cdc262198607ab8793eb6a2",
+      "source_sha256": "112f9f17cf0863222ab976568564d4ee1e5d100821dc682ddf64d999fe06a6bb"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "corrected_utc_ns",
+      "line": 2361,
+      "ast_sha256": "1a7a162184a5bb785ee72eb74550d51b3e934d952abadd20dba6a74f41e27fcc",
+      "source_sha256": "18686071cb28325ee6deb02470cf0a4b01187b8a57dc75c721dd889f991979dc"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "capture_clock_cut",
+      "line": 2382,
+      "ast_sha256": "c41ca204dd0672ac43912e69e8bb963c558b8d4a6d2313a0f414f0b849eeb251",
+      "source_sha256": "dd4c4963b141a39acaf994e4c62fc52ce9dd4f92129ac7caa81ec5215876451d"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_query_orders",
+      "line": 3706,
+      "ast_sha256": "f640a7485e089c1bbdc12e7d5f1b6894b7ca926d7aa84c4c8066ed6d7ee97951",
+      "source_sha256": "6a6e4971907cb5b5d03025ef9686a8889c0c4f1719e5cdc451903ca6794ab831"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_validate_native_system_query_context",
+      "line": 3588,
+      "ast_sha256": "d274a07c31e3a09e2a82dbcda60a5b3f680ec9d55e098174f1ac287cbed0e44c",
+      "source_sha256": "ab19679eac5f0a8268cc228da8d7b04707e71c70351cc200519a26c9811fc885"
+    }
+  ],
+  "file_pins": {
+    "src/trader/execution/engine.py": "2c494bdf12a0be27f96ec3902edc4ee96835bec3c27bb978fb081ad408cb3381",
+    "src/trader/execution/protection.py": "d332526519dc76c8a09a72c56b489c486af0bd0612127adee1fd66132f962d59",
+    "src/trader/store/journal_db.py": "a498e6b61bb61cd71617cda713776002fb9b23739ccae009339a69da2cfaa46c",
+    "src/trader/store/repos/system_orders.py": "abe5d7175495ce26f6c464a0e83743d002208ca5769147dd481bfef6af3643c7",
+    "src/trader/sys/service/order_records.py": "355460405d9e7d1bc2a213b737728ace6e45422c2100f882e04ed60d1dbdc540",
+    "src/trader/sys/service/oms_runtime.py": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840",
+    "src/trader/sys/service/system_query.py": "1f889e75a9d4a9616e14353c2d0b908c365cec191f791535a0fcc8b0ac523a7e",
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader_domain/binance_write.py": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+    "tests/unit/service/test_native_system_query_receiver.py": "2dbb648f0bbcbd03ec8d0dcf9f92a3e6a33493923bbbb0de7ccb8319db125ea0",
+    "tests/unit/service/test_native_recon_absence_receiver.py": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0"
+  },
+  "static_reuse": "Current fc927 clean STATIC159 receipt4df48571 and exact HF-only894b equivalencea696 retained; no passed static replay.",
+  "dispatch": "ROOT ONLY sequential router queue; this packet launches nothing; Docker Claude exclusive."
+}

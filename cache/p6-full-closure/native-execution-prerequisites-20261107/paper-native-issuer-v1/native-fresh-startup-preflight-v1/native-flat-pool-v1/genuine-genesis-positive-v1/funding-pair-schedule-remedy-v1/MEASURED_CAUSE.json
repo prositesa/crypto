@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-08T13:27:03.516373+00:00",
+  "grade": "MEASURED_NATIVE_CAUSE_BEFORE_TEST_ONLY_REMEDY",
+  "source": "280dc18c8d88d8b56255f8f64906433d60327411 isolated201product+testonlydiag",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-FUNDDIAG280-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "fa5fb4780026a40a79d06e00915fa211b33bfe1f264ddf64aa93d08f203aa187",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-G1-FUNDDIAG280-ARM.json",
+  "receipt_sha256": "306c928f9f34345de198e545aae4fccb6ac8e892ae9dea8f62229bbf533ca5a1",
+  "actual": {
+    "conditions": {
+      "mark_in_period": true,
+      "monotonic_fresh": false,
+      "next_is_future": true,
+      "observed_page_order": true,
+      "ordered_settlements": true,
+      "regular_types": true,
+      "row_count": true,
+      "same_next_funding": true,
+      "same_observed_period": true,
+      "same_symbol": true,
+      "same_venue": true,
+      "utc_fresh": false
+    },
+    "false_conditions": [
+      "monotonic_fresh",
+      "utc_fresh"
+    ],
+    "matched_original_frame": true,
+    "maximum_age_ns": 4000000000,
+    "monotonic_age_ns": 5215964307,
+    "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0",
+    "row_count": 2,
+    "utc_age_ns": 5217475896
+  },
+  "actual_result": "CLEAN 0PASS/1FAIL, no teardownERROR, complete/removed; cleanup now bounded qualified, GR1 stillnot",
+  "measured_cause": "Early controlled peer emission stop ages actual selected STREAM mark5.216s beyond original4s during actual Core/config startup. Other10 actual pair predicates pass. No production age/guard/math defect established.",
+  "authorized_remedy": "Keep peer live through actual startup prework. Pause only on original funding.capture successful PY_RETURN in actual original Source.bootstrap Task, after genuine fresh cut. Retain all original runtime/genesis assertions/cleanup, no timestamp or age change."
+}

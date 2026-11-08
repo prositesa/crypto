@@ -1,0 +1,38 @@
+{
+  "head": "894bb4492267f52b1cbc42001cdc1c1687267339",
+  "grade": "PREPARED_ONLY_NATIVE_UNRUN",
+  "healthy_then_physical4": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "metadata_refusal16_separate": "tests/unit/store/test_native_system_trade_fill_close.py::test_actual_writer_closed_system_protocol_refuses_donated_inputs",
+  "metadata16_healthy_authority": false,
+  "native_resource_release": false,
+  "literal_ast_and_reserved_names": true,
+  "service_test_sha256": "2dbb648f0bbcbd03ec8d0dcf9f92a3e6a33493923bbbb0de7ccb8319db125ea0",
+  "store_test_sha256": "3b69adc78ce3adef426743e21eae14b24915c2b63928d643e6694db5b40d47f1",
+  "official_x86_argv_example": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-B2-894B",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-B2-894B",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "limits": "Must run existing genuine Source positive FIRST; only after positive actual PASS can B2 none and then rollback/cancel be meaningful. Metadata16 is not a healthy Source proof. Historical priorFULL remains held. Root resource release and current input checks before any launch."
+}

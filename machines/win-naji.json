@@ -282,7 +282,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "91621f1e41803694cfee6b8b50a7f3257f8cb9da",
+ "commit": "9e81392ea719abcbcbb9785fc872aa92d26943bd",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18479,6 +18479,11 @@
    "bytes": 3215,
    "path": "cache/claude-85437152/train7-20261107/stop16m/tail2363-router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 6277,
+   "path": "cache/claude-85437152/train7-20261107/train7c/diag/DIAG7C-STAGES-SUMMARY.txt",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 10559902,
@@ -199506,51 +199511,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 708038,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/2f4222a701f7ba8cc743cc9e421a736a7d845a72.data.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 21427,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 34,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_ctl.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 34,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_dash.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 6139,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_domain.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 1424,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_harness.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 34,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_lab.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 7388,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_safebox.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 35,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-close-supplier-v1/system-query-v1/import-cache/trader_shim.meta.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 2619,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/SOURCE_CLOSE22_b0d22_ARM_WRAPPER.log",
    "reason": "possible secret (secret assignment)"
@@ -199568,6 +199528,11 @@
   {
    "bytes": 2184,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/source22-native-runs/SOURCE-CLOSE22-b0d22-arm/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 53534,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1audit/RAW.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -275404,10 +275369,20 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 5014,
+   "path": "wf/claude-85437152/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 4830,
+   "path": "wf/codex-01a187fc/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
+  "sync-wip/win-naji/codex/p5-native-paper-clock",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275416,7 +275391,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "91621f1e41803694cfee6b8b50a7f3257f8cb9da",
+   "commit": "9e81392ea719abcbcbb9785fc872aa92d26943bd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276238,25 +276213,25 @@
   },
   {
    "branch": "codex/p5-native-order-machine",
-   "commit": "1bb16ccf2d27fc8ddd7890df7719e922ec75bd6d",
+   "commit": "30d44a693364de85b92e276732968b90eae0a1cd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine"
   },
   {
    "branch": "codex/p5-native-paper-clock",
    "commit": "2260b549f3a3ca72dac3362cb17a315abd2345e7",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock"
   },
   {
    "branch": "codex/p5-native-paper-funding",
-   "commit": "54905bfebeb7a1216537972778cd200b9441d9b2",
+   "commit": "e8e79058b00a3960f40ae93da11e2ea099955655",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding"
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "69eb1ba5bbe3dcabaa0f8f2595aaf0d0add9f548",
+   "commit": "174b538316463c75b95ae182d9c09d72784988e6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
@@ -276280,8 +276255,8 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "f1474c8de26d3e70eb84b2bd27885b6d1e74069e",
-   "dirty": true,
+   "commit": "894bb4492267f52b1cbc42001cdc1c1687267339",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {
@@ -276475,6 +276450,12 @@
    "commit": "b4315687b9ec3ea944dd32f3407f995905d37422",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-flat22-b431"
+  },
+  {
+   "branch": "",
+   "commit": "932b93b36aa28d36623fb1d3f59b081c28fa1d5d",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-funding-field4-932"
   },
   {
    "branch": "",

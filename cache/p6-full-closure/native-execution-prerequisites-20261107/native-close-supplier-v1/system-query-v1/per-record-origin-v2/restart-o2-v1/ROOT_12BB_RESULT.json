@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-08T13:06:45.010382+00:00",
+  "grade": "RED_CLEAN_NATIVE_DIAGNOSTIC_PHASE_MEASURED_NOT_ACCEPTANCE",
+  "head": "12bb7c0d7a4ad8405a986500187f92c82720f387",
+  "receipt_sha256": "54b5ca838e9ff61ac53cc5b840f803782fa8eef7037daca3e75562dedd92213e",
+  "raw_sha256": "09ec5a8439fbea5275adf949f4a17f149ad7b300c4a69241c76d61d654973dd9",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-systemdiag1-12bb\\.cache\\linux-gate\\ROOT-SYSTEM-DIAG1-12BB-ARM\\run-0001\\router-pytest-A.log",
+  "actual_events": {
+    "events": [
+      [
+        "RAISE",
+        "_stp",
+        306,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_new_params",
+        12,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_params",
+        144,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "build_write_request",
+        572,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_system_record",
+        404,
+        "WriteBuildError"
+      ],
+      [
+        "EXCEPTION_HANDLED",
+        "_system_record",
+        1120,
+        "WriteBuildError"
+      ]
+    ],
+    "overflow_unknown": false,
+    "owned_tool_retired": true,
+    "observer_overhead": "diagnostic only; no performance/native acceptance"
+  },
+  "cause_scope": "Original _stp WriteBuildError actualnative; sharedfixturePRIMARY stp reusedforreducingSYSTEM sourcecandidate nowsupportedactualphase; UIDverifiesliteralcurrentenvelope/guard then onefixtureSTPcorrectiononly",
+  "retained": "No originalproducerPASS; native27/8/3 remainunrun/unqualified"
+}

@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-08T12:29:27.508406+00:00",
+  "grade": "SOURCE_STATIC_ONLY_ALL_NATIVE_UNRUN",
+  "base": "a17ce255eff3631dc35c835c9cc66113f89e8fea",
+  "test_file": "tests/unit/service/test_native_system_query_receiver.py",
+  "old_byte_prefix_exact": true,
+  "old_whole_module_ast_inverse_exact": true,
+  "old_top_level_nodes": 28,
+  "one_new_top_level_function": "test_actual_source_system_trade_fill_close_physical_custody",
+  "new_literal_parameters": [
+    "none",
+    "write-rollback",
+    "postcommit-cancel"
+  ],
+  "reserved_parameter_check": true,
+  "source_test_sha256": "2dbb648f0bbcbd03ec8d0dcf9f92a3e6a33493923bbbb0de7ccb8319db125ea0",
+  "original_module_sha256": "3514a176d22ca9214871de22d3055c30532eeee6b7211bbd38ab3a57bfdaf038",
+  "products_byte_exact_to_a17": {
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3"
+  },
+  "new_selectors": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "healthy_prerequisite_selector": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+  "native_order": "Existing original Source healthy selector FIRST, then B2 none FIRST before rollback/cancel; native resource release/current qualification required.",
+  "checks": {
+    "ruff_full_config": "PASS",
+    "ruff_format_check": "PASS",
+    "mypy_1": "PASS",
+    "cheap_async_fixture_ast_correct_root": "PASS"
+  },
+  "preparation_only_failure": "Cheap fixture checker first invoked without its required positional worktree. FileNotFoundError before AST check preserved as preparation failure, not product/native cause. Correct positional worktree invocation PASS.",
+  "open": "All B2 physical3 and metadata16 native UNRUN; real Source healthy/physical/rollback/cancel proof, integrated review and full acceptance OPEN. Historical priorFULL SYS fills remain held."
+}

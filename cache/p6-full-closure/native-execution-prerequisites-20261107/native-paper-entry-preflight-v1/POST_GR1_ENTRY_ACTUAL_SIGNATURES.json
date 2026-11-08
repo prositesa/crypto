@@ -1,0 +1,122 @@
+{
+  "grade": "READONLY_PINNED_ACTUAL_ABI_NOT_PROPOSED_NATIVE_AUTHORITY",
+  "initial_map": "POST_GR1_ENTRY_INITIAL_MAP.json",
+  "initial_map_sha256": "6c02d8fe490cab6ff6c543a8d04f6531150488ec0a19f9cafbe5ae95bfd1a7fc",
+  "actual_nodes": {
+    "PIN_src__trader_domain__paper_ports.py": {
+      "sha256": "1c8f496e80217ab056eb2ac29bb0218b4c9ad2bcc531653573924ed61fa8e6a9",
+      "actual_nodes": {
+        "PaperIntentSource.context": {
+          "line": 86,
+          "end_line": 88,
+          "signature": "def context(self, key: DispatchKey)->PaperIntentContext"
+        }
+      }
+    },
+    "PIN_src__trader__adapters__paper__venue.py": {
+      "sha256": "ff2e06cd9781a55bcc5bede9f2bd4452ce1a2c9c520e8568550690107bace46c",
+      "actual_nodes": {
+        "PaperVenue.__init__": {
+          "line": 142,
+          "end_line": 176,
+          "signature": "def __init__(self, settings: PaperSettings, market: PaperMarket, wire: PaperWire, store: PaperStore, intents: PaperIntentSource, waiter: Waiter, *, financial_store: PaperFinancialStore | None=None)->None"
+        },
+        "PaperVenue._context": {
+          "line": 796,
+          "end_line": 805,
+          "signature": "def _context(self, before: PaperState, request: WriteRequest)->tuple[PaperIntentContext, ...]"
+        },
+        "PaperVenue._response": {
+          "line": 905,
+          "end_line": 923,
+          "signature": "async def _response(self, saved: PaperSaved, snapshot: T, reply_type: type[T], plan: WirePlan, clock: PaperOperationClock, deadline_ns: int)->VenueResult[T]"
+        }
+      }
+    },
+    "PIN_src__trader__risk__engine.py": {
+      "sha256": "564fc7ca02f02ddecb689f8dee7c8e73fef6b39cddd72a97de766691085ba68e",
+      "actual_nodes": {
+        "RiskEngine.prepare_entry": {
+          "line": 867,
+          "end_line": 931,
+          "signature": "async def prepare_entry(self, intent: TradeIntent)->AsyncIterator[PreparedEntry]"
+        },
+        "RiskEngine._retained_entry_root": {
+          "line": 933,
+          "end_line": 964,
+          "signature": "async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt)->object"
+        }
+      }
+    },
+    "PIN_src__trader__sys__service__entry_admission.py": {
+      "sha256": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+      "actual_nodes": {
+        "NativeAdmittedEntry.commit_order": {
+          "line": 136,
+          "end_line": 138,
+          "signature": "def commit_order(self, record: DispatchRecord, order: OrderRecord | None)->RiskCode | None"
+        },
+        "NativeEntryAdmission.__init__": {
+          "line": 142,
+          "end_line": 161,
+          "signature": "def __init__(self, store: ExecutionStoreRuntime, engine: RiskEngine, publication: NativeEntryPublication)->None"
+        },
+        "NativeEntryAdmission._check": {
+          "line": 182,
+          "end_line": 202,
+          "signature": "def _check(self)->None"
+        },
+        "NativeEntryAdmission.admit": {
+          "line": 205,
+          "end_line": 215,
+          "signature": "async def admit(self, intent: TradeIntent)->AsyncIterator[NativeAdmittedEntry]"
+        }
+      }
+    },
+    "PIN_src__trader__sys__service__paper_financial_source.py": {
+      "sha256": "01230da2b1f0119fc05fc30e7df2319291366c457f3cb13bc7f69647dfd40565",
+      "actual_nodes": {
+        "NativePaperFinancialSource.enroll": {
+          "line": 561,
+          "end_line": 574,
+          "signature": "def enroll(self, venue: PaperVenue, transition: PaperTransition)->None"
+        },
+        "NativePaperFinancialSource.prepare_commit": {
+          "line": 585,
+          "end_line": 634,
+          "signature": "async def prepare_commit(self, paper: PaperRepository, original: PaperTransition, proposed: PaperTransition)->None"
+        }
+      }
+    },
+    "PIN_src__trader__execution__engine.py": {
+      "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e",
+      "actual_nodes": {
+        "AsyncNativeOrderMachinePort.commit_async": {
+          "line": 299,
+          "end_line": 301,
+          "signature": "async def commit_async(self, admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int)->RiskCode | None"
+        },
+        "AsyncNativeOrderMachinePort.finish_recovery_async": {
+          "line": 303,
+          "end_line": 309,
+          "signature": "async def finish_recovery_async(self, engine: 'ExecEngine')->None"
+        }
+      }
+    }
+  },
+  "minimal_original_boundaries": [
+    "Original PaperIntentSource and Waiter already compose into actual PaperVenue; native financial source currently constructs refusing implementations and captures their identity. Stable genuine ports must be present before original construction; no post-construction swap.",
+    "NativeAdmittedEntry/NativeEntryAdmission/PreparedEntry are concrete LIVE/core-writer owners. The existing generic AdmittedEntry/native async machine interfaces are compatibility DATA, not permission to alias those concrete owners for PAPER.",
+    "NativePaperRiskRepository already owns actual PAPER admission/context/risk FULL pipeline; currently dispatch/order/origin absent. An actual same-paper ENTRY transaction and closed issued prepared/admitted owner are necessary; old V2 event format already supports ENTRY fields.",
+    "NativePaperFinancialSource enroll and prepare_commit are explicitly bootstrap-GENESIS/pristine-only; post-GR1 source work is separate from fresh startup and may not reuse bootstrap cut or claim old economic valuation refreshed.",
+    "Native durable state starts UNRESTORED; S9 lifecycle/StageA producer is independently required before real ENTRY. Config ACTIVE/GR1 do not satisfy it."
+  ],
+  "receiver_order": [
+    "Actual S9/lifecycle+current source/config/market/clock ->original Collector/StageA and RiskEngine calculation/recheck.",
+    "Genuine native PAPER prepared/admission captures sameTask/root/context/reservation, no LIVE authority.",
+    "Original Engine final plan ->actual sameTask async machine ENTRY FULL including dispatch/E2/origin +one-use receipt consumed internally before success.",
+    "Actual PaperVenue original local matching/persistence ->same-paper postGR1 financial source/math/current generation and original journal/OMS effects.",
+    "Original observed resource retirement handles late FULL physically but no late current permission; no second Writer/ledger/financial root."
+  ],
+  "scope": "No product/test/HANDOFF/native edits; Root final producer owner. No additional API or permission issued by this map."
+}

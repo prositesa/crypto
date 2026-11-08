@@ -1,0 +1,215 @@
+_ test_real_system_clock_default_16mib_prefix_and_stop_observation _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_system_clock_default0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78a7fa410ad0>
+capsys = <_pytest.capture.CaptureFixture object at 0x78a781ca4950>
+
+    def test_real_system_clock_default_16mib_prefix_and_stop_observation(  # noqa: PLR0915 -- One closed native measurement/cleanup record.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Raw native observation only; no read-budget, Root/CLOCK, issuer or phase approval."""
+        registry = default_registry()
+        prealloc = registry.resolve("exec.ejournal.prealloc_mb").default.value
+        spares = registry.resolve("exec.ejournal.spare_files").default.value
+        timeout = registry.resolve("exec.journal.db_timeout_ms").default.value
+        assert type(prealloc) is int
+        assert type(spares) is int
+        assert type(timeout) is int
+        assert prealloc == 16
+        directory = tmp_path / "real-clock-prefix16-DATA"
+        directory.mkdir(mode=0o700)
+        at = SystemClock()
+        metrics: dict[str, object] = {
+            "format": "p5.control-prefix.read-observation.v1",
+            "machine": platform.machine(),
+            "python": sys.version.split()[0],
+            "owner_uid": os.geteuid(),
+            "clock": type(at).__name__,
+            "capacity_bytes": prealloc * 1024 * 1024,
+            "spare_files": spares,
+            "declared_historical_rows": 2048,
+            "captured_product_timeout_ms": timeout,
+            "timeout_purpose": (
+                "original note post-fsync deadline includes its read, excludes mutex wait; "
+                "no prefix-only read deadline"
+            ),
+            "prefix_read_deadline_ns": None,
+            "setup_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+            "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+            "software_approval": False,
+            "phase_accepted": False,
+        }
+        row_count = 2048
+    
+        def load_public_history(owner: EmergencyJournal) -> None:
+            # Batch DATA setup avoids measuring quadratic per-note seeding work. The
+            # actual native LOG inode/length/custody is retained, and the ORIGINAL
+            # codec constructs every closed row and the original-format HEAD.
+            provisioned = ControlFallback.provision(
+                owner, RecordingAudit(), timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            provisioned.close()
+            files = ControlFiles(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            try:
+                with files._mutex, owner._mutex:
+                    info = os.fstat(files._file)
+                    head = initial(info.st_dev, info.st_ino, owner.capacity)
+                    chunks: list[bytes] = []
+                    end = 0
+                    captured = at.now_utc_ns()
+                    for index in range(row_count):
+                        row, raw = encode_note(
+                            head,
+                            "control.user_stop_trip",
+                            {"index": index, "at_utc_ns": captured},
+                            "TEST.DATA",
+                            captured,
+                        )
+                        chunks.append(raw)
+                        end += len(raw)
+                        head = {**head, "seq": row["seq"], "head": row["hash"], "end": end}
+                    data = b"".join(chunks)
+                    assert len(data) < owner.capacity
+                    assert os.pwrite(files._file, data, 0) == len(data)
+                    os.fsync(files._file)
+                    anchor = canonical_bytes(head) + b"\n"
+                    assert os.pwrite(files._anchor_fd, anchor, 0) == len(anchor)
+                    os.ftruncate(files._anchor_fd, len(anchor))
+                    os.fsync(files._anchor_fd)
+                    files.directory.file_check(LOG, files._file)
+                    files.directory.file_check(HEAD, files._anchor_fd)
+                    assert os.fstat(files._file).st_size == owner.capacity
+                    metrics["fixture_prefix_bytes"] = len(data)
+                    metrics["fixture_prefix_sha256"] = hashlib.sha256(data).hexdigest()
+            finally:
+                files.close()
+    
+        try:
+            started = at.monotonic_ns()
+            with closing(
+                EmergencyJournal(
+                    directory,
+                    "read16_DATA",
+                    at,
+                    owner_uid=os.geteuid(),
+                    prealloc_mb=prealloc,
+                    spare_files=spares,
+                )
+            ) as emergency:
+                metrics["EJ_construction_ns"] = at.monotonic_ns() - started
+                load_public_history(emergency)
+                started = at.monotonic_ns()
+                with closing(ControlFallback(emergency, timeout_ms=timeout)) as fallback:
+                    metrics["fallback_construction_ns"] = at.monotonic_ns() - started
+                    started = at.monotonic_ns()
+                    prefix = fallback.prefix_snapshot()
+                    metrics["snapshot_ns"] = at.monotonic_ns() - started
+                    assert prefix["seq"] == row_count
+                    assert prefix["capacity"] == prealloc * 1024 * 1024
+                    started = at.monotonic_ns()
+                    with fallback.prefix_guard(prefix):
+                        metrics["guard_entry_ns"] = at.monotonic_ns() - started
+                    started = at.monotonic_ns()
+                    assert fallback.prefix_suffix(prefix) == ()
+                    metrics["suffix_ns"] = at.monotonic_ns() - started
+                    metrics["before_prefix"] = dict(prefix)
+                    entered = Event()
+                    failures: list[Exception] = []
+                    original_read = ControlFiles._read
+    
+                    def observed_read(self: ControlFiles, name: str, fd: int, maximum: int) -> bytes:
+                        # No delay and no substituted bytes; signal only a real LOG
+                        # read under the original prefix owner's actual mutex.
+                        if self is fallback._files and name == LOG:
+                            entered.set()
+                        return original_read(self, name, fd, maximum)
+    
+                    monkeypatch.setattr(ControlFiles, "_read", observed_read)
+    
+                    def reader() -> None:
+                        started = at.monotonic_ns()
+                        try:
+                            assert fallback.prefix_snapshot() == prefix
+                        except Exception as error:  # noqa: BLE001 -- Preserve real read failure.
+                            failures.append(error)
+                        finally:
+                            metrics["contended_snapshot_ns"] = at.monotonic_ns() - started
+    
+                    def stop() -> None:
+                        try:
+                            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                            beginning = at.monotonic_ns()
+                            with fallback._files._mutex:
+                                acquired = at.monotonic_ns()
+                                metrics["stop_mutex_wait_ns"] = acquired - beginning
+                                try:
+                                    fallback.note(
+                                        "control.emergency_mode",
+                                        {
+                                            "command": "STOP",
+                                            "run_id": "read16_DATA",
+                                            "lva_id": None,
+                                            "at_utc_ns": at.now_utc_ns(),
+                                        },
+                                        "TEST.DATA",
+                                    )
+                                    metrics["stop_durable_note_returned"] = True
+                                finally:
+                                    ending = at.monotonic_ns()
+                                    metrics["stop_original_note_io_ns"] = ending - acquired
+                                    metrics["stop_total_ns"] = ending - beginning
+                        except Exception as error:  # noqa: BLE001 -- Refusal is data, never permission.
+                            metrics["stop_error"] = type(error).__name__ + ":" + str(error)
+                            failures.append(error)
+    
+                    observer, stopper = Thread(target=reader), Thread(target=stop)
+                    stopper.start()
+                    observer.start()
+                    observer.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    stopper.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert not observer.is_alive()
+                    assert not stopper.is_alive()
+                    if failures:
+>                       raise failures[0]  # noqa: TRY301 -- Re-raise the actual owned worker failure.
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_control_runtime.py:1032: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_control_runtime.py:1005: in stop
+    fallback.note(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.control_fallback.ControlFallback object at 0x78a785023b90>
+action = 'control.emergency_mode'
+payload = {'command': 'STOP', 'run_id': 'read16_DATA', 'lva_id': None, 'at_utc_ns': 1794145490986423328}
+actor = 'TEST.DATA'
+
+    def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+        with self._files._mutex, self.owner._mutex:
+            try:
+                started = self._files.start()
+                head, _rows = self._files.read(self._head)
+                poisoned = self._files.poison(canonical_bytes(head) + b"\n", started)
+                row, raw = encode_note(head, action, payload, actor, self.owner.clock.now_utc_ns())
+                end = cast("int", head["end"])
+                self._files.append(raw, end, started)
+                committed = {
+                    **head,
+                    "seq": row["seq"],
+                    "head": row["hash"],
+                    "end": end + len(raw),
+                }
+                self._files._anchor(canonical_bytes(committed) + b"\n", poisoned, started)
+                self._head = committed
+            except (OSError, ValueError, SinkFailureError):
+                self._files._failed = True
+>               raise SinkFailureError("CONTROL_FALLBACK_HELD") from None
+E               trader_domain.exec_journal.SinkFailureError: CONTROL_FALLBACK_HELD
+
+src/trader/sys/service/control_fallback.py:72: SinkFailureError
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation
+1 failed, 56543 passed, 1 skipped, 1 deselected in 9550.90s (2:39:10)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T11:15:59.389673+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 1605504, "steps": {"snapshot": {"exit": 0, "seconds": 48.7, "tail": "{\"files\": 2474, \"directories\": 203, \"skipped\": 0}", "files": 2474, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9565.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56543, "skipped": 1}, "deselected": 1, "failures": [{"id": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation", "kind": "failed", "fingerprint": "5357e4cb7a50a81cd399320ce5bf35bef1c93ea25e21a7c91f869090d516d1d1", "lines": ["E               trader_domain.exec_journal.SinkFailureError: CONTROL_FALLBACK_HELD"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}

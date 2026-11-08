@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-08T13:32:56.700292+00:00",
+  "grade": "NATIVE_SETUP_REFUSAL_BEFORE_SOURCE",
+  "native_label": "ROOT-SOURCE-HEALTHY1-FC9-ARM",
+  "actual_native_head": "fc927e269ccdcfcc915a9a4b034dd286a1b923ef",
+  "current_result_head": "894bb4492267f52b1cbc42001cdc1c1687267339",
+  "receipt_sha256": "b47b47fac9d63393f58c4007909a4ce5ffaf8aed88350346782a0afe24512689",
+  "raw_sha256": "6b1b49cc809998a0854be6b7ebb2e773754fee864fe80f0b6e95ede2f5ef4b48",
+  "native_measured": "Reopen verified head22 but fixture expected21, before Source scenario entered. Original seed TX1/TX2/reached assertions completed. No actual Source/B2 result.",
+  "source_cause": "Original ExecutionStoreRuntime.open_writer appends one SQLITE_STARTUP_GRADE on every open at runtime.py318-324. Original close does not append. Existing runtime test asserts original grade payload. Exact suffix row payload still UNRUN until corrected fixture assertion.",
+  "claim": "TESTONLY _NativeSourceHistory +_seed_native_primary_history +_reopen_native_source_history +TYPE_CHECKING AuditHead import; retain actual prefix hash, exact one original startup suffix/owner/payload. Whole other test bodies/callees and products remain exact. Own AGENTS unnumbered reopening lesson in SAMEfix.",
+  "prohibited": "No >= head relaxation, suffix ignore, invented row/grade, product guard/time/Source change or readiness claim.",
+  "product_pins": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33"
+  }
+}

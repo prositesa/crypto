@@ -1,0 +1,49 @@
+{
+  "label": "ROOT-SYSTEM-DIAG1-12BB-ARM",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-systemdiag1-12bb\\.cache\\linux-gate\\ROOT-SYSTEM-DIAG1-12BB-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "09ec5a8439fbea5275adf949f4a17f149ad7b300c4a69241c76d61d654973dd9",
+  "diagnostic": {
+    "events": [
+      [
+        "RAISE",
+        "_stp",
+        306,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_new_params",
+        12,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_params",
+        144,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "build_write_request",
+        572,
+        "WriteBuildError"
+      ],
+      [
+        "RAISE",
+        "_system_record",
+        404,
+        "WriteBuildError"
+      ],
+      [
+        "EXCEPTION_HANDLED",
+        "_system_record",
+        1120,
+        "WriteBuildError"
+      ]
+    ],
+    "overflow_unknown": false,
+    "owned_tool_retired": true,
+    "observer_overhead": "diagnostic only; no performance/native acceptance"
+  },
+  "grade": "ACTUAL_NATIVE_FAILURE_PHASE_NO_PASS_OR_PERFORMANCE_CREDIT"
+}

@@ -1,0 +1,69 @@
+{
+  "grade": "READONLY_SOURCE_PREREQUISITE_TRACE_NO_NEW_API_OR_AUTHORITY",
+  "head": "894bb4492267f52b1cbc42001cdc1c1687267339",
+  "anchors": [
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_capture_native_close_contexts",
+      "line": 2718,
+      "source_sha256": "e72b80068d23521b6618d2d6c514629fe8a0cef4f8846d4835271ae5cffd4173"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_capture_native_system_trade_fills",
+      "line": 2885,
+      "source_sha256": "157e4bbf938afdd9a863e5b00c9451a8b89b4e4c597dfe23d152a9cc78ca735b"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_validate_native_system_trade_fills",
+      "line": 2978,
+      "source_sha256": "6c56a3083b90e055b829e32cf3d6e5bc88b26718a7ffb0867e662e56da0a9709"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_query_orders",
+      "line": 3706,
+      "source_sha256": "6a6e4971907cb5b5d03025ef9686a8889c0c4f1719e5cdc451903ca6794ab831"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_trade_fill_close_references_pending",
+      "line": 1915,
+      "source_sha256": "b5b4b3353017027e246f938e880ac2935ea9b0038fcbcd2c42524f6e7c413224"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_close_reference_binding",
+      "line": 4023,
+      "source_sha256": "062f6034b6ca9fe640f074e5be07d9b9c94b95acbfae36fc392099144cf26133"
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "node": "_trade_fill_batch",
+      "line": 2875,
+      "source_sha256": "a8ae9bf74a02b4a762c518fe6b4886073ed941cad4f546368445c8d90e9f09f6"
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "node": "_trade_fills",
+      "line": 2900,
+      "source_sha256": "f898a2645f562c63482824c70c690a0dc2dd9d8a379513e6fc11f05d6dbf1464"
+    }
+  ],
+  "actual_current_frontier": [
+    "Current fresh B2 deliberately needs an actual selected SYSTEM cumulative increase and excludes every fill already in the actual prepass inventory.",
+    "A partial SYSTEM fill may therefore be physically committed in the original financial FULL while no flat-close context is issued; the original Cover trade fill_ids/reduced_quantity remain unadvanced by that path.",
+    "A later flat/complete read cannot safely claim that prior fill as fresh. Combining only the later newly observed fill is insufficient for the original reducer open_quantity==0 prerequisite.",
+    "The original trade reducer deduplicates via actual (order_id,trade_id) membership in TradeRecord.fill_ids, not via reduced_quantity equality or a Source-assigned quantity.",
+    "The existing original SYSTEM ownership validator authenticates a concrete old query/order/fill/effect chain. Complete old Source ReadSet was not serialized by a normal no-close/no-chain financial FULL, so a pass hash or report subset cannot prove prior complete pass membership."
+  ],
+  "future_constraints_only": [
+    "Require an actual current Source private-read context, physical census, current real Cover and actual held parent; never convert historical audit DATA alone into readiness.",
+    "Any later historical join must retain the exact original V2 dispatch/query/event/fill/reception/financial FULL provenance and current complete private read facts; no claimed historical Source pass membership from a bare hash.",
+    "Use original trade_step once and original fill_ids for unapplied identity; preserve all-selected PRIMARY/ALGO set equality, original ledger effects and no duplicate financial write.",
+    "Keep old boot/unknown origin held. Do not infer actual current QUERY permission for a terminal old order merely from a snapshot."
+  ],
+  "not_a_released_change": "No historical API/source edits proposed or made here. Exact bounded historical proposal is deferred until the actual fresh Source/B2 positive is measured, as Root directed.",
+  "native": "Healthy Source, fresh B2 physical3, metadata16 and historical route UNRUN; no Docker/router launched."
+}

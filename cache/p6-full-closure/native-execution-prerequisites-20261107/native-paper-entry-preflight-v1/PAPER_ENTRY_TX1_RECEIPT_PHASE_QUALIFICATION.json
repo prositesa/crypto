@@ -1,0 +1,18 @@
+{
+  "grade": "READONLY_ORIGINAL_RECEIPT_PHASE_QUALIFICATION_NOT_SOURCE",
+  "contract_sha256": "77a65b98062935368c4b6a183b92ecfb3f3158edf9c2858b7cda3883e66af9ef",
+  "source": "940:src/trader/risk/prepared.py::PreparedEntry._check",
+  "original_check_lines": [
+    140,
+    172
+  ],
+  "original_fact": "Original PreparedEntry._check validates immutable captured native owner/registry/Task/thread/fingerprint, not universal currentRoot==capturedBase. Original commit_entry validates base equality before effect.",
+  "required_phase_contract": [
+    "Prepared lease capture remains immutable original base, request/receipt/spec/context/owner/Task; lease checks are not blanket root-equality after successful commit.",
+    "ENTRY work verifies actual current root==captured BEFORE prior/effect plus SQL/current configuration/Clock/source.",
+    "After real FULL, owner-installed financial successor is accepted ONLY through exact original Store-issued registered physical receipt and work._accounted_root. No caller flag/new root donation; current Task/lease/Clock/config/deadline still required for logical receipt consumption.",
+    "Actual observer cancellation/expiry cannot deny physical finalization; it denies current ENTRY/send success. Preserve most restrictive latest clock/market siblings.",
+    "One use/consumption must occur inside original admission Task before returning None; no second Engine commit and no generic receipt-shaped DATA as authority."
+  ],
+  "scope": "No code/contract77 mutation, new Root lease or native; supplemental clarification for Root final producer design."
+}

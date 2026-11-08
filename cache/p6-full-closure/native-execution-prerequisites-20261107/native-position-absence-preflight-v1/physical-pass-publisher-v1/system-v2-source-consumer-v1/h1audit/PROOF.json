@@ -1,0 +1,72 @@
+{
+  "grade": "SOURCE_TEST_CORRECTION_ONLY_NATIVE_RETRY_UNRUN",
+  "whole_module_inverse_ast_exact": true,
+  "whole_module_inverse_normalized_bytes_exact": true,
+  "inverse_anchors": [
+    {
+      "current_anchor": "    from trader.store.audit_db import AuditHead\n",
+      "original_anchor": "",
+      "count": 1
+    },
+    {
+      "current_anchor": "    audit_row_hash: str\n",
+      "original_anchor": "",
+      "count": 1
+    },
+    {
+      "current_anchor": "def audit_sequence(writer: WriterConnection) -> AuditHead:",
+      "original_anchor": "def audit_sequence(writer: WriterConnection) -> int:",
+      "count": 1
+    },
+    {
+      "current_anchor": "def final_sequence(writer: WriterConnection) -> AuditHead:",
+      "original_anchor": "def final_sequence(writer: WriterConnection) -> int:",
+      "count": 1
+    },
+    {
+      "current_anchor": "return AuditLog(writer, clock).verify()\n",
+      "original_anchor": "return AuditLog(writer, clock).verify().sequence\n",
+      "count": 2
+    },
+    {
+      "current_anchor": "                            sequence.sequence,\n                            sequence.row_hash,\n",
+      "original_anchor": "                            sequence,\n",
+      "count": 1
+    },
+    {
+      "current_anchor": "        final = writer_owner.call(final_sequence, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n        history = replace(\n            history,\n            audit_sequence=final.sequence,\n            audit_row_hash=final.row_hash,\n        )\n",
+      "original_anchor": "        history = replace(\n            history,\n            audit_sequence=writer_owner.call(\n                final_sequence, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n            ),\n        )\n",
+      "count": 1
+    },
+    {
+      "current_anchor": "        grade = store.grade()\n",
+      "original_anchor": "",
+      "count": 1
+    },
+    {
+      "current_anchor": "            audit = AuditLog(writer, history.clock)\n            head = audit.verify()\n            assert head.sequence == history.audit_sequence + 1\n            assert writer.query(\n                \"SELECT row_hash FROM audit_log WHERE seq=?\", (history.audit_sequence,)\n            ) == [(history.audit_row_hash,)]\n            assert writer.query(\n                \"SELECT action,book,actor,component,prev_hash FROM audit_log WHERE seq=?\",\n                (head.sequence,),\n            ) == [\n                (\n                    \"SQLITE_STARTUP_GRADE\",\n                    \"LIVE\",\n                    \"SYSTEM\",\n                    \"execution.store.startup\",\n                    history.audit_row_hash,\n                )\n            ]\n            assert audit.payload(head.sequence) == grade.to_audit_payload()\n",
+      "original_anchor": "            assert AuditLog(writer, history.clock).verify().sequence == history.audit_sequence\n",
+      "count": 1
+    }
+  ],
+  "all_original_test_bodies_exact": [
+    "test_actual_v2_system_order_is_in_the_original_owned_writer_census",
+    "test_actual_source_system_query_keeps_same_full_and_original_ownership",
+    "test_direct_system_data_without_original_snapshot_is_not_an_empty_census",
+    "test_actual_source_system_trade_fill_close_physical_custody"
+  ],
+  "products_exact": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33"
+  },
+  "test_sha256": "63677d05d6eb78134ae6877d1819929e39ceb517421ffde0fbd3632109d2e41e",
+  "patch_sha256": "a24e2532913d01fd50647242b262ac3ed60f01f93519d8382631d7087a834b3f",
+  "static_checks": {
+    "ruff_full_config": "PASS",
+    "format_check": "PASS",
+    "mypy1": "PASS"
+  },
+  "native_failure_preserved": "ROOT-SOURCE-HEALTHY1-FC9-ARM CLEAN1FAIL0PASS before Source; exact22nd grade suffix still UNRUN until retry.",
+  "next": "current defaultPG then ROOT-only failedhealthyONE; no product or Source guard edits."
+}

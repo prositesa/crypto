@@ -1,0 +1,50 @@
+{
+  "utc": "2026-11-08T12:38:12.565042+00:00",
+  "parent_contract_sha256": "7f68cb311784bd9d5894be363a70fa4c9716edcf013bc115185631a338abc522",
+  "status": "EXACT_ORIGINAL_STATE_PRODUCER_CALLSITE_CENSUS",
+  "source_commit": "940a3edd45369470cb6190a81b5056c604e79cdb",
+  "search": "git grep exact PreparedStateEvents( / RecordBookRestore( / establish_restored( over immutable src only",
+  "all_actual_prepared_state_constructor_calls": [
+    {
+      "file": "src/trader/risk/resume.py",
+      "line": 535,
+      "meaning": "Trip resume, not S9 restoration."
+    },
+    {
+      "file": "src/trader/risk/settlement.py",
+      "line": 471,
+      "meaning": "Actual sourced settlement/flow observation -> original state-event CAS, not S9 restoration."
+    }
+  ],
+  "record_book_restore_constructions_in_src": 0,
+  "establish_restored_calls_in_src": [
+    "src/trader/recon/recovery.py:261",
+    "src/trader/recon/recovery.py:270"
+  ],
+  "additional_original_producer": {
+    "path": "src/trader/risk/settlement.py",
+    "sha256": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+    "nodes": {
+      "SettlementDriver.__init__": [
+        215,
+        247
+      ],
+      "SettlementDriver._transitions": [
+        328,
+        383
+      ],
+      "SettlementDriver.observe": [
+        450,
+        486
+      ],
+      "_records": [
+        194,
+        209
+      ]
+    },
+    "facts": "Original exact native repository + original RiskCollector owning same repo, captures repository.commit_state_events at construction. observe holds actual admission, reads current stamp, collector.collect_book, original aggregate valuation and evaluate_trips; unknown missing account remains estimated; original event-first/state-last records and original state CAS precede notices. Native PAPER current sync commit_state_events still refuses.",
+    "scope": "This is the existing sourced state-event producer requested by preflight and useful downstream original publication pattern. It does not call restore_book/establish_restored and cannot be substituted for native S9 or used to turn GR1 UNRESTORED into RESTORED. Preserve its public protocol/legacy users and math; no change is required for the bounded fresh S9 implementation proposal."
+  },
+  "native": 0,
+  "tracked_edits": 0
+}

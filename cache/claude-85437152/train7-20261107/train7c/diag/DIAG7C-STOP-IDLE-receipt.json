@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diagstop",
+ "label": "DIAG7C-STOP-IDLE",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG7C-STOP-IDLE",
+  "--",
+  "tests/unit/service/test_diag_stop_stages.py",
+  "-s"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:58:21Z",
+  "head": "07881284d902572726e997cbd3f7186eef10b172",
+  "tree": "e88eb487f503bbd1c4859106539e054226262ed3",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "974a61af2ec5eeacf7d44b6f12c520d2ef718d76a173c008ceec43ece805548a"
+ },
+ "after": {
+  "utc": "2026-11-08T14:00:33Z",
+  "head": "07881284d902572726e997cbd3f7186eef10b172",
+  "tree": "e88eb487f503bbd1c4859106539e054226262ed3",
+  "status_porcelain": [],
+  "tracked_files": 2474,
+  "tracked_index_sha256": "974a61af2ec5eeacf7d44b6f12c520d2ef718d76a173c008ceec43ece805548a"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG7C-STOP-IDLE: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

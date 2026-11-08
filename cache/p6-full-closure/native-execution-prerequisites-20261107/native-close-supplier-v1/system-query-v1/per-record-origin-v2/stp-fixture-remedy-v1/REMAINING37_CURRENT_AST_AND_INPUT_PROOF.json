@@ -1,0 +1,334 @@
+{
+  "grade": "READONLY_EXACT_REMAINING_LITERAL_SCOPE_SOURCE_QUALIFICATION_NOT_NATIVE",
+  "source": "30d44a693364de85b92e276732968b90eae0a1cd",
+  "current_docs_only_carrier": "ba5801981d6c8d109b9f82128d41b26bbbe4cf11",
+  "clean": true,
+  "first_actual_pass_excluded": [
+    "tests/unit/service/test_native_system_query.py::test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2"
+  ],
+  "first_result_sha256": "a7db293ab6b1c8a2c9c6b880f6d652edeb43e66a7942dfab77f059e83699affb",
+  "manifest_sha256": "831d08cee0016f1bdc224993dbb3a876a4a579f1e4eaa4f1b351fc16bd406f81",
+  "literal_case_count": 37,
+  "all_nodes_and_exact_param_ids_validated": [
+    {
+      "selector": "tests/unit/store/test_system_order_snapshots.py::test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation",
+      "node_line": 168,
+      "literal_ids": [
+        "test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation"
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_system_order_snapshots.py::test_system_original_o2_replays_without_claim_or_entry_release",
+      "node_line": 208,
+      "literal_ids": [
+        "test_system_original_o2_replays_without_claim_or_entry_release"
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_system_order_snapshots.py::test_system_legacy_dispatch_without_original_snapshot_stays_held",
+      "node_line": 231,
+      "literal_ids": [
+        "test_system_legacy_dispatch_without_original_snapshot_stays_held"
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_system_query_publication.py::test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[commit]",
+      "node_line": 168,
+      "literal_ids": [
+        "test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[commit]",
+        "test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[rollback]"
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_system_query_publication.py::test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[rollback]",
+      "node_line": 168,
+      "literal_ids": [
+        "test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[commit]",
+        "test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[rollback]"
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_system_query_publication.py::test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[side]",
+      "node_line": 239,
+      "literal_ids": [
+        "test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[missing_fill]",
+        "test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[side]"
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_system_query_publication.py::test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[missing_fill]",
+      "node_line": 239,
+      "literal_ids": [
+        "test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[missing_fill]",
+        "test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[side]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect",
+      "node_line": 264,
+      "literal_ids": [
+        "test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_direct_system_record_data_cannot_issue_native_engine_snapshot[False]",
+      "node_line": 314,
+      "literal_ids": [
+        "test_direct_system_record_data_cannot_issue_native_engine_snapshot[False]",
+        "test_direct_system_record_data_cannot_issue_native_engine_snapshot[True]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_direct_system_record_data_cannot_issue_native_engine_snapshot[True]",
+      "node_line": 314,
+      "literal_ids": [
+        "test_direct_system_record_data_cannot_issue_native_engine_snapshot[False]",
+        "test_direct_system_record_data_cannot_issue_native_engine_snapshot[True]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_system_engine_refuses_another_real_actor_emitter_before_tx1",
+      "node_line": 349,
+      "literal_ids": [
+        "test_original_system_engine_refuses_another_real_actor_emitter_before_tx1"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task",
+      "node_line": 394,
+      "literal_ids": [
+        "test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_copy_of_actual_engine_record_does_not_advance_native_snapshot",
+      "node_line": 433,
+      "literal_ids": [
+        "test_copy_of_actual_engine_record_does_not_advance_native_snapshot"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_engine_issued_physical_system_work_survives_same_task_observer_cancellation",
+      "node_line": 466,
+      "literal_ids": [
+        "test_engine_issued_physical_system_work_survives_same_task_observer_cancellation"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[journal]",
+      "node_line": 522,
+      "literal_ids": [
+        "test_actual_system_method_census_refuses_property_before_getter[emitter]",
+        "test_actual_system_method_census_refuses_property_before_getter[engine]",
+        "test_actual_system_method_census_refuses_property_before_getter[journal]",
+        "test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+        "test_actual_system_method_census_refuses_property_before_getter[static]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+      "node_line": 522,
+      "literal_ids": [
+        "test_actual_system_method_census_refuses_property_before_getter[emitter]",
+        "test_actual_system_method_census_refuses_property_before_getter[engine]",
+        "test_actual_system_method_census_refuses_property_before_getter[journal]",
+        "test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+        "test_actual_system_method_census_refuses_property_before_getter[static]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[static]",
+      "node_line": 522,
+      "literal_ids": [
+        "test_actual_system_method_census_refuses_property_before_getter[emitter]",
+        "test_actual_system_method_census_refuses_property_before_getter[engine]",
+        "test_actual_system_method_census_refuses_property_before_getter[journal]",
+        "test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+        "test_actual_system_method_census_refuses_property_before_getter[static]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[emitter]",
+      "node_line": 522,
+      "literal_ids": [
+        "test_actual_system_method_census_refuses_property_before_getter[emitter]",
+        "test_actual_system_method_census_refuses_property_before_getter[engine]",
+        "test_actual_system_method_census_refuses_property_before_getter[journal]",
+        "test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+        "test_actual_system_method_census_refuses_property_before_getter[static]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[engine]",
+      "node_line": 522,
+      "literal_ids": [
+        "test_actual_system_method_census_refuses_property_before_getter[emitter]",
+        "test_actual_system_method_census_refuses_property_before_getter[engine]",
+        "test_actual_system_method_census_refuses_property_before_getter[journal]",
+        "test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+        "test_actual_system_method_census_refuses_property_before_getter[static]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue",
+      "node_line": 586,
+      "literal_ids": [
+        "test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+      "node_line": 622,
+      "literal_ids": [
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]",
+      "node_line": 622,
+      "literal_ids": [
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+      "node_line": 622,
+      "literal_ids": [
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+        "test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_native_system_query_has_no_source_shaped_fallback",
+      "node_line": 662,
+      "literal_ids": [
+        "test_native_system_query_has_no_source_shaped_fallback"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_native_source_requires_its_defining_original_system_context_issuer",
+      "node_line": 682,
+      "literal_ids": [
+        "test_actual_native_source_requires_its_defining_original_system_context_issuer"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_instances",
+      "node_line": 717,
+      "literal_ids": [
+        "test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_instances"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[False]",
+      "node_line": 752,
+      "literal_ids": [
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[False]",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[True]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[True]",
+      "node_line": 752,
+      "literal_ids": [
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[False]",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[True]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+      "node_line": 822,
+      "literal_ids": [
+        "test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+      "node_line": 881,
+      "literal_ids": [
+        "test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[swap]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[swap]",
+      "node_line": 881,
+      "literal_ids": [
+        "test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[swap]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+      "node_line": 881,
+      "literal_ids": [
+        "test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[swap]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+      "node_line": 881,
+      "literal_ids": [
+        "test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+        "test_original_recovery_read_retains_physical_result_without_late_permission[swap]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_changed_original_reap_property_never_executes_getter_or_drops_actual_task",
+      "node_line": 1090,
+      "literal_ids": [
+        "test_changed_original_reap_property_never_executes_getter_or_drops_actual_task"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+      "node_line": 137,
+      "literal_ids": [
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+      "node_line": 137,
+      "literal_ids": [
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]",
+      "node_line": 137,
+      "literal_ids": [
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]",
+        "test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]"
+      ]
+    }
+  ],
+  "source_files": {
+    "tests/unit/store/test_system_order_snapshots.py": "f818882dbca06e510d5895c778630bfcc85827d5f80589a5c96c6d1012cf6aa3",
+    "tests/unit/execution/test_system_query_publication.py": "fdf3447ead435b8adae786c52c9f87b4c7af8dcac5d15ea6505b13fe44756c1f",
+    "tests/unit/service/test_native_system_query.py": "c7cfeb3fe461afe1ef43970d488e8d6730019b14e9aca45895d1fbc7769a2e42"
+  },
+  "product_source": "exact2ef SOURCE_CLOSED0; actual complete-observation source hashes held",
+  "interfaces_and_build_inputs": "ALL actual Source/test/AGENTS/tool/precedence/pyproject input hashes held from frozen ready; no source/callback/registry/schema/config changes",
+  "pg": "source30d GREEN159 retained; no replay needed for readonly manifest qualification",
+  "native": "Remaining37 UNRUN; Root owns sequential official router. If independent metadata3 runs first, subtract exactly its3 selectors before remaining dispatch; no passed1 or metadata replay."
+}

@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-systemdiag1-12bb",
+ "label": "ROOT-SYSTEM-DIAG1-12BB-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SYSTEM-DIAG1-12BB-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query.py::test_original_native_system_record_failure_phase_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:01:49Z",
+  "head": "12bb7c0d7a4ad8405a986500187f92c82720f387",
+  "tree": "741f97001552dbcd1861fa7b06d5513ddfd881ae",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "d4b5047030749a382e592ea022f25b48f27d58d7d7b7ffc22cce52b7f0321d87"
+ },
+ "after": {
+  "utc": "2026-11-08T13:03:15Z",
+  "head": "12bb7c0d7a4ad8405a986500187f92c82720f387",
+  "tree": "741f97001552dbcd1861fa7b06d5513ddfd881ae",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "d4b5047030749a382e592ea022f25b48f27d58d7d7b7ffc22cce52b7f0321d87"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query.py::test_original_native_system_record_failure_phase_diagnostic",
+  "RED ROOT-SYSTEM-DIAG1-12BB-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-SYSTEM-DIAG1-12BB-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

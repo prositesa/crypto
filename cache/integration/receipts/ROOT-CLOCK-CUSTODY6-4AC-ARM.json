@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-clock-custody6-4ac",
+ "label": "ROOT-CLOCK-CUSTODY6-4AC-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CLOCK-CUSTODY6-4AC-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_market_clock.py::test_retired_original_clock_registry_does_not_keep_its_owner_alive",
+  "tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation",
+  "tests/unit/service/test_native_paper_market_clock.py::test_defining_clock_operations_cannot_be_donated_before_actual_consumer_import"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:06:52Z",
+  "head": "4acde1dc5c876749d0cdc57fb98ab7cf7064f93b",
+  "tree": "a6222142e19e5fa3aed8259e17cd1d7e2a97b785",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "325862bf400c2ff2c68a17c33ad03733b62771e09d4c17812a374160507562d1"
+ },
+ "after": {
+  "utc": "2026-11-08T13:08:51Z",
+  "head": "4acde1dc5c876749d0cdc57fb98ab7cf7064f93b",
+  "tree": "a6222142e19e5fa3aed8259e17cd1d7e2a97b785",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "325862bf400c2ff2c68a17c33ad03733b62771e09d4c17812a374160507562d1"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_defining_clock_operations_cannot_be_donated_before_actual_consumer_import[is_native_paper_market_bundle]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_defining_clock_operations_cannot_be_donated_before_actual_consumer_import[native_paper_market_bundle_values]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_defining_clock_operations_cannot_be_donated_before_actual_consumer_import[native_paper_market_owned_reader]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_retired_original_clock_registry_does_not_keep_its_owner_alive",
+  "RED ROOT-CLOCK-CUSTODY6-4AC-ARM: router pytest-A: 7 strict finding(s); pytest-A {'failed': 6}; .cache/linux-gate/ROOT-CLOCK-CUSTODY6-4AC-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

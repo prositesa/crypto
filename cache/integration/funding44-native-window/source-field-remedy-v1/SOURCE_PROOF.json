@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-08T13:37:50.615329+00:00",
+  "base": "e8e79058b00a3960f40ae93da11e2ea099955655",
+  "original_source_whole_prefix_exact": true,
+  "funding_only_changed_functions": [
+    "_check",
+    "NativePaperFunding.__init__"
+  ],
+  "actual_original_native_baseline": "ROOT-FUNDING-FIELD4-932-ARM CLEAN RED4/0PASS complete/removed; no math/age/clock change",
+  "tests": "all original tests byteexact; failed4 retry after static/currentPG",
+  "files": {
+    "src/trader/admin/ctl/market_source.py": "2de895a8439569d09be7e19f890977147872f1166de3f72b518fe50429274be8",
+    "src/trader/sys/service/paper_funding.py": "ab2ddb3b8afedd01ad27bb94e36972301cc79bfbe2513d04e8e9e7d63766762a",
+    "tests/unit/service/test_paper_funding.py": "359604453283015a794ef27dc66a4dff3690553826ac9f99e5135134dc3d98f9"
+  },
+  "grade": "SOURCE_AND_STATIC_ONLY_NATIVE_REMEDY_UNRUN",
+  "final_files": {
+    "src/trader/admin/ctl/market_source.py": "c542dfd3862154891663aaf5767c2b5fa38cf0533f85359c7a1df6d1151d0521",
+    "src/trader/sys/service/paper_funding.py": "d3fdb618c4cf0196842fec3233c5066eec0ed8eef794eb0f5d540be63acbd070",
+    "tests/unit/service/test_paper_funding.py": "359604453283015a794ef27dc66a4dff3690553826ac9f99e5135134dc3d98f9"
+  },
+  "old_source_functions_exact": 115,
+  "statics": "Ruff full +format +mypy2 GREEN; I001-onlysort before fullcheck, no RUF100/noqa mutation"
+}

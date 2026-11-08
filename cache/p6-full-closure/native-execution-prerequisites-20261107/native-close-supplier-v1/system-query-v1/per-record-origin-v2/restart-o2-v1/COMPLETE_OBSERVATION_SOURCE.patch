@@ -1,0 +1,785 @@
+diff --git a/src/trader/store/journal_db.py b/src/trader/store/journal_db.py
+index 561ad946a..0cd41c7d9 100644
+--- a/src/trader/store/journal_db.py
++++ b/src/trader/store/journal_db.py
+@@ -32,6 +32,8 @@ from trader.store.repos.order_machine import (
+     registered_machine,
+ )
+ from trader.store.repos.system_orders import (
++    _SYSTEM_OBSERVATION_IDENTITY,
++    _SYSTEM_OBSERVATION_RETURN,
+     _SYSTEM_ORDER_METADATA_CHECK,
+     _SYSTEM_ORIGIN_FINISH,
+     _SYSTEM_ORIGIN_OBSERVE_RETURN,
+@@ -44,6 +46,8 @@ from trader.store.repos.system_orders import (
+     SystemOrderSnapshots,
+     _OriginStage,
+     _RecoveredSystemRecord,
++    _SystemObservationKind,
++    _SystemObservationRead,
+     _SystemPhysicalOrigin,
+     _SystemRecoveryRead,
+ )
+@@ -559,7 +563,11 @@ class DbJournal:
+             snapshots.never_sent_pending(writer, _record(old), native_origin)
+ 
+     def never_sent(
+-        self, key: DispatchKey, *, _recovery_origin: _SystemPhysicalOrigin | None = None
++        self,
++        key: DispatchKey,
++        *,
++        _recovery_origin: _SystemPhysicalOrigin | None = None,
++        _observation: _SystemObservationRead | None = None,
+     ) -> None:
+         """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
+ 
+@@ -571,6 +579,20 @@ class DbJournal:
+         key_text(key)
+         checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+         snapshots = self._original_system_orders
++        if _observation is not None:
++            if (
++                type(_observation) is not _SystemObservationRead
++                or _observation.snapshots is not snapshots
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
++            if (
++                observed.kind is not _SystemObservationKind.NEVER_SENT
++                or observed.key != checked
++                or observed.writer is not self.owner
++                or observed.clock is not self.clock
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+         origin = (
+             _recovery_origin
+             if _recovery_origin is not None
+@@ -596,6 +618,12 @@ class DbJournal:
+                     exchange_id=None,
+                     native_origin=origin,
+                 )
++            if _observation is not None:
++                if _observation.snapshots is not snapshots:
++                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++                _SYSTEM_OBSERVATION_RETURN(
++                    _observation.snapshots, writer, _observation, _SystemObservationKind.NEVER_SENT
++                )
+ 
+         self._io(self._with_system_origin(apply, origin), origin=origin)
+         if origin is not None and type(origin.issued) is not _RecoveredSystemRecord:
+@@ -702,16 +730,38 @@ class DbJournal:
+ 
+         return self._io(read)
+ 
+-    def dispatch_state(self, key: DispatchKey) -> str | None:
++    def dispatch_state(
++        self, key: DispatchKey, *, _observation: _SystemObservationRead | None = None
++    ) -> str | None:
+         """The committed dispatch row state of one key, or None when TX1 never committed it.
+ 
+         DATA for an idempotent caller only: an existing row of any state is never a reason
+         to build, store or hand a second request for the same key.
+         """
+         text = key_text(key)
++        if _observation is not None:
++            if (
++                type(_observation) is not _SystemObservationRead
++                or _observation.snapshots is not self._original_system_orders
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
++            if (
++                observed.kind is not _SystemObservationKind.STATE
++                or observed.key != key
++                or observed.writer is not self.owner
++                or observed.clock is not self.clock
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+ 
+         def read(writer: WriterConnection) -> str | None:
+             row = load_row(writer, DispatchRow, (text,), self.clock)
++            if _observation is not None:
++                if _observation.snapshots is not self._original_system_orders:
++                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++                _SYSTEM_OBSERVATION_RETURN(
++                    _observation.snapshots, writer, _observation, _SystemObservationKind.STATE
++                )
+             return None if row is None else row.state
+ 
+         return self._io(read)
+@@ -789,7 +839,24 @@ class DbJournal:
+ 
+         self._io(apply)
+ 
+-    def load_keys(self) -> tuple[DispatchKey, ...]:
++    def load_keys(
++        self, *, _observation: _SystemObservationRead | None = None
++    ) -> tuple[DispatchKey, ...]:
++        if _observation is not None:
++            if (
++                type(_observation) is not _SystemObservationRead
++                or _observation.snapshots is not self._original_system_orders
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
++            if (
++                observed.kind is not _SystemObservationKind.KEYS
++                or observed.key is not None
++                or observed.writer is not self.owner
++                or observed.clock is not self.clock
++            ):
++                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++
+         def read(writer: WriterConnection) -> tuple[DispatchKey, ...]:
+             rows = writer.query("SELECT dk FROM dispatch ORDER BY dk")
+             result = []
+@@ -798,6 +865,12 @@ class DbJournal:
+                 if row is None:
+                     raise JournalConflictError("DB_DISPATCH_DISAPPEARED")
+                 result.append(_record(row).key)
++            if _observation is not None:
++                if _observation.snapshots is not self._original_system_orders:
++                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
++                _SYSTEM_OBSERVATION_RETURN(
++                    _observation.snapshots, writer, _observation, _SystemObservationKind.KEYS
++                )
+             return tuple(result)
+ 
+         return self._io(read)
+diff --git a/src/trader/store/repos/system_orders.py b/src/trader/store/repos/system_orders.py
+index 946440858..64886d29d 100644
+--- a/src/trader/store/repos/system_orders.py
++++ b/src/trader/store/repos/system_orders.py
+@@ -95,6 +95,52 @@ class _OriginStage(Enum):
+     O2 = "O2"
+ 
+ 
++class _SystemObservationKind(Enum):
++    KEYS = "KEYS"
++    STATE = "STATE"
++    NEVER_SENT = "NEVER_SENT"
++
++
++@dataclass(frozen=True, slots=True, eq=False)
++class _SystemObservationRead:
++    """Actual metadata-only operation custody; never native order authority."""
++
++    snapshots: SystemOrderSnapshots
++    emitter: SystemDispatchEmitter
++    task: asyncio.Task[object]
++    call: object
++    kind: _SystemObservationKind
++    key: DispatchKey | None
++    record: DispatchRecord | None
++    deadline_ns: int
++
++
++@dataclass(frozen=True, slots=True, eq=False)
++class _SystemObservationIdentity:
++    emitter: SystemDispatchEmitter
++    runtime: object
++    engine: object
++    records: object
++    journal: object
++    scope: VenueScope
++    task: asyncio.Task[object]
++    call: object
++    kind: _SystemObservationKind
++    key: DispatchKey | None
++    record: DispatchRecord | None
++    record_body: str | None
++    deadline_ns: int
++    writer: WriterThread
++    clock: object
++
++
++@dataclass(frozen=True, slots=True, eq=False)
++class _SystemObservationReturn:
++    work: _SystemObservationRead
++    identity: _SystemObservationIdentity
++    writer: WriterConnection
++
++
+ @dataclass(frozen=True, slots=True, eq=False)
+ class _IssuedSystemRecord:
+     record: ReferenceType[DispatchRecord]
+@@ -318,6 +364,10 @@ class SystemOrderSnapshots:
+         self._recovery_finished: set[_SystemRecoveryRead] = set()
+         self._recovery_receipts: dict[_SystemRecoveryRead, _SystemRecoveryReadReceipt] = {}
+         self._recovery_baselines: dict[_SystemRecoveryRead, OrderRecord] = {}
++        self._observations: dict[_SystemObservationRead, _SystemObservationIdentity] = {}
++        self._observation_threads: dict[_SystemObservationRead, int] = {}
++        self._observation_finished: set[_SystemObservationRead] = set()
++        self._observation_returns: dict[_SystemObservationRead, _SystemObservationReturn] = {}
+ 
+     def bind_journal(self, journal: object) -> None:
+         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- Same defining Store composition.
+@@ -498,6 +548,164 @@ class SystemOrderSnapshots:
+         self._recovery_threads.pop(work)
+         self._recovery_finished.remove(work)
+ 
++    def capture_observation(
++        self, engine: object, call: object, kind: _SystemObservationKind
++    ) -> _SystemObservationRead:
++        _SYSTEM_ORDER_METADATA_CHECK(self)
++        emitter = self._emitters.get(id(engine))
++        if (
++            emitter is None
++            or emitter.engine is not engine
++            or type(kind) is not _SystemObservationKind
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ACTUAL_ACTOR_REQUIRED")
++        task = _SYSTEM_EMITTER_OWNER_TASK(emitter)
++        runtime, original = cast("_OriginRuntime", emitter.runtime), cast("_RecoveryCall", call)
++        if (
++            runtime._closed
++            or runtime._system_call is not call
++            or original.owner is not runtime
++            or original.task is not task
++            or original.engine is not engine
++            or original.records is not self._reader
++            or original.journal is not self._journal
++            or original.writer is not self.owner
++            or original.clock is not self.clock
++            or original.scope != emitter.scope
++            or type(original.deadline_ns) is not int
++            or original.deadline_ns <= self.clock.monotonic_ns()
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_CALL_REQUIRED")
++        if kind is _SystemObservationKind.KEYS:
++            if original.key is not None or original.record is not None:
++                raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_KEYS_REQUIRED")
++        elif (
++            type(original.key) is not DispatchKey
++            or type(original.record) is not DispatchRecord
++            or original.record.key != original.key
++            or original.record.scope != emitter.scope
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_RECORD_REQUIRED")
++        work = _SystemObservationRead(
++            self, emitter, task, call, kind, original.key, original.record, original.deadline_ns
++        )
++        self._observations[work] = _SystemObservationIdentity(
++            emitter,
++            runtime,
++            engine,
++            original.records,
++            original.journal,
++            original.scope,
++            task,
++            call,
++            kind,
++            original.key,
++            original.record,
++            None if original.record is None else canonical_json(original.record.body()),
++            original.deadline_ns,
++            self.owner,
++            self.clock,
++        )
++        return work
++
++    def _observation_identity(self, work: _SystemObservationRead) -> _SystemObservationIdentity:
++        if type(work) is not _SystemObservationRead:
++            raise JournalConflictError("SYSTEM_OBSERVATION_UNISSUED_WORK_REQUIRED")
++        identity = self._observations.get(work)
++        if (
++            identity is None
++            or work.snapshots is not self
++            or work.emitter is not identity.emitter
++            or work.task is not identity.task
++            or work.call is not identity.call
++            or work.kind is not identity.kind
++            or work.key is not identity.key
++            or work.record is not identity.record
++            or work.deadline_ns != identity.deadline_ns
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_WORK_CHANGED")
++        original = cast("_RecoveryCall", identity.call)
++        if (
++            original.owner is not identity.runtime
++            or original.task is not identity.task
++            or original.engine is not identity.engine
++            or original.records is not identity.records
++            or original.journal is not identity.journal
++            or original.writer is not identity.writer
++            or original.clock is not identity.clock
++            or original.scope != identity.scope
++            or original.key is not identity.key
++            or original.record is not identity.record
++            or original.deadline_ns != identity.deadline_ns
++            or identity.record_body
++            != (None if identity.record is None else canonical_json(identity.record.body()))
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_CALL_CHANGED")
++        return identity
++
++    def begin_observation(self, work: _SystemObservationRead) -> None:
++        _SYSTEM_ORDER_METADATA_CHECK(self)
++        identity = _SYSTEM_OBSERVATION_IDENTITY(self, work)
++        runtime = cast("_OriginRuntime", identity.runtime)
++        thread = get_ident()
++        if (
++            runtime._system_call is not identity.call
++            or thread == runtime._loop_thread
++            or work in self._observation_threads
++            or work in self._observation_finished
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_WORKER_REQUIRED")
++        self._observation_threads[work] = thread
++
++    def finish_observation(self, work: _SystemObservationRead) -> None:
++        _SYSTEM_OBSERVATION_IDENTITY(self, work)
++        if self._observation_threads.get(work) != get_ident():
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_WORKER_REQUIRED")
++        self._observation_finished.add(work)
++
++    def record_observation_return(
++        self, writer: WriterConnection, work: _SystemObservationRead, kind: _SystemObservationKind
++    ) -> None:
++        _SYSTEM_ORDER_CHECK(self, writer)
++        identity = _SYSTEM_OBSERVATION_IDENTITY(self, work)
++        if (
++            identity.kind is not kind
++            or identity.writer is not self.owner
++            or identity.clock is not self.clock
++            or writer.transaction_active
++            or work not in self._observation_threads
++            or work in self._observation_returns
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_WRITER_RETURN_REQUIRED")
++        self._observation_returns[work] = _SystemObservationReturn(work, identity, writer)
++
++    def observe_observation(self, work: _SystemObservationRead) -> None:
++        _SYSTEM_ORDER_METADATA_CHECK(self)
++        identity = _SYSTEM_OBSERVATION_IDENTITY(self, work)
++        receipt = self._observation_returns.get(work)
++        runtime = cast("_OriginRuntime", identity.runtime)
++        if (
++            runtime._closed
++            or runtime._system_call is not identity.call
++            or asyncio.current_task() is not identity.task
++            or _SYSTEM_EMITTER_OWNER_TASK(identity.emitter) is not identity.task
++            or identity.writer is not self.owner
++            or identity.clock is not self.clock
++            or self.clock.monotonic_ns() >= identity.deadline_ns
++            or work not in self._observation_finished
++            or receipt is None
++            or receipt.work is not work
++            or receipt.identity is not identity
++            or receipt.writer is not identity.writer._writer
++            or identity.record_body
++            != (None if identity.record is None else canonical_json(identity.record.body()))
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_CURRENT_RETURN_REQUIRED")
++        del self._observations[work]
++        del self._observation_threads[work]
++        del self._observation_returns[work]
++        self._observation_finished.remove(work)
++
+     def retain_origin(
+         self, record: DispatchRecord, stage: _OriginStage
+     ) -> _SystemPhysicalOrigin | None:
+@@ -640,9 +848,9 @@ class SystemOrderSnapshots:
+         with self._origin_lock:
+             return tuple(self._physical.values())
+ 
+-    def recovery_reads(self) -> tuple[_SystemRecoveryRead, ...]:
++    def recovery_reads(self) -> tuple[_SystemRecoveryRead | _SystemObservationRead, ...]:
+         """Actual retained read invocations, never a readiness certificate."""
+-        return tuple(self._recovery_reads)
++        return (*self._recovery_reads, *self._observations)
+ 
+     def retire_observed(self, work: _SystemPhysicalOrigin) -> None:
+         # Called ONLY after the original synchronous Writer.call returned.
+@@ -687,17 +895,29 @@ class SystemOrderSnapshots:
+             del self._physical[key]
+             self._physical_identity.pop(work, None)
+ 
+-    async def reap_origins(self) -> None:  # noqa: C901 -- The same original Writer barrier retires both physical effects and original recovery reads.
++    async def reap_origins(self) -> None:  # noqa: C901, PLR0912 -- One actual Writer barrier retires effect, recovery and metadata observation custody together.
+         """One barrier on the EXISTING Writer, never a new pool or send horizon."""
+         with self._origin_lock:
+             captured = tuple(self._physical.items())
+         reads = tuple(self._recovery_reads)
+-        if not captured and not reads:
++        observations = tuple(self._observations.items())
++        if not captured and not reads and not observations:
+             return
+         identities = tuple(self._physical_identity[work] for _key, work in captured)
+-        owner = identities[0].writer if identities else self._recovery_owners[reads[0]][0]
++        owner = (
++            identities[0].writer
++            if identities
++            else self._recovery_owners[reads[0]][0]
++            if reads
++            else observations[0][1].writer
++        )
+         if any(identity.writer is not owner for identity in identities):
+             raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WRITER_JOIN_CHANGED")
++        if any(
++            identity.writer is not owner or identity.clock is not owner.clock
++            for _work, identity in observations
++        ):
++            raise JournalConflictError("SYSTEM_OBSERVATION_ORIGINAL_WRITER_JOIN_CHANGED")
+ 
+         def barrier(writer: WriterConnection) -> None:
+             if owner._writer is not writer or get_ident() != owner._owner:
+@@ -714,6 +934,17 @@ class SystemOrderSnapshots:
+         if type(run) is not MethodType or run.__func__ is not _SYSTEM_ORIGIN_WRITER_RUN:
+             raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_REAPER_REQUIRED")
+         await run(barrier)
++        for observed_work, observed_identity in observations:
++            if self._observations.get(observed_work) is not observed_identity or (
++                observed_work in self._observation_threads
++                and observed_work not in self._observation_finished
++            ):
++                raise JournalConflictError("SYSTEM_OBSERVATION_PHYSICAL_WORK_UNREAPED")
++        for observed_work, _observed_identity in observations:
++            del self._observations[observed_work]
++            self._observation_threads.pop(observed_work, None)
++            self._observation_returns.pop(observed_work, None)
++            self._observation_finished.discard(observed_work)
+         for read in reads:
+             if read in self._recovery_threads and read not in self._recovery_finished:
+                 raise JournalConflictError("SYSTEM_RECOVERY_READ_WORKER_UNREAPED")
+@@ -1155,6 +1386,12 @@ _SYSTEM_ORDER_ORIGINAL_STATIC_METHODS = (
+     ("_evidence_json", SystemOrderSnapshots._evidence_json),
+ )
+ _SYSTEM_ORDER_ORIGINAL_METHODS = (
++    ("capture_observation", SystemOrderSnapshots.capture_observation),
++    ("_observation_identity", SystemOrderSnapshots._observation_identity),
++    ("begin_observation", SystemOrderSnapshots.begin_observation),
++    ("finish_observation", SystemOrderSnapshots.finish_observation),
++    ("record_observation_return", SystemOrderSnapshots.record_observation_return),
++    ("observe_observation", SystemOrderSnapshots.observe_observation),
+     ("capture_recovery_read", SystemOrderSnapshots.capture_recovery_read),
+     ("_recovery_read_identity", SystemOrderSnapshots._recovery_read_identity),
+     ("begin_recovery_call", SystemOrderSnapshots.begin_recovery_call),
+@@ -1203,6 +1440,12 @@ _SYSTEM_RECOVERY_FINISH = SystemOrderSnapshots.finish_recovery_call
+ _SYSTEM_RECOVERY_RECORD = SystemOrderSnapshots.record_recovery_read
+ _SYSTEM_RECOVERY_OBSERVE = SystemOrderSnapshots.observe_recovery_read
+ _SYSTEM_RECOVERY_READS = SystemOrderSnapshots.recovery_reads
++_SYSTEM_OBSERVATION_CAPTURE = SystemOrderSnapshots.capture_observation
++_SYSTEM_OBSERVATION_IDENTITY = SystemOrderSnapshots._observation_identity
++_SYSTEM_OBSERVATION_BEGIN = SystemOrderSnapshots.begin_observation
++_SYSTEM_OBSERVATION_FINISH = SystemOrderSnapshots.finish_observation
++_SYSTEM_OBSERVATION_RETURN = SystemOrderSnapshots.record_observation_return
++_SYSTEM_OBSERVATION_OBSERVE = SystemOrderSnapshots.observe_observation
+ _SYSTEM_EMITTER_ENGINE = SystemDispatchEmitter.__dict__["engine"]
+ _SYSTEM_EMITTER_RUNTIME = SystemDispatchEmitter.__dict__["runtime"]
+ _SYSTEM_EMITTER_ORIGINAL_METHODS = (
+diff --git a/src/trader/sys/service/oms_runtime.py b/src/trader/sys/service/oms_runtime.py
+index 18677d43f..02ac3ec8e 100644
+--- a/src/trader/sys/service/oms_runtime.py
++++ b/src/trader/sys/service/oms_runtime.py
+@@ -37,6 +37,10 @@ from trader.store.journal_db import (
+ from trader.store.repos.order_machine import OrderMachineDataHeldError
+ from trader.store.repos.risk_publication import RiskPublicationRepository
+ from trader.store.repos.system_orders import (
++    _SYSTEM_OBSERVATION_BEGIN,
++    _SYSTEM_OBSERVATION_CAPTURE,
++    _SYSTEM_OBSERVATION_FINISH,
++    _SYSTEM_OBSERVATION_OBSERVE,
+     _SYSTEM_ORIGIN_OBSERVE_RETURN,
+     _SYSTEM_ORIGIN_PHYSICAL_WORK,
+     _SYSTEM_ORIGIN_REAP,
+@@ -49,6 +53,8 @@ from trader.store.repos.system_orders import (
+     _SYSTEM_RECOVERY_READS,
+     SystemOrderSnapshots,
+     _OriginStage,
++    _SystemObservationKind,
++    _SystemObservationRead,
+     _SystemPhysicalOrigin,
+     _SystemRecoveryRead,
+     new_system_order_snapshots,
+@@ -231,6 +237,7 @@ class _NativeSystemCall:
+     result: _NativeSystemResult | None = None
+     recovery_read: _SystemRecoveryRead | None = None
+     recovery_origin: _SystemPhysicalOrigin | None = None
++    observation: _SystemObservationRead | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -834,7 +841,7 @@ class AsyncOmsRuntime:
+             self._deadline(),
+         )
+ 
+-    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:  # noqa: PLR0912 -- Retain the actual four original operations and their one recovery-read lifetime in this worker.
++    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:  # noqa: C901, PLR0912 -- Keep original operations and exact read/effect/metadata custody in one real worker.
+         from trader.sys.service.order_records import (  # noqa: PLC0415 -- Same actual native reader/pool registration as PRIMARY.
+             _SYSTEM_RECORDS_WORKER,
+             NativeOrderRecords,
+@@ -859,7 +866,11 @@ class AsyncOmsRuntime:
+             raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_WORKER_REQUIRED")
+         call.thread_id = thread
+         recovery_started = False
++        observation_started = False
+         try:
++            if call.observation is not None:
++                _SYSTEM_OBSERVATION_BEGIN(call.observation.snapshots, call.observation)
++                observation_started = True
+             if call.recovery_read is not None:
+                 _SYSTEM_RECOVERY_BEGIN(call.recovery_read.snapshots, call.recovery_read)
+                 recovery_started = True
+@@ -872,7 +883,7 @@ class AsyncOmsRuntime:
+             native._check()  # Original verifier/Writer observation ONLY off the Core loop.
+             value: _SystemValue
+             if call.operation is _SystemOperation.KEYS:
+-                value = _SYSTEM_JOURNAL_KEYS(call.journal)
++                value = _SYSTEM_JOURNAL_KEYS(call.journal, _observation=call.observation)
+             elif call.operation is _SystemOperation.RECORD:
+                 if call.key is None:
+                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+@@ -882,12 +893,15 @@ class AsyncOmsRuntime:
+             elif call.operation is _SystemOperation.STATE:
+                 if call.key is None:
+                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+-                value = _SYSTEM_JOURNAL_STATE(call.journal, call.key)
++                value = _SYSTEM_JOURNAL_STATE(call.journal, call.key, _observation=call.observation)
+             elif call.operation is _SystemOperation.NEVER_SENT:
+                 if call.key is None:
+                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+                 _SYSTEM_JOURNAL_NEVER_SENT(
+-                    call.journal, call.key, _recovery_origin=call.recovery_origin
++                    call.journal,
++                    call.key,
++                    _recovery_origin=call.recovery_origin,
++                    _observation=call.observation,
+                 )
+                 value = None
+             else:
+@@ -897,6 +911,8 @@ class AsyncOmsRuntime:
+             call.result = result
+             return result
+         finally:
++            if observation_started and call.observation is not None:
++                _SYSTEM_OBSERVATION_FINISH(call.observation.snapshots, call.observation)
+             if recovery_started and call.recovery_read is not None:
+                 _SYSTEM_RECOVERY_FINISH(call.recovery_read.snapshots, call.recovery_read)
+             call.thread_id = None
+@@ -916,10 +932,19 @@ class AsyncOmsRuntime:
+             if snapshots is not None:
+                 if operation is _SystemOperation.RECORD:
+                     call.recovery_read = _SYSTEM_RECOVERY_CAPTURE(snapshots, engine, call)
+-                elif operation is _SystemOperation.NEVER_SENT:
+-                    if record is None:
+-                        raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")  # noqa: TRY301 -- Refuse before the original worker is queued, retaining the original failure path.
+-                    call.recovery_origin = _SYSTEM_ORIGIN_RETAIN(snapshots, record, _OriginStage.O2)
++                else:
++                    kind = {
++                        _SystemOperation.KEYS: _SystemObservationKind.KEYS,
++                        _SystemOperation.STATE: _SystemObservationKind.STATE,
++                        _SystemOperation.NEVER_SENT: _SystemObservationKind.NEVER_SENT,
++                    }[operation]
++                    call.observation = _SYSTEM_OBSERVATION_CAPTURE(snapshots, engine, call, kind)
++                    if operation is _SystemOperation.NEVER_SENT:
++                        if record is None:
++                            raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")  # noqa: TRY301 -- Refuse before the original worker is queued, retaining the original failure path.
++                        call.recovery_origin = _SYSTEM_ORIGIN_RETAIN(
++                            snapshots, record, _OriginStage.O2
++                        )
+             self._reads.start(lambda: _SYSTEM_RUN(self, call), deadline_ns=call.deadline_ns)
+             result = await self._reads.collect(deadline_ns=call.deadline_ns)
+             if (
+@@ -930,6 +955,9 @@ class AsyncOmsRuntime:
+             ):
+                 raise RuntimeError("ASYNC_OMS_SYSTEM_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- None/missing observation is never successful physical O2.
+             self._sample()
++            if call.observation is not None:
++                _SYSTEM_CHECK_PORTS(self, engine)
++                _SYSTEM_OBSERVATION_OBSERVE(call.observation.snapshots, call.observation)
+         except BaseException:
+             self._system_unobserved[engine] = call
+             raise
+diff --git a/tests/unit/service/test_native_system_query.py b/tests/unit/service/test_native_system_query.py
+index 2507c27b1..fb227363d 100644
+--- a/tests/unit/service/test_native_system_query.py
++++ b/tests/unit/service/test_native_system_query.py
+@@ -15,6 +15,7 @@ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.service.test_system_startup_recovery import (
++    _cancel_record,
+     _native_system_actors,
+     _real_clock_risk,
+     _system_settings,
+@@ -25,6 +26,7 @@ from tests.unit.store.test_system_order_snapshots import (
+     system_request,
+     system_risk,
+ )
++from trader.config.keys import REGISTERED_KEYS
+ from trader.execution.engine import ExecEngine, ExecEngineError, _check_system_origin_engine
+ from trader.execution.system import SystemStatus
+ from trader.store.audit_db import AuditLog
+@@ -43,6 +45,8 @@ from trader.sys.service.oms_runtime import (
+     _SYSTEM_CHECK_METHODS,
+     _SYSTEM_CHECK_PORTS,
+     _SYSTEM_JOURNAL_KEYS,
++    _SYSTEM_JOURNAL_NEVER_SENT,
++    _SYSTEM_JOURNAL_STATE,
+     _SYSTEM_PHYSICAL_REAPED_PROPERTY,
+     AsyncOmsRuntime,
+ )
+@@ -50,7 +54,7 @@ from trader.sys.service.recon_runtime import NativeLocalStateSource
+ from trader.sys.service.system_query import NativeSystemQuery
+ from trader_domain import binance_write
+ from trader_domain.canonical_json import loads_strict
+-from trader_domain.exec_journal import DispatchRecord, JournalConflictError
++from trader_domain.exec_journal import DispatchRecord, JournalConflictError, SinkFailureError
+ from trader_domain.exec_machine import OrderState
+ from trader_domain.guard_wire import GateOrigin
+ 
+@@ -129,6 +133,134 @@ def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
+         asyncio.run(scenario())
+ 
+ 
++@pytest.mark.parametrize("operation", ["KEYS", "STATE", "NEVER_SENT"])
++def test_actual_metadata_observation_timeout_retains_same_writer_debt(  # noqa: C901,PLR0915 -- Real queued callback, timeout, barrier and unconditional resource cleanup form one causal lifetime.
++    tmp_path: Path, operation: str
++) -> None:
++    """Legacy DATA loans prove physical custody only; they never issue V2/O2 permission."""
++    settings = _system_settings(tmp_path / "settings")
++    journal_wait = settings.get(
++        next(key for key in REGISTERED_KEYS if key.name == "exec.journal.db_timeout_ms")
++    )
++    assert type(journal_wait) is int
++    assert journal_wait == 500
++    directory = tmp_path / "risk"
++    directory.mkdir(mode=0o700)
++    with _real_clock_risk(directory, journal_timeout_ms=journal_wait) as risk:
++
++        async def scenario() -> None:  # noqa: C901,PLR0915 -- Keep the actual observer, worker, SQL callback and barrier in one owner scope.
++            async with _native_system_actors(settings, risk) as actors:
++                owner, engine = actors.owner, actors.engine
++                journal = engine._journal
++                assert type(journal) is DbJournal
++                snapshots = journal.system_orders()
++                assert type(snapshots) is SystemOrderSnapshots
++                started, release = Event(), Event()
++                barrier_seen = asyncio.Event()
++                method = {
++                    "KEYS": _SYSTEM_JOURNAL_KEYS,
++                    "STATE": _SYSTEM_JOURNAL_STATE,
++                    "NEVER_SENT": _SYSTEM_JOURNAL_NEVER_SENT,
++                }[operation]
++                functions = tuple(
++                    value
++                    for value in method.__code__.co_consts
++                    if type(value) is type(method.__code__)
++                    and value.co_name == ("apply" if operation == "NEVER_SENT" else "read")
++                )
++                assert len(functions) == 1
++                code = functions[0]
++                barrier_code = WriterThread.run.__code__
++                record = None if operation == "KEYS" else _cancel_record(engine, 700)
++                if record is not None:
++
++                    def seed(writer: WriterConnection) -> None:
++                        assert record is not None
++                        with writer.transaction():
++                            journal.reserve_pending(writer, record)
++
++                    await asyncio.to_thread(
++                        journal.owner.call, seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++                    )
++
++                def entering(actual: CodeType, _offset: int) -> None:
++                    if actual is code:
++                        started.set()
++                        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    elif actual is barrier_code and asyncio.current_task() is owner._cleaning:
++                        barrier_seen.set()
++
++                async def observe() -> None:
++                    owner.enter_system(engine)
++                    try:
++                        if operation == "KEYS":
++                            await owner.system_load_keys(engine)
++                        else:
++                            assert record is not None
++                            current = await owner.system_record(engine, record.key)
++                            assert current is not None
++                            if operation == "STATE":
++                                await owner.system_dispatch_state(engine, current)
++                            else:
++                                await owner.system_never_sent(engine, current)
++                    finally:
++                        owner.leave(engine)
++
++                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
++                assert available
++                tool = available[0]
++                task: asyncio.Task[None] | None = None
++                reaper: asyncio.Task[None] | None = None
++                sys.monitoring.use_tool_id(tool, "actual-system-metadata-timeout")
++                try:
++                    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entering)
++                    for selected in (code, barrier_code):
++                        sys.monitoring.set_local_events(
++                            tool, selected, sys.monitoring.events.PY_START
++                        )
++                    task = asyncio.create_task(observe())
++                    assert await asyncio.to_thread(started.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    with pytest.raises(SinkFailureError, match="DB_WRITE_FAILED"):
++                        await task
++                    actual_call = owner._system_unobserved[engine]
++                    assert actual_call.task is task
++                    assert actual_call.thread_id is None
++                    assert actual_call.observation is not None
++                    assert actual_call.observation in snapshots.recovery_reads()
++                    reaper = asyncio.create_task(owner.reap())
++                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                        await barrier_seen.wait()
++                    assert not reaper.done()
++                    assert owner._reads.physical_reaped
++                    assert not bool(owner.physical_reaped)
++                    assert owner._system_unobserved[engine] is actual_call
++                    assert owner._native is not None
++                    assert not bool(owner._native._closed)
++                    release.set()
++                    await reaper
++                    assert snapshots.recovery_reads() == ()
++                    assert owner._system_unobserved == {}
++                    assert owner.physical_reaped
++                    assert owner.disposal_ready
++                    assert bool(owner._native._closed)
++                    if record is not None:
++                        state = await asyncio.to_thread(journal.dispatch_state, record.key)
++                        assert state == ("NOT_SENT" if operation == "NEVER_SENT" else "CREATED")
++                finally:
++                    release.set()
++                    if task is not None and not task.done():
++                        await asyncio.gather(task, return_exceptions=True)
++                    if reaper is not None:
++                        await asyncio.gather(reaper, return_exceptions=True)
++                    for selected in (code, barrier_code):
++                        sys.monitoring.set_local_events(tool, selected, 0)
++                    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
++                    sys.monitoring.free_tool_id(tool)
++                assert sys.monitoring.get_tool(tool) is None
++
++        asyncio.run(scenario())
++
++
+ def test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+diff --git a/tests/unit/service/test_system_startup_recovery.py b/tests/unit/service/test_system_startup_recovery.py
+index 600b00055..f243dd668 100644
+--- a/tests/unit/service/test_system_startup_recovery.py
++++ b/tests/unit/service/test_system_startup_recovery.py
+@@ -83,10 +83,12 @@ _SETUP_BATCH_ROWS = 128
+ 
+ 
+ @contextmanager
+-def _real_clock_risk(directory: Path) -> Iterator[HandoffRig]:
++def _real_clock_risk(
++    directory: Path, *, journal_timeout_ms: int = FUNCTIONAL_JOURNAL_WAIT_MS
++) -> Iterator[HandoffRig]:
+     """Same concrete owners as native fixtures; no entry/clock approval is invented."""
+     clock, world = SystemClock(), live_world()
+-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    store = ExecutionStoreRuntime(clock, journal_timeout_ms=journal_timeout_ms)
+     try:
+         store.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
+         financial = DurableRiskPublication(

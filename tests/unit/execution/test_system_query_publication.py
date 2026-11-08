@@ -18,11 +18,10 @@ from pydantic import TypeAdapter
 from tests.unit.execution import oms_normal_inputs
 from tests.unit.recon import test_compare as query_cases
 from tests.unit.service.test_system_startup_recovery import (
-    _native_system_actors,
     _real_clock_risk,
     _system_settings,
 )
-from tests.unit.store.test_system_order_snapshots import system_record
+from tests.unit.store.test_system_order_snapshots import issued_system_actors
 from trader.execution.oms import OMS, NativeReconPreparation, OmsConflictError
 from trader.risk.durable_repository import _issue_native_recon_store
 from trader.store.journal_db import DbJournal
@@ -174,12 +173,11 @@ def test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full(
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
-            async with _native_system_actors(settings, risk) as actors:
+            async with issued_system_actors(settings, risk) as (actors, record):
                 journal = actors.engine._journal
                 assert type(journal) is DbJournal
-                record = system_record(actors.engine)
-                await asyncio.to_thread(journal.reserve, record)
-                assert await asyncio.to_thread(journal.claim_sent, record)
+                journal.reserve(record)
+                assert journal.claim_sent(record)
                 oms = actors.owner.native_composition()._oms
                 prepared, fill = await asyncio.to_thread(prepare_system, oms, record)
                 data = prepared.prepared.data
@@ -246,12 +244,11 @@ def test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect(
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
-            async with _native_system_actors(settings, risk) as actors:
+            async with issued_system_actors(settings, risk) as (actors, record):
                 journal = actors.engine._journal
                 assert type(journal) is DbJournal
-                record = system_record(actors.engine)
-                await asyncio.to_thread(journal.reserve, record)
-                assert await asyncio.to_thread(journal.claim_sent, record)
+                journal.reserve(record)
+                assert journal.claim_sent(record)
                 oms = actors.owner.native_composition()._oms
                 with pytest.raises(
                     OmsConflictError,

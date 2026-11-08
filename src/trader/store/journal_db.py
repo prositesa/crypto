@@ -11,7 +11,7 @@ from __future__ import annotations
 import sqlite3
 from decimal import Decimal
 from types import MethodType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.store.audit_db import AuditContext, now
 from trader.store.audit_db import AuditLog as Audit
@@ -31,8 +31,16 @@ from trader.store.repos.order_machine import (
     peek_machine,
     registered_machine,
 )
-from trader.store.repos.system_orders import _SYSTEM_ORDER_METADATA_CHECK, SystemOrderSnapshots
-from trader.store.writer_thread import WriterClosedError
+from trader.store.repos.system_orders import (
+    _SYSTEM_ORDER_METADATA_CHECK,
+    _SYSTEM_ORIGIN_OBSERVE_RETURN,
+    _SYSTEM_ORIGIN_RETAIN,
+    _SYSTEM_ORIGIN_RETAIN_O2,
+    SystemOrderSnapshots,
+    _OriginStage,
+    _SystemPhysicalOrigin,
+)
+from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import (
@@ -51,7 +59,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
-    from trader.store.writer_thread import WriterThread
 
 
 def key_text(key: DispatchKey) -> str:
@@ -105,6 +112,7 @@ class DbJournal:
         ):
             raise JournalConflictError("DB_SYSTEM_SNAPSHOT_BINDING_REFUSED")
         _SYSTEM_ORDER_METADATA_CHECK(snapshots)
+        snapshots.bind_journal(self)
         self._system_orders = self._original_system_orders = snapshots
 
     def system_orders(self) -> SystemOrderSnapshots | None:
@@ -154,8 +162,31 @@ class DbJournal:
             raise JournalConflictError("DB_NATIVE_MACHINE_BINDING_CHANGED")
         return machine
 
-    def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
+    def _io[T](
+        self,
+        operation: Callable[[WriterConnection], T],
+        *,
+        origin: _SystemPhysicalOrigin | None = None,
+    ) -> T:
         try:
+            if origin is not None:
+                bound = self.owner.call
+                if (
+                    type(cast("object", bound)) is not MethodType
+                    or getattr(bound, "__func__", None) is not _SYSTEM_ORIGIN_WRITER_CALL
+                ):
+                    error = JournalConflictError("DB_ORIGINAL_SYSTEM_WRITER_CHANGED")
+                    origin.snapshots.reject_unqueued(origin, error)
+                    raise error
+                try:
+                    value = bound(operation, wait_timeout_ms=self.timeout_ms)
+                except WriterClosedError as error:
+                    if not origin.started.is_set():
+                        origin.snapshots.reject_unqueued(origin, error)
+                    raise
+                else:
+                    _SYSTEM_ORIGIN_OBSERVE_RETURN(origin.snapshots, origin)
+                    return value
             return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
         except sqlite3.IntegrityError as error:
             code = getattr(error, "sqlite_errorcode", None)
@@ -171,6 +202,27 @@ class DbJournal:
             TimeoutError,
         ):
             raise SinkFailureError("DB_WRITE_FAILED") from None
+
+    def _with_system_origin[T](
+        self, operation: Callable[[WriterConnection], T], origin: _SystemPhysicalOrigin | None
+    ) -> Callable[[WriterConnection], T]:
+        if origin is None:
+            return operation
+
+        def owned(writer: WriterConnection) -> T:
+            try:
+                origin.snapshots.start_origin(writer, origin)
+                value = operation(writer)
+            except BaseException as error:
+                try:
+                    origin.snapshots.finish_origin(writer, origin, error)
+                except BaseException as finalization:  # noqa: BLE001 -- Preserve the same primary exception and retain the actual accounting debt.
+                    origin.finalization_error = finalization
+                raise
+            origin.snapshots.finish_origin(writer, origin, None)
+            return value
+
+        return owned
 
     def _row(self, record: DispatchRecord) -> DispatchRow:
         timestamp = now(self.clock)
@@ -218,6 +270,7 @@ class DbJournal:
         record: DispatchRecord,
         *,
         initial_order: OrderRow | None = None,
+        native_origin: _SystemPhysicalOrigin | None = None,
     ) -> None:
         """Part of the caller's tx1; no independent commit or authority token."""
         checked = DispatchRecord.from_body(record.body())
@@ -277,9 +330,9 @@ class DbJournal:
                 "ORDER_CREATED", order_payload, context
             )
             insert_pending(writer, order, order_audit.sequence)
-        snapshots = system_orders_for(self)
-        if snapshots is not None:
-            snapshots.create_pending(writer, checked)
+        snapshots = self._original_system_orders
+        if snapshots is not None and native_origin is not None:
+            snapshots.create_pending(writer, checked, native_origin)
 
     def initial_order(self, record: DispatchRecord) -> OrderRow:
         if (
@@ -321,14 +374,22 @@ class DbJournal:
         )
 
     def reserve(self, record: DispatchRecord) -> None:
+        snapshots = self._original_system_orders
+        origin = (
+            None
+            if snapshots is None
+            else _SYSTEM_ORIGIN_RETAIN(snapshots, record, _OriginStage.TX1)
+        )
         checked = DispatchRecord.from_body(record.body())
 
         def apply(writer: WriterConnection) -> None:
             require_full(writer)
             with writer.transaction():
-                self.reserve_pending(writer, checked)
+                self.reserve_pending(writer, checked, native_origin=origin)
 
-        self._io(apply)
+        self._io(self._with_system_origin(apply, origin), origin=origin)
+        if origin is not None:
+            origin.snapshots.retire_observed(origin)
 
     def _replace_pending(
         self,
@@ -362,7 +423,13 @@ class DbJournal:
         if announce:
             outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
 
-    def mark_sent_pending(self, writer: WriterConnection, key: DispatchKey) -> None:
+    def mark_sent_pending(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        *,
+        native_origin: _SystemPhysicalOrigin | None = None,
+    ) -> None:
         """Apply only the existing tx2 metadata stage in the caller's FULL transaction.
 
         Recovery reuses this after auditing an original EJ DISPATCH. No send,
@@ -428,9 +495,9 @@ class DbJournal:
                 )
                 if result.rowcount != 1:
                     raise JournalConflictError("DB_ORDER_CAS_LOST")
-        snapshots = system_orders_for(self)
-        if snapshots is not None:
-            snapshots.claim_pending(writer, _record(old))
+        snapshots = self._original_system_orders
+        if snapshots is not None and native_origin is not None:
+            snapshots.claim_pending(writer, _record(old), native_origin)
 
     def close_pending(
         self,
@@ -440,6 +507,7 @@ class DbJournal:
         state: str,
         outcome_class: str | None,
         exchange_id: str | None,
+        native_origin: _SystemPhysicalOrigin | None = None,
     ) -> None:
         """Close the dispatch row inside the caller's OMS outcome transaction.
 
@@ -471,9 +539,9 @@ class DbJournal:
         )
         action = "DISPATCH_NOT_SENT" if state == "NOT_SENT" else "DISPATCH_OUTCOME"
         self._replace_pending(writer, row, old, action, announce=False)
-        snapshots = system_orders_for(self)
-        if snapshots is not None and state == "NOT_SENT":
-            snapshots.never_sent_pending(writer, _record(old))
+        snapshots = self._original_system_orders
+        if snapshots is not None and native_origin is not None and state == "NOT_SENT":
+            snapshots.never_sent_pending(writer, _record(old), native_origin)
 
     def never_sent(self, key: DispatchKey) -> None:
         """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
@@ -485,15 +553,24 @@ class DbJournal:
         """
         key_text(key)
         checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+        snapshots = self._original_system_orders
+        origin = None if snapshots is None else _SYSTEM_ORIGIN_RETAIN_O2(snapshots, checked)
 
         def apply(writer: WriterConnection) -> None:
             require_full(writer)
             with writer.transaction():
                 self.close_pending(
-                    writer, checked, state="NOT_SENT", outcome_class="NOT_SENT", exchange_id=None
+                    writer,
+                    checked,
+                    state="NOT_SENT",
+                    outcome_class="NOT_SENT",
+                    exchange_id=None,
+                    native_origin=origin,
                 )
 
-        self._io(apply)
+        self._io(self._with_system_origin(apply, origin), origin=origin)
+        if origin is not None:
+            origin.snapshots.retire_observed(origin)
 
     def mark_sent(self, key: DispatchKey) -> None:
         # Validate before submitting even when the writer queue is delayed.
@@ -513,7 +590,19 @@ class DbJournal:
         CAS is the live dispatcher primitive: multiple owner facades/concurrent
         callers share the same FULL transaction and at most one returns True.
         """
-        return self._io(self._claim_operation(record))
+        snapshots = self._original_system_orders
+        origin = (
+            None
+            if snapshots is None
+            else _SYSTEM_ORIGIN_RETAIN(snapshots, record, _OriginStage.TX2)
+        )
+        result = self._io(
+            self._with_system_origin(self._claim_operation(record, native_origin=origin), origin),
+            origin=origin,
+        )
+        if origin is not None:
+            origin.snapshots.retire_observed(origin)
+        return result
 
     def _claim_sent_owned(self, token: object, record: DispatchRecord) -> bool:
         """Wait for the whole native claim only under the actual retained owner."""
@@ -529,7 +618,9 @@ class DbJournal:
             raise JournalConflictError("DB_ACTUAL_RETAINED_CLAIM_REQUIRED")
         return self.owner.call(self._claim_operation(record))
 
-    def _claim_operation(self, record: DispatchRecord) -> Callable[[WriterConnection], bool]:
+    def _claim_operation(
+        self, record: DispatchRecord, *, native_origin: _SystemPhysicalOrigin | None = None
+    ) -> Callable[[WriterConnection], bool]:
         checked = DispatchRecord.from_body(record.body())
         text = key_text(checked.key)
 
@@ -567,7 +658,7 @@ class DbJournal:
                     raise JournalConflictError("DB_DISPATCH_ORIGINAL_CHANGED")
                 if old.state != "CREATED":
                     return False
-                self.mark_sent_pending(writer, checked.key)
+                self.mark_sent_pending(writer, checked.key, native_origin=native_origin)
                 return True
 
         return claim
@@ -682,12 +773,19 @@ _SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS = (
     ("reserve_pending", DbJournal.reserve_pending),
     ("mark_sent_pending", DbJournal.mark_sent_pending),
     ("close_pending", DbJournal.close_pending),
+    ("reserve", DbJournal.reserve),
+    ("claim_sent", DbJournal.claim_sent),
+    ("never_sent", DbJournal.never_sent),
+    ("_claim_operation", DbJournal._claim_operation),  # noqa: SLF001 -- Defining originals.
+    ("_io", DbJournal._io),  # noqa: SLF001
+    ("_with_system_origin", DbJournal._with_system_origin),  # noqa: SLF001
 )
 _SYSTEM_ORDER_GETTER = DbJournal.system_orders
+_SYSTEM_ORIGIN_WRITER_CALL = WriterThread.call
 
 
-def system_orders_for(journal: DbJournal) -> SystemOrderSnapshots | None:
-    """Check defining originals before invoking any native snapshot supplier."""
+def check_system_journal_originals(journal: object) -> None:
+    """No getter/callback invocation while authenticating the fixed producer."""
     if type(journal) is not DbJournal:
         raise JournalConflictError("DB_ACTUAL_SYSTEM_JOURNAL_REQUIRED")
     for name, original in _SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS:
@@ -698,4 +796,9 @@ def system_orders_for(journal: DbJournal) -> SystemOrderSnapshots | None:
             or bound.__func__ is not original
         ):
             raise JournalConflictError("DB_ORIGINAL_SYSTEM_SNAPSHOT_OPERATION_CHANGED")
+
+
+def system_orders_for(journal: DbJournal) -> SystemOrderSnapshots | None:
+    """Check defining originals before invoking any native snapshot supplier."""
+    check_system_journal_originals(journal)
     return _SYSTEM_ORDER_GETTER(journal)

@@ -56,7 +56,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from functools import partial
-from typing import Final, Protocol, runtime_checkable
+from types import MethodType
+from typing import Final, Protocol, cast, runtime_checkable
 
 from trader.execution.dispatch import (
     AcceptanceBounds,
@@ -78,6 +79,7 @@ from trader.execution.intake import (
 )
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
 from trader.execution.system import SystemLedger, SystemReport, SystemStatus, SystemWrite
+from trader.store.repos.system_orders import _SYSTEM_DISPATCH_ISSUE, SystemDispatchEmitter
 from trader_domain.binance_write import WriteBuildError, build_write_request, frame_sha256
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -581,6 +583,7 @@ class ExecEngine:
         self._bounds = acceptance_bounds(timing)
         self._boot_id = boot_id
         self._system = system
+        self._native_system_emitter: SystemDispatchEmitter | None = None
         # This process instance has begun a submit: from then on a row may be in flight, so
         # resume() is refused. The kernel boot id cannot tell this (a supervisor restart of
         # core keeps it), so it never decides which rows resume may settle.
@@ -1221,6 +1224,28 @@ class ExecEngine:
             if settlement is not None:
                 settlement.leave(self)
 
+    def _bind_native_system_origin(self, emitter: SystemDispatchEmitter) -> None:
+        """Once-only original concrete service binding; never an injected callback."""
+        if (
+            type(self) is not ExecEngine
+            or type(emitter) is not SystemDispatchEmitter
+            or self._native_system_emitter is not None
+            or self._submitted
+            or self._locks
+            or emitter.engine is not self
+            or emitter.runtime is not self._settlement
+            or emitter.snapshots._journal is not self._journal  # noqa: SLF001 -- Exact borrowed native owner, not a DTO.
+            or cast("object", self._system) is not self._journal
+            or emitter.snapshots.clock is not self._clock
+            or emitter.snapshots.boot_id != self._boot_id
+            or emitter.snapshots._reader is not self._orders  # noqa: SLF001
+            or emitter.scope != self._writes.scope
+        ):
+            raise ExecEngineError("EXEC_ACTUAL_NATIVE_SYSTEM_ORIGIN_REQUIRED")
+        _check_system_origin_engine(self)
+        self._native_system_emitter = emitter
+        emitter.check_binding()
+
     async def _submit_system(
         self,
         request: SystemWrite,
@@ -1269,6 +1294,8 @@ class ExecEngine:
                 or uncertainty > self._bounds.clock_uncertainty_ns
             ):
                 return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CLOCK_SKEW)
+            if self._native_system_emitter is not None:
+                _check_system_origin_engine(self)
             record = self._system_record(
                 operation,
                 request,
@@ -1277,6 +1304,8 @@ class ExecEngine:
             )
             if record is None:
                 return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CALC_FAILURE)
+            if self._native_system_emitter is not None:
+                _SYSTEM_DISPATCH_ISSUE(self._native_system_emitter, record)
             try:
                 self._system.reserve(record)
             except JournalConflictError:
@@ -1492,3 +1521,23 @@ def _answered(result: IntakeResult) -> ApprovedOrderIntent | RiskCode:
         codes = () if answer is None else answer.verdict.reason_codes
         return codes[0] if codes else RiskCode.CALC_FAILURE
     return answer.approval
+
+
+_SYSTEM_ORIGIN_ENGINE_METHODS = (
+    ("_bind_native_system_origin", ExecEngine._bind_native_system_origin),  # noqa: SLF001 -- Defining-module originals.
+    ("_submit_system", ExecEngine._submit_system),  # noqa: SLF001
+    ("_system_record", ExecEngine._system_record),  # noqa: SLF001
+)
+
+
+def _check_system_origin_engine(engine: ExecEngine) -> None:
+    if type(engine) is not ExecEngine:
+        raise ExecEngineError("EXEC_ORIGINAL_SYSTEM_ENGINE_REQUIRED")
+    for name, original in _SYSTEM_ORIGIN_ENGINE_METHODS:
+        bound = getattr(engine, name)
+        if (
+            type(bound) is not MethodType
+            or bound.__self__ is not engine
+            or bound.__func__ is not original
+        ):
+            raise ExecEngineError("EXEC_ORIGINAL_SYSTEM_PRODUCER_CHANGED")

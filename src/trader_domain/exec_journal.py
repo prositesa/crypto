@@ -222,7 +222,7 @@ def _request_binding(
         raise JournalModelError("JOURNAL_REQUEST_BINDING_MISMATCH")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class DispatchRecord:
     """Immutable dispatch metadata, never a replacement request or send authority.
 

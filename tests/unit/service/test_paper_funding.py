@@ -10,6 +10,7 @@ import copy
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from decimal import Decimal
 from typing import Any
 
@@ -230,8 +231,37 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                             else:
                                 break
                         else:
+                            before_root = source._controller._capture()
+                            held = source._bundle.repository.clock_source().capture()
+                            bracket = clock.read_bracket()
+                            projected = held.snapshot.project_bracket(
+                                host_utc_ns=bracket.host_utc_ns,
+                                monotonic_before_ns=bracket.monotonic_before_ns,
+                                monotonic_after_ns=bracket.monotonic_after_ns,
+                            )
+                            again = source._bundle.repository.clock_source().capture()
+                            diagnostics = {
+                                "sample_count": len(held.snapshot.samples),
+                                "invalidated": held.snapshot.invalidated,
+                                "source": held.source.value,
+                                "whole_root_stable": source._controller._capture() is before_root,
+                                "selection_stable": projected.selection_stable,
+                                "membership_stable": projected.usable_membership_stable,
+                                "state_reasons_stable": projected.state_reasons_stable,
+                                "before_usable": projected.before.estimate.usable_for_signing,
+                                "after_usable": projected.after.estimate.usable_for_signing,
+                                "before_offset": projected.before.estimate.offset_ns,
+                                "after_offset": projected.after.estimate.offset_ns,
+                                "reasons": [r.value for r in projected.after.estimate.reasons],
+                                "views_equal": held == again,
+                                "snapshots_equal": held.snapshot == again.snapshot,
+                                "policies_equal": held.snapshot.policy == again.snapshot.policy,
+                                "clock_sync": asdict(runtime.hub._clock_sync.counters),
+                                "time_requests": len(rig.futures.requests_for("/fapi/v1/time")),
+                            }
                             raise AssertionError(
-                                f"original funding pair never became available: {last}"
+                                f"original funding pair never became available: {last}; "
+                                f"diagnostics={json.dumps(diagnostics, sort_keys=True)}"
                             )
                         emitting_mark[0] = False
                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)

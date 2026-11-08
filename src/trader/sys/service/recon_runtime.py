@@ -31,6 +31,7 @@ from trader.execution.protection import (
     ProtectionDesk,
     TradeBinding,
     _NativeAlgoTargetSteps,
+    _NativeReconAbsencePreparation,
     _NativeReconAlgoChainPreparation,
     _NativeReconAlgoGroupPreparation,
     _NativeReconAlgoPreparation,
@@ -48,7 +49,8 @@ from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
-from trader.store.repos.execution import IntentRepository
+from trader.store.repos.execution import IntentRepository, PositionAbsenceProof
+from trader.store.repos.models import PositionRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
@@ -60,6 +62,7 @@ from trader.store.repos.recon_runtime import (
     NativeAlgoSourceRead,
     NativeAlgoTargetChain,
     NativeLocalCensus,
+    NativePositionAbsenceData,
     NativeProtectionImage,
     NativeProtectionSnapshot,
     NativeQueryFillReception,
@@ -93,6 +96,8 @@ from trader_domain.exec_machine import (
     AlgoRecord,
     AlgoState,
     EvidenceSource,
+    OrderState,
+    PendingOp,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
@@ -149,6 +154,7 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import DecisionReceipt, _Root
     from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import OrderEvidence, OrderRecord
+    from trader_domain.risk_records import JsonObject
     from trader_domain.venue_ports import VenueReads
 
 
@@ -183,6 +189,8 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._algo_chain_checkpoint_pending,
     NativeReconRepository._trade_associations_pending,
     NativeReconRepository._query_fill_reception_pending,
+    NativeReconRepository._position_absences_pending,
+    NativeReconRepository._position_absence_proofs_pending,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 _NATIVE_WRITER_CALL = WriterThread.call
@@ -207,6 +215,12 @@ _NATIVE_ALGO_CHAIN_DESK_OPERATIONS = (
     ProtectionDesk._abort_native_recon_algo_chain,
     ProtectionDesk._install_native_recon_algo_chain,
     ProtectionDesk._retire_native_recon_algo_chain,
+)
+_NATIVE_ABSENCE_DESK_OPERATIONS = (
+    ProtectionDesk._prepare_native_recon_absence,
+    ProtectionDesk._check_native_recon_absence,
+    ProtectionDesk._abort_native_recon_absence,
+    ProtectionDesk._retire_native_recon_absence,
 )
 _NATIVE_PREPARED_READ_BYTES = _recon_bytes
 
@@ -341,6 +355,7 @@ class _NativeCapturedPass:
     projection: _NativeProjectionCapture | None
     algos: tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...] = ()
     chains: tuple[_NativeCapturedAlgoChain, ...] = ()
+    absences: tuple[_NativePositionAbsence, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -380,6 +395,20 @@ class _NativeProjectionCapture:
     account: AccountProjection
 
 
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativePositionAbsence:
+    """Original pass references, never caller-created absence permission."""
+
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    observation: _NativeLocalObservation
+    read: ReadSet
+    clock_cut: _NativeClockCut
+    projection: _NativeProjectionCapture
+    before: PositionRow
+    previous: PositionAbsenceProof | None
+
+
 @dataclass(slots=True, eq=False)
 class _NativePhysicalPass:
     """Strong physical ownership, not an observer-success or readiness receipt."""
@@ -400,6 +429,7 @@ class _NativePhysicalPass:
         ...,
     ] = ()
     algo_keys: tuple[str, ...] = ()
+    absence_guards: tuple[_NativeReconAbsencePreparation, ...] = ()
     installed: _NativeInstalledPass | None = None
 
 
@@ -526,6 +556,7 @@ class NativeLocalStateSource:
         self._cover_restore: _NativeCoverRestoreBatch | None = None
         self._issued_cover_restores: WeakSet[_NativeCoverRestoreBatch] = WeakSet()
         self._issued_algo_children: WeakSet[_NativeCapturedAlgoChild] = WeakSet()
+        self._issued_position_absences: WeakSet[_NativePositionAbsence] = WeakSet()
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -678,6 +709,10 @@ class NativeLocalStateSource:
                     _SOURCE_ORIGINAL_RESTORE_NATIVE_COVERS,
                     _SOURCE_ORIGINAL_VALIDATE_NATIVE_COVER_RESTORE,
                     _SOURCE_ORIGINAL_NATIVE_COVER_PROJECTION,
+                    _SOURCE_ORIGINAL_CAPTURE_POSITION_ABSENCES,
+                    _SOURCE_ORIGINAL_VALIDATE_POSITION_ABSENCES,
+                    _SOURCE_ORIGINAL_CLOSED_POSITION_OBLIGATIONS,
+                    _SOURCE_ORIGINAL_VALIDATE_ABSENCE_COMMIT,
                 )
             )
         ):
@@ -916,6 +951,7 @@ class NativeLocalStateSource:
         for group_original in (
             *_NATIVE_ALGO_GROUP_DESK_OPERATIONS,
             *_NATIVE_ALGO_CHAIN_DESK_OPERATIONS,
+            *_NATIVE_ABSENCE_DESK_OPERATIONS,
         ):
             if not native_method_matches(
                 getattr(desk, group_original.__name__), desk, group_original
@@ -2472,6 +2508,9 @@ class NativeLocalStateSource:
             projection = self._prepare_native_projection(read, state, compared)
         parent_refs = tuple(algo_evidence)
         child_chains = self._capture_native_algo_children(parent_refs, read, task)
+        absences = self._capture_native_position_absences(
+            observation, read, clock_cut, projection, guards, task
+        )
         self._captured_pass = _NativeCapturedPass(
             self,
             observation,
@@ -2492,7 +2531,217 @@ class NativeLocalStateSource:
             projection,
             parent_refs,
             child_chains,
+            absences,
         )
+
+    def _capture_native_position_absences(
+        self,
+        observation: _NativeLocalObservation,
+        read: ReadSet,
+        clock_cut: _NativeClockCut,
+        projection: _NativeProjectionCapture | None,
+        guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...],
+        task: asyncio.Task[object],
+    ) -> tuple[_NativePositionAbsence, ...]:
+        """Retain actual full-read omissions only after native obligations close."""
+        if not read.full:
+            return ()
+        recon = self._recon
+        if (
+            projection is None
+            or task is not asyncio.current_task()
+            or recon is None
+            or recon._pass_task is not task
+            or recon._position_receipt_read is not read
+            or observation.task is not task
+            or observation.physical.source is not self
+            or clock_cut.task is not task
+            or clock_cut.source is not self
+            or clock_cut.utc_ns != read.as_of_utc_ns
+            or read.boot_id != self._boot_id
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_ACTUAL_PASS_REQUIRED")
+        expected_scopes = {reader.scope for _, reader, *_rest in self._read_graph}
+        if not expected_scopes or {packet.scope for packet in read.segments} != expected_scopes:
+            raise NativeReconHeldError("RECON_ABSENCE_COMPLETE_SCOPE_REQUIRED")
+        reported = {(row.scope, row.key) for row in projection.positions}
+        receipts: list[_NativePositionAbsence] = []
+        for before in observation.physical.inventory.ownership.positions:
+            if type(before) is not PositionRow:
+                raise NativeReconHeldError("RECON_ABSENCE_NATIVE_POSITION_REQUIRED")
+            if before.book is not self._book or before.venue_id is not self._venue:
+                continue
+            scope = VenueScope(book=before.book, venue_id=before.venue_id, segment=before.venue)
+            key = InstrumentKey(before.venue, before.symbol)
+            if (scope, key) in reported:
+                continue
+            packet = read.segment(scope)
+            if (
+                scope not in expected_scopes
+                or packet is None
+                or packet.positions is None
+                or not packet.positions.complete
+                or not packet.positions.result.outcome.data_trustworthy
+                or packet.positions.result.snapshot is None
+                or any(row.key == key for row in packet.positions.result.snapshot)
+            ):
+                raise NativeReconHeldError("RECON_ABSENCE_ORIGINAL_COMPLETE_READ_REQUIRED")
+            self._closed_native_position_obligations(before, observation.physical, read, guards)
+            previous = tuple(
+                item.absence
+                for item in observation.physical.inventory.ownership.position_history
+                if item.row == before and item.absence is not None
+            )
+            if len(previous) > 1:
+                raise NativeReconHeldError("RECON_ABSENCE_PRIOR_PROOF_AMBIGUOUS")
+            if previous and previous[0].before.signed_qty != 0:
+                raise NativeReconHeldError("RECON_ABSENCE_NATIVE_CLOSURE_PRODUCER_REQUIRED")
+            receipt = _NativePositionAbsence(
+                self,
+                task,
+                observation,
+                read,
+                clock_cut,
+                projection,
+                before,
+                previous[0] if previous else None,
+            )
+            self._issued_position_absences.add(receipt)
+            receipts.append(receipt)
+        return tuple(receipts)
+
+    def _closed_native_position_obligations(
+        self,
+        before: PositionRow,
+        physical: _NativeLocalResult,
+        read: ReadSet,
+        guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...],
+    ) -> None:
+        """Accept a real empty census; nonzero closure awaits its actual producer.
+
+        Legacy CLOSED flags and a Cover status do not replace the original
+        native trade/SYSTEM closure supplier. No reduced==filled policy is added.
+        """
+        scope = VenueScope(book=before.book, venue_id=before.venue_id, segment=before.venue)
+        key = InstrumentKey(before.venue, before.symbol)
+        inventory, local = physical.inventory, physical.local
+        packet = read.segment(scope)
+        if before.signed_qty != 0:
+            raise NativeReconHeldError("RECON_ABSENCE_NATIVE_CLOSURE_PRODUCER_REQUIRED")
+        if (
+            packet is None
+            or packet.orders is None
+            or not packet.orders.complete
+            or not packet.orders.result.outcome.data_trustworthy
+            or packet.orders.result.snapshot is None
+            or any(order.key == key for order in packet.orders.result.snapshot)
+            or packet.algos is None
+            or not packet.algos.complete
+            or not packet.algos.result.outcome.data_trustworthy
+            or packet.algos.result.snapshot is None
+            or any(algo.key == key for algo in packet.algos.result.snapshot)
+            or packet.fills is None
+            or not packet.fills.complete
+            or not packet.fills.result.outcome.data_trustworthy
+            or packet.fills.result.snapshot is None
+            or any(
+                work.queued or work.active or work.uncertain or work.faulted for _, work in guards
+            )
+            or any(
+                row.venue is before.venue and row.symbol == before.symbol
+                for row in inventory.guard_jobs
+            )
+            or any(
+                quarantine.binding.scope == scope
+                and quarantine.binding.key == key
+                and quarantine.entry_hold
+                for quarantine in local.quarantines
+            )
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_UNRESOLVED_WORK")
+        orders = tuple(row for row in inventory.orders if row.scope == scope and row.key == key)
+        terminal = {OrderState.FILLED, OrderState.CANCELED, OrderState.REJECTED, OrderState.EXPIRED}
+        if any(row.state not in terminal or row.pending_op is not PendingOp.NONE for row in orders):
+            raise NativeReconHeldError("RECON_ABSENCE_ORDER_OBLIGATION_OPEN")
+        clients = {row.client_id for row in orders}
+        if any(
+            row.venue is before.venue
+            and row.symbol == before.symbol
+            and row.client_id not in clients
+            for row in inventory.ownership.dispatches
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_DISPATCH_OBLIGATION_UNKNOWN")
+        if (
+            any(trade.scope == scope and trade.key == key for trade in local.trades)
+            or any(
+                row.venue is before.venue and row.symbol == before.symbol
+                for row in inventory.ownership.trades
+            )
+            or any(
+                row.venue is before.venue and row.symbol == before.symbol
+                for row in inventory.ownership.trade_legs
+            )
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_NATIVE_CLOSURE_PRODUCER_REQUIRED")
+        if (
+            any(order.cumulative_quantity != 0 for order in orders)
+            or any(
+                row.venue is before.venue and row.symbol == before.symbol for row in inventory.fills
+            )
+            or any(fill.key == key for fill in packet.fills.result.snapshot)
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_FILL_OBLIGATION_OPEN")
+        for pending in physical.algo_pending:
+            if any(
+                step[0].scope == scope and step[0].key == key and step[3]
+                for step in pending.checkpoint.effect_steps
+            ):
+                raise NativeReconHeldError("RECON_ABSENCE_EXTERNAL_EFFECT_UNRESOLVED")
+        desk = self._desks.get(scope)
+        if desk is None:
+            raise NativeReconHeldError("RECON_ABSENCE_ACTUAL_DESK_REQUIRED")
+        if any(cover.trade.key == key for cover in desk.covers()):
+            raise NativeReconHeldError("RECON_ABSENCE_NATIVE_CLOSURE_PRODUCER_REQUIRED")
+
+    def _validate_native_position_absences(self, captured: _NativeCapturedPass) -> None:
+        """The same actual pass references remain necessary before physical effects."""
+        projection = captured.projection
+        expected = {
+            (row.venue, row.symbol)
+            for row in captured.observation.physical.inventory.ownership.positions
+            if row.book is self._book
+            and row.venue_id is self._venue
+            and projection is not None
+            and not any(
+                position.key == InstrumentKey(row.venue, row.symbol)
+                for position in projection.positions
+            )
+        }
+        if expected != {(item.before.venue, item.before.symbol) for item in captured.absences}:
+            raise NativeReconHeldError("RECON_ABSENCE_COMPLETE_CAPTURE_REQUIRED")
+        for item in captured.absences:
+            if (
+                type(item) is not _NativePositionAbsence
+                or item not in self._issued_position_absences
+                or item.source is not self
+                or item.task is not captured.observation.task
+                or item.observation is not captured.observation
+                or item.read is not captured.read
+                or item.clock_cut is not captured.clock_cut
+                or item.projection is not projection
+                or item.before not in captured.observation.physical.inventory.ownership.positions
+            ):
+                raise NativeReconHeldError("RECON_ABSENCE_ACTUAL_CAPTURE_CHANGED")
+            self._closed_native_position_obligations(
+                item.before, captured.observation.physical, captured.read, captured.guards
+            )
+            key = InstrumentKey(item.before.venue, item.before.symbol)
+            for step in (
+                *captured.algos,
+                *(chain.child.selected for chain in captured.chains),
+            ):
+                if step[0].key == key and step[0].scope.book is self._book and step[3]:
+                    raise NativeReconHeldError("RECON_ABSENCE_NEW_EXTERNAL_EFFECT_UNRESOLVED")
 
     def _capture_native_algo_children(  # noqa: C901, PLR0912 -- One original pass owns scope, exact native packet/row selection and one engine step.
         self,
@@ -3021,6 +3270,7 @@ class NativeLocalStateSource:
         self._check_recon()
         captured = value.captured
         physical = captured.observation.physical
+        self._validate_native_position_absences(captured)
         self._financial_frame(physical.root, physical.financial_sha256)
         if self._corrected_clock.now_utc_ns() is None:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_CLOCK_UNAVAILABLE")
@@ -3087,17 +3337,43 @@ class NativeLocalStateSource:
         if preparation is None:
             raise NativeReconHeldError("RECON_NATIVE_QUERY_PREPARATION_REQUIRED")
         has_chains = any(type(stage) is _NativeReconAlgoChainPreparation for stage in lease.algos)
-        publication_bytes = _NATIVE_PREPARED_READ_BYTES(prepared._data) if has_chains else None
+        has_absences = any(item.previous is None for item in lease.captured.absences)
+        publication_bytes = (
+            _NATIVE_PREPARED_READ_BYTES(prepared._data) if has_chains or has_absences else None
+        )
         if (
             publication_bytes is not None
             and sha256(publication_bytes).hexdigest() != prepared._sha256
         ):
             raise NativeReconHeldError("RECON_ORIGINAL_CHILD_PREPARED_BYTES_CHANGED")
-        data = prepared._data if has_chains else prepared.data
+        data = prepared._data if has_chains or has_absences else prepared.data
         after = before if not candidates else body_digest(candidates[-1])
         physical = lease.captured.observation.physical
+        absence_data: tuple[NativePositionAbsenceData, ...] = ()
+        if has_absences:
+            if publication_bytes is None:
+                raise NativeReconHeldError("RECON_ABSENCE_ORIGINAL_READ_BYTES_REQUIRED")
+            document = loads_strict(publication_bytes)
+            if not isinstance(document, dict) or not isinstance(document.get("read"), dict):
+                raise NativeReconHeldError("RECON_ABSENCE_ORIGINAL_READ_BYTES_REQUIRED")
+            read_sha256 = sha256(canonical_bytes(document["read"])).hexdigest()
+            absence_data = tuple(
+                NativePositionAbsenceData(
+                    item.before,
+                    prepared._sha256,
+                    read_sha256,
+                    before,
+                    after,
+                    lease.captured.read.boot_id,
+                    lease.captured.read.started_mono_ns,
+                    lease.captured.read.observed_mono_ns,
+                    lease.captured.clock_cut.utc_ns,
+                )
+                for item in lease.captured.absences
+                if item.previous is None
+            )
 
-        def write(writer: WriterConnection) -> _NativeCommittedPass:  # noqa: C901, PLR0912 -- Keep all original validation and final marker in the one physical transaction.
+        def write(writer: WriterConnection) -> _NativeCommittedPass:  # noqa: C901, PLR0912, PLR0915 -- Keep all original validation, derived rows and final marker in one physical transaction.
             self._validate_full_pass(lease, prepared)
             # These original census readers own read transactions. Run them in
             # this SAME Writer turn before BEGIN, never nested inside the FULL.
@@ -3118,6 +3394,13 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_FULL_PREDECESSOR_CHANGED")
             with writer.transaction():
                 self._validate_full_pass(lease, prepared)
+                absence_proofs = (
+                    self._native._position_absence_proofs_pending(
+                        writer, self._book, self._venue, absence_data
+                    )
+                    if absence_data
+                    else ()
+                )
                 lease.oms.reconciliation_pending(writer, before, candidates, preparation)
                 projection = lease.captured.projection
                 if projection is not None:
@@ -3138,6 +3421,11 @@ class NativeLocalStateSource:
                         projection.positions,
                         lease.captured.clock_cut.utc_ns,
                     )
+                absence_references: tuple[JsonObject, ...] = ()
+                if absence_proofs:
+                    absence_references = self._native._position_absences_pending(
+                        writer, absence_proofs
+                    )
                 previous = (
                     None
                     if physical.checkpoint is None
@@ -3145,7 +3433,7 @@ class NativeLocalStateSource:
                 )
                 self._native._checkpoint_pending(writer, lease.checkpoint, previous)
                 source_sequence = None
-                if publication_bytes is not None:
+                if has_chains and publication_bytes is not None:
                     source_sequence = self._native._algo_source_read_pending(
                         writer,
                         NativeAlgoSourceRead(
@@ -3252,9 +3540,19 @@ class NativeLocalStateSource:
                 for change in data.orders:
                     lease.oms._advance_machine(writer, change.key, change.before, change.evidence)
                 self._validate_full_pass(lease, prepared)
-                marker = self._native._publication_marker_pending(
-                    writer, data.read.book, prepared._sha256, before, after
-                )
+                if absence_references:
+                    marker = self._native._publication_marker_pending(
+                        writer,
+                        data.read.book,
+                        prepared._sha256,
+                        before,
+                        after,
+                        position_absence_effects=absence_references,
+                    )
+                else:
+                    marker = self._native._publication_marker_pending(
+                        writer, data.read.book, prepared._sha256, before, after
+                    )
                 self._validate_full_pass(lease, prepared)
             # No observer-dependent check after this point. The actual COMMIT
             # has happened, even if its original caller stopped waiting.
@@ -3327,9 +3625,7 @@ class NativeLocalStateSource:
             ):
                 raise NativeReconHeldError("RECON_ALGO_ORIGINAL_SELECTION_ORDER_CHANGED")
 
-    async def _prepare_native_algo_batch(  # noqa: C901, PLR0912 -- Preserve original sidecar order and one actual Cover lock across the closed preparation types.
-        self, lease: _NativePhysicalPass
-    ) -> None:
+    async def _prepare_native_algo_batch(self, lease: _NativePhysicalPass) -> None:  # noqa: C901, PLR0912, PLR0915 -- Preserve original sidecar order and one sorted actual Cover lock across both producer types.
         self._check()
         if asyncio.current_task() is not self._algo_completion or lease is not self._physical_pass:
             raise NativeReconHeldError("RECON_ALGO_PHYSICAL_TASK_REQUIRED")
@@ -3370,16 +3666,39 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_ALGO_UNIQUE_ORIGINAL_COVER_REQUIRED")
             else:
                 route[2].append(selected)
+        for absence in lease.captured.absences:
+            scope = VenueScope(
+                book=absence.before.book,
+                venue_id=absence.before.venue_id,
+                segment=absence.before.venue,
+            )
+            desk = self._desks.get(scope)
+            if desk is None:
+                raise NativeReconHeldError("RECON_ABSENCE_ACTUAL_DESK_REQUIRED")
+            self._check_desk(bound=True, desk=desk)
+            for cover in desk.covers():
+                if cover.trade.key != InstrumentKey(absence.before.venue, absence.before.symbol):
+                    continue
+                identity = cover.trade.scope, cover.trade.trade_id
+                route = routes.get(identity)
+                if route is None:
+                    routes[identity] = desk, cover, []
+                elif route[0] is not desk or route[1] is not cover:
+                    raise NativeReconHeldError("RECON_ABSENCE_UNIQUE_ORIGINAL_COVER_REQUIRED")
         prepared: list[
             _NativeReconAlgoPreparation
             | _NativeReconAlgoGroupPreparation
             | _NativeReconAlgoChainPreparation
         ] = []
+        absence_guards: list[_NativeReconAbsencePreparation] = []
         try:
             for desk, cover, selections in sorted(
                 routes.values(),
                 key=lambda item: (item[1].trade.scope.segment.value, item[1].trade.trade_id),
             ):
+                if not selections:
+                    absence_guards.append(await desk._prepare_native_recon_absence(self, cover))
+                    continue
                 target_steps: tuple[_NativeAlgoTargetSteps, ...] = tuple(
                     (
                         parent,
@@ -3406,8 +3725,10 @@ class NativeLocalStateSource:
                     )
                 prepared.append(stage)
             lease.algos = tuple(prepared)
+            lease.absence_guards = tuple(absence_guards)
             self._check_native_algo_selections(lease)
             self._validate_native_algo_children(lease)
+            self._validate_native_position_absences(lease.captured)
         except BaseException as failure:
             for stage in reversed(prepared):
                 if type(stage) is _NativeReconAlgoChainPreparation:
@@ -3418,7 +3739,39 @@ class NativeLocalStateSource:
                     stage.desk._abort_native_recon_algo(stage)
                 else:
                     raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED") from failure
+            for guard in reversed(absence_guards):
+                guard.desk._abort_native_recon_absence(guard)
             raise
+
+    def _validate_native_absence_commit(
+        self,
+        desk: ProtectionDesk,
+        prepared: _NativeReconAbsencePreparation,
+        receipt: object,
+    ) -> None:
+        """Authenticate physical retirement without reopening observer admission."""
+        lease = self._physical_pass
+        if (
+            lease is None
+            or type(prepared) is not _NativeReconAbsencePreparation
+            or type(receipt) is not _NativeCommittedPass
+            or receipt is not lease.receipt
+            or receipt.physical is not lease
+            or lease.source is not self
+            or receipt.writer is not self._writer
+            or lease.finalized is None
+            or lease.finalized.committed is not receipt
+            or receipt.after != lease.finalized.financial_sha256
+            or prepared.owner is not self
+            or prepared.desk is not desk
+            or self._desks.get(prepared.cover.trade.scope) is not desk
+            or desk._checkpoint_owner is not self
+            or asyncio.current_task() is not self._algo_completion
+            or prepared.task is not self._algo_completion
+            or not any(actual is prepared for actual in lease.absence_guards)
+        ):
+            raise NativeReconHeldError("RECON_ABSENCE_ACTUAL_COMMIT_RECEIPT_REQUIRED")
+        self._validate_full_pass(lease, receipt.prepared)
 
     def _validate_native_algo_commit(
         self,
@@ -3460,9 +3813,7 @@ class NativeLocalStateSource:
         if receipt.after != lease.finalized.financial_sha256:
             raise NativeReconHeldError("RECON_ALGO_ACTUAL_COMMIT_RECEIPT_REQUIRED")
 
-    async def _complete_native_algo_publication(  # noqa: C901, PLR0912, PLR0915 -- Preserve one actual task/lock lifetime across the closed preparation types.
-        self, lease: _NativePhysicalPass
-    ) -> str:
+    async def _complete_native_algo_publication(self, lease: _NativePhysicalPass) -> str:  # noqa: C901, PLR0912, PLR0915 -- Preserve one actual task/lock lifetime across the closed preparation types.
         """Physical completion task owns locks, worker and installation, not its observer."""
         jobs, lock = self._owned_jobs, self._job_lock
         if jobs is None or lock is None or asyncio.current_task() is not self._algo_completion:
@@ -3481,6 +3832,9 @@ class NativeLocalStateSource:
                 ):
                     raise NativeReconHeldError("RECON_ALGO_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- Retain failure until physical Cover lock retirement.
                 # Validate EVERY actual stage before the first no-await mutation.
+                for guard in lease.absence_guards:
+                    guard.desk._check_native_recon_absence(guard)
+                    self._validate_native_absence_commit(guard.desk, guard, lease.receipt)
                 for stage in lease.algos:
                     if type(stage) is _NativeReconAlgoChainPreparation:
                         stage.desk._check_native_recon_algo_chain(stage)
@@ -3553,6 +3907,11 @@ class NativeLocalStateSource:
                         stage.desk._retire_native_recon_algo(stage, lease.receipt)
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")
+            for guard in reversed(lease.absence_guards):
+                if lease.receipt is None:
+                    guard.desk._abort_native_recon_absence(guard)
+                elif lease.finalized is not None:
+                    guard.desk._retire_native_recon_absence(guard, lease.receipt)
 
     async def _collect_native_full_physical(
         self, jobs: RetainedJob[str | ReconLocalState]
@@ -3592,7 +3951,7 @@ class NativeLocalStateSource:
             for scope, desk in self._owned_desks
         )
 
-    async def publish_pass(  # noqa: PLR0915 -- Same pass/physical job and finite observer stay one auditable sequence.
+    async def publish_pass(
         self,
         verdicts: ReconVerdicts,
         read: ReadSet,
@@ -3629,10 +3988,9 @@ class NativeLocalStateSource:
             if captured.projection is None
             else captured.projection.positions
         )
-        # Missing reported rows are not native absence authority. Keep the
-        # separate closed-obligation/absence producer requirement explicit.
-        if {row.key for row in physical.local.positions} - {row.key for row in reported_positions}:
-            raise NativeReconHeldError("RECON_NATIVE_POSITION_ABSENCE_PUBLICATION_REQUIRED")
+        # Only original issued captures with complete native closed obligations
+        # can admit a missing row. DATA omission alone remains unqualified.
+        self._validate_native_position_absences(captured)
         native = execution.native_composition()
         if (
             type(native) is not OmsRuntime
@@ -4194,3 +4552,13 @@ _SOURCE_ORIGINAL_VALIDATE_NATIVE_COVER_RESTORE = (
     NativeLocalStateSource._validate_native_cover_restore
 )
 _SOURCE_ORIGINAL_NATIVE_COVER_PROJECTION = NativeLocalStateSource._native_cover_projection
+_SOURCE_ORIGINAL_CAPTURE_POSITION_ABSENCES = (
+    NativeLocalStateSource._capture_native_position_absences
+)
+_SOURCE_ORIGINAL_VALIDATE_POSITION_ABSENCES = (
+    NativeLocalStateSource._validate_native_position_absences
+)
+_SOURCE_ORIGINAL_CLOSED_POSITION_OBLIGATIONS = (
+    NativeLocalStateSource._closed_native_position_obligations
+)
+_SOURCE_ORIGINAL_VALIDATE_ABSENCE_COMMIT = NativeLocalStateSource._validate_native_absence_commit

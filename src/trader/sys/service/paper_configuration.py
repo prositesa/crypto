@@ -11,14 +11,25 @@ import weakref
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from trader.admin.ctl.virtual_account import _NativePaperConfiguration, _seed_config
+from trader.admin.ctl import virtual_account as _virtual_configuration
+from trader.admin.ctl.virtual_account import (
+    _LOCAL_FUNCTIONS,
+    _LOCAL_METHODS,
+    _NativePaperConfiguration,
+)
 from trader.config.rows import ConfigRow
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.repos.configuration import NativeConfigurationRepository
-from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
+from trader.store.runtime import (
+    _PAPER_PROFILE_CONFIGURATION_GENERATION,
+    _PAPER_PROFILE_OBSERVE_CONFIGURATION,
+    _PAPER_PROFILE_STARTUP_CALL,
+    ConfigurationGeneration,
+    ExecutionStoreRuntime,
+)
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.paper_config import (
@@ -42,15 +53,22 @@ if TYPE_CHECKING:
     from trader_domain.virtual_account import VirtualAccountConfig
 
 
-_STARTUP_CALL = ExecutionStoreRuntime.startup_call
-_GENERATION = ExecutionStoreRuntime.configuration_generation
-_OBSERVE = ExecutionStoreRuntime.observe_configuration
-_LOAD_COMPILER = _NativePaperConfiguration.__init__
+_STARTUP_CALL = _PAPER_PROFILE_STARTUP_CALL
+_GENERATION = _PAPER_PROFILE_CONFIGURATION_GENERATION
+_OBSERVE = _PAPER_PROFILE_OBSERVE_CONFIGURATION
+_LOAD_COMPILER = next(
+    function
+    for kind, name, function in _LOCAL_METHODS
+    if kind is _NativePaperConfiguration and name == "__init__"
+)
 _OPENED_STORE = NativePaperRuntime.require_opened_configuration_store
 _STARTED = NativePaperRuntime.require_started_repository
 _CURRENT_METADATA = NativePaperRuntime.require_current_metadata
 _SOURCE_SEAL = object()
-_PROFILE_SEED = _seed_config
+_PROFILE_SEED = cast(
+    "Callable[[Settings, tuple[ConfigRow, ...], RiskBook], VirtualAccountConfig]",
+    dict(_LOCAL_FUNCTIONS)["_seed_config"],
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,7 +216,7 @@ class NativePaperConfiguration:
             or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
             or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
             or _NativePaperConfiguration.__init__ is not _LOAD_COMPILER
-            or _seed_config is not _PROFILE_SEED
+            or _virtual_configuration._seed_config is not _PROFILE_SEED  # noqa: SLF001 -- Current defining-module slot against its original census.
             or _OPENED_STORE(origin.runtime) is not origin.store
             or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Original actual load, never a donated source.
             or origin.compiled.settings is not origin.settings
@@ -383,3 +401,7 @@ _NATIVE_CONFIGURATION_COMPOSITION = MappingProxyType(
         "check": _CHECK_CONFIGURATION,
     }
 )
+
+# Freeze at the defining module's completed trusted load. A later consumer must
+# not authenticate a replacement by reading the then-current class attribute.
+_BOOTSTRAP_PROFILE_DATA = NativePaperConfiguration.bootstrap_profile_data

@@ -2168,3 +2168,8 @@ class RepositoryClock:
             return _owned_reading(root, self._clock)[3]
         except VirtualGenesisUnavailable:
             return None
+
+
+# Original operations frozen at defining-module completion for native PAPER profile DATA.
+# No constructor, read, dispatch or authority is created by these references.
+_PAPER_PROFILE_INSTRUMENT = OwnedInstruments.instrument

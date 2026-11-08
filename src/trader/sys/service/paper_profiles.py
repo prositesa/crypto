@@ -13,21 +13,41 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from types import MappingProxyType, MethodType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
-from trader.admin.ctl.market_source import BinanceMarketSource
-from trader.admin.ctl.virtual_account import _NativePaperConfiguration, _seed_config
+from trader.admin.ctl import virtual_account as _virtual_configuration
+from trader.admin.ctl.market_source import (
+    _NQ_METHODS,
+    _PAPER_PROFILE_CHECK_RISK_CLIENT,
+    BinanceMarketSource,
+)
+from trader.admin.ctl.virtual_account import (
+    _LOCAL_FUNCTIONS,
+    _LOCAL_METHODS,
+    _NativePaperConfiguration,
+)
 from trader.config.keys import PAPER_FAULT_RATE, PAPER_SEED
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings
 from trader.marketdata.restmeter import MeteredRest
-from trader.risk.inputs import OwnedInstruments
+from trader.risk.inputs import _PAPER_PROFILE_INSTRUMENT, OwnedInstruments
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditLog
-from trader.store.repos.configuration import NativeConfigurationRepository
-from trader.store.runtime import ExecutionStoreRuntime
+from trader.store.repos.configuration import (
+    _PAPER_PROFILE_CAPTURE,
+    _PAPER_PROFILE_CAPTURE_ROWS,
+    _PAPER_PROFILE_REPOSITORY_INIT,
+    NativeConfigurationRepository,
+)
+from trader.store.runtime import (
+    _PAPER_PROFILE_CONFIGURATION_GENERATION,
+    _PAPER_PROFILE_OBSERVE_CONFIGURATION,
+    _PAPER_PROFILE_STARTUP_CALL,
+    ExecutionStoreRuntime,
+)
 from trader.sys.service.paper_configuration import (
+    _BOOTSTRAP_PROFILE_DATA,
     NativePaperConfiguration,
     PaperBootstrapProfileData,
 )
@@ -60,23 +80,45 @@ from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_acc
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.marketdata.session import MarketHub
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
 
-_STARTUP = ExecutionStoreRuntime.startup_call
-_GENERATION = ExecutionStoreRuntime.configuration_generation
-_OBSERVE = ExecutionStoreRuntime.observe_configuration
-_COMPILER = _NativePaperConfiguration.__init__
-_SEED = _seed_config
-_REPOSITORY_INIT = NativeConfigurationRepository.__init__
-_CAPTURE = NativeConfigurationRepository.capture
-_CAPTURE_ROWS = NativeConfigurationRepository._capture  # noqa: SLF001 -- Original native SQL algorithm, never an injected reader.
-_PROFILE_DATA = NativePaperConfiguration.bootstrap_profile_data
-_HUB = BinanceMarketSource._hub_required  # noqa: SLF001 -- Fixed original native composition.
-_LINKS = BinanceMarketSource._check_links  # noqa: SLF001
-_RISK_LINKS = BinanceMarketSource._check_risk_client  # noqa: SLF001
-_INSTRUMENT = OwnedInstruments.instrument
+_STARTUP = _PAPER_PROFILE_STARTUP_CALL
+_GENERATION = _PAPER_PROFILE_CONFIGURATION_GENERATION
+_OBSERVE = _PAPER_PROFILE_OBSERVE_CONFIGURATION
+_COMPILER = next(
+    function
+    for kind, name, function in _LOCAL_METHODS
+    if kind is _NativePaperConfiguration and name == "__init__"
+)
+_SEED = cast(
+    "Callable[[Settings, tuple[ConfigRow, ...], RiskBook], VirtualAccountConfig]",
+    dict(_LOCAL_FUNCTIONS)["_seed_config"],
+)
+_REPOSITORY_INIT = _PAPER_PROFILE_REPOSITORY_INIT
+_CAPTURE = _PAPER_PROFILE_CAPTURE
+_CAPTURE_ROWS = _PAPER_PROFILE_CAPTURE_ROWS
+_PROFILE_DATA = _BOOTSTRAP_PROFILE_DATA
+_HUB = cast(
+    "Callable[[BinanceMarketSource], MarketHub]",
+    next(
+        function
+        for kind, name, function in _NQ_METHODS
+        if kind is BinanceMarketSource and name == "_hub_required"
+    ),
+)
+_LINKS = cast(
+    "Callable[[BinanceMarketSource, MarketHub], None]",
+    next(
+        function
+        for kind, name, function in _NQ_METHODS
+        if kind is BinanceMarketSource and name == "_check_links"
+    ),
+)
+_RISK_LINKS = _PAPER_PROFILE_CHECK_RISK_CLIENT
+_INSTRUMENT = _PAPER_PROFILE_INSTRUMENT
 _SEAL = object()
 
 
@@ -90,7 +132,7 @@ def _original_core(store: ExecutionStoreRuntime) -> None:
         or ExecutionStoreRuntime.configuration_generation is not _GENERATION
         or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
         or _NativePaperConfiguration.__init__ is not _COMPILER
-        or _seed_config is not _SEED
+        or _virtual_configuration._seed_config is not _SEED  # noqa: SLF001 -- Current defining-module slot against its frozen original.
         or NativeConfigurationRepository.__init__ is not _REPOSITORY_INIT
         or NativeConfigurationRepository.capture is not _CAPTURE
         or NativeConfigurationRepository._capture is not _CAPTURE_ROWS  # noqa: SLF001

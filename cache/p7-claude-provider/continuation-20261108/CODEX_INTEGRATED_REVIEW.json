@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "reviewer": "Codex p7_bundle_review independent nonauthor / win-naji",
+  "recorded_utc": "2026-11-08",
+  "status": "SOURCE_REVIEW_CLOSED0_NATIVE_AND_PHASE_ACCEPTANCE_OPEN",
+  "task": "ONE integrated P7/B10 official Claude offline bundle producer source/test/contract review",
+  "source_findings": [],
+  "reviewed_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle",
+  "branch": "codex/p7-cli-bundle",
+  "reviewed_parent_head": "2a8dcc6c72e519253e70897cfc64d934f06c0e87",
+  "source_scope": "Two new physical source files reviewed by exact SHA; parent owns commit/freeze and current dependency qualification. This is not a whole-tree native receipt.",
+  "source_sha256": {
+    "scripts/deploy/build_claude_bundle.py": "d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db",
+    "tests/unit/deploy/test_build_claude_bundle.py": "895659c059107a251b52d6ad41ec8544cb5411c690083bb291ad0ea0565159e3"
+  },
+  "before_after_source_identity": "Both source files match assigned hashes after complete review; no reviewer mutations.",
+  "plan": {
+    "path": ".cache/brain-design/PLAN.md",
+    "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "effective_scope": "B10 CLI bundle producer under AMENDMENT6; no install/activate/image/runner authority"
+  },
+  "approved_vendor_pin": {
+    "source": ".cache/ai-tools/install-ai-tools.sh:68-79",
+    "version": "2.1.292",
+    "platform": "linux-arm64",
+    "bytes": 250798072,
+    "sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+    "finding": "Implementation checks the independently fixed size/hash/version; untrusted manifest cannot select another artifact."
+  },
+  "consumer": {
+    "commit": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+    "path": "deploy/router/brain_root_policy.py::tree_sha256",
+    "file_sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "finding": "Candidate equals original canonical list algorithm for only bin0755 and bin/claude0555, excludes root row, includes directory row, integer modes, compact ASCII and no LF. Logical trader.cli-tree.v1 remains separate; measured flag false."
+  },
+  "reviewed_controls": [
+    "Regular-file lstat/open/fstat/retained-FD identity and bounded immutable snapshots; O_NOFOLLOW and O_NONBLOCK when available; inode replacement causal control.",
+    "Measured Windows lstat/fstat ctime API mismatch corrected by stable cross-API identity plus same retained-FD ctime before/after. No timeout/retry or file-mode weakening.",
+    "64KiB manifest cap, duplicate keys/NaN/Infinity/malformed UTF8/trailing/deep/oversized-integer closed refusals; no JSON data/path is rendered in refusal diagnostics.",
+    "Independent fixed vendor SHA256 and byte size before ELF validation; ELF64/little-endian/AArch64/ET_EXEC-or-DYN/version/header-size checks. No executable invocation/network/imported credentials.",
+    "Deterministic fixed USTAR regular members, uid/gid0/mode0644/mtime0/empty names; gzip mtime0 and no filename; original raw ELF bytes retained.",
+    "Exclusive output creation refuses existing files/symlinks/directories without overwriting. Interrupted output is explicitly incomplete; no success is returned until write/flush/fsync finish.",
+    "Causal test cases preserve static fixed real pin while synthetic tests monkeypatch only byte-size/hash for small fake ELF inputs; actual main() positive/refusal path, deterministic two builds, corrupt artifact/hash/header, no-overwrite and inode-swap controls.",
+    "Prospective installed-tree candidate carries explicit installed_tree_measured=false, signature_verified=false, executed=false and installed=false; no production pin or custody inference."
+  ],
+  "saved_evidence_independently_checked": [
+    {
+      "receipt": "host-tests-first.json",
+      "raw_sha256": "2800e4a9869cdfac57df3faf22497cd11e5caf8351c2e5c7064c1c0fe4d438f6",
+      "exit": 1,
+      "source_before": {
+        "scripts/deploy/build_claude_bundle.py": "daa5f79e5fe30596bb88080946565e64c5c51d91d0f5baeb5ade42c7cca2d5fa",
+        "tests/unit/deploy/test_build_claude_bundle.py": "54fda3f9bb155eebcf10eea92920af6bf524d440377b5f17e43974e436d16bae"
+      },
+      "source_after": {
+        "scripts/deploy/build_claude_bundle.py": "daa5f79e5fe30596bb88080946565e64c5c51d91d0f5baeb5ade42c7cca2d5fa",
+        "tests/unit/deploy/test_build_claude_bundle.py": "54fda3f9bb155eebcf10eea92920af6bf524d440377b5f17e43974e436d16bae"
+      }
+    },
+    {
+      "receipt": "host-failed17-new2-affected1.json",
+      "raw_sha256": "f959d94a429effa69eb6d68a3ad64e8e1648cd3e3351ebadab6725d04dacf103",
+      "exit": 0,
+      "source_before": {
+        "scripts/deploy/build_claude_bundle.py": "d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db",
+        "tests/unit/deploy/test_build_claude_bundle.py": "895659c059107a251b52d6ad41ec8544cb5411c690083bb291ad0ea0565159e3"
+      },
+      "source_after": {
+        "scripts/deploy/build_claude_bundle.py": "d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db",
+        "tests/unit/deploy/test_build_claude_bundle.py": "895659c059107a251b52d6ad41ec8544cb5411c690083bb291ad0ea0565159e3"
+      }
+    }
+  ],
+  "static_evidence": {
+    "receipt": "host-final-static.json",
+    "ruff_format_mypy": "All recorded exit0 and every raw log SHA verified; source2 before/after exact."
+  },
+  "host_qualification_limits": [
+    "Initial HOST10PASS/19FAIL retained on original source; no failure erased.",
+    "Repair receipt is actual20PASS0.43s (17 failed cases +2 new +1 affected positive); original9 other successes remain separate evidence, never a fresh29/31-case run.",
+    "Two symlink controls failed at Windows fixture creation WinError1314 and remain native UNRUN; no product or skip pass inferred.",
+    "HOST Python3.14.6 Windows logic is not Linux3.14.8/ARM acceptance; original module origin is explicitly shown in raw host log."
+  ],
+  "remaining_acceptance": [
+    "Freeze/commit clean source and qualify current main/config/dependency inputs; mandatory current pregate and affected native tests with original before/after/archive identity receipts.",
+    "Real approved artifact two-build reproducibility and manifest replay, if used for acceptance, must bind actual source and bytes; no such actual build was performed by this reviewer.",
+    "Native Linux/ARM symlink/race/source-boundary controls and all required authoritative gates/mutations/integrated train review/verified merges remain OPEN.",
+    "Protected installer/IMAGE ownership and actual measured installed tree, probe/canary/account custody/activation, B12 runtime/router/release/deployment/formal phase7/8 acceptance remain OPEN.",
+    "Vendor release signature verification is expressly not implemented or claimed; fixed approved byte-pin static preparation is the bounded scope."
+  ],
+  "reviewer_actions": {
+    "source_edits": 0,
+    "git_mutations": 0,
+    "test_runs": 0,
+    "builds": 0,
+    "docker_or_router": 0,
+    "provider_or_network": 0,
+    "credential_reads": 0,
+    "only_write": "this canonical ignored evidence report"
+  }
+}

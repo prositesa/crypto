@@ -1,0 +1,176 @@
+{
+  "grade": "READONLY_CAUSAL_PROPOSAL_NOT_PRODUCT_EDIT_OR_NATIVE_CAUSE",
+  "head": "86c6beab834a83cd95b227e805bdad73d729db65",
+  "original_gap": "Source purpose refusal is the last of several missing native SYSTEM producers; cannot fix by deleting PRIMARY guards",
+  "source_sha256": {
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/execution/oms.py": "4df0c925023f4bd597af6a5891e129d2b325bbc55dd633bad9ad52ddafe573a1",
+    "src/trader/store/repos/order_machine.py": "e635e4db4d8a85eb876e04b0dc7e459ce78e2fbd8334b20c5a5674e87c5f31f0",
+    "src/trader/store/repos/recon_runtime.py": "df4de5e106c10068eab95876ac6ae484f0fff64e0666af718fe98490aa280582",
+    "src/trader/sys/service/recon_runtime.py": "33d4c34a6636e39eed2684601298fa4d881a04dbe250fe11c101f8bcb261af8a",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "src/trader/store/repos/risk_publication.py": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83"
+  },
+  "nodes": {
+    "src/trader/store/journal_db.py::reserve_pending": {
+      "line": 180,
+      "ast_sha256": "2831cd0c749473f62b0bb5c21e82109276c90b97c872fe1a3a93a4b259a2ba56"
+    },
+    "src/trader/store/journal_db.py::initial_order": {
+      "line": 246,
+      "ast_sha256": "46ffffc7bcde22e7ec9aa7ef2dda4b3ea9770a53d782c495b5643aaffdfcca81"
+    },
+    "src/trader/store/journal_db.py::mark_sent_pending": {
+      "line": 327,
+      "ast_sha256": "66d06d21ca583d73ec4f70a445af71185f721a4da25e252ba38e07a422a4a4cb"
+    },
+    "src/trader/store/journal_db.py::close_pending": {
+      "line": 394,
+      "ast_sha256": "1be4a9dc7003228383b80fa85fe903e8dfe734a59582d43d4f4e73cfcea6fe09"
+    },
+    "src/trader/store/journal_db.py::never_sent": {
+      "line": 434,
+      "ast_sha256": "3926f082c01d6b415c84dfc6bab2feebe8d67558f2652b0aa623bd5d45818c73"
+    },
+    "src/trader/store/journal_db.py::note_pending": {
+      "line": 568,
+      "ast_sha256": "c99ef139edc8f62ac22151c3b9eace6e17385236a24ca7e20ded6db6307027e0"
+    },
+    "src/trader/execution/oms.py::_query_fill_row": {
+      "line": 1506,
+      "ast_sha256": "8ddc1bed8ceab33c01eeb5dfd30237264223a6d75c77c1440e3882639dc2d5e4"
+    },
+    "src/trader/execution/oms.py::_query_lifecycle": {
+      "line": 1576,
+      "ast_sha256": "9167222e8d2f3a28f4815304e783b8cf3a0fe447a4baf21b6f83aa6e98a7e5ac"
+    },
+    "src/trader/execution/oms.py::_reservation": {
+      "line": 1762,
+      "ast_sha256": "d4f33c253d79b8a38e32e288bb6d699d50b48a8ad2e393091b3cf63ac3e73eb6"
+    },
+    "src/trader/execution/oms.py::_fill_pending": {
+      "line": 500,
+      "ast_sha256": "735d5a6542f4bbfd862a83580cb13e7bb45e388e90bfccd362dc50576a518da2"
+    },
+    "src/trader/execution/oms.py::prepare_fill": {
+      "line": 559,
+      "ast_sha256": "b3d38cc0cb05ab7457a1d83370d11fb78b76e3b88dd6f5077e8b795b65651f2b"
+    },
+    "src/trader/execution/oms.py::_current": {
+      "line": 920,
+      "ast_sha256": "62f4ed744211bc7d0a1827f32a7a2bef024c98bb8679480a01e711e8c613af9e"
+    },
+    "src/trader/execution/oms.py::_query_data_pending": {
+      "line": 970,
+      "ast_sha256": "d8abb3a3aa34611c4424b14ef1e017ffee41571ea3e475c68f7f35a462d36db4"
+    },
+    "src/trader/execution/oms.py::reconciliation_pending": {
+      "line": 1094,
+      "ast_sha256": "256342dd3124ca8807c7281c900a5c864fc4046e24d90ca54667e97f0ec8115c"
+    },
+    "src/trader/execution/oms.py::_query_order_pending": {
+      "line": 1138,
+      "ast_sha256": "c1e72fe3e1d91d596c520463499c0b4667a37f5fb702a6a238fa547369cdbaf8"
+    },
+    "src/trader/store/repos/order_machine.py::_current_for_owner": {
+      "line": 752,
+      "ast_sha256": "ac64dcf006cc10eb47a3a0fbaeebfe348204116e66d86fd455c6232896c263c3"
+    },
+    "src/trader/store/repos/order_machine.py::current_pending": {
+      "line": 1292,
+      "ast_sha256": "ca55ba68b93d93e7ca6582af38ec3e71b49b82e5768fb60a52ac8f713a05e093"
+    },
+    "src/trader/store/repos/recon_runtime.py::_inventory_pending": {
+      "line": 857,
+      "ast_sha256": "ce83a91560f5e887c61f31f75d7093df41055056c172bbb1b91535ea335696a0"
+    },
+    "src/trader/sys/service/recon_runtime.py::_query_orders": {
+      "line": 2817,
+      "ast_sha256": "46f0a01398ea69d473f9d6f02cbe9627c078ec84ef507f29abf01fc4536e4a3d"
+    },
+    "src/trader/sys/service/recon_runtime.py::_publish_full_owned": {
+      "line": 3322,
+      "ast_sha256": "427f5ddf878567de9b65a65108e52178b0eb8f581204c4b47b6350f66de3257c"
+    },
+    "src/trader/sys/service/recon_runtime.py::_commit_full_owned": {
+      "line": 3568,
+      "ast_sha256": "4688a7b0c4b5e7f87a33612e639259d8981cb5da43ceb36a83eef8851ff6723a"
+    },
+    "src/trader/sys/service/trade_wiring.py::_system_records": {
+      "line": 101,
+      "ast_sha256": "1885f944bc0b21bedab81cdbc2ef4a5ae1af432d955f3abbdebfa806397cb72f"
+    },
+    "src/trader/sys/service/trade_wiring.py::_provenance": {
+      "line": 136,
+      "ast_sha256": "da259aa6e0b2deb562e769869db58e918d936981fdcfdf00c05c4ea333803f41"
+    },
+    "src/trader/risk/durable_repository.py::commit_fill": {
+      "line": 977,
+      "ast_sha256": "521856710abbcd97b53f1af25dff8ca2cc357b478cce1476113a220de5f70d9b"
+    },
+    "src/trader/risk/durable_repository.py::commit_reconciliation": {
+      "line": 1072,
+      "ast_sha256": "20d3e4c987af232877bfc247ad584f2e64f54dddc2818257a121083109d31bfb"
+    },
+    "src/trader/store/repos/risk_publication.py::complete_reconciliation_pending": {
+      "line": 832,
+      "ast_sha256": "2ed3102a4bfe01abc5701e6a24d28949781263968086541cfa1d71b8d6c0382b"
+    }
+  },
+  "released_system157": {
+    "head": "0d2ba8fdb1a79283925ce0dcfa0e47ea32318142",
+    "oms_runtime_sha256": "e00403cc4347fbfafe18c3d2d1d136d94fd037da3859237edad0bf86be7d77d8",
+    "scope": "original async SYSTEM read/O2 recovery only; current134 hasnot merged this sibling; native query/fill publication is not supplied by those read methods; reuse1332, no replay"
+  },
+  "findings": [
+    "Original DbJournal.reserve_pending214-244 creates actual SYSTEM DispatchRow+OrderRow in same TX1; mark_sent_pending327-392 creates real SENT/audited OrderRow in original TX2. No entry reservation is created for a SYSTEM placement.",
+    "Current NativeReconRepository._inventory_pending857-902 collects native order_machine PRIMARY snapshots only; genuine SYSTEM OrderRow is omitted, not merely rejected later by Source._query_orders2612.",
+    "Original OrderMachineRepository._current_for_owner1152 explicitly requiresPRIMARY; current_pending1292 authenticates PRIMARYhistory. NativeOrderRecords.order596 likewisePRIMARYonly. Must not aliasSYSTEM into this owner/table.",
+    "Original OMS._query_data_pending1011/1014 requiresPRIMARY native machine predecessor. _reservation1762 requires order.reservation_id and exact original intent/CID/quantity. SYSTEM has no ownentry reservation. Borrowing parententry reservation also changes side/trade_ref binding incorrectly: _query_fill_row1511/1530 takes side andtrade_ref fromentry spec.",
+    "OMS._fill_pending503 andprepare_fill583 call sameentry reservation; STREAM publication cannot stand in for QUERY (prepare_fill572). Do not forgeSTREAM.",
+    "Original risk financial commit_reconciliation1072-1125 andStore.complete_reconciliation_pending832-895 verify genuinecurrent predecessor and original ledger lifecycle. ForSYSTEM reducingorder there is no newentry H1event; originalentry ledger/UNKNOWN/DISPATCHED holds must remain unchanged unless separate realoriginaltransfer contract exists.",
+    "OriginalSYSTEM journal rows retain UTC sentmetadata butnot complete original native E2baseline/actualmono claim snapshot. Historicalpartial rows mustnot be re-stamped/reconstructed as nativecomplete ownership. Need originalissuance at actual TX1/TX2, not caller constructor shell."
+  ],
+  "proposed_contract": {
+    "snapshot": "NEW distinct bounded SYSTEM snapshot audit record in SAME originalDbJournal TX1/TX2/O2, not PRIMARYorder_machine row/new financialledger/table/Writer. Derive baseline only from actual original SYSTEM DispatchRecord/canonicalrequest +capturedregisteredsettings/Clock/native actor. Actual TX2 captures ownWriter mono once and originalstoredhorizon; signedexchange time staysNone unless actual owned signer produces it. Legacyrows without genuine snapshot remainHELD; no retrofill/now/epochrenewal.",
+    "snapshot_origin": "actual canonical runtime/journal/OMS/Writer/financial/Clock/sealedactor binding before firstSYSTEM use; closed concrete producer/method identity, not bind(callback)/donatedsnapshot/ready flag. Once metadata-only bind, no Core-loop Writerprobe. Original default unbound legacy path unchanged; native query refuses uninstalled supplier.",
+    "query": "New typed private SystemQueryPlan contains actual native SYSTEM snapshot, original dispatch/OrderRow/auditprefix predecessor, SAME selected before/after/OrderEvidence QUERY and earliest actualquery-fill reception. Source-issued context authenticates actual pass/read/Scope/account/correctedcut/actualEngine/Cover/trade. Actualrecord originSYSTEM andcanonical normalplacement reducing/closeposition semantics identify branch; no purpose allowlist or nonPRIMARY catchall. ALGO-child remains its original separate chain; unknown/missing fields held.",
+    "primary_coexistence": "Keep original all-selected compare/verdict equality and actual fullReadSet identity. Add nativeSYSTEM branch only after actual SystemContext validation; originalPRIMARY guard/machine/reservation/math remains exact for primary rows. Never clone/strip Source read to pretend primary-only verdict. Native private plan/digest can carry both branchtypes; no public Domain schema change assumed.",
+    "system_fill": "Exact actualorder/queryfill identities, quantity/nativeunits, cumulative sum vsfreshdedup fills, originalside/Scope/CID/orderID, commission/asset/PnL/eventtime retained. trade_ref derives originalSYSTEMDispatchRecord.trade_id joined to actualnative Cover/intent-plan lineage; noentryReservationSpec borrowed. Original apply_evidence and TradeFillEvidence/trade_step remain policy owners; originaleffects persisted/routed through actualsameCover, no new close/effect policy.",
+    "financial": "SameSource ownedFULL transaction verifies actualfinancial predecessor/ledger+allactualnativebindings, writes SYSTEMorder/evidence/fills/audit/outbox/newSYSTEMsnapshot andjoined close B/parent A/finalmarker together. SYSTEM-only entryreservation ledger stays byteexact, no artificial Fill/Terminal/release event or no-opfinancialsuccessor minted. Mixedbatch applies ONLY genuinePRIMARY lifecycle through originalfinancialcode. Actualcomplete account/positions facts publish only after trueFULL; no monetary/account/source readiness from newmetadata. Conservativefilled/UNKNOWN holds are not falsely cleared. Root must qualify zero-lifecycle SYSTEM branch against currentfinancial verifier before source.",
+    "physical": "ONE existingSource RetainedJob/physical completionTask, current root/Clock/config/actor gates before effects, real Store-issuedFULL receipt, observer-independent physicalaccounting/finalB installation, no lateobserver permission, complete quiesce before Store close. No newpool/lifetime/Shadow OMS."
+  },
+  "proposed_source_scope_not_yet_leased": {
+    "NEW src/trader/store/repos/system_orders.py": "bounded canonical audit snapshot codec/native originalWriter pendingcreate/claim/transition/replay; no newtable or financialroot implementation",
+    "src/trader/store/journal_db.py": "additive once-bound concrete SYSTEMsnapshot supplier; actual reserve_pending/mark_sent_pending/never_sent/close_pending joins SAME actual native transactions; PRIMARYoriginalbranch unchanged",
+    "src/trader/execution/oms.py": "additive _SystemQueryPlan/_system_query_data_pending/_system_query_order_pending +exact prepare_reconciliation/_query_data_pending/privatepreparationdigest dispatch joins; oldPRIMARY predicates/math/body inverse afterdeclaredbranch",
+    "src/trader/sys/service/oms_runtime.py": "minimal originalcanonical runtime/Journal snapshotproducer binding/capturedmethods metadata BEFORE actors canSYSTEMdispatch; exact overlap release withE11/Root required; no newjobpool orSYSTEM1332 reimplementation",
+    "NEW src/trader/sys/service/system_query.py": "concrete same-runtime/journal/financial/Source nativeSYSTEM capture/auth adapter; constructor andmethod origin validated, no callbackfactory/authority facade; Source caller supplier lifecycle staysactualSource"
+  },
+  "caller_scopes_RECON_OWNED_NOT_UID": [
+    "store/repos/recon_runtime.py::_inventory_pending extends actualsnapshotinventory afteroriginalPRIMARYset validation",
+    "sys/service/recon_runtime.py::_query_orders/capturedpass/fullpending/validator/context+actualSource/account/Cover/fullmarker joins; no peer edits byUID"
+  ],
+  "proposed_tests_not_yet_leased": [
+    "NEW tests/unit/store/test_system_order_snapshots.py",
+    "NEW tests/unit/execution/test_system_query_publication.py",
+    "NEW tests/unit/service/test_native_system_query.py (actualscope depends concreteproducer approval)"
+  ],
+  "causal_controls": [
+    "real original SYSTEM TX1\u2192TX2/O2/auditsnapshot, zeroPRIMARYmachine/entryreservation; freshmono/horizon original/unknownsign honest; rollback aftersnapshotappend retains no partial rows",
+    "actual SYS QUERY partial/final fills from same actualreader/pass and originalcurrentbefore, cumulative freshfill sum+commission/PnL exact; originalsameCover reducingfill/tradeclose evidence",
+    "SYS-only financial ledger/digest unchanged with actualfinancialCAS verified, no invented riskstep; mixedactualPRIMARY+SYSTEM preserves originalPRIMARYmath/machine and whole selectedtuple",
+    "duplicate/crosslaterclock original reception retained; conflictingfillID/purpose/Scope/CID/trade/boot/account/Writer/context ormissinghistoricnativeSnapshot refuses beforeeffect",
+    "actualheldWriter/cancel/lateFULL/retirement strong sameTask/job/B lock debt; no fakeSYSack/row/Guard/ready/authority/phase source",
+    "real sameFULL audit/order/fill/snapshot/A/B/finalmarker rollback failures, exactnoeffect counters, no accidentalreservationrelease for SYSTEM",
+    "new tests literalselectors/params/functional30s+sameauditedCore rows where writing functional; deadline subjects unchanged; actualsource/member inputs and originalaffected hardening import qualification before native"
+  ],
+  "open_disposition": [
+    "metadata snapshot binding/actualtiming capture and audit codec must be closed exact API before implementation; no genericregistration/caller proof",
+    "SYSTEM effect semantics must retain original apply_evidence and actualGuard/Cover route; do not simply discard PROTECT_FILL/VERIFY/ADOPT/UNKNOWN effects as entry-specific",
+    "zero-lifecycle SYS monetary accounting and conservativeentryhold status must be proved explicitly; no claim this alone closes allnonzeroabsence/default/5/6",
+    "actual source ownership release needed for journal/OMS/runtime nodes; allunleased source frozen; no code yet"
+  ],
+  "native": "NONE; TRAIN8Bexclusive allDockerHOLD; do not replay Guard32/System1332/Source6"
+}

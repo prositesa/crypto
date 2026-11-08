@@ -1,0 +1,52 @@
+{
+  "grade": "ACTUAL_ALL_METADATA_CONFLICT_STAGES_PRESERVED_SOURCE3_BYTES_EXACT",
+  "before": {
+    "grade": "BEFORE_ROOT_RELEASED_ORDINARY_DEVELOPMENT_DEPENDENCY_UNION",
+    "head": "d4c1c925af4b58430b53f35e244d71bc39ddb4c6",
+    "tree": "b1894645c8440d02abe3e0589c0fce825a7e4b29",
+    "incoming": "b6d936ca1a0e0df0522c9c27cf280b6715684252",
+    "source3_must_preserve": {
+      "src/trader/sys/service/recon_runtime.py": "33d4c34a6636e39eed2684601298fa4d881a04dbe250fe11c101f8bcb261af8a",
+      "src/trader/store/repos/recon_runtime.py": "df4de5e106c10068eab95876ac6ae484f0fff64e0666af718fe98490aa280582",
+      "src/trader/execution/protection.py": "bdee80bde8d6f9a281307b86f8f8962ec57f499414ad87c3f256e88e75362615"
+    },
+    "native": "ALLHOLD ClaudeTRAIN8Bexclusive; no source/gate acceptance or oldGREENreplay",
+    "ownership": "ProtectionwriterUID134, no sourceconflictresolution there byrecon. Root runtime_inputs source imported byordinarymerge only, no reimplementation."
+  },
+  "conflicts": {
+    "ROOT159_AGENTS_STAGE1.md": {
+      "bytes": 42590,
+      "sha256": "cc356cb76575eb64b892bf0ac38c8ab817ccff5030455c9efb8ce9b151e8b034"
+    },
+    "ROOT159_AGENTS_STAGE2.md": {
+      "bytes": 44165,
+      "sha256": "ac5cb0314ed3922f72616421f6215a074f72ccc2b0ab1460e3f0c72d6877ac68"
+    },
+    "ROOT159_AGENTS_STAGE3.md": {
+      "bytes": 63432,
+      "sha256": "ba45b75c05fd8d8490c4f5d6ccd1b48588376a9fd95d15cd2e12616ecd15667d"
+    },
+    "ROOT159_AGENTS_CONFLICT.md": {
+      "bytes": 65359,
+      "sha256": "570a67561298453aed3b62c72808afc73d9113654778ea1cb572ae638fd6a73e"
+    },
+    "ROOT159_HF_STAGE1.md": {
+      "bytes": 372453,
+      "sha256": "8013326541ac96893b542450992090f54c309d9bf4e8ccf6646d69c6d43e2a94"
+    },
+    "ROOT159_HF_STAGE2.md": {
+      "bytes": 373773,
+      "sha256": "d3ba95b1b54e5cd16cf72f2e0567f2fd209f2c14a05f84818e7e65fecc48a6d8"
+    },
+    "ROOT159_HF_STAGE3.md": {
+      "bytes": 510379,
+      "sha256": "abf5b4db426b44638f83fcd419921b350de293759fd408879db5729fc6bb369f"
+    },
+    "ROOT159_HF_CONFLICT.md": {
+      "bytes": 583282,
+      "sha256": "66c00948eddf2d6e9c7f2a58bdfdeb6038870d0223b0f1cf354f194fee2a2e05"
+    }
+  },
+  "source3_unchanged": true,
+  "source_conflict_resolution": "NONE; onlyAGENTS/HF conflicts, ProtectionwriterUID unaffected"
+}

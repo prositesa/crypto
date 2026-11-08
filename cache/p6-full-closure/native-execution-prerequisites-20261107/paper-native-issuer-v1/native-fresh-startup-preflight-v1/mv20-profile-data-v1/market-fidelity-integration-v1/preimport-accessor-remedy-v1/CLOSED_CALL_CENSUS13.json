@@ -1,0 +1,113 @@
+{
+  "utc": "2026-11-08T05:33:36.507807+00:00",
+  "grade": "SOURCE_CENSUS_OPEN_ONE_INTEGRATED_FINDING",
+  "frozen_baseline": "b89bb203f69c4e201c28d146fb8abe4f066a326d",
+  "rows": [
+    {
+      "alias": "_STARTUP",
+      "module": "trader.store.runtime",
+      "call": "ExecutionStoreRuntime.startup_call",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_GENERATION",
+      "module": "trader.store.runtime",
+      "call": "ExecutionStoreRuntime.configuration_generation",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_OBSERVE",
+      "module": "trader.store.runtime",
+      "call": "ExecutionStoreRuntime.observe_configuration",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_COMPILER",
+      "module": "trader.admin.ctl.virtual_account",
+      "call": "_NativePaperConfiguration.__init__",
+      "defining_original": "_LOCAL_METHODS tuple(class,name,original),2496+; checker1423+",
+      "status": "AVAILABLE_SWITCH_REQUIRED"
+    },
+    {
+      "alias": "_SEED",
+      "module": "trader.admin.ctl.virtual_account",
+      "call": "_seed_config",
+      "defining_original": "_LOCAL_FUNCTIONS['_seed_config'],2647; checker1441+",
+      "status": "AVAILABLE_SWITCH_REQUIRED"
+    },
+    {
+      "alias": "_REPOSITORY_INIT",
+      "module": "trader.store.repos.configuration",
+      "call": "NativeConfigurationRepository.__init__",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_CAPTURE",
+      "module": "trader.store.repos.configuration",
+      "call": "NativeConfigurationRepository.capture",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_CAPTURE_ROWS",
+      "module": "trader.store.repos.configuration",
+      "call": "NativeConfigurationRepository._capture",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_HUB",
+      "module": "trader.admin.ctl.market_source",
+      "call": "BinanceMarketSource._hub_required",
+      "defining_original": "_NQ_METHODS tuple(class,name,original),2181+",
+      "status": "AVAILABLE_SWITCH_REQUIRED"
+    },
+    {
+      "alias": "_LINKS",
+      "module": "trader.admin.ctl.market_source",
+      "call": "BinanceMarketSource._check_links",
+      "defining_original": "_NQ_METHODS/_NQ_CHECK_LINKS,2181+/2246",
+      "status": "AVAILABLE_SWITCH_REQUIRED"
+    },
+    {
+      "alias": "_RISK_LINKS",
+      "module": "trader.admin.ctl.market_source",
+      "call": "BinanceMarketSource._check_risk_client",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_INSTRUMENT",
+      "module": "trader.risk.inputs",
+      "call": "OwnedInstruments.instrument",
+      "defining_original": null,
+      "status": "UNCOVERED"
+    },
+    {
+      "alias": "_PROFILE_DATA",
+      "module": "trader.sys.service.paper_configuration",
+      "call": "NativePaperConfiguration.bootstrap_profile_data",
+      "defining_original": "NEW defining module completion _BOOTSTRAP_PROFILE_DATA (currentWIP)",
+      "status": "OWN_ADDITIVE_REMEDY"
+    }
+  ],
+  "counts": {
+    "available_originals_to_consume": 4,
+    "own_new_accessor": 1,
+    "uncovered": 8
+  },
+  "pins": {
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/store/repos/configuration.py": "cf90aaba4d070d0d9927bc9ad4a86c4881c139f5dbfc843e3630a7b336fcf268",
+    "src/trader/admin/ctl/virtual_account.py": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+    "src/trader/admin/ctl/market_source.py": "f5c6d6de434fad729fbbc68e55102b0af2866dcd66486a97f8e57f1f4660ecf6",
+    "src/trader/risk/inputs.py": "a46ac64cc2b78441bf8bc38ebd25249af4dbc8c5c8c3f1fdd602f4e05d03d3d3"
+  },
+  "source_limit": "This is actual finite new producer closed-call boundary, not an audit/rewrite of every pure public helper or existing original PAPER framework.",
+  "permission": "Switch4available+ownaccessor in existingprofile/config lease. NO edits to uncovered4definingfiles until Root coordinates explicit8constant append-only lease. No native/constructor/algorithm/dispatch changes.",
+  "native": 0
+}

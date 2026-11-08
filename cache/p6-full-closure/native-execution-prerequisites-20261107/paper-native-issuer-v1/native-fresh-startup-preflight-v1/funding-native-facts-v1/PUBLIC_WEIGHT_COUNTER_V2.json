@@ -1,0 +1,88 @@
+{
+  "utc": "2026-11-08T06:07:47.283298+00:00",
+  "reason": "First successful funding read returned NO used-weight header; original bd05 measurement remains unqualified. Exactly one bounded three-read diagnostic, no loop.",
+  "kind": "PUBLIC_ENGINEERING_DIAGNOSTIC_NOT_NATIVE_OR_FINANCIAL_AUTHORITY",
+  "rows": [
+    {
+      "operation": "before_time",
+      "url": "https://fapi.binance.com/fapi/v1/time",
+      "status": 200,
+      "final_url": "https://fapi.binance.com/fapi/v1/time",
+      "headers": {
+        "Date": [
+          "Sun, 08 Nov 2026 06:07:45 GMT"
+        ],
+        "X-MBX-USED-WEIGHT-1M": [
+          "1"
+        ],
+        "Age": null,
+        "X-Cache": [
+          "Miss from cloudfront"
+        ]
+      },
+      "body_sha256": "78114cf5bf7973f5b977483a9d7ad1f0d3582ceed9f0446bef4b2319c8134302",
+      "size": 28,
+      "body": {
+        "serverTime": 1794118065827
+      },
+      "accepted": true
+    },
+    {
+      "operation": "funding",
+      "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1",
+      "status": 200,
+      "final_url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1",
+      "headers": {
+        "Date": [
+          "Sun, 08 Nov 2026 06:07:46 GMT"
+        ],
+        "X-MBX-USED-WEIGHT-1M": null,
+        "Age": null,
+        "X-Cache": [
+          "Miss from cloudfront"
+        ]
+      },
+      "body_sha256": "4252ff496452caff080a69d58801a348abd9103db41b9dd06dcd87e3b48562cb",
+      "size": 127,
+      "body": [
+        {
+          "symbol": "BTCUSDT",
+          "fundingTime": 1794096000000,
+          "fundingRate": "0.00005257",
+          "markPrice": "75836.61964493",
+          "rateType": "Regular"
+        }
+      ],
+      "accepted": true
+    },
+    {
+      "operation": "after_time",
+      "url": "https://fapi.binance.com/fapi/v1/time",
+      "status": 200,
+      "final_url": "https://fapi.binance.com/fapi/v1/time",
+      "headers": {
+        "Date": [
+          "Sun, 08 Nov 2026 06:07:46 GMT"
+        ],
+        "X-MBX-USED-WEIGHT-1M": [
+          "2"
+        ],
+        "Age": null,
+        "X-Cache": [
+          "Miss from cloudfront"
+        ]
+      },
+      "body_sha256": "a293ef75939e041e7d453d607c7e80796da8c6cbd6588c0b77fb27e794073bda",
+      "size": 28,
+      "body": {
+        "serverTime": 1794118066520
+      },
+      "accepted": true
+    }
+  ],
+  "qualification": "BOUNDED_PUBLIC_COUNTER_OBSERVATION_ONLY",
+  "total_counter_delta": 1,
+  "funding_increment_upper_bound": 0,
+  "reasoning": "Subtract documented weight1 of final time call; unrelated same-IP charges can only increase this observed bound. One sample is not a permanent API-weight guarantee.",
+  "required_remaining": "Documented shared500/5min admission plus existing global budget/ban/throttle; real original observed transport and clock; actual paired current estimate and last settled funding data; source provenance/native/GR1 qualification. No guessed rates/zero substitution or new monetary policy."
+}

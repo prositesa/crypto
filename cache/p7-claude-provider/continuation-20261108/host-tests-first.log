@@ -1,0 +1,680 @@
+HOST_ONLY 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)] C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-p7-cli-bundle\scripts\deploy\build_claude_bundle.py
+..FFF.F.FFFFF.....FFFFFFF.FFF                                            [100%]
+================================== FAILURES ===================================
+__ test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_VERSION] __
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_vendor_metadata_cannot_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FF14050>
+mutation = <function <lambda> at 0x000002077FD8E820>
+reason = 'MANIFEST_VERSION'
+
+    @pytest.mark.parametrize(
+        ("mutation", "reason"),
+        [
+            (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+            (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+            (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+            (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+        ],
+    )
+    def test_vendor_metadata_cannot_select_another_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        mutation: Callable[[dict[str, object]], None],
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        mutation(data)
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_VERSION'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:130: AssertionError
+_ test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PLATFORM0] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_vendor_metadata_cannot_se1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FEC5FD0>
+mutation = <function <lambda> at 0x000002077FD8E8D0>
+reason = 'MANIFEST_PLATFORM'
+
+    @pytest.mark.parametrize(
+        ("mutation", "reason"),
+        [
+            (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+            (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+            (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+            (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+        ],
+    )
+    def test_vendor_metadata_cannot_select_another_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        mutation: Callable[[dict[str, object]], None],
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        mutation(data)
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_PLATFORM'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:130: AssertionError
+_ test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PLATFORM1] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_vendor_metadata_cannot_se2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FEF0AF0>
+mutation = <function <lambda> at 0x000002077FD8E980>
+reason = 'MANIFEST_PLATFORM'
+
+    @pytest.mark.parametrize(
+        ("mutation", "reason"),
+        [
+            (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+            (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+            (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+            (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+        ],
+    )
+    def test_vendor_metadata_cannot_select_another_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        mutation: Callable[[dict[str, object]], None],
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        mutation(data)
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_PLATFORM'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:130: AssertionError
+___ test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PIN1] ____
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_vendor_metadata_cannot_se4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FF0FE50>
+mutation = <function <lambda> at 0x000002077FD8EAE0>, reason = 'MANIFEST_PIN'
+
+    @pytest.mark.parametrize(
+        ("mutation", "reason"),
+        [
+            (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+            (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+            (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+            (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+        ],
+    )
+    def test_vendor_metadata_cannot_select_another_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        mutation: Callable[[dict[str, object]], None],
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        mutation(data)
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_PIN'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:130: AssertionError
+___ test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PIN3] ____
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_vendor_metadata_cannot_se6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FE69130>
+mutation = <function <lambda> at 0x000002077FD8EC40>, reason = 'MANIFEST_PIN'
+
+    @pytest.mark.parametrize(
+        ("mutation", "reason"),
+        [
+            (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+            (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+            (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+            (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+            (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+        ],
+    )
+    def test_vendor_metadata_cannot_select_another_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        mutation: Callable[[dict[str, object]], None],
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        mutation(data)
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_PIN'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:130: AssertionError
+_ test_malformed_manifest_is_closed[{"version":"2.1.292","version":"2.1.292"}] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_malformed_manifest_is_clo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FE6A030>
+raw = b'{"version":"2.1.292","version":"2.1.292"}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            b'{"version":"2.1.292","version":"2.1.292"}',
+            b'{"version":NaN}',
+            b'{"version":Infinity}',
+            b'{"unused":' + b"1" * 5000 + b"}",
+            b"[" * 2000 + b"]" * 2000,
+            b"\xff",
+            b"{} trailing",
+        ],
+    )
+    def test_malformed_manifest_is_closed(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        manifest.write_bytes(raw)
+>       with pytest.raises(builder.QualificationError, match="MANIFEST_"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:152: AssertionError
+_____________ test_malformed_manifest_is_closed[{"version":NaN}] ______________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_malformed_manifest_is_clo1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FE3B5B0>
+raw = b'{"version":NaN}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            b'{"version":"2.1.292","version":"2.1.292"}',
+            b'{"version":NaN}',
+            b'{"version":Infinity}',
+            b'{"unused":' + b"1" * 5000 + b"}",
+            b"[" * 2000 + b"]" * 2000,
+            b"\xff",
+            b"{} trailing",
+        ],
+    )
+    def test_malformed_manifest_is_closed(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        manifest.write_bytes(raw)
+>       with pytest.raises(builder.QualificationError, match="MANIFEST_"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:152: AssertionError
+___________ test_malformed_manifest_is_closed[{"version":Infinity}] ___________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_malformed_manifest_is_clo2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FE398D0>
+raw = b'{"version":Infinity}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            b'{"version":"2.1.292","version":"2.1.292"}',
+            b'{"version":NaN}',
+            b'{"version":Infinity}',
+            b'{"unused":' + b"1" * 5000 + b"}",
+            b"[" * 2000 + b"]" * 2000,
+            b"\xff",
+            b"{} trailing",
+        ],
+    )
+    def test_malformed_manifest_is_closed(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        manifest.write_bytes(raw)
+>       with pytest.raises(builder.QualificationError, match="MANIFEST_"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:152: AssertionError
+_ test_malformed_manifest_is_closed[{"unused":11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111}] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_malformed_manifest_is_clo3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020700092750>
+raw = b'{"unused":1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111...111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            b'{"version":"2.1.292","version":"2.1.292"}',
+            b'{"version":NaN}',
+            b'{"version":Infinity}',
+            b'{"unused":' + b"1" * 5000 + b"}",
+            b"[" * 2000 + b"]" * 2000,
+            b"\xff",
+            b"{} trailing",
+        ],
+    )
+    def test_malformed_manifest_is_closed(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        manifest.write_bytes(raw)
+>       with pytest.raises(builder.QualificationError, match="MANIFEST_"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MANIFEST_'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:152: AssertionError
+_______ test_changed_artifact_is_not_authenticated_by_original_manifest _______
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_changed_artifact_is_not_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020700099F90>
+
+    def test_changed_artifact_is_not_authenticated_by_original_manifest(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        altered = bytearray(artifact.read_bytes())
+        altered[-1] = 1
+        artifact.write_bytes(altered)
+>       with pytest.raises(builder.QualificationError, match="ARTIFACT_PIN"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_PIN'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:180: AssertionError
+__________________ test_symlink_inputs_are_refused[manifest] __________________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FED95B0>
+which = 'manifest'
+
+    @pytest.mark.parametrize("which", ["manifest", "artifact"])
+    def test_symlink_inputs_are_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        selected = manifest if which == "manifest" else artifact
+        original = selected.with_suffix(".original")
+        selected.rename(original)
+>       selected.symlink_to(original)
+
+tests\unit\deploy\test_build_claude_bundle.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse0/vendor.json')
+target = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse0/vendor.original')
+target_is_directory = False
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle\\pytest-of-NSDAA\\pytest-0\\test_symlink_inputs_are_refuse0\\vendor.original' -> 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle\\pytest-of-NSDAA\\pytest-0\\test_symlink_inputs_are_refuse0\\vendor.json'
+
+C:\Python314\Lib\pathlib\__init__.py:1213: OSError
+__________________ test_symlink_inputs_are_refused[artifact] __________________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FD70950>
+which = 'artifact'
+
+    @pytest.mark.parametrize("which", ["manifest", "artifact"])
+    def test_symlink_inputs_are_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        selected = manifest if which == "manifest" else artifact
+        original = selected.with_suffix(".original")
+        selected.rename(original)
+>       selected.symlink_to(original)
+
+tests\unit\deploy\test_build_claude_bundle.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse1/claude')
+target = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_symlink_inputs_are_refuse1/claude.original')
+target_is_directory = False
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle\\pytest-of-NSDAA\\pytest-0\\test_symlink_inputs_are_refuse1\\claude.original' -> 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle\\pytest-of-NSDAA\\pytest-0\\test_symlink_inputs_are_refuse1\\claude'
+
+C:\Python314\Lib\pathlib\__init__.py:1213: OSError
+___ test_header_controls_even_for_matching_supplied_pin[0-BAD!-ELF_HEADER] ____
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002070019A1D0>
+offset = 0, replacement = b'BAD!', reason = 'ELF_HEADER'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_HEADER'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+___ test_header_controls_even_for_matching_supplied_pin[4-\x01-ELF_HEADER] ____
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002070005B1C0>
+offset = 4, replacement = b'\x01', reason = 'ELF_HEADER'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_HEADER'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+___ test_header_controls_even_for_matching_supplied_pin[5-\x02-ELF_HEADER] ____
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002070005BBD0>
+offset = 5, replacement = b'\x02', reason = 'ELF_HEADER'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_HEADER'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+_ test_header_controls_even_for_matching_supplied_pin[16-\x01\x00-ELF_TARGET] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002070005B310>
+offset = 16, replacement = b'\x01\x00', reason = 'ELF_TARGET'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_TARGET'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+_ test_header_controls_even_for_matching_supplied_pin[20-\x02\x00\x00\x00-ELF_TARGET] _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002077FD85010>
+offset = 20, replacement = b'\x02\x00\x00\x00', reason = 'ELF_TARGET'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_TARGET'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+__ test_header_controls_even_for_matching_supplied_pin[52- \x00-ELF_TARGET] ___
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_header_controls_even_for_6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002070005BA10>
+offset = 52, replacement = b' \x00', reason = 'ELF_TARGET'
+
+    @pytest.mark.parametrize(
+        ("offset", "replacement", "reason"),
+        [
+            (0, b"BAD!", "ELF_HEADER"),
+            (4, b"\x01", "ELF_HEADER"),
+            (5, b"\x02", "ELF_HEADER"),
+            (16, b"\x01\0", "ELF_TARGET"),
+            (18, b"\x3e\0", "ELF_TARGET"),
+            (20, b"\x02\0\0\0", "ELF_TARGET"),
+            (52, b"\x20\0", "ELF_TARGET"),
+        ],
+    )
+    def test_header_controls_even_for_matching_supplied_pin(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        offset: int,
+        replacement: bytes,
+        reason: str,
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        content = bytearray(artifact.read_bytes())
+        content[offset : offset + len(replacement)] = replacement
+        artifact.write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["platforms"]["linux-arm64"]["checksum"] = digest
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+>       with pytest.raises(builder.QualificationError, match=reason):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ELF_TARGET'
+E         Actual message: 'INPUT_CHANGED'
+
+tests\unit\deploy\test_build_claude_bundle.py:225: AssertionError
+______________ test_no_overwrite_and_main_has_data_free_refusal _______________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p7-cli-bundle/pytest-of-NSDAA/pytest-0/test_no_overwrite_and_main_has0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020700019550>
+capsys = <_pytest.capture.CaptureFixture object at 0x000002077FE21D30>
+
+    def test_no_overwrite_and_main_has_data_free_refusal(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, monkeypatch)
+        output = tmp_path / "out.tar.gz"
+        args = ["--manifest", str(manifest), "--artifact", str(artifact), "--output", str(output)]
+        assert builder.main(args) == 0
+        assert json.loads(capsys.readouterr().out)["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+        before = output.read_bytes()
+        assert builder.main(args) == 1
+        assert output.read_bytes() == before
+        assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+        manifest.write_text('{"secret-marker":NaN}', encoding="utf-8")
+        assert builder.main(args) == 1
+>       assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "MANIFEST_JSON"}
+E       AssertionError: assert {'status': 'R...NPUT_CHANGED'} == {'status': 'R...ANIFEST_JSON'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'reason': 'INPUT_CHANGED'} != {'reason': 'MANIFEST_JSON'}
+E         Use -v to get more diff
+
+tests\unit\deploy\test_build_claude_bundle.py:243: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_VERSION]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PLATFORM0]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PLATFORM1]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PIN1]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_vendor_metadata_cannot_select_another_pin[<lambda>-MANIFEST_PIN3]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_malformed_manifest_is_closed[{"version":"2.1.292","version":"2.1.292"}]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_malformed_manifest_is_closed[{"version":NaN}]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_malformed_manifest_is_closed[{"version":Infinity}]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_malformed_manifest_is_closed[{"unused":11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111}]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_changed_artifact_is_not_authenticated_by_original_manifest
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_symlink_inputs_are_refused[manifest]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_symlink_inputs_are_refused[artifact]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[0-BAD!-ELF_HEADER]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[4-\x01-ELF_HEADER]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[5-\x02-ELF_HEADER]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[16-\x01\x00-ELF_TARGET]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[20-\x02\x00\x00\x00-ELF_TARGET]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_header_controls_even_for_matching_supplied_pin[52- \x00-ELF_TARGET]
+FAILED tests/unit/deploy/test_build_claude_bundle.py::test_no_overwrite_and_main_has_data_free_refusal
+19 failed, 10 passed in 1.19s

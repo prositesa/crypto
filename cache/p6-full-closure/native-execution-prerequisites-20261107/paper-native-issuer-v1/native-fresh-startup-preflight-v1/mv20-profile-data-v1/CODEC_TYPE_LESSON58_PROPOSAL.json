@@ -1,0 +1,12 @@
+{
+  "existing_lesson": 58,
+  "proposed_addition": "Before serializing a new producer return value, check its exact native type against the original codec's accepted domain. A frozen dataclass is not a BaseModel or Mapping. If no original codec exists, retain and validate the original typed DATA with its original copier; do not invent asdict/generic JSON conversion or repair defaults.",
+  "measured_source_cause": {
+    "VirtualAccountConfig": "@dataclass(frozen=True, slots=True, kw_only=True)",
+    "risk_records.plain": "accepts BaseModel/Mapping/list/tuple/scalars, rejects other classes",
+    "wrong_WIP_expression": "plain_object(_seed_config(...))",
+    "correction": "Original copy_virtual_account_config + typed immutable PaperBootstrapProfileData.seed_inputs; same original seed/row provenance"
+  },
+  "old_unexecuted_WIP": "source snippet preserved here; whole pre-correction untracked bytes were not separately archived; no native run/error falsely claimed",
+  "Root_mirror": "Parent owns canonical AGENTS; no canonical shared rule write by E11"
+}

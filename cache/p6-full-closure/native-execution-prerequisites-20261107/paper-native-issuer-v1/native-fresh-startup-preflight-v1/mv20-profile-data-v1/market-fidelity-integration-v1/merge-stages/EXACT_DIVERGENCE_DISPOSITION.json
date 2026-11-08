@@ -1,0 +1,505 @@
+{
+  "ours_count": 315,
+  "theirs_count": 248,
+  "ours_only": [
+    "src/trader_safebox/attestd/__main__.py",
+    "src/trader_safebox/attestd/account_core_rpc.py",
+    "src/trader_safebox/attestd/account_execution.py",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/answer.py",
+    "src/trader_safebox/attestd/drain.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/export.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/identity.py",
+    "src/trader_safebox/attestd/live_watch.py",
+    "src/trader_safebox/attestd/output.py",
+    "src/trader_safebox/attestd/render.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "src/trader_safebox/attestd/sbox_client.py",
+    "src/trader_safebox/attestd/signin.py",
+    "src/trader_safebox/attestd/status_core_custody.py",
+    "src/trader_safebox/attestd/status_core_rpc.py",
+    "src/trader_safebox/attestd/status_current_release.py",
+    "src/trader_safebox/attestd/status_current_wire.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "src/trader_safebox/attestd/status_identity_match.py",
+    "src/trader_safebox/attestd/status_identity_rpc.py",
+    "src/trader_safebox/attestd/status_protocol.py",
+    "src/trader_safebox/attestd/transport_policy.py",
+    "src/trader_safebox/bootstrap.py",
+    "src/trader_safebox/consent/charter.py",
+    "src/trader_safebox/gate/attest.py",
+    "tests/safebox/attestd/test_account_execution.py",
+    "tests/safebox/attestd/test_account_status_operation.py",
+    "tests/safebox/attestd/test_account_status_protocol.py",
+    "tests/safebox/attestd/test_accounts.py",
+    "tests/safebox/attestd/test_answer.py",
+    "tests/safebox/attestd/test_backend_profile_held.py",
+    "tests/safebox/attestd/test_cancel_send_completion.py",
+    "tests/safebox/attestd/test_drain.py",
+    "tests/safebox/attestd/test_execution.py",
+    "tests/safebox/attestd/test_export.py",
+    "tests/safebox/attestd/test_helper_client.py",
+    "tests/safebox/attestd/test_helper_terminal_eof.py",
+    "tests/safebox/attestd/test_live_watch.py",
+    "tests/safebox/attestd/test_nonattested_episode.py",
+    "tests/safebox/attestd/test_output.py",
+    "tests/safebox/attestd/test_production_inputs.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_reply.py",
+    "tests/safebox/attestd/test_runtime.py",
+    "tests/safebox/attestd/test_sbox_client.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_signin_protocol.py",
+    "tests/safebox/attestd/test_signin_server.py",
+    "tests/safebox/attestd/test_status_core_custody.py",
+    "tests/safebox/attestd/test_status_core_rpc.py",
+    "tests/safebox/attestd/test_status_current_release.py",
+    "tests/safebox/attestd/test_status_current_wire.py",
+    "tests/safebox/attestd/test_status_identity_match.py",
+    "tests/safebox/attestd/test_status_identity_rpc.py",
+    "tests/safebox/attestd/test_status_runtime.py",
+    "tests/safebox/attestd/test_status_slot_ownership.py",
+    "tests/safebox/attestd/test_transport_policy.py",
+    "tests/safebox/gate/test_attest.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/test_existing_state_startup.py",
+    "tests/safebox/test_unrestored_root_runtime.py"
+  ],
+  "theirs_only": [],
+  "samepath_conflicts": [
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "ours": {
+        "path": "src/trader_safebox/attestd/data/deciders.toml",
+        "kind": "FILE",
+        "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/attestd/data/deciders.toml",
+        "kind": "FILE",
+        "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+      },
+      "actual": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "original_entry": {
+        "path": "src/trader_safebox/attestd/data/deciders.toml",
+        "kind": "FILE",
+        "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+      },
+      "ours_source_git_blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+      "theirs_source_git_blob": "dbdd01ba021f607b2d0452e170657ad012a1d393",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/attestd/protocol.py",
+      "ours": {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "kind": "FILE",
+        "sha256": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "kind": "FILE",
+        "sha256": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b"
+      },
+      "actual": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+      "original_entry": {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "kind": "FILE",
+        "sha256": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b"
+      },
+      "ours_source_git_blob": "c5ca36187ec063c35bb08a9f4bc1533c1c10601f",
+      "theirs_source_git_blob": "43fbb57cedee1537c2645c409720a827ebbd54e9",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "ours": {
+        "path": "src/trader_safebox/attestd/server.py",
+        "kind": "FILE",
+        "sha256": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/attestd/server.py",
+        "kind": "FILE",
+        "sha256": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84"
+      },
+      "actual": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+      "original_entry": {
+        "path": "src/trader_safebox/attestd/server.py",
+        "kind": "FILE",
+        "sha256": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84"
+      },
+      "ours_source_git_blob": "4876744d51a20b4e01410af603619c224c32a0d8",
+      "theirs_source_git_blob": "4d509aa4f592635c0f5df7a8558e8cccac834c70",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/attestd/slots.py",
+      "ours": {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "kind": "FILE",
+        "sha256": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "kind": "FILE",
+        "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5"
+      },
+      "actual": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+      "original_entry": {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "kind": "FILE",
+        "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5"
+      },
+      "ours_source_git_blob": "e09519f4a177900f3ae5ef119d553ded016eb0f6",
+      "theirs_source_git_blob": "6724bffefeffc7b67208ae8f8c184c8c920631da",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "ours": {
+        "path": "src/trader_safebox/attestd/spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/attestd/spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b"
+      },
+      "actual": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "original_entry": {
+        "path": "src/trader_safebox/attestd/spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b"
+      },
+      "ours_source_git_blob": "534c834053bc715971db255b88d743435eabb84a",
+      "theirs_source_git_blob": "ae06d2e77902dcd6826437243c9a6f0e9fca6a95",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/consent/__init__.py",
+      "ours": {
+        "path": "src/trader_safebox/consent/__init__.py",
+        "kind": "FILE",
+        "sha256": "223a714c8a2c78174b05fdf1ef2e3f4affaa5b53f8c13b8416100fc083953d17"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/consent/__init__.py",
+        "kind": "FILE",
+        "sha256": "62d5085721f387a4df33721c0fd148936fe7dff51696923ef8b839034f40047c"
+      },
+      "actual": "223a714c8a2c78174b05fdf1ef2e3f4affaa5b53f8c13b8416100fc083953d17",
+      "original_entry": {
+        "path": "src/trader_safebox/consent/__init__.py",
+        "kind": "FILE",
+        "sha256": "62d5085721f387a4df33721c0fd148936fe7dff51696923ef8b839034f40047c"
+      },
+      "ours_source_git_blob": "552ccf7094c007f3ce406d4de64cd21bd8aeac57",
+      "theirs_source_git_blob": "3b01f1ce480809343757f4c65a9b50060d0db51e",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "ours": {
+        "path": "src/trader_safebox/gate/server.py",
+        "kind": "FILE",
+        "sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/gate/server.py",
+        "kind": "FILE",
+        "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef"
+      },
+      "actual": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9",
+      "original_entry": {
+        "path": "src/trader_safebox/gate/server.py",
+        "kind": "FILE",
+        "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef"
+      },
+      "ours_source_git_blob": "c4d45f39ccb1bfee41cf5b7c6da6f79dc0747f29",
+      "theirs_source_git_blob": "f9302b70be4ea69a2befe5b4e9491846c49e0a1f",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/gate/web.py",
+      "ours": {
+        "path": "src/trader_safebox/gate/web.py",
+        "kind": "FILE",
+        "sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/gate/web.py",
+        "kind": "FILE",
+        "sha256": "c07456de42ebe44b77b9fc725383d16b5725003ea6df5f690d134efd07e9e40f"
+      },
+      "actual": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4",
+      "original_entry": {
+        "path": "src/trader_safebox/gate/web.py",
+        "kind": "FILE",
+        "sha256": "c07456de42ebe44b77b9fc725383d16b5725003ea6df5f690d134efd07e9e40f"
+      },
+      "ours_source_git_blob": "8d46dd848624a216f16b978b964effc038b8cb06",
+      "theirs_source_git_blob": "41628ed05366f0e1e790eff17a2fe7b9fbdc1d90",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/ledger.py",
+      "ours": {
+        "path": "src/trader_safebox/ledger.py",
+        "kind": "FILE",
+        "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/ledger.py",
+        "kind": "FILE",
+        "sha256": "5645fc41595e2096c49aea2db0c75ddc3f6b7304992f2ec37325a2b88a83f14f"
+      },
+      "actual": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+      "original_entry": {
+        "path": "src/trader_safebox/ledger.py",
+        "kind": "FILE",
+        "sha256": "5645fc41595e2096c49aea2db0c75ddc3f6b7304992f2ec37325a2b88a83f14f"
+      },
+      "ours_source_git_blob": "846d81974a46a22d9f9ecb456ae976ea4e3bc180",
+      "theirs_source_git_blob": "4cd1f8d2877258ca97ecceb057c50df02c29c0a4",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "ours": {
+        "path": "src/trader_safebox/sbx.py",
+        "kind": "FILE",
+        "sha256": "587064ff6ca83bb9c92b1ea07fcab1ff510c9939255edf847d39262e65705a94"
+      },
+      "theirs": {
+        "path": "src/trader_safebox/sbx.py",
+        "kind": "FILE",
+        "sha256": "3911e8b704ba195d7295f7c3f71826fdcffb49d51d9d9d5bd44d044173491127"
+      },
+      "actual": "587064ff6ca83bb9c92b1ea07fcab1ff510c9939255edf847d39262e65705a94",
+      "original_entry": {
+        "path": "src/trader_safebox/sbx.py",
+        "kind": "FILE",
+        "sha256": "3911e8b704ba195d7295f7c3f71826fdcffb49d51d9d9d5bd44d044173491127"
+      },
+      "ours_source_git_blob": "1e32de7f4a9f7d43b744a239e12a3dfe6a60788f",
+      "theirs_source_git_blob": "ad61f8ecce562c41757535783fc912f1cbcc880c",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "tests/safebox/attestd/test_protocol.py",
+      "ours": {
+        "path": "tests/safebox/attestd/test_protocol.py",
+        "kind": "FILE",
+        "sha256": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0"
+      },
+      "theirs": {
+        "path": "tests/safebox/attestd/test_protocol.py",
+        "kind": "FILE",
+        "sha256": "e96651d7b5438682f4f3bdc111c03bbdc3a42f44774023595c6500b5e14dbd94"
+      },
+      "actual": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+      "original_entry": {
+        "path": "tests/safebox/attestd/test_protocol.py",
+        "kind": "FILE",
+        "sha256": "e96651d7b5438682f4f3bdc111c03bbdc3a42f44774023595c6500b5e14dbd94"
+      },
+      "ours_source_git_blob": "e4df1dc9b5de9e79754976effe1265986ffb006b",
+      "theirs_source_git_blob": "d948a9829d90d337cc9ff16320de520104eb7504",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "tests/safebox/attestd/test_server.py",
+      "ours": {
+        "path": "tests/safebox/attestd/test_server.py",
+        "kind": "FILE",
+        "sha256": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+      },
+      "theirs": {
+        "path": "tests/safebox/attestd/test_server.py",
+        "kind": "FILE",
+        "sha256": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d"
+      },
+      "actual": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855",
+      "original_entry": {
+        "path": "tests/safebox/attestd/test_server.py",
+        "kind": "FILE",
+        "sha256": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d"
+      },
+      "ours_source_git_blob": "951f8afd7be578f9c76f10476638f08c21728bfe",
+      "theirs_source_git_blob": "ec571512b0aa6ba48af5c791e087eed8a6491890",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "tests/safebox/attestd/test_spawn_profile.py",
+      "ours": {
+        "path": "tests/safebox/attestd/test_spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94"
+      },
+      "theirs": {
+        "path": "tests/safebox/attestd/test_spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4"
+      },
+      "actual": "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94",
+      "original_entry": {
+        "path": "tests/safebox/attestd/test_spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4"
+      },
+      "ours_source_git_blob": "119b867f53a623ad99d2f289dd6f14f54485e6f9",
+      "theirs_source_git_blob": "0ba1f022c225a71285642282d50a9423042d061f",
+      "proposed_selected": "ours"
+    },
+    {
+      "path": "tests/safebox/gate/test_web_pins_leaf.py",
+      "ours": {
+        "path": "tests/safebox/gate/test_web_pins_leaf.py",
+        "kind": "FILE",
+        "sha256": "53e7f70651c55199f05ac9af89769041ded2b18988aedf92e0b83d15e94dff48"
+      },
+      "theirs": {
+        "path": "tests/safebox/gate/test_web_pins_leaf.py",
+        "kind": "FILE",
+        "sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf"
+      },
+      "actual": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "original_entry": {
+        "path": "tests/safebox/gate/test_web_pins_leaf.py",
+        "kind": "FILE",
+        "sha256": "53e7f70651c55199f05ac9af89769041ded2b18988aedf92e0b83d15e94dff48"
+      },
+      "ours_source_git_blob": "d51ff9137a336e4715e17ec597195f7e2bef91ae",
+      "theirs_source_git_blob": "d545999236f00a1da8507b607b8c2d81d8894e19",
+      "proposed_selected": "theirs"
+    }
+  ],
+  "rootunion_missing_files": [],
+  "rootunion_mismatches": [
+    {
+      "path": "src/trader_safebox/attestd/protocol.py",
+      "entry": {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "kind": "FILE",
+        "sha256": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b"
+      },
+      "actual": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5"
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "entry": {
+        "path": "src/trader_safebox/attestd/spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b"
+      },
+      "actual": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "entry": {
+        "path": "src/trader_safebox/attestd/data/deciders.toml",
+        "kind": "FILE",
+        "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+      },
+      "actual": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
+    },
+    {
+      "path": "tests/safebox/attestd/test_protocol.py",
+      "entry": {
+        "path": "tests/safebox/attestd/test_protocol.py",
+        "kind": "FILE",
+        "sha256": "e96651d7b5438682f4f3bdc111c03bbdc3a42f44774023595c6500b5e14dbd94"
+      },
+      "actual": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0"
+    },
+    {
+      "path": "tests/safebox/attestd/test_spawn_profile.py",
+      "entry": {
+        "path": "tests/safebox/attestd/test_spawn_profile.py",
+        "kind": "FILE",
+        "sha256": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4"
+      },
+      "actual": "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94"
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "entry": {
+        "path": "src/trader_safebox/attestd/server.py",
+        "kind": "FILE",
+        "sha256": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84"
+      },
+      "actual": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed"
+    },
+    {
+      "path": "src/trader_safebox/attestd/slots.py",
+      "entry": {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "kind": "FILE",
+        "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5"
+      },
+      "actual": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252"
+    },
+    {
+      "path": "tests/safebox/attestd/test_server.py",
+      "entry": {
+        "path": "tests/safebox/attestd/test_server.py",
+        "kind": "FILE",
+        "sha256": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d"
+      },
+      "actual": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "entry": {
+        "path": "src/trader_safebox/gate/server.py",
+        "kind": "FILE",
+        "sha256": "4326c2eabe30053b620c52d09e9d6a2945c27a652b11b61a00a46af0960bbfef"
+      },
+      "actual": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "path": "src/trader_safebox/ledger.py",
+      "entry": {
+        "path": "src/trader_safebox/ledger.py",
+        "kind": "FILE",
+        "sha256": "5645fc41595e2096c49aea2db0c75ddc3f6b7304992f2ec37325a2b88a83f14f"
+      },
+      "actual": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "entry": {
+        "path": "src/trader_safebox/sbx.py",
+        "kind": "FILE",
+        "sha256": "3911e8b704ba195d7295f7c3f71826fdcffb49d51d9d9d5bd44d044173491127"
+      },
+      "actual": "587064ff6ca83bb9c92b1ea07fcab1ff510c9939255edf847d39262e65705a94"
+    },
+    {
+      "path": "src/trader_safebox/gate/web.py",
+      "entry": {
+        "path": "src/trader_safebox/gate/web.py",
+        "kind": "FILE",
+        "sha256": "c07456de42ebe44b77b9fc725383d16b5725003ea6df5f690d134efd07e9e40f"
+      },
+      "actual": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+    },
+    {
+      "path": "src/trader_safebox/consent/__init__.py",
+      "entry": {
+        "path": "src/trader_safebox/consent/__init__.py",
+        "kind": "FILE",
+        "sha256": "62d5085721f387a4df33721c0fd148936fe7dff51696923ef8b839034f40047c"
+      },
+      "actual": "223a714c8a2c78174b05fdf1ef2e3f4affaa5b53f8c13b8416100fc083953d17"
+    }
+  ],
+  "proposal": "Retain all315 ours entries/order/header/locks. ONLY current merged Root test_web_pins_leaf.py changes its one exact hash to Root7fb8. Other13 divergent entries retain original315 source identities; no root-kind/bind/lock semantics changes."
+}

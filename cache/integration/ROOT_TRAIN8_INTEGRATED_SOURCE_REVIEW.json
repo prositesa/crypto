@@ -1,0 +1,61 @@
+{
+  "utc": "2026-11-08T06:06:54.611665+00:00",
+  "reviewer": "Root01a187fc, nonauthor of119/151/152",
+  "status": "CLOSED_0_BLOCKING_FINDINGS_INTEGRATED_SOURCE_ONLY",
+  "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+  "baseline": "07af46739",
+  "pr_heads": {
+    "119": "754353e3a5472f60cef65b3acce8704f65d11165",
+    "151": "5267b46ee7c42fa9c2c074c786e69e1be9c60790",
+    "152": "0957a7ae5d71803b80798ad12d191be2e4527437"
+  },
+  "file_sha256": {
+    "src/trader/adapters/base/transport/signing.py": "79209f7c2488444058fdfb949f6ebc3550c2165b05d587dbe6a9098eb3996322",
+    "src/trader/admin/ctl/virtual_account.py": "3186231c78b52c3bd96cb6ff3ab44c66c0cd0392ef47aa435038e4ca58c27c85",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/runtime.py": "5e2168b14e87adbff5892eb6a09bc202884abc5f172c36695c466da4df9c59db",
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/sys/control/actions.py": "3f8f7e9f29ad2f01dc32cdc2aff8522569a86388d855549f0048a4290fc798e5",
+    "src/trader/sys/service/admin_composition.py": "b3be530847ee64d1c544226362e0cf9faebb9401395e473632c3d38e76db3ff7",
+    "src/trader/sys/venues/registry.py": "7d3a495f1aa80e8e07b453ae4e199487d81ee0ecdb36ac4ea97a3f04d3177ab5",
+    "src/trader/sys/venues/start.py": "ad8c09e976fe12b4252df9b88a8db4618559b2d3c5148693a846cf2ae5e0abaf",
+    "tests/architecture/rules/exec_static.py": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+    "tests/architecture/test_exec_static.py": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+    "tests/hardening/h3/test_secret_canary.py": "3c0c7d6da9aa27749eda47b54eda595fde0705ff3b74dfb9ecdfcc6236590814",
+    "tests/unit/control/test_desk_authority.py": "6175076eab7b7b420eaac3855098df6632663bae4530cb406b889f7300ba30cd",
+    "tests/unit/ctl/test_risk_engine_native_paper.py": "3aedbea80e894386e6fa4cf21774578ed64269bcd43c30db2932f7b7d476b84c",
+    "tests/unit/service/test_admin_controls.py": "fef47b90fb1f8dddd4d24db2eb03e5ee2b65da51a63a7de517447044187db982",
+    "tests/unit/store/runtime_support.py": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da",
+    "tests/unit/store/test_configuration_generation.py": "0f39c553dc3218f80aa3e0f5e4900aeed53c57feebeabd146956aa3d7a80a847",
+    "tests/unit/store/test_paper_startup_repository.py": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+    "tests/unit/store/test_runtime_startup_loan.py": "0f4e5323589e233bfc0ef4ce0e028de843eda1ef81adcdf266c88e7a52f4e9b3",
+    "tests/unit/sys/venues/mv21_staged_seed_child.py": "a63f525e905affdf0ec5dee1bf9b956574362625f4a3bbd0b8d42400ab224794",
+    "tests/unit/sys/venues/mv21_support.py": "10502ae0bc522a662e3e1c1d2cc972b4ca959c007c253c1711cfaff2f9fb7bd5",
+    "tests/unit/sys/venues/test_mv21_staged_mutations.py": "71350c8cb2705a7bc7d7b32e3285ec2680fc3668d70a7e555eb4f39592f16be4",
+    "tests/unit/sys/venues/test_staged.py": "04abbbe9b1aca94a68af7ee7908661d82331b782ddfc61f8c81226a588a0a940",
+    "tests/unit/sys/venues/test_staged_seed_kill.py": "6bc28241cc516ee275f8cccb386220a2c446cb4874f58b71943886999565eb6d",
+    "tests/unit/transport/test_signing.py": "595b8981516309a0adc3dfde4f704ac28e748e488bf839ecedec11a6042b634e"
+  },
+  "existing_consumer_disposition_sha256": "aaa07d0fb0b55594f14591abedda602fe9977aae3d206cb03739a5da069b5f4d",
+  "qualified_focused_receipts": {
+    "PRE-train8b-1f93-receipt.json": "d0f70e0089f166be153e98da09e599722f3fe41918410fcc7437f7f653a4e606",
+    "train8b-1f93-arm-receipt.json": "9464ac6265d7d519cecbab99de480bbbd5b94224b9c7cb89211c1b453686291d"
+  },
+  "review_disposition": [
+    "Staged registry keeps the same per-venue parts/account readers/ports across finalize; once-only/reentry/current phase and exact book census, no placeholder lane/Guard; failed venues retain seeded exposure, unseeded books unavailable and scope gates retained.",
+    "Failed/shared Guard/lane results never become READY; interrupt leaves unfinalized/closes available; caller-owned allocation-before-raise teardown remains an actual factory obligation, not a generic finisher ownership guarantee.",
+    "Startup Writer loan runs off-loop on same native owner/Clock/connection; separate lifetime lock is not held across wait/caller callback. Close revokes queued jobs and retains actual running work; getters taking legacy Store lock are explicitly forbidden inside callback.",
+    "Configuration generation counts cached same-connection config DML conservatively, rollback/trigger and schema/external changes; original same-owner metadata job is retained/coalesced and unavailable behind actual writes, never a configuration approval.",
+    "Paper repository construction consumes one actual original claim, same opened Writer, original policy/source passed unchanged; no new capital, readiness or second Writer.",
+    "Admin composition uses same AuthorityState for desk/status and retains original peer/audit/effect budget/SafeBox routing, absent owners unavailable. NativePaper reader pass-through is PAPER-only and grants no executable path.",
+    "Signer product bytes exact prior freeze-approved f968 head; current754 test-only canary correction checks no context/cause, stronger than suppressed rendering, matching actual exception mechanism.",
+    "Existing Root/UID consumer dispositions reused; actual current product deltas, declared source/caller integration and causal controls reviewed, no new source finding. Focused A/nativeARM receipts held exact source; no passed checks replayed."
+  ],
+  "remaining": [
+    "Full authoritative x86 gate at exact1f93 must finish GREEN with clean before-after source receipt",
+    "Verified exact GitHub heads and ordinary carrier merge",
+    "Actual default factory/healthy Source/PAPER/Root-SafeBox integration and full5/6 acceptance/release remain separate OPEN"
+  ],
+  "merge_ack": false,
+  "phase_acceptance": false
+}

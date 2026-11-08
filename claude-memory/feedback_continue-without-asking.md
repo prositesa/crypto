@@ -19,3 +19,7 @@ The user, 2026-10-15: «كمل لاتسالني او توقف» (continue, don't
 - Router deploys through the official tools for source whose gates are GREEN are delegated (readme-answers 2026-11-05). Still stop only for what needs him personally: downloads not yet approved, RouterOS changes, his accounts and provider sign-ins, credentials, paid requests, GO LIVE/real money, and prohibited actions.
 
 See [[ai-trader-desktop]], [[feedback_lean-agent-use]].
+
+**PAPER configuration authority (clarified 2026-11-08):** readme-answers account-setup row (2026-10-10), P4 defaults (2026-10-15), and RULES-PRECEDENCE resolved item2 already authorize the program to choose leverage/margin within the approved risk policy and authorize PAPER engineering defaults. Starting equity10000USD is approved. A missing PaperCapital/financial-source/bootstrap producer is implementation debt, never a new user-decision blocker or a reason to require a manual form or real-money deposit for PAPER. Qualify the original risk selection and actual market facts; do not invent missing observations or imply LIVE approval. Earlier Root optional capital question was corrected in HANDOFF; AGENTS lesson66.
+
+User2026-11-08: P78-PAUSE-UNTIL-P56-20261108 in readme-answers supersedes the same-day start-now priority for7/8. Pause those phases until actual full5/6 closure or explicit resume; preserved work and current next steps remain in existing HANDOFF. The continuation mandate does not override an explicit pause; no automatic schedule is requested.

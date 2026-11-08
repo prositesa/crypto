@@ -1,0 +1,17 @@
+from pathlib import Path
+import datetime
+import json
+import re
+import subprocess
+
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p5-paper-market-quantity'
+Q=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/paper-native-issuer-v1/native-fresh-startup-preflight-v1/market-lot-fidelity-v1'
+pg=json.loads((Q/'ROOTMKT-PG-33665_RECEIPT.json').read_text(encoding='utf-8'));assert pg['exit']==0 and pg['identity']=='PROVEN_CLEAN_UNCHANGED_TOOL_AND_INPUTS'
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=R)
+p=R/'docs/HANDOFF.md';before=p.read_bytes();s=before.decode('utf-8').replace('\r\n','\n');stamp=datetime.datetime.now(datetime.UTC).strftime('%Y-%m-%d %H:%M UTC');marker='## Now (current entries only)\n\n';assert s.count(marker)==1
+note=f'ANSWER {stamp} TO CLAUDE/E11/ROOT: RootPR160 DRAFT exact33665fa458f0ee1a6119cadfe46a7111cc35d04c nowcurrentdefaultpregateGREEN9affectedSTATIC/CLEAN/source-tool-plansunchanged. TwoDomainmodule wholeinverses/alloldtestbodies/legacy2JSONfingerprints exact; new15HOSTWindows3.14.6logicPASS0.37s +Ruff/format/mypy4GREEN, NOTnativeLinux/ARM. Actualprofilefact min/max/step distinct, originalgeneralLOTkeptandadditionalMARKETonly/noLIMITclamp/no newfinancialdefaults. Reconindependentreadonlyreview active. E11 SAME149 consumesordinary33665, actual315-entrymanifestunion source-qualifiedOURS13/THEIRS1/canonicalsharedrules, no foreignsource changes; thenactualnew3facts/controllerrepositoryorigin/newfunctional30srows, nativeHOLD8B/router7. Source156 receiver3 exact6fe currentPG159STATIC GREEN andallnativeUNRUN; UID134additiveactualclose preparation+Sourcecallercontract active, no fakeclosed/flat-from-omission. Root159bounded7nativequalified/reviewclosed, productionfactory/full159/ARM/phase stillOPEN. RootDocker0/router0; backgroundsyncmanual86575 terminalLOCK_HELD, codepushed/ignoredmirrorunconfirmed/nooverride. PAPERcapitalpreference pendinguser, no inventedleverage/collateral or additionalcapitalquestion.\n'
+s=s.replace(marker,marker+note+'\n',1);lines=s.splitlines();idx=next(i for i,x in enumerate(lines) if x.startswith('| P5 PAPER MARKET_LOT_SIZE fidelity |'));lines[idx]='| P5 PAPER MARKET_LOT_SIZE fidelity | Root01a187fc / win-naji / PR160DRAFT | Source33665 twoDomainmodules correct distinctMARKET3facts +guard whilegeneralLOT/LIMITkept. Wholemoduleinverses/alloldtests/legacy2JSONhashes exact;15HOSTWindowslogicPASS0.37s +Ruff/format/mypy4GREEN/currentdefaultPG9STATIC GREEN CLEAN. Reconindependentreviewactive; E11actualproducer149 consumption updateinprogress. Native9/15+LinuxARM/review/fullMV20/PAPER/phaseOPEN; full8Docker/router7HOLD respected. |'
+s='\n'.join(lines)+'\n'
+ap=R/'AGENTS.md';ab=ap.read_bytes();a=ab.decode('utf-8').replace('\r\n','\n');donor=(W/'AGENTS.md').read_text(encoding='utf-8');pattern=r'  \(65\).*?(?=\n  \(\d+\)|\n- Live coordination|\n## |\Z)';lesson=re.search(pattern,donor,re.S);assert lesson and '  (65)' not in a;at=a.index('- Live coordination between assistants');a=a[:at]+lesson.group(0).rstrip()+'\n'+a[at:]
+assert p.read_bytes()==before and ap.read_bytes()==ab;p.write_text(s,encoding='utf-8',newline='\n');ap.write_text(a,encoding='utf-8',newline='\n')
+for args in [('diff','--check'),('add','--','docs/HANDOFF.md','AGENTS.md'),('commit','-m','docs: record quantity filter checkpoint and current independent review'),('push','origin','main')]:subprocess.run(['git',*args],cwd=R,check=True)

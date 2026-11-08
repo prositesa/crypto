@@ -1,0 +1,113 @@
+{
+  "utc": "2026-11-08T05:53:14.070940+00:00",
+  "base": "439c8593969a7eab9aa8c179268612907c3b1562",
+  "claim": "83e130e44",
+  "Root_release": "a8d614cb39e1b593fcda9a5d3301ece8d115bc18",
+  "grade": "SOURCE_PREPARATION_ONLY_UNRUN_NOT_INDEPENDENT_APPROVAL",
+  "supplier8": {
+    "src/trader/store/runtime.py": {
+      "original_sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+      "new_sha256": "3c84814658cbb61d674b573679ca2850f4300b3abe924f5431d984aa5784e3bf",
+      "prefix_bytes_exact": true,
+      "whole_AST_inverse": true,
+      "appended_alias_count": 3
+    },
+    "src/trader/store/repos/configuration.py": {
+      "original_sha256": "cf90aaba4d070d0d9927bc9ad4a86c4881c139f5dbfc843e3630a7b336fcf268",
+      "new_sha256": "410b75b1db4080a47a9cef1bf02f8476ef2a4fb050f8786c12ad8cca16bee30a",
+      "prefix_bytes_exact": true,
+      "whole_AST_inverse": true,
+      "appended_alias_count": 3
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "original_sha256": "f5c6d6de434fad729fbbc68e55102b0af2866dcd66486a97f8e57f1f4660ecf6",
+      "new_sha256": "d04feae207fbd46aac0746f7a964d71c57ffa9e349a1cd1a0378f5ea9a5ca1c2",
+      "prefix_bytes_exact": true,
+      "whole_AST_inverse": true,
+      "appended_alias_count": 1
+    },
+    "src/trader/risk/inputs.py": {
+      "original_sha256": "a46ac64cc2b78441bf8bc38ebd25249af4dbc8c5c8c3f1fdd602f4e05d03d3d3",
+      "new_sha256": "5389e532f37f83d6e7f13de5515301bc50819b8d503af38400f9e66cdfd1480b",
+      "prefix_bytes_exact": true,
+      "whole_AST_inverse": true,
+      "appended_alias_count": 1
+    }
+  },
+  "configuration": "Original old methods/guards exact; only new bootstrap accessor seed current-slot reference changes. 5 existing metadata aliases source same defining originals, defining accessor constant appended.",
+  "profile": "All classes/functions exact except _original_core current defining seed slot; 13 original references now defining originals/censuses, no current-class capture. No new grant/clock/pool.",
+  "tests": "ALL17 previous function ASTs exact, new single param13 control +constant +subprocess import only. Child actual Core/owned public graph; actual started Runtime config for accessor. Replacement occurs before first real consumer import; donated callback must not run; original restored/healthy caller required; all physical owners finally close.",
+  "child_script_static_import_names_resolved": [
+    "tests.support.journal_wait:FUNCTIONAL_JOURNAL_WAIT_MS",
+    "tests.unit.config.support:row",
+    "tests.unit.ctl.market_source_support:USD",
+    "tests.unit.ctl.market_source_support:native_world",
+    "tests.unit.ctl.test_risk_instrument_source:_read",
+    "tests.unit.ctl.test_risk_instrument_source:_serve",
+    "tests.unit.marketdata.support:run_async",
+    "tests.unit.service.test_app:settings_at",
+    "tests.unit.service.test_paper_runtime:_existing_financial_store",
+    "tests.unit.service.test_paper_runtime:_functional_native_configuration_settings",
+    "tests.unit.service.test_paper_runtime:_started",
+    "trader.admin.ctl:market_source",
+    "trader.admin.ctl:virtual_account",
+    "trader.config.keys:EXEC_REPORT_WAIT_MS",
+    "trader.config.settings:build_settings",
+    "trader.risk:inputs",
+    "trader.risk.paper_config:PaperConfigurationUnavailable",
+    "trader.store:core_database_settings",
+    "trader.store:runtime",
+    "trader.store.repos:configuration",
+    "trader.sys.service:paper_configuration",
+    "trader.sys.service.paper_runtime:NativePaperRuntime",
+    "trader_domain.clock:NS_PER_S",
+    "trader_domain.venues:InstrumentKey"
+  ],
+  "child_targets": [
+    "accessor",
+    "startup",
+    "generation",
+    "observe",
+    "compiler",
+    "seed",
+    "repository_init",
+    "capture",
+    "capture_rows",
+    "hub",
+    "links",
+    "risk_links",
+    "instrument"
+  ],
+  "child_script_sha256": "0cf59724a6bdfe1cdfb1b7b1c448826f737c0368c8d5a030647d647cec0fca8b",
+  "prepared_native_cases": 30,
+  "native": 0,
+  "pins": {
+    "src/trader/store/runtime.py": "3c84814658cbb61d674b573679ca2850f4300b3abe924f5431d984aa5784e3bf",
+    "src/trader/store/repos/configuration.py": "410b75b1db4080a47a9cef1bf02f8476ef2a4fb050f8786c12ad8cca16bee30a",
+    "src/trader/admin/ctl/market_source.py": "d04feae207fbd46aac0746f7a964d71c57ffa9e349a1cd1a0378f5ea9a5ca1c2",
+    "src/trader/risk/inputs.py": "5389e532f37f83d6e7f13de5515301bc50819b8d503af38400f9e66cdfd1480b",
+    "src/trader/sys/service/paper_configuration.py": "c2e68564f22819720f2f20a77fad0f31bba14151450ae686c3a0139cc779d13a",
+    "src/trader/sys/service/paper_profiles.py": "18754fc3786c25c71372f886b5d9e52c7179922589e3c2013b565108add7912e",
+    "tests/unit/service/test_paper_profiles.py": "7ad823a77e0b48da82a8c730f6d4b7cbc595400b904617ca4bfda37c24fb3db3",
+    "AGENTS.md": "b58cce48a32ff0c11455977048d03f1aea3a6adee09da1a6b050f1edb42e60f8"
+  },
+  "existing_package_manifest315": "All304 FILE pins actual; no new package manifest rewrite needed",
+  "limitations": [
+    "No native/host product execution during Claude exclusive",
+    "Root integrated source review must close current OPEN1; no self-approval",
+    "No old104 blanket replay or whole phase/default fresh factory claim",
+    "Capital USD10000/program margin/leverage approved; actual finance/source/bootstrap/GR1 implementation remains next disjoint contract work"
+  ],
+  "preparation_refusals": [
+    "Long Windows evidence filename refused; short SAME-Q source snapshots/Git retained. No native/result claimed.",
+    "Exact AGENTS anchor found existing duplicate Live-coordination blocks; guard stopped beforewrite; inserted Rule66 before first original block preserving both.",
+    "Initial ordinaryclaim push transient rejected; ls-remote unchanged, one ordinary retry succeeded, no force."
+  ],
+  "static": {
+    "ruff7": 0,
+    "format7": 0,
+    "mypy7": 0,
+    "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src",
+    "qualification": "Actual task sources, no target imports or native execution."
+  }
+}

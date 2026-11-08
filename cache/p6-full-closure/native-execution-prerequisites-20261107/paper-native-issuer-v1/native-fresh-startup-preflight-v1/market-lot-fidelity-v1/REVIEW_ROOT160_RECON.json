@@ -1,0 +1,90 @@
+{
+  "verdict": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "recon_takeover nonauthor / Root request",
+  "head": "33665fa458f0ee1a6119cadfe46a7111cc35d04c",
+  "base": "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+  "new_actionable_findings": [],
+  "scope": "2Domain productmodules +new15tests; numerical/schema/filter/legacy/coupling +hardeningcatalogue. No inherited whole-project review.",
+  "independent_inverse_proof": {
+    "path": "REVIEW_ROOT160_RECON_INVERSES.json",
+    "sha256": "9dd94fa089b7b4e03038bb0bf14fc5ad4aed9b340595a0f4fbdf7d9ec8620f7b",
+    "result": "whole2productmodules exact afterONLY declared additions inverted; whole2testmodules exact afterONLY newfunctions/hashlibimport removed; all51oldtop-levelnodes unchanged"
+  },
+  "source_assessment": [
+    "All original general LOT min/max/step guards remain applied to both MARKET and LIMIT before thenew additional MARKET-only triple, original priceTick/inverseinteger checks retained. No LIMITclamp/rewrite.",
+    "New triple is strict boundedfinite PositiveDecimal orallNone; partialtriple/zero/order/inversefractionalstep refused; originallocal400precision math retained. No money/fee/fill/risk/clock/authority default or algorithm change.",
+    "AllNone explicit legacy omission serializes without new fields via exclude_if; independent originalhostbaseline sourcepins andboth newdigest literals matchimmutablebase. No new reviewer serialization execution/native claim.",
+    "Original VenueCore ctor revalidates suppliedprofile; original requestvalidation remains before identity/order/wallet effects. Additionalfields apply throughoriginal matching path; no donatedcallback ornativeproducer readiness.",
+    "New tests isolate MARKET min/step fromsatisfiedgeneralLOT, test inclusiveupperfill, validLIMITaboveMARKETmax, preserveoriginalLOT stricterchecks, invalidtriple/zero/inverse +legacybytes/decimallexemes."
+  ],
+  "new_literal_selectors_counts": {
+    "tests/unit/sim/test_venue_profile.py::test_legacy_profile_wire_bytes_omit_unprovided_market_filters": 2,
+    "tests/unit/sim/test_venue_profile.py::test_market_filters_require_the_complete_original_triple": 3,
+    "tests/unit/sim/test_venue_profile.py::test_market_filter_bounds_are_ordered_without_rewriting_general_limits": 1,
+    "tests/unit/sim/test_venue_profile.py::test_inverse_market_filter_step_is_native_integer_contracts": 1,
+    "tests/unit/sim/test_venue_profile.py::test_zero_market_step_is_not_replaced_with_an_invented_quantity_rule": 1,
+    "tests/unit/sim/test_venue_profile.py::test_explicit_market_filter_decimal_lexemes_survive_the_original_codec": 1,
+    "tests/unit/sim/test_venue_core.py::test_market_quantity_bound_does_not_clamp_a_valid_limit_order": 1,
+    "tests/unit/sim/test_venue_core.py::test_market_quantity_inclusive_upper_boundary_uses_the_original_fill_model": 1,
+    "tests/unit/sim/test_venue_core.py::test_market_minimum_and_step_refuse_before_any_order_or_money_effect": 2,
+    "tests/unit/sim/test_venue_core.py::test_market_filters_do_not_remove_the_original_general_lot_rules": 2
+  },
+  "hardening": {
+    "actual_anchors": [
+      {
+        "id": "M5-70",
+        "actual_anchor_count": 1,
+        "killing": [
+          "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+        ]
+      },
+      {
+        "id": "M5-74",
+        "actual_anchor_count": 1,
+        "killing": [
+          "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+        ]
+      },
+      {
+        "id": "M5-75",
+        "actual_anchor_count": 1,
+        "killing": [
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch"
+        ]
+      },
+      {
+        "id": "M5-78",
+        "actual_anchor_count": 1,
+        "killing": [
+          "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+        ]
+      }
+    ],
+    "original_target_methods": "_plan/_execute/_initial_refusal/_reducible unchanged underwholemoduleinverse; no moved/renamed/split functions",
+    "affected_scope_required_before_fullgate": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/unit/control",
+      "tests/unit/execution",
+      "tests/unit/paper",
+      "tests/unit/risk/test_paper_native_boundaries.py",
+      "tests/unit/risk/test_paper_native_context.py",
+      "tests/unit/risk/test_paper_native_inputs.py",
+      "tests/unit/sim"
+    ],
+    "actual_native_status": "ALL9paths andnew15 tests UNRUN. New15 are inside tests/unit/sim (oneofthe9); not independent extra fullscope acceptance. Host15diagnostic only."
+  },
+  "pg_evidence": {
+    "receipt_sha256": "f81b31da02426b919bb80a765c033a59cc532d476a42494c260b1c2730df7044",
+    "head": "33665fa458f0ee1a6119cadfe46a7111cc35d04c",
+    "grade": "PREGATE GREEN STATIC ONLY, clean/currenttool/plans; no nativeacceptance",
+    "affected_paths": 9
+  },
+  "open_acceptance": [
+    "actual currentnative15/affected9 Linux+hardening required",
+    "E11nativefactory149 mustsupply genuine originalLOT+MARKET facts; missingNone/zero remains unsupportedHELD, noNativefactoryready fromoptionallegacyfields",
+    "appropriate integratedcaller/current-main union/ARM/fullphase gates/verifiedmerge/release remainownedoutside boundedsource review"
+  ],
+  "operations": "read-only git objects andstdlibAST/hashes only; no productimports/tests/native/replay/tracked/HF edits. Root ownsallfixes/publication.",
+  "preparation_limit": "initial inverseproof localassert guessed8withnodes insteadactual3+4=7; corrected againstoriginalAST cardinality beforeproof, no productfinding/nativefailure"
+}

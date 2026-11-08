@@ -1,0 +1,65 @@
+{
+  "status": "READONLY_PROPOSAL_NO_SOURCE_OR_SETTINGS_CHANGE",
+  "conclusion": "PAPER10000USD and program leverage/margin choice alreadyauthorized; missing nativebootstrap/allocation producer is engineeringdebt, NOT a pending userfinancialdecision.",
+  "decisions": {
+    "canonical readme-answers.md": [
+      111,
+      112,
+      151,
+      186,
+      189,
+      725
+    ],
+    "canonical RULES-PRECEDENCE.md": [
+      31
+    ],
+    "cache p4-design/PLAN.md": [
+      822,
+      823,
+      824,
+      1616,
+      1619,
+      1620,
+      1653,
+      1677,
+      1701
+    ],
+    "cache p5-design/PLAN.md": [
+      956,
+      960,
+      963,
+      1441,
+      1452,
+      1456,
+      1526,
+      1603,
+      1615
+    ]
+  },
+  "existing_program_chain": {
+    "risk/paper_leverage.py:114-148": "actual virtual guard+brackets bound, not manual leverage input",
+    "admin/ctl/virtual_account.py:3040-3043": "composes original PaperLeverageBound",
+    "domain/risk_sizing.py:988-1001": "original candidate leverage selector",
+    "domain/risk_evaluate.py:3900-3902": "approved target leverage/margin/asset",
+    "risk/reservations.py:134-156,159-185,215-227": "canonical replay-derived ReservationSpec.original.margin uses original initial_margin and native units",
+    "execution/settings_writes.py:144-174,188-219": "checks H5-05, actualflat+bottstores, writes original target and readsback",
+    "domain/venue_models.py:529-536": "leverage optionalNone can truthfullyrepresent unset configuration",
+    "adapters/paper/venue.py:996-1009": "current actual leverage setter changes leverage only, no collateral funding"
+  },
+  "actual_bootstrap_gap": {
+    "adapters/paper/settings.py:18-30,38-44": "positive perinstrument wallet/collateral/leverage mandatory atinitialconstruction",
+    "domain/paper_financial.py:144-153,178-182": "instrumentgenesis positivecollateral/leverage and originalbase matchespool",
+    "adapters/paper/venue.py:226-243": "eagerperinstrument fundedVenueCore construction",
+    "domain/venue_core.py:762-815,900-947": "existing matched fill moves wallet/collateral by PnL-minusfee, preflight checksafterfee collateral; no pertrade allocation linkage",
+    "sys/service/paper_runtime.py:140-168,302-321": "accepts external policy/source; freshrisk initializes before actual economicGENESIS",
+    "constructor_search": "current149+actualE17src have model classdefinitions only for PaperCapital/PaperSettings/PaperFinancialPolicy, noproduction factory invocation"
+  },
+  "bounded_proposal": [
+    "Same actual owned flatseed: one pool from approvedVirtualGenesis10000USD; no perinstrument replicatedfunding or active postedmargin; profilesaremetadata.",
+    "Distinguish nativeflat/unset config from legacyexplicitfundedCore; no invented leverage1/collateralconstant. Existing VenueConfig.leverageNone and SettingsWriter already support setting exactapproved target after genuinequiet checks.",
+    "Actual admitted ENTRY uses original anchorednative ReservationSpec margin +same original fee evidence, samepool/reservation/approval/context/dispatch/root/Clock. One owned allocation/financial operation in originalpaperFULL; no secondledger/Writer orfakevenueACK.",
+    "Do not assume setting leverage alone funds collateral. Need preciseallocation+partialfill/fee/liquidation parity and poolconservation beforeimplementation; fee is deducted by both existing preflight and fill accounting, so naive margin-only initializer is not yetproved.",
+    "Keep legacy explicit Sim/PaperV1 bytes/math unchanged; exact nativeflat/allocation variant/nodelease and producercontract require technicaldisposition, notuserfinancialapproval."
+  ],
+  "unchanged": "no newnumbers/policy/limit/FX/funding/HUMAN/source flags, no code/native/HF audit changes"
+}

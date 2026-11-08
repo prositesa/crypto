@@ -1,0 +1,63 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_build_claude_bundle.py:4:1
+   |
+ 2 |   """Offline Claude bundle controls; synthetic bytes never qualify a native release."""
+ 3 |
+ 4 | / import hashlib
+ 5 | | import io
+ 6 | | import json
+ 7 | | import struct
+ 8 | | import tarfile
+ 9 | | from pathlib import Path
+10 | | from typing import TYPE_CHECKING
+11 | |
+12 | | import pytest
+13 | |
+14 | | from scripts.deploy import build_claude_bundle as builder
+   | |_________________________________________________________^
+15 |
+16 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+12 | import pytest
+   -
+13 | from scripts.deploy import build_claude_bundle as builder
+   |
+
+unused-import: [*] `io` imported but unused
+ --> tests\unit\deploy\test_build_claude_bundle.py:5:8
+  |
+4 | import hashlib
+5 | import io
+  |        ^^
+6 | import json
+7 | import struct
+  |
+help: Remove unused import: `io`
+  |
+4 | import hashlib
+  - import io
+5 | import json
+  |
+
+runtime-import-in-type-checking-block: Move import `collections.abc.Callable` out of type-checking block. Import is used for more than type hinting.
+   --> tests\unit\deploy\test_build_claude_bundle.py:17:33
+    |
+ 16 | if TYPE_CHECKING:
+ 17 |     from collections.abc import Callable
+    |                                 ^^^^^^^^
+    |
+   ::: tests\unit\deploy\test_build_claude_bundle.py:128:15
+    |
+126 |     tmp_path: Path,
+127 |     monkeypatch: pytest.MonkeyPatch,
+128 |     mutation: Callable[[dict[str, object]], None],
+    |               -------- Used at runtime here
+129 |     reason: str,
+130 | ) -> None:
+    |
+help: Move out of type-checking block
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

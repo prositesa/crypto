@@ -1,0 +1,56 @@
+{
+  "grade": "INDEPENDENT_SOURCE_INVERSES_ONLY_NO_PRODUCT_IMPORT_TEST_NATIVE_OR_REPLAY",
+  "head": "33665fa458f0ee1a6119cadfe46a7111cc35d04c",
+  "base": "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+  "checks": {
+    "venue_profile_whole_module_inverse": "EXACT",
+    "venue_profile_old_ast_sha256": "016bef9aa8118c68da8425718799aa91f1c2fe591c8db75004a70cc8489fe6cf",
+    "venue_core_whole_module_inverse": "EXACT",
+    "venue_core_old_ast_sha256": "85eea80ad4fd575b6c6b025583882d824ad6beca3f40944ce7d04b86ef5c8498",
+    "test_venue_profile_whole_module_inverse": "EXACT removeonlynewfunctions/hashlibimport",
+    "test_venue_profile_original_top_level_nodes": 5,
+    "test_venue_profile_new_nodes": [
+      "test_legacy_profile_wire_bytes_omit_unprovided_market_filters",
+      "test_market_filters_require_the_complete_original_triple",
+      "test_market_filter_bounds_are_ordered_without_rewriting_general_limits",
+      "test_inverse_market_filter_step_is_native_integer_contracts",
+      "test_zero_market_step_is_not_replaced_with_an_invented_quantity_rule",
+      "test_explicit_market_filter_decimal_lexemes_survive_the_original_codec"
+    ],
+    "test_venue_core_whole_module_inverse": "EXACT removeonlynewfunctions/hashlibimport",
+    "test_venue_core_original_top_level_nodes": 46,
+    "test_venue_core_new_nodes": [
+      "_market_profile",
+      "test_market_quantity_bound_does_not_clamp_a_valid_limit_order",
+      "test_market_quantity_inclusive_upper_boundary_uses_the_original_fill_model",
+      "test_market_minimum_and_step_refuse_before_any_order_or_money_effect",
+      "test_market_filters_do_not_remove_the_original_general_lot_rules"
+    ]
+  },
+  "immutable_path_pins": {
+    "src/trader_domain/venue_profile.py": "f9fc5f0fd11597c491d89bc87a4b5d5a17eda2e868ee38ab18bb03a98cba0fa7",
+    "src/trader_domain/venue_core.py": "7b613acbac6469b8803381021acee4a5f386fa3ac77da85ed0c754f6f07a5c8f",
+    "tests/unit/sim/test_venue_profile.py": "5a634b56cca02268407282a066c2ed8db10c858041a4b1fab5417206195a3efe",
+    "tests/unit/sim/test_venue_core.py": "d6d2800db1b07f727c1685a06fe46e79c9e7b597d854db8005ccabbfe1739b60"
+  },
+  "legacy_host_baseline_sourcepins_match_original_git": true,
+  "new_legacy_expected_digest_literals_match_original_host_baseline": {
+    "False": "26b1bb4a483e7c9f838ef77a72dafd3d8b1376d375e31192c33db4f49a849d63",
+    "True": "b2268be95e207e860618be8292def83926c09425e6079972ba63ae97ba2784fc"
+  },
+  "legacy_limit": "No new model execution/serialized bytes computed byreviewer; existinghost15diagnostic reused, nativeUNRUN",
+  "removed_nodes": {
+    "venue_profile": [
+      "market_quantity_step",
+      "market_minimum_quantity",
+      "market_maximum_quantity"
+    ],
+    "venue_core": [
+      "market_min = p.market_minimum_quantity",
+      "market_max = p.market_maximum_quantity",
+      "market_step = p.market_quantity_step",
+      "if request.order_type is OrderKind.MARKET and (market_min is not None or market_max is not None or market_step is not None):\n    if market_min is None or market_max is None or market_step is None:\n        raise ValueError('market quantity filters must be supplied together')\n    if not market_min <= request.quantity <= market_max or request.quantity % market_step:\n        raise ValueError('quantity violates the explicit native filters')"
+    ]
+  },
+  "proof_preparation_only": "initial reviewer assertion guessedWith8 failed, actual original3+new4=7 source-qualified; corrected counter to actual oldAST length+4 before report, no product/native failure"
+}

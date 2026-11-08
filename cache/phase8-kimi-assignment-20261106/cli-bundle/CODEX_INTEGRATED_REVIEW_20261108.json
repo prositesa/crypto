@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "reviewer": "Codex p8_bundle_review independent nonauthor / win-naji",
+  "recorded_utc": "2026-11-08",
+  "task": "One integrated PR143 bounded deterministic agy bundle source/test/document review",
+  "status": "SOURCE_REVIEW_CLOSED0_NATIVE_SOURCE_IDENTITY_HOLD",
+  "source_findings": [],
+  "scope": {
+    "pull_request": 143,
+    "branch": "kimi/p8-cli-bundle",
+    "reviewed_head": "8aacb18fc83b97237779f2884257d02e15ce0082",
+    "implementation_commit": "91a7399e99d63a267de0f3f2c655573777bc2e3e",
+    "base_pr": 53,
+    "base_head": "add652385818848c83cc6afe71665bde556ad943",
+    "head_delta": "91a7399e..8aacb18fc changes HANDOFF only; all reviewed source/test/dependency bytes remain exact",
+    "source_sha256": {
+      "scripts/deploy/__init__.py": "6daecb85f4ef5bf946c0e3e2d01c7b6223c221cde53a3c2ed517202b2a128798",
+      "scripts/deploy/build_cli_bundle.py": "a2cce3424cf0f4cf0b5bb1136de45cbb59c84a11fac91d64509282cb94bb6fe5",
+      "tests/unit/deploy/test_build_cli_bundle.py": "72e3295be519b6395d8e5ca6abd9685d287bc03cd6797297013b372c70da415e",
+      "scripts/qualify_agy_artifact.py": "324cd2abea2c91030b6bcaebabff4210608dda4792f38aa8ac968d968fef676d",
+      "docs/evidence/phase-8/report.md": "262d7564056659b05019a8d4f1f68442df4ea50f4ed111c921c87ff40c977d64"
+    },
+    "function_lines": {
+      "scripts/deploy/__init__.py": {},
+      "scripts/deploy/build_cli_bundle.py": {
+        "_snapshot": 37,
+        "_canonical": 55,
+        "_inventory": 64,
+        "tree_sha256": 98,
+        "_text": 104,
+        "_manifest": 111,
+        "_bundle_bytes": 151,
+        "_write_new": 172,
+        "build_bundle": 186,
+        "main": 214
+      },
+      "tests/unit/deploy/test_build_cli_bundle.py": {
+        "_input": 28,
+        "_read_bundle": 61,
+        "test_bundle_is_reproducible_and_binds_the_qualified_snapshot": 82,
+        "test_tree_digest_is_ordered_and_covers_every_file_field": 115,
+        "test_vendor_hash_mismatch_creates_no_bundle": 149,
+        "test_an_existing_output_is_never_overwritten": 158
+      },
+      "scripts/qualify_agy_artifact.py": {
+        "QualificationError": 35,
+        "_pairs": 39,
+        "_constant": 48,
+        "_manifest": 52,
+        "_hashes": 91,
+        "_snapshot": 111,
+        "_BoundedReader": 126,
+        "_binary": 141,
+        "_tail": 170,
+        "_inventory": 184,
+        "qualify": 207,
+        "main": 235
+      }
+    },
+    "current_worktree_git_exact": true,
+    "current_worktree_clean": true
+  },
+  "source_review": {
+    "status": "CLOSED0",
+    "actual_consumed_path": "main --manifest/--artifact/--output -> build_bundle -> bounded _snapshot -> private temporary snapshot -> existing qualify(manifest,snapshot) -> immutable snapshot size/SHA256 join -> _manifest -> _bundle_bytes -> exclusive _write_new -> bounded BUILT_RUNTIME_OPEN report.",
+    "qualification_boundary": "Supplied vendor manifest authenticates the fixed supplied archive by checksum and official URL grammar only. It is neither a release signature nor a trusted runtime-version pin; report and module explicitly preserve this limit. No installed runtime consumes a bundle yet.",
+    "snapshot": "Original artifact path is read once into bounded immutable bytes. Existing qualifier inspects/checks its separate fixed snapshot; content identity is joined to original bytes before packaging. Original-path ABA after the snapshot cannot mix parsed and packed bytes.",
+    "bounds": "256MiB compressed snapshot; existing strict qualifier bounds archive/binary/tar/manifest, hashes/checks ELF64 AArch64, single antigravity regular member0755, padding and complete tails before building. Extra archive entries/links/traversal are rejected by the actual dependency.",
+    "inventory": "Candidate bin/agy row has validated nonempty path, positive bytes, mode and SHA256, no duplicate path. tree_sha256 binds format and every sorted full path/size/mode/content-hash row through canonical ASCII JSON + LF. The shipped actual tree digest was independently recomputed without importing product helper.",
+    "determinism": "Only artifact/cli_linux_arm64.tar.gz and manifest.json are packed, sorted, regular USTAR0644 with fixed uid/gid/names/mtime. Gzip filename empty and mtime0. Existing output is opened exclusively and never overwritten; write flush/fsync is followed by return only on success.",
+    "tests": "Four original test functions cover actual main/API, two reproducible builds, metadata+original artifact binding, sorted digest and mutations of every field, duplicate/traversal refusal, vendor-hash mismatch and existing-output preservation. Dependency qualifier has its separately retained qualification. No test/source edits were made by reviewer.",
+    "documentation": "Report accurately calls this bounded builder preparation, leaves installer/activation/IMAGE/Root/runner/new runtime pin/current full gates/native target/release/full8 open, preserves initial failures and original historical checkpoints."
+  },
+  "retained_evidence": {
+    "sha256": {
+      "host.json": "58c21508854d33beccb0f01eb32dad006d00056054afe9a799db8ec1dd8381c7",
+      "native/A-summary.json": "e4f512b1d3ced8a365f05ce163d3dd977290bb4c7e50453aca741010adea6b74",
+      "native/B-summary.json": "7929e1706d41d71710277a602687ad2c948ed7e16d2e91bce1422898157b3fbf",
+      "native/runner.log": "49e2a0bea097d1811ac8ddf029b4cb8b1c3d0ad529f1745bee90d6f76c517ff2",
+      "actual-first.json": "a643285ad6718cfc4231cfb87b788ed1aaa3601bf91b5388941e6315cf098beb",
+      "actual-second.json": "a643285ad6718cfc4231cfb87b788ed1aaa3601bf91b5388941e6315cf098beb",
+      "actual-manifest-check.json": "e0629ec378a4306bbd23f40c924fd851dcd08214f701d833b822f54761314c3d"
+    },
+    "native_A": {
+      "reported_verdict": "GREEN",
+      "reported_passed": 187,
+      "reported_other_outcomes": 0,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "snapshot_count": 1640,
+      "head": "unknown",
+      "exact_source_qualified": false
+    },
+    "native_B": {
+      "reported_verdict": "GREEN",
+      "reported_passed": 187,
+      "reported_other_outcomes": 0,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "snapshot_count": 1640,
+      "head": "unknown",
+      "exact_source_qualified": false
+    },
+    "actual_outputs": {
+      "reviewer_read_only_hash_recheck": true,
+      "builds_reexecuted": false,
+      "files": [
+        "agy-1.4.10-first.tar.gz",
+        "agy-1.4.10-second.tar.gz"
+      ],
+      "each_bytes": 62403262,
+      "each_sha256": "f21b5944f916091fdd7a0505990e0463b71f7521d37ef4f4621a6c03068f16e2",
+      "metadata_members_checked": true,
+      "tree_digest_independently_recomputed": "1fc73adc88e97543342e053b8de1ec984e3eb1cda4e62f59f3ca977e1cca7534",
+      "original_archive_bytes": 63116831,
+      "original_archive_sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+      "vendor_manifest_sha256": "df068d1547bb5c1895e2c3f85df235204d78d102ad44238f5f423b98fb737f82"
+    },
+    "original_failures": "host-first.log and host.json retained unchanged; no historical failure or native result is upgraded."
+  },
+  "evidence_findings": [
+    {
+      "id": "P8-BUNDLE-E01",
+      "severity": "acceptance-blocking evidence qualification gap",
+      "status": "OPEN",
+      "measured_fact": "Both original native summaries say head=unknown. Native directory contains only A-summary.json, B-summary.json and runner.log. No original full source before/after/archive/image binding is named in those receipts. host.json records only three source SHA256 assertions and1640 snapshot count, not all executed inputs or a frozen archive digest.",
+      "consequence": "187PASS in each leg remains truthful execution history, but cannot establish exact-head/current-input acceptance or an ACK for all1640 executed files. Current source SHA256 comparison does not retroactively authenticate original execution.",
+      "required_disposition": "Find and qualify an ORIGINAL full source-identity receipt if it exists. Otherwise retain these results with explicit scope/identity limit and run the concretely unqualified affected scope from an exact frozen source when Root releases resources; do not fabricate a retrospective receipt. Current full train/target gates still required regardless."
+    }
+  ],
+  "remaining_acceptance": [
+    "Current dependency-input qualification after P6/IMAGE merges",
+    "Current pregate and every affected test selected by actual import graph with original before/after identity",
+    "Full required x86/native router gates and integrated train/verified merge",
+    "Actual installer/activation/root-custody/image/runner integration and runtime-version/new-capture qualification",
+    "Shared B12 Claude-then-Gemini cycle, user-only required acts, release/deployment and full7/8 acceptance"
+  ],
+  "review_operations": {
+    "source_read_only": true,
+    "new_pytest_runs": 0,
+    "docker_runs": 0,
+    "router_runs": 0,
+    "artifact_builds": 0,
+    "vendor_execution": false,
+    "network_or_provider_call": false,
+    "source_or_git_mutations": false,
+    "claude_or_kimi_contacted": false,
+    "only_write": "this canonical review evidence JSON"
+  },
+  "merge_ack": false,
+  "phase_complete": false
+}

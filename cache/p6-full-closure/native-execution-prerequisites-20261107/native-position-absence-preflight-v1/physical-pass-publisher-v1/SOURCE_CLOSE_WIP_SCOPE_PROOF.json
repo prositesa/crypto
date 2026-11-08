@@ -1,0 +1,159 @@
+{
+  "grade": "SOURCE_WIP_NAMED_NODES_SCOPE_AND_AUTHORITY_GUARDS_ONLY_NOT_NATIVE_ACCEPTANCE",
+  "base": "910d2fd4d977a626c8508ea39498617af24cd4f5",
+  "nodes": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "sha256": "df2cd11fe3c71cdd49fbc49d26b5f795ff16e07c2c64b67f858447fc2e85dc54",
+      "old_named_nodes": 105,
+      "unleased_old_named_nodes_exact": 90,
+      "changed_only_claimed_old_nodes": [
+        "_NativeLocalResult",
+        "_NativeCapturedPass",
+        "_NativePhysicalPass",
+        "NativeLocalStateSource",
+        "NativeLocalStateSource.__init__",
+        "NativeLocalStateSource._check",
+        "NativeLocalStateSource._check_desk",
+        "NativeLocalStateSource._load_native_cover_census",
+        "NativeLocalStateSource._native_cover_projection",
+        "NativeLocalStateSource._read_local_state",
+        "NativeLocalStateSource.capture_pass",
+        "NativeLocalStateSource._validate_full_pass",
+        "NativeLocalStateSource._publish_full_owned",
+        "NativeLocalStateSource._prepare_native_algo_batch",
+        "NativeLocalStateSource._complete_native_algo_publication"
+      ],
+      "new_named_nodes": [
+        "NativeLocalStateSource._capture_native_close_contexts",
+        "NativeLocalStateSource._check_native_close_preparations",
+        "NativeLocalStateSource._prepare_native_close_data",
+        "NativeLocalStateSource._require_native_closed_cover_proof",
+        "NativeLocalStateSource._validate_native_close_captures",
+        "NativeLocalStateSource._validate_native_close_commit",
+        "NativeLocalStateSource._validate_native_close_context",
+        "_NativeCloseContext"
+      ],
+      "old_missing": []
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "sha256": "008dacd622acc9e6a37894a84d07710ac130512c3ab0ceec8b478803f6e53a4a",
+      "old_named_nodes": 72,
+      "unleased_old_named_nodes_exact": 69,
+      "changed_only_claimed_old_nodes": [
+        "NativeLocalCensus",
+        "NativeReconRepository",
+        "NativeReconRepository._local_census_owned"
+      ],
+      "new_named_nodes": [
+        "NativeReconRepository._trade_close_checkpoint_pending",
+        "NativeReconRepository._trade_close_pending_owned",
+        "NativeReconRepository._trade_close_prepared_references_pending",
+        "NativeReconRepository._trade_close_source_pending",
+        "NativeTradeCloseData",
+        "NativeTradeClosePending",
+        "NativeTradeCloseSourceRead",
+        "_native_trade_close_data_bytes",
+        "_native_trade_close_marker_reference",
+        "_native_trade_close_parent_reference",
+        "_native_trade_close_pending_rows",
+        "_native_trade_close_source_bytes",
+        "_native_trade_close_source_data",
+        "_native_trade_close_source_reference"
+      ],
+      "old_missing": []
+    }
+  },
+  "protected_original_bytes_exact": [
+    "src/trader/execution/protection.py",
+    "src/trader_domain/exec_machine.py",
+    "src/trader_domain/exec_publication.py",
+    "src/trader/execution/oms.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "tests/unit/service/test_native_recon_absence_receiver.py",
+    "tests/unit/service/test_native_recon_adoption.py",
+    "tests/unit/service/test_native_recon_algo_receiver.py"
+  ],
+  "test_sha256": "6449be98bebcaf890a0289574d949a97fb2ef9c41af09879af93ffb00508b0fa",
+  "literal_new_guard_cases": [
+    [
+      "source",
+      "_capture_native_close_contexts"
+    ],
+    [
+      "source",
+      "_validate_native_close_captures"
+    ],
+    [
+      "source",
+      "_validate_native_close_context"
+    ],
+    [
+      "source",
+      "_validate_native_close_commit"
+    ],
+    [
+      "source",
+      "_prepare_native_close_data"
+    ],
+    [
+      "source",
+      "_check_native_close_preparations"
+    ],
+    [
+      "source",
+      "_require_native_closed_cover_proof"
+    ],
+    [
+      "desk",
+      "_prepare_native_recon_algo"
+    ],
+    [
+      "desk",
+      "_check_native_recon_algo"
+    ],
+    [
+      "desk",
+      "_abort_native_recon_algo"
+    ],
+    [
+      "desk",
+      "_install_native_recon_algo"
+    ],
+    [
+      "desk",
+      "_retire_native_recon_algo"
+    ],
+    [
+      "desk",
+      "_native_close_parent"
+    ],
+    [
+      "desk",
+      "_prepare_native_recon_close"
+    ],
+    [
+      "desk",
+      "_native_close_owned"
+    ],
+    [
+      "desk",
+      "_check_native_recon_close"
+    ],
+    [
+      "desk",
+      "_install_native_recon_close"
+    ],
+    [
+      "desk",
+      "_abort_native_recon_close"
+    ],
+    [
+      "desk",
+      "_retire_native_recon_close"
+    ]
+  ],
+  "reserved_request": false,
+  "async_fixture_findings": [],
+  "native": "19guard +3absencewholeSource ALLUNRUN; actualclosedBpositive UNKNOWN_PREREQUISITE originalSYSTEMfinancial/reduction producer, notModelauthority",
+  "remaining": "WHOLE module inverse/nestedcriticalloop inverse +newBcodec/SQLcontrols+genuineclosedBactualreceiver+currentjointPG/integratedreview/native required; no phaseclosure"
+}

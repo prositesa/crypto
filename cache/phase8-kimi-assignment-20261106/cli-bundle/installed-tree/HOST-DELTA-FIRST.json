@@ -1,0 +1,23 @@
+{
+  "status": "HOST_ONLY_NOT_LINUX_OR_ARM_ACCEPTANCE",
+  "exit": 0,
+  "selectors": [
+    "test_bundle_is_reproducible_and_binds_the_qualified_snapshot",
+    "test_bundle_has_a_separate_original_image_installation_candidate",
+    "test_installation_candidate_refuses_a_layout_not_produced_by_qualify"
+  ],
+  "reason": "new installed-tree metadata and affected original reproducibility path",
+  "before": {
+    "tests/unit/deploy/test_build_cli_bundle.py": "e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827",
+    "scripts/deploy/build_cli_bundle.py": "f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c",
+    "scripts/qualify_agy_artifact.py": "324cd2abea2c91030b6bcaebabff4210608dda4792f38aa8ac968d968fef676d"
+  },
+  "after": {
+    "tests/unit/deploy/test_build_cli_bundle.py": "e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827",
+    "scripts/deploy/build_cli_bundle.py": "f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c",
+    "scripts/qualify_agy_artifact.py": "324cd2abea2c91030b6bcaebabff4210608dda4792f38aa8ac968d968fef676d"
+  },
+  "unchanged": true,
+  "raw_sha256": "3dd5fe1cbcd96302aa2ec85d0885693195b6ce4dfd623dbeb664ddf779f37ee2",
+  "native": "UNRUN; resources reserved to actual other owners"
+}

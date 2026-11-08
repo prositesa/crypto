@@ -1,0 +1,57 @@
+
+=================================== ERRORS ====================================
+______ ERROR collecting tests/unit/execution/test_native_trade_close.py _______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\execution\test_native_trade_close.py:19: in <module>
+    from tests.unit.execution.e12_support import TRADE_ID, filled_rig
+tests\unit\execution\e12_support.py:15: in <module>
+    from tests.unit.execution import test_plan as plan_cases
+tests\unit\execution\test_plan.py:11: in <module>
+    from tests.unit.adapters.binance.test_parse_instrument_risk import spec as captured_spec
+tests\unit\adapters\binance\test_parse_instrument_risk.py:22: in <module>
+    from tests.unit.binance_market.rest_support import START_UTC_NS, raw_body, scripted_market
+tests\unit\binance_market\rest_support.py:21: in <module>
+    from tests.unit.binance_read.rig import LoopbackRig
+tests\unit\binance_read\rig.py:28: in <module>
+    from trader.admin.ctl.clock_service import BinanceClockBundle
+src\trader\admin\ctl\clock_service.py:46: in <module>
+    from trader.store.repos.risk_publication import RiskPublicationRepository
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/execution/test_native_trade_close.py
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 3.98s
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_foreign_task_cannot_borrow_original_model_parent_or_release_its_lock
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_copied_wrapper_and_partial_model_successor_do_not_retire_original_lock
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-order-machine\tests\unit\execution\test_native_trade_close.py::test_same_original_reducing_fills_are_staged_before_original_flat_reconcile
+
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'
+error: fsmonitor_ipc__send_query: unspecified error on 'C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-native-order-machine/fsmonitor--daemon.ipc'

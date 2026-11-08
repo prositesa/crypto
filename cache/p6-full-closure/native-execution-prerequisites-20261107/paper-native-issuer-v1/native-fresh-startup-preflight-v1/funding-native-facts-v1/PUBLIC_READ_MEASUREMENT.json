@@ -1,0 +1,60 @@
+{
+  "utc": "2026-11-08T05:52:19.497183+00:00",
+  "kind": "UNSIGNED_PUBLIC_READ_ENGINEERING_DIAGNOSTIC_NOT_NATIVE_TEST_OR_FINANCIAL_SOURCE",
+  "observations": [
+    {
+      "operation": "server_time",
+      "url": "https://fapi.binance.com/fapi/v1/time",
+      "status": 200,
+      "final_url": "https://fapi.binance.com/fapi/v1/time",
+      "body_sha256": "47b6df935ee1b89448ba6f9f8a977ab6411840cf7ab666b3785089c63db45e70",
+      "body_size": 28,
+      "headers": {
+        "Date": [
+          "Sun, 08 Nov 2026 05:52:18 GMT"
+        ],
+        "X-MBX-USED-WEIGHT-1M": [
+          "1"
+        ],
+        "Age": null,
+        "X-Cache": [
+          "Miss from cloudfront"
+        ]
+      },
+      "body": {
+        "serverTime": 1794117138106
+      },
+      "status_kind": "PUBLIC_DATA_ONLY"
+    },
+    {
+      "operation": "usdm_funding_history",
+      "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1",
+      "status": 200,
+      "final_url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1",
+      "body_sha256": "4252ff496452caff080a69d58801a348abd9103db41b9dd06dcd87e3b48562cb",
+      "body_size": 127,
+      "headers": {
+        "Date": [
+          "Sun, 08 Nov 2026 05:52:18 GMT"
+        ],
+        "X-MBX-USED-WEIGHT-1M": null,
+        "Age": null,
+        "X-Cache": [
+          "Miss from cloudfront"
+        ]
+      },
+      "body": [
+        {
+          "symbol": "BTCUSDT",
+          "fundingTime": 1794096000000,
+          "fundingRate": "0.00005257",
+          "markPrice": "75836.61964493",
+          "rateType": "Regular"
+        }
+      ],
+      "status_kind": "PUBLIC_DATA_ONLY"
+    }
+  ],
+  "weight_upper_bound_qualification": "NOT_QUALIFIED",
+  "remaining": "This is not an owned observed clock/prediction/currentness/native publication. Shared documented500/5min quota, exact regular-vs-special settled history, original observed transport, and actual paired native funding issuer remain required."
+}

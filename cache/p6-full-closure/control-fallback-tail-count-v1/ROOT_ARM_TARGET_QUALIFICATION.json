@@ -1,0 +1,109 @@
+{
+  "status": "CLOSED_BOUNDED_TARGET50_QUALIFIED_FULLPHASE_OPEN",
+  "records": {
+    "c7dc": {
+      "head": "c7dcde111b50107ad165f474618c384b33471b14",
+      "receipt_sha256": "372dc299319b43db31d093fd9f49ffc9bd8c58c4d516fb485d3c64a9474f6fb0",
+      "raw_sha256": "1c8d452b27c1fb8c9d48c15fc9855bf061fb0ca611b728b417c2faad79a5432f",
+      "outcomes": {
+        "failed": 1
+      },
+      "observation": {
+        "EJ_construction_ns": 820583214,
+        "before_prefix": {
+          "capacity": 16777216,
+          "device": 66304,
+          "end": 563031,
+          "format": "control.fallback.prefix.v1",
+          "head": "04af26dc334eb452a0950ce907ce431aa33c713556494c75ef4923bae43b7207",
+          "inode": 27399937,
+          "seq": 2048
+        },
+        "capacity_bytes": 16777216,
+        "captured_product_timeout_ms": 500,
+        "clock": "SystemClock",
+        "contended_snapshot_ns": 2041879384,
+        "declared_historical_rows": 2048,
+        "fallback_construction_ns": 1343521700,
+        "fixture_prefix_bytes": 563031,
+        "fixture_prefix_sha256": "e9177cab1b410f0768196f37fd4fbee8fcf72c4f79825b257f108b0fb923003e",
+        "format": "p5.control-prefix.read-observation.v1",
+        "guard_entry_ns": 2019339715,
+        "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+        "machine": "aarch64",
+        "observation_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+        "owner_uid": 1000,
+        "phase_accepted": false,
+        "prefix_read_deadline_ns": null,
+        "python": "3.14.8",
+        "setup_wait_ms": 30000,
+        "snapshot_ns": 2031552390,
+        "software_approval": false,
+        "spare_files": 1,
+        "stop_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+        "stop_mutex_wait_ns": 2039369294,
+        "stop_original_note_io_ns": 678373891,
+        "stop_total_ns": 2717743185,
+        "suffix_ns": 2693874899,
+        "timeout_purpose": "original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"
+      }
+    },
+    "tail2363": {
+      "head": "2363d3cdc34a4724311baa555ceaf9832b866207",
+      "receipt_sha256": "ae1992bacdc9260452d041bb73d1682be2b4fd58ea89c7ed0d41411fef7d7596",
+      "raw_sha256": "666f15a7c3282d7d5e8ebd0094eeef403db3dadb2fbf71d79c9a9db2e7a6ca7e",
+      "outcomes": {
+        "passed": 50
+      },
+      "observation": {
+        "EJ_construction_ns": 820670561,
+        "after_prefix": {
+          "capacity": 16777216,
+          "device": 66304,
+          "end": 563348,
+          "format": "control.fallback.prefix.v1",
+          "head": "d6bd47303003146b14bc1762242803284ce52a9b0a0d36006df0730ac4472668",
+          "inode": 27399937,
+          "seq": 2049
+        },
+        "before_prefix": {
+          "capacity": 16777216,
+          "device": 66304,
+          "end": 563031,
+          "format": "control.fallback.prefix.v1",
+          "head": "c127fcb1e6af9a3ad516e40a37199e22dd56c15d3f60777a9b455b5021783650",
+          "inode": 27399937,
+          "seq": 2048
+        },
+        "capacity_bytes": 16777216,
+        "captured_product_timeout_ms": 500,
+        "clock": "SystemClock",
+        "contended_snapshot_ns": 1350634997,
+        "declared_historical_rows": 2048,
+        "fallback_construction_ns": 887795744,
+        "fixture_prefix_bytes": 563031,
+        "fixture_prefix_sha256": "ea4e873a2315748693c37bff5dd9e2c81d20de2b1d83c6acba945c70bf742ae0",
+        "format": "p5.control-prefix.read-observation.v1",
+        "guard_entry_ns": 1336193671,
+        "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+        "machine": "aarch64",
+        "owner_uid": 1000,
+        "phase_accepted": false,
+        "prefix_read_deadline_ns": null,
+        "python": "3.14.8",
+        "setup_wait_ms": 30000,
+        "snapshot_ns": 1331173479,
+        "software_approval": false,
+        "spare_files": 1,
+        "stop_durable_note_returned": true,
+        "stop_mutex_wait_ns": 1343075423,
+        "stop_original_note_io_ns": 451310800,
+        "stop_total_ns": 1794386223,
+        "structural_observation_complete": true,
+        "suffix_ns": 1779694046,
+        "timeout_purpose": "original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"
+      }
+    }
+  },
+  "qualification": "Single actual original SystemClock/native2048/16MiB/default500 case FIRST pluscodec49 passes currentcandidate; oldstrictfailure retained. Only note I/O is under500; total stop includesmutex andis1794ms. Single451ms sample isnot universal deadline/throughput guarantee. Existing whole735input/sourceclosure qualification retained, fullTrain7/currentintegration/deploy/phase stillOPEN."
+}

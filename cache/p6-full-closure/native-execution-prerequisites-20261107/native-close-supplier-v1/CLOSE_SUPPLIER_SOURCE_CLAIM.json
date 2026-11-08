@@ -1,0 +1,38 @@
+{
+  "head_before_source": "9cef5c8cec5ce2ff1d51db8b9bdf93e7a7688d37",
+  "source_sha256": "bdee80bde8d6f9a281307b86f8f8962ec57f499414ad87c3f256e88e75362615",
+  "lease": [
+    "src/trader/execution/protection.py ONLY additive close owner restrictive typing/preparation/check/prepare/install/abort/retire/helpers and minimal new wrapperregistry in ctor",
+    "NEW whole tests/unit/execution/test_native_trade_close.py",
+    "docs/HANDOFF.md branch only"
+  ],
+  "excluded": [
+    "original _verify_close/_verify/_join/_cleanup/on_fills bodies",
+    "Domain/OMS/financial/GET/send/deadlines",
+    "Source owner code/codec/QueryContext/physicalreceipt producer"
+  ],
+  "agreed_signatures": [
+    "sync _prepare_native_recon_close(held: _NativeReconAbsencePreparation|_NativeReconAlgoPreparation|_NativeReconAlgoGroupPreparation|_NativeReconAlgoChainPreparation, context:object, fills:TradeFillEvidence|None, evidence:TradeReconcileEvidence)->_NativeReconClosePreparation",
+    "_check_native_recon_close(prepared)->None",
+    "_install_native_recon_close(prepared,receipt:object)->None",
+    "_abort_native_recon_close(prepared)->None",
+    "_retire_native_recon_close(prepared,receipt:object)->None"
+  ],
+  "owner_methods_accepted_by_recon": [
+    "_validate_native_close_context(desk,parent,context,fills,evidence)->None",
+    "_validate_native_close_commit(desk,wrapper,receipt)->None"
+  ],
+  "compound_contract": [
+    "Required actual native parent, no rawLock/None/lateacquire; originalparentregistry retained; NEW wrappermap captures actualissuedprep; sameSource completionTask/lock/Cover and fullbeforeimage.",
+    "Stage from ALGO parent.staged orneutral actualCover; original optional trade_step(fills) then original trade_step(reconcile); ledger bound to SAME staged open_quantity as original _join. Actual explicitflat required; missing never0.",
+    "Source context actualissuer/selectedquery/fills/scope/correctedcut/read/Task/parent identity; Protocol shape never native permission.",
+    "Source persist A originalALGO checkpoint then B exact close originalevidence/result/effects/finalimage linked in SAMEFULL marker; validate whole set before mutation.",
+    "PreFULL abort wrapper delegates originalparentabort once; unknown/failedreceipt remainsheld; Source skips independent wrappedparent finalhandling.",
+    "Wholeall-oldmodule inverse except ctor newwrapperregistry; no productmoves/splits.",
+    "Root final composition: no parentinstall/retire calls. Validate actualoriginalparent and actualSource sequential A/B proof, then ONE complete final allowed-field install under heldlock; ONE wrapperretire validates actualphysicalreceipt and originalparent+wrapper registry before delete/release. Originalparent preFULLabort maydelegate unchanged. Neutral never absenceCOMMITvalidator."
+  ],
+  "native": "UNRUN; TRAIN8Bexclusive allDockerHOLD",
+  "test_scope": "Original-source/FSM controls and real owner/lifetime controls authored with actual Source context supplier where available; any DATA-only case labeled no native authority",
+  "caller_ack": "Recon samebatch current messages ACK validator names/actual Source context+receipt sequentialA/B; Protection writer released5af",
+  "final_contract_precision": "Retire actualfinalB ONLY after genuine Source receipt; oldparentinstall didnotrelease, separate retire does; onefinalcomposed copy is composition choice, not originalparent defect."
+}

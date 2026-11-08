@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "kind": "INDEPENDENT_NONAUTHOR_SOURCE_DELTA_REVIEW_NOT_NATIVE_ACCEPTANCE",
+  "reviewer": "Codex p8_bundle_review / win-naji",
+  "date_utc": "2026-11-08",
+  "status": "SOURCE_DELTA_REVIEW_CLOSED0_NATIVE_UNRUN",
+  "parent_review": {
+    "path": ".cache/phase8-kimi-assignment-20261106/cli-bundle/CODEX_INTEGRATED_REVIEW_20261108.json",
+    "sha256": "8729b71b55270bdd07f6a6c2e082d7fe364dbd03f970948190db885b16c199f0",
+    "status": "original bounded source review CLOSED0; original native source-identity finding E01 remains OPEN"
+  },
+  "source": {
+    "pr": 143,
+    "branch": "kimi/p8-cli-bundle",
+    "base_head": "257cb792883288e4faec778594a87d5f84e4fac2",
+    "reviewed_delta": "uncommitted two-file installed-tree candidate delta",
+    "files_sha256": {
+      "scripts/deploy/build_cli_bundle.py": "f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c",
+      "tests/unit/deploy/test_build_cli_bundle.py": "e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827"
+    },
+    "new_product_functions": [
+      "_installed_inventory",
+      "installed_tree_sha256"
+    ],
+    "changed_old_functions": [
+      "_manifest: add separately named installed_tree_format/inventory/sha256",
+      "build_bundle: add separately named installed_tree_sha256 report field"
+    ],
+    "unchanged_product_function_asts": [
+      "_snapshot",
+      "_canonical",
+      "_inventory",
+      "tree_sha256",
+      "_text",
+      "_bundle_bytes",
+      "_write_new",
+      "main"
+    ],
+    "all_original_test_and_helper_function_asts_unchanged": true,
+    "new_tests": {
+      "test_bundle_has_a_separate_original_image_installation_candidate": 1,
+      "test_installation_candidate_refuses_a_layout_not_produced_by_qualify": 3
+    }
+  },
+  "consumed_contract": {
+    "head": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+    "path": "deploy/router/brain_root_policy.py",
+    "sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "canonical_frozen_copy_matches_original_git_blob": true,
+    "function": "tree_sha256",
+    "lines": [
+      359,
+      387
+    ],
+    "algorithm": "SHA256 of ASCII compact JSON [brain.cli.tree.v1, rows]; rows sorted by relative POSIX path; no trailing LF; root omitted; dir rows mode0755/size0/null; regular files immutable0444/0555 with actual size/SHA256. Actual root ownership, no links, source/filesystem custody and bounds are separately enforced by IMAGE."
+  },
+  "review_findings": [],
+  "review_reasoning": [
+    "Existing trader.cli-tree.v1 logical digest and original candidate inventory remain exact functions/algorithm, including artifact0755 and LF. They are not silently relabelled as IMAGE measurements.",
+    "New installed candidate first reuses strict original inventory validation, then requires exactly the qualifier-produced bin/agy0755 row. bin/0755 and installed executable0555 are the intended installation layout, not claims of observed ownership or permission.",
+    "Two rows are already in original IMAGE sorted path order. Integer modes493/365, format string, null directory digest, exact file size/content digest and ASCII compact JSON without LF match the frozen original consumer. allow_nan=False changes nothing for these validated rows.",
+    "Independent static canonical-JSON golden calculation gives8f4d752c7d481d7ffb413a4fa89cbeadb51cdaaa64b29d71dfb12afc6a91fbb6, matching the new literal expected value. No product helper or pytest was executed.",
+    "Manifest/report fields are named separately and module/function documentation explicitly denies actual installed custody/runtime pin acceptance. No installer/current/pin/SPECS/Root/runtime source was edited.",
+    "Original test/helper bodies are AST-exact. New4cases exercise the actual build result and independent golden, original logical format retention, false installed/executed claims, exact bundled artifact, and refusal of foreign path/mode/additional-file layouts."
+  ],
+  "native_status": {
+    "new_or_changed_tests": "UNRUN",
+    "current_pregate": "Parent reports STATIC GREEN; reviewer did not rerun",
+    "docker": 0,
+    "router": 0,
+    "old_A187_B187": "Retained history only, prior E01 exact-source qualification gap remains; no current delta qualification",
+    "old_actual_bundles": "f21b5944 are historical old-schema outputs; added metadata necessarily changes newly built bundle bytes. Retain them, do not call them current delta outputs."
+  },
+  "remaining": [
+    "Commit actual reviewed two-file bytes with matching current HANDOFF/report before source freeze",
+    "Run current pregate and all concretely affected scope with before/after source identity once resource owner releases it; new4 plus existing4 builder cases are affected",
+    "Qualify actual changed official bundle outputs separately without replacing old evidence",
+    "Actual root-owned installed-tree measurement and installer/activation/runner/current native x86+router/full train/release/phase acceptance remain OPEN",
+    "Original evidence finding P8-BUNDLE-E01 remains unresolved until original full-source receipt or exact frozen current affected run"
+  ],
+  "operations": {
+    "read_only_source": true,
+    "source_edits": 0,
+    "git_mutations": 0,
+    "pytest_or_tests": 0,
+    "builds": 0,
+    "docker": 0,
+    "router": 0,
+    "provider_calls": 0,
+    "only_write": "this canonical review JSON"
+  },
+  "merge_ack": false,
+  "phase_complete": false
+}

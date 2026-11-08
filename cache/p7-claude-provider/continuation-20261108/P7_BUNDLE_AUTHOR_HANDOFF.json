@@ -1,0 +1,55 @@
+{
+  "status": "AUTHORED_HOST_QUALIFIED_NATIVE_UNRUN",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p7-cli-bundle",
+  "branch": "codex/p7-cli-bundle",
+  "base": "b428d7f40a1a4e3416ff776eb68f3ce3d08015f9",
+  "source": {
+    "scripts/deploy/build_claude_bundle.py": "d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db",
+    "tests/unit/deploy/test_build_claude_bundle.py": "895659c059107a251b52d6ad41ec8544cb5411c690083bb291ad0ea0565159e3"
+  },
+  "consumer": {
+    "commit": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+    "path": "deploy/router/brain_root_policy.py::tree_sha256",
+    "file_sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "algorithm": "JSON [brain.cli.tree.v1, sorted rows], ASCII, compact, no LF; candidate bin0755/bin/claude0555 only"
+  },
+  "checks": {
+    "AST_reserved_request": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy_strict2": "PASS",
+    "host_first": "10PASS/19FAIL retained",
+    "measured_cause": "Windows lstat ctime=birth while fstat ctime=last-change on same inode; path+descriptor compare stable identity, ctime only same retained FD pre/post",
+    "host_repair": "17 previousfailed +2new +1 actually affected deterministic positive =20PASS0.43s;9 priorunchanged pass not replayed",
+    "symlink2": "WinError1314 at fixture setup; unchanged tests await native Linux; no product pass"
+  },
+  "command_entrypoints": [
+    {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/deploy/build_claude_bundle.py",
+        "--help"
+      ],
+      "exit": 0,
+      "output_sha256": "3a2c3884d27cf96095ec00eca85d15b4851192ce022d8762778a07f49c02deb6"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "scripts.deploy.build_claude_bundle",
+        "--help"
+      ],
+      "exit": 0,
+      "output_sha256": "9e308e183946ee9828d5fe52678b602921a1bcbb7c9f2e0c9b0fbc4da081d10b"
+    }
+  ],
+  "qualification_limits": [
+    "Native Linux/ARM/pregate/current affected/full gates/integrated review/merge/install/activation/release/phase exit remain UNRUN/OPEN.",
+    "Logical trader.cli-tree.v1 SHA is NOT actual runtime pin. Candidate brain.cli.tree.v1 SHA requires protected root installation measurement.",
+    "No signature verification, provider process, credentials/network/install/runtime pin or account action."
+  ],
+  "uncommitted": true,
+  "exclusive_files_only": true
+}

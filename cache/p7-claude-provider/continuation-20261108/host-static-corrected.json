@@ -1,0 +1,46 @@
+{
+  "before": {
+    "scripts/deploy/build_claude_bundle.py": "daa5f79e5fe30596bb88080946565e64c5c51d91d0f5baeb5ade42c7cca2d5fa",
+    "tests/unit/deploy/test_build_claude_bundle.py": "54fda3f9bb155eebcf10eea92920af6bf524d440377b5f17e43974e436d16bae"
+  },
+  "results": [
+    {
+      "tool": "ruff",
+      "args": [
+        "check",
+        "scripts/deploy/build_claude_bundle.py",
+        "tests/unit/deploy/test_build_claude_bundle.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261108\\host-static-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "tool": "ruff",
+      "args": [
+        "format",
+        "--check",
+        "scripts/deploy/build_claude_bundle.py",
+        "tests/unit/deploy/test_build_claude_bundle.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261108\\host-static-ruff-format.log",
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "tool": "mypy",
+      "args": [
+        "--strict",
+        "scripts/deploy/build_claude_bundle.py",
+        "tests/unit/deploy/test_build_claude_bundle.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261108\\host-static-mypy.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "after": {
+    "scripts/deploy/build_claude_bundle.py": "daa5f79e5fe30596bb88080946565e64c5c51d91d0f5baeb5ade42c7cca2d5fa",
+    "tests/unit/deploy/test_build_claude_bundle.py": "54fda3f9bb155eebcf10eea92920af6bf524d440377b5f17e43974e436d16bae"
+  }
+}

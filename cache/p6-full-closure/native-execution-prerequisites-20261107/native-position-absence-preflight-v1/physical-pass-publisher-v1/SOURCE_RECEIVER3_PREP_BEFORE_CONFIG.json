@@ -1,0 +1,30 @@
+{
+  "grade": "SOURCE_ONLY_NEW_ACTUAL_RECEIVER_TEST_PREPARATION_NATIVE_UNRUN",
+  "parent": "e2e847b84c1fdada0c6ed390369a1b8eed2230aa",
+  "test_sha256": "a83ed84cc4b1729703cfe40a1017dd8759069867819767fdd4d60ee2f132758d",
+  "selectors": [
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard]",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]"
+  ],
+  "params_reserved_request": false,
+  "transitive_async_fixture_findings": [],
+  "whole_old_source_and_tests": "gitdiffexact; all3Source5af hashes exact",
+  "source3_sha256": {
+    "src/trader/sys/service/recon_runtime.py": "33d4c34a6636e39eed2684601298fa4d881a04dbe250fe11c101f8bcb261af8a",
+    "src/trader/store/repos/recon_runtime.py": "df4de5e106c10068eab95876ac6ae484f0fff64e0666af718fe98490aa280582",
+    "src/trader/execution/protection.py": "bdee80bde8d6f9a281307b86f8f8962ec57f499414ad87c3f256e88e75362615"
+  },
+  "helper_origin": "Root159 b6 actual native SYSTEM startup retained; handoff_rig entered SYNCHRONOUSLY outside asyncio.run; actual native journal and issued Source clock/read/projection receipts; no directly seeded priorPositionRow",
+  "scope_limit": "Source receiver +declared gate._exchange public DATA, external VenueStart deny-only and no healthydefault/peer/slot/Rootgrant",
+  "checks": "Ruff/format/strictmypy1 actualGREEN after static-only preparation fixes; currentdefaultPG pending",
+  "inputs": {
+    "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+    "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+  },
+  "native": "ALL3 UNRUN Claude8BexclusiveHOLD"
+}

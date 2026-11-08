@@ -703,3 +703,13 @@ class-binding replacement select a constructor merely because original class
 slots remained unchanged. Authenticate a prepared argument with its original
 closed capture FIRST; annotations and supplied methods/properties are not origin.
 Definition-only getter0/constructor0 tests do not prove an operational publication.
+
+
+Name local ownership-only revocation helpers without reserved monetary movement
+verbs: exposure revocation is not a withdrawal. Preserve the scope scanner and
+all original failure/retirement behavior when correcting such a lexical collision.
+A caller READ deadline may only restrict the original once-captured observation
+horizon; retain it in the issued work before queueing. Refresh original Source2
+before final plan building and revalidate the same owner/Task/root/configuration
+and original horizon after that await. Defining-module method/code/global pins
+must precede binding; metadata is never native issuance or financial permission.

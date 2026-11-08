@@ -33,7 +33,11 @@ from trader.marketdata.session import MarketHub
 from trader.risk.engine import _NATIVE_PAPER_ENTRY_PREPARATION, RiskEngine
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import (
+    _NATIVE_PAPER_READ_CLASS,
+    _NATIVE_PAPER_READ_ORIGINALS,
+    NativePaperRiskRepository,
+)
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_prepared import (
     _ENGINE_METADATA_CHECK,
@@ -229,6 +233,7 @@ class NativePaperPlans:
         store = cast("ExecutionStoreRuntime", _RUNTIME_STORE(runtime))
         repository = cast("NativePaperRiskRepository", _RUNTIME_REPOSITORY(runtime))
         _original(repository, _REPOSITORY)
+        _read_operations(repository)
         # The existing defining Store issuer authenticates its declaration before
         # any tuple member/callback. A copied exact tuple is not an issued source.
         _NATIVE_FLAT_PORTS_CANONICAL(_NATIVE_FLAT_SOURCE_PORTS)
@@ -342,6 +347,29 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
+        read, capture, root_capture = _read_operations(owner.repository)
+        root = root_capture(owner.repository)
+        configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
+        snapshot = read(owner.repository, RiskBook.PAPER)
+        if snapshot is None or type(configuration) is not NativePaperConfigurationOwner:
+            return None
+        _original(configuration, _CONFIGURATION)
+        configuration_epoch = configuration._epoch
+        await capture(owner.repository, snapshot.stamp, deadline_ns=deadline_ns)
+        _check_owners(owner)
+        _read_operations(owner.repository)
+        _original(configuration, _CONFIGURATION)
+        now_mono = _MONO(owner.source.clock)
+        if (
+            asyncio.current_task() is not task
+            or root_capture(owner.repository) is not root
+            or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
+            or configuration._epoch != configuration_epoch
+            or _held(owner, approved) is not held
+            or now_mono < owner.state.last_mono
+            or now_mono >= deadline_ns
+        ):
+            return None
         planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
         if planned is None:
             return None
@@ -436,7 +464,24 @@ def _venue_inputs(binding: _RuntimeBinding, venue: PaperVenue) -> bool:
     )
 
 
+def _read_operations(repository: NativePaperRiskRepository) -> tuple[FunctionType, ...]:
+    # Defining-module originals precede every binding; these are code fences, not issuance.
+    if type(repository) is not _NATIVE_PAPER_READ_CLASS:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_READ_REQUIRED")
+    operations = []
+    for name, operation, code, namespace in _NATIVE_PAPER_READ_ORIGINALS:
+        if (
+            vars(_NATIVE_PAPER_READ_CLASS).get(name) is not operation
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_READ_REQUIRED")
+        operations.append(operation)
+    return tuple(operations)
+
+
 def _check_owners(owner: _Owners) -> None:
+    _read_operations(owner.repository)
     if asyncio.get_running_loop() is not owner.loop:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_LOOP_REQUIRED")
     _runtime_storage(_RUNTIME_METADATA, owner.runtime)

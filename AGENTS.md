@@ -394,6 +394,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Before formatting or checking a new test addition, verify that the complete original module
   prefix is unchanged and the whole new node is at the true module end; preserve displaced
   assertions and preparation-failure bytes before correcting a partial patch anchor.
+  If an upstream supplier rejects damaged physical lineage before the intended primitive, retain
+  that composed refusal with a finite source-qualified error set and separately prove the original
+  owned primitive's exact causal error using actual physical inputs. Never weaken the supplier,
+  reset its cache, substitute an audit/row or count an unrelated earlier refusal as downstream proof.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -1054,7 +1054,7 @@ def test_native_query_fill_reception_is_separate_from_order_time_and_association
         "two-outboxes",
     ],
 )
-def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data(
+def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data(  # noqa: C901, PLR0915 -- Preserve one real media fault through exact trigger custody and both causal refusal boundaries.
     tmp_path: Path, damage: str
 ) -> None:
     """Break one causal edge, keeping the real native audit chain valid.
@@ -1062,6 +1062,11 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
     This deliberately adversarial SQL writer is not a Source issuer. A complete
     looking audited fill/outbox cannot donate its own original reception.
     """
+    import sqlite3  # noqa: PLC0415
+
+    from trader.store.repos.base import load_row  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+
     with query_oms.query_rig(tmp_path) as current:
         runtime = current.risk.runtime
         repository = NativeReconRepository(
@@ -1077,6 +1082,9 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
                 current.record.scope.book, current.record.scope.venue_id, prepared._receptions
             )
         query_oms.commit(current, prepared)
+        native_record = runtime.journal.record(current.record.key)
+        assert native_record is not None
+        assert native_record.key == current.record.key
 
         def corrupt_one_causal_edge(writer: WriterConnection) -> None:
             if damage == "missing-original":
@@ -1107,7 +1115,27 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
                 sequence = audit.append_pending(
                     "OMS_QUERY_FILL_RECORDED", payload, context
                 ).sequence
-                writer.execute("UPDATE fill SET audit_seq=? WHERE trade_id=?", (sequence, trade_id))
+                schema = writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='fill_no_update'"
+                )
+                assert len(schema) == 1
+                definition = schema[0][0]
+                assert type(definition) is str
+                with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
+                    writer.execute(
+                        "UPDATE fill SET audit_seq=? WHERE trade_id=?", (sequence, trade_id)
+                    )
+                writer.execute("DROP TRIGGER fill_no_update")
+                try:
+                    result = writer.execute(
+                        "UPDATE fill SET audit_seq=? WHERE trade_id=?", (sequence, trade_id)
+                    )
+                finally:
+                    writer.execute(definition)
+                assert result.rowcount == 1
+                assert writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='fill_no_update'"
+                ) == [(definition,)]
                 if damage != "missing-outbox":
                     outbox_pending(
                         writer, runtime.clock, context, "ORDER_PARTIAL_FILL", payload, sequence
@@ -1123,10 +1151,43 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
         )
         before = db_state(current)
         financial = current.risk.durable.repository.financial_snapshot()
-        with pytest.raises(RepositoryConflictError, match="RECON_QUERY_FILL_"):
+        expected = {
+            "missing-original": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "foreign-boot": "RECON_QUERY_FILL_FOREIGN_BOOT",
+            "restamped": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "digest": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "effects": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+            "cause": "RECON_QUERY_FILL_EVENT_CHANGED",
+            "missing-outbox": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+            "two-outboxes": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+        }[damage]
+        with pytest.raises(RepositoryConflictError) as composed:
             repository._fill_observation_owned(
                 current.record.key, current.risk.durable.repository._digest
             )
+        # The real supplier may detect this media-fault audit-pointer before
+        # the downstream primitive. That safe refusal is not its causal proof.
+        allowed = {expected}
+        if damage != "missing-original":
+            allowed.add("OWNERSHIP_QUERY_FILL_CAUSE_CHANGED")
+        assert str(composed.value) in allowed
+
+        def original_primitive(writer: WriterConnection) -> None:
+            assert get_ident() == runtime.core_writer._owner
+            assert writer is runtime.core_writer._writer
+            repository._check()
+            with writer.transaction():
+                keys = writer.query(
+                    "SELECT venue_id,venue,symbol,trade_id FROM fill ORDER BY trade_id LIMIT 1"
+                )
+                assert len(keys) == 1
+                physical = load_row(writer, FillRow, keys[0], runtime.clock)
+                assert physical is not None
+                with pytest.raises(RepositoryConflictError) as causal:
+                    repository._query_fill_reception_pending(writer, native_record, physical)
+                assert str(causal.value) == expected
+
+        runtime.core_writer.call(original_primitive, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         assert db_state(current) == before
         assert current.risk.durable.repository.financial_snapshot() == financial
 

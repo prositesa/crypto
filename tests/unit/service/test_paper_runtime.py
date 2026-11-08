@@ -1203,6 +1203,7 @@ def test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source(
             owner, financial, clock = paper.owner, paper.financial, paper.owner.clock
             paper._native_backend = None
             del first
+            await asyncio.sleep(0)  # One actual observer checkpoint releases its completed result.
             gc.collect()
             assert former() is None
             assert paper.owner is owner

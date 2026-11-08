@@ -667,3 +667,7 @@ name; preserve the original setup/retirement and never suppress either lint rule
 Dataclass metadata fields that collide with inherited metaclass attributes (such as
 `mro`) require an explicit `dataclasses.field()` declaration. AST/type checks do
 not establish successful module import; preserve actual collection failures.
+
+Check a field-held source declaration against its original defining module issued
+canonical ports BEFORE selecting or invoking any tuple callback. Exact tuple kind
+and the same Runtime/Store owner do not authenticate an injected declaration.

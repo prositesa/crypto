@@ -28,7 +28,7 @@ from trader.risk.native_paper import (
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
 from trader.risk.paper_prepared import _declare_native_paper_preparation_runtime
-from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL, PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
@@ -418,6 +418,7 @@ class NativePaperRuntime:
         if type(paper) is not PaperRepository or paper._native_flat_ports is None:  # noqa: SLF001 -- Actual once-open original Source declaration.
             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED")
         ports = paper._native_flat_ports  # noqa: SLF001
+        _NATIVE_FLAT_PORTS_CANONICAL(ports)
         tuple.__getitem__(ports, 1)(self._open_source)
         result = await dict(tuple.__getitem__(ports, 3))["restore_initial_state"](
             self._open_source, self

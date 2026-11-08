@@ -1,0 +1,140 @@
+{
+  "utc": "2026-11-08T06:29:17.495853+00:00",
+  "grade": "STATIC_SELECTOR_PREPARATION_ONLY_NATIVE_ALL_UNRUN",
+  "source": "d369fb9a4ff9ffc8058ff9bf2f9ee3cadc3d4b79",
+  "carrier": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "source_tests_exact": "git diff only docs/HANDOFF.md",
+  "test_sha256": "d80188754344402fe10ba04779ce283756a3a22840140b8b151f101346723d13",
+  "case_count": 30,
+  "cases": [
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_original_core_load_selects_owned_profile_for_original_venue_core",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_loan_refuses_real_changed_or_unavailable_core",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "boundary"
+          ],
+          "values": [
+            "changed",
+            "closed",
+            "expired",
+            "writer_busy"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_foreign_store_copied_shell_and_constructor_replay_never_make_owned_loan",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_profiles_require_actual_bound_market_and_measured_latency",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "boundary"
+          ],
+          "values": [
+            "foreign_clock",
+            "no_rtt",
+            "stale_rtt",
+            "unsupported",
+            "closed_listing"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_replaced_constructor_and_original_core_method_refuse_before_callback",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_foreign_controller_owner_metadata_cannot_replace_actual_bound_repository",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_actual_zero_market_minimum_filter_is_explicitly_unsupported",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_actual_profile_preserves_limit121_and_refuses_market121_before_new_order",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_cancelled_observer_does_not_cancel_actual_read_or_create_financial_effects",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_real_runtime_original_configuration_matches_loan_before_risk_starts",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import",
+      "cases": 13,
+      "parameters": [
+        {
+          "names": [
+            "replacement"
+          ],
+          "values": [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument"
+          ]
+        }
+      ]
+    }
+  ],
+  "reserved_parametrize_request": false,
+  "current_default_pregate": {
+    "file": "PG_D369_RECEIPT.json",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_UNCHANGED_TOOL_AND_INPUTS",
+    "printed_scope": "162 cumulative changed inputs; not native passes"
+  },
+  "proposed_after_Root_review_and_resource_release": [
+    "C:/Python314/python.exe",
+    "-I",
+    "_wf/claude-85437152/run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+    "E11-PROFILE-D369",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "E11-PROFILE-D369",
+    "--",
+    "tests/unit/service/test_paper_profiles.py"
+  ],
+  "native_resource": "HOLD Claude exclusive; no runner invoked",
+  "limits": [
+    "Root fixed-delta independent review still awaited",
+    "Domain PR160 pure15 Windows diagnostics not upgraded into Linux passes",
+    "old PAPER104/affected10 not replayed or upgraded; source/callee and current grant input qualification governs affected scope",
+    "full x86/ARM/current integration/phase acceptance remain OPEN"
+  ]
+}

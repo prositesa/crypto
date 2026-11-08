@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-08T06:10:44.188960+00:00",
+  "owner": "Root01a187fc / win-naji",
+  "base": "c33d882455b6c440c118514c77f037cbe4fddc76",
+  "branch": "codex/p5-native-paper-funding",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding",
+  "goal": "Supply actual owned Binance USD-M funding facts for existing PAPER financial-source contract, not a new financial engine or capital decision",
+  "effective_plans": {
+    "P5": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "MV": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08"
+  },
+  "effective_owner": "P5 E10/E15 + MV20 original public funding/profile producer; no phase1-4 reopening or extra trading privilege",
+  "source_lease": [
+    "NEW src/trader_domain/usdm_funding_history.py: strict bounded factual request/row/page/observed types; original COIN-M contract unchanged",
+    "NEW src/trader/adapters/binance/funding_budget.py: one shared documented fundingRate/fundingInfo500/5min request quota per actual shared budget/Clock, no retry/new thread",
+    "src/trader/adapters/binance/market_endpoints.py: additive unsigned USD-M fundingRate endpoint and existing market table entry only",
+    "src/trader/adapters/binance/parse_market_rest.py: additive strict USD-M known-field parser, no old parser body edits",
+    "src/trader/adapters/binance/market_client.py: additive bounded explicit/observed funding methods plus original-operation EOF refs/imports only, no old request/clock/financial body changes",
+    "NEW src/trader/sys/service/paper_funding.py: actual original native source/market/clock-bound paired observations and closed capture provenance, DATA only, no ACTIVE/risk/entry authority"
+  ],
+  "test_lease": [
+    "NEW tests/unit/domain/test_usdm_funding_history.py",
+    "NEW tests/unit/binance_market/test_usdm_funding_history.py",
+    "NEW tests/unit/service/test_paper_funding.py"
+  ],
+  "source_scope_exclusions": "No E11 profile/config/4origin exporter file writes; no Source156/UID134 files, financial math/default numbers, risk predicate, schema/ledger, secret or router change.",
+  "source_facts": "Official Binance unsigned fapi fundingRate history/real-time funding docs; shared500/5min documented. Public3-read diagnostic9a28 proves bounded observed normal-weight increment0, not a permanent API guarantee. Existing budget minimum1 charged conservatively as engineering overhead, distinct from claiming documented APIweight1. Original missing-header diagnostic bd05 retained.",
+  "acceptance": "Strict field representation/foreign types/count/window/order/dedup/no rate fabrication; actual shared quota and original read failure/cancel/body/owner provenance; distinct current estimate and last settled original data/interval/originalclock, missing facts HELD. Current pregate/affected architecture/import/hardening, actual new native positives and causal refusals, independent integrated review/verified merge/full5/6 still OPEN.",
+  "native": "HOLD allDocker/router while Claude8Docker/7ARM exclusive; no old passes replayed"
+}

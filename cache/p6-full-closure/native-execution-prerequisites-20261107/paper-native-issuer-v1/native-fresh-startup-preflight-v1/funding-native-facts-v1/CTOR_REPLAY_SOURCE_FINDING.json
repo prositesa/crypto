@@ -1,0 +1,12 @@
+{
+  "utc": "2026-11-08T07:39:02.896618+00:00",
+  "status": "SOURCE_ONLY_FINDING_BEFORE_REMEDY_NATIVE_NOT_RUN",
+  "finding": "E11 constructor replay after close: currentconstructor rejects only membership in _ORIGINS, while originalclose pops it; same object can retarget another genuine source/keys after close",
+  "source_sha256": "d21cc22b515f399ddff9760f61f650b5208b0b92cc5c8f005f4b61a8201f9fd2",
+  "original_nodes": {
+    "__init__": "def __init__(self, source: BinanceMarketSource, keys: tuple[InstrumentKey, ...]) -> None:\n    if type(self) is not NativePaperFunding or self in _ORIGINS or type(source) is not BinanceMarketSource:\n        raise PaperFundingUnavailableError('PAPER_FUNDING_ORIGINAL_CONSTRUCTION_REQUIRED')\n    if type(keys) is not tuple or not keys or any((type(k) is not InstrumentKey for k in keys)) or (len(set(keys)) != len(keys)) or any((k.segment is not ContractVenue.USD_M for k in keys)):\n        raise PaperFundingUnavailableError('PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED')\n    bundle, hub = (source._bundle, _HUB(source))\n    if type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle) or type(bundle._clock) is not SystemClock or type(bundle._transport) is not Httpx2Transport or (type(bundle._reader) is not _OwnedExchangeTime):\n        raise PaperFundingUnavailableError('PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED')\n    context = _PAPER_FUNDING_ROOT_CONTEXT(source, source._risk_operations)\n    if context is None or not context[2]():\n        raise PaperFundingUnavailableError('PAPER_FUNDING_ORIGINAL_SOURCE_ROOT_REQUIRED')\n    origin = _Origin(source, bundle, hub, bundle._clock, bundle._market, bundle._raw_client, bundle._transport, bundle._reader, context[2], keys)\n    _check(origin)\n    _ORIGINS[self] = origin",
+    "close": "def close(self) -> None:\n    _ORIGINS.pop(self, None)"
+  },
+  "remedy": "Once-only weak identity tombstone separate from live origin; expectedsource/key qualifier for actual financial constructor; actualoriginalproduction-wiring construction and close/reinit tests before acceptednative",
+  "native_before": "No pre-fix native run; source path traced exactly, do not callthisa measured native failure"
+}

@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-08T07:11:53.407529+00:00",
+  "grade": "MEASURED_ORIGINAL_NATIVE_PRODUCT_CAUSE_BEFORE_FIX",
+  "source": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "label": "ROOT-PROFILE30-D369",
+  "actual": "1FAIL/29UNRUN/-x/native x86_64/Py3.14.8",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-profile-native30-d369\\.cache\\linux-gate\\ROOT-PROFILE30-D369\\run-0001\\pytest-A.log",
+  "raw_sha256": "f7ffacea0fc6afeb85eb733537d5e4a4c9cebbb9b7d1591263e652070ca6c7d4",
+  "Root_reported_identity": "clean unchanged490c; Root owns official receipt",
+  "cause": "Actual original Core loader includes legitimate configuration float0.5; new profile snapshot calls financial risk_records.plain on the whole settings map; float refused before profile result. Same call exists new bootstrap_profile_data accessor and current profile check. No fixture/setup refusal.",
+  "scope": [
+    "src/trader/sys/service/paper_profiles.py",
+    "src/trader/sys/service/paper_configuration.py",
+    "tests/unit/service/test_paper_profiles.py"
+  ],
+  "fix_direction": "Original per-key registry TypeAdapter dump_json/parse_value codec roundtrip, type/name envelope canonical outer bytes; never str(float), Domain serializer change or global config rewrite",
+  "native_after": "UNRUN; Root coordinates after source/static/currentPG",
+  "lesson": "Reuse58 actual native type/codec domain, preserve financial float refusal"
+}

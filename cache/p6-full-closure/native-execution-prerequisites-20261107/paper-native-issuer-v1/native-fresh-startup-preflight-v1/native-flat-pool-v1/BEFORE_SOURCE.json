@@ -1,0 +1,2012 @@
+{
+  "utc": "2026-11-08T06:32:16.157864+00:00",
+  "grade": "READONLY_BEFORE_SOURCE_PREPARATION_NO_NODE_LEASE_ASSUMED",
+  "head": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "root_decision": "Option2/FLAT_PROPOSAL_E11 approved; exact canonical node lease pending",
+  "native": "HOLD/0",
+  "files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "sha256": "16b7cfa4a43ddde808717d0aa168c308fc4fa3082f7ab1bb159b2d97d83b6457",
+      "snapshot": "b0.py",
+      "nodes": [
+        {
+          "name": "_money",
+          "line": 104,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "FinancialError",
+          "line": 114,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_Frozen",
+          "line": 118,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "native_version",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "name": "PaperPoolGenesis",
+          "line": 131,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "pool_id",
+              "line": 140
+            }
+          ]
+        },
+        {
+          "name": "PaperInstrumentGenesis",
+          "line": 144,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "funded",
+              "line": 151
+            }
+          ]
+        },
+        {
+          "name": "PaperFinancialPolicy",
+          "line": 157,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "own",
+              "line": 166
+            }
+          ]
+        },
+        {
+          "name": "PaperPoolPrice",
+          "line": 188,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperFundingForecast",
+          "line": 196,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperIntentFinancial",
+          "line": 204,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperCashFlow",
+          "line": 210,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperDayOpening",
+          "line": 222,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "midnight",
+              "line": 236
+            }
+          ]
+        },
+        {
+          "name": "PaperFinancialInputs",
+          "line": 242,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "authorities_detached",
+              "line": 255
+            }
+          ]
+        },
+        {
+          "name": "PaperFinancialSource",
+          "line": 261,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "capture",
+              "line": 262
+            }
+          ]
+        },
+        {
+          "name": "PaperPoolLedger",
+          "line": 267,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "original_units",
+              "line": 288
+            },
+            {
+              "name": "seed",
+              "line": 306
+            },
+            {
+              "name": "external_flows",
+              "line": 310
+            },
+            {
+              "name": "realized_pnl",
+              "line": 314
+            },
+            {
+              "name": "commissions",
+              "line": 318
+            },
+            {
+              "name": "funding",
+              "line": 322
+            },
+            {
+              "name": "posted_margin",
+              "line": 326
+            },
+            {
+              "name": "pending_margin",
+              "line": 330
+            },
+            {
+              "name": "undispatched_reservation_margin",
+              "line": 334
+            },
+            {
+              "name": "isolated_debt",
+              "line": 338
+            },
+            {
+              "name": "available_cash",
+              "line": 342
+            },
+            {
+              "name": "unrealized_pnl",
+              "line": 346
+            },
+            {
+              "name": "wallet",
+              "line": 350
+            },
+            {
+              "name": "margin",
+              "line": 354
+            }
+          ]
+        },
+        {
+          "name": "PaperReservationSettlement",
+          "line": 358,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperInstrumentLedger",
+          "line": 367,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperFinancialCut",
+          "line": 374,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "identity",
+              "line": 393
+            },
+            {
+              "name": "account",
+              "line": 428
+            }
+          ]
+        },
+        {
+          "name": "PaperFinancialStore",
+          "line": 463,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "financial_cut",
+              "line": 464
+            }
+          ]
+        },
+        {
+          "name": "_numbers",
+          "line": 469,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_has_proxy",
+          "line": 486,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_codec_model",
+          "line": 500,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_codec_typed",
+          "line": 515,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_codec_data",
+          "line": 535,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "copy_financial_inputs",
+          "line": 540,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "encode_financial",
+          "line": 551,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "decode_financial",
+          "line": 559,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "policy_hash",
+          "line": 568,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_exact",
+          "line": 572,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_sum",
+          "line": 595,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_CutClock",
+          "line": 599,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 600
+            },
+            {
+              "name": "now_utc_ns",
+              "line": 603
+            },
+            {
+              "name": "monotonic_ns",
+              "line": 606
+            },
+            {
+              "name": "now_utc",
+              "line": 609
+            }
+          ]
+        },
+        {
+          "name": "_core",
+          "line": 613,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_states",
+          "line": 641,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_validate_inputs",
+          "line": 665,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_validate_day_inputs",
+          "line": 693,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_engines",
+          "line": 712,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_pending_prices",
+          "line": 732,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_pending_margin_rows",
+          "line": 750,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_pool_for_core",
+          "line": 774,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_CashContext",
+          "line": 784,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_cash_value",
+          "line": 791,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_cash_zero",
+          "line": 817,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_cash_sum",
+          "line": 821,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_cash_op",
+          "line": 832,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_pool_terms",
+          "line": 848,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_ledger",
+          "line": 959,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_cover",
+          "line": 987,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_position",
+          "line": 1018,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fast",
+          "line": 1063,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_pending",
+          "line": 1082,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_scope_set",
+          "line": 1122,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_reservation_price",
+          "line": 1126,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_settlement_identity",
+          "line": 1140,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_settlements",
+          "line": 1167,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_native_cash",
+          "line": 1208,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fx",
+          "line": 1214,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_equity",
+          "line": 1229,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_opening_prefix",
+          "line": 1250,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_opening_pool",
+          "line": 1265,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_day_opening",
+          "line": 1339,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fast_after",
+          "line": 1388,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fast_cash",
+          "line": 1401,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_venue_account",
+          "line": 1517,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_genesis_exact",
+          "line": 1679,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_reservation_prefix",
+          "line": 1711,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_original_input_prefix",
+          "line": 1732,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_economic_cut",
+          "line": 1761,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "derive_financial",
+          "line": 1780,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "financial_guard",
+          "line": 1913,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "PaperNativeProjection",
+          "line": 1926,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "reservation_ledger",
+              "line": 1936
+            }
+          ]
+        },
+        {
+          "name": "_native_paper_instrument",
+          "line": 1942,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "native_paper_projection",
+          "line": 2021,
+          "kind": "FunctionDef",
+          "methods": []
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "sha256": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+      "snapshot": "b1.py",
+      "nodes": [
+        {
+          "name": "_Facts",
+          "line": 59,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "native_format",
+              "line": 66
+            }
+          ]
+        },
+        {
+          "name": "PaperIntentContext",
+          "line": 72,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperIntentSource",
+          "line": 84,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "context",
+              "line": 85
+            }
+          ]
+        },
+        {
+          "name": "PaperBudget",
+          "line": 90,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperEngineRecord",
+          "line": 96,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "consistent",
+              "line": 118
+            }
+          ]
+        },
+        {
+          "name": "PaperDelivery",
+          "line": 145,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperState",
+          "line": 150,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "own_scope",
+              "line": 160
+            }
+          ]
+        },
+        {
+          "name": "PaperOrderFacts",
+          "line": 188,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "linked",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "name": "PaperFillFacts",
+          "line": 210,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperTransition",
+          "line": 216,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "scope_matches",
+              "line": 240
+            }
+          ]
+        },
+        {
+          "name": "PaperSaved",
+          "line": 261,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperStore",
+          "line": 271,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "latest",
+              "line": 272
+            },
+            {
+              "name": "operation",
+              "line": 273
+            },
+            {
+              "name": "commit",
+              "line": 274
+            },
+            {
+              "name": "batches",
+              "line": 275
+            },
+            {
+              "name": "cursor",
+              "line": 276
+            },
+            {
+              "name": "acknowledge",
+              "line": 277
+            }
+          ]
+        },
+        {
+          "name": "_derived_money_values",
+          "line": 282,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_serialized_rows",
+          "line": 301,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_legacy_fill_payload",
+          "line": 307,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_legacy_state_payload",
+          "line": 314,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_canonical_model",
+          "line": 323,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "encode_state",
+          "line": 349,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "decode_state",
+          "line": 359,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "encode_transition",
+          "line": 371,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "decode_transition",
+          "line": 381,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "PaperContractPrint",
+          "line": 393,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperContractPrices",
+          "line": 402,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "latest",
+              "line": 403
+            }
+          ]
+        },
+        {
+          "name": "project_order",
+          "line": 406,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "project_algo",
+          "line": 432,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "project_fill",
+          "line": 457,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "native_facts",
+          "line": 478,
+          "kind": "FunctionDef",
+          "methods": []
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "sha256": "7b613acbac6469b8803381021acee4a5f386fa3ac77da85ed0c754f6f07a5c8f",
+      "snapshot": "b2.py",
+      "nodes": [
+        {
+          "name": "_money",
+          "line": 42,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_gap_flag",
+          "line": 51,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_time",
+          "line": 56,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "VenueRefusal",
+          "line": 61,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 69
+            }
+          ]
+        },
+        {
+          "name": "LiquidityLevel",
+          "line": 75,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__post_init__",
+              "line": 79
+            }
+          ]
+        },
+        {
+          "name": "MarketFrame",
+          "line": 85,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__post_init__",
+              "line": 93
+            }
+          ]
+        },
+        {
+          "name": "CoreFill",
+          "line": 109,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "CoreOrder",
+          "line": 128,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "executed_quantity",
+              "line": 143
+            },
+            {
+              "name": "average_price",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "name": "CoreAlgo",
+          "line": 158,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "CoreIncome",
+          "line": 171,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "CoreSnapshot",
+          "line": 181,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__post_init__",
+              "line": 200
+            },
+            {
+              "name": "_position",
+              "line": 207
+            },
+            {
+              "name": "_request",
+              "line": 237
+            },
+            {
+              "name": "_record_tag",
+              "line": 251
+            },
+            {
+              "name": "_native_flags",
+              "line": 256
+            },
+            {
+              "name": "_identity_bounds",
+              "line": 260
+            },
+            {
+              "name": "_orders",
+              "line": 287
+            },
+            {
+              "name": "_fills",
+              "line": 331
+            },
+            {
+              "name": "_fill_provenance",
+              "line": 352
+            },
+            {
+              "name": "_income",
+              "line": 363
+            },
+            {
+              "name": "_liquidity",
+              "line": 393
+            },
+            {
+              "name": "detached",
+              "line": 419
+            }
+          ]
+        },
+        {
+          "name": "VenueCore",
+          "line": 462,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 465
+            },
+            {
+              "name": "_now",
+              "line": 515
+            },
+            {
+              "name": "inverse",
+              "line": 521
+            },
+            {
+              "name": "_identity",
+              "line": 524
+            },
+            {
+              "name": "notional",
+              "line": 528
+            },
+            {
+              "name": "margin_value",
+              "line": 533
+            },
+            {
+              "name": "unrealized",
+              "line": 538
+            },
+            {
+              "name": "maintenance",
+              "line": 548
+            },
+            {
+              "name": "liquidation_price",
+              "line": 568
+            },
+            {
+              "name": "_check_request",
+              "line": 597
+            },
+            {
+              "name": "accept",
+              "line": 635
+            },
+            {
+              "name": "own_orders",
+              "line": 662
+            },
+            {
+              "name": "cancel",
+              "line": 666
+            },
+            {
+              "name": "_post_only_crosses",
+              "line": 673
+            },
+            {
+              "name": "revise",
+              "line": 683
+            },
+            {
+              "name": "_reducible",
+              "line": 719
+            },
+            {
+              "name": "_plan",
+              "line": 726
+            },
+            {
+              "name": "_booking",
+              "line": 762
+            },
+            {
+              "name": "_fill",
+              "line": 792
+            },
+            {
+              "name": "_initial_refusal",
+              "line": 847
+            },
+            {
+              "name": "_execute",
+              "line": 879
+            },
+            {
+              "name": "conditional",
+              "line": 975
+            },
+            {
+              "name": "cancel_conditional",
+              "line": 1017
+            },
+            {
+              "name": "refuse_when_triggered",
+              "line": 1024
+            },
+            {
+              "name": "_triggered",
+              "line": 1030
+            },
+            {
+              "name": "_triggers",
+              "line": 1066
+            },
+            {
+              "name": "advance",
+              "line": 1127
+            },
+            {
+              "name": "observe",
+              "line": 1143
+            },
+            {
+              "name": "_atomic",
+              "line": 1162
+            },
+            {
+              "name": "_check_liquidation",
+              "line": 1205
+            },
+            {
+              "name": "_liquidate",
+              "line": 1237
+            },
+            {
+              "name": "_close_row",
+              "line": 1265
+            },
+            {
+              "name": "delever",
+              "line": 1296
+            },
+            {
+              "name": "funding_transaction",
+              "line": 1338
+            },
+            {
+              "name": "funding",
+              "line": 1343
+            },
+            {
+              "name": "export_state",
+              "line": 1372
+            },
+            {
+              "name": "restore_snapshot",
+              "line": 1398
+            },
+            {
+              "name": "observe_mark",
+              "line": 1430
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/paper/settings.py",
+      "sha256": "e703038571da0292fb9eb8f94f604dae1355100cbd169e31188f00b24ecc25cd",
+      "snapshot": "b3.py",
+      "nodes": [
+        {
+          "name": "PaperCapital",
+          "line": 18,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "funded",
+              "line": 28
+            }
+          ]
+        },
+        {
+          "name": "_absent_financial",
+          "line": 34,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "PaperSettings",
+          "line": 38,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "configured",
+              "line": 62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+      "snapshot": "b4.py",
+      "nodes": [
+        {
+          "name": "_total",
+          "line": 109,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_model_json",
+          "line": 114,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_LocalRefusalError",
+          "line": 120,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 123
+            }
+          ]
+        },
+        {
+          "name": "_Commit",
+          "line": 129,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperVenue",
+          "line": 138,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 141
+            },
+            {
+              "name": "scope",
+              "line": 178
+            },
+            {
+              "name": "capabilities",
+              "line": 181
+            },
+            {
+              "name": "_profile",
+              "line": 184
+            },
+            {
+              "name": "_clock",
+              "line": 192
+            },
+            {
+              "name": "_install",
+              "line": 195
+            },
+            {
+              "name": "_restore",
+              "line": 210
+            },
+            {
+              "name": "_cores",
+              "line": 221
+            },
+            {
+              "name": "_genesis",
+              "line": 226
+            },
+            {
+              "name": "_plan",
+              "line": 278
+            },
+            {
+              "name": "_order",
+              "line": 288
+            },
+            {
+              "name": "_algo",
+              "line": 291
+            },
+            {
+              "name": "_fill",
+              "line": 294
+            },
+            {
+              "name": "_stamp",
+              "line": 297
+            },
+            {
+              "name": "_order_event",
+              "line": 306
+            },
+            {
+              "name": "_algo_event",
+              "line": 355
+            },
+            {
+              "name": "_account_event",
+              "line": 389
+            },
+            {
+              "name": "_events",
+              "line": 432
+            },
+            {
+              "name": "_persist",
+              "line": 492
+            },
+            {
+              "name": "_prepare",
+              "line": 557
+            },
+            {
+              "name": "_quiet",
+              "line": 581
+            },
+            {
+              "name": "refresh",
+              "line": 609
+            },
+            {
+              "name": "_classified",
+              "line": 648
+            },
+            {
+              "name": "_venue_answer",
+              "line": 657
+            },
+            {
+              "name": "_local_refusal",
+              "line": 669
+            },
+            {
+              "name": "_local_clock",
+              "line": 675
+            },
+            {
+              "name": "_local_plan",
+              "line": 684
+            },
+            {
+              "name": "_wire_fault",
+              "line": 694
+            },
+            {
+              "name": "_dispatch_id",
+              "line": 700
+            },
+            {
+              "name": "_stored_reply",
+              "line": 707
+            },
+            {
+              "name": "_duplicate",
+              "line": 722
+            },
+            {
+              "name": "_matching_refusal",
+              "line": 734
+            },
+            {
+              "name": "_reply_kind",
+              "line": 749
+            },
+            {
+              "name": "_context",
+              "line": 756
+            },
+            {
+              "name": "_write",
+              "line": 767
+            },
+            {
+              "name": "_response",
+              "line": 865
+            },
+            {
+              "name": "submit_order",
+              "line": 885
+            },
+            {
+              "name": "submit_algo",
+              "line": 897
+            },
+            {
+              "name": "_client_id",
+              "line": 910
+            },
+            {
+              "name": "_target",
+              "line": 917
+            },
+            {
+              "name": "_cancel",
+              "line": 931
+            },
+            {
+              "name": "_cancel_algo",
+              "line": 938
+            },
+            {
+              "name": "cancel_order",
+              "line": 944
+            },
+            {
+              "name": "cancel_algo",
+              "line": 958
+            },
+            {
+              "name": "_amend",
+              "line": 972
+            },
+            {
+              "name": "amend_order",
+              "line": 984
+            },
+            {
+              "name": "_setting",
+              "line": 996
+            },
+            {
+              "name": "set_leverage",
+              "line": 1012
+            },
+            {
+              "name": "set_margin_type",
+              "line": 1024
+            },
+            {
+              "name": "_config",
+              "line": 1036
+            },
+            {
+              "name": "_keys",
+              "line": 1063
+            },
+            {
+              "name": "_read",
+              "line": 1070
+            },
+            {
+              "name": "_find_order",
+              "line": 1093
+            },
+            {
+              "name": "_find_algo",
+              "line": 1100
+            },
+            {
+              "name": "order_by_client_id",
+              "line": 1106
+            },
+            {
+              "name": "algo_by_client_id",
+              "line": 1111
+            },
+            {
+              "name": "working_orders",
+              "line": 1116
+            },
+            {
+              "name": "working_algos",
+              "line": 1129
+            },
+            {
+              "name": "positions",
+              "line": 1142
+            },
+            {
+              "name": "balances",
+              "line": 1168
+            },
+            {
+              "name": "_window",
+              "line": 1214
+            },
+            {
+              "name": "fills_since",
+              "line": 1222
+            },
+            {
+              "name": "orders_since",
+              "line": 1236
+            },
+            {
+              "name": "algos_since",
+              "line": 1250
+            },
+            {
+              "name": "liquidations_since",
+              "line": 1264
+            },
+            {
+              "name": "income_window",
+              "line": 1280
+            },
+            {
+              "name": "symbol_config",
+              "line": 1302
+            },
+            {
+              "name": "account_config",
+              "line": 1309
+            },
+            {
+              "name": "position_mode",
+              "line": 1314
+            },
+            {
+              "name": "asset_mode",
+              "line": 1319
+            },
+            {
+              "name": "trading_status",
+              "line": 1324
+            },
+            {
+              "name": "brackets",
+              "line": 1334
+            },
+            {
+              "name": "commission",
+              "line": 1337
+            },
+            {
+              "name": "funding",
+              "line": 1342
+            },
+            {
+              "name": "events",
+              "line": 1391
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "787037808f0ad3d9e92c42f74b24bc11a9a3f7c0bf86727226b4d211464b8908",
+      "snapshot": "b5.py",
+      "nodes": [
+        {
+          "name": "_scope",
+          "line": 149,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_order",
+          "line": 155,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fill",
+          "line": 205,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_client_id",
+          "line": 230,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_fill_key",
+          "line": 235,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_reproduces",
+          "line": 239,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_Revision",
+          "line": 249,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_Stored",
+          "line": 259,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_Chain",
+          "line": 270,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_Trust",
+          "line": 293,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_Known",
+          "line": 301,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "PaperRepository",
+          "line": 310,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 313
+            },
+            {
+              "name": "native_binding",
+              "line": 363
+            },
+            {
+              "name": "_verify_native_owner",
+              "line": 399
+            },
+            {
+              "name": "_bind_native_owner",
+              "line": 412
+            },
+            {
+              "name": "_current_native_work",
+              "line": 446
+            },
+            {
+              "name": "_verify_native_commit",
+              "line": 466
+            },
+            {
+              "name": "_configuration_read_observation",
+              "line": 492
+            },
+            {
+              "name": "_verify_native_return",
+              "line": 501
+            },
+            {
+              "name": "_retire_native_commit",
+              "line": 533
+            },
+            {
+              "name": "_verify_configuration_commit",
+              "line": 567
+            },
+            {
+              "name": "_publish_native_configuration",
+              "line": 588
+            },
+            {
+              "name": "_publish_native_decision",
+              "line": 704
+            },
+            {
+              "name": "_capture_native_work",
+              "line": 847
+            },
+            {
+              "name": "bind_native_risk",
+              "line": 911
+            },
+            {
+              "name": "risk_publication",
+              "line": 931
+            },
+            {
+              "name": "_home",
+              "line": 943
+            },
+            {
+              "name": "_fingerprint",
+              "line": 951
+            },
+            {
+              "name": "_trusted",
+              "line": 959
+            },
+            {
+              "name": "_reset",
+              "line": 963
+            },
+            {
+              "name": "_scopes",
+              "line": 972
+            },
+            {
+              "name": "_sync",
+              "line": 975
+            },
+            {
+              "name": "_configuration_event",
+              "line": 1002
+            },
+            {
+              "name": "_consume",
+              "line": 1013
+            },
+            {
+              "name": "_stored",
+              "line": 1042
+            },
+            {
+              "name": "_transition_event",
+              "line": 1072
+            },
+            {
+              "name": "_financial_event",
+              "line": 1140
+            },
+            {
+              "name": "_replay_mirrors",
+              "line": 1156
+            },
+            {
+              "name": "_verify_mirrors",
+              "line": 1187
+            },
+            {
+              "name": "_verify_changed",
+              "line": 1213
+            },
+            {
+              "name": "_verify_order",
+              "line": 1223
+            },
+            {
+              "name": "_verify_fill",
+              "line": 1230
+            },
+            {
+              "name": "_rebuild",
+              "line": 1238
+            },
+            {
+              "name": "_saved_at",
+              "line": 1272
+            },
+            {
+              "name": "initialize_native_risk",
+              "line": 1281
+            },
+            {
+              "name": "restore_native_risk",
+              "line": 1390
+            },
+            {
+              "name": "native_risk_source",
+              "line": 1415
+            },
+            {
+              "name": "financial_cut",
+              "line": 1439
+            },
+            {
+              "name": "latest",
+              "line": 1449
+            },
+            {
+              "name": "operation",
+              "line": 1457
+            },
+            {
+              "name": "batches",
+              "line": 1468
+            },
+            {
+              "name": "_lineage",
+              "line": 1493
+            },
+            {
+              "name": "_changes",
+              "line": 1502
+            },
+            {
+              "name": "_apply_order",
+              "line": 1555
+            },
+            {
+              "name": "_storage",
+              "line": 1582
+            },
+            {
+              "name": "_pair_native_economic",
+              "line": 1613
+            },
+            {
+              "name": "_commit_pending",
+              "line": 1619
+            },
+            {
+              "name": "commit",
+              "line": 1696
+            },
+            {
+              "name": "cursor",
+              "line": 1724
+            },
+            {
+              "name": "acknowledge",
+              "line": 1727
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "3c84814658cbb61d674b573679ca2850f4300b3abe924f5431d984aa5784e3bf",
+      "snapshot": "b6.py",
+      "nodes": [
+        {
+          "name": "_settings",
+          "line": 42,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_require_off_loop",
+          "line": 57,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "ConfigurationGeneration",
+          "line": 67,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "ExecutionStoreRuntime",
+          "line": 83,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "startup_refusals",
+              "line": 94
+            },
+            {
+              "name": "__init__",
+              "line": 105
+            },
+            {
+              "name": "_core_owner",
+              "line": 122
+            },
+            {
+              "name": "core_writer",
+              "line": 128
+            },
+            {
+              "name": "_make_store",
+              "line": 136
+            },
+            {
+              "name": "_grade",
+              "line": 143
+            },
+            {
+              "name": "startup_call",
+              "line": 148
+            },
+            {
+              "name": "configuration_generation",
+              "line": 193
+            },
+            {
+              "name": "_generation_current",
+              "line": 219
+            },
+            {
+              "name": "observe_configuration",
+              "line": 229
+            },
+            {
+              "name": "open_paper_repository",
+              "line": 264
+            },
+            {
+              "name": "open_writer",
+              "line": 307
+            },
+            {
+              "name": "open_paper",
+              "line": 337
+            },
+            {
+              "name": "grade",
+              "line": 366
+            },
+            {
+              "name": "core_schema_fact",
+              "line": 370
+            },
+            {
+              "name": "paper_schema_fact",
+              "line": 374
+            },
+            {
+              "name": "market_schema_fact",
+              "line": 379
+            },
+            {
+              "name": "amendments",
+              "line": 385
+            },
+            {
+              "name": "journal",
+              "line": 390
+            },
+            {
+              "name": "intents",
+              "line": 395
+            },
+            {
+              "name": "risk",
+              "line": 400
+            },
+            {
+              "name": "risk_audit",
+              "line": 405
+            },
+            {
+              "name": "portfolio",
+              "line": 410
+            },
+            {
+              "name": "reconciliation",
+              "line": 415
+            },
+            {
+              "name": "outbox",
+              "line": 420
+            },
+            {
+              "name": "close",
+              "line": 424
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028",
+      "snapshot": "b7.py",
+      "nodes": [
+        {
+          "name": "_StorePaperOrigin",
+          "line": 47,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_StoreOpenRequest",
+          "line": 55,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "_make_store_paper_origin",
+          "line": 62,
+          "kind": "FunctionDef",
+          "methods": []
+        },
+        {
+          "name": "_Outcome",
+          "line": 124,
+          "kind": "ClassDef",
+          "methods": []
+        },
+        {
+          "name": "NativePaperRuntime",
+          "line": 131,
+          "kind": "ClassDef",
+          "methods": [
+            {
+              "name": "__init__",
+              "line": 134
+            },
+            {
+              "name": "_retain",
+              "line": 210
+            },
+            {
+              "name": "require_current_metadata",
+              "line": 225
+            },
+            {
+              "name": "require_started_repository",
+              "line": 260
+            },
+            {
+              "name": "require_configuration_store",
+              "line": 268
+            },
+            {
+              "name": "require_opened_configuration_store",
+              "line": 282
+            },
+            {
+              "name": "_current",
+              "line": 287
+            },
+            {
+              "name": "start",
+              "line": 292
+            },
+            {
+              "name": "_observe",
+              "line": 392
+            },
+            {
+              "name": "_run",
+              "line": 430
+            },
+            {
+              "name": "_publish",
+              "line": 438
+            },
+            {
+              "name": "_publish_configuration",
+              "line": 466
+            },
+            {
+              "name": "_capture",
+              "line": 490
+            },
+            {
+              "name": "_withdraw",
+              "line": 514
+            },
+            {
+              "name": "_begin_retirement",
+              "line": 523
+            },
+            {
+              "name": "_observed_retirement",
+              "line": 529
+            },
+            {
+              "name": "_retire",
+              "line": 540
+            },
+            {
+              "name": "close",
+              "line": 562
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "preserve": [
+    "all existing legacy funded serialization/math/control goals",
+    "original cash_terms seed-once and per-core bookkeeping base delta reference",
+    "no per-symbol capital seed or selected leverage at flat boot",
+    "original _booking/_fill and complete fee/partial fill pool conservation",
+    "one actual PaperWriter/FULL/physical receipt, no new cache/ledger/observer truth",
+    "no CoreWriter blocking read under PaperFULL"
+  ]
+}

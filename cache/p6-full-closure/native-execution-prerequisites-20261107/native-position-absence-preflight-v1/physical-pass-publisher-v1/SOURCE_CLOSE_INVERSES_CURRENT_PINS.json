@@ -1,0 +1,19 @@
+{
+  "grade": "WHOLE_MODULE_EXACT_INVERSES_SOURCE_ONLY_NOT_BEHAVIOUR_OR_NATIVE",
+  "base": "910d2fd4d",
+  "modules": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "whole_module_inverse_exact": true,
+      "old_ast_sha256": "832ed9ef58371a9ecc923f9704ef10fafa277d1aaf954c5798b91ec668376b13",
+      "source_sha256": "9060eadf6ec6acee0ec15c43d8171b07e75f4329901694d18297a5aba97480da",
+      "current_ast_sha256": "65ddef2feec860cde766e9e45d84ad559bbd56848392ef77731d29585411ade8"
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "whole_module_inverse_exact": true,
+      "old_ast_sha256": "2819fcca1293e12ed39dccb3bc1a63d9beded9351d01c12dba1a744d983bf244",
+      "source_sha256": "1830734aace9d12b892fde08108bdb1bf2859cb593f973457bd5aa64f4ce10ee",
+      "current_ast_sha256": "1a36cf9af32d172c8f0cd6a016b44df530cf4a8cb3f6c135140c77dac604ace0"
+    }
+  },
+  "qualification": "Original inverse fd4fe4f passed before final formatting/standalonehas_closes predicates and newparentoutbox checks. Finaladded close-only predicates invertbyremovinghas_closes; allnewparenthelpers are removedasnewnodes. A fresh full inverse is stillrequired ifanyoriginalhunk changes; currentunleasednamednode pass repeated below."
+}

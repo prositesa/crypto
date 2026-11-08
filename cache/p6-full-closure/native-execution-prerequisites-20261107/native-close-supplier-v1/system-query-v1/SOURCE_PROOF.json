@@ -1,0 +1,51 @@
+{
+  "base": "76dc0bd6d",
+  "grade": "SOURCE_WIP_NATIVE_UNRUN",
+  "files": {
+    "src/trader/store/journal_db.py": "1b9183760c231949538638cfbf3fdbf42f7cd3ea424a709cdd7f4eb83d1ff096",
+    "src/trader/sys/service/oms_runtime.py": "8b0605d05149b6466da07e67528ff3db1cab6c1e015019bf6339fa351677f9cc",
+    "src/trader/execution/oms.py": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411",
+    "src/trader/store/repos/system_orders.py": "fe24d4e270baf2eed802c88151423a6c15dc67361aca04222fbee99f1dd3ecce",
+    "src/trader/sys/service/system_query.py": "1f889e75a9d4a9616e14353c2d0b908c365cec191f791535a0fcc8b0ac523a7e",
+    "tests/unit/store/test_system_order_snapshots.py": "9ab9de8066c8046bf911c0749e4e8da7f1b7e6d981b2d91cc32eda476df7bd16",
+    "tests/unit/execution/test_system_query_publication.py": "b7cac34afaa4f785a5360c7a5b5f4587f89e190547a0d94ac4e741270eb3ce91",
+    "tests/unit/service/test_native_system_query.py": "876d118cfeb1790357c4a52999b8c8638d8596f21758e7b20cfce508bae308b7"
+  },
+  "inverse": {
+    "src/trader/store/journal_db.py": {
+      "all_old_named_nodes_present": true,
+      "all_other_old_named_nodes_exact": true,
+      "declared_branch_or_private_type_inverse_exact": [
+        "DbJournal.__init__",
+        "DbJournal.close_pending",
+        "DbJournal.mark_sent_pending",
+        "DbJournal.reserve_pending"
+      ]
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "all_old_named_nodes_present": true,
+      "all_other_old_named_nodes_exact": true,
+      "declared_branch_or_private_type_inverse_exact": [
+        "AsyncOmsRuntime.bind_engine"
+      ]
+    },
+    "src/trader/execution/oms.py": {
+      "all_old_named_nodes_present": true,
+      "all_other_old_named_nodes_exact": true,
+      "declared_branch_or_private_type_inverse_exact": [
+        "NativeReconPreparation.__init__",
+        "OMS._query_data_pending",
+        "OMS.prepare_reconciliation",
+        "OMS.reconciliation_pending",
+        "_query_preparation_hash"
+      ]
+    }
+  },
+  "literal_native_cases": 11,
+  "native": "UNRUN_ALL_DOCKER_HOLD_TRAIN8B",
+  "open": [
+    "Original Source context issuer/validator and same retained inventory/physical consumer owned Recon",
+    "Actual nonzero financial FULL native controls unrun; SQL receiver is explicit controlled DATA composition, not Source",
+    "Current default pregate, architecture/import checks and authoritative native/gates pending"
+  ]
+}

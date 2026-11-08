@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-08T07:23:46.334216+00:00",
+  "grade": "CLOSED_0_BLOCKING_FINDINGS_ISOLATED_SOURCE_ONLY",
+  "author": "78ca314b7dd132216f29824f29e3ff320c4a9e54",
+  "baseline": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-profile-native31-codec",
+  "patch_sha256": "d1740c34fc6795920ff442ddccb85b68d66e58bd286ede935175bc08a63b8589",
+  "exact_author_files": {
+    "src/trader/sys/service/paper_configuration.py": "662848236d1fe10f04e8f0146973b23dca1781bcfe021feb3d26c9f451d180ff",
+    "src/trader/sys/service/paper_profiles.py": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+    "tests/unit/service/test_paper_profiles.py": "475408b05c9b72a9c793ab484fa19a540b4ab3e4f564c8869961d1c00e77dfbc"
+  },
+  "old_test_nodes_exact": 15,
+  "new_causal_tests": 1,
+  "review": [
+    "Original Registry adapter dump/parse typed value codec is preserved inside opaque canonical name/type envelope",
+    "Only new profile config identity sites changed; original financial float guards still reject, no str(float) or Domain codec changes",
+    "Native configuration current/comparison uses same deterministic helper; actual original Core load remains required",
+    "Prior original30 function/control/payload/wait nodes exact; financial WIP b951 source excluded from this isolated review copy"
+  ],
+  "native": "All31 UNRUN after measured RED1/29UNRUN; currentPG then router after Recon22",
+  "phase_acceptance": false
+}

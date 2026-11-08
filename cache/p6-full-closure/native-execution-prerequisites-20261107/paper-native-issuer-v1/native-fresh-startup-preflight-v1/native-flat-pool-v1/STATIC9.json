@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-08T07:05:34.877047+00:00",
+  "scope": [
+    "src/trader_domain/paper_native_flat.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/paper_ports.py",
+    "src/trader_domain/paper_financial.py",
+    "src/trader/adapters/paper/settings.py",
+    "src/trader/adapters/paper/venue.py",
+    "src/trader/adapters/paper/state.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/sim/test_native_allocation.py"
+  ],
+  "results": [
+    {
+      "check": "imports",
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "native": 0,
+  "grade": "WIP_STATIC_ONLY"
+}

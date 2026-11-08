@@ -1,0 +1,196 @@
+diff --git a/src/trader/sys/service/paper_configuration.py b/src/trader/sys/service/paper_configuration.py
+index 46a4ba9fd..cee898f40 100644
+--- a/src/trader/sys/service/paper_configuration.py
++++ b/src/trader/sys/service/paper_configuration.py
+@@ -19,7 +19,9 @@ from trader.admin.ctl.virtual_account import (
+     _LOCAL_METHODS,
+     _NativePaperConfiguration,
+ )
++from trader.config.keys import default_registry
+ from trader.config.rows import ConfigRow
++from trader.config.settings import Settings
+ from trader.risk.paper_config import PaperConfigurationUnavailable
+ from trader.store.audit_db import AuditHead, AuditLog
+ from trader.store.repos.configuration import NativeConfigurationRepository
+@@ -41,12 +43,10 @@ from trader_domain.paper_config import (
+     paper_fee_selection_record,
+ )
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_records import plain_object
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+ 
+-    from trader.config.settings import Settings
+     from trader.risk.native_paper import NativePaperRiskRepository
+     from trader.store.connection import WriterConnection
+     from trader.store.writer_thread import WriterThread
+@@ -71,6 +71,29 @@ _PROFILE_SEED = cast(
+ )
+ 
+ 
++def _settings_value_identity(settings: Settings) -> bytes:
++    """Canonical envelope of the ORIGINAL registry value-codec bytes.
++
++    Settings include legitimate nonfinancial floats as well as strict Decimal,
++    enum and sequence keys. They are not Risk record values. Retain each key's
++    original typed JSON codec, then hash its opaque text and type name; no float
++    is passed to the financial canonicalizer or converted by a new codec here.
++    """
++    if type(settings) is not Settings:
++        raise TypeError("original Settings required for configuration identity")
++    registry = default_registry()
++    values: dict[str, tuple[str, str]] = {}
++    for name, value in sorted(settings.values.items()):
++        key = registry.resolve(name)
++        raw = registry.adapter(key).dump_json(value, round_trip=True, warnings="error")
++        text = raw.decode("utf-8")
++        restored = registry.parse_value(key, text)
++        if type(restored) is not type(value) or restored != value:
++            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_CODEC_CHANGED")
++        values[name] = key.type_name, text
++    return canonical_bytes(values)
++
++
+ @dataclass(frozen=True, slots=True)
+ class PaperBootstrapProfileData:
+     """Original Core-load DATA for comparison before Risk exists; no activation."""
+@@ -243,7 +266,7 @@ class NativePaperConfiguration:
+             origin.generation,
+             origin.audit_head,
+             origin.rows,
+-            canonical_bytes(plain_object(dict(origin.settings.values))),
++            _SETTINGS_VALUE_IDENTITY(origin.settings),
+             canonical_bytes(dict(origin.settings.versions)),
+             origin.publication_inputs,
+             _PROFILE_SEED(origin.settings, origin.compiled.rows, RiskBook.PAPER),
+@@ -405,3 +428,4 @@ _NATIVE_CONFIGURATION_COMPOSITION = MappingProxyType(
+ # Freeze at the defining module's completed trusted load. A later consumer must
+ # not authenticate a replacement by reading the then-current class attribute.
+ _BOOTSTRAP_PROFILE_DATA = NativePaperConfiguration.bootstrap_profile_data
++_SETTINGS_VALUE_IDENTITY = _settings_value_identity
+diff --git a/src/trader/sys/service/paper_profiles.py b/src/trader/sys/service/paper_profiles.py
+index b586a049f..77b70e310 100644
+--- a/src/trader/sys/service/paper_profiles.py
++++ b/src/trader/sys/service/paper_profiles.py
+@@ -48,6 +48,7 @@ from trader.store.runtime import (
+ )
+ from trader.sys.service.paper_configuration import (
+     _BOOTSTRAP_PROFILE_DATA,
++    _SETTINGS_VALUE_IDENTITY,
+     NativePaperConfiguration,
+     PaperBootstrapProfileData,
+ )
+@@ -64,7 +65,6 @@ from trader_domain.paper_config import (
+ )
+ from trader_domain.risk_inputs import synthetic_paper_table
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_records import plain_object
+ from trader_domain.venue_models import (
+     AckSemantics,
+     CapabilityStatus,
+@@ -213,7 +213,7 @@ class NativePaperProfileInputs:
+                 before,
+                 head,
+                 rows,
+-                canonical_bytes(plain_object(dict(compiled.settings.values))),
++                _SETTINGS_VALUE_IDENTITY(compiled.settings),
+                 canonical_bytes(dict(compiled.settings.versions)),
+                 (
+                     canonical_bytes(paper_fee_selection_record(compiled.selection)),
+@@ -242,7 +242,7 @@ class NativePaperProfileInputs:
+             or compiled.bundle is not None
+             or compiled.account is not None
+             or compiled.genesis is not None
+-            or canonical_bytes(plain_object(dict(compiled.settings.values))) != data.settings_values
++            or _SETTINGS_VALUE_IDENTITY(compiled.settings) != data.settings_values
+             or canonical_bytes(dict(compiled.settings.versions)) != data.settings_versions
+             or canonical_bytes(paper_fee_selection_record(compiled.selection))
+             != data.publication_inputs[0]
+diff --git a/tests/unit/service/test_paper_profiles.py b/tests/unit/service/test_paper_profiles.py
+index 40a1d7687..59898bdcb 100644
+--- a/tests/unit/service/test_paper_profiles.py
++++ b/tests/unit/service/test_paper_profiles.py
+@@ -34,7 +34,7 @@ from tests.unit.service.test_paper_runtime import (
+ from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
+ from tests.unit.store.test_native_configuration import _seed_data
+ from trader.adapters.paper.settings import PaperCapital
+-from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE
++from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, default_registry
+ from trader.config.rows import ConfigRow
+ from trader.config.settings import Settings, build_settings
+ from trader.risk.paper_config import PaperConfigurationUnavailable
+@@ -43,19 +43,24 @@ from trader.store.connection import WriterConnection
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
+-from trader.sys.service.paper_configuration import NativePaperConfiguration
++from trader.sys.service.paper_configuration import (
++    _SETTINGS_VALUE_IDENTITY,
++    NativePaperConfiguration,
++)
+ from trader.sys.service.paper_profiles import (
+     NativePaperProfileInputs,
+     load_native_paper_profile_inputs,
+     native_usdm_paper_profile,
+ )
+ from trader.sys.service.paper_runtime import NativePaperRuntime
++from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_S, Clock, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+ from trader_domain.market_ports import MarketRestError
+ from trader_domain.risk_intent import OrderKind, RiskBook
++from trader_domain.risk_records import plain
+ from trader_domain.venue_core import VenueCore
+ from trader_domain.venue_models import OrderRequest, RespType, StpMode
+ from trader_domain.venues import InstrumentKey
+@@ -98,6 +103,47 @@ def _public_market(world: NativeWorld) -> None:
+     run_async(world.bundle.metered_rest.fetch_server_time())
+ 
+ 
++def test_actual_mixed_core_configuration_uses_original_value_codecs_without_float_hashing(
++    tmp_path: Path,
++) -> None:
++    world = native_world()
++    configured = row(PAPER_FEE_MAKER_RATE, '"0.0003"')
++    with _core(tmp_path, world.clock, (configured,)) as (settings, store):
++        assert {bool, int, float, str, Decimal}.issubset(
++            {type(value) for value in settings.values.values()}
++        )
++        assert any(type(value) is float and value == 0.5 for value in settings.values.values())
++        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
++        loan.check_current(deadline_ns=_deadline(world.clock))
++        encoded = _SETTINGS_VALUE_IDENTITY(settings)
++        envelope = loads_strict(encoded)
++        assert isinstance(envelope, dict)
++        assert set(envelope) == set(settings.values)
++        registry = default_registry()
++        for name, record in envelope.items():
++            assert isinstance(name, str)
++            assert isinstance(record, list)
++            assert len(record) == 2
++            key = registry.resolve(name)
++            assert record[0] == key.type_name
++            text = record[1]
++            assert isinstance(text, str)
++            restored = registry.parse_value(key, text)
++            assert type(restored) is type(settings.values[name])
++            assert restored == settings.values[name]
++        assert envelope[PAPER_FEE_MAKER_RATE.name][1] == '"0.0003"'
++        assert encoded == _SETTINGS_VALUE_IDENTITY(settings)
++        assert (
++            loan.fee_selection(deadline_ns=_deadline(world.clock)).maker_origin.source
++            == "CONFIG_ROW"
++        )
++        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()
++    with pytest.raises(TypeError, match="float"):
++        plain(0.5)
++    with pytest.raises(CanonicalJsonError, match="float"):
++        canonical_bytes(0.5)
++
++
+ def test_original_core_load_selects_owned_profile_for_original_venue_core(tmp_path: Path) -> None:
+     world = native_world()
+     _public_market(world)

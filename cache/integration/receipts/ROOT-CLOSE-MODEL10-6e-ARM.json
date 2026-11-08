@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-close-model10-6e",
+ "label": "ROOT-CLOSE-MODEL10-6e-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-CLOSE-MODEL10-6e-ARM",
+  "--",
+  "-x",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[neutral]",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[single]",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[chain]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[missing_row]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[ledger_donation]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[foreign_context]",
+  "tests/unit/execution/test_native_trade_close.py::test_foreign_task_cannot_borrow_original_model_parent_or_release_its_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_copied_wrapper_and_partial_model_successor_do_not_retire_original_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_same_original_reducing_fills_are_staged_before_original_flat_reconcile"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:11:35Z",
+  "head": "6e6032fa449b1f6cee2f567a09b5a181cf0c58cf",
+  "tree": "42ffc688098e17490ab72e6d9c6ffaa82480c882",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "6efa1b207be1b823dc8690e8d1067e9ae5ab14686d2ac309de5be9daa7f6445c"
+ },
+ "after": {
+  "utc": "2026-11-08T07:12:06Z",
+  "head": "6e6032fa449b1f6cee2f567a09b5a181cf0c58cf",
+  "tree": "42ffc688098e17490ab72e6d9c6ffaa82480c882",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "6efa1b207be1b823dc8690e8d1067e9ae5ab14686d2ac309de5be9daa7f6445c"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+  "RED ROOT-CLOSE-MODEL10-6e-ARM: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 2}; .cache/linux-gate/ROOT-CLOSE-MODEL10-6e-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

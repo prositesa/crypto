@@ -1,0 +1,32 @@
+437, in _collect_native_full_physical
+    |     return await jobs._collect()
+    |            ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/retained_job.py", line 86, in _collect
+    |     result = await asyncio.shield(bridge)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/sys/service/retained_job.py", line 57, in _run
+    |     return operation()
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 4050, in _commit_full_owned
+    |     result = self._repository.commit_reconciliation(preparation.prepared, binding)
+    |   File "/work/src/trader/risk/durable_repository.py", line 1122, in commit_reconciliation
+    |     outcome.publish(before, tuple(candidates), prepared)
+    |     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/risk/durable_repository.py", line 517, in publish
+    |     raise AuditWriteError("native FULL reconciliation Store did not commit") from exc
+    | trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 11.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T07:12:19.887233+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 219840, "steps": {"snapshot": {"exit": 0, "seconds": 52.6, "tail": "{\"files\": 2512, \"directories\": 203, \"skipped\": 0}", "files": 2512, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 14.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]", "kind": "failed", "fingerprint": "416db19ac6870ad2b6699e9deead56537f2b7be9189181a43b301907c212cbdc", "lines": ["E           trader.store.repos.base.RepositoryConflictError: RECON_POSITIONS_INPUT_REFUSED", "E           trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]
+RED SOURCE-CLOSE22-16c7c: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 16c7c7c95 SOURCE-CLOSE22-16c7c

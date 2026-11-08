@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-CLOSE22-16c7c",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-CLOSE22-16c7c",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+  "tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard]",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:12:07Z",
+  "head": "16c7c7c95373ed2804c4ebdfa7e962a54599ab09",
+  "tree": "0b7a1a8be4907f54605602969f904b96aaaec0e9",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "a1bde7f3f995892ef705b4af6cc85338f377adf812ac3f4fcf763de8d20f9222"
+ },
+ "after": {
+  "utc": "2026-11-08T07:13:31Z",
+  "head": "16c7c7c95373ed2804c4ebdfa7e962a54599ab09",
+  "tree": "0b7a1a8be4907f54605602969f904b96aaaec0e9",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "a1bde7f3f995892ef705b4af6cc85338f377adf812ac3f4fcf763de8d20f9222"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+  "RED SOURCE-CLOSE22-16c7c: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

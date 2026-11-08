@@ -1,0 +1,28 @@
+{
+  "utc": "2026-11-08T07:01:15.866386+00:00",
+  "status": "MERGE_ACK_EXACT_HEADS_AFTER_FULL_GATE",
+  "heads": {
+    "119": "754353e3a5472f60cef65b3acce8704f65d11165",
+    "151": "5267b46ee7c42fa9c2c074c786e69e1be9c60790",
+    "152": "0957a7ae5d71803b80798ad12d191be2e4527437",
+    "161": "1f93b15030cccb82c4adf0697a03daeb56a76a32"
+  },
+  "review_sha256": "39b1c68745ff82ef8e1d772e7a395097643e69f86aee18a04a1b6b3beb2e7275",
+  "full_receipt_sha256": "8ebfdfe5c6ff5fa9ed32e15f87c08dfde14d2e5f19ceb2cbd976e53e6adc376b",
+  "summary_sha256": "704c58e698f0b7f207ab126fce7f1b5088b80a797681f31bb7f30d645e161078",
+  "counts": {
+    "pytest-B": {
+      "passed": 50403,
+      "skipped": 1
+    },
+    "pytest-A": {
+      "passed": 50403,
+      "skipped": 1
+    }
+  },
+  "conditions": [
+    "Ordinary carrier merge only after main docs merge has non-doc tree equality to tested source",
+    "Verify match-head and actual merged main tree; no phase acceptance implied"
+  ],
+  "phase_acceptance": false
+}

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-market-quantity",
+ "label": "ROOT-QUANTITY15-336",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-QUANTITY15-336",
+  "--",
+  "-x",
+  "tests/unit/sim/test_venue_core.py::test_market_quantity_bound_does_not_clamp_a_valid_limit_order",
+  "tests/unit/sim/test_venue_core.py::test_market_quantity_inclusive_upper_boundary_uses_the_original_fill_model",
+  "tests/unit/sim/test_venue_core.py::test_market_minimum_and_step_refuse_before_any_order_or_money_effect",
+  "tests/unit/sim/test_venue_core.py::test_market_filters_do_not_remove_the_original_general_lot_rules",
+  "tests/unit/sim/test_venue_profile.py::test_legacy_profile_wire_bytes_omit_unprovided_market_filters",
+  "tests/unit/sim/test_venue_profile.py::test_market_filters_require_the_complete_original_triple",
+  "tests/unit/sim/test_venue_profile.py::test_market_filter_bounds_are_ordered_without_rewriting_general_limits",
+  "tests/unit/sim/test_venue_profile.py::test_inverse_market_filter_step_is_native_integer_contracts",
+  "tests/unit/sim/test_venue_profile.py::test_zero_market_step_is_not_replaced_with_an_invented_quantity_rule",
+  "tests/unit/sim/test_venue_profile.py::test_explicit_market_filter_decimal_lexemes_survive_the_original_codec"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:16:48Z",
+  "head": "0bea61288b9f24c831eb9bdff61aecaa7efaed33",
+  "tree": "c1be0ae112a0d2b091a42665284287a97967157e",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "48a2a803f8a2569d4305987c19b97d0d3fd5bea349b17e92ebab37d211bf0355"
+ },
+ "after": {
+  "utc": "2026-11-08T07:17:33Z",
+  "head": "0bea61288b9f24c831eb9bdff61aecaa7efaed33",
+  "tree": "c1be0ae112a0d2b091a42665284287a97967157e",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "48a2a803f8a2569d4305987c19b97d0d3fd5bea349b17e92ebab37d211bf0355"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-QUANTITY15-336: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

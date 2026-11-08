@@ -1,0 +1,17 @@
+{
+  "incoming": "9689076a14f69e57e8ad6d29f17c41a1939ae59a",
+  "grade": "ORDINARY_EXISTING_SUPPLIER_INTEGRATION_NOT_NATIVE_ACCEPTANCE",
+  "cause_sha256": "a74521703fdb58806f20755465d482e15328ae66c5ace1e8c3c54e81d1f79746",
+  "incoming_byte_exact": {
+    "src/trader/store/repos/recon_positions.py": "607e63911872e52f8acebb5d5478bc0e3dbaf9ac8487863b7b26bb05b0ecd511",
+    "tests/unit/store/test_native_recon_positions.py": "11467e7d35c45d2769b0507d48963908e073c38eb2726337258c77f46f68d9e3"
+  },
+  "own_source_receiver_exact": {
+    "src/trader/sys/service/recon_runtime.py": "9060eadf6ec6acee0ec15c43d8171b07e75f4329901694d18297a5aba97480da",
+    "src/trader/store/repos/recon_runtime.py": "1830734aace9d12b892fde08108bdb1bf2859cb593f973457bd5aa64f4ce10ee",
+    "tests/unit/service/test_native_recon_absence_receiver.py": "471a28aec20d8d779d0c58c957257d77590e4fe46765fb3c2256693ce16c317e",
+    "tests/unit/service/test_native_recon_close_receiver.py": "6449be98bebcaf890a0289574d949a97fb2ef9c41af09879af93ffb00508b0fa"
+  },
+  "conflicts": "AGENTS/HF only, all1/2/3stages retained REPORTED9689_CONFLICTS.json",
+  "native": "Original16cRED held; correctedfailed1+21UNRUN futureROUTER legB aftercurrentPG; noDocker/new27replay"
+}

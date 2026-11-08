@@ -1,0 +1,28 @@
+{
+  "head": "f760f6fa897fba498129bbdf9e6b120a66c7f748",
+  "tree": "b972ebc68d080a9ccf0176c91ec24b0e1fe2ddf4",
+  "status": "",
+  "docker": "29.9.2",
+  "busy": [],
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-CLOSE22-f760f",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-CLOSE22-f760f",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+    "tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard]",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]"
+  ]
+}

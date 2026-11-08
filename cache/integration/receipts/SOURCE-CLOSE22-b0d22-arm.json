@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-CLOSE22-b0d22-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SOURCE-CLOSE22-b0d22-arm",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+  "tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard]",
+  "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:29:08Z",
+  "head": "b0d22078fe7f11d7626d2a78fea94b3aa5086af8",
+  "tree": "f44fcac1a8a579d73020645d7baa8c170b5ee53e",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "f503003a5d5f43e2ea5cb710dd41cba628364d62e17b10a3d07104984ab0f9c0"
+ },
+ "after": {
+  "utc": "2026-11-08T07:39:21Z",
+  "head": "b0d22078fe7f11d7626d2a78fea94b3aa5086af8",
+  "tree": "f44fcac1a8a579d73020645d7baa8c170b5ee53e",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "f503003a5d5f43e2ea5cb710dd41cba628364d62e17b10a3d07104984ab0f9c0"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SOURCE-CLOSE22-b0d22-arm: router pytest-B: strict checks passed; pytest-B {'passed': 22}; .cache/linux-gate/SOURCE-CLOSE22-b0d22-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

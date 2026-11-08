@@ -1,0 +1,30 @@
+{
+  "head": "b0d22078fe7f11d7626d2a78fea94b3aa5086af8",
+  "tree": "f44fcac1a8a579d73020645d7baa8c170b5ee53e",
+  "status": "",
+  "router": "trader-test / 172.31.0.3",
+  "machine": "aarch64",
+  "python": "Python 3.14.8",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-CLOSE22-b0d22-arm",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "SOURCE-CLOSE22-b0d22-arm",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+    "tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard]",
+    "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]"
+  ],
+  "defaultPG_qualification": "BASELINE_DOC_ONLY_INPUT_EQUIVALENCE"
+}

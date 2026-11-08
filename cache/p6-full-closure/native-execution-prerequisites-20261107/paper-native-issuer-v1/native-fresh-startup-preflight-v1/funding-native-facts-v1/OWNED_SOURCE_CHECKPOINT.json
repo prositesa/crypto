@@ -1,0 +1,228 @@
+{
+  "utc": "2026-11-08T07:42:32.417503+00:00",
+  "grade": "SOURCE_WIP_CANDIDATE_STATIC_ONLY_NO_HEALTHY_FUNDING_NATIVE",
+  "parent": "33e10e2d7d9b4448932bbae15aa45dc32d088838",
+  "files": {
+    "src/trader_domain/usdm_funding_history.py": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+    "src/trader/adapters/binance/funding_budget.py": "81f262193e3e3a909e6adc9d5fdbf71608c1b507eb0309d763f6ce6fca860900",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader/adapters/binance/parse_market_rest.py": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+    "src/trader/adapters/binance/client.py": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "6ac0553f4b06912f8e3ffeb51de3edd2ab9d289cc46b6cc8486ff391a3fbbd12",
+    "src/trader/admin/ctl/market_source.py": "fc72b7fb5f647085f871793123a373550bfa36bd1636e2b045ab766ab48ab15a",
+    "src/trader/admin/ctl/clock_service.py": "8e863cd5d1706c69ad32e61a1673a816dcd1be73c184df53812978a41f0f8c11",
+    "src/trader/sys/service/paper_funding.py": "02bdf8b09e63a73dba06781ebe07ac748f6f1ddb7df24bd67dc21d5ab292c89f",
+    "tests/unit/domain/test_usdm_funding_history.py": "9f8df043a31a9ce100692638af44c30b7a226f689131aa3592ad8fc8514cad49",
+    "tests/unit/binance_market/test_usdm_funding_history.py": "7ce51d3b925cc3228c4943e15552706d3a634f42ffb2049871fa6ebfa777a9ed",
+    "tests/unit/service/test_paper_funding.py": "b98e3fc5db29d24792f4ad87bce7aa0f383c4c6a52981b60ed40b5e4e5bafc34"
+  },
+  "static_checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py",
+        "tests/unit/service/test_paper_funding.py"
+      ],
+      "exit": 0,
+      "log_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py",
+        "tests/unit/service/test_paper_funding.py"
+      ],
+      "exit": 0,
+      "log_sha256": "689ce80a1676de4e0ad2502483bf02ffa7a507b60a05443f2d580753716ea2e1"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py",
+        "tests/unit/service/test_paper_funding.py"
+      ],
+      "exit": 0,
+      "log_sha256": "a3aaf5f81b19b41bca4db48201304558d1f7ca3800bae38ee86392e044969fad"
+    }
+  ],
+  "whole_original_prefixes": {
+    "src/trader/adapters/binance/client.py": {
+      "whole_old_AST_prefix_exact": true,
+      "new_EOF_assignments": 1,
+      "source_sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45"
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "whole_old_AST_prefix_exact": true,
+      "new_EOF_assignments": 1,
+      "source_sha256": "6ac0553f4b06912f8e3ffeb51de3edd2ab9d289cc46b6cc8486ff391a3fbbd12"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "whole_old_AST_prefix_exact": true,
+      "new_EOF_assignments": 1,
+      "source_sha256": "fc72b7fb5f647085f871793123a373550bfa36bd1636e2b045ab766ab48ab15a"
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "whole_old_AST_prefix_exact": true,
+      "new_EOF_assignments": 1,
+      "source_sha256": "8e863cd5d1706c69ad32e61a1673a816dcd1be73c184df53812978a41f0f8c11"
+    }
+  },
+  "older_original_method_proof": "PUBLIC_DATA_CHECKPOINT.json e817 reused, old financial/COIN/market methods unchanged",
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_quota_is_per_actual_shared_budget_not_one_client_or_global_wallet",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_bad_local_query_does_not_consume_either_budget",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_original_status_header_effects_precede_missing_body_metadata",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_whole_page_refuses_wrong_instrument_or_float_without_partial_result",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_cancelled_original_request_keeps_shared_admission_and_does_not_retry",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_public_owner_binds_once_across_close_and_reinitialization",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_equal_shell_cannot_borrow_actual_owner_registry",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_instance_still_requires_the_consumers_exact_source_and_key_census",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_defining_original_method_replacement_refuses_before_an_unavailable_clock",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_public_data_cut_has_no_original_issuance_even_with_an_actual_owner",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_unknown_or_non_native_freshness_is_never_a_default",
+      "cases": 4
+    }
+  ],
+  "new_cases": 37,
+  "native": "ALL37 UNRUN: 25DATA/pipeline/quota +12 genuine-unstarted-production-owner/custody only; actual I/O paired positive/period/clock/cancellation controls still absent",
+  "new_owner_ABI": [
+    "NativePaperFunding(actualSource,exactKeys)",
+    "async refresh(key,deadline_ns,max_age_ns)",
+    "capture(max_age_ns)->NativePaperFundingCut(utc_ns,mono_ns,forecasts)",
+    "require_source(actualSource,exactKeys)",
+    "validate(actualIssuedCut,max_age_ns)",
+    "close()"
+  ],
+  "source_guards": [
+    "Defining original unsigned ReadClient/shared-clock HTTPX2/Source root/Clock graph",
+    "Actual private published instrument/live connection/unclosed lineage and raw-hub equality at same retained actual root",
+    "Only STREAM estimate versus separate observed two Regular settlements; observed cadence equality, missing/Special/REST/stale/boundary held",
+    "One actual owned bracket/source root cut all forecasts; original raw mark/history times retained, no arbitrary caller cut/DTO issuance",
+    "Weak identity originalcut registry, expectedsource/key binding, once-lifetime constructor tombstone acrossclose/reinit"
+  ],
+  "source_review_finding_before_fix": {
+    "file": "CTOR_REPLAY_SOURCE_FINDING.json",
+    "sha256": "af1a917c0d3645f7868ed726e754ca72803e46be7ed237d4f4ef22a9a4c3e6e6",
+    "native_before": "NOT_RUN source-only finding, no inventedRED"
+  },
+  "limitations": [
+    "Only crypto USD-M USDT public facts currently supported; no dated/TradFi/otherfunded wallet default",
+    "Actual native healthy pair/refresh, foreign clock/copy-cut/late cancel/period/restart/budget/currentSource controls and integrated financial producer still OPEN",
+    "Current defaultPG/independent integrated review/fullgate/verifiedmerge/deploy/5/6 acceptance OPEN"
+  ],
+  "primary_sources": [
+    "https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market",
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+    "https://www.binance.com/en/support/faq/detail/360033525031"
+  ]
+}

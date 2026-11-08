@@ -1,0 +1,156 @@
+{
+  "utc": "2026-11-08T07:10:46.585962+00:00",
+  "grade": "WIP_PUBLIC_DATA_SOURCE_STATIC_ONLY_NOT_NATIVE_ISSUER",
+  "base": "a00ef191996a5a9616ebb46462e03cf6e08be80a",
+  "files": {
+    "src/trader_domain/usdm_funding_history.py": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+    "src/trader/adapters/binance/funding_budget.py": "81f262193e3e3a909e6adc9d5fdbf71608c1b507eb0309d763f6ce6fca860900",
+    "src/trader/adapters/binance/market_client.py": "d28b6478efdeec8be26a23a5562ee0982338073eb2c2c61b80d095d1c14eedc3",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader/adapters/binance/parse_market_rest.py": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+    "tests/unit/domain/test_usdm_funding_history.py": "9f8df043a31a9ce100692638af44c30b7a226f689131aa3592ad8fc8514cad49",
+    "tests/unit/binance_market/test_usdm_funding_history.py": "7ce51d3b925cc3228c4943e15552706d3a634f42ffb2049871fa6ebfa777a9ed"
+  },
+  "statics": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-fresh-startup-preflight-v1\\funding-native-facts-v1\\DATA_ruff_check.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-fresh-startup-preflight-v1\\funding-native-facts-v1\\DATA_ruff_format.log",
+      "sha256": "9fa2e30088122b883ebbf1c300359d4a0c9d09c988b20631e8625a40425a9723"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "tests/unit/domain/test_usdm_funding_history.py",
+        "tests/unit/binance_market/test_usdm_funding_history.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-fresh-startup-preflight-v1\\funding-native-facts-v1\\DATA_mypy_mypy.log",
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8"
+    }
+  ],
+  "old_named_nodes": {
+    "src/trader/adapters/binance/market_client.py": {
+      "old_named_nodes_exact": 24,
+      "source_sha256": "d28b6478efdeec8be26a23a5562ee0982338073eb2c2c61b80d095d1c14eedc3"
+    },
+    "src/trader/adapters/binance/market_endpoints.py": {
+      "old_named_nodes_exact": 12,
+      "source_sha256": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c"
+    },
+    "src/trader/adapters/binance/parse_market_rest.py": {
+      "old_named_nodes_exact": 28,
+      "source_sha256": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47"
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_quota_is_per_actual_shared_budget_not_one_client_or_global_wallet",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_bad_local_query_does_not_consume_either_budget",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_original_status_header_effects_precede_missing_body_metadata",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_whole_page_refuses_wrong_instrument_or_float_without_partial_result",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_cancelled_original_request_keeps_shared_admission_and_does_not_retry",
+      "cases": 1
+    }
+  ],
+  "new_case_count": 25,
+  "reserved_request": false,
+  "native": "ALL_UNRUN; actual paired service issuer still absent",
+  "preparation_failures": [
+    "Initial five-source Ruff: runtime Clock TYPE_CHECKING annotation/import ordering/magic digest length fixed before import/native",
+    "New tests Ruff style and mypy dictionary inference/truthy model assertions corrected before any native run",
+    "PowerShell inline quote/guessed source path preparation failures were before source evaluation; use existing resolved paths and script files",
+    "Initial selector counter literal-evaluated nested Decimal expressions; corrected to count static list/tuple AST elements without evaluating payloads before any native run"
+  ],
+  "retained_public_diagnostics": [
+    "PUBLIC_READ_MEASUREMENT.json unqualified weight/currentness",
+    "PUBLIC_WEIGHT_COUNTER_V2.json bounded increment0 does not establish permanent API weight"
+  ],
+  "original_financial_domain_and_coin_history": "UNCHANGED"
+}

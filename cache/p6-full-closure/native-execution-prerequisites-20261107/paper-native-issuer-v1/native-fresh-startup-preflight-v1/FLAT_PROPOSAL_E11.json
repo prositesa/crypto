@@ -1,0 +1,108 @@
+{
+  "grade": "READONLY_TECHNICAL_PROPOSAL_NO_FINANCIAL_CODE_LEASE_ASSUMED",
+  "utc": "2026-11-08T06:17:07.545850+00:00",
+  "reuses": "UID df773 complete capital-authority audit; no repeated decision research",
+  "decision": "Recommend additive native flat/unset initialization +first-entry allocation. Keep original explicit funded model and V1 bytes/math exact. This is existing approved USD10000/program-choice implementation, not a new user choice.",
+  "alternatives": [
+    {
+      "option": "original explicit funded model with program selected values",
+      "disposition": "Not sufficient for fresh pre-Risk boot: original choose_leverage needs candidate quantity/entry/stop/bracket/budget; no candidate exists at flat boot. PaperCapital/InstrumentGenesis demand positive preallocated margin/leverage. Do not pick1/fullwallet as a financial policy.",
+      "anchors": [
+        "risk_sizing.choose_leverage:988-1015",
+        "paper_financial.PaperInstrumentGenesis:144-153",
+        "paper/adapters/settings.PaperCapital:18-30"
+      ]
+    },
+    {
+      "option": "additive native flat/unset variant",
+      "disposition": "Recommended: actual single shared pool seed, zero posted/pending/exposure and unselected leverage. Actual original approval later selects collateral/leverage; no second Risk/ledger/Writer/model."
+    },
+    {
+      "option": "missed original empty/pool-only API",
+      "disposition": "Ruled out for current path: policy instruments min1, PaperState engines nonempty, _genesis_exact requires all declared engines with exact positive configured genesis values. Snapshot permits zero finite collateral but original restore invokes positive constructor, so constructing a DTO cannot make a valid zero-allocation GR1.",
+      "anchors": [
+        "paper_financial.PaperFinancialPolicy:157-185",
+        "paper_ports.PaperState.own_scope:159-171",
+        "paper_financial._genesis_exact:1679-1708",
+        "venue_core.CoreSnapshot._position:207-235",
+        "venue_core.VenueCore.__init__:465-500",
+        "venue_core.VenueCore.restore_snapshot:1398-1427"
+      ]
+    }
+  ],
+  "existing_originals_to_reuse": {
+    "program_selection": [
+      "risk_sizing.choose_leverage",
+      "risk_evaluate original approved target leverage/margin/asset",
+      "risk.reservations.reservation_spec_from_context +_native_margin",
+      "execution.settings_writes original H5 quiet/readback path"
+    ],
+    "shared_pool_math": "paper_financial._cash_terms879-955 ALREADY seeds each pool ONCE, adds per-core(wallet-initialBase) deltas, and counts posted only when quantity nonzero; do not sum baseline wallets as new funding.",
+    "truthful_balance_API": "PaperVenue.balances1168+ ALREADY uses original committed financial_cut when financial_store is bound; reuse this path.",
+    "matching": "Original _booking/_fill fee/PnL/unit math and original _execute preflight, not a copied matching algorithm.",
+    "GR1": "Original PaperRepository commit/FULL/physical receipt/replay; runtime exactly once open/config capture then actual GR1 before unchanged nativeRisk initialization, using actual retained async primitives/loop, no asyncio.run workerloop."
+  },
+  "minimal_data_contract": {
+    "NativePaperFlatPolicy": "Distinct explicitly tagged DATA variant (proposed kind NATIVE_FLAT_POOL_V1); original policy kind/version absent remains exact legacy. One approved seed/origin per funded pool, exact owned profiles/config bytes, no per-key funded wallet/collateral/leverage selection.",
+    "flat_state": "All keys have quantity0/no histories/orders/fills/funding/debt, posted0/pending0, selected_leverage=None. Prefer native core cash/PnL component base0 with one pool seed; if original arithmetic needs neutral internal leverage1 it is an unselected divisor representation and MUST project None until an actual approved settings action. Never expose neutral1/fullpool as user-selected leverage or per-symbol funding.",
+    "NativePaperAllocation": "Immutable current original reservation/context/approval/dispatch bindings, exact target leverage +initial_margin in native units, actual selected fee evidence, same pool/source/root/config/Clock/actual scope. DATA alone never grants effect; original sealed work/actual owner must validate it before the one FULL.",
+    "NativePaperFinancialSource": "New closed service producer bound original Core loan+same Store/public producer/Hub/Clock/config selection, later same exactly-once opened Paper+actual native configuration. Implements existing capture(transition) using current original facts, not caller DTOs. Fresh empty-ledger facts permitted only after actual original fresh journal/census absence; restart never defaults missing history to empty.",
+    "actual_inputs": "Current original PaperFinancialInputs still requires exact pool prices and funding facts for every declared key at the cut. No invented zero rates/FX/current timestamps; retain owned observation/clock provenance and legitimate unavailability. Root owns original compiler/public bootstrap selection.",
+    "ownership": "Root owns compiler/default consumer/runtime staging. E11 financial implementation only after exact node lease; none edited in this proposal."
+  },
+  "allocation_fee_conservation": {
+    "mandatory": "Setting leverage alone does not fund collateral. A one-shot full-order M initializer is wrong for partial fills: posted plus pending would double residual margin. Keep initial_margin from original verified reservation/actual selected leverage; split actual filled allocation from unfilled pending commitment.",
+    "fee_boundary": "Current _execute preflight simulates collateral +=PnL-fee and requires it >=margin; _fill deducts the same fee from wallet and collateral. A margin-only topup fails by the fee; a second wallet deduction double charges. Native-only allocation must preflight required executed posted increment plus actual fee buffer against the SAME shared pool/reservation, then reuse original fee deduction ONCE. Do not silently assume H1.margin reserves fees.",
+    "equations": [
+      "W_after = 10000 + externalFlows + realizedPnL + funding - actualCommissions (one pool seed)",
+      "available = W_after - actualPosted - unfilledPending; H1 undispatched commitments must not be debited again after native pending represents them",
+      "Each fill transfers only its newly executed margin into posted; the rest remains pending. Allocation transfer is internal, never an external flow/wallet credit."
+    ],
+    "independent_oracle_example": "Illustrative test DATA only: seed10000, qty2 at100, leverage10, fee0.005; after first qty1 fill W=9999.5, posted=10, pending=10, available=9979.5. Fee paid once; not posted20+pending10. Use original native units/fee source in implementation, no new policy constants.",
+    "must_cover": [
+      "two symbols share ONE10000 not20000",
+      "partial fills and cancel/retry/lost reply, no duplicate allocation",
+      "negative maker rebate sign, actual taker fee, insufficient fee cash before effect",
+      "reduction/flat release, liquidation/funding and gap replay preserve original originals",
+      "observer cancel before/after actual FULL retains physical accounting truth"
+    ]
+  },
+  "proposed_exact_node_leases": [
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader_domain/paper_native_flat.py (new)",
+      "nodes": "NativePaperFlatPolicy/NativePaperAllocation immutable DATA contracts and native initialization semantics; no authority marker"
+    },
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader_domain/venue_core.py",
+      "nodes": "Add native-flat constructor/restore route; native-only allocation hooks in _execute preflight/_fill using existing calculated fee and original _booking. Preserve default legacy paths; no method move/copy."
+    },
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader_domain/paper_financial.py",
+      "nodes": "Distinct native policy codec dispatch; native-only _genesis_exact/_core/_engines/allocation validation. Reuse _cash_terms/_ledger and existing exact unit math, no duplicated seed/cash kernel."
+    },
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader_domain/paper_ports.py",
+      "nodes": "Only if required, native allocation/config metadata tagged optional/legacy-omitted; original old wire exact"
+    },
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader/adapters/paper/settings.py and venue.py",
+      "nodes": "Native flat settings variant; _genesis/_restore/_config (unset before real selection), _write/_prepare allocation bridge and native account-event pool projection. Existing financial_cut balance path reused, no legacy funded behavior rewrite."
+    },
+    {
+      "owner": "E11 proposal",
+      "path": "src/trader/sys/service/paper_financial_source.py (new)",
+      "nodes": "Closed genuine original source constructor/capture/bind-to-actual-opened-owner; no donation, new pool/thread/clock/Reader"
+    },
+    {
+      "owner": "Root coordination",
+      "path": "src/trader/store/repos/paper.py /store/runtime.py /sys/service/paper_runtime.py",
+      "nodes": "Exact new-policy acceptance +original single FULL source hook and staged once-open\u2192original config\u2192actual asyncGR1\u2192unchanged risk init. Root supplies exact node lease/dependency before E11 edits."
+    }
+  ],
+  "next": "Root technical disposition +smallest executable native-flat/gr1/allocation slice lease; baseline source/inverses, genuine real-clock/shared-pool/cancel/restart/legacy controls and current gates mandatory. No implementation starts from this proposal and no acceptance inferred."
+}

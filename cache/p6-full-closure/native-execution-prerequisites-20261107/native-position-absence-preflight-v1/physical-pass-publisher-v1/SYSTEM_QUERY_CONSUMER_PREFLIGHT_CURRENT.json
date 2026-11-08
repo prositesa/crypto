@@ -1,0 +1,60 @@
+{
+  "grade": "ORIGINAL_SOURCE_CONSUMER_PREFLIGHT_NOT_IMPLEMENTED",
+  "source_head": "03b13680aacce6e0d420c1d77ead8c41f6ffe77f",
+  "tracked_source_pins": {
+    "src\\trader\\sys\\service\\recon_runtime.py": "9060eadf6ec6acee0ec15c43d8171b07e75f4329901694d18297a5aba97480da",
+    "src\\trader\\store\\repos\\recon_runtime.py": "1830734aace9d12b892fde08108bdb1bf2859cb593f973457bd5aa64f4ce10ee"
+  },
+  "actual_predecessor": {
+    "store": "NativeReconRepository._local_census_owned one actual owner.call invokes _inventory_pending; order_machine loop and visible PRIMARY set are unchanged existing path.",
+    "query": "NativeLocalStateSource._query_orders runs before _captured_pass assignment; real physical_local/observation/read/original selected tuple already exist.",
+    "extra_causal_consumers": [
+      "Source._read_local_state bootstrap cumulative>0 client coverage predicate around2369",
+      "Source._read_local_state complete cumulative>0 client coverage predicate around2405"
+    ]
+  },
+  "proposed_acquisition": {
+    "owned_nodes": [
+      "NativeReconRepository._local_census_owned",
+      "NativeReconRepository._inventory_pending",
+      "NativeLocalStateSource._read_local_state"
+    ],
+    "bound_input": "Optional actualDbJournal argument retained from SAME bound execution._native._journal; no caller callback. Existing defaultNone/PRIMARY path remains exact.",
+    "worker_only": "Original inventory Writerturn calls defining Store system_orders_for(actualJournal) before getter, then original snapshot current_pending(writer,actualDispatchRecord). No Core SQL/wait, second reader/pool or independent census.",
+    "eligibility": "Actual original DispatchRecord kindORDER+SYSTEM+reduce_only+strictpositivequantity only; all ALGO records preserve original sidecar/child path. Missing original snapshot holds."
+  },
+  "context": {
+    "new_type": "_NativeSystemQueryContext privateeqFalse weakissued",
+    "actual_refs": [
+      "source",
+      "originalpassTask",
+      "_local_observation",
+      "_physical_local",
+      "local",
+      "ReadSet",
+      "ReconVerdicts",
+      "complete original selected tuple",
+      "exact target selected tuple",
+      "actual DispatchRecord",
+      "same actual Scope/Cover",
+      "_captured_clock_cut",
+      "actual NativeSystemQuery adapter"
+    ],
+    "phase": "Beforecapturedpass, original actualPass/Task/read membership; later actualphysicallease.captured membership independently validated at Writer callback. No asyncio.current_task onworker.",
+    "defining_export": "_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT frozen at Source definingmodule EOF; service adapter refuses absent/tampered original. No currentclassfallback."
+  },
+  "required_before_source_edit": [
+    "UID frozen actual snapshot port/getter/binder/method origins",
+    "UID exact genuine SYS trade_ref/side/financial fill linkage for existing cumulative-client coverage guards",
+    "full selected tuple/cause-byte/recordmembership agreement"
+  ],
+  "limits": [
+    "No allowlistSYSTEM shortcut",
+    "No reduce==filled policy",
+    "No donated snapshot/Context readiness",
+    "No Exec→Sys import or newprepare_reconciliation keyword",
+    "Legacy SYS lacking genuine E2 audit history remainsheld",
+    "Original PRIMARY and ALGO paths exact",
+    "Native/full/phase acceptance OPEN; Claude8B resourceHOLD"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "base": "c33d882455b6c440c118514c77f037cbe4fddc76",
+  "scope": "TEST ONLY one wrapper +imports",
+  "whole_test_module_inverse": true,
+  "all17_old_control_nodes": "EXACT",
+  "raw_child_script_13targets": "EXACT",
+  "command_arguments": "EXACT",
+  "timeout_subject_ms": 30000,
+  "helper": {
+    "path": "tests/unit/scaffold/test_hypothesis.py::run_bounded",
+    "sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+    "source": "sameactual module; no change",
+    "semantics": "own session, whole group SIGKILL at same timeout, bounded reap, original TimeoutExpired propagates"
+  },
+  "new_dependency_cofactor": "Unchanged existing scaffold helper imports Hypothesis/tests.conftest; no product wiring or child script changes. Root full/affected native qualification remains required.",
+  "product_bytes": "ALL exactC33",
+  "native": 0,
+  "prepared_native_cases": 30,
+  "test_sha256": "d80188754344402fe10ba04779ce283756a3a22840140b8b151f101346723d13",
+  "source_review": "Root fixed-delta review pending, no independent author approval"
+}

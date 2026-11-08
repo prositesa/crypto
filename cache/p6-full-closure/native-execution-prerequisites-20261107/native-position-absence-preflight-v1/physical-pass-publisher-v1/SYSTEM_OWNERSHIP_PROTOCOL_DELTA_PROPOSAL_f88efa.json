@@ -1,0 +1,198 @@
+{
+  "grade": "PRECISE_SOURCE_PROTOCOL_PROPOSAL_BEFORE_EDIT",
+  "source_head": "ff052b6e8743eb3ee07808bc13730255b6e0513c",
+  "supplier": "921aa8321e531a7c571459b63fb4443464551c61",
+  "leased_proposal_only": {
+    "edit": [
+      "execution.py::_ownership_order_projection two exactactionroutes",
+      "execution.py::_ownership_history pass originalwriter/audit fornewactions",
+      "NEW _ownership_system_query_projection/_ownership_system_not_sent_projection +closedprivate snapshot/row/context/outbox helpers ifneeded",
+      "appendwhole newgenuineSYSTEM tests to existing tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exclude": [
+      "existingPRIMARY helperbody",
+      "OMS/journal/system_orders supplier",
+      "Domain",
+      "schema/pool/cache",
+      "position/absence code",
+      "existingfunctionmove/split"
+    ]
+  },
+  "old_primary_AST_exact": {
+    "_ownership_order_projection": "41396999d5b99b76abd7900097df99b7249994952ae9451991f361b4dac61eea",
+    "_ownership_query_projection": "22bed4c642ca09912cc722fcae2cfdb03b5a1c864d1dc758ee8d7bd0e81f0c27",
+    "_ownership_history": "5d6de995774b053dc978a1d1196e1b5222f3918e15d41c586de69c1f21dc43cb"
+  },
+  "shape": {
+    "payload": [
+      "table",
+      "key",
+      "after",
+      "effect_hash",
+      "before_hash"
+    ],
+    "closed_OrderRow_fields": [
+      "client_id",
+      "intent_id",
+      "order_id",
+      "algo_id",
+      "kind",
+      "side",
+      "order_type",
+      "tif",
+      "qty",
+      "price",
+      "trigger",
+      "reduce_only",
+      "close_position",
+      "state",
+      "pending_op",
+      "cum_qty",
+      "avg_price",
+      "terminal_unfilled_qty",
+      "er",
+      "last_source",
+      "last_exchange_T",
+      "origin",
+      "purpose",
+      "attempt",
+      "book",
+      "venue_id",
+      "venue",
+      "symbol",
+      "family",
+      "margin_asset",
+      "limit_set_hash",
+      "verdict_id",
+      "reservation_id",
+      "strategy_version_id",
+      "decision_id",
+      "live_stage",
+      "journal_source",
+      "revision",
+      "ts_utc_ns"
+    ],
+    "mutable11": [
+      "state",
+      "pending_op",
+      "cum_qty",
+      "order_id",
+      "last_source",
+      "last_exchange_T",
+      "er",
+      "revision",
+      "ts_utc_ns",
+      "avg_price",
+      "terminal_unfilled_qty"
+    ],
+    "immutable28": [
+      "client_id",
+      "intent_id",
+      "algo_id",
+      "kind",
+      "side",
+      "order_type",
+      "tif",
+      "qty",
+      "price",
+      "trigger",
+      "reduce_only",
+      "close_position",
+      "origin",
+      "purpose",
+      "attempt",
+      "book",
+      "venue_id",
+      "venue",
+      "symbol",
+      "family",
+      "margin_asset",
+      "limit_set_hash",
+      "verdict_id",
+      "reservation_id",
+      "strategy_version_id",
+      "decision_id",
+      "live_stage",
+      "journal_source"
+    ],
+    "rules": "audit.payload(sequence)==payload; actualprior/beforehash/rev+1/strictseq/monotoneUTC; no reservation/SYSTEM origin/nativekey/side donation. Preserveall28 immutable andoriginalcum/orderID/exchangeTime bounds; exactoriginalsnapshot/reducer matches old/new SQLstate."
+  },
+  "SYSTEM_QUERY": {
+    "original_nodes": [
+      "OMS._system_query_data_pending/_system_query_order_pending",
+      "SystemOrderSnapshots.query_pending/_append",
+      "DbJournal.note_pending/close_pending"
+    ],
+    "actual_chunk": "N DISPATCH_EVIDENCE -> F* OMS_SYSTEM_QUERY_FILL_RECORDED -> O OMS_SYSTEM_QUERY_ORDER_RECONCILED -> S SYSTEM_ORDER_SNAPSHOT(stageQUERY) -> E OMS_SYSTEM_QUERY_EFFECTS -> conditional D DISPATCH_OUTCOME. Contiguousrealaudit, notnewestrow. Duplicate note emitsno O.",
+    "owners": {
+      "N/D": "SYSTEM/execution.db_journal/sameLIVEbook",
+      "F/O/E": "SYSTEM/execution.oms.system_query/sameLIVEbook",
+      "S": "SYSTEM/execution.system_orders/sameLIVEbook +input_ref==record.request_hash"
+    },
+    "N": "ClosedoriginalOrderEventRow note_payload/key/evidence/eventID/hash +physicalorder_event/audit_seq exact. OriginalOrderEvidence QUERY/actualVenueOrder. ActualDispatchRow+canonicalDispatchRecord/nativeCID/Scope/key/family/side/quantity/reduceOnly/trade_ref. ActualcanonicalWire ORDER/SYSTEM/RISK_REDUCING. No PRIMARY alias.",
+    "S_fields": [
+      "format",
+      "dispatch",
+      "before",
+      "after",
+      "stage",
+      "evidence",
+      "effects"
+    ],
+    "S": "Format EXACT trader.native-system-order.v1; canonicaloriginalDispatchRecord; Storedecode_order/order_json closedbefore/after, actualN evidence; originalDomainapply_evidence(before,evidence)==after andexacteffects. Originalbefore/after SQLprojection matches state/cum/id/pending/source/exchange/er andimmutable scope/key/family/CID/qty/settle/sent/horizon. HistoricalDatareplay, noreducerclone.",
+    "F_fields": [
+      "table",
+      "key",
+      "after",
+      "effect_hash",
+      "dispatch_key",
+      "effects",
+      "order",
+      "query_event_id",
+      "query_evidence_json",
+      "reception"
+    ],
+    "F": "OriginalFillRow/physicalrow/audit_seq; uniquevenue/segment/symbol/tradeID, Scope/CID/orderID/positiveq/OWN; trade_ref==record.trade_id andside==record.side (reducing actualWire). SumFraction freshqty ==newcum-oldcum. ExactN cause/evidence and FINAL O payload forEVERYfreshfill, exactoriginal fulltuple effects (no PRIMARY syntheticpair). Commission/PnL/asset/price/time lossless; no entryreservation/defaults.",
+    "reception_fields": [
+      "format",
+      "book",
+      "venue_id",
+      "segment",
+      "boot_id",
+      "received_mono_ns",
+      "result_sha256",
+      "fill_json"
+    ],
+    "reception": "Closedoriginalreceipt shape/scope/boot/count/hashlexeme +losslessVenueFill/FillRow equivalence. HistoricalDATA nevergrantsReadSet ororiginalEngineTask; actualSource owns genuine response/origin membership later.",
+    "E_fields": [
+      "dispatch_key",
+      "cause_event_id",
+      "effects",
+      "order"
+    ],
+    "E": "Exactkey/Ncause/Soriginaleffects/O payload; allUNKNOWN/ADOPT/VERIFY/etc retained.",
+    "outboxes": "EveryF exactly1 ORDER_FILLED iffafterFILLED elseORDER_PARTIAL_FILL; S exactly1 SYSTEM_ORDER_SNAPSHOT; E exactly1 SYSTEM_ORDER_EFFECTS. Originalread_events exactevent/auditseq/kind/payload. O/N haveNO inventeduniversaloutbox. PRIMARYzeroFresh-nooutbox semanticsunchanged.",
+    "terminal": "FILLED originalclose_pending OUTCOME/outcome_classNone. CANCELED/REJECTED/EXPIRED original_close_dispatch withactualVenueOutcomeClass. UNKNOWN remainsSENT. Alreadyclosed dispatchmayemitnoD; validateactualbranch/originalclosedD payload/currentphysicalrecord, neverrequireuniversalpair/newpolicy."
+  },
+  "SYSTEM_NOT_SENT": {
+    "nodes": "DbJournal.close_pending NOT_SENT ->SystemOrderSnapshots.never_sent_pending ->originalapply_evidence(LocalAction.NOT_SENT)",
+    "actual_chunk": "D DISPATCH_NOT_SENT ->O SYSTEM_ORDER_NOT_SENT ->S SYSTEM_ORDER_SNAPSHOT(stageNOT_SENT), immediateadjacency. No invented note/fill.",
+    "D": "OriginalDispatchRow auditpayload exactkeys table/key/after/effect_hash/exchange_outcome; keyactualdkSTRING, NOTlist. OriginalCREATED\u2192NOT_SENT/fullcanonicalrecord/Scope/currentphysicaldispatch; noinventedbefore_hash (actualproducerlacksit).",
+    "O": "OriginalpriorCREATED/newREJECTED viaactualLocalEvidence NOT_SENT, noreservation/zeroFilled/strictpositiveq; ONLYstate/revision/UTC change (allother36 fields equal), originalbeforehash/effecthash/physicalOrderRow.",
+    "S": "ExactclosedSnapshot format/canonicalrecord/originalbefore/after/LocalEvidence NOT_SENT/effects/originalreducer, SYSTEMowner/component/input_ref+oneexactsnapshotoutbox. No financialsuccessor or entryreservationrelease."
+  },
+  "new_tests": {
+    "healthy_FIRST": "Use actualUID producer fixture AFTER genuineEngineTask originextension, not rawjournal.reserve donor. Original ownership_snapshot actualpartial/full/multifresh/zeroFresh/UNKNOWN/terminal/O2, nativefinancial/audit/SQL unchangedbyread.",
+    "hostile": "Missingctx/note/snapshot/outbox; wrongowner/book/component/key/Dispatch/scope/tradeRef/side; immutable/beforehash/rev/time/cum; snapshot/evidence/effect/reception/fill/duplicate/delta; adjacency/terminal. Completegenuineprerequisites exceptselecteddefect; exactguarderror orpreciseoriginalcode/seq-site ifcollision, no genericraises hidinglatermissingnote.",
+    "old": "All currentPRIMARYtestprefixAST exact; literal/reservedselectorpreflight/currentdefaultPG/frozeninputs, nativeafterresource release only. AllnewUNRUN."
+  },
+  "pins": {
+    "src/trader/store/repos/execution.py": "e5021815694f8210dce296bf040683b9f40e508b2f48923a0f29861b7b6638d4",
+    "src/trader/execution/oms.py": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411",
+    "src/trader/store/repos/system_orders.py": "fe24d4e270baf2eed802c88151423a6c15dc67361aca04222fbee99f1dd3ecce",
+    "src/trader/store/journal_db.py": "1b9183760c231949538638cfbf3fdbf42f7cd3ea424a709cdd7f4eb83d1ff096",
+    "tests/unit/execution/test_ownership_supplier.py": "adaf78ccfa8035a0e64caa25a381fce7dbe9f73270af7f3e8855d7ef2958dca9"
+  },
+  "limits": "HistoricalSQL integrity only. GenuineoriginalEngineTask origin perrecord remainsUID14a5 producerprerequisite; Sourcepass cannotdonateit. No Store\u2192OMS import/no newgrant. WholeSource/native/default/phase OPEN.",
+  "preparation_note": "InitialAST count mistakenlyincluded2ClassVar declarations money_fields/flag_fields; corrected byactualClassVarannotation filtering to39 runtimefields beforeproposal emission. No product/nativefailure."
+}

@@ -282,7 +282,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "2e2aa1641cd351f8c06487740210feba46f8ab89",
+ "commit": "3b489ae2693972e0e0926fac89541d2ecce1ac0a",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -199506,6 +199506,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 2619,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/SOURCE_CLOSE22_b0d22_ARM_WRAPPER.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 0,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/algo-prepared-receiver-v1/cross-full-causal-v1/audit-api-v1/__pycache__/",
    "reason": "excluded directory"
@@ -275319,21 +275324,11 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 4244,
-   "path": "wf/claude-85437152/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 407,
-   "path": "wf/codex-01a187fc/inbox/inbox_new.txt",
-   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-paper-issuer",
-  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
+  "sync-wip/win-naji/codex/p5-native-order-machine",
+  "sync-wip/win-naji/codex/p5-native-paper-funding",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275342,7 +275337,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "2e2aa1641cd351f8c06487740210feba46f8ab89",
+   "commit": "3b489ae2693972e0e0926fac89541d2ecce1ac0a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -275810,7 +275805,7 @@
   },
   {
    "branch": "claude/train-20261108b",
-   "commit": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+   "commit": "c20a36a9096dc2f1d0047d1b981b333b7d260920",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-train8b"
   },
@@ -276152,8 +276147,8 @@
   },
   {
    "branch": "codex/p5-native-order-machine",
-   "commit": "86c6beab834a83cd95b227e805bdad73d729db65",
-   "dirty": false,
+   "commit": "e2515dcf5f16f0f17153c2b076750aca12bc87cf",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine"
   },
   {
@@ -276163,9 +276158,15 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock"
   },
   {
-   "branch": "codex/p5-native-paper-issuer",
-   "commit": "83e130e44650cbacaa9fefae25b01d51603f4dad",
+   "branch": "codex/p5-native-paper-funding",
+   "commit": "33e10e2d7d9b4448932bbae15aa45dc32d088838",
    "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding"
+  },
+  {
+   "branch": "codex/p5-native-paper-issuer",
+   "commit": "3f10cee264dc2efe5847faf2bf526dc3193bdf7d",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
@@ -276188,8 +276189,8 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "b5a189185ddb482b87a37ea270d0103f8a0903e9",
-   "dirty": true,
+   "commit": "b0d22078fe7f11d7626d2a78fea94b3aa5086af8",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {
@@ -276200,7 +276201,7 @@
   },
   {
    "branch": "codex/p5-paper-market-quantity",
-   "commit": "0bea61288b9f24c831eb9bdff61aecaa7efaed33",
+   "commit": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-market-quantity"
   },
@@ -276341,6 +276342,24 @@
    "commit": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\risk-status-service"
+  },
+  {
+   "branch": "",
+   "commit": "6e6032fa449b1f6cee2f567a09b5a181cf0c58cf",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-close-model10-6e"
+  },
+  {
+   "branch": "",
+   "commit": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-profile-native30-d369"
+  },
+  {
+   "branch": "",
+   "commit": "8b50759d7ca2577adfc88ee9c7aebb0b6d0295c0",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-profile-native31-codec"
   },
   {
    "branch": "codex/p5-snapshot-replay-scope",

@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_paper_profiles.py:125:13
+    |
+123 |         for name, record in envelope.items():
+124 |             assert isinstance(name, str)
+125 |             assert isinstance(record, list) and len(record) == 2
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+126 |             key = registry.resolve(name)
+127 |             assert record[0] == key.type_name
+    |
+help: Break down assertion into multiple parts
+    |
+124 |             assert isinstance(name, str)
+    -             assert isinstance(record, list) and len(record) == 2
+125 +             assert isinstance(record, list)
+126 +             assert len(record) == 2
+127 |             key = registry.resolve(name)
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

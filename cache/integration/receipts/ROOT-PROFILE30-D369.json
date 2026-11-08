@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-profile-native30-d369",
+ "label": "ROOT-PROFILE30-D369",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PROFILE30-D369",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_profiles.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:05:32Z",
+  "head": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "tree": "1f6a6bc1984eeae24f13f56aa799466507333675",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "04da4ad865634bf00bd5ba13ba233c9ac390f2529489892f7451ea97564e192b"
+ },
+ "after": {
+  "utc": "2026-11-08T07:06:48Z",
+  "head": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "tree": "1f6a6bc1984eeae24f13f56aa799466507333675",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "04da4ad865634bf00bd5ba13ba233c9ac390f2529489892f7451ea97564e192b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_core_load_selects_owned_profile_for_original_venue_core",
+  "RED ROOT-PROFILE30-D369: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

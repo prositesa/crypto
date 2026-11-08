@@ -1,0 +1,129 @@
+{
+  "utc": "2026-11-08T07:07:10.596218+00:00",
+  "grade": "HONEST_WIP_SOURCE_AND_STATIC_ONLY_NOT_PRODUCER_READY",
+  "base": "490c8a7862cd609fb37ba5284936cb1bcebd016b",
+  "canonical_lease": "801ec67e12b6fdbb430d0e491b5e12b1b4995840",
+  "helper_extension": "14a5c6d67f2495dafe8417e95047a6ae9d88e430",
+  "files": {
+    "src/trader_domain/paper_native_flat.py": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+    "src/trader_domain/venue_core.py": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+    "src/trader_domain/paper_ports.py": "1c8f496e80217ab056eb2ac29bb0218b4c9ad2bcc531653573924ed61fa8e6a9",
+    "src/trader_domain/paper_financial.py": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4",
+    "src/trader/adapters/paper/settings.py": "0293e200c8bc70425931bf4c7ed9638be793a3fb46fc64a495aa51053f0256e7",
+    "src/trader/adapters/paper/venue.py": "8b7b89693dc3ae48b759e00d2dcf0186bc67f0eb1a83d6abc13c8cf9fd64ad90",
+    "src/trader/adapters/paper/state.py": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+    "tests/unit/paper/test_native_flat_pool.py": "37e3564d8e86dfa7e6c4190ddbd0df8f869057f08fa118523a639ef5c8fdbbf0",
+    "tests/unit/sim/test_native_allocation.py": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb"
+  },
+  "old_function_comparison": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "old_functions": 80,
+      "changed": [
+        "PaperFinancialPolicy.own",
+        "_core",
+        "_engines",
+        "_genesis_exact",
+        "derive_financial"
+      ],
+      "unchanged": 75,
+      "sha256": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4"
+    },
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "old_functions": 26,
+      "changed": [
+        "PaperEngineRecord.consistent"
+      ],
+      "unchanged": 25,
+      "sha256": "1c8f496e80217ab056eb2ac29bb0218b4c9ad2bcc531653573924ed61fa8e6a9"
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "old_functions": 58,
+      "changed": [
+        "CoreSnapshot._position",
+        "VenueCore.__init__",
+        "VenueCore._fill",
+        "VenueCore._execute",
+        "VenueCore._atomic",
+        "VenueCore.export_state",
+        "VenueCore.restore_snapshot"
+      ],
+      "unchanged": 51,
+      "sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09"
+    },
+    {
+      "path": "src/trader/adapters/paper/settings.py",
+      "old_functions": 3,
+      "changed": [
+        "PaperSettings.configured"
+      ],
+      "unchanged": 2,
+      "sha256": "0293e200c8bc70425931bf4c7ed9638be793a3fb46fc64a495aa51053f0256e7"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "old_functions": 78,
+      "changed": [
+        "PaperVenue._genesis",
+        "PaperVenue._account_event",
+        "PaperVenue._setting",
+        "PaperVenue._config"
+      ],
+      "unchanged": 74,
+      "sha256": "8b7b89693dc3ae48b759e00d2dcf0186bc67f0eb1a83d6abc13c8cf9fd64ad90"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "old_functions": 55,
+      "changed": [],
+      "unchanged": 55,
+      "sha256": "787037808f0ad3d9e92c42f74b24bc11a9a3f7c0bf86727226b4d211464b8908"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "old_functions": 28,
+      "changed": [],
+      "unchanged": 28,
+      "sha256": "3c84814658cbb61d674b573679ca2850f4300b3abe924f5431d984aa5784e3bf"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "old_functions": 19,
+      "changed": [],
+      "unchanged": 19,
+      "sha256": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028"
+    }
+  ],
+  "old_tests": "All13 existing files/270top-level nodes BYTEEXACT",
+  "math": "Original _booking/_plan/liquidation/funding and financial _pool_terms/_ledger/_pending_margin_rows/_settlements/_economic_cut/codecs ASTEXACT; only native branch adds allocation/fee admission, original fee charged once",
+  "helper_whole_inverse": "EXACT after removal of two propagated native_allocation arguments",
+  "legacy_wire": "Original codecs exact, optional new field exclude_ifNone; old golden bytes not executed/accepted by this source proof",
+  "tests": [
+    {
+      "path": "tests/unit/paper/test_native_flat_pool.py",
+      "native_cases_UNRUN": 5,
+      "sha256": "37e3564d8e86dfa7e6c4190ddbd0df8f869057f08fa118523a639ef5c8fdbbf0"
+    },
+    {
+      "path": "tests/unit/sim/test_native_allocation.py",
+      "native_cases_UNRUN": 8,
+      "sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb"
+    }
+  ],
+  "statics": "Ruff/format/mypy9 GREEN; STATIC9 logs, exact current9file pins above",
+  "native": 0,
+  "missing": [
+    "closed NativePaperFinancialSource and physical source/actor binding not yet implemented; native variant not ready for consumption",
+    "actual retained same-loop once-open/config/GR1-before-risk stages not yet implemented",
+    "Root paired funding issuer dependency actualABI pending; no guessed rates/zero substitution",
+    "ENTRY remains explicitly HELD/OPEN pending original native actor/reservation/dispatch adapter owned Root",
+    "new3 integration test modules and current pregate/affected architecture/H1-H5/LinuxARM/integratedreview/fullgates/merge/deploy remain OPEN"
+  ],
+  "preserved_prep_failures": [
+    "Guarded text replacement stopped before filewrite on nonunique anchor; switched to exact contextual patch",
+    "One no-op wrong insertion anchor refused without modification",
+    "Initial style/complexity/raises checks RED preserved in tool history then narrowed without moving old methods; no native/ready fall-through"
+  ]
+}

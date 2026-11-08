@@ -1,0 +1,105 @@
+{
+  "utc": "2026-11-07T23:53:35.615402+00:00",
+  "before": {
+    "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+    "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+    "index_sha256": "eb41aa71453a08edc7e8c0ec2b717611ff4d8680b847dd8f51527f3d1f2c47f0",
+    "status": "",
+    "merge_base": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+    "tool_sha256": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+    "runner_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+    "plans": {
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-QUERY-FIRST-d8628",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-QUERY-FIRST-d8628",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+    "-x"
+  ],
+  "literal_selectors_in_order": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit"
+  ],
+  "scope": "Original healthy partial QUERY receiver first; original bound Source early discarded reception/later actualOMS effect second. No new code or grant; cannot infer cause if healthypositive fails.",
+  "proposal_sha256": "ce98af7bab8c53dd537bf6b7d82b68f3d79ea83a042f1cfed91b789566de334b",
+  "current_pregate_receipt_sha256": "721f57735f27ce557842c147b4dc2b93ed2ff64742804265e9eb382961c4f3a2",
+  "Source_binding_native_qualification_sha256": "3c63b25b5db43b2eda0d12fb6f4245f8b6a4e07134404afcd523207a1b35ed35",
+  "other86_static_input_qualification_sha256": "031ea57c9be8e6b3d664d1ec46946206957b3f7023ec2abfef8f6a5a3f025d64",
+  "selected_transitive_helper_qualification_sha256": "2ec17e82859208857f2fceacf9ffe956368d47647ce23c38a2dad520431d1f32",
+  "after": {
+    "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+    "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+    "index_sha256": "eb41aa71453a08edc7e8c0ec2b717611ff4d8680b847dd8f51527f3d1f2c47f0",
+    "status": "",
+    "merge_base": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+    "tool_sha256": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+    "runner_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+    "plans": {
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "exit": 1,
+  "current_input_identity": "PROVEN_CLEAN_UNCHANGED_TOOL_AND_INPUTS",
+  "official_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-QUERY-FIRST-d8628.json",
+  "official_receipt_sha256": "0e7b1bfae502cfdda92a72b83d73d41692ae5f42fc6e7b657de7dbd780ed2a82",
+  "official_receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "label": "SOURCE-QUERY-FIRST-d8628",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "SOURCE-QUERY-FIRST-d8628",
+      "--",
+      "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+      "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+      "-x"
+    ],
+    "before": {
+      "utc": "2026-11-07T23:53:35Z",
+      "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+      "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+      "status_porcelain": [],
+      "tracked_files": 2502,
+      "tracked_index_sha256": "3b2969cffe5e5dd43244f92f8aee516c1cc5f882c1eb768bd70bd7d8927d58e5"
+    },
+    "after": {
+      "utc": "2026-11-07T23:55:49Z",
+      "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+      "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+      "status_porcelain": [],
+      "tracked_files": 2502,
+      "tracked_index_sha256": "3b2969cffe5e5dd43244f92f8aee516c1cc5f882c1eb768bd70bd7d8927d58e5"
+    },
+    "exit": 1,
+    "result_lines": [
+      "  - step pytest-A failed with exit 1",
+      "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+      "RED SOURCE-QUERY-FIRST-d8628: pytest-A: 3 finding(s)"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "wrapper_log_sha256": "752c7ec1dd898cc3445b062340c1585fae29c2987e10e22edb4ef663986ae16d",
+  "grade": "ACTUAL_ORIGINAL_QUERY_CAUSAL_RESULT_REQUIRES_RAW_POSITIVE_AND_SUBJECT_DISPOSITION_NO_PHASE_ACCEPTANCE"
+}

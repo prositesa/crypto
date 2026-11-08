@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery",
+ "label": "SYSTEM-FUNCTIONAL-759f8973",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SYSTEM-FUNCTIONAL-759f8973",
+  "--",
+  "-x",
+  "tests/unit/service/test_system_startup_recovery.py",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:11:56Z",
+  "head": "759f8973e9f920387822632539803533bdd7251b",
+  "tree": "a944bdb4f6864af6a974717fc0da550b21551ef1",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "9738339bb2434f2892b87d8f72915b08fbc01c764b84f30806a7db77ea85870e"
+ },
+ "after": {
+  "utc": "2026-11-07T23:57:18Z",
+  "head": "759f8973e9f920387822632539803533bdd7251b",
+  "tree": "a944bdb4f6864af6a974717fc0da550b21551ef1",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "9738339bb2434f2892b87d8f72915b08fbc01c764b84f30806a7db77ea85870e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SYSTEM-FUNCTIONAL-759f8973: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

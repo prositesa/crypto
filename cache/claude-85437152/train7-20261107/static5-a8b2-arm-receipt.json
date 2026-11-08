@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-static5",
+ "label": "static5-a8b2-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "static5-a8b2-arm",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/safebox/attestd/test_execution.py",
+  "tests/safebox/attestd/test_server_output.py",
+  "tests/safebox/attestd/test_signin.py",
+  "tests/safebox/attestd/test_signin_protocol.py",
+  "tests/safebox/attestd/test_signin_server.py",
+  "tests/safebox/frozen",
+  "tests/safebox/gate",
+  "tests/safebox/test_charter.py",
+  "tests/safebox/test_root_initialization_transport.py",
+  "tests/safebox/test_unrestored_root_runtime.py",
+  "tests/unit/adapters/binance/test_user_stream.py",
+  "tests/unit/brain/test_prep_grok.py",
+  "tests/unit/scaffold/test_router_test_image.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T22:25:26Z",
+  "head": "a8b2d688bbabd46e1c944dd23967b2807e9b8826",
+  "tree": "a28685044edb1a19d6fc445cb5bb16790a7f5b1e",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "a85ad47c9030b62302d73f26f940fe90e50b3c13935b28a2b7f37fc5b8b08108"
+ },
+ "after": {
+  "utc": "2026-11-08T00:17:57Z",
+  "head": "a8b2d688bbabd46e1c944dd23967b2807e9b8826",
+  "tree": "a28685044edb1a19d6fc445cb5bb16790a7f5b1e",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "a85ad47c9030b62302d73f26f940fe90e50b3c13935b28a2b7f37fc5b8b08108"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN static5-a8b2-arm: router pytest-B: strict checks passed; pytest-B {'passed': 3950}; .cache/linux-gate/static5-a8b2-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

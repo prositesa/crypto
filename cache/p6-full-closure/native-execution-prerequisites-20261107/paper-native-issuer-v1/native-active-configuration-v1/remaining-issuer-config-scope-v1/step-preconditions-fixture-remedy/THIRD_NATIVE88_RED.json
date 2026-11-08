@@ -1,0 +1,33 @@
+{
+  "source": "cdbcd0cf2608e083e06af2937f66c369de4c7003",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/risk/test_paper_native_issuer.py::test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor",
+        "kind": "failed",
+        "fingerprint": "0726865d8178b3746448bd6982743ca218d4e0723697e5f8b77511ecf3362218",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'PAPER-only'",
+          "E         Actual message: 'financial step coordinates refused'"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha256": "3e04578745697ab5c1225dd7d778667a5deec1150a8d2de23081acd3e44321d1",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 78,
+  "actual_failure": "Expected PAPER-only guard but _repo(_case()) actualfamilyCase PAPER notLIVE; bothroot revisions0 causes decode_step coordinates refusal before expected guard.",
+  "same_function_second_preflight_issue": "Expected successor but encode(before,before) revision0 fails decode_step revision>=1 before successorcheck. Third malformedparent firstguard remains correct.",
+  "prior_passes": "New9PASS include3primaryorigin cases,3detachedmetadata,2system replay+originalpositivePaperstep; retain previous8+2+5. Nextfailed1+78unexecuted=79 only.",
+  "no_product_edit": true
+}

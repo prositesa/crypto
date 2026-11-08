@@ -1,0 +1,30 @@
+{
+  "source": "8d71e5a33f7a323ae6a65da563e6d033f329a314",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/risk/test_paper_native_issuer.py::test_every_primary_slice_requires_its_own_original_plan[0]",
+        "kind": "failed",
+        "fingerprint": "a57d925e27aff9329d21a152c22c54a5b85053163ba54556e3c83062aa8dc1ae",
+        "lines": [
+          "E           trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_CLIENT_ID"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha": "9addb141eb512408bad5521e0f2dcfb5f3e854ec61fd8bc7590298620fd18ab8",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 87,
+  "actual_cause": "New fixture replaced actual DispatchRecord scope LIVE\u2192PAPER without originalclientID prefix change; original model refuses entL against PAPER at __post_init__, BEFORE plan-origin assertion.",
+  "prior_pass_reuse": "Original8 plus new2 (canonical-input math replay and publication18-field) preserved; nextfailed1+87unexecuted=88 only",
+  "product_edits": false
+}

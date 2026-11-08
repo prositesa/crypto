@@ -1,0 +1,1596 @@
+{
+  "status": "PRIMARY_MODULE_INVENTORY_FOR_CONCRETE_REUSE_ASSESSMENT",
+  "owner": "Root01a187fc",
+  "initial_reference_delivery": "14 comparisons/0code copied; independently reviewed prior917ce5 remains reference-only",
+  "upstream_pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+  "root_license": "Existing samepin Apache2 LICENSE retained; source research only, no runtime/dependency/SBOM clearance",
+  "primary": [
+    {
+      "upstream": "hummingbot/strategy_v2/executors/position_executor/position_executor.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/strategy_v2/executors/position_executor/position_executor.py",
+      "pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "local": "position_executor.py",
+      "bytes": 39333,
+      "sha256": "09aef3092e616822568272e2b75181267913240398779f4cf57791cddae60c09",
+      "nodes": [
+        {
+          "kind": "ClassDef",
+          "name": "PositionExecutor",
+          "line": 26,
+          "ast_sha256": "d5c97ac498687f665e37b8e91fcf83cbc65e9b85f37063f537953aeb582cde82"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "logger",
+          "line": 30,
+          "ast_sha256": "7c8625c33689988a2decdf85a4638026b70725ce8fa5285bc1302a0476a2d3c6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "__init__",
+          "line": 35,
+          "ast_sha256": "32060ac2eb985717a52aa0ac9b420a69a1ab701c76c293d1909ea322fb782efb"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_perpetual",
+          "line": 65,
+          "ast_sha256": "7bde7ac20ed5bb68cb95b1a353cbbac1a9105292b71922368c2ea45094281ef3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_trading",
+          "line": 74,
+          "ast_sha256": "87fd6b1465592b6f8325ce4f06538cc7c3c2b223eb6c19c00da790bd90821195"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "open_filled_amount",
+          "line": 83,
+          "ast_sha256": "96bcae4d60df7ae28c838ab13ff7119935f64ca7db016adda4a20bc195e73368"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "amount_to_close",
+          "line": 101,
+          "ast_sha256": "eb5ad130fec1be5ed952c3868ec76513f1349093365d58a93a8cc0305d14c03b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "open_filled_amount_quote",
+          "line": 110,
+          "ast_sha256": "fedac60cadc00fdd7ef33101dd618067bb1834a835c075a2d451966a01ca3dd0"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_filled_amount",
+          "line": 119,
+          "ast_sha256": "f05d4eec55307681c96a46d1e069aa69e3fafa4b7756fbb108d3df34d8ef83f3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_filled_amount_quote",
+          "line": 128,
+          "ast_sha256": "fd03ab25cfbabcaa9b1a12caa5f52e6d8e2eadab8acdc6d4f1ac4b6799854be6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "filled_amount",
+          "line": 137,
+          "ast_sha256": "586d68ffcb47f313b7fb44f0adb729dc8706815d66ec6e5f6db66e0fe92d55c3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "filled_amount_quote",
+          "line": 144,
+          "ast_sha256": "6b5844dfca3de83c7cf9ed43ea03b9dfd7756d55c337daa5e00e8687e6d3df82"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_expired",
+          "line": 151,
+          "ast_sha256": "e018156392ead421b54b46b8fede365260454704d322585d418cd45d266d139d"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "current_market_price",
+          "line": 160,
+          "ast_sha256": "f8b53d7c8fa5bb31622ccff6e34def43f596a842589c2b8ef663b252e71b43d2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "entry_price",
+          "line": 170,
+          "ast_sha256": "00b6e643900b2eb4cb1eb7441749de948b31f711372d40f6370ebac5881fc992"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_price",
+          "line": 191,
+          "ast_sha256": "7165c8bf66f4bd98ddecfb20c4dd1d0815cbc378c0bfaaedc8d76505adcfda0c"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_order_side",
+          "line": 204,
+          "ast_sha256": "e613eeabc827195cb53156fac0eb5c656b87ccb13238fc9112fe6b452d22a66a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_position_action",
+          "line": 208,
+          "ast_sha256": "7f194292ec670d8566c9c2fbd8da7c10a804544c41aa1fb54021f1f464accc61"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "trade_pnl_pct",
+          "line": 228,
+          "ast_sha256": "39232d61dca085335617bc93f27a2f21cbd7830588aae64f61f59156c6bf8807"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "trade_pnl_quote",
+          "line": 243,
+          "ast_sha256": "2a4fee29f82ff5b876f1ba407bbe46d545a970bf568b29eed855030712847514"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_quote",
+          "line": 251,
+          "ast_sha256": "c8ffccd7008fbb5673e135b866fe8ed2fe385907fe78a2675b88a14326790132"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_cum_fees_quote",
+          "line": 259,
+          "ast_sha256": "972684df72b2b2ec98b6cb0f2bcb0e50ce24a2b5df68a0020769a35d09fa5165"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_pct",
+          "line": 270,
+          "ast_sha256": "793e5cab9e4b5be561a52ae67e4d7ce970f8e55fffd9326dd9d8520e0d2f64ab"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "end_time",
+          "line": 279,
+          "ast_sha256": "f7e0d16e7ea8b18f8344794b8cffa6cd3b0093e531736f4ac284bb085cad427a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "take_profit_price",
+          "line": 290,
+          "ast_sha256": "ac50d16144882513bb4978dd6223b544daf4ed6a046b9cb79218ac32ea8d392a"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_task",
+          "line": 310,
+          "ast_sha256": "bd1ea3b03020f5fbfc70dedfe5a5a7a87baa777e1a361b6cf4f6c81a28fa8479"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "all_orders_completed",
+          "line": 322,
+          "ast_sha256": "82f63e7b68af0d7b73a45d31d5004d8a6dbde4bff803c8819778df0a838ba60d"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_shutdown_process",
+          "line": 333,
+          "ast_sha256": "fcad9d445add9449146c3cfe4378000c593331ea28b7c52d1820c13bca1af5cc"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "open_and_close_volume_match",
+          "line": 358,
+          "ast_sha256": "1efce2224d1b6498f3ff7992987d55d21a2287acfc43a1e620938f3237bc1e5a"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_close_order",
+          "line": 364,
+          "ast_sha256": "097669f7500e93a48a500f059c760c247efedf3f4a7780dd79c66d332dd67780"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "on_start",
+          "line": 386,
+          "ast_sha256": "ae293a8f768309440854f111b968934295fedaf0aacc7755ed123cd51cf5f146"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_open_order",
+          "line": 398,
+          "ast_sha256": "e23b786c8fc2d793ff60ef8a4c05d47caab994425f0a91f0be51f70fb51a0ec7"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_is_within_activation_bounds",
+          "line": 415,
+          "ast_sha256": "aa3a9a940878a26d4f290a491d7bef2129a9a533852d41adea7b89a6cb312264"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "place_open_order",
+          "line": 443,
+          "ast_sha256": "c58345caadec2c4da690419166d04e9217524b4cea0eadb338078ea3087ec403"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_barriers",
+          "line": 461,
+          "ast_sha256": "c88c3afa5a7248b7fd66fa910662fb794e9ed1490ed5c91adb722bb794771659"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "place_close_order_and_cancel_open_orders",
+          "line": 481,
+          "ast_sha256": "058dbeea406fbfc9159c1ca60a2fc5f00ef65e5603255663c3471d8601c524bc"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cancel_open_orders",
+          "line": 508,
+          "ast_sha256": "844e8d25426580e0987b66e2d13f1c0c91b92930b6760b72ffb9a4b78afc37f5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_stop_loss",
+          "line": 519,
+          "ast_sha256": "6271d147b9a5e0bf20d96b333ea771b464151c194d0a41dbee8fd2736110f01e"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_take_profit",
+          "line": 530,
+          "ast_sha256": "de3846f4e57c48d1dfb39712d08011174170b8f1235de1602974c5dbc62cd80f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_time_limit",
+          "line": 554,
+          "ast_sha256": "a8cbaa087d27d1dd12cdf65c1978744fae99eb119313b2989f28f42811d1db05"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "place_take_profit_limit_order",
+          "line": 564,
+          "ast_sha256": "59d9378b0d4c06c2995065109c153b6eba14789a488890a63fd38fcac6a12839"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "renew_take_profit_order",
+          "line": 582,
+          "ast_sha256": "0e91889471670832194674343be98307d7e214dca0715e8cb4ca23121ceaea42"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cancel_take_profit",
+          "line": 592,
+          "ast_sha256": "cf867b631adae36fb1dd88edfffd0171fcda02bbc5b70df8d9822981176253bb"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cancel_open_order",
+          "line": 605,
+          "ast_sha256": "8c7d8ed10cf3baa27fe58b6e68b307b8a91a23b0f657fedb40af33eb6359a508"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "early_stop",
+          "line": 618,
+          "ast_sha256": "693afbbf7515f593685e0cc12ceeb36a087704aa3da3c17ac7361eaf965d41ab"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_collect_held_position_orders",
+          "line": 627,
+          "ast_sha256": "37f868e41be83232ac824621020350dd25c315b511a94da0f5109ed82b54e2ca"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "update_tracked_orders_with_order_id",
+          "line": 641,
+          "ast_sha256": "016708d503ca3989d9ea4693473a6428f2bbf7aa32ef7289bfeeea653d2da474"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_created_event",
+          "line": 657,
+          "ast_sha256": "f8afa9fa0cdc2ff954576c26a476544787c57dd0c4ad331075f98ba30c57db19"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_filled_event",
+          "line": 664,
+          "ast_sha256": "84e81cc5bcf1387be8c1cb3dbe9f60a31af363ba050d4d33f78523065eef3ae8"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_completed_event",
+          "line": 672,
+          "ast_sha256": "3c7a1bce0fac947422fa1f7355135529d8cd1bed850117af320100f4f868068f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_canceled_event",
+          "line": 685,
+          "ast_sha256": "09bcb2aef47c27ab34a01f5a69249ab3fcf0aacb68ef138706fc797ad3642a48"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_failed_event",
+          "line": 699,
+          "ast_sha256": "3e19c59c4136f2b649f8e005f9ab258e0ed3134ac0b616ea592aee2495f203ba"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_custom_info",
+          "line": 719,
+          "ast_sha256": "94895150f8f640be81762357b039c46222904a29f83d3e069799227b354ad4f0"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "to_format_status",
+          "line": 732,
+          "ast_sha256": "5514374923ab6e71b896686b369168d3499fc7f1c7e6715861f1225a44ef0391"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_trailing_stop",
+          "line": 782,
+          "ast_sha256": "d9c70449c263835973ba2565ab4420e879e2f2667fb838222361bf7b250c8c95"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "validate_sufficient_balance",
+          "line": 794,
+          "ast_sha256": "43c334bfbf2b117308389b561c6d003b8128848a65072bc4053a54fd83659e0a"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "_sleep",
+          "line": 820,
+          "ast_sha256": "a44df43f1c5e05a5c2bc12abc163c336d32c1eeea0a80cb10e09fbf029f37cee"
+        }
+      ],
+      "grade": "PRIMARY_SOURCE_DATA_ONLY_NOT_EXECUTED_OR_ADOPTED"
+    },
+    {
+      "upstream": "hummingbot/strategy_v2/executors/twap_executor/twap_executor.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/strategy_v2/executors/twap_executor/twap_executor.py",
+      "pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "local": "twap_executor.py",
+      "bytes": 15202,
+      "sha256": "0480ac908b17d5086bf92dc6d48d42d1637ab3a82e4ea8be319a080f559d98b9",
+      "nodes": [
+        {
+          "kind": "ClassDef",
+          "name": "TWAPExecutor",
+          "line": 24,
+          "ast_sha256": "6a9c5a9d1258035524b2303c10a055c06bc835b210c3e69984870b7be5a049c6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "logger",
+          "line": 28,
+          "ast_sha256": "7c8625c33689988a2decdf85a4638026b70725ce8fa5285bc1302a0476a2d3c6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "__init__",
+          "line": 33,
+          "ast_sha256": "a5a1b4968b10a15a6983972f36b39ca9840c7a091dd8fbfb287fc0b8b6fca9f5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "create_order_plan",
+          "line": 50,
+          "ast_sha256": "4c89cb7f33cee93a43e094be99d8a92c536f91aabec5f7b6b76e59db59a10826"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "close_execution_by",
+          "line": 57,
+          "ast_sha256": "653c1f9affdeb4267c7a09f52276a67aea35630f1fc55c892352173120b3a95c"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "validate_sufficient_balance",
+          "line": 62,
+          "ast_sha256": "555cd2d662c2175ecc4207c037f2c6f3b96170da18607664bfdb8c174f9c09aa"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_task",
+          "line": 90,
+          "ast_sha256": "5ba50ffb51197e5e6678e2f7a173ab22d33b6419c7fb283a33329cc30abb864a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_create_order",
+          "line": 98,
+          "ast_sha256": "4d8165334e1007b1b22630cb4b063141d70cff671257d23e37d341870e14cb88"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_refresh_orders",
+          "line": 103,
+          "ast_sha256": "2350b8ca52b4eb6164c63f0cf907bae73519db7944a58572d03cf6c145a1707e"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "refresh_order_condition",
+          "line": 111,
+          "ast_sha256": "4b8e859f40adb22cd94a37a90fbb31356d3cfca77aee62bd3de074544bbd9583"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_max_retries",
+          "line": 119,
+          "ast_sha256": "a32c3b94b1b22222e68d123e0eead84899d159f204bfa8a01f1c7003128ad912"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "create_order",
+          "line": 123,
+          "ast_sha256": "25c24eec9cee16d3ca31da5ddc6fb78e07aabda76fb8761a1844f677e7a1fe89"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_created_event",
+          "line": 145,
+          "ast_sha256": "2708562f4c7fabe50e85c0b1d7eb3b5da32c42341a8a2595578cd762784949e9"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_failed_event",
+          "line": 155,
+          "ast_sha256": "f527359ba295944403e407816851661316be04bd5871620b9f19e2e25cbfe985"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "update_tracked_orders_with_order_id",
+          "line": 170,
+          "ast_sha256": "f909cc9cba0e269e03fcbbbd58925a2ed77afa8d0028699dbda1d9978c9fe7b8"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_completed_event",
+          "line": 178,
+          "ast_sha256": "25672ad304127fd62c44221cf81e7ff1d59e821bdeba6b5b14af99b952c21da6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_all_orders_completed",
+          "line": 191,
+          "ast_sha256": "8f5798cf1db1f0c225d0b073c4dd0a830f51248979c9ad62f843d28bd7ad7d55"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_all_orders_created",
+          "line": 196,
+          "ast_sha256": "bb9ae58614d67f5639682170cf7ca5b9480445dcb58e0f7144b114144a1662b8"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "evaluate_all_orders_closed",
+          "line": 199,
+          "ast_sha256": "128cae3be3164201895d8f32a768cb0e2831952ce5c9434312c29b92d0b9f4c5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cancel_open_orders",
+          "line": 209,
+          "ast_sha256": "ba4f54de630083b4b2f1116b9b95da4ca88fdf1a501fae8fed9709937fbfdd4a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "early_stop",
+          "line": 214,
+          "ast_sha256": "1be659a9f67fae6e040ae5b9e99869485a161babd87742ccedee6972fbbf92b8"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_collect_held_position_orders",
+          "line": 221,
+          "ast_sha256": "6dd53f5fb5f9c8ee8250b86d94d6a0c40bdb3d836d2b33d05fa8fb222abec061"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "filled_amount_quote",
+          "line": 238,
+          "ast_sha256": "78e928c04cc2d373fb8254df27227c7fc9acc3c846541af4699c66873f93adfa"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "trade_pnl_pct",
+          "line": 242,
+          "ast_sha256": "94d7bc80bebf82e40cb3e84c009266757af2b000818db1021998557ed287955f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "trade_pnl_quote",
+          "line": 259,
+          "ast_sha256": "85e1c7a33998bb72375f0324d20930744beaa4dcc97a49deb99a8f73890b4f3c"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_cum_fees_quote",
+          "line": 265,
+          "ast_sha256": "3051eced9652f2afa2611a6d214b0ad7ff107afa756dd43712fad7e5a91b65e1"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_quote",
+          "line": 271,
+          "ast_sha256": "05718cd236160ad36789bab5634dbbcd97022c1e81518c4ffd76a96858e89e46"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_pct",
+          "line": 277,
+          "ast_sha256": "c7517249279fc8c6bb78d8ba97f2ad136d02a65da8402abd5ac23a1a576a30c5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_average_executed_price",
+          "line": 284,
+          "ast_sha256": "c2ba0c6bc952e23a180ee39b45ed4ee4bd43352796ec4c81b7e2ad6710fe29e2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_total_executed_amount",
+          "line": 293,
+          "ast_sha256": "681ce250cddfb6d398357ae6e6c799651c6d889193791eb6596a8cc82fa76682"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_total_executed_amount_quote",
+          "line": 299,
+          "ast_sha256": "65d1231f21616d6cb92140fc3a861b306f19b2cd85111bfcad4dd82c21dc4960"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_custom_info",
+          "line": 305,
+          "ast_sha256": "7dfe1a6351192b86998dfab307d14bb38076a47ce86c1a13ba5da7d6da776a77"
+        }
+      ],
+      "grade": "PRIMARY_SOURCE_DATA_ONLY_NOT_EXECUTED_OR_ADOPTED"
+    },
+    {
+      "upstream": "hummingbot/strategy_v2/executors/order_executor/order_executor.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/strategy_v2/executors/order_executor/order_executor.py",
+      "pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "local": "order_executor.py",
+      "bytes": 26542,
+      "sha256": "7ba680564d3b68edf78f8d80a885d599598035c7c6748abd9a37c89c293a4b09",
+      "nodes": [
+        {
+          "kind": "ClassDef",
+          "name": "OrderExecutor",
+          "line": 28,
+          "ast_sha256": "433546e4267074143cf0183947272e4b6dd61a92a519be7757c2e8287aa6fa64"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "logger",
+          "line": 32,
+          "ast_sha256": "7c8625c33689988a2decdf85a4638026b70725ce8fa5285bc1302a0476a2d3c6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "__init__",
+          "line": 37,
+          "ast_sha256": "a2cdd286efb50fa5bcf735a17ebfa3d000763fa8e8f970f4975615a31f4a1063"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "current_market_price",
+          "line": 68,
+          "ast_sha256": "0505072bf011a50ea53c2b9f5a23d454434771d4060edfd2678a33dcfe3fb93a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "executed_amount_base",
+          "line": 78,
+          "ast_sha256": "4a175ae49968876b1731cd214df5addb4f9ac1af3eb8a3e014eb2cfeb98645ca"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "average_executed_price",
+          "line": 91,
+          "ast_sha256": "3eafad85c94724e015473826f94bb1eead328ff7946c977260131c72e3a130aa"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "filled_amount_quote",
+          "line": 112,
+          "ast_sha256": "3b49599823ba2d00445537ae011ac076538cd1e85083f193f8bf70436aedb1e8"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_task",
+          "line": 120,
+          "ast_sha256": "05ce7c5a57affa38fb992b26c3edb46bfdab6d2e17f5b65ac8429a908905ac0f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_order",
+          "line": 129,
+          "ast_sha256": "ff7e5e6afac35f745f0b7ff109473e887789b50c4b59d91d291b9fa0b1146e1b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "control_limit_chaser",
+          "line": 138,
+          "ast_sha256": "aecebfb114b3ad8a44c440d5bdd18c51b57a400849666bc4dd993f4f6b82b4d2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "early_stop",
+          "line": 160,
+          "ast_sha256": "f3fcca1e67aade3f44353a0e82623b20f9ae3fa0b25c194d9a312168398d512d"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_cancel_outstanding_orders",
+          "line": 177,
+          "ast_sha256": "85931e3ae10f0009fbe49dcf6d77699a69d656153e00322d8aad221ed73465ed"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_collect_held_position_orders",
+          "line": 180,
+          "ast_sha256": "b083b3becd86a27eb0ec24bebab2093502b8d2f91da46e778cd3215def06ebc1"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_shutdown_process",
+          "line": 197,
+          "ast_sha256": "c9668b179c35513565686b9cbd161201bab6b4c3e749574a5646b93f7e6e3ac7"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "place_open_order",
+          "line": 232,
+          "ast_sha256": "b81c28cb9859d73686c8d25a52ed7f9757c789442e99f795c7ddebe2feb258bb"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_order_type",
+          "line": 276,
+          "ast_sha256": "e806cfc5a69a994694d01830eee2efcf86324142c42fa00826f51e9c2882c2f0"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_order_price",
+          "line": 289,
+          "ast_sha256": "5d0f9d7b2e49780d540c1ad4f8c3a32873115dad1919b63d4dfe3db9bf44171e"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_price_for_balance_validation",
+          "line": 310,
+          "ast_sha256": "5e7b1be33a88cf21f3bdb5bcd0df9683bd7fcc5111eb74d21c10ec60148d4a10"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "renew_order",
+          "line": 321,
+          "ast_sha256": "a35a473e58fb27f4ec1f567a360d121133ff3b93b8f6189172da7383d5c4ec8f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cancel_order",
+          "line": 335,
+          "ast_sha256": "5fa072d8c16ad855c6d4ceca8cc44976de73cdc64e27fb045870efeda5791bb1"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "update_tracked_order_with_order_id",
+          "line": 347,
+          "ast_sha256": "866f87addcf406d855c70e75c7569448349fe67af4ff407ca03ff15800bf4702"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_created_event",
+          "line": 357,
+          "ast_sha256": "1a9e6bf5d9428c11a7b2792de97e446637d7f2681e73850f8af11041039c81c5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_filled_event",
+          "line": 363,
+          "ast_sha256": "684903d764d2773d71b4609b9321aacfe934edf9630d0a24245744a5b4432242"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_completed_event",
+          "line": 369,
+          "ast_sha256": "d01e7c9c7b9d09762c92ad15470e9a5b051440dbd2dc9f33cecd53e8eb010af2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_canceled_event",
+          "line": 382,
+          "ast_sha256": "545238526645e382963435dd1c313976ce40640d596aebd045ecf5542f6cf326"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_failed_event",
+          "line": 393,
+          "ast_sha256": "ce13152025f15aec33bb9abc0734e665accb8f3334d322a2298f649da7cb43d3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_widen_slippage_if_that_was_it",
+          "line": 410,
+          "ast_sha256": "0a4d5329a690d5e6350e2b236bb3848f232550edd0749276bbe240e16ebeba7a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_max_retries",
+          "line": 442,
+          "ast_sha256": "c9f654e06458f878f2c55614a4ba79b26daca291f60b7fd9c8d19ce42d3c9d03"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_custom_info",
+          "line": 459,
+          "ast_sha256": "55fd9b0baca64d5e572dabd65ae97b427027361447a659c06c895a5d395304e9"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "to_format_status",
+          "line": 499,
+          "ast_sha256": "f098bf1b5305d1e3c094bf3758927e6d214b704c8cd1295cf8fc57e753289c8b"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "validate_sufficient_balance",
+          "line": 513,
+          "ast_sha256": "5f320a5ab252260f7c7053f009631e4b112083e17414cdd45f8d6af63e55a658"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "_sleep",
+          "line": 552,
+          "ast_sha256": "ccd45338bf716950bfc15910a533362f78bfe447b0828ae3d12e7ad4a9888739"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_pct",
+          "line": 560,
+          "ast_sha256": "76c0ba21b0137fb2c05407db8fb1fffef327ab128256ca705beac8af351aceb6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_quote",
+          "line": 568,
+          "ast_sha256": "d0bad174537b76de8a4cb98e11ac42500806e61e600c26c4b0bfdf3c3928315b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_cum_fees_quote",
+          "line": 576,
+          "ast_sha256": "ae71328e47641ab2bb1fc225179130e565673e419fecf96eeee2b630d7ddc0b0"
+        }
+      ],
+      "grade": "PRIMARY_SOURCE_DATA_ONLY_NOT_EXECUTED_OR_ADOPTED"
+    },
+    {
+      "upstream": "hummingbot/strategy_v2/executors/executor_base.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/strategy_v2/executors/executor_base.py",
+      "pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "local": "executor_base.py",
+      "bytes": 19592,
+      "sha256": "9e2482dec46a68c7ea37e8377a0a95a1275a61f54df3691daff36ea505f9465d",
+      "nodes": [
+        {
+          "kind": "ClassDef",
+          "name": "ExecutorBase",
+          "line": 30,
+          "ast_sha256": "916809db05961aaf643b5c014d5b6bd86be0cc21d19e0854c4d62e1e10646085"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "__init__",
+          "line": 35,
+          "ast_sha256": "99ff80ae771f1d17329915a9f2b7de7fb832df6344a9f71165d3922075e215ca"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "status",
+          "line": 77,
+          "ast_sha256": "282cf76ca09a7427dd6af7f340b4cbc49c0a58e12ac2ca0321490c2fa1b9ac86"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_trading",
+          "line": 84,
+          "ast_sha256": "b243b561dcf640501f783ccead284943d6a564c238ba8d9bcf43082d1c6200a6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "filled_amount_quote",
+          "line": 91,
+          "ast_sha256": "c5b5a8655a35b4f1acddd1d35eec1ba375bd17cb837126e03045b90c643ac111"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_active",
+          "line": 98,
+          "ast_sha256": "3a4a9136c94653f98a770461ce9455d381b5351b747ec751e382ed770ebcbafb"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_closed",
+          "line": 105,
+          "ast_sha256": "6e564108c223c18d7fcf41499d2ec67243acb21f735465eb0d54b6a758dc5924"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "executor_info",
+          "line": 112,
+          "ast_sha256": "a4aae5188cae9f9f51d58cf8c531518198a36283650158ac07b31dbb683bd85b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_custom_info",
+          "line": 139,
+          "ast_sha256": "d33324357a9ac065c7e1b5825ccbef62f52b7c343ac82583dcb85fd3be29a1e8"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_perpetual_connector",
+          "line": 147,
+          "ast_sha256": "48ca7903d7a6c5a2cefb09184953fec17e73ba5816909f6394f4a5ae4d88bc08"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_amm_connector",
+          "line": 158,
+          "ast_sha256": "25c4b9adf3792b81c38f1fe896a47405d5fec87a6c53048ca8790c45278cfe0c"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "start",
+          "line": 163,
+          "ast_sha256": "eccf37578e6704eb5e3e49ea13b762a70e5d85b874bdb5431eebac269a5455c3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "stop",
+          "line": 170,
+          "ast_sha256": "838a8aac2ead29393deb415a424f1aeaeec5d459fb8f4d76eac07a624af5efb3"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "on_start",
+          "line": 178,
+          "ast_sha256": "8490835f45b8d6495151bbac2b65fce769a578ec3a81078e3cead417d31c457b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "on_stop",
+          "line": 184,
+          "ast_sha256": "1580cf32133d231865d2d97ffe2c85833de09660228a7c7dfe0b3fdfa3989454"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "control_loop",
+          "line": 190,
+          "ast_sha256": "d71694588767e2a7150b91b3814126311798f06a62e9def6cd05a428afd4edf2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "early_stop",
+          "line": 215,
+          "ast_sha256": "586072075e1742dc0cd0426643d7ebcd49a797027e3aab564d41100c761fe254"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_collect_held_position_orders",
+          "line": 221,
+          "ast_sha256": "2b0106e5b937b06c5a47085fb7c142606e8864c72184bcdad53d1095df2e67be"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_cancel_outstanding_orders",
+          "line": 232,
+          "ast_sha256": "97d64c956f5ea47a95edfe1b27d87c58204bdc632622030f98bfcb8739cb68de"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "force_stop_with_position_hold",
+          "line": 241,
+          "ast_sha256": "50a0bef199809da57bace3c73b501a461e94377a6c58dc86c5ff3ea05bf8c71f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "evaluate_max_retries",
+          "line": 264,
+          "ast_sha256": "1b3f6d11f61f7ca84dffed081f8be1795991873182dc9a42008a60ac54b051d4"
+        },
+        {
+          "kind": "AsyncFunctionDef",
+          "name": "validate_sufficient_balance",
+          "line": 274,
+          "ast_sha256": "44d357044b7e9b82885ca111858ca7efc21e3f30af8f6eaf524e1ad6cf843ba7"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "net_pnl_quote",
+          "line": 281,
+          "ast_sha256": "254611c14ebb044d31f62a96778fe1720a184266c6e8e3b5b491d0dce7d137ac"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "net_pnl_pct",
+          "line": 288,
+          "ast_sha256": "e92970684ccb4ae19133c2b39360b5a0c4e60fb33ffda18ab245c3e8452ae6c8"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "cum_fees_quote",
+          "line": 295,
+          "ast_sha256": "bd41d650f58423957a76b429ffe12229e02ce2c7ca9b0ba88baf347f69784d79"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_quote",
+          "line": 301,
+          "ast_sha256": "c11ac6e98fd3b2c3cbad7b4290a17fafc16f3d2f4024f1abd3c47d09666489f6"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_net_pnl_pct",
+          "line": 307,
+          "ast_sha256": "7547026ec68fe2116d232ef7f3a1ee796cfd269b35893d1c189cb530904cb862"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_cum_fees_quote",
+          "line": 313,
+          "ast_sha256": "cf7ad76c9e8ae94a0a2fee778fd82e21869335127893165451ad8d5db19cba96"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_in_flight_order",
+          "line": 319,
+          "ast_sha256": "bbd4f02ad944873a7b98455813f3c35181189cae1171eb9d012f65c5d6f4e19f"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "register_events",
+          "line": 329,
+          "ast_sha256": "3da090f131cb1831191ef0ebe6d78aa2c47be5b4c3f068f43362099d42eef094"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "unregister_events",
+          "line": 337,
+          "ast_sha256": "b4213d06ba58027abaf195495a3a353ca052603f9d626a1b943db561ab214541"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "adjust_order_candidates",
+          "line": 345,
+          "ast_sha256": "20b23c26174134a0a9dee87ceda9a2b1558e5860c66e461729882701470416d9"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "place_order",
+          "line": 351,
+          "ast_sha256": "217cfa5939a089b90e00ce85e7ad2248e619fe2a0b269e831a3ae54d133e6dfe"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_price",
+          "line": 377,
+          "ast_sha256": "728e8a6f02c6415c4f113f28b0af3e09322f45928aa4d40e793f1a23052d85e3"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_trading_rules",
+          "line": 388,
+          "ast_sha256": "a04f5ffe42c8804aca5851417420207cb49b4bf3e55a7a00949f2da9ab4d07b5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_order_book",
+          "line": 398,
+          "ast_sha256": "6b5dfa1b6782e462c0d17675367804074127b57fdcc8b1ae32ac7f9f6b6ebfa2"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_balance",
+          "line": 408,
+          "ast_sha256": "be4b1c044196614440ac58285b407a839f23bde91a9c68482f1a6eff5eb6d308"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_available_balance",
+          "line": 418,
+          "ast_sha256": "bec7115b6b4cac4ea24a9631ea0e2d17465eff6be843212954bf3a911d42d236"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "get_active_orders",
+          "line": 428,
+          "ast_sha256": "c92677c1e9725a79f6754d222cfa2d7135a72ad79fb37b2dc2dfe6ce0904ae86"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_completed_event",
+          "line": 437,
+          "ast_sha256": "c5de48c67d0294d678f480cae4ddd4dfa35f110db5e9aeed871b5b9eb446f016"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_created_event",
+          "line": 450,
+          "ast_sha256": "f9b2c2b53ee2a0b3799b666b2d0611d89ce161e5795406c4d5dcf68237e6f1e9"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_canceled_event",
+          "line": 463,
+          "ast_sha256": "1d3b9635c850c796c575d55af025ebb86645f49a40865cac0f28f2fc57534a0b"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_filled_event",
+          "line": 476,
+          "ast_sha256": "7fbe4d2aaa6845813161a5694f1adf5f59c098040fbf1e2a0c7784544e80fc9a"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "process_order_failed_event",
+          "line": 489,
+          "ast_sha256": "a092f9e7db15efc43f535d1a2b06ffb8268ff2aafc98fd76b106b100257fb108"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "_safe_decimal",
+          "line": 116,
+          "ast_sha256": "2e3eebdf8a1a96ec4900e29f1180d5a4876a126df53f64eaf53f7b00fc5ad355"
+        }
+      ],
+      "grade": "PRIMARY_SOURCE_DATA_ONLY_NOT_EXECUTED_OR_ADOPTED"
+    },
+    {
+      "upstream": "hummingbot/strategy_v2/executors/twap_executor/data_types.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/strategy_v2/executors/twap_executor/data_types.py",
+      "pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "local": "twap_data_types.py",
+      "bytes": 2445,
+      "sha256": "741701927cbaef05ba91c440bd5114978044dc2acb18d22be9b714e68aadd3fc",
+      "nodes": [
+        {
+          "kind": "ClassDef",
+          "name": "TWAPMode",
+          "line": 19,
+          "ast_sha256": "64201498bfc69aeb9a0c7792915b019adccac8e2e8484d4a767be42fc1e800e0"
+        },
+        {
+          "kind": "ClassDef",
+          "name": "TWAPExecutorConfig",
+          "line": 24,
+          "ast_sha256": "14ce1d836dac4a429c6501c1a0e2d4f4510f9ca7e735a3d901ba5ae56a1e4afd"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "validate_twap",
+          "line": 40,
+          "ast_sha256": "91685465c6d8f52c4046ce8cedc426ddec39194b00d722fabdbdb7861baf6ab5"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "is_maker",
+          "line": 58,
+          "ast_sha256": "ffdf88426ef32fb507133e0f8e3d918b87f96cd532543b1d2c329b409b0aec30"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "number_of_orders",
+          "line": 62,
+          "ast_sha256": "6ca885188bb6ef78b005b3eee30df24650dcf35413f65936c17029f44c6715f4"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "order_amount_quote",
+          "line": 66,
+          "ast_sha256": "0fd2c301508e37fb3c52eb99636ca0e9b7a6c21690bf12d9346d89bdae07ba90"
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "order_type",
+          "line": 70,
+          "ast_sha256": "049a8de6c4f524b4fbc432c96680737a021b66c6fe07e5547344822b742fd805"
+        }
+      ],
+      "grade": "PRIMARY_SOURCE_DATA_ONLY_NOT_EXECUTED_OR_ADOPTED"
+    }
+  ],
+  "native_baseline": {
+    "src/trader_domain/exec_plan.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+      "classes": [
+        "RemainderPolicy",
+        "Refusal",
+        "PlanFacts",
+        "ProtectionPlan",
+        "DispatchPlan",
+        "ProtectionContext",
+        "SystemIntent",
+        "TwapSlice",
+        "_StopIdentity"
+      ],
+      "named_functions": [
+        "_money",
+        "_uint",
+        "_native_bool",
+        "_rounded",
+        "cap_price",
+        "_facts",
+        "_envelope",
+        "_quantity",
+        "_entry_tif",
+        "_stop_request",
+        "_entry_stop",
+        "replace_request_side",
+        "_entry_quote_matches",
+        "_dispatch_price",
+        "_initial_refusal",
+        "_build_dispatch",
+        "plan_dispatch",
+        "_build_protection",
+        "plan_protection",
+        "system_intent",
+        "_visible_depth",
+        "_build_schedule",
+        "twap_schedule",
+        "_build_slice",
+        "slice_request",
+        "__post_init__"
+      ]
+    },
+    "src/trader/execution/tools.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+      "classes": [
+        "ToolError",
+        "ToolConfig",
+        "EntryResultKind",
+        "EntryResult",
+        "TwapEnd",
+        "TwapRun",
+        "SliceGate",
+        "TwapControl",
+        "Waiter",
+        "SliceFills",
+        "SliceProtection",
+        "DepthReading",
+        "SliceLedger",
+        "SliceReservation",
+        "TwapRunner",
+        "QueryFills",
+        "FailoverAction",
+        "FailoverResolver"
+      ],
+      "named_functions": [
+        "cap_applies",
+        "_band",
+        "check_entry_cap",
+        "entry_result",
+        "ttl_due",
+        "_inside",
+        "plan_twap",
+        "slice_quantity",
+        "restore_twap",
+        "query_order",
+        "failover_action",
+        "__post_init__",
+        "interval_ns",
+        "__post_init__",
+        "sent_quantity",
+        "report",
+        "recheck",
+        "stop_reason",
+        "until",
+        "settled_fill",
+        "cover",
+        "depth",
+        "schedule",
+        "open",
+        "commit",
+        "release",
+        "end",
+        "end_open",
+        "__init__",
+        "open",
+        "outstanding",
+        "commit",
+        "release",
+        "end",
+        "__init__",
+        "_now",
+        "applies",
+        "schedule",
+        "shape",
+        "reservation",
+        "restart",
+        "run",
+        "_next",
+        "_released",
+        "_settle",
+        "__init__",
+        "settled_fill",
+        "__init__",
+        "may_carry",
+        "resolve"
+      ]
+    },
+    "src/trader/execution/rate.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "classes": [
+        "VenueRatePolicy",
+        "GovernorTicket",
+        "VenueRateSnapshot",
+        "_OrderCharge",
+        "_OrderObservation",
+        "_OrderBudget",
+        "_ReduceBudget",
+        "_VenueBudget",
+        "RateGovernor"
+      ],
+      "named_functions": [
+        "_positive_int",
+        "_cap",
+        "_admission_inputs",
+        "__post_init__",
+        "__init__",
+        "admit",
+        "add",
+        "refund",
+        "record_response",
+        "snapshot",
+        "_used",
+        "_next_relief",
+        "_expire",
+        "__init__",
+        "check",
+        "add",
+        "refund",
+        "used",
+        "_expire",
+        "__init__",
+        "admit",
+        "refund",
+        "record_response",
+        "record_throttle",
+        "snapshot",
+        "_route",
+        "_take"
+      ]
+    },
+    "src/trader_domain/exec_machine.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "classes": [
+        "OrderState",
+        "EvidenceSource",
+        "LocalAction",
+        "PendingOp",
+        "EffectKind",
+        "OrderEffect",
+        "OrderRecord",
+        "LocalEvidence",
+        "OrderEvidence",
+        "ReadObservation",
+        "AbsenceFacts",
+        "TimerEvidence",
+        "_Native",
+        "AlgoState",
+        "AlgoEffectKind",
+        "AlgoEffect",
+        "AlgoRecord",
+        "AlgoEvidence",
+        "AlgoEngineEvidence",
+        "AlgoPositionEvidence",
+        "_AlgoNative",
+        "_AlgoEngineNative",
+        "IntentState",
+        "IntentEffectKind",
+        "IntentRecord",
+        "IntentDecisionEvidence",
+        "IntentDispatchEvidence",
+        "IntentTimeEvidence",
+        "IntentOrderEvidence",
+        "ProtectionReadState",
+        "ProtectionEvidence",
+        "ExitReason",
+        "TradeState",
+        "TradeAction",
+        "TradeEffectKind",
+        "TradeRecord",
+        "TradeFillEvidence",
+        "TradeReconcileEvidence",
+        "TradeCommandEvidence",
+        "_TradeFillBatch"
+      ],
+      "named_functions": [
+        "_uint",
+        "_decimal",
+        "_difference",
+        "_time",
+        "_position",
+        "_effect",
+        "_watermark",
+        "_uncertain",
+        "_local",
+        "_scope",
+        "_result",
+        "_order_snapshot",
+        "_native",
+        "_candidate",
+        "_fills",
+        "_older",
+        "_conflict",
+        "_remember",
+        "_terminal_step",
+        "_conflicting_step",
+        "_native_step",
+        "_settled",
+        "_without_snapshot",
+        "_order_evidence",
+        "_matching_read",
+        "_clear_orders",
+        "_clear_trades",
+        "_position_unchanged",
+        "_absence_cutoff",
+        "_two_not_found",
+        "_absence_reads",
+        "_absence",
+        "apply_evidence",
+        "_algo_effect",
+        "_algo_bound",
+        "_algo_read",
+        "_algo_seen",
+        "_algo_pending",
+        "_algo_binance_queries",
+        "_algo_queries",
+        "_algo_stream_native",
+        "_algo_result_native",
+        "_algo_native",
+        "_algo_position",
+        "_algo_replace_or_close",
+        "_algo_expiry",
+        "_algo_lost",
+        "_algo_cover_quantity",
+        "_algo_cancel_wait",
+        "_algo_whole_fallback",
+        "_algo_binance_rejection",
+        "_algo_submit_reply",
+        "_algo_without_snapshot",
+        "_algo_remember",
+        "_algo_stale",
+        "_algo_new",
+        "_algo_trigger",
+        "_algo_status",
+        "_algo_canceled",
+        "_algo_observation",
+        "_algo_engine_native",
+        "_algo_engine",
+        "_algo_local",
+        "_algo_cancel_timer",
+        "_algo_timer",
+        "_algo_position_evidence",
+        "apply_algo_evidence",
+        "_intent_request",
+        "_verdict_fields",
+        "_native_verdict_leaf",
+        "_verdict_leaf",
+        "_verdict_payload",
+        "_same_verdict_values",
+        "_intent_verdict",
+        "_safety_request",
+        "_intent_expired",
+        "_approved_protection_request",
+        "_approved_entry_envelope_matches",
+        "_approved_entry_tif_matches",
+        "_approved_entry_request_matches",
+        "_intent_request_authorized",
+        "_intent_dispatch",
+        "_intent_decision",
+        "intent_step",
+        "_protection_read",
+        "_unique_protection_algos",
+        "_protection_snapshots",
+        "_position_cover",
+        "protection_read",
+        "_intent_query_verified",
+        "_intent_order",
+        "_trade_reduce_fill",
+        "_trade_fill_batch",
+        "_trade_fills",
+        "_trade_flat",
+        "_trade_close_matches",
+        "_trade_protected",
+        "_trade_reconcile",
+        "_trade_timer",
+        "_trade_adjust",
+        "_trade_emergency_allowed",
+        "_trade_command",
+        "trade_step",
+        "__post_init__",
+        "__post_init__",
+        "_check_stamps",
+        "_check_identity",
+        "_copy_position",
+        "scope",
+        "key",
+        "client_id",
+        "__post_init__",
+        "_copy_verdict",
+        "_copy_request",
+        "_check_origin",
+        "__post_init__",
+        "open_quantity"
+      ]
+    },
+    "tests/unit/execution/test_execution_tools.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "46ae1fdad5ccb27947677ba0cb26ae0ada303bd1984e201b055042f0bf049cc5",
+      "classes": [
+        "Recorder",
+        "Capture",
+        "CrashAt",
+        "Plans",
+        "LatePlans",
+        "NoProbe",
+        "LedgerAdmission",
+        "LedgerAdmitted",
+        "Rows",
+        "NoReservation",
+        "Depth",
+        "Runner",
+        "ToolRig",
+        "Control",
+        "Gate",
+        "Cover",
+        "Clocked",
+        "Fills",
+        "Altered",
+        "Twap"
+      ],
+      "named_functions": [
+        "reservation_ledger",
+        "native",
+        "held_item",
+        "bind_entry",
+        "rig",
+        "book",
+        "sealed",
+        "answered",
+        "submit",
+        "test_tool_keys_defaults_build_the_config_and_never_admit_the_live_book",
+        "test_market_entry_never_leaves_core_uncapped",
+        "test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it",
+        "test_check_entry_cap_refuses_a_request_priced_beyond_its_cap",
+        "close_of",
+        "test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes",
+        "test_gtx_would_take_is_a_terminal_no_fill_and_never_a_taker",
+        "test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent",
+        "_order",
+        "test_fok_no_fill_is_terminal",
+        "test_partial_ioc_keeps_the_fill_and_releases_the_remainder_in_the_ledger",
+        "test_entry_result_never_reads_an_impossible_state_as_settled",
+        "twap_case",
+        "test_plan_twap_slices_only_inside_the_cap_and_only_in_its_books",
+        "twap_submit",
+        "executed",
+        "test_engine_slices_a_large_entry_and_sends_a_small_one_whole",
+        "test_twap_sends_each_slice_once_and_protection_covers_after_each",
+        "test_twap_stop_live_mid_schedule_cancels_the_rest",
+        "test_twap_never_starts_while_a_stop_is_in_force",
+        "test_twap_stop_during_the_interval_wait_ends_before_the_recheck",
+        "test_twap_stop_during_the_recheck_sends_nothing_more",
+        "test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule",
+        "test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices",
+        "test_twap_not_sent_slice_releases_its_share_and_the_rest_continue",
+        "test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger",
+        "test_twap_crash_at_cp_t_never_resends_or_reslices",
+        "test_twap_ends_when_a_slice_is_unresolved_or_protection_fails",
+        "test_twap_never_sends_the_next_slice_while_a_slice_order_still_works",
+        "test_twap_ends_unresolved_on_a_fill_reading_no_slice_can_give",
+        "test_query_fills_reads_only_this_terminal_slice",
+        "test_query_order_refuses_a_foreign_client_id",
+        "slice_rows",
+        "test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it",
+        "test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule",
+        "test_twap_runner_refuses_the_live_book_and_foreign_keys",
+        "test_slice_request_never_raises_quantity_and_keeps_the_planned_identity",
+        "test_slice_quantities_never_sum_above_the_approval",
+        "test_failover_resolves_by_query_with_exactly_one_order",
+        "test_failover_action_per_row_state",
+        "test_tool_config_is_built_from_the_registered_keys_in_force",
+        "__init__",
+        "acknowledge",
+        "outcome",
+        "__init__",
+        "scope",
+        "submit_order",
+        "__init__",
+        "scope",
+        "submit_order",
+        "__init__",
+        "inputs",
+        "__init__",
+        "inputs",
+        "server_time_ms",
+        "__init__",
+        "admit",
+        "commit",
+        "reserve",
+        "open",
+        "commit",
+        "release",
+        "end",
+        "depth",
+        "__init__",
+        "run",
+        "__post_init__",
+        "journal",
+        "engine",
+        "submits",
+        "reservation",
+        "stop_reason",
+        "recheck",
+        "cover",
+        "__init__",
+        "until",
+        "settled_fill",
+        "__init__",
+        "order_by_client_id",
+        "runner",
+        "runs",
+        "run",
+        "reading"
+      ]
+    },
+    "tests/unit/execution/test_rate_governor.py": {
+      "ref": "07af467398fab8895a620c4692e1a488a3ca6a0f",
+      "sha256": "cdfc2e4aef84b09ca9fa72c9fd50dabe88e18047e152005a7c9b51e6f6fbbba3",
+      "classes": [],
+      "named_functions": [
+        "make_governor",
+        "headers",
+        "test_policy_validation_and_missing_venue_policy",
+        "test_venue_weight_pools_are_independent",
+        "test_weight_refund_restores_capacity_once",
+        "test_order_cap_rolls_back_weight_admission",
+        "test_429_protects_only_and_418_stops_everything",
+        "test_copied_and_replayed_tickets_are_refused_without_mutation",
+        "test_response_adopts_native_headers_and_closes_ticket",
+        "test_exchange_order_counter_is_bounded_and_expires",
+        "test_missing_and_malformed_headers_keep_local_accounting",
+        "test_foreign_governor_cannot_consume_ticket",
+        "test_invalid_admission_does_not_create_ticket",
+        "test_response_and_throttle_inputs_are_native",
+        "test_legacy_budget_contract_identity_and_pickle",
+        "test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable",
+        "test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect"
+      ]
+    }
+  },
+  "scope": "P5 concrete operational gap first; no otherphase movement, product edit, package installation, upstream execution, new readiness/authority or acceptance. Native/source phases continue with existingowners.",
+  "native_tests": "UNRUN inthisresearch; existingqualifiednative receipts remaintheiractualscopes"
+}

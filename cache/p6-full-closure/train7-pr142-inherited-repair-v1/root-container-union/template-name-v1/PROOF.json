@@ -1,0 +1,32 @@
+{
+  "base": "2ff9c85fa007bc357cde6cf58ac6457b8ba3d063",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ],
+  "legacy_v1_exact_original13": true,
+  "template_bytes_exact": true,
+  "runtime_path": "/etc/trader/bootstrap.toml unchanged",
+  "original_filters_and_gate": "BYTE_EXACT",
+  "files": {
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "deploy/router/.dockerignore": "5c400f29e7734a64d7eac956f40398d04f5baea265c7e749353cdb20f4e7ea44",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "scripts/container_checks.py": "352d4b0b6e1a7c578f6015f87714fd4e6075e93a71dc27e35a9df24423c4e132",
+    "tests/unit/deploy/test_entrypoint_static.py": "e8900722dc1e8637bc8bb0af619c8b72289d0d8150ad4f940713b18af48d7f47",
+    "tests/unit/deploy/test_image_context.py": "950b75797490db6512d805b699a2ec4e628f0b14fc60fac9f5874637001f7a74",
+    "tests/unit/deploy/test_wrappers_static.py": "e8217b60978a8cf1b22e4cb52123baf9187994c415a6e5c3329e52e037e79957",
+    "tests/unit/deploy/test_container_checks.py": "f9c73272bf3d32642fc142145e29d0f2937db0455311231c984c11afc0f9543b"
+  },
+  "native": "UNRUN; currentPG/source-census/public-source accessibility/secret-refusal focused scope and original failed/affected leg required; no IMAGEbuild/nativeRouter/deploy."
+}

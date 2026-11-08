@@ -1,0 +1,23 @@
+{
+  "base": "2ff9c85fa007bc357cde6cf58ac6457b8ba3d063",
+  "grade": "ACTUAL_NATIVE_MISSING_TEMPLATE_PLUS_ORIGINAL_SNAPSHOT_NAME_RULES",
+  "original_failure": "t7diag original native bootstrap file absent; original tracked source was also gitignored and SECRET_NAMES denies basenamebootstrap.toml. Public template is not the installed private runtime configuration.",
+  "remedy": "Rename ONLY tracked publicsource to bootstrap.example.toml and update exact producer/COPY/source census/read-only tests. Installed /etc/trader/bootstrap.toml path and templatebytes exact. No secret filter/gitignore/gate/API widening.",
+  "legacy_v1": [
+    "deploy/router/Dockerfile",
+    "deploy/router/.dockerignore",
+    "deploy/router/entrypoint.sh",
+    "deploy/router/sshd_config",
+    "deploy/router/profile.sh",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/wrappers.sh",
+    "deploy/router/health.sh",
+    "deploy/router/bootstrap.toml",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_release.py"
+  ],
+  "new_template_sha256": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+  "native_after": "UNRUN"
+}

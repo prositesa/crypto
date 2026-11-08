@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-OWNER-FIX-0c7c",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-OWNER-FIX-0c7c",
+  "--",
+  "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+  "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:04:48Z",
+  "head": "0c7cd7f535bb57c0f10f57a793d82baebea6601d",
+  "tree": "3fb81217e225e752f283333e6dbf4b3f22590ebc",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "62cc462b914906c9a3500ab6a7c8993e00835d758e971dfc29d0ec7a644210d8"
+ },
+ "after": {
+  "utc": "2026-11-07T23:05:47Z",
+  "head": "0c7cd7f535bb57c0f10f57a793d82baebea6601d",
+  "tree": "3fb81217e225e752f283333e6dbf4b3f22590ebc",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "62cc462b914906c9a3500ab6a7c8993e00835d758e971dfc29d0ec7a644210d8"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+  "RED PAPER-OWNER-FIX-0c7c: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

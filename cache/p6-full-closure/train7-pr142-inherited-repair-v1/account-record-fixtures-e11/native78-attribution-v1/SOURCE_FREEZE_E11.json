@@ -1,0 +1,56 @@
+{
+  "head": "3b4bf09ff9fbe01a345848ddfd4907bfe3489a72",
+  "tree": "7ec3289e2c85fca4086bd48052e6a601d8a674d0",
+  "clean": true,
+  "source_proof_sha256": "f203016e7b61dad17cc2f9e78ec4790ad18fe258c0c61c30d9ecd90a9c54a89c",
+  "code_map_sha256": "547338a13f5e54eb811a82c48d1e758758cc15cd39b9d8f27443e7adeac04ef9",
+  "statics": {
+    "affected_invocation1": {
+      "ruff": {
+        "exit": 0,
+        "chunk": "5fc324"
+      },
+      "format": {
+        "exit": 0,
+        "chunk": "757def"
+      },
+      "strict_mypy1": {
+        "exit": 0,
+        "chunk": "739f4d"
+      }
+    },
+    "unchanged_other3": {
+      "prior_Ruff_format_mypy4_receipts": "FINAL_STATICS_E11 earlier7b3e62/fb723e/ace4d6; actual3filehashes exact25be",
+      "qualified_hashes": {
+        "tests/integration/brain/test_core_runner_loopback.py": "aefc1d4df37f1d0be82bb8c40215268b29ced56745e338cc6e4b4dd6a6ca39c2",
+        "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+        "tests/unit/service/test_brain_account_status.py": "51ab9803cfd7a6ee88f5d90be3951a531f064226be9694b0569c1e58d0c3de65"
+      }
+    },
+    "preserved_failures": [
+      "INITIAL_STATIC_PREPARATION_E11.json",
+      "FOLLOWUP_STATIC_IMPORT_PREPARATION_E11.json"
+    ],
+    "new_source": "two enabled()calls removed plus unused imported enabled name; no othercallee/package importpath change",
+    "native": "UNRUN"
+  },
+  "native_after": "UNRUN",
+  "Root_source_ack": "PENDING",
+  "pregate": "NEXT_CURRENT_DEFAULT_ON_SUCCESSOR",
+  "source_only_scope": [
+    "docs/HANDOFF.md",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_invocation_runtime.py",
+    "tests/unit/service/test_brain_account_status.py"
+  ],
+  "native_selectors": [
+    "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+    "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+    "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+    "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+    "tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin"
+  ],
+  "limits": "Originalsignout fifth body calledonce insideobserver, expectedoriginalfailure retained; candidateproductcause unmeasured. No replay73+385. NativeonlyafterRootreview/turn.",
+  "historical25be": "Sourcefreeze/proof retained with qualifiedPGGREEN188 STATIC_ONLY; no native dispatched"
+}

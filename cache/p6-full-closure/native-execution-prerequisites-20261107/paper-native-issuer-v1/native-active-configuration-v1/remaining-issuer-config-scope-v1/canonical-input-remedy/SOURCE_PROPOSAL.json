@@ -1,0 +1,31 @@
+{
+  "status": "PROPOSAL_BEFORE_SOURCE_WAIT_ROOT_ACK",
+  "base_head": "fe0d509759c776f75014eec0b186a8d7b8e54ad6",
+  "actual_cause": "RiskInputs strict JSON before coincident-root target; existing family_support.flat_table uses Decimal1e12; Pydantic model_dump_json emits1E+12 rejected by originalexact_decimal. Original value never changes.",
+  "proposed_only_test_delta": "Import original risk_records.plain_object and replace ONLY inputs.model_dump_json() with canonical_bytes(plain_object(inputs)) at test_paper_native_issuer.py184; keep RiskInputs.model_validate_json(...,strict=True), all assertions/caps/limits/math unchanged.",
+  "original_precedent": "DecisionContext.to_bytes risk_replay525 uses original plain_object +canonical_bytes. risk_records.plain108 delegates original decimal_text; RiskInputs original_Input forbids floats/extras.",
+  "formatter_exact_AST_metadata_measurement": {
+    "input": "Decimal1e12",
+    "output": "1000000000000",
+    "same_value": true,
+    "native_claim": false,
+    "originalfunction_AST_sha": "84cb8f8c451e58598c1f5d0ab0b28904d81646f766347a7bf641c293dcd7bb36"
+  },
+  "other4module_roundtrips": [
+    {
+      "call": "NativePaperSourceV2.model_validate_json(source.model_dump_json(),strict=True)",
+      "classification": "source record only literalversion+opaque canonical stringfields; already within first8PASS, leaveEXACT/no replay"
+    },
+    {
+      "call": "PaperFinancialPolicy.model_validate_json(original.policy_json,strict=True) fivefixture sites",
+      "classification": "Original independently produced canonicalpolicy bytes, no generic model_dump_json; no samecause/nochanges"
+    },
+    {
+      "call": "PaperRiskEvent.model_validate_json(event.to_bytes(),strict=True)",
+      "classification": "Uses original closedcanonicalevent codec already; no samecause/nochange"
+    }
+  ],
+  "inverse": "One exact call-argument substitution+one import; whole original moduleAST exact after inverse, alloldasserts exact. Productexact.",
+  "next_scope": "Failed1 +unexecuted89 =90 ONLY; preserve prior8PASS and5functionalPASS, exclude diagnostic; existing expire500last remains explicit intendedsubject.",
+  "native": "UNRUN"
+}

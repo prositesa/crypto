@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-RECEIVER-REST-ecb37",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-RECEIVER-REST-ecb37",
+  "--",
+  "tests/unit/service/test_native_recon_algo_receiver.py",
+  "--deselect",
+  "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+  "--deselect",
+  "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:13:47Z",
+  "head": "ecb37b90aced5073879c9e0363824428fd0643e0",
+  "tree": "ef33df37d4b3a0f0c40dc6342cea8a9df457ed6e",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "ba70b0154ded32c047a043880675fdd1ec58e4818040e5f1cb3e417adefdb0ae"
+ },
+ "after": {
+  "utc": "2026-11-07T23:16:00Z",
+  "head": "ecb37b90aced5073879c9e0363824428fd0643e0",
+  "tree": "ef33df37d4b3a0f0c40dc6342cea8a9df457ed6e",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "ba70b0154ded32c047a043880675fdd1ec58e4818040e5f1cb3e417adefdb0ae"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+  "RED SOURCE-RECEIVER-REST-ecb37: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

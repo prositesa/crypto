@@ -1,0 +1,66 @@
+{
+  "status": "PRECISE_FOUR_FIXTURE_PROPOSALS_ONE_MASKED_CAUSE_DIAGNOSTIC_ONLY_NO_EDIT",
+  "utc": "2026-11-07T23:18:45.450642+00:00",
+  "reviewer_author": "/root/e11_takeover",
+  "source142": "770e660ba25854d874dc14fa327d490c4fa19147",
+  "actual_native_carrier136": "a2a542c5199de14817a23c66b44c251c95f80b7f",
+  "byteexact_scope_between_sources": true,
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-image-input-identity\\.cache\\linux-gate\\ROOT136-INHERITED78-a2a5\\run-0001\\pytest-A.log",
+  "raw_sha256": "73208ac68bde18b74e8611ec021ce550539eaecca3e2c11fb4a0755ccce7b669",
+  "source_sha256": {
+    "tests/integration/brain/test_core_runner_loopback.py": "7d8ba49124d88f9d9442dbea793c7877e42856d3cfc48afc209135f23e75d9a2",
+    "tests/unit/brain/test_invocation_runtime.py": "9bba6e3b98c23f54ffa94fba707254cc520a14c986e7dc604631974b5c025ad8",
+    "tests/unit/brain/test_admin.py": "00dc721fef8f3735ab45b8a0611d1e8a1ab9afe096b4a7f70827ac7878d7226e",
+    "tests/unit/service/test_brain_account_status.py": "1583c653152e15ec63ffd50cce20492c6e1461c205349ee3370a6fd3b24dda60",
+    "tests/unit/service/brain_status_fixture.py": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+    "src/trader/sys/service/brain_admin.py": "d3cf56b11704a58abae7cb60d8116c675817022047e986e0863a412f8e9a733c",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/agent/brain/runtime.py": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+    "src/trader/sys/service/brain_account_operation.py": "661a49d94c49ae36cdbb6b5a02d79f5680e1dbfb9b259d1455b8f548e7b61030"
+  },
+  "failed_cases": 5,
+  "retained_passes": "73current+385prior qualifiedscope, not replayed",
+  "proposals": [
+    {
+      "case": "loopback kernel_runner_result",
+      "measured_phase": "Before socket/actualrunner/result assertion; owned_runtime->SettingsFile.check native line588 rejects preexisting BrainAdminRecord before_sha256",
+      "source_cause": "core() always calls test_budget.enabled which appends synthetic HUMAN a*64->b*64; actualstatus optin then creates genuine SettingsFile with realbase digest. Actualnative guard proves mismatch; fullprovenance refusescorrectly.",
+      "exact_edit": "tests/integration/brain/test_core_runner_loopback.py::core: move enabled(journal,clock) into existing status_root is None legacy branch with activation; actual STATUSoptin has empty setting history until StatusOwner.connect actual Admin activation/enable/signin transactions. Existing original no-status behavior ASTexact byconditionalinverse.",
+      "preserve": "OriginalkernelUID/socket/controlleddelivery/originalrequestbytes/barrier/unsolicitedresult/no-double/cleanup assertions exact; no fakeHUMAN hash/ownerflag/publisher/STATUSreceipt."
+    },
+    {
+      "case": "test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "measured_phase": "Before enabled/runtime/STATUS/invocation; BrainJournal.open(tmp_path) fails_constructor_restore.",
+      "source_cause": "owned_status_files fixture precreates owned-status-context-DATA child inside tmp_path. Strict _restore passes EVERY child name through _name_day, so unrelated directory invalidates journal custody.",
+      "exact_edit": "ONLY thiscase setup creates tmp_path/journal directory0700 and opensoriginalBrainJournal there; actualSTATUS/settings remain sibling paths. Preserve all fsync/context/debit/dispatch_record ordering/request/duplicate/budget assertions."
+    },
+    {
+      "case": "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+      "measured_phase": "Same BrainJournal.open constructor before original explicitintent subject.",
+      "source_cause": "Same actual precreated unrelated STATUS child in strictjournal directory.",
+      "exact_edit": "Same ONLY thiscase dedicated0700 journal directory; all original realinvocation binding/no explicitintent/no debit/no wire assertions exact."
+    },
+    {
+      "case": "disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+      "measured_phase": "Original realprobe+debit+actualHUMAN providerdisable succeeded, secondpublic submittedprobe refuses before next dispatch.",
+      "source_cause": "Actual apply_settings disabled provider calls _drop_status_receipts; _prepare now checks _completed_status BEFORE _eligible_state provider-disabled gate. SIGNED_IN_CONTEXT_REQUIRED is genuine earlier safe refusal aftercontextretirement, not incorrectly enabled fixture.",
+      "exact_edit": "ONLY thiscase assert provider absent runtime.settings.enabled +completedstatus receipt retired +actual PROVIDER_DISABLE durable lineage; preserve no nextwire/noextra debit/no refund/canariesgone and exactpublic SIGNED_IN_CONTEXT_REQUIRED refusal. Keep exactstring (no broadregex) and explain original DISABLEDmessage assertion is historical unmet downstream-message goal; do NOTclaim downstream gate reached. Assert no extra durable dispatch/invocation relativeto actualpostdisable journal snapshot when supported byactualmethodflow.",
+      "required_covered_capability": "Existing disabledstate predicate andoriginalprovider-disabled controls remain separate; no restoring/injecting STATUS to force a laterguard."
+    }
+  ],
+  "fifth": {
+    "case": "test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+    "status": "OPEN_MASKED_INNER_CAUSE_UNMEASURED",
+    "known": "ActualpublicAdmin handle returnsPENDING_OR_BROKEN. This maps OSError/SettingsRefused/JournalBroken; currentraw doesnot identify exactinnerphase. Actualgenuine preflight checks installation/policy/context beforeHUMAN effect; doNOTguesspending-signin/productfix.",
+    "proposed_test_only_diagnostic": "ONE new diagnostic wrapper in exacttest module underlease, invokes unchanged originalcase(status_files,tmp_path,end=signout) ONCE with same originalfixture/publichandle. Temporary sys.settrace on fixed ORIGINAL CodeObject allowlist (BrainAdmin.handle/_action,SettingsFile.check,AccountOperationOwner.preflight/prepare/publish,originalruntime contextretirement and actualcontextpublisher read_operation_current), exception/call/return events only, line/opcode off. Emitbounded enumlabel/co_firstlineno+f_lineno/errorclass+allowlistedfixedcode only; NEVER locals/args/payload/paths/credentials/messages. Originalfailure reraised unchanged, no semanticassertionchange or approval. Restorepriortrace finally and nohook ifalreadyinstrumented.",
+    "root_release_needed": "Exact diagnostic node/file +required readonlysource callmap before native; product allunchanged. No newcodeyet."
+  },
+  "source_and_phase_limits": [
+    "No actualproductdefect yet established among first4; currentproduct guards are preserved",
+    "Fifthrequires actualphase evidence beforea repairproposal",
+    "No newnative untilRootturn, no Source/PAPER/136 edits",
+    "SYSTEM759native currentlyrunning; its featureHEAD frozen separately",
+    "Control500 observerproposal9302 deferred; originalARMRED/platform distinction retained"
+  ],
+  "next": "Root confirmexact4fixturelease/proposal thenclaimbeforeedit onSAME142770; Root mayreleaseone fifth observertest separately. No silent expected-message/dropgoal adaptation."
+}

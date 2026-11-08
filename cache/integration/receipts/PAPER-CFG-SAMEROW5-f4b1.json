@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-CFG-SAMEROW5-f4b1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-CFG-SAMEROW5-f4b1",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+  "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+  "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:26:50Z",
+  "head": "f4b1e44fea63bbc1c3c045cabe521c0c3eec1b01",
+  "tree": "4bf40abd60e601d1865698ac4cdc8459e1964e0f",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "9bb47b31668adedce2691d4340eda77dc8d5f0d8e90561ea7e438e61b1984497"
+ },
+ "after": {
+  "utc": "2026-11-07T23:28:28Z",
+  "head": "f4b1e44fea63bbc1c3c045cabe521c0c3eec1b01",
+  "tree": "4bf40abd60e601d1865698ac4cdc8459e1964e0f",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "9bb47b31668adedce2691d4340eda77dc8d5f0d8e90561ea7e438e61b1984497"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PAPER-CFG-SAMEROW5-f4b1: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

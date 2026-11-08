@@ -1,0 +1,219 @@
+{
+  "native_verdict": "RED1_DIAGNOSTIC",
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "raw_sha256": "1ef63c9966bbfd7578382f395b72b12f045e63d49c27f0090f890c875010d1ed",
+  "own_label_containers_after": [],
+  "overflow_unknown": false,
+  "activation_tail": [
+    [
+      "store_configuration",
+      "call",
+      132769210844864,
+      8892805741
+    ],
+    [
+      "generation",
+      "call",
+      132769210844864,
+      8895084533
+    ],
+    [
+      "core_observation",
+      "call",
+      132769210844864,
+      8895336480
+    ],
+    [
+      "writer_observation",
+      "call",
+      132769210844864,
+      8895353800
+    ],
+    [
+      "writer_observation",
+      "return",
+      132769210844864,
+      8895962000
+    ],
+    [
+      "core_observation",
+      "return",
+      132769210844864,
+      8895985324
+    ],
+    [
+      "generation",
+      "return",
+      132769210844864,
+      8896273812
+    ],
+    [
+      "store_preflight",
+      "call",
+      132769219237568,
+      8897322870
+    ],
+    [
+      "verified_replay",
+      "call",
+      132769219237568,
+      8897986465
+    ],
+    [
+      "verified_replay",
+      "return",
+      132769219237568,
+      8973716645
+    ],
+    [
+      "store_preflight",
+      "return",
+      132769219237568,
+      8973720517
+    ],
+    [
+      "store_publish",
+      "call",
+      132769219237568,
+      8975727952
+    ],
+    [
+      "verified_replay",
+      "call",
+      132769219237568,
+      8976739759
+    ],
+    [
+      "verified_replay",
+      "return",
+      132769219237568,
+      9055839201
+    ],
+    [
+      "transaction",
+      "call",
+      132769219237568,
+      9225671369
+    ],
+    [
+      "transaction",
+      "return",
+      132769219237568,
+      9225709767
+    ],
+    [
+      "runtime_configuration",
+      "call",
+      132769373197184,
+      9397302352
+    ],
+    [
+      "runtime_configuration",
+      "return",
+      132769373197184,
+      9397316775
+    ],
+    [
+      "activation",
+      "call",
+      132769373197184,
+      9397317713
+    ],
+    [
+      "activation",
+      "return",
+      132769373197184,
+      9397329855
+    ],
+    [
+      "transaction",
+      "call",
+      132769219237568,
+      9692296837
+    ],
+    [
+      "transaction",
+      "return",
+      132769219237568,
+      9692372252
+    ],
+    [
+      "store_publish",
+      "return",
+      132769219237568,
+      9692381966
+    ],
+    [
+      "store_configuration",
+      "return",
+      132769210844864,
+      9692745702
+    ]
+  ],
+  "durations_ms": [
+    {
+      "label": "writer_observation",
+      "thread": 132769210844864,
+      "elapsed_ms": 0.6082
+    },
+    {
+      "label": "core_observation",
+      "thread": 132769210844864,
+      "elapsed_ms": 0.648844
+    },
+    {
+      "label": "generation",
+      "thread": 132769210844864,
+      "elapsed_ms": 1.189279
+    },
+    {
+      "label": "verified_replay",
+      "thread": 132769219237568,
+      "elapsed_ms": 75.73018
+    },
+    {
+      "label": "store_preflight",
+      "thread": 132769219237568,
+      "elapsed_ms": 76.397647
+    },
+    {
+      "label": "verified_replay",
+      "thread": 132769219237568,
+      "elapsed_ms": 79.099442
+    },
+    {
+      "label": "transaction",
+      "thread": 132769219237568,
+      "elapsed_ms": 0.038398
+    },
+    {
+      "label": "runtime_configuration",
+      "thread": 132769373197184,
+      "elapsed_ms": 0.014423
+    },
+    {
+      "label": "activation",
+      "thread": 132769373197184,
+      "elapsed_ms": 0.012142
+    },
+    {
+      "label": "transaction",
+      "thread": 132769219237568,
+      "elapsed_ms": 0.075415
+    },
+    {
+      "label": "store_publish",
+      "thread": 132769219237568,
+      "elapsed_ms": 716.654014
+    },
+    {
+      "label": "store_configuration",
+      "thread": 132769210844864,
+      "elapsed_ms": 799.939961
+    }
+  ],
+  "physical_accounting_seen": false,
+  "actual_trace": "profiled timeout withdraws while original Writer publish reaches work.check at line663 before journal.publish; transaction generator exceptional exit observed. No physical_accounting event. Unlike unprofiled original post-FULL timeout.",
+  "inference_limit": "Full Python profiling adds substantial overhead; cannot infer original500ms cause or performance acceptance. In profiled attempt Core observer ~1ms, two verified replay spans ~76/79ms, remaining pretransaction/activation validation dominates. Original call/return trace lacks subphase resolution inside activation validation.",
+  "next_proposal": "Read-only inspect work.activation/config serialization/original journal validation callgraph; no budget increase/product change/replay without Root disposition"
+}

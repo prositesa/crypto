@@ -1,0 +1,9 @@
+Native SYSTEM restart recovery currently calls journal operations synchronously on the Core loop. The original native control at `019ac227b` completed its 20,000-row setup and unheld baseline, then reached the original two-second watchdog while Writer was held.
+
+This draft adds an explicit native four-operation recovery port through the existing `AsyncOmsRuntime` retained reads worker and pool. Genuine binding freezes the original bound operations; each call retains its registered Task, actor, scope, journal, Writer and Clock. A closed typed completion exists only after the original journal operation returns. Cancellation, timeout or a lost completion observation retains the actual unknown operation and refuses subsequent availability/census claims.
+
+The original recovery loop, ordering, per-instrument locks, purpose/ownership filter, CREATED never-sent and SENT unknown reports are preserved. Legacy settlement, PRIMARY reading and constructors without a SYSTEM ledger retain their existing behavior. This adds no retry, sender, pool, product deadline increase or startup readiness authority.
+
+Validation: Ruff, formatting, strict mypy on the four changed Python files, async-fixture AST checks and original-node/inverse proofs pass. The original 20,000-row/two-second control and all its oracles remain exact. Six new cases plus that original case are **native-after UNRUN**; the clean default pre-gate, all-owner affected leg, H1–H5 and one integrated independent review remain required. No merge or phase acceptance is claimed.
+
+This uses the original native order-machine supplier lineage associated with #134. Actual startup invocation/report custody and the full reconciliation consumer in #156 remain separate open dependencies. Current external-component phase-exit obligations and full Phase 5/6 acceptance remain open.

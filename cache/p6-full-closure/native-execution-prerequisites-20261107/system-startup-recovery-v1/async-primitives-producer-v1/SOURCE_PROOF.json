@@ -1,0 +1,293 @@
+{
+  "utc": "2026-11-07T22:42:17.693016+00:00",
+  "owner": "/root/recon_takeover / win-naji",
+  "grade": "AUTHOR_AST_STATIC_PREPARATION_NOT_INDEPENDENT_REVIEW_OR_NATIVE",
+  "base_product": "019ac227b41fe175393f8f98742cf117c83bb11f",
+  "claim_head": "a06f781f44771cef698a3f4278408eb87fa01a74",
+  "proposal_sha256": "8d96c969304c432b661486e7e4838d674755bf9170df4d3497f213e61f7767e9",
+  "product_and_test_files": {
+    "src/trader/execution/engine.py": {
+      "before_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "after_sha256": "ee125bb688f5766efd203a301854a17d5d012fedb178aaa9257344d50ded6611"
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "before_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "after_sha256": "e00403cc4347fbfafe18c3d2d1d136d94fd037da3859237edad0bf86be7d77d8"
+    },
+    "src/trader/sys/service/order_records.py": {
+      "before_sha256": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "after_sha256": "355460405d9e7d1bc2a213b737728ace6e45422c2100f882e04ed60d1dbdc540"
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "before_sha256": "fa2d0d641309ec3287e631e95c1f0ffd0fbf266d6e0b4d95f567759829555c13",
+      "after_sha256": "b48ac3efa5153f288bcdcf3cd3fee1bf8546a00eb92394fb167abc658bf0d44b"
+    }
+  },
+  "original_nodes": {
+    "src/trader/execution/engine.py": {
+      "old_count": 76,
+      "exact_count": 73,
+      "changed": [
+        "ExecEngine.__init__",
+        "ExecEngine._resume_system",
+        "ExecEngine.bind_async_settlement"
+      ],
+      "deleted": [],
+      "new": [
+        "NativeSystemRecovery.system_dispatch_state",
+        "NativeSystemRecovery.system_load_keys",
+        "NativeSystemRecovery.system_never_sent",
+        "NativeSystemRecovery.system_record"
+      ],
+      "exact_original_node_digests": {
+        "ExecTiming.__post_init__": "5688cc803e7eecf6f6fe2aed51f4b22229ba1184a79faa295032d2c844b2191a",
+        "acceptance_bounds": "cdebfb3268b2b64a1779bbb351af179bb3032a5fb424f431358f27272d3cd8a8",
+        "stored_horizon_ns": "22d4930bb63c2bbd99743f3d77b4b54a1d3771e4cbd71a1ead06719e2281b2cb",
+        "request_id": "a60749d19ea2439282044961d777f85df2b512978195847c3448c581343c23ec",
+        "AdmittedEntry.approval": "7f8076b2a88d4f596d41675672f436a4f6a37ea7c4282f31a6d6762add2dbe94",
+        "AdmittedEntry.refusal": "d27cf572afd22028d87faf30393a2a410816138ba78d472ff790b6558cb48976",
+        "AdmittedEntry.commit": "f45d2c4912f0c26dd71f4c54cba253db1c54fcd466e6f7dd9ff73681fe9eaa6b",
+        "EntryAdmission.admit": "622cc82d13290de6120898164e92c8a6557ee6c569ffaa3f5a5e69bd088fce20",
+        "PlanInputs.inputs": "f6958723e94c218ec7b3b2f02530ef07f35131c1cc88c8384dcf76cf6928a813",
+        "PlanOriginObserver.retain_dispatch": "cd1d728f9c97c564f4e84580582c1aa30b9230d1740ef62918af7fc052d2b2c4",
+        "ClockUncertainty.uncertainty_ns": "894492c2e2eceebf8807df988737806c34c761126fecfdbef125867fb8dde3de",
+        "ExecJournal.dispatch_state": "447eb86e5f665abab957a0e2e56247e717b35dcbaa6c1132f75fd85db9040d30",
+        "ExecJournal.load_keys": "f5bf18d514c729bce617bd29d0ececc16e82734e5110f4c3d4a89e9c8a97dce5",
+        "ExecJournal.record": "827382631d1b8d2e61cc398749c656f8d4afd4ae816f914d734fb6dfb2d19a24",
+        "Occupancy.occupied": "ace341d5357d9ccf5a03478840cfba02dcb55c3973a79bac31cd32d91f95c33e",
+        "OrderRecords.order": "31e537b8c943dad5a6d998328922cf9328a9d622a5ed5380edffb0ef5e90d485",
+        "NativeOrderMachinePort.commit": "0b6f2e3a995ea4bd68c1a614fe1bf3db5d89a9e4acfdece444fb2f646bb35f13",
+        "NativeOrderMachinePort.begin_recovery": "3277c94a841aafe23ddc5bda8fff33910d45eabf45e4b83b2f4042c3045330fe",
+        "NativeOrderMachinePort.end_recovery": "162ce864a9e6af3782ac2655420c4b66fad97c821f401a5505bfb9bdaacad761",
+        "NativeOrderMachinePort.owns_recovery": "6b752359709d58e06618896de2478afc9b7ae97dd7e2e02e56f1e3467625314c",
+        "OrderAcknowledger.acknowledge": "15e704489d3dac74d1772463e0055b8cfd769d4a2f2248a6b5810242634a096b",
+        "OutcomePublisher.outcome": "e61b97bcb4d61dca128f7c6b3622e29e8c62a5e8a18217769f3c5ce22f523214",
+        "AsyncSettlement.check_available": "8e2a5dcdbe67b429bc9d174c400aaa6d406fb691d906f4e6d6ad6bebbd42d946",
+        "AsyncSettlement.enter_primary": "bc9c9a4d72a1bcd9617c10ae043c6e007831163fc67d2e302d69cd621890f744",
+        "AsyncSettlement.enter_system": "d589ae6fab1e3ab8616b807b6a3168a09d678d3793962acf003a2150b6398aab",
+        "AsyncSettlement.leave": "ca8b805fd68b975d126b9d02c4c3063c6e8b1d945848a886ad918e14e7869aaf",
+        "AsyncSettlement.never_sent": "2a15074116735867588ab136b3187a22f3e484430e92298a3b0137e222323262",
+        "AsyncSettlement.observed": "219b082f02c8801f2bc0cdd868eb73fb706401269c657f553e63d890183951b4",
+        "_system_operation": "b502724a70010a78418ce9a753f39c3fe02bd6040728115c60a80341c1b8332d",
+        "_system_envelope": "b61ed1d9478c8d8404d22f545311b298ad34b905cfaa5a32453279b1a8643dc6",
+        "SliceAdmission.open": "be8ec99ca4be013c57d4beadc864575c3d312499e897b3840ec316c6bf4e4e11",
+        "SliceAdmission.commit": "878ff3b01414a8b8d03a822159f190069c2ef9cb685a60e30b22f5639e3a8b9e",
+        "SliceAdmission.release": "d4ea54f3b2a35a854e0c8d522563ee366314e9bd06f1492cbf0241f9b041e1c9",
+        "SliceAdmission.end": "9b449fac507efca090a9d7a42bf2c33b450feb69267c8918bb7b4951f9088e86",
+        "SliceSender.dispatch_slice": "1e9fc622bb4ce5f9ef81342db70bdfe9f9f7555f8971937517522a2c7578cc64",
+        "TwapResult.report": "5c13dd3f0359ae78e591106212984b73888e10c00abeae46ede95c9f382dd657",
+        "TwapPort.applies": "b2ce7777ea0ec83e75c170b6e00f9c909642b8b8fd759b624510f72d37f7e627",
+        "TwapPort.schedule": "2b7941acb7810c8634b9351e8c35ce04df0f138a9fcd742071f9df9f480e168c",
+        "TwapPort.shape": "83ce63f83ae1600b40ffa976a87af28a524b50bb32301dce637a2c9d9187ed13",
+        "TwapPort.reservation": "77e3f5f74fa62cc8196a6ed5c459c04da1edea60bdf5979cd7a915fb20f6ee2d",
+        "TwapPort.restart": "f8726b54f661b697c0e03cccc13d94589e12e9a8f256a15f08bb9d011e0f5de5",
+        "TwapPort.run": "8034672287168e96b00abba3b3917ecbd0984d0cfd8e84a2a3f99999c5c8ab0d",
+        "ExecEngine._check_settlement": "743e2b0873bb46873f49e52d16c9afd36a52258b5f6340e0d3553972298e4bfa",
+        "ExecEngine.bind_order_machine": "9e95599849182c060925428a3d744b49da22af403ceb82940ae1db5f24949e2f",
+        "ExecEngine.bounds": "cced6b5dafcd8e7ce3085842512f9c94fdc38463da2c2afca49be45a64019e30",
+        "ExecEngine._now": "6fd0140fe6cfdba9ba9613bb9151ea073efc74124efc8e7110ef6e806e5da505",
+        "ExecEngine._row": "4f4c8601f98bf39f689376ae3e97685e2d41819fe89d5d52b02b58a5d2a7819b",
+        "ExecEngine.submit": "c0e30b07b546767acd7711dc617cfd7bfeff5bb8fa908b2ae5dea0be6797600d",
+        "ExecEngine._submit": "38ea98b1f0b3608e7c830abc6ee5da518b852b8c9c5bc0e44deed568c7930402",
+        "ExecEngine._finish_commit": "868c1ab4cd2f4ed1b3588fd6c71beb45a9fce38c06ff7dbd703ceb3f3d6d346b",
+        "ExecEngine._commit": "f891f6d657ee87f57a473b59aac5261f34a88e4aface4276515be3bbe6fc1dc9",
+        "ExecEngine._twap_port": "faa60fd69cc1c605d1fb6850213631c360c7c57612c40a54edc65d8fe38603fa",
+        "ExecEngine._schedule": "1b82884978119045b0afd543075c0a84173c15111a996fd4e19e4bb5f4a3d2c6",
+        "ExecEngine.dispatch_slice": "c8fa2d26b0139c55d23e362f46f3954806a25114cbaba73c302aa2ed12838ea6",
+        "ExecEngine._dispatch_slice": "7b74b37060983f5ee0a4f69341bf59cf8802b84c517b199c6832d5d6f821d4f7",
+        "ExecEngine._preconditions": "57f5481ca42b02eff165ffe25330e60f4a594ff68a2d02473f7a34e9b3e8b62a",
+        "ExecEngine._entry_request": "182d77ef7734dca7e1ab3a7da4d62408bc910310f2dd819ae0c1b47a0a25ac9c",
+        "ExecEngine._slice": "67d8db125f120473f99e38accb3bf0a33f67b74ceb02f03e44525ba1fa6a347b",
+        "ExecEngine._stored": "6c22558c1085c6f57ca12f3e4f850c29f5860d595586f05678662d75ecb48d96",
+        "ExecEngine._handoff": "10af9560e781691c5d9c464c8ef457cdd2d76562d221d00098193dc8286930de",
+        "ExecEngine.resume": "def720fef627491cd8975c66a06f72c918e629f8f43161cb0e29a60b1fd310b1",
+        "ExecEngine._resume": "70e21b7b7c427fbe123a76be04c3dfbba9b1c9cedc64b5a784898179de1448b9",
+        "ExecEngine.resume_system": "e038ee739e3046ddfd1830938e65d420e615d52989619e0dcb9dacad2ce82bc3",
+        "ExecEngine.submit_system": "4db884b118fc26913e594e333ba29fca185fb1ae89e15f2f385d436da03ec896",
+        "ExecEngine._submit_system": "ac1df126bae1144fe80c43123b13c5815fe8c0ba39dd626b0a506d0ca53888f0",
+        "ExecEngine._system_record": "564b9b73ada2667183d7a8e6acd719e7e2a0909ed9d159e228cfdbafd517326f",
+        "ExecEngine._system_handoff": "bd83de414756edfe8c73d0f5140c14c1a6774680e8c92dfd98d46f1cb4e59696",
+        "ExecEngine._unknown": "f993b8ca82c136ae13ceaeb284ffc2fb4c276f986d9bea305e035243ac4a4f74",
+        "ExecEngine._settle_never_sent": "44ef9d9ca7d8146e5a2d939e2e77373822ab6dd00e05e6096e317d6a5b739157",
+        "ExecEngine._settle_observed": "8084c49ec8bd80efd7af69ff87881e1c3eab84ae53e30bd86e71ea6f39cd0d4f",
+        "ExecEngine._never_sent": "98d489cb05be7f637254296e9f12a00ca2c2c6ad72f3a1316924b9ba7cdb90ae",
+        "ExecEngine._observed": "51319712254220f11eda814dce6aacaa71b19d721f586d11f8c4771a61ed3aa9",
+        "_answered": "38ed1f1050018132a8a9d1e256de05e9922e519a9475167e30d36bded7438b13"
+      }
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "old_count": 46,
+      "exact_count": 38,
+      "changed": [
+        "AsyncOmsRuntime.__init__",
+        "AsyncOmsRuntime._order",
+        "AsyncOmsRuntime._ports",
+        "AsyncOmsRuntime._reap",
+        "AsyncOmsRuntime.bind_engine",
+        "AsyncOmsRuntime.check_available",
+        "AsyncOmsRuntime.enter_system",
+        "AsyncOmsRuntime.leave"
+      ],
+      "deleted": [],
+      "new": [
+        "AsyncOmsRuntime._capture_system_call",
+        "AsyncOmsRuntime._check_system_methods",
+        "AsyncOmsRuntime._check_system_ports",
+        "AsyncOmsRuntime._run_system_call",
+        "AsyncOmsRuntime._system_primitive",
+        "AsyncOmsRuntime.system_dispatch_state",
+        "AsyncOmsRuntime.system_load_keys",
+        "AsyncOmsRuntime.system_never_sent",
+        "AsyncOmsRuntime.system_record"
+      ],
+      "exact_original_node_digests": {
+        "OmsRuntime.__init__": "ace5d37e51f64bf2a7ba639b45a2f14562d8c346c5e82b932259ed8e63de2d58",
+        "OmsRuntime._check": "1a589f72081acfa84f2a281e3c6cac7bf008d28bb7905629042cb5d007472364",
+        "OmsRuntime._check.verify": "6949b53905b4b6f34d40f1557e1a97dcab783406afad0fb2745f190187fcf4bf",
+        "OmsRuntime.oms": "77875759fcd13431d729cd624e8ac8a9ceb489c24e954a03dd71e84cb25ce087",
+        "OmsRuntime.publication": "51b36be2019146ada27c34deb67f875843720c9fe7b1a5964a998d05d238df52",
+        "OmsRuntime.acknowledge": "7020e9f28979470628c8fc982ed45b55b3ce273a7f986991ee3b6aea641f31ce",
+        "OmsRuntime.fill": "735be4eb830a84bfe41306fe844e2904fdc3f1e329f6736e0524b9389c56c8b3",
+        "OmsRuntime.outcome": "1c103166ecd2ee45853389ec580e149e64b3ed94092494b71f0851a91b50fc5f",
+        "OmsRuntime.close": "4a9df951706b942d6870a4ffa9c35d19f4ff2e3cf415e13b0217efbc2dfecac0",
+        "AsyncOmsRuntime._sample": "2fb537bf5fba652730af6ac1f70579e1a64e51356da151a4ae2e5d09fa23afbb",
+        "AsyncOmsRuntime._deadline": "531e2ad5feb6de5381ea735ac3190d34dce7e640d618b0bcbfb862c607e98f47",
+        "AsyncOmsRuntime._create_native": "f2e64a08ae31374daa0b189627afee6fb8bf8cc2e785da29bd190c78ead38e6b",
+        "AsyncOmsRuntime.borrowed_store": "32198c9126bd461c9ccaec4b3a2532576f375862c74fc253baeb3dfdad1fa150",
+        "AsyncOmsRuntime._financial_owner": "ceba580806dacef6fca9f9351ff9d264c1d9d0e3803e3253d2840c245c68a444",
+        "AsyncOmsRuntime._acknowledge": "67c58ced161e513797e1a704911dfff34fbe9d9f877a9a61a887947661d80ce4",
+        "AsyncOmsRuntime.start": "19a14595026089ea6bbf155a243716a2767a381e90c5d741f242ff0261d73b08",
+        "AsyncOmsRuntime.check_local_idle": "1003e4d695d753765b22585b60bba1a88a178b43353b7f9e3897ed835ea4fb7c",
+        "AsyncOmsRuntime._enter": "596f3fe368e5b33838d2e34a0800e4e558a6408954915e8093c41b9d264b9738",
+        "AsyncOmsRuntime.enter_primary": "f22c178fc4f9b8ca9b798a901f30ec89dc6ee172aa8b3a7dd78218553daf805a",
+        "AsyncOmsRuntime.task_engine": "9f08228c143ae5fed6ee5dc3cb3459d881cd753f07841d7115188e99aaeaea8d",
+        "AsyncOmsRuntime.native_composition": "7443429bf450f5934b427d454a51fa1ea183ed24639e24cae30bc15d513157c9",
+        "AsyncOmsRuntime.seal_engines": "2cf04b2f44246f24d8719643a9de2a271cf11e2105d782894aba0fb50d93ea1e",
+        "AsyncOmsRuntime._read_order": "a64f67e2534e5e3fbdd61cb2dd0ad6a548927c6bc9fb80334940db5a9b392f02",
+        "AsyncOmsRuntime._claim_native": "64b3a5bd66f8534dadb0744e59c75b2340633faa404ff6593be2766d38f61a87",
+        "AsyncOmsRuntime.claim_sent_async": "334f5bfddc0b3048fa978f6e7abf86b50a582422ba98fe426eb57b854afe370b",
+        "AsyncOmsRuntime._record_actor": "8692e37bf25f95d51a1b5932ab85d026e922b5eb3820bff12537300626ec5f9e",
+        "AsyncOmsRuntime.never_sent": "a88586b6276c725c2fdc1969a4274d7f3edd4ef55f66dcad5a8ba90c0a9a9d94",
+        "AsyncOmsRuntime.observed": "90033cc937f4f8ff2a03a967b06d706cce43a157deafe3903ca9cd4fb66d107b",
+        "AsyncOmsRuntime.acknowledge": "8846d32c51184eb6e60c71af873edb23d97cb21eaeeddf6c048be8070eef0356",
+        "AsyncOmsRuntime.outcome": "9a61d6be58b4a815119c9cac4fc85367a4033f48389a917a8eeca14c1996c846",
+        "AsyncOmsRuntime.reap": "195bf78d1d5ae980d5c91e407be4b8bf3fba8583e597fcdb07989c67561a22f9",
+        "AsyncOmsRuntime.physical_reaped": "aa817bc595d4c6a0472029ff5f65b088a96659ebd60610a45e4a7b218cebfa18",
+        "AsyncOmsRuntime.disposal_ready": "ef3c5680ae9f88a3869b0bba9ff2d74e5cb7ecdd572fa046f9f803136506b011",
+        "_observe_cleanup": "fb3421935bdc5fdf3f1bfba89a69e7dc2261dae09c816fb9f9c1c627d5b74a61",
+        "ExecutionInputs.create": "dcd94a9a7f75bcd4082c618e5e47db417dda92460433c067cb44567e87e0f34c",
+        "ExecutionInputs.bind": "21ea48ec7b32e55bc70ee8d8a186d2266a8ed6d74338169f22f816f02c43b53c",
+        "ExecutionFactory.create": "32e39b95159ea27e243a4b0bcf364b739c21cb88f0d1bc003658758d9028eb69",
+        "ExecutionFactory.bind": "52c708b8eeacc6730997848144342f44da4e9b84c78c298bb1406d89f987663c"
+      }
+    },
+    "src/trader/sys/service/order_records.py": {
+      "old_count": 15,
+      "exact_count": 15,
+      "changed": [],
+      "deleted": [],
+      "new": [
+        "NativeOrderRecords._check_system_worker",
+        "NativeOrderRecords.check_system_actor"
+      ],
+      "exact_original_node_digests": {
+        "NativeOrderRecords.__init__": "7cb1c3086ca711fc8de80c46d36d054f8cea542c09ff262496e1d678760789bc",
+        "NativeOrderRecords._check_face": "e7b18ddbe7dea445d43708e224f1fee13fce4bd3490cb47e822ae72b15609936",
+        "NativeOrderRecords._check": "3dd1b8d8d02da6f97dc82e1ae39360cb4dbc0ee3ba6918333a4b92d1fff5fb02",
+        "NativeOrderRecords.bind_runtime": "f4510afcf105a5e19786ad3b15d0de9c7f3d28efab9d72a4c3c9cca7ab08ffd0",
+        "NativeOrderRecords.register_runtime_actor": "adbdfe5ee16b818b1c37dd29d748a7caa02b535ac64a61b7890a078637c14a27",
+        "NativeOrderRecords.check_engine": "9578c7ae5e85c87cc6bbb1bab861fc61556299e4db20757e4f7ca22d2cb459cd",
+        "NativeOrderRecords._task_actor": "f94bc9707baa5733f4606af576dfbf30d68d18a7574a78fbc467d5bb76551f0a",
+        "NativeOrderRecords.begin_recovery": "b3f455044e58f1044811be2c187cbcec4e34c8f078a080de715087ec1ddd29ef",
+        "NativeOrderRecords.owns_recovery": "f93bf62ce2b8edb226e094239da0af6d4c28db42e106146e534cee77eb456e9d",
+        "NativeOrderRecords.end_recovery": "3d866bb0437902efaf044ec452fe98bbbac280481f2a456f8a0f26248b8cf5c5",
+        "NativeOrderRecords._retire_recovery_after_reap": "5af9b153438226a253c4c0aa6d00a0b6e75b587e13587de98c50d3b9ce0d83d0",
+        "NativeOrderRecords.commit": "f0ee3e81b202ae420503802902c500c2ae7ad684d5be8dcf17c9addb09bcb60f",
+        "NativeOrderRecords.claim_sent_async": "6014ac2987e3555b749f005e8670c295884361022a1492a0298d6e3c79922ac7",
+        "NativeOrderRecords._check_read_worker": "9f5f9406584298f21c1820d28cbeeccfaaeab9c21b6d8ff762393af6c8bb8c96",
+        "NativeOrderRecords.order": "c02699cedb34b624a7de3d85a2075e8866dff41aa800f1ddad10a003bafc398e"
+      }
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "old_count": 6,
+      "exact_count": 6,
+      "changed": [],
+      "deleted": [],
+      "new": [
+        "_system_settings",
+        "test_actual_empty_system_scan_requires_the_registered_user_and_original_worker",
+        "test_actual_system_record_origin_rejects_copied_or_foreign_mutation_data",
+        "test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan",
+        "test_missing_completion_observation_never_reports_physical_never_sent_success",
+        "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap"
+      ],
+      "exact_original_node_digests": {
+        "_real_clock_risk": "48efa8f25f46597c3eca8f0b00f26a4975672d6de64d9ffa59b98ad897aa3dba",
+        "_native_system_actors": "0245da45370c2baf0dc8f78f7efb5e7052149df58872162c23e9975e6bfc9e7f",
+        "_native_system_actors.open_inputs": "370289c3e305ac3bf9774bb83286785f284c406c8e13a6e83496b7798a0695af",
+        "_native_system_actors.open_inputs.build": "6ec51335b9154c7c96a82d6c2faf2aa9ee3ef3fab6076cd1a157f14366e796d0",
+        "_cancel_record": "bfb1d7843c43d8d71453bb6dc71e0f477245132ea2bcc703d91c1e8df09238d3",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held": "37abad4345b6e3184826adea65c2f4ff166c38c6817a665c98b3d5ac61c6a338"
+      }
+    }
+  },
+  "whole_original_system_loop_inverse_ast_exact": true,
+  "whole_original_system_loop_ast_sha256": "4084ebd61d0e92c1bae4f1d7e6f4b7d0ba76271bd92549cc3660a20f206ee308",
+  "legacy_and_primary": {
+    "AsyncSettlement_whole_AST_exact": true,
+    "public_resume_system_exact": true,
+    "all_original_NativeOrderRecords_methods_exact": true,
+    "original_primary_read_order_exact": true,
+    "None_SystemLedger": "Actual existing PRIMARY builders omit system= at test_order_records.py150/986 and test_app.py950. New binding attaches native recovery only for concrete records + non-None existing ledger; None retains original settlement and original missing-ledger error. Existing test builders untouched.",
+    "unknown_system_debt": "Root explicitly released additive check_available refusal. Original check_local_idle delegates to it. enter_system still never calls check_available; no financialbusy gate on reducing SYSTEM. Physical reap never clears unknown debt."
+  },
+  "literal_selectors": [
+    "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+    "tests/unit/service/test_system_startup_recovery.py::test_actual_empty_system_scan_requires_the_registered_user_and_original_worker",
+    "tests/unit/service/test_system_startup_recovery.py::test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan",
+    "tests/unit/service/test_system_startup_recovery.py::test_actual_system_record_origin_rejects_copied_or_foreign_mutation_data",
+    "tests/unit/service/test_system_startup_recovery.py::test_missing_completion_observation_never_reports_physical_never_sent_success",
+    "tests/unit/service/test_system_startup_recovery.py::test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap[cancel]",
+    "tests/unit/service/test_system_startup_recovery.py::test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap[timeout]"
+  ],
+  "cases": {
+    "total": 7,
+    "new": 6,
+    "original_causal": 1,
+    "native_after": "ALL_UNRUN"
+  },
+  "hardening_author_preparation": {
+    "readonly_assistant": "/root/recon_takeover/system_ast_audit",
+    "H1_M01_M02_M15_H2_M01": "whole subjects exact; each actual anchor before/after count1",
+    "H5_engine_rows": [
+      "M5-04",
+      "NEW-E11-CF-03",
+      "NEW-E11-CF-05",
+      "NEW-E11-CF-06",
+      "NEW-E11-CF-06b",
+      "NEW-E11-CF-07",
+      "NEW-E11-CF-08",
+      "NEW-E11-CF-09",
+      "E12R-E01",
+      "E12R-E02"
+    ],
+    "H5_anchor_counts": "all10 original/current1/1; all literal killing paths/nodes exist",
+    "stale_anchor_found": false,
+    "meaning": "AST preparation only; current affected H1-H5 actual execution remains required before merge/full readiness; no move/split of an original method."
+  },
+  "effective_canonical_inputs": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+  },
+  "effective_scope": "EXTERNAL-COMPONENTS + HUMMINGBOT + JESSE + AGENT-ENGINE-REFERENCES + COMPONENT-PHASE-EXIT current; P5 Nautilus comparison stays original OMS owner; all per-phase useful allocated deliverables remain blockers until qualified. PORTAL-REACT-TS and PORTAL-DESIGN-CONTINUITY affect17-20/brain migration, not SYSTEM source contract. Root approved 8d3-source4primitive contract, source leases and original state/authority unchanged; no package install/second OMS/risk/signing/boot grant.",
+  "measured_original_before": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\E11-SYSTEM-BOUNDED-019ac227b.json",
+    "receipt_sha256": "509c95420ed1735aebbcf944034391683b2a55ac67ec6b5315bc28fc19198d82",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery\\.cache\\linux-gate\\E11-SYSTEM-BOUNDED-019ac227b\\run-0001\\pytest-A.log",
+    "raw_sha256": "3e1f415b9c61393f0e1029013e127ea3d22509a8efb2000d65805fa4dbdb1aad",
+    "result": "Original official019 legA clean RED1:20k setup+unheld baseline passed, intended Core heldWriter watchdog2s failed. cbeb setupRED retained separately. No after/native remedy result yet."
+  },
+  "limits": "SOURCE_WIP/native_afterUNRUN; Root owns one integrated review, default clean pregate/printed all-owner affected leg, actual original causal+meaningful new controls/H1-H5, whole-source/native acceptance, startup consumer/report ABI, merge/release/phase5+6. Source156 frozen Root-owned; no author native/router/default-ready/LIVE."
+}

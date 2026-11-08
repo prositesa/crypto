@@ -1,0 +1,30 @@
+{
+  "affected_invocation1": {
+    "ruff": {
+      "exit": 0,
+      "chunk": "5fc324"
+    },
+    "format": {
+      "exit": 0,
+      "chunk": "757def"
+    },
+    "strict_mypy1": {
+      "exit": 0,
+      "chunk": "739f4d"
+    }
+  },
+  "unchanged_other3": {
+    "prior_Ruff_format_mypy4_receipts": "FINAL_STATICS_E11 earlier7b3e62/fb723e/ace4d6; actual3filehashes exact25be",
+    "qualified_hashes": {
+      "tests/integration/brain/test_core_runner_loopback.py": "aefc1d4df37f1d0be82bb8c40215268b29ced56745e338cc6e4b4dd6a6ca39c2",
+      "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+      "tests/unit/service/test_brain_account_status.py": "51ab9803cfd7a6ee88f5d90be3951a531f064226be9694b0569c1e58d0c3de65"
+    }
+  },
+  "preserved_failures": [
+    "INITIAL_STATIC_PREPARATION_E11.json",
+    "FOLLOWUP_STATIC_IMPORT_PREPARATION_E11.json"
+  ],
+  "new_source": "two enabled()calls removed plus unused imported enabled name; no othercallee/package importpath change",
+  "native": "UNRUN"
+}

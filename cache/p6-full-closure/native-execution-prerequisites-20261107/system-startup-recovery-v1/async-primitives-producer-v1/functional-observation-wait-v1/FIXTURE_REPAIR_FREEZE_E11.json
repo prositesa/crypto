@@ -1,0 +1,25 @@
+{
+  "head": "759f8973e9f920387822632539803533bdd7251b",
+  "tree": "a944bdb4f6864af6a974717fc0da550b21551ef1",
+  "clean": true,
+  "source_proof_sha256": "45287e03044bf39cf15f793830792eac8407a44b91e816b6d118dcf7bb3ed17a",
+  "statics": "Ruff+format+strictmypy1 GREEN",
+  "native_after": "UNRUN",
+  "root_fixture_review": "PENDING",
+  "pregate": "NOT_RUN_UNTIL_ROOT_ACK",
+  "next_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SYSTEM-FUNCTIONAL-759f8973",
+    "--",
+    "-x",
+    "tests/unit/service/test_system_startup_recovery.py",
+    "tests/hardening"
+  ],
+  "guards": "DO NOT LAUNCH until Root nonauthor fixtureACK/currentdefaultcleanPG and slots release; exactsame7+H1-H5"
+}

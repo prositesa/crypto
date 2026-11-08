@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-private-vault-migration-source",
+ "label": "ROOT142-FIXTURE5-3b4b",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT142-FIXTURE5-3b4b",
+  "--",
+  "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+  "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+  "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+  "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+  "tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:51:14Z",
+  "head": "3b4bf09ff9fbe01a345848ddfd4907bfe3489a72",
+  "tree": "7ec3289e2c85fca4086bd48052e6a601d8a674d0",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "3dd674dbaca6266d3d860440f086dddb949152015ee3dbaca4787f67086f4d19"
+ },
+ "after": {
+  "utc": "2026-11-07T23:52:37Z",
+  "head": "3b4bf09ff9fbe01a345848ddfd4907bfe3489a72",
+  "tree": "7ec3289e2c85fca4086bd48052e6a601d8a674d0",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "3dd674dbaca6266d3d860440f086dddb949152015ee3dbaca4787f67086f4d19"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin",
+  "RED ROOT142-FIXTURE5-3b4b: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

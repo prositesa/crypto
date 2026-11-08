@@ -1,0 +1,63 @@
+{
+  "source_head": "a2a542c5199de14817a23c66b44c251c95f80b7f",
+  "carrier": "136a2 contains142770; NOT exact142HEAD whole gate",
+  "outcomes": {
+    "failed": 5,
+    "passed": 73
+  },
+  "deselected": 0,
+  "skips": {},
+  "failures": [
+    {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+      "kind": "failed",
+      "fingerprint": "8be2f1d4d1be3d347d31e5d1d96b66504e48bb16dcc5e15ba8b34f637427e767",
+      "lines": [
+        "E                   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+      "kind": "failed",
+      "fingerprint": "328d6900a73e24da801ef798e1c8fd00204bd25eb1e09e97a6d2cd93640a2d07",
+      "lines": [
+        "E               AssertionError: Regex pattern did not match.",
+        "E                 Expected regex: 'DISABLED'",
+        "E                 Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "kind": "failed",
+      "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+      "lines": [
+        "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+      "kind": "failed",
+      "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+      "lines": [
+        "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+      "kind": "failed",
+      "fingerprint": "a91e6f8b295a4b2194767ae0db9475529a4ae4290e71f5716a98a6ffdba72d63",
+      "lines": [
+        "E       AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+        "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='PENDING_OR_BROKEN'))",
+        "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+      ]
+    }
+  ],
+  "raw_sha256": "73208ac68bde18b74e8611ec021ce550539eaecca3e2c11fb4a0755ccce7b669",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "original84_mapping": "7reused prior385 +77historical selectors expanded one to2 =>78 actual current cases",
+  "no_replay": "385 not rerun",
+  "scope": "x86A focused only; original routerB RED84 retained; no whole/phase acceptance",
+  "control_16mib": "Not among current5 failures (passed this exact focused run); does not erase original RED or independently establish timing fix"
+}

@@ -1,0 +1,83 @@
+{
+  "receipt_source": "0c7cd7f535bb57c0f10f57a793d82baebea6601d",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "raw_sha256": "1ad239aeea36812e1676bc23a91ad0e4b82a405f8b26d13c7e314e652d7df7ab",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+        "kind": "failed",
+        "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+        "lines": [
+          "E               asyncio.exceptions.CancelledError",
+          "E                   TimeoutError"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "actual_failure_line": 1784,
+  "bounded_executed_before_failure": [
+    "genuine BackendB.publish issued+armed A work raises expected InvalidCommit/RepositoryError",
+    "original work remains current immediately afterward",
+    "actual DB A and B CFG event counts both zero",
+    "both commit/return registries empty",
+    "work physical_commit None",
+    "original held A Writer released",
+    "failure only awaiting original normal A activation"
+  ],
+  "source_line_evidence": {
+    "1752": "                try:",
+    "1753": "",
+    "1754": "                    def issued_and_armed() -> bool:",
+    "1755": "                        return bool(configuration._works) and queued_jobs(paper_a.owner) >= 2",
+    "1756": "",
+    "1757": "                    await asyncio.to_thread(wait_until, issued_and_armed)",
+    "1758": "                    work = next(iter(configuration._works))",
+    "1759": "                    assert type(work) is NativePaperConfigurationWork",
+    "1760": "                    assert work._task is activation",
+    "1761": "                    assert work._capture.deadline_ns is not None",
+    "1762": "                    assert work._backend is backend_a",
+    "1763": "                    assert runtime_a._backend is backend_a",
+    "1764": "                    assert not activation.done()",
+    "1765": "                    work.check(caller=False)",
+    "1766": "                    with pytest.raises((InvalidCommit, RepositoryError)):",
+    "1767": "                        # Exact genuine registered entry, actual off-loop worker;",
+    "1768": "                        # no Runtime/Publisher replacement or supplied callback.",
+    "1769": "                        await asyncio.to_thread(backend_b.publish, work)",
+    "1770": "                    work.check(caller=False)  # Expired/withdrawn work cannot qualify this cause.",
+    "1771": "                    for paper in (paper_a, paper_b):",
+    "1772": "                        rows = await paper.owner.read_snapshot(",
+    "1773": "                            lambda reader, _check: reader.query(",
+    "1774": "                                \"SELECT COUNT(*) FROM event_outbox \"",
+    "1775": "                                \"WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'\"",
+    "1776": "                            ),",
+    "1777": "                            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,",
+    "1778": "                        )",
+    "1779": "                        assert rows == [(0,)]",
+    "1780": "                        assert not paper._configuration_commits",
+    "1781": "                        assert not paper._configuration_returns",
+    "1782": "                    assert work._physical_commit is None",
+    "1783": "                    held.release.set()",
+    "1784": "                    actual = await activation",
+    "1785": "                    assert actual.availability is PaperConfigAvailability.ACTIVE",
+    "1786": "                    assert not owner_a._closed",
+    "1787": "                    assert not owner_b._closed",
+    "1788": "                    assert paper_b._configuration_publication is None"
+  },
+  "not_proven": [
+    "whole foreign control GREEN",
+    "normal A ACTIVE success",
+    "positive activation deadline sufficiency",
+    "whole factory/phase acceptance"
+  ],
+  "native_runs_by_uid": 0,
+  "root_native_scope": "Root1PASS optional financial read +1FAIL foreign control final normal A activation Timeout"
+}

@@ -1,0 +1,1935 @@
+{
+ "commit": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+ "files": [
+  {
+   "path": ".codecov.yml",
+   "sha256": "cc01feb5d1c1fd82d8ffe76354ceb711f23aad138a30d5225e8a65990bb45837",
+   "bytes": 191
+  },
+  {
+   "path": ".codespellrc",
+   "sha256": "ca553f4ca2de151bd266dc02e065d2c8a43610b51852c5094c031ebbccde4e1b",
+   "bytes": 384
+  },
+  {
+   "path": ".dockerignore",
+   "sha256": "21b7ac4b183ab011e9b608b9e6c40aeb7197d27bf5802c18bac18cb90e525a00",
+   "bytes": 3314
+  },
+  {
+   "path": ".env.example",
+   "sha256": "b5c8d944d6975fa0d987bfba5b1d33857a9a982767958f63eda1011f8924230f",
+   "bytes": 304
+  },
+  {
+   "path": ".gitattributes",
+   "sha256": "16165bf2487657eb846a3afeb271f5d005be86e8757954f0bac2559735e7a79b",
+   "bytes": 188
+  },
+  {
+   "path": ".gitignore",
+   "sha256": "8ba9428d35b6aa9276b61165c5e2bd3acee23e25a288b30ad00dd2694477a470",
+   "bytes": 4081
+  },
+  {
+   "path": ".gitlint",
+   "sha256": "4ffad53fd8d520267af6cc211b76f9f37af5b75adfc9fcf785cd927860104b28",
+   "bytes": 219
+  },
+  {
+   "path": ".lycheeignore",
+   "sha256": "97e7f08f0b36aa61bc3ed616560d0381bdbf93ade2779cb09178857a6ab6c64d",
+   "bytes": 1138
+  },
+  {
+   "path": ".markdownlint.jsonc",
+   "sha256": "83a55eb166c92db1ad5657a03deab41bc0ee68fae22b23f91535811c3bb8943e",
+   "bytes": 8181
+  },
+  {
+   "path": ".pre-commit-config.yaml",
+   "sha256": "9875895b27344289f3add0e51ce0212f97f43bf05c04f604b1e0cd6617bbb875",
+   "bytes": 19714
+  },
+  {
+   "path": ".taplo.toml",
+   "sha256": "2ebf46fbb3a9f63bc11c46154e7312cfec48cb99a3af6258c707bb0a318b15f9",
+   "bytes": 583
+  },
+  {
+   "path": ".typos.toml",
+   "sha256": "99d727b504e5d4a12406a8de7a6230ff55e9262e990b639b4c5542124b08d693",
+   "bytes": 2737
+  },
+  {
+   "path": ".yamlfmt",
+   "sha256": "f96b6ee80336a9f18b1f1e39bd69e69361171a0efbb8c7164f877abfef1eb51b",
+   "bytes": 279
+  },
+  {
+   "path": ".yamllint.yaml",
+   "sha256": "56edcb6426e45ad4646493831bfa66e8c454a098114baf24e9be0b8e032970db",
+   "bytes": 201
+  },
+  {
+   "path": ".zizmor.yml",
+   "sha256": "3ce180241d7dce9bffe6ba22dde90f9c16c0ff9a963d764bdb77b30f6d9b6ba1",
+   "bytes": 467
+  },
+  {
+   "path": "ADAPTERS.md",
+   "sha256": "a8a4ea6b1ad5d6126d6eb3050f67be46f7825cc34a62e9325ecf7671f642a92e",
+   "bytes": 5555
+  },
+  {
+   "path": "BENCHMARKING.md",
+   "sha256": "805097d78b652ccd644701774c855b2195ec66942fe212e3e810416fce2e66d3",
+   "bytes": 12009
+  },
+  {
+   "path": "build.py",
+   "sha256": "8a8e46de9c58b83bbfdb3b7415538d2444f9dd126d61c66a8a63416606e9bc40",
+   "bytes": 24158
+  },
+  {
+   "path": "Cargo.lock",
+   "sha256": "a03c8e7e800b08505a654bd5163f812e582d604814b27499e36e67aed566be66",
+   "bytes": 259271
+  },
+  {
+   "path": "Cargo.toml",
+   "sha256": "da1388074cb7b48f714899a8acb4215ff55bb026b4ee4d7bf0e7695b36b6ce9b",
+   "bytes": 22944
+  },
+  {
+   "path": "CLA.md",
+   "sha256": "0c1be85573c717bb972d3864b738e528d44e7daca2bfa3222544afdfa6b3e059",
+   "bytes": 4241
+  },
+  {
+   "path": "clippy.toml",
+   "sha256": "6e2949ef19d4c6fa293157e05ffd6b6826506968b5730681efa9313de308e793",
+   "bytes": 1010
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "sha256": "f536db150a0c3dc60c6a884908c9daf58a6f428c3923a95ba59708f56964852d",
+   "bytes": 5232
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "sha256": "8f6b736aed5940f1d1fca972a06074aab7c4d802c272170a94e43edb7c06b801",
+   "bytes": 4920
+  },
+  {
+   "path": "crates/Cargo.toml",
+   "sha256": "fc4677c4fe314deaf400462a69191402ceafe79f6a7fc6dd9d763e046533b4ba",
+   "bytes": 748
+  },
+  {
+   "path": "crates/execution/Cargo.toml",
+   "sha256": "9d7d5155ca7ad293d1bab2a98ef98c8d2d7d998b19da6209ebdf78d3d2350921",
+   "bytes": 2284
+  },
+  {
+   "path": "crates/execution/LICENSE",
+   "sha256": "a2553752ed447e1147617c1b0bc46775232bbc2c9bf4654516721f9d488191d2",
+   "bytes": 13
+  },
+  {
+   "path": "crates/execution/README.md",
+   "sha256": "6727ff3a59025f40062c6cc8d49cbfd4a06da2716c819c8a8f790cfe73de9903",
+   "bytes": 3274
+  },
+  {
+   "path": "crates/execution/src/client/core.rs",
+   "sha256": "a6f41fce15e26e6acbee63516a844b2cef36c7182092572bf5a61d284fa8f4f5",
+   "bytes": 6312
+  },
+  {
+   "path": "crates/execution/src/client/mod.rs",
+   "sha256": "ab8743b03e17c672015f05c5bd222f33252e4fa98852d4b2ba70277083c688a2",
+   "bytes": 6113
+  },
+  {
+   "path": "crates/execution/src/engine/config.rs",
+   "sha256": "b2ff99894272132defcc6ba7a4366ddb842da2b4129e274d5d3833f9aecf65b7",
+   "bytes": 12296
+  },
+  {
+   "path": "crates/execution/src/engine/mod.rs",
+   "sha256": "291418de63ffa44ccd2fdbd643e97a01af370744de477066d9a1799265420267",
+   "bytes": 153876
+  },
+  {
+   "path": "crates/execution/src/engine/position.rs",
+   "sha256": "318db5629ca8a1a4abe6fb77a9926823b2588e4526e8f7d7193fc833b6a15984",
+   "bytes": 2926
+  },
+  {
+   "path": "crates/execution/src/engine/stubs.rs",
+   "sha256": "733a3d2d50529032fe743c0a5623ed6933d75b528745cfff87ba8ceb1be268f0",
+   "bytes": 9475
+  },
+  {
+   "path": "crates/execution/src/lib.rs",
+   "sha256": "d7c67fceede1ab0e88006657785cd75a66f9f601fc70482926434a135bed476b",
+   "bytes": 5982
+  },
+  {
+   "path": "crates/execution/src/matching_core/mod.rs",
+   "sha256": "683df10530c72eb178053b5c18ed3a4f173afb0796a8482094e26489e58562b4",
+   "bytes": 74152
+  },
+  {
+   "path": "crates/execution/src/matching_engine/adapter.rs",
+   "sha256": "c7e4adade7d2c4de7f06ded5aaf9ab83844c8af4a507708235033daf79bfc3f2",
+   "bytes": 2370
+  },
+  {
+   "path": "crates/execution/src/matching_engine/config.rs",
+   "sha256": "09e7435fdb40b66e39bb7355c2e5d68be23df216880939cfdc1a10493c725642",
+   "bytes": 3032
+  },
+  {
+   "path": "crates/execution/src/matching_engine/engine.rs",
+   "sha256": "1f2e393785f9682a6ac6fd673197bb8f3d165bc47743291143508e16e1ea265f",
+   "bytes": 289818
+  },
+  {
+   "path": "crates/execution/src/matching_engine/ids_generator.rs",
+   "sha256": "348fdfd3f1331d746f3db16bdd52984fa5f0fe9078a9ff952b3c65e5c28bf032",
+   "bytes": 25439
+  },
+  {
+   "path": "crates/execution/src/matching_engine/mod.rs",
+   "sha256": "afc25315c5ef7ab129c41555734cafc7cc20bb37959fd0188f42708a1561e01e",
+   "bytes": 1033
+  },
+  {
+   "path": "crates/execution/src/models/fee.rs",
+   "sha256": "f98b7c2a69f49bc068ee5040df54e71c8fe34bed7962fe47155ed8969010418d",
+   "bytes": 50118
+  },
+  {
+   "path": "crates/execution/src/models/fill.rs",
+   "sha256": "a99b3a752740860e2840dd9178b0e6418bcb4df058552a7646cc6d1306307ef2",
+   "bytes": 56921
+  },
+  {
+   "path": "crates/execution/src/models/latency.rs",
+   "sha256": "c5189cc075e7da90ec941b6dad51db80b56f523a6cffe1efaa948ecaa76503df",
+   "bytes": 6057
+  },
+  {
+   "path": "crates/execution/src/models/mod.rs",
+   "sha256": "a8c1621459eb0f2aa833a047f287ef0b28b70b0a4ba8c15715542d7e90dc6eb3",
+   "bytes": 971
+  },
+  {
+   "path": "crates/execution/src/order_emulator/adapter.rs",
+   "sha256": "1ff45e202b8169f7939c06679269c0fe7e6e0575e317ce45efa7007823700a14",
+   "bytes": 2084
+  },
+  {
+   "path": "crates/execution/src/order_emulator/config.rs",
+   "sha256": "97ed7c64f66eb18cb9b3909bbeb9d472da8700d2dd0151b62641832d5790c5cd",
+   "bytes": 1508
+  },
+  {
+   "path": "crates/execution/src/order_emulator/emulator.rs",
+   "sha256": "cd3ff246c1f999377932f11e4f96637e05c3623558a2fa9eb2840b29dd27c937",
+   "bytes": 137710
+  },
+  {
+   "path": "crates/execution/src/order_emulator/handlers.rs",
+   "sha256": "820c543b64a38df30a5ae5813e57c3bade28705093f373afa844eb7691ea9567",
+   "bytes": 3245
+  },
+  {
+   "path": "crates/execution/src/order_emulator/mod.rs",
+   "sha256": "d10826b9d33b6163b890e243089c4dc2fc7691c7864ec9222d11f4293bd4d80a",
+   "bytes": 1519
+  },
+  {
+   "path": "crates/execution/src/order_manager/manager.rs",
+   "sha256": "5157b7248710e68f7968489a100de51b451e88d9c9e7d76a61b029e5a248f402",
+   "bytes": 48056
+  },
+  {
+   "path": "crates/execution/src/order_manager/mod.rs",
+   "sha256": "cb4ba3815d20528b621d79cf4febf2e58d4fa7bd4f29cbcb51ea6eda74944ec3",
+   "bytes": 1558
+  },
+  {
+   "path": "crates/execution/src/protection.rs",
+   "sha256": "0b3c92d1527ec7422fd1797738fde8712a09ef181e5627d817547a3f2326fb0a",
+   "bytes": 6886
+  },
+  {
+   "path": "crates/execution/src/python/config.rs",
+   "sha256": "20b1678618508a96f04a34fe0315a8a9eb4e41c6475566bf3cd3a1e04dadf9fe",
+   "bytes": 7447
+  },
+  {
+   "path": "crates/execution/src/python/fee.rs",
+   "sha256": "2dec563fdb6574aa65d83fd073a31f85050d331d1af37a84002a1201fbecab46",
+   "bytes": 19176
+  },
+  {
+   "path": "crates/execution/src/python/fill.rs",
+   "sha256": "e06460a29c2eec561b1118a1d91a17b628033fefb2c6f77f301f5501bc546d45",
+   "bytes": 13986
+  },
+  {
+   "path": "crates/execution/src/python/latency.rs",
+   "sha256": "fe47fb8ae0232ae3f668845aca6b937a1814a94a4084e65c138bb538d89b43dc",
+   "bytes": 2261
+  },
+  {
+   "path": "crates/execution/src/python/mod.rs",
+   "sha256": "198e00fad4b4b986bac92897571a0e505fb5c5f2ad74e9bc23494d7da8034645",
+   "bytes": 3163
+  },
+  {
+   "path": "crates/execution/src/python/reconciliation.rs",
+   "sha256": "af9919e483a151552383de13528ef7973ab2ee19fdfb0549fd93c0296900cf33",
+   "bytes": 7568
+  },
+  {
+   "path": "crates/execution/src/reconciliation/ids.rs",
+   "sha256": "b1666446346c957afc4529236e25115e811d03b1492e43e8129a0f088378769b",
+   "bytes": 8096
+  },
+  {
+   "path": "crates/execution/src/reconciliation/mod.rs",
+   "sha256": "c7fd9f56225308b6b6775e7eac8e2b70a7ec86a83801dd43a1678feb3305fc11",
+   "bytes": 2957
+  },
+  {
+   "path": "crates/execution/src/reconciliation/orders.rs",
+   "sha256": "71e81474620ef5535eadcd2910bb8eabc86b7cb7807bf8673d1fffab1a9335c6",
+   "bytes": 50173
+  },
+  {
+   "path": "crates/execution/src/reconciliation/positions.rs",
+   "sha256": "d386ca4c6fc149ff3b159df5729e7ecfaea67acaa9842f9d12889c1490c93f06",
+   "bytes": 30643
+  },
+  {
+   "path": "crates/execution/src/reconciliation/proptests.rs",
+   "sha256": "723a37a17ab2487c1d71d0b97812ea5f291c9d6f29c8e7620c27335df5dc21ba",
+   "bytes": 39098
+  },
+  {
+   "path": "crates/execution/src/reconciliation/tests.rs",
+   "sha256": "53ddcb427b44c5e3080334a0321c056569a090993df0b85b8275ffb00b631363",
+   "bytes": 207766
+  },
+  {
+   "path": "crates/execution/src/reconciliation/types.rs",
+   "sha256": "f101dae74447f7747747d3f7826fcb3283dc548026b66cf4d7d9c69a05d7581b",
+   "bytes": 3973
+  },
+  {
+   "path": "crates/execution/src/trailing.rs",
+   "sha256": "1e49778f688c46b454bdd729655f59a43ec98ff5d98ff468a5a0033bd975d4f5",
+   "bytes": 30535
+  },
+  {
+   "path": "crates/lib.rs",
+   "sha256": "d171f0a4731b29c0b878ad38b1c3d03c9e4af5484ff1997082f75b552f3f0160",
+   "bytes": 1265
+  },
+  {
+   "path": "crates/live/Cargo.toml",
+   "sha256": "acafd050712fbb8f3be349e2fc6857e669860edaca73b605f190a5482637663b",
+   "bytes": 4056
+  },
+  {
+   "path": "crates/live/LICENSE",
+   "sha256": "a2553752ed447e1147617c1b0bc46775232bbc2c9bf4654516721f9d488191d2",
+   "bytes": 13
+  },
+  {
+   "path": "crates/live/README.md",
+   "sha256": "a5dcab6005a717d3694fcc7663e764d70c6b87db80cba1f99e0225a20aa72d3e",
+   "bytes": 2799
+  },
+  {
+   "path": "crates/live/src/execution/client.rs",
+   "sha256": "196ce921cd7dc9a52f26d39edaa541da2e59970ad88f171b0cdd71ebabef4dcc",
+   "bytes": 11882
+  },
+  {
+   "path": "crates/live/src/execution/emitter.rs",
+   "sha256": "df1f6e9873d639f34320b6f9a46b1ee8fba2444feb569a4705686ae74923eee6",
+   "bytes": 15598
+  },
+  {
+   "path": "crates/live/src/execution/manager.rs",
+   "sha256": "657e0cf554d1d4b84c6f40896e63614ff8769fda0bdcbb55c406734d5b3d1f21",
+   "bytes": 179704
+  },
+  {
+   "path": "crates/live/src/execution/mod.rs",
+   "sha256": "761774ddcae0783c65e1053cbbf3d4a65496bce9849bb8636fc2feaa5800dbdd",
+   "bytes": 992
+  },
+  {
+   "path": "crates/live/src/execution/recency.rs",
+   "sha256": "9d229c5f4d898c62cb5efb6a284e1573090b381fdb0c0f1afc6a9edf96c5a67d",
+   "bytes": 4866
+  },
+  {
+   "path": "crates/live/src/fuzz/mod.rs",
+   "sha256": "72a073cc1b0db89838e2f450c15e1560e3047d39cab5a0c574dcdbb2e3155e26",
+   "bytes": 1397
+  },
+  {
+   "path": "crates/live/src/lib.rs",
+   "sha256": "00a336f684486b24ae800e753c93058b1fd960d2f6621cf587b9a72851d466d2",
+   "bytes": 5636
+  },
+  {
+   "path": "crates/live/src/node/builder.rs",
+   "sha256": "4ebcba71c9c2f7b113a5ffbf15ba8937af1dbe80acac7e1e00b08d923078afea",
+   "bytes": 27882
+  },
+  {
+   "path": "crates/live/src/node/config.rs",
+   "sha256": "dc01df1120a2edccbf422d720675d68e4e69cd48bdcbbf73d1c5ebdbd28b77c9",
+   "bytes": 78580
+  },
+  {
+   "path": "crates/live/src/node/metrics.rs",
+   "sha256": "ccfda4cbadbb1f14b3c561da7034dc0cb5b56277e14dc61d6fcf6dbeaea00868",
+   "bytes": 25812
+  },
+  {
+   "path": "crates/live/src/node/mod.rs",
+   "sha256": "703d56084031a66f19d75ae9efa37232fde337cae5752c0af1930c9cab19d26e",
+   "bytes": 225246
+  },
+  {
+   "path": "crates/live/src/node/plugin.rs",
+   "sha256": "d246384b5e9ec7e5691ea9ba161a8ca6cd33ac3794abcf01f3cdac9a68aa2ce1",
+   "bytes": 1732
+  },
+  {
+   "path": "crates/live/src/node/state.rs",
+   "sha256": "11fd205435c3497290f9c070535b2cb35e226b8a356ea503edcc40e49cc024c5",
+   "bytes": 5375
+  },
+  {
+   "path": "crates/live/src/python/config.rs",
+   "sha256": "78d9aac469ba8d6db4dbd7f4103f1a9eceeb12f941204bf4d7c742f9f67653fd",
+   "bytes": 39539
+  },
+  {
+   "path": "crates/live/src/python/mod.rs",
+   "sha256": "ba50bbebd03374c8bf4db278dbf6d91c4e2b5d3a07ac5949756074a8cd1093ce",
+   "bytes": 2029
+  },
+  {
+   "path": "crates/live/src/python/node.rs",
+   "sha256": "75a2f08ab423876e148f705631e681858a2f80ac1788c9858ae14f41fbd98d29",
+   "bytes": 115343
+  },
+  {
+   "path": "crates/live/src/runner.rs",
+   "sha256": "4b6ecd941b3b3585e855f4b33774a5dbfc3ad4a02503d0ee31e943b3b42626d5",
+   "bytes": 68728
+  },
+  {
+   "path": "crates/model/build.rs",
+   "sha256": "d98e3ff7207e4bce43624dbc05861784e74efa7c6142620898c488a5115fb358",
+   "bytes": 5900
+  },
+  {
+   "path": "crates/model/Cargo.toml",
+   "sha256": "f41d1d1f959354f51e98bac5b086e9596332c4a820de9589648cfe97d8419263",
+   "bytes": 3559
+  },
+  {
+   "path": "crates/model/cbindgen.toml",
+   "sha256": "9e1cd3a75f2b4a903f67e9aaa2d76ef7d2348427940b0370b8fe8abf57c43c96",
+   "bytes": 2293
+  },
+  {
+   "path": "crates/model/cbindgen_cython.toml",
+   "sha256": "84889214b2783d5cbb75111d68cf61d430803ddf65b99f36190f42b7068d90aa",
+   "bytes": 2517
+  },
+  {
+   "path": "crates/model/LICENSE",
+   "sha256": "a2553752ed447e1147617c1b0bc46775232bbc2c9bf4654516721f9d488191d2",
+   "bytes": 13
+  },
+  {
+   "path": "crates/model/README.md",
+   "sha256": "30e2d698a0243087b2b5176bab04445e1c753ca5126b9585566e87d906cb119e",
+   "bytes": 2654
+  },
+  {
+   "path": "crates/model/src/currencies.rs",
+   "sha256": "0d40ba45ff247f07279abef57c1910ef8a078ef433d830e75958c173d1bc949e",
+   "bytes": 44052
+  },
+  {
+   "path": "crates/model/src/enums.rs",
+   "sha256": "8f5f14f0e86a6b32d239be08f4e983f7e0373bbe77ac37fa0306fbd46a33c2ed",
+   "bytes": 60580
+  },
+  {
+   "path": "crates/model/src/lib.rs",
+   "sha256": "7d3b0c937bdd7a8f89581163ef1d6793a21948bd5bea043839fea9fd9044cae6",
+   "bytes": 5237
+  },
+  {
+   "path": "crates/model/src/macros.rs",
+   "sha256": "ca7afaeabddd9c8be11640f95b4ab7814e5db08f955671da651b8b5cdebee698",
+   "bytes": 1636
+  },
+  {
+   "path": "crates/model/src/orders/any.rs",
+   "sha256": "cfbf788a37d5dd913729f46fc2a021f3505479d09ea6a387736304902b735f9e",
+   "bytes": 35492
+  },
+  {
+   "path": "crates/model/src/orders/builder.rs",
+   "sha256": "dd324749a2acf8cf996ee0a86b5dd18c02fd214fd4d0e6146c06c5c69b52ef69",
+   "bytes": 26801
+  },
+  {
+   "path": "crates/model/src/orders/limit.rs",
+   "sha256": "d5aef249eb4988c5a4183eed8593e065bfa299cbcfa8d99078dbfb034d57b1a9",
+   "bytes": 23806
+  },
+  {
+   "path": "crates/model/src/orders/limit_if_touched.rs",
+   "sha256": "2845ff4152c347fcd7684ff8301c9c1c9d745c1a9d8247130601969a2fe4f317",
+   "bytes": 26326
+  },
+  {
+   "path": "crates/model/src/orders/list.rs",
+   "sha256": "0391dab2177fa25f6d68d0361f7498e50233ee18ef84c661194dde24317c47b4",
+   "bytes": 16070
+  },
+  {
+   "path": "crates/model/src/orders/market.rs",
+   "sha256": "7072806c86b50f29ff60dfced3228cacbee3387b14b219843bb93cf45b33656f",
+   "bytes": 25540
+  },
+  {
+   "path": "crates/model/src/orders/market_if_touched.rs",
+   "sha256": "e61fc6aef479ab1dfe0dc0d2116af977d537ed6b48399a0c9a6c965928e03d79",
+   "bytes": 24625
+  },
+  {
+   "path": "crates/model/src/orders/market_to_limit.rs",
+   "sha256": "e22bc6f343f3a87ae1a364cd85def0509059f9557622fb67b943460cd6e5efc3",
+   "bytes": 24290
+  },
+  {
+   "path": "crates/model/src/orders/mod.rs",
+   "sha256": "cd8ddd25223cf516336fd2eb1e122c0bd5d21ba0da7643c1beccc87be19eb5bb",
+   "bytes": 146125
+  },
+  {
+   "path": "crates/model/src/orders/stop_limit.rs",
+   "sha256": "44159000f5237727ad6f5d6a691848f423abcb1af06205927db27457a8db639d",
+   "bytes": 28578
+  },
+  {
+   "path": "crates/model/src/orders/stop_market.rs",
+   "sha256": "c935e1d3aadef415f39539822eb5a106e888291e447b058c61f918dfaf4a81d1",
+   "bytes": 29532
+  },
+  {
+   "path": "crates/model/src/orders/stubs.rs",
+   "sha256": "2cb04d4c1cafba5a10b33781ecfe859748cc767fc2f8d4529d68136834bd1ee9",
+   "bytes": 22147
+  },
+  {
+   "path": "crates/model/src/orders/trailing_stop_limit.rs",
+   "sha256": "2cf500419239a5dda6cff09f027b2fb717e27464e26792080a99acc7df5d135b",
+   "bytes": 30157
+  },
+  {
+   "path": "crates/model/src/orders/trailing_stop_market.rs",
+   "sha256": "319d0e588f0da9f9a6f2ace9b0a6dff2ed4bd7b562d04f298dabcda8fe22cfd4",
+   "bytes": 31905
+  },
+  {
+   "path": "crates/model/src/position.rs",
+   "sha256": "f93f384a8dd37d17b86b2d5fe24d91fc81cdea972c5edd7cb6714ce1fe902884",
+   "bytes": 200363
+  },
+  {
+   "path": "crates/model/src/stubs.rs",
+   "sha256": "3d9dd29a7b611f39eb7fd4b7f51ea60cef9c6a3b84d010bd14189b2cbd1fb9a7",
+   "bytes": 8273
+  },
+  {
+   "path": "crates/model/src/venues.rs",
+   "sha256": "89753a68c0f3ac02b53783371ec2e97d4b9af946cab1a22a889de74d743d0f30",
+   "bytes": 10850
+  },
+  {
+   "path": "crates/README.md",
+   "sha256": "639567a932fb56cc2cc84e8dd2131ad3e1edab9a7ae3431e875fbab2389ecbb5",
+   "bytes": 2013
+  },
+  {
+   "path": "deny.toml",
+   "sha256": "5d5a9249bc67e93333dfe884e2b67a7481ed733656bcc0de1d89b8735de63834",
+   "bytes": 9436
+  },
+  {
+   "path": "docs/concepts/accounting.md",
+   "sha256": "1b69720abe35115520a60e1285f0346a71ca73eeb3fc1eec37c012b74bbdaa95",
+   "bytes": 19315
+  },
+  {
+   "path": "docs/concepts/actors.md",
+   "sha256": "9c17e5d4bebfa12a766248e6d3c4d57df43a15ea73b4934eb98519ecb9f99c5f",
+   "bytes": 17043
+  },
+  {
+   "path": "docs/concepts/adapters.md",
+   "sha256": "c603ca593cdec96df3474792f2afa9a7b95add24092c6d327bd2e87ee51c9941",
+   "bytes": 6206
+  },
+  {
+   "path": "docs/concepts/architecture.md",
+   "sha256": "f34e5886140664e0ddfd71b47d26c8646e27d668004cdf49722b2af54b9b1174",
+   "bytes": 30083
+  },
+  {
+   "path": "docs/concepts/backtesting/accounts-and-margin.md",
+   "sha256": "91956a8c435fa2d211888b8575dcccb2730fe5c056f1767cfcc0cc11e4c71029",
+   "bytes": 3407
+  },
+  {
+   "path": "docs/concepts/backtesting/apis-and-runs.md",
+   "sha256": "b9577baeda652d6e64d207b87a1d4a707be457bb97a41809c7ee68655f62b7c2",
+   "bytes": 6940
+  },
+  {
+   "path": "docs/concepts/backtesting/bar-execution.md",
+   "sha256": "01ba774d55f60c4e4e941d7df8e3c1d565697f8e2bde9f30dce8a121b2e0c97c",
+   "bytes": 6126
+  },
+  {
+   "path": "docs/concepts/backtesting/data-and-venues.md",
+   "sha256": "ef8ef7fa31773e08d6190e8a086c963c017b8c4a088a7c4b8c9a34b18aeb42b0",
+   "bytes": 4256
+  },
+  {
+   "path": "docs/concepts/backtesting/execution-flow.md",
+   "sha256": "9f4c4e63c8db9a59c5acbc58f38344d1f59fb1f6ba8b926fb294602d9e6f4686",
+   "bytes": 6556
+  },
+  {
+   "path": "docs/concepts/backtesting/fill-models.md",
+   "sha256": "1ffd8196b3891142ae870f1abb255408ca2abe8eee2f486738afd4bc706905a4",
+   "bytes": 6566
+  },
+  {
+   "path": "docs/concepts/backtesting/fill-prices-and-matching.md",
+   "sha256": "b2377d8eabf5e085707e0f7722407c667275b5591d6dccb07f9918fabab16e67",
+   "bytes": 10192
+  },
+  {
+   "path": "docs/concepts/backtesting/index.md",
+   "sha256": "f6226338af8ceb6ae3034fe2e541558dc6a218bfa4d75cd1f959711c0763903f",
+   "bytes": 2538
+  },
+  {
+   "path": "docs/concepts/backtesting/trade-execution.md",
+   "sha256": "6548da86d6d5c22eafc2e7b68dc4feb1ba029be5c4097c7023e73ce319d5ff0c",
+   "bytes": 6543
+  },
+  {
+   "path": "docs/concepts/cache.md",
+   "sha256": "79d3853304b78002772eb48e3ccf1f516643bb5056c6c877eb27940f347808c8",
+   "bytes": 24703
+  },
+  {
+   "path": "docs/concepts/configuration.md",
+   "sha256": "4f45b5522286dcdf8f26de68605e1cd8e788c58447e3ec0d4c49039292d20e2b",
+   "bytes": 4971
+  },
+  {
+   "path": "docs/concepts/continuous_futures.md",
+   "sha256": "c630c850760b785c9fa3092c0740d571cc287a12e6ede69f39a6834e316ddfc7",
+   "bytes": 13317
+  },
+  {
+   "path": "docs/concepts/custom_data.md",
+   "sha256": "b31193ba6459e3c0c1c1e76442df24a41e34ce9e0875bca10d73fea82ca770bf",
+   "bytes": 13982
+  },
+  {
+   "path": "docs/concepts/data/bar.md",
+   "sha256": "5532f71b6c9242ae25815db62078ab12353511788fa29cd8cd55e28dcf74c586",
+   "bytes": 2841
+  },
+  {
+   "path": "docs/concepts/data/funding_rate_update.md",
+   "sha256": "1a44c725c4ec0264f71a1d66e96468529691c7c0c2489f181faf9e4260c43e84",
+   "bytes": 2502
+  },
+  {
+   "path": "docs/concepts/data/index.md",
+   "sha256": "aa9836ac4377ab55e0346dca24913b7938aed1e2e66e0ef58e58ac2ba6ca9354",
+   "bytes": 60205
+  },
+  {
+   "path": "docs/concepts/data/index_price_update.md",
+   "sha256": "7e4ea14e26d5c7715ea978692be435ae6754dc3b74b71abe0a6635af7c52dd69",
+   "bytes": 2096
+  },
+  {
+   "path": "docs/concepts/data/instrument_close.md",
+   "sha256": "eb1d856330939bf1f68871e8ffcd91af5e57c34a9709ba5278cdceed01998ffc",
+   "bytes": 2443
+  },
+  {
+   "path": "docs/concepts/data/instrument_status.md",
+   "sha256": "38e4a6783ea8e5d2641d087a388a3fa2604041decc7c9f31ffd906b649ba970e",
+   "bytes": 3343
+  },
+  {
+   "path": "docs/concepts/data/mark_price_update.md",
+   "sha256": "40b8d2700d332a1b269b6eb58cf61eaf83af98c1bc96d786b22aa3720f6eea36",
+   "bytes": 2150
+  },
+  {
+   "path": "docs/concepts/data/option_greeks.md",
+   "sha256": "b33a8ea3271e1ac3ad1ea6d96916037cdfb16f81271474519fbeb5a1c7bcff83",
+   "bytes": 3584
+  },
+  {
+   "path": "docs/concepts/data/order_book_delta.md",
+   "sha256": "53e63242ea0b901043fd212b1f902b0393dc3e95be269ff8e0971394f736e30b",
+   "bytes": 4954
+  },
+  {
+   "path": "docs/concepts/data/order_book_deltas.md",
+   "sha256": "4b14ab037ccdb536e8afb961805dcbd1cd48953ff75ce042e84f67c9755f42cc",
+   "bytes": 3880
+  },
+  {
+   "path": "docs/concepts/data/order_book_depth10.md",
+   "sha256": "98c1d75868938c1ce1e6ae8d6a6e0f1c7fdfab758f8c4a9f48656547d895cb3a",
+   "bytes": 3820
+  },
+  {
+   "path": "docs/concepts/data/quote_tick.md",
+   "sha256": "6dbcf6a2de567ee12cf59ef12f0d41a291e0576d771371ffebd82bf2140e10a6",
+   "bytes": 2709
+  },
+  {
+   "path": "docs/concepts/data/trade_tick.md",
+   "sha256": "5202506e840589c172aad6c4f0050f3d8af973ab71f5a705e33eaaece1e57456",
+   "bytes": 2804
+  },
+  {
+   "path": "docs/concepts/dst.md",
+   "sha256": "d1fe2582ec7da821b8cd27efabb51d2ba851194730b8475a860c64b5c6dd649d",
+   "bytes": 31106
+  },
+  {
+   "path": "docs/concepts/event_sourcing.md",
+   "sha256": "4df323a38fd822b800f146facc4ca5146b3d21de47f31f79d5099ca3b01d6a9c",
+   "bytes": 29094
+  },
+  {
+   "path": "docs/concepts/events/account_state.md",
+   "sha256": "d49f9a7afef48714925a8dc38fe142c8f7581ff4ff7121e57512c3691ff09b22",
+   "bytes": 2749
+  },
+  {
+   "path": "docs/concepts/events/index.md",
+   "sha256": "c1c7ab5064ad479eb06868b982fde59fbf59b66bd79a36fc4a879b8953bbf974",
+   "bytes": 14215
+  },
+  {
+   "path": "docs/concepts/events/order_accepted.md",
+   "sha256": "9242e11ade381f650586c1704b1e53262898178f7372b49d5b73e23a952d8fd0",
+   "bytes": 1003
+  },
+  {
+   "path": "docs/concepts/events/order_cancel_rejected.md",
+   "sha256": "cfc250a0820478ed9462054fe1d3fc8825592c11208ef87959412eb75a3c7b0c",
+   "bytes": 1298
+  },
+  {
+   "path": "docs/concepts/events/order_canceled.md",
+   "sha256": "7c7732a90667d6bd22b04a0d5f8240eb0b6b564f299a97bea463ab50d4ddf1d6",
+   "bytes": 948
+  },
+  {
+   "path": "docs/concepts/events/order_denied.md",
+   "sha256": "3a0cf070c078c0b50cd195bde6020c434435a3430b3c9fa68d03a30233004308",
+   "bytes": 1291
+  },
+  {
+   "path": "docs/concepts/events/order_emulated.md",
+   "sha256": "a43835289409678c3154766f7904b11c5a5e966802ed3b07e2bbef087da8ffcd",
+   "bytes": 981
+  },
+  {
+   "path": "docs/concepts/events/order_expired.md",
+   "sha256": "ab403b33d0618aaf7826a7d88594d563fc8e3e96871a395effdc1afd7d75115e",
+   "bytes": 938
+  },
+  {
+   "path": "docs/concepts/events/order_fill_voided.md",
+   "sha256": "fd7d8c64e3abecbecef80d5d4a06ed0cf41c5a624ba03dc66fba6ceabb0c1dfc",
+   "bytes": 6425
+  },
+  {
+   "path": "docs/concepts/events/order_filled.md",
+   "sha256": "2f9c95dbee9ae7c8b32bf300968cb364d52e6a2bd757deeafde932ba2d323f43",
+   "bytes": 2808
+  },
+  {
+   "path": "docs/concepts/events/order_initialized.md",
+   "sha256": "75920396064088454168c6126d03f38dc1e7ffb8253c530a39349a4e3ac6da54",
+   "bytes": 4228
+  },
+  {
+   "path": "docs/concepts/events/order_modify_rejected.md",
+   "sha256": "b41d1fb7ace77b30e79da067c4010925cc7772feeb6d1fe98e08f8857f184af5",
+   "bytes": 1298
+  },
+  {
+   "path": "docs/concepts/events/order_pending_cancel.md",
+   "sha256": "beb52797a6fc5f4fc03c1b86237893deebdea55ef9ca059bc90440528c4fe59c",
+   "bytes": 1009
+  },
+  {
+   "path": "docs/concepts/events/order_pending_update.md",
+   "sha256": "843a2fd75dbee12a6a3a5bf14ea4f7c14d10d4699085b8d44438624bcb6ee884",
+   "bytes": 1009
+  },
+  {
+   "path": "docs/concepts/events/order_rejected.md",
+   "sha256": "85c578128c7c5979eef2fff631e3ecd83f02b00a735fde14fa8a4ca62a6789f4",
+   "bytes": 1465
+  },
+  {
+   "path": "docs/concepts/events/order_released.md",
+   "sha256": "cb2c3a7965cb01d465e3937a9b03ed3bdff7c2eee11db4951fd00c791e0185f0",
+   "bytes": 1367
+  },
+  {
+   "path": "docs/concepts/events/order_submitted.md",
+   "sha256": "2087e25feb7b05d0e5765fec5532920baa56a4390d0a5a2376f64b1d086ad026",
+   "bytes": 1007
+  },
+  {
+   "path": "docs/concepts/events/order_triggered.md",
+   "sha256": "bc423549ed3f338bbe176d52351bebd4857db6035852db00daa068dcb1a2f90c",
+   "bytes": 1012
+  },
+  {
+   "path": "docs/concepts/events/order_updated.md",
+   "sha256": "31f5718c7a916c806c49322ca1f8a9a676e28317960bc22b6f012340b7818017",
+   "bytes": 1795
+  },
+  {
+   "path": "docs/concepts/events/position_changed.md",
+   "sha256": "eb536aaa4b41858287839460dafb236e32bcf25020384b228cbe44e07874322c",
+   "bytes": 1727
+  },
+  {
+   "path": "docs/concepts/events/position_closed.md",
+   "sha256": "cc772d55c55e236f249ba6cbc7479b919e2eb7ae03ac349801a261c5a6492035",
+   "bytes": 1831
+  },
+  {
+   "path": "docs/concepts/events/position_opened.md",
+   "sha256": "776d42a3a5fc82acf43f5bf40b7bb63c4e9b3d42fd5bc1faa1e2511799cfa3f1",
+   "bytes": 1654
+  },
+  {
+   "path": "docs/concepts/execution.md",
+   "sha256": "8dc971095ed5749b83eb7a1d4f66e14a3ccb2859b2db8027db75bc9a6cc61f54",
+   "bytes": 32978
+  },
+  {
+   "path": "docs/concepts/greeks.md",
+   "sha256": "a80ca8b633f06a35693f988ed6db7e7b1ba9f474fc5259ac62a290df274bd7ce",
+   "bytes": 16903
+  },
+  {
+   "path": "docs/concepts/index.md",
+   "sha256": "acfc53a83e2123595362b8e4ad2aee3257ab2e91bc5004c610bc017c96bb06f3",
+   "bytes": 5068
+  },
+  {
+   "path": "docs/concepts/instruments/betting_instrument.md",
+   "sha256": "f1038b3502c11d9a8812336850bd6466dae268f0c698115a37735052a85b96f8",
+   "bytes": 9551
+  },
+  {
+   "path": "docs/concepts/instruments/binary_option.md",
+   "sha256": "9b31b5dd6b4b28b70471409898da9aeab96ef4026415229d4f7a8067d2583aac",
+   "bytes": 7482
+  },
+  {
+   "path": "docs/concepts/instruments/cfd.md",
+   "sha256": "30e3c2588463793f8a4aa9facbfa6f4d213401970893282535445d916e766899",
+   "bytes": 6045
+  },
+  {
+   "path": "docs/concepts/instruments/commodity.md",
+   "sha256": "e6cd8ca54c5e2c07a7d8a34a53bc344c5f3f9969772c9f479f51d0a9077acd86",
+   "bytes": 5759
+  },
+  {
+   "path": "docs/concepts/instruments/crypto_future.md",
+   "sha256": "0dde56ee2f31164610c86d7e9a38db3338d30d5d5630d753bfb24de70ec6e08c",
+   "bytes": 7795
+  },
+  {
+   "path": "docs/concepts/instruments/crypto_futures_spread.md",
+   "sha256": "986a54717c4b324e89cc32325d96477e827fa1bb0d36c7edca92c7b2100c7b9e",
+   "bytes": 7702
+  },
+  {
+   "path": "docs/concepts/instruments/crypto_option.md",
+   "sha256": "e9cb8bce3f0aeb7d06bdf75deebe826ea7de9fd90a9182b90398e8566982c51f",
+   "bytes": 8272
+  },
+  {
+   "path": "docs/concepts/instruments/crypto_option_spread.md",
+   "sha256": "1f27f34fa327e93adc6475df55c5f73b44307f55514ab41ac772c601fca8fb54",
+   "bytes": 7629
+  },
+  {
+   "path": "docs/concepts/instruments/crypto_perpetual.md",
+   "sha256": "ee0b9c1372bb1de06eb133d7f033a8622f7aff5544351ac8340130c3d4d66ebe",
+   "bytes": 8037
+  },
+  {
+   "path": "docs/concepts/instruments/currency_pair.md",
+   "sha256": "b3ced93efd0c77ce4e1461c12a700e3e40e4e4637f79c2fb1e0a495f142313a8",
+   "bytes": 7096
+  },
+  {
+   "path": "docs/concepts/instruments/equity.md",
+   "sha256": "ff9ded57b5c52f522302619ba875942ff91940d7ef40b32fc84a22cc5ee4a61d",
+   "bytes": 4973
+  },
+  {
+   "path": "docs/concepts/instruments/futures_contract.md",
+   "sha256": "61b0f76e3ae45819677c75c82e8aef3002b5ce418cfb2745083782619671d374",
+   "bytes": 6678
+  },
+  {
+   "path": "docs/concepts/instruments/futures_spread.md",
+   "sha256": "d264580ec72720e1b19cba9d74be394c46e3de583b8a4dd34ff77a3d93e1c1ab",
+   "bytes": 6923
+  },
+  {
+   "path": "docs/concepts/instruments/index.md",
+   "sha256": "6cfc6a87735fb3fdd45e2ff2732fd4453debb1859090a262e8f45697a832db8a",
+   "bytes": 11949
+  },
+  {
+   "path": "docs/concepts/instruments/index_instrument.md",
+   "sha256": "e6134e9547b503eef09ff52f1f64f56402077f8b8df2387d63b6e921dfd1a549",
+   "bytes": 3969
+  },
+  {
+   "path": "docs/concepts/instruments/option_contract.md",
+   "sha256": "c287f43d245f3dd029eb5132621c6d93c6e973da2c721062d8ca760321cc6ae6",
+   "bytes": 7138
+  },
+  {
+   "path": "docs/concepts/instruments/option_spread.md",
+   "sha256": "3f957b2049b1e7f83c8b113ea4f7a096f0086d725de113859b08e2875895542b",
+   "bytes": 6906
+  },
+  {
+   "path": "docs/concepts/instruments/perpetual_contract.md",
+   "sha256": "61eda3ca5602e9d46560a2671f1582da60d3e0f293b508d5b00d502c9fbf7d0a",
+   "bytes": 7076
+  },
+  {
+   "path": "docs/concepts/instruments/synthetic_instrument.md",
+   "sha256": "78180942e20c5e1d4b6656dd74489f592d7e5a9f0fe5e83111225d3b4ccb1fca",
+   "bytes": 3449
+  },
+  {
+   "path": "docs/concepts/instruments/tokenized_asset.md",
+   "sha256": "a50d08b42ea6b99ff9aea39a4b8d74561f4a26fc5ff43c38c63bd2921fba7daa",
+   "bytes": 6331
+  },
+  {
+   "path": "docs/concepts/live.md",
+   "sha256": "d82af093b0cd1496f4771532e9a73ed4ae612f507ce6c56c6fa4d4e155b9baa8",
+   "bytes": 6507
+  },
+  {
+   "path": "docs/concepts/logging.md",
+   "sha256": "0ebe967434ded0a8f8cf177c7cf76b5da3470a602786e4bbb3e74484eb1977dd",
+   "bytes": 20795
+  },
+  {
+   "path": "docs/concepts/message_bus.md",
+   "sha256": "302277d4ce74484e0242c051372206356ce40f21bda41fa825ee9d9e7f3ff589",
+   "bytes": 27206
+  },
+  {
+   "path": "docs/concepts/options.md",
+   "sha256": "cb44fd727fb5cc9468cf499ff6ee89139297c56c97f99ec8a8fda884d4b77411",
+   "bytes": 18365
+  },
+  {
+   "path": "docs/concepts/order_book.md",
+   "sha256": "9ecca53816f287419f423a4b5c69d0037d542b9eebfe3feb8dbe637aef2bbc26",
+   "bytes": 10366
+  },
+  {
+   "path": "docs/concepts/orders/advanced.md",
+   "sha256": "a614b92e50208b82088961c641eabab5d95d5b919df273df85317454db1ce1ec",
+   "bytes": 12166
+  },
+  {
+   "path": "docs/concepts/orders/emulated.md",
+   "sha256": "4463fcd803d4c5e00a3ea66fa1534f8ac7f61cdf03f711ab177678820609e96c",
+   "bytes": 10480
+  },
+  {
+   "path": "docs/concepts/orders/index.md",
+   "sha256": "f55a58824b925a0137e2e26fbdc3e6952714e6dd925f233f0741e08c51ac1ae1",
+   "bytes": 14574
+  },
+  {
+   "path": "docs/concepts/orders/limit.md",
+   "sha256": "6b832ad2d0458b218df9e2c4b69689146a86cdf8518f0aa379a9174db131e0a8",
+   "bytes": 3041
+  },
+  {
+   "path": "docs/concepts/orders/limit_if_touched.md",
+   "sha256": "bdc40f8318ee8f56cffdabc1f7e6cde706cedc2b7ff929e9da289af363ced346",
+   "bytes": 3611
+  },
+  {
+   "path": "docs/concepts/orders/market.md",
+   "sha256": "5c67fa76882b0f4f049dfe974f6cf82d1c553bd8898b4d5e55c833bae0450dfa",
+   "bytes": 2569
+  },
+  {
+   "path": "docs/concepts/orders/market_if_touched.md",
+   "sha256": "7130a56fe5802e1c7e6eca2cf4e84dde9d60b4ee0c598714fab553f9b9cb15c3",
+   "bytes": 3451
+  },
+  {
+   "path": "docs/concepts/orders/market_to_limit.md",
+   "sha256": "5483a9e50b4690ebe825ce5cc475962217ce7bd4aee545e5279cb3ff60792477",
+   "bytes": 2779
+  },
+  {
+   "path": "docs/concepts/orders/stop_limit.md",
+   "sha256": "4f4b46fa3819a241159a29bf417463f06aa09afd3829ae6aa6fa2ad4d9aa1199",
+   "bytes": 3424
+  },
+  {
+   "path": "docs/concepts/orders/stop_market.md",
+   "sha256": "0c32300bb662a107d6c81a5b266ec4f9486eed0cfc951be5c073d707b738ca58",
+   "bytes": 3299
+  },
+  {
+   "path": "docs/concepts/orders/trailing_stop_limit.md",
+   "sha256": "3283b44f072c91b04ad2241b0040e5552cb6240ce0ab6ba938d5e5153bc5d938",
+   "bytes": 4203
+  },
+  {
+   "path": "docs/concepts/orders/trailing_stop_market.md",
+   "sha256": "51a9252793d0cfacbf3f23738cd9bcd5789cb95b51298a18cb0ec0df92817e6f",
+   "bytes": 4283
+  },
+  {
+   "path": "docs/concepts/overview.md",
+   "sha256": "fca68897ebbdf78f6790975e7b744fb5762c67249f97ef48a0a289501d3c0ef3",
+   "bytes": 11237
+  },
+  {
+   "path": "docs/concepts/portfolio.md",
+   "sha256": "43e4688d2db3b6ba61163ec1cfce1b88ad0899992f60f6b0b10392772e94c230",
+   "bytes": 14966
+  },
+  {
+   "path": "docs/concepts/positions.md",
+   "sha256": "609e30054f9d6c4d34b8daf853fbb240c24d494870387bfad8a62d89baf78cdc",
+   "bytes": 17917
+  },
+  {
+   "path": "docs/concepts/reconciliation.md",
+   "sha256": "8b6df487ac8d00e74bd8098175482dad043dbda51124afa391238ddc760366b6",
+   "bytes": 20913
+  },
+  {
+   "path": "docs/concepts/reports.md",
+   "sha256": "867ddd242e61d228c57616306d53c0e3720585b9675f6686fa8ff38444b056e1",
+   "bytes": 16068
+  },
+  {
+   "path": "docs/concepts/rust.md",
+   "sha256": "e53c8c7de5ba1b5667bd717f349faf0eb272a8ee6e5a6f0395bc7d9858d38ac4",
+   "bytes": 22735
+  },
+  {
+   "path": "docs/concepts/strategies.md",
+   "sha256": "34dea6596981914785938405bb78d2ee6261a8c3ec708d5499bc1ae3a396e26a",
+   "bytes": 27689
+  },
+  {
+   "path": "docs/concepts/synthetics.md",
+   "sha256": "5114e217f6a79d9980eceaa2aa5e858dae88e1487eaed617adbe722cb91920be",
+   "bytes": 11059
+  },
+  {
+   "path": "docs/concepts/value_types.md",
+   "sha256": "166469f93fbdf9440361ea164688f3c55322e1a900026ffcacdb02d9d215daf7",
+   "bytes": 9673
+  },
+  {
+   "path": "docs/concepts/visualization.md",
+   "sha256": "1289607b534d595a906a670a97f390401814f1086e44d5067d39c289b53cb546",
+   "bytes": 21709
+  },
+  {
+   "path": "hawk.toml",
+   "sha256": "234903ab715e53b1952f1097fb6ca26ac5947b394d2bc2da2edc4ad85fb49e37",
+   "bytes": 408
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c",
+   "bytes": 7651
+  },
+  {
+   "path": "Makefile",
+   "sha256": "3e3db6eb99f680519c56d6939ef99097c339104e45df49263eec07647901ddac",
+   "bytes": 65865
+  },
+  {
+   "path": "MIGRATION_V2.md",
+   "sha256": "3ff9733c464ce789d2096cdf1cf83b751a05ece3ccbcee34a8174eb8ce1ef393",
+   "bytes": 31117
+  },
+  {
+   "path": "nautilus_trader/__init__.pxd",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "nautilus_trader/__init__.py",
+   "sha256": "1142b07afc3c55eed4c543785b4380d122939d03ed8b408718e37ccd239ef573",
+   "bytes": 1582
+  },
+  {
+   "path": "nautilus_trader/execution/__init__.pxd",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "nautilus_trader/execution/__init__.py",
+   "sha256": "03321d40ab20a743e34e1f87dd3205e7e46ddc6f394bccef19bc81b2c3ea90a9",
+   "bytes": 1353
+  },
+  {
+   "path": "nautilus_trader/execution/algorithm.pxd",
+   "sha256": "2491b28f2a05768c0ca94a54889b604b7512ba37d1e78b2d711bfe49dfe3948d",
+   "bytes": 8700
+  },
+  {
+   "path": "nautilus_trader/execution/algorithm.pyx",
+   "sha256": "e117fb972c589435f99bef03976584f0cb3e2469e7e1e66cebe99bef633f7a7c",
+   "bytes": 59188
+  },
+  {
+   "path": "nautilus_trader/execution/client.pxd",
+   "sha256": "5dce3bccdd9786e42ea4f18b2a49d68fc64c09d4283ba7b18d3213fd36957cd7",
+   "bytes": 8027
+  },
+  {
+   "path": "nautilus_trader/execution/client.pyx",
+   "sha256": "e3b8883af0870f0ad3177fb9f4a7672790a460c3737e4d90a587d96861addfa1",
+   "bytes": 33287
+  },
+  {
+   "path": "nautilus_trader/execution/config.py",
+   "sha256": "39988388285da6880040dd1fc19b708678355eccdafa9dd98beb56af0acf2177",
+   "bytes": 7983
+  },
+  {
+   "path": "nautilus_trader/execution/emulator.pxd",
+   "sha256": "d06b4680b841366a4aa9b98995fd2cf66bb18e79ccf1897de47d197b3711452e",
+   "bytes": 4108
+  },
+  {
+   "path": "nautilus_trader/execution/emulator.pyx",
+   "sha256": "1593c4ff19da1e06163d6ce242ba39a7ff03a6b49d8f777a43a979400f2061c8",
+   "bytes": 39430
+  },
+  {
+   "path": "nautilus_trader/execution/engine.pxd",
+   "sha256": "77f4e4341a3e3227417f3ff07b9c5c01fba854860918e1b011b717142b87f01b",
+   "bytes": 11408
+  },
+  {
+   "path": "nautilus_trader/execution/engine.pyx",
+   "sha256": "5b7113b1c210f8123d658caeb5c50435bf266477de7dc36f30892f377ee913f5",
+   "bytes": 76831
+  },
+  {
+   "path": "nautilus_trader/execution/manager.pxd",
+   "sha256": "6a3a295f5582775b13cd44053b7b95879e7c89e9fc73f75f3161cea3fe081fdc",
+   "bytes": 4796
+  },
+  {
+   "path": "nautilus_trader/execution/manager.pyx",
+   "sha256": "0eb44815f30da4d989f272fbd33e1200ae1fe2a69b0e271a9933c181d4e87225",
+   "bytes": 25436
+  },
+  {
+   "path": "nautilus_trader/execution/matching_core.pxd",
+   "sha256": "25a6ffcc5eae73c4dda0602c81592ee22ac0a8ae9fba48493eb1fc9239c13a25",
+   "bytes": 4038
+  },
+  {
+   "path": "nautilus_trader/execution/matching_core.pyx",
+   "sha256": "b653bb8a8097f3dbe9f85fb4a1a8ad3ffe3b79c6064cc3a294c40f1d12d96b2f",
+   "bytes": 18037
+  },
+  {
+   "path": "nautilus_trader/execution/messages.pxd",
+   "sha256": "b58955c8ff85cef748e08a3ee5e48b61e325da92a57d37a01cae88b7ca9cf8a4",
+   "bytes": 9344
+  },
+  {
+   "path": "nautilus_trader/execution/messages.pyx",
+   "sha256": "bc6ca5c881821904dbae5d74b51dc423a1686aee1c5c008ff19227925f552a24",
+   "bytes": 64170
+  },
+  {
+   "path": "nautilus_trader/execution/reports.py",
+   "sha256": "47f74b4864d018c4bbaea15d9a4cb1209a047afc6f74837766ae7954e10b29c5",
+   "bytes": 51267
+  },
+  {
+   "path": "nautilus_trader/execution/trailing.pxd",
+   "sha256": "ef8ef6763afc554d59a1bb0ed5801fe3ccdae5ab54c4a44515b6c26f0143a28c",
+   "bytes": 1726
+  },
+  {
+   "path": "nautilus_trader/execution/trailing.pyx",
+   "sha256": "61b6a7f6595724e34375a7bfd85b281da7a036f88ac4214c50ab199a4f4a3b1b",
+   "bytes": 16783
+  },
+  {
+   "path": "nautilus_trader/live/__init__.py",
+   "sha256": "806ca1cc79f3d0afa2109e62dd8f9fac64e02e8b12ff45960a3078fb9742710a",
+   "bytes": 1155
+  },
+  {
+   "path": "nautilus_trader/live/__main__.py",
+   "sha256": "47feb1f651e32e9287c954b9b3fb00108bb37565c12a4be5059c1d845a9e38aa",
+   "bytes": 1862
+  },
+  {
+   "path": "nautilus_trader/live/cancellation.py",
+   "sha256": "f49bf6eec17171a0fd1c6aea7cde2c4bbecae5a8fb96f8905b38b819fe514791",
+   "bytes": 3977
+  },
+  {
+   "path": "nautilus_trader/live/config.py",
+   "sha256": "e1c2a9900686b9edf0829fff2bbe39b4c9732568676f5b8f410d64c3bdeefbc8",
+   "bytes": 16844
+  },
+  {
+   "path": "nautilus_trader/live/data_client.py",
+   "sha256": "c20a396f5bc7858478305a7761b39d1cc49448768fccc2a939b6a5999c967661",
+   "bytes": 46256
+  },
+  {
+   "path": "nautilus_trader/live/data_engine.py",
+   "sha256": "041bd478243f33a8a3d0184e024a2bd2f4c13c662370ec6411aac3ff4b6b93a6",
+   "bytes": 17497
+  },
+  {
+   "path": "nautilus_trader/live/enqueue.py",
+   "sha256": "f2dfc5feb615e4b4c705d3ffa73d57420521ecbf9ae8aeb14a3a5dc251e3361c",
+   "bytes": 4915
+  },
+  {
+   "path": "nautilus_trader/live/execution_client.py",
+   "sha256": "bbea50610025f214768f23b164fc1022b47b2e556c5c146c997c081ebca0ee66",
+   "bytes": 22227
+  },
+  {
+   "path": "nautilus_trader/live/execution_engine.py",
+   "sha256": "7482c888455010fac2488e341a4be159becf43c0f4652c9c564c6fa9572da81d",
+   "bytes": 163605
+  },
+  {
+   "path": "nautilus_trader/live/factories.py",
+   "sha256": "6eaf320c5c2b517dc5b5a5527da12f5c1535b75ff1865e8b9313b81d588b43e6",
+   "bytes": 3395
+  },
+  {
+   "path": "nautilus_trader/live/node.py",
+   "sha256": "0f6da4a2c1447ee70b762d49922f6c6bca058c2b11978d32fe03b4477b810139",
+   "bytes": 16119
+  },
+  {
+   "path": "nautilus_trader/live/node_builder.py",
+   "sha256": "fa4fb984d4ced7846a2717fa979dd37f5d5d5a47fb7a5b4df8afafcf0324a990",
+   "bytes": 9212
+  },
+  {
+   "path": "nautilus_trader/live/reconciliation.py",
+   "sha256": "43615e6b394db098939a3c70c18dd54b2adc0648997517834098e76f3de11fed",
+   "bytes": 22322
+  },
+  {
+   "path": "nautilus_trader/live/retry.py",
+   "sha256": "33c69265bb2967882896a13b28db4edda902faed52e1978a54f76cd1419d75ea",
+   "bytes": 13000
+  },
+  {
+   "path": "nautilus_trader/live/risk_engine.py",
+   "sha256": "d299d05775a647cd5233b90dc30acef63f203baaa5ad4d04861754adbcc93f96",
+   "bytes": 10608
+  },
+  {
+   "path": "nautilus_trader/model/__init__.pxd",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "nautilus_trader/model/__init__.py",
+   "sha256": "3ba74c2ca02cc896a6610d19c8e1cc782e0a267cd1e36a43f2aff3c4fc104a82",
+   "bytes": 4967
+  },
+  {
+   "path": "nautilus_trader/model/book.pxd",
+   "sha256": "70e0b3ed5389864c0ddd96aa31f42720eeb20615b93001c0b21381d8a3eed804",
+   "bytes": 4175
+  },
+  {
+   "path": "nautilus_trader/model/book.pyx",
+   "sha256": "3bca15a51925936c740a6c1461c1c41e4f352cec43da5555c53b05650780c40a",
+   "bytes": 31753
+  },
+  {
+   "path": "nautilus_trader/model/currencies.py",
+   "sha256": "445d09d662984bf0121a38950109d32fd31acc12cc2ad53a0c66fa7b25a60ab4",
+   "bytes": 6728
+  },
+  {
+   "path": "nautilus_trader/model/custom.py",
+   "sha256": "a94c5455d270ea402ae77ce050998e7416e8ec4a29f516fe48d2529eb94bc457",
+   "bytes": 10440
+  },
+  {
+   "path": "nautilus_trader/model/data.pxd",
+   "sha256": "a82fd5b4d62ff01beada005a9d3a00a87c0ef790c957381a568ae67d1bb7ac6b",
+   "bytes": 17324
+  },
+  {
+   "path": "nautilus_trader/model/data.pyx",
+   "sha256": "0d3734c84e540d059a6274e0a6657d86add4fd63e310af5728bc3d10a9b0fb12",
+   "bytes": 197594
+  },
+  {
+   "path": "nautilus_trader/model/enums.py",
+   "sha256": "2168ec8b7ad87aa6a69eae6fb40c4f3563daca836d1216291a7d6908de6fdf67",
+   "bytes": 14742
+  },
+  {
+   "path": "nautilus_trader/model/functions.pxd",
+   "sha256": "558affe9868fb1a51024b9ccf5284b4a226ef58dbcb988a16ebc6df352fcb9bd",
+   "bytes": 6303
+  },
+  {
+   "path": "nautilus_trader/model/functions.pyx",
+   "sha256": "05114cbc3497ed1b1306f74f13feb27a451597a0d197aacf1186ee6def01214d",
+   "bytes": 22101
+  },
+  {
+   "path": "nautilus_trader/model/greeks.pxd",
+   "sha256": "f110b0df1694eefad8c6a2d726904f9fa6342a480931cdfb9deca9b8ac030ffe",
+   "bytes": 2784
+  },
+  {
+   "path": "nautilus_trader/model/greeks.pyx",
+   "sha256": "cd7a153e91fdb5334bbee1da4ecf19e2ca25fd3a01965e5bb88a6f1877b65394",
+   "bytes": 37943
+  },
+  {
+   "path": "nautilus_trader/model/greeks_data.py",
+   "sha256": "5e7fbbe134cbd9991f3a9f822929e2dcd53d5bf0df65771978b22a70d5718ee8",
+   "bytes": 6837
+  },
+  {
+   "path": "nautilus_trader/model/identifiers.pxd",
+   "sha256": "da5cef64968b38cc60f9e05d92ca26e6123e29eed623c46ba735d08f9b94cff3",
+   "bytes": 4441
+  },
+  {
+   "path": "nautilus_trader/model/identifiers.pyx",
+   "sha256": "30fd4904699681e674967c6e7d94ca086b11bed9ddff45f1a6bca4ceb43716d0",
+   "bytes": 35107
+  },
+  {
+   "path": "nautilus_trader/model/objects.pxd",
+   "sha256": "4f5155670c24d4c1a12be82d80fb9a6a305a1c8a01d2bc104dfb83bbcb64ae88",
+   "bytes": 6526
+  },
+  {
+   "path": "nautilus_trader/model/objects.pyx",
+   "sha256": "1a4035c506f2d6b045bc1503a7b463c0f3ab0f7be8f87bc144ed4927218f2f4f",
+   "bytes": 66818
+  },
+  {
+   "path": "nautilus_trader/model/orders/__init__.pxd",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "nautilus_trader/model/orders/__init__.py",
+   "sha256": "0cd4c0e6e6e1f3115897e679b0efdc688b0d52ac340f02e3090bb44273e9d53c",
+   "bytes": 2094
+  },
+  {
+   "path": "nautilus_trader/model/orders/base.pxd",
+   "sha256": "837eba7f46d6c06418a93d0753f2aadc7b332ca9a95e5d4cc945c8926ebe8395",
+   "bytes": 10524
+  },
+  {
+   "path": "nautilus_trader/model/orders/base.pyx",
+   "sha256": "e90375c623b13a7c1fa35e35ef756eb00c9a0b38994d3125dcf616557c20a953",
+   "bytes": 42745
+  },
+  {
+   "path": "nautilus_trader/model/orders/limit.pxd",
+   "sha256": "df8c079bd9f717d19c9473da9fe9333de9ec1104b9a9e0ed7d4b387a26904740",
+   "bytes": 1770
+  },
+  {
+   "path": "nautilus_trader/model/orders/limit.pyx",
+   "sha256": "65916e8b21a22d495511f8dc04ef3e2b2128eb7fe754fac393eaee625cf15e8d",
+   "bytes": 21668
+  },
+  {
+   "path": "nautilus_trader/model/orders/limit_if_touched.pxd",
+   "sha256": "1e85c94a56bad086c4f7ffe3859edf04fb6123f358f42dc2fbc5d80fa9a0bb91",
+   "bytes": 2171
+  },
+  {
+   "path": "nautilus_trader/model/orders/limit_if_touched.pyx",
+   "sha256": "91dcfb6b84eaecb25637949d4f126dce2b2e8f13e92dfa1961e36f84d23f98de",
+   "bytes": 17909
+  },
+  {
+   "path": "nautilus_trader/model/orders/list.pxd",
+   "sha256": "1c47ea857596ee90d996ce0c5120d1b85e28e070dfd62500774974935298438c",
+   "bytes": 1949
+  },
+  {
+   "path": "nautilus_trader/model/orders/list.pyx",
+   "sha256": "3d03fe01050b5ec50664c61d3acedee8865b6b8a61f0264f7eacc8ff6c975ee8",
+   "bytes": 5231
+  },
+  {
+   "path": "nautilus_trader/model/orders/market.pxd",
+   "sha256": "10f7fa3777081b94f64639d5ca43f790720457228a61efc6bde321e5e9313cc0",
+   "bytes": 1272
+  },
+  {
+   "path": "nautilus_trader/model/orders/market.pyx",
+   "sha256": "bde4aab8bcceb4ddf7d3a3f9add61a64f58256b31acee8e801e2aacf3bc7fbb6",
+   "bytes": 15808
+  },
+  {
+   "path": "nautilus_trader/model/orders/market_if_touched.pxd",
+   "sha256": "95a1d707c3e3c3c83c6949e89b203589d5ca9df05fd72454d92703494796a22a",
+   "bytes": 1612
+  },
+  {
+   "path": "nautilus_trader/model/orders/market_if_touched.pyx",
+   "sha256": "2cb30a2f878dd6cd8fbc88857a478e310f78bb21dad4cd715a4f97206b8a63a8",
+   "bytes": 16115
+  },
+  {
+   "path": "nautilus_trader/model/orders/market_to_limit.pxd",
+   "sha256": "f00e1cd7e1df40c55cdf2054970fbb49ca26a4b87fd1b33e1e59d0d1f084ca24",
+   "bytes": 1646
+  },
+  {
+   "path": "nautilus_trader/model/orders/market_to_limit.pyx",
+   "sha256": "660a780b4293288ec8724b941ede7faec293f05dec43ecd9d1a84429fab6c11c",
+   "bytes": 14208
+  },
+  {
+   "path": "nautilus_trader/model/orders/stop_limit.pxd",
+   "sha256": "de219a7b5a999e7844a8f3a6621d88a8b123dc4eac1c84d0b12259e1cddb63bf",
+   "bytes": 2228
+  },
+  {
+   "path": "nautilus_trader/model/orders/stop_limit.pyx",
+   "sha256": "ee2a3ffe01a501825fde95eae7ee2f2826cb2caa7c39df5ee3a66540cfddcf28",
+   "bytes": 20585
+  },
+  {
+   "path": "nautilus_trader/model/orders/stop_market.pxd",
+   "sha256": "ec8730de685165fc70535be069d9fb14088c51b9651bcde04d308e3a8827b103",
+   "bytes": 1602
+  },
+  {
+   "path": "nautilus_trader/model/orders/stop_market.pyx",
+   "sha256": "902cceb5b384fa9147c425bd4263454adcc1e864f60f4a7b25cec21bda8b517b",
+   "bytes": 16340
+  },
+  {
+   "path": "nautilus_trader/model/orders/trailing_stop_limit.pxd",
+   "sha256": "e1e73bbdf73c06189443371dd78ac6a4d10d175a3ce5c9721d761841173e61ab",
+   "bytes": 2861
+  },
+  {
+   "path": "nautilus_trader/model/orders/trailing_stop_limit.pyx",
+   "sha256": "2d710fc51548cea34f3e56f224c70ba972a9bf4a176f2d1e349581a6e184e304",
+   "bytes": 21291
+  },
+  {
+   "path": "nautilus_trader/model/orders/trailing_stop_market.pxd",
+   "sha256": "f1f9f88e9fd36ad0450bab85e28721acd51f5ae33c44c9ce0f0953a0bff671b3",
+   "bytes": 2171
+  },
+  {
+   "path": "nautilus_trader/model/orders/trailing_stop_market.pyx",
+   "sha256": "47f696bdeac101b7e58da3a165f3ffc57204fcd1a036914118f96b19764f44e5",
+   "bytes": 18964
+  },
+  {
+   "path": "nautilus_trader/model/orders/unpacker.pxd",
+   "sha256": "faef679117c4fd7d4a79a0a6519ec47d5563931f3b797e73dac97a32978f0fd6",
+   "bytes": 1141
+  },
+  {
+   "path": "nautilus_trader/model/orders/unpacker.pyx",
+   "sha256": "2ead3de6d58cb319ca85ccd40f66132ababe7869b526c0044d1be49f1cba218e",
+   "bytes": 3926
+  },
+  {
+   "path": "nautilus_trader/model/position.pxd",
+   "sha256": "1df33dcd00d14a21733f781aa2ea56d0aaa24af80bcdbf245f3b745035f2d87c",
+   "bytes": 7733
+  },
+  {
+   "path": "nautilus_trader/model/position.pyx",
+   "sha256": "f61d6e291a353d736727c081f31cbe152338e06f90111a4c9bbcd0c07031b2a7",
+   "bytes": 33905
+  },
+  {
+   "path": "nautilus_trader/model/venues.py",
+   "sha256": "1350d0493f29d2c0891c2264b08fadc84d835c11587992d8850ed95ce54ec61c",
+   "bytes": 1333
+  },
+  {
+   "path": "nautilus_trader/py.typed",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  {
+   "path": "osv-scanner.toml",
+   "sha256": "02747662983c66daebe17eaba49ea32853747e4bbca18dfea58c479ede28121d",
+   "bytes": 2504
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "5dbc4591408bd65f7b35c2274348a7a02ff7b034a15f46d5f8628d3c8fbafa36",
+   "bytes": 15841
+  },
+  {
+   "path": "README.md",
+   "sha256": "b772b1880de5c2073e0ba22611c6033d09c53389715392686ed4e9e8649093ba",
+   "bytes": 36719
+  },
+  {
+   "path": "RELEASES.md",
+   "sha256": "adeadbe7bd0af68c9b16daa0dc058ac066de262e4e111853b47b8f4daa092767",
+   "bytes": 491411
+  },
+  {
+   "path": "ROADMAP.md",
+   "sha256": "ec404dc1e22fdcb5192326c2fe30837aa54d9293111dd54794951e8342d9fbe5",
+   "bytes": 7036
+  },
+  {
+   "path": "rust-toolchain.toml",
+   "sha256": "5d959dfcc98b53886ee772ba216c4f9a1b31f093b46b5b263c0d084af54e821d",
+   "bytes": 31
+  },
+  {
+   "path": "rustfmt.toml",
+   "sha256": "5177778e32013bc771ee08f94a7b65279f836d5d734fe219573859a3bc2174a4",
+   "bytes": 225
+  },
+  {
+   "path": "SECURITY.md",
+   "sha256": "fd48d89b8d206641773296e7bd1defb2967773f230f41621d6b6bd0d88690850",
+   "bytes": 14800
+  },
+  {
+   "path": "tests/__init__.py",
+   "sha256": "1ee1823c4aed09188b10d18c4d01798b1456abb75aa8dbe84d66dfa75cf4d76f",
+   "bytes": 1104
+  },
+  {
+   "path": "tests/conftest.py",
+   "sha256": "05fe151ce8caa237a1fb205276e1f24c6f54fbefaf41a5310d225c061ba52385",
+   "bytes": 9523
+  },
+  {
+   "path": "tests/unit_tests/__init__.py",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "tests/unit_tests/conftest.py",
+   "sha256": "b36ea70677fb7258644869ba684ae77f219686c3d95608de66c2a1a9462c713c",
+   "bytes": 3605
+  },
+  {
+   "path": "tests/unit_tests/execution/__init__.py",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "tests/unit_tests/execution/test_algorithm.py",
+   "sha256": "7b80a620b8a027c8a523c06c0f422f8dae080cc74bbb862deadac9045dd194c2",
+   "bytes": 66047
+  },
+  {
+   "path": "tests/unit_tests/execution/test_client.py",
+   "sha256": "8df8d28ea59dad77fd7278120f31b5a3f86520523bc578cb62faa084d8c1b4f6",
+   "bytes": 5521
+  },
+  {
+   "path": "tests/unit_tests/execution/test_emulator.py",
+   "sha256": "3a82e196cca372833297bd380388b1690f46c15dd67380376bede935a1f10fb4",
+   "bytes": 49406
+  },
+  {
+   "path": "tests/unit_tests/execution/test_emulator_list.py",
+   "sha256": "97cc563ee8b1805f626cbf285749c7e137715dc57b4b63334f1ebbed06d41c27",
+   "bytes": 55307
+  },
+  {
+   "path": "tests/unit_tests/execution/test_engine.py",
+   "sha256": "6aa14f83f9d96ffac42cd8d2d71310f86dc26a035e98e47c83e3cc2200964f86",
+   "bytes": 169661
+  },
+  {
+   "path": "tests/unit_tests/execution/test_engine_leg_fills.py",
+   "sha256": "06d142d09481a1ead1bd9f6b27bcc99e5cca89cab3c17e7d7f6d5ae7394b892c",
+   "bytes": 16794
+  },
+  {
+   "path": "tests/unit_tests/execution/test_manager.py",
+   "sha256": "2f39f761d978f6bdcad4a7be1d26810da7f8022183a64495b2a4410ddfb1f0ea",
+   "bytes": 6898
+  },
+  {
+   "path": "tests/unit_tests/execution/test_messages.py",
+   "sha256": "189443b39b6112466dfe52402cf7f6266164acd048fd0ceda1ace2d4ed5411c0",
+   "bytes": 35089
+  },
+  {
+   "path": "tests/unit_tests/execution/test_reports.py",
+   "sha256": "3eef672804d23fd6e69d2ef1cff9cd2eae283abdb0a9aff055136c6b43ba13cc",
+   "bytes": 64388
+  },
+  {
+   "path": "tests/unit_tests/execution/test_reports_pyo3.py",
+   "sha256": "1dc9834ba58f74f712ba77354bfe0af92c251a0711c6b97d14665a74eccb0986",
+   "bytes": 13306
+  },
+  {
+   "path": "tests/unit_tests/live/__init__.py",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "tests/unit_tests/live/test_cancellation.py",
+   "sha256": "b4529314bf2e3957bdab19ceaf83c79339b8261c85b4db436c73c193bcfe5084",
+   "bytes": 6020
+  },
+  {
+   "path": "tests/unit_tests/live/test_data_client.py",
+   "sha256": "7f4964bba6e2e46a703c298472de8c96ce8613dd7ded800b12fe19a718ff2eb7",
+   "bytes": 11104
+  },
+  {
+   "path": "tests/unit_tests/live/test_data_engine.py",
+   "sha256": "9b976be7fda5814f928d5784c1908faa8a8dcb8274bdabe1289523125e41b77d",
+   "bytes": 24902
+  },
+  {
+   "path": "tests/unit_tests/live/test_enqueue.py",
+   "sha256": "deef1c15a23f7b461036d3576657d5a29d582ca9a7bdde988c1fdf2a32ae4f9d",
+   "bytes": 3048
+  },
+  {
+   "path": "tests/unit_tests/live/test_execution_client.py",
+   "sha256": "ee15c4d373de9ea89a3672f856e7b8cfc24761b8b27ca4334fab5d80c7dcacb7",
+   "bytes": 10708
+  },
+  {
+   "path": "tests/unit_tests/live/test_execution_engine.py",
+   "sha256": "6748e48368a52ef77c88912840276dcde47bc912a641c3415a15e4f2cae35ea1",
+   "bytes": 50032
+  },
+  {
+   "path": "tests/unit_tests/live/test_execution_order_checks.py",
+   "sha256": "0eaef7f90c1593bb6e3faeada6f19121e4ba3787bb816fcb0e56934c5c9dcad1",
+   "bytes": 99365
+  },
+  {
+   "path": "tests/unit_tests/live/test_execution_recon.py",
+   "sha256": "cf8ee4eb4c087c8fcbe4e3c55600ec78e13f5aa41019ae4f59609eef27a3e0ae",
+   "bytes": 229232
+  },
+  {
+   "path": "tests/unit_tests/live/test_reconciliation_price.py",
+   "sha256": "5419e8c45d0efec68d66b51f5b2bbc968f4c813fca7d1ee78f1588fb547450cc",
+   "bytes": 65019
+  },
+  {
+   "path": "tests/unit_tests/live/test_retry.py",
+   "sha256": "200c2f96710be42995a373402ca5ad39e344b67c61da7c3e32ace94d0d5019ce",
+   "bytes": 8596
+  },
+  {
+   "path": "tests/unit_tests/live/test_risk_engine.py",
+   "sha256": "9bf6d722eac58477a07ce7abe6e8e5e6b626724f09c65cee77701ccf3b4ebe9b",
+   "bytes": 25479
+  },
+  {
+   "path": "tests/unit_tests/model/__init__.py",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "tests/unit_tests/model/orders/__init__.py",
+   "sha256": "9811cb611355aa15588445ab86303715dad1297e7891f53827cb66c634ba6664",
+   "bytes": 869
+  },
+  {
+   "path": "tests/unit_tests/model/orders/test_limit_order_pyo3.py",
+   "sha256": "48fb5a05c3946101e2de1d01783d1344b58cb8e0e195d9e69dddb4ad3730180f",
+   "bytes": 3661
+  },
+  {
+   "path": "tests/unit_tests/model/orders/test_market_order_pyo3.py",
+   "sha256": "6a8a33381e532d5812fa1071dbf6efcdba1839bf62b6823ef9bed919e794b2ac",
+   "bytes": 5310
+  },
+  {
+   "path": "tests/unit_tests/model/orders/test_stop_limit_order_pyo3.py",
+   "sha256": "e352fd6037782f2501870278af9f60d2ee6ab466d832946acb254d13391cf2da",
+   "bytes": 3277
+  },
+  {
+   "path": "tests/unit_tests/model/test_bar.py",
+   "sha256": "6ae1cdca7dabd64d876a2b054e71604b558b5b380f44e6d428041b5d5bbfd998",
+   "bytes": 36517
+  },
+  {
+   "path": "tests/unit_tests/model/test_bar_pyo3.py",
+   "sha256": "ed34d5e760ef8661ebbed70e7f517929c052e00f0f0bbd3cdf38a8f0207e1efe",
+   "bytes": 26002
+  },
+  {
+   "path": "tests/unit_tests/model/test_bet.py",
+   "sha256": "9bed9335922592463fdbf75ddc1823932834eed4fe5d9642e2dfea9b633de18d",
+   "bytes": 15014
+  },
+  {
+   "path": "tests/unit_tests/model/test_binary_market_book_view.py",
+   "sha256": "abc71ff4f74a81a1f93de470351f54e9e1dedf8cfb49477852d43e3770eaae6e",
+   "bytes": 3845
+  },
+  {
+   "path": "tests/unit_tests/model/test_currency.py",
+   "sha256": "56a62dce496a67d25ce555249b8b6b804741d9d64af3de3c5b0459e7bcaee16b",
+   "bytes": 8411
+  },
+  {
+   "path": "tests/unit_tests/model/test_currency_pyo3.py",
+   "sha256": "c991dbec3159032deed6406e6602d6bab786342483924c594a9add5e2bdb2dc0",
+   "bytes": 10875
+  },
+  {
+   "path": "tests/unit_tests/model/test_custom_data.py",
+   "sha256": "dc06979d9cbd95c5f5abeda6750f060c9d7de99a2a6c85d51cfa98d484af560a",
+   "bytes": 4186
+  },
+  {
+   "path": "tests/unit_tests/model/test_data.py",
+   "sha256": "48a9c49b31ab1d0901909885e5a2d2497e153c00b6d0e3cd0415004276afb64f",
+   "bytes": 5891
+  },
+  {
+   "path": "tests/unit_tests/model/test_enums.py",
+   "sha256": "44daaee82d846e12cc0fc0113140745fc329ec1207481b944916414613f5b6d0",
+   "bytes": 35353
+  },
+  {
+   "path": "tests/unit_tests/model/test_events.py",
+   "sha256": "8fe49792ccd05ba464621d88b1a9e2090bbc5a7b98a1f301ba08782d80b624b6",
+   "bytes": 54418
+  },
+  {
+   "path": "tests/unit_tests/model/test_events_pyo3.py",
+   "sha256": "552847ba75e7c9f17ff567eaf83a88cc7ddb81da23eafede1df2f350cfbf9e84",
+   "bytes": 17217
+  },
+  {
+   "path": "tests/unit_tests/model/test_funding_rate.py",
+   "sha256": "b1919e06c0655639bb6c33daf35e32a4a5dfb85a2e53f1fec80079cfb2a29c84",
+   "bytes": 14884
+  },
+  {
+   "path": "tests/unit_tests/model/test_funding_rate_pyo3.py",
+   "sha256": "eea253d2205eae1176d1a99da5dcdde0f3d675fa3470684b56cdfbd88397307e",
+   "bytes": 11092
+  },
+  {
+   "path": "tests/unit_tests/model/test_identifiers.py",
+   "sha256": "db876e024e82abcaf98a21ff31631e31d636eac5dc9b72209d775e7f2c9f560a",
+   "bytes": 18531
+  },
+  {
+   "path": "tests/unit_tests/model/test_identifiers_pyo3.py",
+   "sha256": "5cf215cf47063fd2b88b0e6d18b2d56243958208c73e0558c77c89921977c358",
+   "bytes": 7547
+  },
+  {
+   "path": "tests/unit_tests/model/test_index_price.py",
+   "sha256": "a502d94d0f74b05fda48be41068b1ad6e107af0eeaf75b60f0f0643c3f4cd33f",
+   "bytes": 3816
+  },
+  {
+   "path": "tests/unit_tests/model/test_instrument.py",
+   "sha256": "2eb3cf3845cc55f2006a7eed73e6875e3963c23977f1148183fbb609f350211d",
+   "bytes": 28221
+  },
+  {
+   "path": "tests/unit_tests/model/test_mark_price.py",
+   "sha256": "b5f49154289d39dde39487a87cebfd8468792d92c830deb472224324afd5beec",
+   "bytes": 3780
+  },
+  {
+   "path": "tests/unit_tests/model/test_option_greeks.py",
+   "sha256": "72a6e793efdaf5fe08697ca5a2eecef7f1fd2a31a467b99a852a757035eaea86",
+   "bytes": 4052
+  },
+  {
+   "path": "tests/unit_tests/model/test_orderbook.py",
+   "sha256": "36a8dccbb97b3a1511d85d29ba257976c295b9614b8c306951b51928d7258af1",
+   "bytes": 27776
+  },
+  {
+   "path": "tests/unit_tests/model/test_orderbook_data.py",
+   "sha256": "87b7acf6cd1d7cb3b1a5a0748c63205d283be20f133f116d1484820c92119947",
+   "bytes": 25685
+  },
+  {
+   "path": "tests/unit_tests/model/test_orderbook_pyo3.py",
+   "sha256": "4576eb6671079b34b2000adb8264ae8fc7b3f38794880b6fe375523201a16007",
+   "bytes": 5562
+  },
+  {
+   "path": "tests/unit_tests/model/test_orders.py",
+   "sha256": "bc7bac31ee2c4c93d8c843361102d34b5232a63c74045267e28a8091e1c53a66",
+   "bytes": 111925
+  },
+  {
+   "path": "tests/unit_tests/model/test_own_order_book.py",
+   "sha256": "0f63c33ccfef5618dcc1a80f55861ef3476a75aa272cf2821958fac47e75c08b",
+   "bytes": 42559
+  },
+  {
+   "path": "tests/unit_tests/model/test_position.py",
+   "sha256": "88c5becb2f88b4d510c405bf9ae77af2d7ec5beaf0bf7705b2effaa49bd0a2b1",
+   "bytes": 128133
+  },
+  {
+   "path": "tests/unit_tests/model/test_position_pyo3.py",
+   "sha256": "d2afb5b21bd154cd3d5b0163cf90e338778a2f112b90a805401a76e56de7282d",
+   "bytes": 69873
+  },
+  {
+   "path": "tests/unit_tests/model/test_status.py",
+   "sha256": "0c6b28779db9ed642b3857fcc3e9ab51450b7ee694a0e47c2b4570e61d9045f9",
+   "bytes": 4637
+  },
+  {
+   "path": "tests/unit_tests/model/test_status_pyo3.py",
+   "sha256": "b86b59986ec1af3ba3f2d083a07636f51a68921cd8a243c5d01c23b8a8b8639f",
+   "bytes": 1624
+  },
+  {
+   "path": "tests/unit_tests/model/test_synthetic.py",
+   "sha256": "a0925ac944dc5729ec0a87142b80a63d2b295e1d80a4f0ac2cc89c5b109fdb7a",
+   "bytes": 6247
+  },
+  {
+   "path": "tests/unit_tests/model/test_tick.py",
+   "sha256": "bcdaf605931b7170f5c22941b9376a5fe9629f8178b6914eb5d87faaf5d05c59",
+   "bytes": 13096
+  },
+  {
+   "path": "tests/unit_tests/model/test_tick_pyo3.py",
+   "sha256": "ca37e310bca0482996215d2f7f5257f4f68b770600df485386e7b60ec41db2fa",
+   "bytes": 8676
+  },
+  {
+   "path": "tests/unit_tests/model/test_tick_scheme.py",
+   "sha256": "0e79454bd5ec07e8e880a207b0a0dae8ef3ebf028cc56b10f2521871c654f3ac",
+   "bytes": 19521
+  },
+  {
+   "path": "tools.toml",
+   "sha256": "f98ccffc1302fc186e9ca707995925b0c23884f8fa3612395bc8cd0e009d45bd",
+   "bytes": 507
+  },
+  {
+   "path": "TRADEMARK.md",
+   "sha256": "320ebccc4825ae4b155d6a40d29fb2e3c97bed745fc37d3b110f9147e77a2904",
+   "bytes": 7085
+  },
+  {
+   "path": "uv.lock",
+   "sha256": "2d211f03a65be3f2f45f683114162f9746053f989c702a3d39b8abaf0f58ef08",
+   "bytes": 583627
+  },
+  {
+   "path": "version.json",
+   "sha256": "7f237144f3c02daa3ee478304e0e90de7b9176b45ac5962f74c84ed73553f39d",
+   "bytes": 86
+  }
+ ]
+}

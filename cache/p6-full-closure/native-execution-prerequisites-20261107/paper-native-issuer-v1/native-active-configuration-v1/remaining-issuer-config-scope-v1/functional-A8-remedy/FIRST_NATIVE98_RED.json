@@ -1,0 +1,35 @@
+{
+  "source": "fe0d509759c776f75014eec0b186a8d7b8e54ad6",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 8
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/risk/test_paper_native_issuer.py::test_coincident_roots_replay_original_entry_and_cash_math_without_revaluation",
+        "kind": "failed",
+        "fingerprint": "c4c8048851918e1bb625878ab3463b885f5c5855b85349dedf618a67ebc40ff0",
+        "lines": [
+          "E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for RiskInputs",
+          "E       brackets.0.tiers.0.cap",
+          "E         a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]",
+          "E       brackets.0.tiers",
+          "E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]",
+          "E           For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha256": "1db0ee8aefb2534d54dea53f4da52a04862e8f10ad5321da756928695f606fd0",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_label_containers_after": [],
+  "unexecuted": 89,
+  "actual_first_failure": "RiskInputs strict JSON roundtrip before original coincident-root replay: existing Decimal cap1E12 serializes exponent text1E+12; original exact_decimal rejects exponent spelling. No replay/math target reached.",
+  "next_scope": "failed1 +unexecuted89 ONLY; preserve8PASS/no replay5",
+  "product_edits": false
+}

@@ -1,0 +1,43 @@
+rader_domain.venues import VenueId  # noqa: PLC0415
+    
+        with native_case(tmp_path) as current:
+            machine = OrderMachineRepository(
+                current.runtime.intents.owner,
+                boot_id=read_boot_id(),
+                timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                settle_window_ns=0,
+            )
+            current.publication._store.bind_order_machine(machine)
+            current.runtime.journal.bind_order_machine(machine)
+            source = NativeLocalStateSource(
+                current.runtime,
+                current.publication,
+                machine,
+                book=RiskBook.LIVE,
+                venue_id=VenueId.BINANCE,
+            )
+            original = NativeLocalStateSource.capture_fills
+            before = current.publication.repository._capture_published()
+    
+            def substituted(*_args: object, **_kwargs: object) -> None:
+                raise AssertionError("CLASS_REPLACEMENT_MUST_NEVER_BE_CONSUMED")
+    
+            try:
+                source._check()
+                with monkeypatch.context() as changed:
+                    changed.setattr(NativeLocalStateSource, "capture_fills", substituted)
+                    assert NativeLocalStateSource.capture_fills is not original
+>                   with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   Failed: DID NOT RAISE NativeReconHeldError
+
+tests/unit/service/test_native_recon_algo_receiver.py:956: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority
+1 failed, 84 passed, 2 deselected in 83.10s (0:01:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T23:13:52.009856+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 201216, "steps": {"snapshot": {"exit": 0, "seconds": 39.2, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 85.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 84}, "deselected": 2, "failures": [{"id": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority", "kind": "failed", "fingerprint": "37525cd94436e2ecd3115e811fce01c948039fb14027b0b85fb4dbdd4ee1e622", "lines": ["E                   Failed: DID NOT RAISE NativeReconHeldError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority
+RED SOURCE-RECEIVER-REST-ecb37: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED ecb37b90a SOURCE-RECEIVER-REST-ecb37

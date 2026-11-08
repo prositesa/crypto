@@ -1,0 +1,42 @@
+{
+  "head": "25be9741003ba6ae77b8ce279823529b554823f3",
+  "tree": "8d353c779a3a9ebc5e82dea42994cc439312ee48",
+  "clean": true,
+  "source_proof_sha256": "090cb0c76219152d95da692612fecebf5d6eb3ac3a14c2a307bfd733afa618f7",
+  "code_map_sha256": "547338a13f5e54eb811a82c48d1e758758cc15cd39b9d8f27443e7adeac04ef9",
+  "statics": {
+    "ruff": {
+      "exit": 0,
+      "chunk": "7b3e62",
+      "output": "All checks passed!"
+    },
+    "format": {
+      "exit": 0,
+      "chunk": "fb723e",
+      "output": "4 files already formatted"
+    },
+    "strict_mypy4": {
+      "exit": 0,
+      "chunk": "ace4d6",
+      "output": "Success: no issues found in 4 source files"
+    }
+  },
+  "native_after": "UNRUN",
+  "Root_source_ack": "PENDING",
+  "pregate": "NEXT_DEFAULT_NO_OVERRIDES",
+  "source_only_scope": [
+    "docs/HANDOFF.md",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_invocation_runtime.py",
+    "tests/unit/service/test_brain_account_status.py"
+  ],
+  "native_selectors": [
+    "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+    "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+    "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+    "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+    "tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin"
+  ],
+  "limits": "Originalsignout fifth body calledonce insideobserver, expectedoriginalfailure retained; candidateproductcause unmeasured. No replay73+385. NativeonlyafterRootreview/turn."
+}

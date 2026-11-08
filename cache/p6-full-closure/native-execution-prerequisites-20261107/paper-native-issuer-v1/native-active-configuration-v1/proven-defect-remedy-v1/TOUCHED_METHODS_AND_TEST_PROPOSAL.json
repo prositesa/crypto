@@ -1,0 +1,13 @@
+{
+  "base_head": "7bcd6b6c6023ff3fb1b2832285ffd26913797531",
+  "status": "PROPOSAL_BEFORE_SOURCE_WAIT_ROOT_ACK",
+  "methods": {
+    "src/trader/risk/paper_config.py:NativePaperConfigurationOwner.observe_native_read": "Move existing self._current() from entry to after actual work authenticity/physical-return/current read checks AND actual optional record/proof absence returns. No catch. With absent Store-issued cfg proof, genuine financial READ completes; association path still requires original _current/all original proof joins. Initial activation untouched.",
+    "src/trader/risk/native_paper.py:NativePaperBackend.publish": "Before work.check/any verify callback, require original work._backend is self and work._owner._store is self. Both actual work kinds; original class/issued checks and callbacks retained.",
+    "src/trader/store/repos/paper.py:PaperRepository._publish_native_configuration": "Before work.check/_verify_native_owner/any Writer callback require work._owner is self._native_owner and work._backend is self._native_backend; issuer/original owner validation retained."
+  },
+  "inverse": "Remove only additive backend/Store crossjoin guards and move _current back to original entry: all3 entire method AST exact; all other product/test nodes exact7bcd.",
+  "tests": "Existing actual optional-close +directforeignBackend equalroot controls unchanged; original sameFULL positive unchanged and still separately blocked by500cost. Original77 and authored controls preserved; no replay/native untilRoot release.",
+  "separate_measurement": "Propose narrowly scoped profile whitelist of original configuration_origins/_economic/encode_financial/work.activation/native config encode/decode/_match_record to resolve validation repetition; no settings/timeouts/product fix or caches. Observer overhead explicit. Do not launch absent separate Root disposition.",
+  "no_source_edit": true
+}

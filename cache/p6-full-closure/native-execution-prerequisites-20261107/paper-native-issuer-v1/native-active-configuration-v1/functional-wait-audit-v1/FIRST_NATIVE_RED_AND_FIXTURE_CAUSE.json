@@ -1,0 +1,28 @@
+{
+  "head": "d528e1573fbeb4452ed9d3c73b72d9da8ffe377c",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+        "kind": "failed",
+        "fingerprint": "f81bba55f83af5bd13fbbd44ca28e212987255b376de3937f74358f83c9f2a49",
+        "lines": [
+          "E           trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha256": "e832013516e0a58d046bd6bf88a8aa33ea63e2b39a394cef502cd7d4188531b2",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_containers_after": [],
+  "unexecuted": 4,
+  "actual_failure": "Original native loader123 Settings values/versions mismatch before activation: test Settings has30s ConfigRow, actual Core DB has zero configrows/default500. No product defect.",
+  "proposed_remedy": "TESTONLY genuine seed/audit same original registered override row in original Core Writer before Runtime startup, preserve old default500/no-seeding paths; existing _seed_data/publicstartupcall only. RootACK pending."
+}

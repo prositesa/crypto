@@ -1,0 +1,393 @@
+{
+  "grade": "STATIC_INPUT_QUALIFICATION_NOT_ADDITIONAL_NATIVE_OR_WHOLE_GATE",
+  "source": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "actual_historical_base": "ecb37b90aced5073879c9e0363824428fd0643e0",
+  "other86_exact_test_body_proof_sha256": "4fdc8828aba24734c18fa4514e8220c943e86067a5cf4659695d2b99f013db96",
+  "whole_receiver_module_shadow_writes_to29": [],
+  "supplied_bound29_operations_as_call_arguments": [],
+  "only_source_class_mutation": [
+    {
+      "line": 991,
+      "scope": "test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+      "call": "changed.setattr(NativeLocalStateSource, method_name, substituted)"
+    }
+  ],
+  "other_dynamic_DATA_writes": [
+    {
+      "line": 850,
+      "scope": "scenario",
+      "call": "object.__setattr__(staged, \"retired_index\", bad_index)"
+    },
+    {
+      "line": 855,
+      "scope": "scenario",
+      "call": "object.__setattr__(staged, \"retired_index\", 1)"
+    },
+    {
+      "line": 1104,
+      "scope": "scenario",
+      "call": "object.__setattr__(prepared, \"slots\", (None, bad_slot))"
+    },
+    {
+      "line": 1107,
+      "scope": "scenario",
+      "call": "object.__setattr__(prepared, \"slots\", original_slots)"
+    },
+    {
+      "line": 130,
+      "scope": "_other_algo_record",
+      "call": "vars(before.request)"
+    },
+    {
+      "line": 1396,
+      "scope": "scenario",
+      "call": "object.__setattr__(stage, \"slots\", (False,))"
+    },
+    {
+      "line": 1409,
+      "scope": "scenario",
+      "call": "object.__setattr__(stage, \"slots\", (None,))"
+    },
+    {
+      "line": 283,
+      "scope": "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+      "call": "vars(before.request)"
+    },
+    {
+      "line": 1460,
+      "scope": "scenario",
+      "call": "vars(result.snapshot)"
+    }
+  ],
+  "dynamic_DATA_classification": "object.__setattr__ targets declared closed stage DATA, never Source. vars(before.request)/vars(result.snapshot) read declared request/venue-row DATA into closed copies; no Source.__dict__ mutation or function supply. Initial conservative classifier stopped on these legitimate vars reads before classification; no product/native failure inferred.",
+  "direct_imported_fixture_modules_conservatively_scanned_whole": [
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/execution/e12_support.py",
+      "sha256": "f6ab9ca8ae47bf8d05ea14f4f2e2bfdb931a4cc9f6117e1801e22fa218f95e7d",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/execution/oms_algo_inputs.py",
+      "sha256": "5bf8f38a37977644f8d68f67d49990882d084f5dee99ea02b572fa77f930c07a",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/execution/test_algo_table.py",
+      "sha256": "c756158e702af5a5686967b6654b29aec79b4c84ca2a2a299ed85280aecba6a0",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/execution/test_oms_fills.py",
+      "sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/execution/test_order_table.py",
+      "sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/risk/test_durable_metadata_frame.py",
+      "sha256": "bd2d138197ad21f265602d451a421c708dee23e326d0e4f9b9b338b592bc660d",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "sha256": "7654b0ddad550e2a2fade5ec6a5a15d9b1eb3810d5311ee044d811aa1551086b",
+      "bytes_exact_to_actual_base": true,
+      "source_related_function_mutations": []
+    }
+  ],
+  "healthy_original_function_identity": [
+    {
+      "method": "capture_fills",
+      "alias": "_SOURCE_ORIGINAL_CAPTURE_FILLS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "capture_pass",
+      "alias": "_SOURCE_ORIGINAL_CAPTURE_PASS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "retire_pass",
+      "alias": "_SOURCE_ORIGINAL_RETIRE_PASS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_prepare_native_projection",
+      "alias": "_SOURCE_ORIGINAL_PREPARE_NATIVE_PROJECTION",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_capture_guard_binding",
+      "alias": "_SOURCE_ORIGINAL_CAPTURE_GUARD_BINDING",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_guard_work",
+      "alias": "_SOURCE_ORIGINAL_GUARD_WORK",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_query_orders",
+      "alias": "_SOURCE_ORIGINAL_QUERY_ORDERS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_flush_receptions_owned",
+      "alias": "_SOURCE_ORIGINAL_FLUSH_RECEPTIONS_OWNED",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_wait_receptions",
+      "alias": "_SOURCE_ORIGINAL_WAIT_RECEPTIONS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "publish_pass",
+      "alias": "_SOURCE_ORIGINAL_PUBLISH_PASS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "projection_facts",
+      "alias": "_SOURCE_ORIGINAL_PROJECTION_FACTS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_verify_full_owner",
+      "alias": "_SOURCE_ORIGINAL_VERIFY_FULL_OWNER",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_validate_full_pass",
+      "alias": "_SOURCE_ORIGINAL_VALIDATE_FULL_PASS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_publish_full_owned",
+      "alias": "_SOURCE_ORIGINAL_PUBLISH_FULL_OWNED",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_commit_full_owned",
+      "alias": "_SOURCE_ORIGINAL_COMMIT_FULL_OWNED",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_recon_policy",
+      "alias": "_SOURCE_ORIGINAL_RECON_POLICY",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_desk_images",
+      "alias": "_SOURCE_ORIGINAL_DESK_IMAGES",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_financial_frame",
+      "alias": "_SOURCE_ORIGINAL_FINANCIAL_FRAME",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "corrected_utc_ns",
+      "alias": "_SOURCE_ORIGINAL_CORRECTED_UTC_NS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "capture_clock_cut",
+      "alias": "_SOURCE_ORIGINAL_CAPTURE_CLOCK_CUT",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_prepare_native_algo_batch",
+      "alias": "_SOURCE_ORIGINAL_PREPARE_NATIVE_ALGO_BATCH",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_complete_native_algo_publication",
+      "alias": "_SOURCE_ORIGINAL_COMPLETE_NATIVE_ALGO_PUBLICATION",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_validate_native_algo_commit",
+      "alias": "_SOURCE_ORIGINAL_VALIDATE_NATIVE_ALGO_COMMIT",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_collect_native_full_physical",
+      "alias": "_SOURCE_ORIGINAL_COLLECT_NATIVE_FULL_PHYSICAL",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_observe_native_algo_completion",
+      "alias": "_SOURCE_ORIGINAL_OBSERVE_NATIVE_ALGO_COMPLETION",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_load_native_cover_census",
+      "alias": "_SOURCE_ORIGINAL_LOAD_NATIVE_COVER_CENSUS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_restore_native_covers",
+      "alias": "_SOURCE_ORIGINAL_RESTORE_NATIVE_COVERS",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_validate_native_cover_restore",
+      "alias": "_SOURCE_ORIGINAL_VALIDATE_NATIVE_COVER_RESTORE",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    },
+    {
+      "method": "_native_cover_projection",
+      "alias": "_SOURCE_ORIGINAL_NATIVE_COVER_PROJECTION",
+      "actual_method_ast_exact_to_ecb": true,
+      "static_healthy_descriptor_identity": true
+    }
+  ],
+  "identity_reason": "For ordinary unchanged class instances, each checked bound method __func__ is the same actual class-defined function object assigned directly to its alias at module initialization. No custom metaclass/base/descriptor decorator, fixture class swap outside the already qualified29node, Source instance shadow write or supplied wrapper was found. Original29 method ASTs are unchanged. Native30 includes an actual Source SQL healthy path exercising the complete new shared guard.",
+  "concrete_remaining_selectors_affected_by_found_class_wrapping_or_shadowing": [],
+  "original86_selector_inventory": [
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+      "original_case_count": 25
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_chain_requires_its_exact_unique_source_read_in_same_full",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+      "original_case_count": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_stages_only_its_record_and_keeps_complete_history",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_ambiguous_complete_history",
+      "original_case_count": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_retired_image_data_refuses_any_unselected_cover_change",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_use_one_cover_lock_and_one_complete_successor",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_refuse_duplicates_before_any_cover_mutation",
+      "original_case_count": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_require_real_bounded_original_slots",
+      "original_case_count": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_group_observer_cannot_release_the_original_single_cover_lock",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_complete_image",
+      "original_case_count": 5
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_census_changed_guard_row_is_not_an_incidental_clock_difference",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_sim_opaque_child_produces_one_ordered_parent_engine_chain",
+      "original_case_count": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_child_chain_refuses_wrong_original_predecessor_or_target_before_staging",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_chain_rechecks_the_original_owner_and_complete_images_before_any_install",
+      "original_case_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_chain_data_keeps_parent_child_order_and_the_complete_original_root",
+      "original_case_count": 7
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_chain_observer_cancellation_keeps_the_same_original_task_and_cover_lock",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+      "original_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data",
+      "original_case_count": 3
+    }
+  ],
+  "limits": "Do not call115 current whole-gate GREEN. Actualecb aggregate86PASS1FAIL remains historicalRED; currentd862 focused30PASS is bounded. Imported fixture inputs are unchanged and conservative whole-module mutation scan is negative; no claim about arbitrary future dynamic code.",
+  "next": "Inspect existing UNRUN Source/QUERY/STREAM/census causal packets for smallest genuine native scope; no new source feature or blind115 replay."
+}

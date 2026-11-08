@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-FIRST-d8628",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-FIRST-d8628",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+  "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:53:35Z",
+  "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "3b2969cffe5e5dd43244f92f8aee516c1cc5f882c1eb768bd70bd7d8927d58e5"
+ },
+ "after": {
+  "utc": "2026-11-07T23:55:49Z",
+  "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "3b2969cffe5e5dd43244f92f8aee516c1cc5f882c1eb768bd70bd7d8927d58e5"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]",
+  "RED SOURCE-QUERY-FIRST-d8628: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

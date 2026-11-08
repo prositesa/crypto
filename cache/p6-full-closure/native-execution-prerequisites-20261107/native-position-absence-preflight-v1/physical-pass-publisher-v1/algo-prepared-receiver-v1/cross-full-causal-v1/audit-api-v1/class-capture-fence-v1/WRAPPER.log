@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none] tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority -x
+..............................                                           [100%]
+30 passed in 15.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T23:34:59.566525+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190364, "steps": {"snapshot": {"exit": 0, "seconds": 38.0, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 18.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 30}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN SOURCE-CLASS29-d8628: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED d8628f184 SOURCE-CLASS29-d8628

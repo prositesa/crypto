@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-image-input-identity",
+ "label": "ROOT136-TEMPLATE-0520",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT136-TEMPLATE-0520",
+  "--",
+  "tests/unit/deploy/test_container_checks.py",
+  "tests/unit/deploy/test_image_context.py",
+  "tests/unit/deploy/test_entrypoint_static.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/scaffold/test_linux_gate.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T22:53:08Z",
+  "head": "0520c803b2d289e3ea9880eb580300aaf4205c5b",
+  "tree": "b904f54b1be83d6470c97923f9dcdad49ee48d08",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "59c1f6e73aae5db2168513cb62269c5ba724fa00e341d9ea7d2b11a86dfeebce"
+ },
+ "after": {
+  "utc": "2026-11-07T22:54:08Z",
+  "head": "0520c803b2d289e3ea9880eb580300aaf4205c5b",
+  "tree": "b904f54b1be83d6470c97923f9dcdad49ee48d08",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "59c1f6e73aae5db2168513cb62269c5ba724fa00e341d9ea7d2b11a86dfeebce"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact",
+  "  - failed: tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+  "  - failed: tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+  "RED ROOT136-TEMPLATE-0520: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

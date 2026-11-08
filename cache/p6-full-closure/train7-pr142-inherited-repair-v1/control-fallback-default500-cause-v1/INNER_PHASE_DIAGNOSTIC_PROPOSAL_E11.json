@@ -1,0 +1,94 @@
+{
+  "status": "PROPOSED_UNIMPLEMENTED_TESTONLY_OBSERVER_BEFORE_ANY_SOURCE_EDIT",
+  "created_utc": "2026-11-07T23:04:32.502568+00:00",
+  "assistant": "/root/e11_takeover",
+  "canonical_claim": "ExistingRoot83 ControlFallback productionfailure; Rootserializes HF/nodelease",
+  "source": "770e660ba25854d874dc14fa327d490c4fa19147",
+  "historical_official_native_source": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+  "original_case": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "original_case_ast_sha256": "bf6592098c2859f032c6e2bc8c7b79cc3ff5f88b09573258ae7ac285775c1fd1",
+  "case_exact_vs_original_native": true,
+  "product_files_byteexact_vs_original_native": {
+    "src/trader/sys/service/control_fallback.py": true,
+    "src/trader/sys/service/control_fallback_files.py": true,
+    "src/trader/sys/service/control_fallback_codec.py": true
+  },
+  "source_sha256": {
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "src/trader/sys/service/control_fallback_codec.py": "9b062935598e6127fbae2dcd02ca78f90043d81c579aee2d83f5e507db32052c",
+    "tests/unit/service/test_control_runtime.py": "20d723e2d4723d810349d49cf0d57659d350b28353c45efd8f5271162eb01321"
+  },
+  "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-hcc4451e7e\\.cache\\linux-gate\\t7diag-hcc4451e7e\\run-0001\\router-pytest-B.log",
+  "raw_sha256": "3c81ce9971d61fc7b0eb21873b7d0088b97b681bfc9e13f695c981fbcdf1d42e",
+  "original_observation": {
+    "EJ_construction_ns": 817899940,
+    "before_prefix": {
+      "capacity": 16777216,
+      "device": 66304,
+      "end": 563031,
+      "format": "control.fallback.prefix.v1",
+      "head": "ed1991f3ae1b3f5254775df01be3105a8e6a651ace0fc0cc6dc3e7d9ba8a2705",
+      "inode": 27656704,
+      "seq": 2048
+    },
+    "capacity_bytes": 16777216,
+    "captured_product_timeout_ms": 500,
+    "clock": "SystemClock",
+    "contended_snapshot_ns": 2042220915,
+    "declared_historical_rows": 2048,
+    "fallback_construction_ns": 1333000200,
+    "fixture_prefix_bytes": 563031,
+    "fixture_prefix_sha256": "f47023b6a77059a50e3b52eb6f68fab86ee237a355d493fdb9c968f141a7b312",
+    "format": "p5.control-prefix.read-observation.v1",
+    "guard_entry_ns": 2012645442,
+    "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+    "machine": "aarch64",
+    "observation_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+    "owner_uid": 1000,
+    "phase_accepted": false,
+    "prefix_read_deadline_ns": null,
+    "python": "3.14.8",
+    "setup_wait_ms": 30000,
+    "snapshot_ns": 2013647488,
+    "software_approval": false,
+    "spare_files": 1,
+    "stop_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+    "stop_mutex_wait_ns": 2036143731,
+    "stop_original_note_io_ns": 680345996,
+    "stop_total_ns": 2716489727,
+    "suffix_ns": 2685813795,
+    "timeout_purpose": "original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"
+  },
+  "current_cause_known": [
+    "Original actualnative ARM note returnedHELD after680345996ns excluding2036143731ns mutexwait againstproduct500ms",
+    "ControlFallback.note start occurs AFTER bothactualmutexes; first complete read/decode is inside same deadline beforepoison/append/anchor fsync",
+    "ControlFiles._sync raisesfixed CONTROL_FSYNC_LATE only afterreal os.fsync returns and now exceeds started+timeout; outer note suppressesexactinnercode toHELD",
+    "Read alwaysauthenticates actualheldLOG atfull16MiBcapacity anddecode validates zero tail +all original row canonical/hash/custody chain. Snapshot/guard/suffix repeat actualreads; no reducedpayload or skippedverification allowed",
+    "Exact first failing innerphase is NOT yet measured; do not guess CPU/read/fsync/padding remediation"
+  ],
+  "proposed_test_only_lease": {
+    "new_file": "tests/unit/service/test_control_fallback_phase_observation.py",
+    "new_selector": "test_original_default_16mib_note_phase_diagnostic",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-private-vault-migration-source",
+    "before_source_edits": "Root must release EXACTnew diagnosticfile/claim afterthispacket; no existing product/test node edit proposed"
+  },
+  "observer_design": [
+    "Import actual originaltest function and invoke ONCE with same original tmp_path/monkeypatch/capsys fixtures; original functionbody/sourceAST,16MiB,2048,500,allassertions/bytes/custody/original monkeypatch readsignaller unchanged",
+    "Fixed originalCodeObject allowlist capturedbeforeoriginaltest invocation: ControlFallback.note;ControlFiles.start/read/_read/poison/_sync/append/_anchor;codec.decode;actualejournal._read_file. No filename/name/shape alone selecting arbitraryframes; actualclosed identity map",
+    "Use threadprofile bootstrap onlyto identify fixed original nestedstop CodeObject fromtarget.__code__.co_consts; disable observer in originalreader/setup thread; install boundedphaseobserver only for stop actualnote. Restore allprior thread/sys profile/trace functions in unconditionalfinally",
+    "Aggregate monotonic perf_counter_ns callcount,total/maxwallinterval perfixedcode and boundedordered phase events only. Optional profile fixedoriginalos.fsync identity call/return for syscallwall attribution; no changedfsync/method/Clock orfunctionwrapper",
+    "To retain suppressedcause, selective trace ONLY original ControlFiles._sync CodeObject, line/opcode events off; recordfixed CONTROL_FSYNC_LATE boolean onlywhen actualexactSinkFailureError.args matchesfixed knowncode. Neverprint frame.f_locals/arguments/payloads/paths/bytes/keys/exceptionuntrustedmessages; omitallunselectedframes",
+    "Preserve exception semantics: originaltest actualfailure is reraised unchanged; diagnosticJSON emitted in finally withoriginalPREFIX16M record stillpresent. No duration assertion/gateGREEN fromobservertrace",
+    "Record hookcallcount/ownhook elapsed overhead and instrumentationpresent explicitly; rawtimes areinstrumented observations, NOT adjusted/subtracted acceptance. Bound logs/events; no scan-sized perrowtrace/list",
+    "Root freezesactualcurrentcode+selectorAST, qualifies defaultpregate/owner scope anddispatchesONE originalcase wrapper throughofficialnative gate. ARM trader-test/routerlegB bestmatches originalcausalmachine; no independent authornative/Docker/router dispatch"
+  ],
+  "expected_falsifiable_result": [
+    "If _sync firstexception isLATE andpreceding originalread/decode consumesbudget, retainexactphase/timing evidence withoutpatch",
+    "If realfsync is dominant, retainactualsyscallphase evidence; no timeoutincrease/CPUrewriteguessed",
+    "If outerHELD differsfromLATE, retainfixedphase/allowedexceptionclassificationandstopatnewactualcause",
+    "Even an instrumentedPASS doesnotrefuteoriginalcleanARMdefault500failure orcloseperformance/phaseacceptance"
+  ],
+  "separate_system_failure": "SYSTEM baseline observerdefault8000ms fixturebudget mismatch packet separate; this is productionControlFallbackdefault500, no functionalwait substitution/exception permitted",
+  "next": "Root review/release test-onlynewfile beforeedit; sourcefix onlyafteractualinnerphasecause. SYSTEMnativefailure investigationpreemptedbriefly, now packetready."
+}

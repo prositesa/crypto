@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-07T23:34:52.073516+00:00",
+  "root_release": "Root exact d862 fixed-delta ACK +currentPG: genuine healthy SourceSQL chain-none first, then29originalclassguard negatives; ONE x86slot, -x, no115replay.",
+  "before": {
+    "head": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+    "tree": "cc18b71419120ffd8d11ed97704f03beb337ef2b",
+    "index_sha256": "eb41aa71453a08edc7e8c0ec2b717611ff4d8680b847dd8f51527f3d1f2c47f0",
+    "status": "",
+    "merge_base": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+    "tool_sha256": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+    "runner_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+    "plans": {
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-CLASS29-d8628",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-CLASS29-d8628",
+    "--",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+    "-x"
+  ],
+  "literal_selectors_in_order": [
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority"
+  ],
+  "literal_expected_cases": 30,
+  "actual_count_required": true,
+  "source_proof_sha256": "4fdc8828aba24734c18fa4514e8220c943e86067a5cf4659695d2b99f013db96",
+  "current_pregate_receipt_sha256": "721f57735f27ce557842c147b4dc2b93ed2ff64742804265e9eb382961c4f3a2",
+  "independent_review_sha256": "5a2c396b741a1a80dacebe76313a7d5695ef947eea32458a5b1bf9ff08110879"
+}

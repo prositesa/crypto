@@ -1,0 +1,1142 @@
+{
+  "kind": "INDEPENDENT_IMMUTABLE_SOURCE_AST_QUALIFICATION_ONLY",
+  "before": "019ac227b41fe175393f8f98742cf117c83bb11f",
+  "after": "0d486cd480742285be2d732f068f9b42d6b8a7cf",
+  "files": {
+    "src/trader/execution/engine.py": {
+      "019ac227b41fe175393f8f98742cf117c83bb11f": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "0d486cd480742285be2d732f068f9b42d6b8a7cf": "ee125bb688f5766efd203a301854a17d5d012fedb178aaa9257344d50ded6611"
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "019ac227b41fe175393f8f98742cf117c83bb11f": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "0d486cd480742285be2d732f068f9b42d6b8a7cf": "e00403cc4347fbfafe18c3d2d1d136d94fd037da3859237edad0bf86be7d77d8"
+    },
+    "src/trader/sys/service/order_records.py": {
+      "019ac227b41fe175393f8f98742cf117c83bb11f": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "0d486cd480742285be2d732f068f9b42d6b8a7cf": "355460405d9e7d1bc2a213b737728ace6e45422c2100f882e04ed60d1dbdc540"
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "019ac227b41fe175393f8f98742cf117c83bb11f": "fa2d0d641309ec3287e631e95c1f0ffd0fbf266d6e0b4d95f567759829555c13",
+      "0d486cd480742285be2d732f068f9b42d6b8a7cf": "b48ac3efa5153f288bcdcf3cd3fee1bf8546a00eb92394fb167abc658bf0d44b"
+    }
+  },
+  "whole_original_system_loop_inverse_exact": true,
+  "engine_constructor_and_bind_inverses_exact": true,
+  "runtime_eight_precise_inverses_exact": {
+    "AsyncOmsRuntime.check_available": true,
+    "AsyncOmsRuntime._order": true,
+    "AsyncOmsRuntime.bind_engine": true,
+    "AsyncOmsRuntime._reap": true,
+    "AsyncOmsRuntime.leave": true,
+    "AsyncOmsRuntime.enter_system": true,
+    "AsyncOmsRuntime.__init__": true,
+    "AsyncOmsRuntime._ports": true
+  },
+  "function_comparisons": {
+    "src/trader/execution/engine.py": {
+      "old_function_nodes_including_nested_helpers": 76,
+      "missing": [],
+      "changed": [
+        "ExecEngine.__init__",
+        "ExecEngine._resume_system",
+        "ExecEngine.bind_async_settlement"
+      ],
+      "exact": [
+        "AdmittedEntry.approval",
+        "AdmittedEntry.commit",
+        "AdmittedEntry.refusal",
+        "AsyncSettlement.check_available",
+        "AsyncSettlement.enter_primary",
+        "AsyncSettlement.enter_system",
+        "AsyncSettlement.leave",
+        "AsyncSettlement.never_sent",
+        "AsyncSettlement.observed",
+        "ClockUncertainty.uncertainty_ns",
+        "EntryAdmission.admit",
+        "ExecEngine._check_settlement",
+        "ExecEngine._commit",
+        "ExecEngine._dispatch_slice",
+        "ExecEngine._entry_request",
+        "ExecEngine._finish_commit",
+        "ExecEngine._handoff",
+        "ExecEngine._never_sent",
+        "ExecEngine._now",
+        "ExecEngine._observed",
+        "ExecEngine._preconditions",
+        "ExecEngine._resume",
+        "ExecEngine._row",
+        "ExecEngine._schedule",
+        "ExecEngine._settle_never_sent",
+        "ExecEngine._settle_observed",
+        "ExecEngine._slice",
+        "ExecEngine._stored",
+        "ExecEngine._submit",
+        "ExecEngine._submit_system",
+        "ExecEngine._system_handoff",
+        "ExecEngine._system_record",
+        "ExecEngine._twap_port",
+        "ExecEngine._unknown",
+        "ExecEngine.bind_order_machine",
+        "ExecEngine.bounds",
+        "ExecEngine.dispatch_slice",
+        "ExecEngine.resume",
+        "ExecEngine.resume_system",
+        "ExecEngine.submit",
+        "ExecEngine.submit_system",
+        "ExecJournal.dispatch_state",
+        "ExecJournal.load_keys",
+        "ExecJournal.record",
+        "ExecTiming.__post_init__",
+        "NativeOrderMachinePort.begin_recovery",
+        "NativeOrderMachinePort.commit",
+        "NativeOrderMachinePort.end_recovery",
+        "NativeOrderMachinePort.owns_recovery",
+        "Occupancy.occupied",
+        "OrderAcknowledger.acknowledge",
+        "OrderRecords.order",
+        "OutcomePublisher.outcome",
+        "PlanInputs.inputs",
+        "PlanOriginObserver.retain_dispatch",
+        "SliceAdmission.commit",
+        "SliceAdmission.end",
+        "SliceAdmission.open",
+        "SliceAdmission.release",
+        "SliceSender.dispatch_slice",
+        "TwapPort.applies",
+        "TwapPort.reservation",
+        "TwapPort.restart",
+        "TwapPort.run",
+        "TwapPort.schedule",
+        "TwapPort.shape",
+        "TwapResult.report",
+        "_answered",
+        "_system_envelope",
+        "_system_operation",
+        "acceptance_bounds",
+        "request_id",
+        "stored_horizon_ns"
+      ]
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "old_function_nodes_including_nested_helpers": 46,
+      "missing": [],
+      "changed": [
+        "AsyncOmsRuntime.__init__",
+        "AsyncOmsRuntime._order",
+        "AsyncOmsRuntime._ports",
+        "AsyncOmsRuntime._reap",
+        "AsyncOmsRuntime.bind_engine",
+        "AsyncOmsRuntime.check_available",
+        "AsyncOmsRuntime.enter_system",
+        "AsyncOmsRuntime.leave"
+      ],
+      "exact": [
+        "AsyncOmsRuntime._acknowledge",
+        "AsyncOmsRuntime._claim_native",
+        "AsyncOmsRuntime._create_native",
+        "AsyncOmsRuntime._deadline",
+        "AsyncOmsRuntime._enter",
+        "AsyncOmsRuntime._financial_owner",
+        "AsyncOmsRuntime._read_order",
+        "AsyncOmsRuntime._record_actor",
+        "AsyncOmsRuntime._sample",
+        "AsyncOmsRuntime.acknowledge",
+        "AsyncOmsRuntime.borrowed_store",
+        "AsyncOmsRuntime.check_local_idle",
+        "AsyncOmsRuntime.claim_sent_async",
+        "AsyncOmsRuntime.disposal_ready",
+        "AsyncOmsRuntime.enter_primary",
+        "AsyncOmsRuntime.native_composition",
+        "AsyncOmsRuntime.never_sent",
+        "AsyncOmsRuntime.observed",
+        "AsyncOmsRuntime.outcome",
+        "AsyncOmsRuntime.physical_reaped",
+        "AsyncOmsRuntime.reap",
+        "AsyncOmsRuntime.seal_engines",
+        "AsyncOmsRuntime.start",
+        "AsyncOmsRuntime.task_engine",
+        "ExecutionFactory.bind",
+        "ExecutionFactory.create",
+        "ExecutionInputs.bind",
+        "ExecutionInputs.create",
+        "OmsRuntime.__init__",
+        "OmsRuntime._check",
+        "OmsRuntime._check.verify",
+        "OmsRuntime.acknowledge",
+        "OmsRuntime.close",
+        "OmsRuntime.fill",
+        "OmsRuntime.oms",
+        "OmsRuntime.outcome",
+        "OmsRuntime.publication",
+        "_observe_cleanup"
+      ]
+    },
+    "src/trader/sys/service/order_records.py": {
+      "old_function_nodes_including_nested_helpers": 15,
+      "missing": [],
+      "changed": [],
+      "exact": [
+        "NativeOrderRecords.__init__",
+        "NativeOrderRecords._check",
+        "NativeOrderRecords._check_face",
+        "NativeOrderRecords._check_read_worker",
+        "NativeOrderRecords._retire_recovery_after_reap",
+        "NativeOrderRecords._task_actor",
+        "NativeOrderRecords.begin_recovery",
+        "NativeOrderRecords.bind_runtime",
+        "NativeOrderRecords.check_engine",
+        "NativeOrderRecords.claim_sent_async",
+        "NativeOrderRecords.commit",
+        "NativeOrderRecords.end_recovery",
+        "NativeOrderRecords.order",
+        "NativeOrderRecords.owns_recovery",
+        "NativeOrderRecords.register_runtime_actor"
+      ]
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "old_function_nodes_including_nested_helpers": 12,
+      "missing": [],
+      "changed": [],
+      "exact": [
+        "_cancel_record",
+        "_native_system_actors",
+        "_native_system_actors.open_inputs",
+        "_native_system_actors.open_inputs.build",
+        "_real_clock_risk",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.emergency_release",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.hold",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.seed_history",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.seed_pending",
+        "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.tick"
+      ]
+    }
+  },
+  "unchanged_original_callees": {
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "src/trader/execution/system.py": "1ef6069b8e4ddf124aa4bab6d2b873d1060cb2b4dc250b9151ea846307b115ab",
+    "src/trader/store/repos/order_machine.py": "e635e4db4d8a85eb876e04b0dc7e459ce78e2fbd8334b20c5a5674e87c5f31f0",
+    "src/trader/adapters/base/gate_face.py": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "src/trader/store/repos/risk_publication.py": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83"
+  },
+  "native_await_sites": 4,
+  "literal_test_functions": [
+    "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+    "test_actual_empty_system_scan_requires_the_registered_user_and_original_worker",
+    "test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan",
+    "test_actual_system_record_origin_rejects_copied_or_foreign_mutation_data",
+    "test_missing_completion_observation_never_reports_physical_never_sent_success",
+    "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap"
+  ],
+  "literal_cases": 7,
+  "reserved_parametrize_request": false,
+  "subject_execution_or_import": false,
+  "current_function_anchors": {
+    "src/trader/execution/engine.py": {
+      "ExecTiming.__post_init__": {
+        "line": 140,
+        "end_line": 150,
+        "ast_sha256": "5688cc803e7eecf6f6fe2aed51f4b22229ba1184a79faa295032d2c844b2191a"
+      },
+      "acceptance_bounds": {
+        "line": 153,
+        "end_line": 161,
+        "ast_sha256": "cdebfb3268b2b64a1779bbb351af179bb3032a5fb424f431358f27272d3cd8a8"
+      },
+      "stored_horizon_ns": {
+        "line": 164,
+        "end_line": 176,
+        "ast_sha256": "22d4930bb63c2bbd99743f3d77b4b54a1d3771e4cbd71a1ead06719e2281b2cb"
+      },
+      "request_id": {
+        "line": 179,
+        "end_line": 181,
+        "ast_sha256": "a60749d19ea2439282044961d777f85df2b512978195847c3448c581343c23ec"
+      },
+      "AdmittedEntry.approval": {
+        "line": 211,
+        "end_line": 211,
+        "ast_sha256": "7f8076b2a88d4f596d41675672f436a4f6a37ea7c4282f31a6d6762add2dbe94"
+      },
+      "AdmittedEntry.refusal": {
+        "line": 214,
+        "end_line": 214,
+        "ast_sha256": "d27cf572afd22028d87faf30393a2a410816138ba78d472ff790b6558cb48976"
+      },
+      "AdmittedEntry.commit": {
+        "line": 216,
+        "end_line": 218,
+        "ast_sha256": "f45d2c4912f0c26dd71f4c54cba253db1c54fcd466e6f7dd9ff73681fe9eaa6b"
+      },
+      "EntryAdmission.admit": {
+        "line": 222,
+        "end_line": 222,
+        "ast_sha256": "622cc82d13290de6120898164e92c8a6557ee6c569ffaa3f5a5e69bd088fce20"
+      },
+      "PlanInputs.inputs": {
+        "line": 226,
+        "end_line": 230,
+        "ast_sha256": "f6958723e94c218ec7b3b2f02530ef07f35131c1cc88c8384dcf76cf6928a813"
+      },
+      "PlanOriginObserver.retain_dispatch": {
+        "line": 237,
+        "end_line": 245,
+        "ast_sha256": "cd1d728f9c97c564f4e84580582c1aa30b9230d1740ef62918af7fc052d2b2c4"
+      },
+      "ClockUncertainty.uncertainty_ns": {
+        "line": 249,
+        "end_line": 251,
+        "ast_sha256": "894492c2e2eceebf8807df988737806c34c761126fecfdbef125867fb8dde3de"
+      },
+      "ExecJournal.dispatch_state": {
+        "line": 255,
+        "end_line": 255,
+        "ast_sha256": "447eb86e5f665abab957a0e2e56247e717b35dcbaa6c1132f75fd85db9040d30"
+      },
+      "ExecJournal.load_keys": {
+        "line": 257,
+        "end_line": 257,
+        "ast_sha256": "f5bf18d514c729bce617bd29d0ececc16e82734e5110f4c3d4a89e9c8a97dce5"
+      },
+      "ExecJournal.record": {
+        "line": 259,
+        "end_line": 259,
+        "ast_sha256": "827382631d1b8d2e61cc398749c656f8d4afd4ae816f914d734fb6dfb2d19a24"
+      },
+      "Occupancy.occupied": {
+        "line": 263,
+        "end_line": 265,
+        "ast_sha256": "ace341d5357d9ccf5a03478840cfba02dcb55c3973a79bac31cd32d91f95c33e"
+      },
+      "OrderRecords.order": {
+        "line": 269,
+        "end_line": 269,
+        "ast_sha256": "31e537b8c943dad5a6d998328922cf9328a9d622a5ed5380edffb0ef5e90d485"
+      },
+      "NativeOrderMachinePort.commit": {
+        "line": 275,
+        "end_line": 275,
+        "ast_sha256": "0b6f2e3a995ea4bd68c1a614fe1bf3db5d89a9e4acfdece444fb2f646bb35f13"
+      },
+      "NativeOrderMachinePort.begin_recovery": {
+        "line": 276,
+        "end_line": 276,
+        "ast_sha256": "3277c94a841aafe23ddc5bda8fff33910d45eabf45e4b83b2f4042c3045330fe"
+      },
+      "NativeOrderMachinePort.end_recovery": {
+        "line": 277,
+        "end_line": 277,
+        "ast_sha256": "162ce864a9e6af3782ac2655420c4b66fad97c821f401a5505bfb9bdaacad761"
+      },
+      "NativeOrderMachinePort.owns_recovery": {
+        "line": 278,
+        "end_line": 278,
+        "ast_sha256": "6b752359709d58e06618896de2478afc9b7ae97dd7e2e02e56f1e3467625314c"
+      },
+      "OrderAcknowledger.acknowledge": {
+        "line": 282,
+        "end_line": 284,
+        "ast_sha256": "15e704489d3dac74d1772463e0055b8cfd769d4a2f2248a6b5810242634a096b"
+      },
+      "OutcomePublisher.outcome": {
+        "line": 288,
+        "end_line": 290,
+        "ast_sha256": "e61b97bcb4d61dca128f7c6b3622e29e8c62a5e8a18217769f3c5ce22f523214"
+      },
+      "AsyncSettlement.check_available": {
+        "line": 296,
+        "end_line": 296,
+        "ast_sha256": "8e2a5dcdbe67b429bc9d174c400aaa6d406fb691d906f4e6d6ad6bebbd42d946"
+      },
+      "AsyncSettlement.enter_primary": {
+        "line": 297,
+        "end_line": 297,
+        "ast_sha256": "bc9c9a4d72a1bcd9617c10ae043c6e007831163fc67d2e302d69cd621890f744"
+      },
+      "AsyncSettlement.enter_system": {
+        "line": 298,
+        "end_line": 298,
+        "ast_sha256": "d589ae6fab1e3ab8616b807b6a3168a09d678d3793962acf003a2150b6398aab"
+      },
+      "AsyncSettlement.leave": {
+        "line": 299,
+        "end_line": 299,
+        "ast_sha256": "ca8b805fd68b975d126b9d02c4c3063c6e8b1d945848a886ad918e14e7869aaf"
+      },
+      "AsyncSettlement.never_sent": {
+        "line": 301,
+        "end_line": 301,
+        "ast_sha256": "2a15074116735867588ab136b3187a22f3e484430e92298a3b0137e222323262"
+      },
+      "AsyncSettlement.observed": {
+        "line": 303,
+        "end_line": 305,
+        "ast_sha256": "219b082f02c8801f2bc0cdd868eb73fb706401269c657f553e63d890183951b4"
+      },
+      "NativeSystemRecovery.system_load_keys": {
+        "line": 311,
+        "end_line": 311,
+        "ast_sha256": "e86c1ec541931ba7460d1dffe38a35de8eb3c130688df57930c642d4f142c7fe"
+      },
+      "NativeSystemRecovery.system_record": {
+        "line": 313,
+        "end_line": 315,
+        "ast_sha256": "41f97f16f47aed4c7e65d46be76f5fec4ff780a85f47564ab2bdf88e415deafd"
+      },
+      "NativeSystemRecovery.system_dispatch_state": {
+        "line": 317,
+        "end_line": 319,
+        "ast_sha256": "768505a404f70454577517ca587f6a04436c499cefe4921dd53adb3edaf424bd"
+      },
+      "NativeSystemRecovery.system_never_sent": {
+        "line": 321,
+        "end_line": 321,
+        "ast_sha256": "bdf7f6da9e594e06d518b52f36b471365ea37bedb3e5bb3801ba06038f226488"
+      },
+      "_system_operation": {
+        "line": 355,
+        "end_line": 383,
+        "ast_sha256": "b502724a70010a78418ce9a753f39c3fe02bd6040728115c60a80341c1b8332d"
+      },
+      "_system_envelope": {
+        "line": 386,
+        "end_line": 410,
+        "ast_sha256": "b61ed1d9478c8d8404d22f545311b298ad34b905cfaa5a32453279b1a8643dc6"
+      },
+      "SliceAdmission.open": {
+        "line": 425,
+        "end_line": 427,
+        "ast_sha256": "be8ec99ca4be013c57d4beadc864575c3d312499e897b3840ec316c6bf4e4e11"
+      },
+      "SliceAdmission.commit": {
+        "line": 429,
+        "end_line": 431,
+        "ast_sha256": "878ff3b01414a8b8d03a822159f190069c2ef9cb685a60e30b22f5639e3a8b9e"
+      },
+      "SliceAdmission.release": {
+        "line": 433,
+        "end_line": 435,
+        "ast_sha256": "d4ea54f3b2a35a854e0c8d522563ee366314e9bd06f1492cbf0241f9b041e1c9"
+      },
+      "SliceAdmission.end": {
+        "line": 437,
+        "end_line": 439,
+        "ast_sha256": "9b449fac507efca090a9d7a42bf2c33b450feb69267c8918bb7b4951f9088e86"
+      },
+      "SliceSender.dispatch_slice": {
+        "line": 443,
+        "end_line": 450,
+        "ast_sha256": "1e9fc622bb4ce5f9ef81342db70bdfe9f9f7555f8971937517522a2c7578cc64"
+      },
+      "TwapResult.report": {
+        "line": 455,
+        "end_line": 457,
+        "ast_sha256": "5c13dd3f0359ae78e591106212984b73888e10c00abeae46ede95c9f382dd657"
+      },
+      "TwapPort.applies": {
+        "line": 464,
+        "end_line": 466,
+        "ast_sha256": "b2ce7777ea0ec83e75c170b6e00f9c909642b8b8fd759b624510f72d37f7e627"
+      },
+      "TwapPort.schedule": {
+        "line": 468,
+        "end_line": 477,
+        "ast_sha256": "2b7941acb7810c8634b9351e8c35ce04df0f138a9fcd742071f9df9f480e168c"
+      },
+      "TwapPort.shape": {
+        "line": 479,
+        "end_line": 488,
+        "ast_sha256": "83ce63f83ae1600b40ffa976a87af28a524b50bb32301dce637a2c9d9187ed13"
+      },
+      "TwapPort.reservation": {
+        "line": 490,
+        "end_line": 492,
+        "ast_sha256": "77e3f5f74fa62cc8196a6ed5c459c04da1edea60bdf5979cd7a915fb20f6ee2d"
+      },
+      "TwapPort.restart": {
+        "line": 494,
+        "end_line": 497,
+        "ast_sha256": "f8726b54f661b697c0e03cccc13d94589e12e9a8f256a15f08bb9d011e0f5de5"
+      },
+      "TwapPort.run": {
+        "line": 499,
+        "end_line": 510,
+        "ast_sha256": "8034672287168e96b00abba3b3917ecbd0984d0cfd8e84a2a3f99999c5c8ab0d"
+      },
+      "ExecEngine.__init__": {
+        "line": 534,
+        "end_line": 591,
+        "ast_sha256": "5295fd86a4e4c32f9dec1eb809bb2a122035876b6ad13cde2915c3745f988b94"
+      },
+      "ExecEngine._check_settlement": {
+        "line": 593,
+        "end_line": 595,
+        "ast_sha256": "743e2b0873bb46873f49e52d16c9afd36a52258b5f6340e0d3553972298e4bfa"
+      },
+      "ExecEngine.bind_order_machine": {
+        "line": 597,
+        "end_line": 601,
+        "ast_sha256": "9e95599849182c060925428a3d744b49da22af403ceb82940ae1db5f24949e2f"
+      },
+      "ExecEngine.bind_async_settlement": {
+        "line": 603,
+        "end_line": 625,
+        "ast_sha256": "e9b0fedbbc6764277398ea531a2bbda9e05ae513ae6c012fd840c25981ce8e69"
+      },
+      "ExecEngine.bounds": {
+        "line": 628,
+        "end_line": 630,
+        "ast_sha256": "cced6b5dafcd8e7ce3085842512f9c94fdc38463da2c2afca49be45a64019e30"
+      },
+      "ExecEngine._now": {
+        "line": 632,
+        "end_line": 636,
+        "ast_sha256": "6fd0140fe6cfdba9ba9613bb9151ea073efc74124efc8e7110ef6e806e5da505"
+      },
+      "ExecEngine._row": {
+        "line": 638,
+        "end_line": 642,
+        "ast_sha256": "4f4c8601f98bf39f689376ae3e97685e2d41819fe89d5d52b02b58a5d2a7819b"
+      },
+      "ExecEngine.submit": {
+        "line": 644,
+        "end_line": 653,
+        "ast_sha256": "c0e30b07b546767acd7711dc617cfd7bfeff5bb8fa908b2ae5dea0be6797600d"
+      },
+      "ExecEngine._submit": {
+        "line": 655,
+        "end_line": 728,
+        "ast_sha256": "38ea98b1f0b3608e7c830abc6ee5da518b852b8c9c5bc0e44deed568c7930402"
+      },
+      "ExecEngine._finish_commit": {
+        "line": 730,
+        "end_line": 740,
+        "ast_sha256": "868c1ab4cd2f4ed1b3588fd6c71beb45a9fce38c06ff7dbd703ceb3f3d6d346b"
+      },
+      "ExecEngine._commit": {
+        "line": 742,
+        "end_line": 772,
+        "ast_sha256": "f891f6d657ee87f57a473b59aac5261f34a88e4aface4276515be3bbe6fc1dc9"
+      },
+      "ExecEngine._twap_port": {
+        "line": 774,
+        "end_line": 778,
+        "ast_sha256": "faa60fd69cc1c605d1fb6850213631c360c7c57612c40a54edc65d8fe38603fa"
+      },
+      "ExecEngine._schedule": {
+        "line": 780,
+        "end_line": 811,
+        "ast_sha256": "1b82884978119045b0afd543075c0a84173c15111a996fd4e19e4bb5f4a3d2c6"
+      },
+      "ExecEngine.dispatch_slice": {
+        "line": 813,
+        "end_line": 829,
+        "ast_sha256": "c8fa2d26b0139c55d23e362f46f3954806a25114cbaba73c302aa2ed12838ea6"
+      },
+      "ExecEngine._dispatch_slice": {
+        "line": 831,
+        "end_line": 884,
+        "ast_sha256": "7b74b37060983f5ee0a4f69341bf59cf8802b84c517b199c6832d5d6f821d4f7"
+      },
+      "ExecEngine._preconditions": {
+        "line": 886,
+        "end_line": 905,
+        "ast_sha256": "57f5481ca42b02eff165ffe25330e60f4a594ff68a2d02473f7a34e9b3e8b62a"
+      },
+      "ExecEngine._entry_request": {
+        "line": 907,
+        "end_line": 934,
+        "ast_sha256": "182d77ef7734dca7e1ab3a7da4d62408bc910310f2dd819ae0c1b47a0a25ac9c"
+      },
+      "ExecEngine._slice": {
+        "line": 936,
+        "end_line": 946,
+        "ast_sha256": "67d8db125f120473f99e38accb3bf0a33f67b74ceb02f03e44525ba1fa6a347b"
+      },
+      "ExecEngine._stored": {
+        "line": 948,
+        "end_line": 1025,
+        "ast_sha256": "6c22558c1085c6f57ca12f3e4f850c29f5860d595586f05678662d75ecb48d96"
+      },
+      "ExecEngine._handoff": {
+        "line": 1027,
+        "end_line": 1063,
+        "ast_sha256": "10af9560e781691c5d9c464c8ef457cdd2d76562d221d00098193dc8286930de"
+      },
+      "ExecEngine.resume": {
+        "line": 1065,
+        "end_line": 1083,
+        "ast_sha256": "def720fef627491cd8975c66a06f72c918e629f8f43161cb0e29a60b1fd310b1"
+      },
+      "ExecEngine._resume": {
+        "line": 1085,
+        "end_line": 1136,
+        "ast_sha256": "70e21b7b7c427fbe123a76be04c3dfbba9b1c9cedc64b5a784898179de1448b9"
+      },
+      "ExecEngine.resume_system": {
+        "line": 1138,
+        "end_line": 1147,
+        "ast_sha256": "e038ee739e3046ddfd1830938e65d420e615d52989619e0dcb9dacad2ce82bc3"
+      },
+      "ExecEngine._resume_system": {
+        "line": 1149,
+        "end_line": 1193,
+        "ast_sha256": "e6d7c69f4471d674a2ec52f1e1750df46eb435ca90d91281cc3ee5b9e61be9ef"
+      },
+      "ExecEngine.submit_system": {
+        "line": 1195,
+        "end_line": 1222,
+        "ast_sha256": "4db884b118fc26913e594e333ba29fca185fb1ae89e15f2f385d436da03ec896"
+      },
+      "ExecEngine._submit_system": {
+        "line": 1224,
+        "end_line": 1290,
+        "ast_sha256": "ac1df126bae1144fe80c43123b13c5815fe8c0ba39dd626b0a506d0ca53888f0"
+      },
+      "ExecEngine._system_record": {
+        "line": 1292,
+        "end_line": 1349,
+        "ast_sha256": "564b9b73ada2667183d7a8e6acd719e7e2a0909ed9d159e228cfdbafd517326f"
+      },
+      "ExecEngine._system_handoff": {
+        "line": 1351,
+        "end_line": 1390,
+        "ast_sha256": "bd83de414756edfe8c73d0f5140c14c1a6774680e8c92dfd98d46f1cb4e59696"
+      },
+      "ExecEngine._unknown": {
+        "line": 1392,
+        "end_line": 1395,
+        "ast_sha256": "f993b8ca82c136ae13ceaeb284ffc2fb4c276f986d9bea305e035243ac4a4f74"
+      },
+      "ExecEngine._settle_never_sent": {
+        "line": 1397,
+        "end_line": 1406,
+        "ast_sha256": "44ef9d9ca7d8146e5a2d939e2e77373822ab6dd00e05e6096e317d6a5b739157"
+      },
+      "ExecEngine._settle_observed": {
+        "line": 1408,
+        "end_line": 1433,
+        "ast_sha256": "8084c49ec8bd80efd7af69ff87881e1c3eab84ae53e30bd86e71ea6f39cd0d4f"
+      },
+      "ExecEngine._never_sent": {
+        "line": 1435,
+        "end_line": 1447,
+        "ast_sha256": "98d489cb05be7f637254296e9f12a00ca2c2c6ad72f3a1316924b9ba7cdb90ae"
+      },
+      "ExecEngine._observed": {
+        "line": 1449,
+        "end_line": 1483,
+        "ast_sha256": "51319712254220f11eda814dce6aacaa71b19d721f586d11f8c4771a61ed3aa9"
+      },
+      "_answered": {
+        "line": 1486,
+        "end_line": 1494,
+        "ast_sha256": "38ed1f1050018132a8a9d1e256de05e9922e519a9475167e30d36bded7438b13"
+      }
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "OmsRuntime.__init__": {
+        "line": 59,
+        "end_line": 89,
+        "ast_sha256": "ace5d37e51f64bf2a7ba639b45a2f14562d8c346c5e82b932259ed8e63de2d58"
+      },
+      "OmsRuntime._check": {
+        "line": 91,
+        "end_line": 130,
+        "ast_sha256": "1a589f72081acfa84f2a281e3c6cac7bf008d28bb7905629042cb5d007472364"
+      },
+      "OmsRuntime._check.verify": {
+        "line": 125,
+        "end_line": 128,
+        "ast_sha256": "6949b53905b4b6f34d40f1557e1a97dcab783406afad0fb2745f190187fcf4bf"
+      },
+      "OmsRuntime.oms": {
+        "line": 133,
+        "end_line": 136,
+        "ast_sha256": "77875759fcd13431d729cd624e8ac8a9ceb489c24e954a03dd71e84cb25ce087"
+      },
+      "OmsRuntime.publication": {
+        "line": 139,
+        "end_line": 142,
+        "ast_sha256": "51b36be2019146ada27c34deb67f875843720c9fe7b1a5964a998d05d238df52"
+      },
+      "OmsRuntime.acknowledge": {
+        "line": 144,
+        "end_line": 149,
+        "ast_sha256": "7020e9f28979470628c8fc982ed45b55b3ce273a7f986991ee3b6aea641f31ce"
+      },
+      "OmsRuntime.fill": {
+        "line": 151,
+        "end_line": 154,
+        "ast_sha256": "735be4eb830a84bfe41306fe844e2904fdc3f1e329f6736e0524b9389c56c8b3"
+      },
+      "OmsRuntime.outcome": {
+        "line": 156,
+        "end_line": 161,
+        "ast_sha256": "1c103166ecd2ee45853389ec580e149e64b3ed94092494b71f0851a91b50fc5f"
+      },
+      "OmsRuntime.close": {
+        "line": 163,
+        "end_line": 165,
+        "ast_sha256": "4a9df951706b942d6870a4ffa9c35d19f4ff2e3cf415e13b0217efbc2dfecac0"
+      },
+      "AsyncOmsRuntime.__init__": {
+        "line": 228,
+        "end_line": 280,
+        "ast_sha256": "b7a7301349fb2960d61a156ad1c930eb212757b2a50f8406ab706b7a2fdbb589"
+      },
+      "AsyncOmsRuntime._sample": {
+        "line": 282,
+        "end_line": 296,
+        "ast_sha256": "2fb537bf5fba652730af6ac1f70579e1a64e51356da151a4ae2e5d09fa23afbb"
+      },
+      "AsyncOmsRuntime._deadline": {
+        "line": 298,
+        "end_line": 299,
+        "ast_sha256": "531e2ad5feb6de5381ea735ac3190d34dce7e640d618b0bcbfb862c607e98f47"
+      },
+      "AsyncOmsRuntime._create_native": {
+        "line": 301,
+        "end_line": 311,
+        "ast_sha256": "f2e64a08ae31374daa0b189627afee6fb8bf8cc2e785da29bd190c78ead38e6b"
+      },
+      "AsyncOmsRuntime.borrowed_store": {
+        "line": 314,
+        "end_line": 315,
+        "ast_sha256": "32198c9126bd461c9ccaec4b3a2532576f375862c74fc253baeb3dfdad1fa150"
+      },
+      "AsyncOmsRuntime._financial_owner": {
+        "line": 317,
+        "end_line": 321,
+        "ast_sha256": "ceba580806dacef6fca9f9351ff9d264c1d9d0e3803e3253d2840c245c68a444"
+      },
+      "AsyncOmsRuntime._acknowledge": {
+        "line": 323,
+        "end_line": 343,
+        "ast_sha256": "67c58ced161e513797e1a704911dfff34fbe9d9f877a9a61a887947661d80ce4"
+      },
+      "AsyncOmsRuntime.start": {
+        "line": 345,
+        "end_line": 363,
+        "ast_sha256": "19a14595026089ea6bbf155a243716a2767a381e90c5d741f242ff0261d73b08"
+      },
+      "AsyncOmsRuntime.check_available": {
+        "line": 365,
+        "end_line": 415,
+        "ast_sha256": "6ac33b257988dd2c5644d075318b408c1ea18fc0688bb1c1417ef017b137140b"
+      },
+      "AsyncOmsRuntime.check_local_idle": {
+        "line": 417,
+        "end_line": 449,
+        "ast_sha256": "1003e4d695d753765b22585b60bba1a88a178b43353b7f9e3897ed835ea4fb7c"
+      },
+      "AsyncOmsRuntime._enter": {
+        "line": 451,
+        "end_line": 464,
+        "ast_sha256": "596f3fe368e5b33838d2e34a0800e4e558a6408954915e8093c41b9d264b9738"
+      },
+      "AsyncOmsRuntime.enter_primary": {
+        "line": 466,
+        "end_line": 477,
+        "ast_sha256": "f22c178fc4f9b8ca9b798a901f30ec89dc6ee172aa8b3a7dd78218553daf805a"
+      },
+      "AsyncOmsRuntime.enter_system": {
+        "line": 479,
+        "end_line": 483,
+        "ast_sha256": "ce684aabe6de1f182a30e48983d934ac39a654341b1fce62eb5ccfda7848e48b"
+      },
+      "AsyncOmsRuntime.leave": {
+        "line": 485,
+        "end_line": 507,
+        "ast_sha256": "3b5c9ee9ce498ea108597511f9b0066ba033a8e4ad705aabc661d6466a25dd56"
+      },
+      "AsyncOmsRuntime.task_engine": {
+        "line": 509,
+        "end_line": 521,
+        "ast_sha256": "9f08228c143ae5fed6ee5dc3cb3459d881cd753f07841d7115188e99aaeaea8d"
+      },
+      "AsyncOmsRuntime.native_composition": {
+        "line": 523,
+        "end_line": 529,
+        "ast_sha256": "7443429bf450f5934b427d454a51fa1ea183ed24639e24cae30bc15d513157c9"
+      },
+      "AsyncOmsRuntime._ports": {
+        "line": 532,
+        "end_line": 553,
+        "ast_sha256": "419cdf2ec2570b071c6157163f1b4e56e61c4d502f694b4ed8b503ade37222bd"
+      },
+      "AsyncOmsRuntime.seal_engines": {
+        "line": 555,
+        "end_line": 560,
+        "ast_sha256": "2cf04b2f44246f24d8719643a9de2a271cf11e2105d782894aba0fb50d93ea1e"
+      },
+      "AsyncOmsRuntime.bind_engine": {
+        "line": 562,
+        "end_line": 618,
+        "ast_sha256": "e3907b5a461e3775ed1d37f068e81bbe3ec330175bde813e87941ab6785a54ec"
+      },
+      "AsyncOmsRuntime._read_order": {
+        "line": 620,
+        "end_line": 641,
+        "ast_sha256": "a64f67e2534e5e3fbdd61cb2dd0ad6a548927c6bc9fb80334940db5a9b392f02"
+      },
+      "AsyncOmsRuntime._order": {
+        "line": 643,
+        "end_line": 656,
+        "ast_sha256": "a10791585e1e2d5ab08a3f5da49d4420757cc09ab5178138e47717de2a7261e2"
+      },
+      "AsyncOmsRuntime._check_system_methods": {
+        "line": 658,
+        "end_line": 663,
+        "ast_sha256": "bbd371518443c3f90e535ffe5bf7b3ebc688a51872ed2bb78710c7d408139050"
+      },
+      "AsyncOmsRuntime._check_system_ports": {
+        "line": 665,
+        "end_line": 697,
+        "ast_sha256": "ba7b71cf03cd0231f3b23bbbcd35bf2538daf59833f98a2f6d586a574a45980a"
+      },
+      "AsyncOmsRuntime._capture_system_call": {
+        "line": 699,
+        "end_line": 767,
+        "ast_sha256": "ec1f8b4596a9ea0c23a7f32676eea0b6579598ba60d569a74a8a5b73eec9baa4"
+      },
+      "AsyncOmsRuntime._run_system_call": {
+        "line": 769,
+        "end_line": 824,
+        "ast_sha256": "f8da46fdcfed3e26e94c43b448e8e541d8e3037bc4d7941711c9fd2ccbd6a857"
+      },
+      "AsyncOmsRuntime._system_primitive": {
+        "line": 826,
+        "end_line": 854,
+        "ast_sha256": "c8cb325fb8153fadc6ff3b8884945f9b4341d2d7566bef76ae044b5b39307e95"
+      },
+      "AsyncOmsRuntime.system_load_keys": {
+        "line": 856,
+        "end_line": 861,
+        "ast_sha256": "d8a5f3e0cba7f9a69ade48d21b614eccf21ce7a757f947293a06b2246b5a959f"
+      },
+      "AsyncOmsRuntime.system_record": {
+        "line": 863,
+        "end_line": 872,
+        "ast_sha256": "edc7538e856b520f05a6fb480174053e503828b2edf1135c69b89ebee4827f25"
+      },
+      "AsyncOmsRuntime.system_dispatch_state": {
+        "line": 874,
+        "end_line": 880,
+        "ast_sha256": "626b37c2bef761a351191b5eb1638002d115fc8367ff89be5bc5db9ec1a2a8ee"
+      },
+      "AsyncOmsRuntime.system_never_sent": {
+        "line": 882,
+        "end_line": 887,
+        "ast_sha256": "2a191e93c6edecdacc79adc77cd9e6e4ab42505f25f9b7fd1cefc111cec61698"
+      },
+      "AsyncOmsRuntime._claim_native": {
+        "line": 889,
+        "end_line": 914,
+        "ast_sha256": "64b3a5bd66f8534dadb0744e59c75b2340633faa404ff6593be2766d38f61a87"
+      },
+      "AsyncOmsRuntime.claim_sent_async": {
+        "line": 916,
+        "end_line": 948,
+        "ast_sha256": "334f5bfddc0b3048fa978f6e7abf86b50a582422ba98fe426eb57b854afe370b"
+      },
+      "AsyncOmsRuntime._record_actor": {
+        "line": 950,
+        "end_line": 954,
+        "ast_sha256": "8692e37bf25f95d51a1b5932ab85d026e922b5eb3820bff12537300626ec5f9e"
+      },
+      "AsyncOmsRuntime.never_sent": {
+        "line": 956,
+        "end_line": 977,
+        "ast_sha256": "a88586b6276c725c2fdc1969a4274d7f3edd4ef55f66dcad5a8ba90c0a9a9d94"
+      },
+      "AsyncOmsRuntime.observed": {
+        "line": 979,
+        "end_line": 1028,
+        "ast_sha256": "90033cc937f4f8ff2a03a967b06d706cce43a157deafe3903ca9cd4fb66d107b"
+      },
+      "AsyncOmsRuntime.acknowledge": {
+        "line": 1030,
+        "end_line": 1045,
+        "ast_sha256": "8846d32c51184eb6e60c71af873edb23d97cb21eaeeddf6c048be8070eef0356"
+      },
+      "AsyncOmsRuntime.outcome": {
+        "line": 1047,
+        "end_line": 1057,
+        "ast_sha256": "9a61d6be58b4a815119c9cac4fc85367a4033f48389a917a8eeca14c1996c846"
+      },
+      "AsyncOmsRuntime._reap": {
+        "line": 1059,
+        "end_line": 1091,
+        "ast_sha256": "2f9cd90338090ed39a8714b7b2ebd4346dde13c9075732bc02485d57b55c858c"
+      },
+      "AsyncOmsRuntime.reap": {
+        "line": 1093,
+        "end_line": 1098,
+        "ast_sha256": "195bf78d1d5ae980d5c91e407be4b8bf3fba8583e597fcdb07989c67561a22f9"
+      },
+      "AsyncOmsRuntime.physical_reaped": {
+        "line": 1101,
+        "end_line": 1109,
+        "ast_sha256": "aa817bc595d4c6a0472029ff5f65b088a96659ebd60610a45e4a7b218cebfa18"
+      },
+      "AsyncOmsRuntime.disposal_ready": {
+        "line": 1112,
+        "end_line": 1121,
+        "ast_sha256": "ef3c5680ae9f88a3869b0bba9ff2d74e5cb7ecdd572fa046f9f803136506b011"
+      },
+      "_observe_cleanup": {
+        "line": 1124,
+        "end_line": 1126,
+        "ast_sha256": "fb3421935bdc5fdf3f1bfba89a69e7dc2261dae09c816fb9f9c1c627d5b74a61"
+      },
+      "ExecutionInputs.create": {
+        "line": 1141,
+        "end_line": 1144,
+        "ast_sha256": "dcd94a9a7f75bcd4082c618e5e47db417dda92460433c067cb44567e87e0f34c"
+      },
+      "ExecutionInputs.bind": {
+        "line": 1146,
+        "end_line": 1160,
+        "ast_sha256": "21ea48ec7b32e55bc70ee8d8a186d2266a8ed6d74338169f22f816f02c43b53c"
+      },
+      "ExecutionFactory.create": {
+        "line": 1173,
+        "end_line": 1176,
+        "ast_sha256": "32e39b95159ea27e243a4b0bcf364b739c21cb88f0d1bc003658758d9028eb69"
+      },
+      "ExecutionFactory.bind": {
+        "line": 1178,
+        "end_line": 1182,
+        "ast_sha256": "52c708b8eeacc6730997848144342f44da4e9b84c78c298bb1406d89f987663c"
+      }
+    },
+    "src/trader/sys/service/order_records.py": {
+      "NativeOrderRecords.__init__": {
+        "line": 77,
+        "end_line": 172,
+        "ast_sha256": "7cb1c3086ca711fc8de80c46d36d054f8cea542c09ff262496e1d678760789bc"
+      },
+      "NativeOrderRecords._check_face": {
+        "line": 174,
+        "end_line": 214,
+        "ast_sha256": "e7b18ddbe7dea445d43708e224f1fee13fce4bd3490cb47e822ae72b15609936"
+      },
+      "NativeOrderRecords._check": {
+        "line": 216,
+        "end_line": 271,
+        "ast_sha256": "3dd1b8d8d02da6f97dc82e1ae39360cb4dbc0ee3ba6918333a4b92d1fff5fb02"
+      },
+      "NativeOrderRecords.bind_runtime": {
+        "line": 273,
+        "end_line": 320,
+        "ast_sha256": "f4510afcf105a5e19786ad3b15d0de9c7f3d28efab9d72a4c3c9cca7ab08ffd0"
+      },
+      "NativeOrderRecords.register_runtime_actor": {
+        "line": 322,
+        "end_line": 374,
+        "ast_sha256": "adbdfe5ee16b818b1c37dd29d748a7caa02b535ac64a61b7890a078637c14a27"
+      },
+      "NativeOrderRecords.check_engine": {
+        "line": 376,
+        "end_line": 390,
+        "ast_sha256": "9578c7ae5e85c87cc6bbb1bab861fc61556299e4db20757e4f7ca22d2cb459cd"
+      },
+      "NativeOrderRecords._task_actor": {
+        "line": 392,
+        "end_line": 398,
+        "ast_sha256": "f94bc9707baa5733f4606af576dfbf30d68d18a7574a78fbc467d5bb76551f0a"
+      },
+      "NativeOrderRecords.check_system_actor": {
+        "line": 400,
+        "end_line": 422,
+        "ast_sha256": "a1e324d46fe4d673bfccac13d6ed127ca07de1853b1e29852ec58af7938d5570"
+      },
+      "NativeOrderRecords._check_system_worker": {
+        "line": 424,
+        "end_line": 450,
+        "ast_sha256": "2266cbf70e9bc5279f1239413f55b2ca0d60c94f595f1af49a07dea03c51ff82"
+      },
+      "NativeOrderRecords.begin_recovery": {
+        "line": 452,
+        "end_line": 471,
+        "ast_sha256": "b3f455044e58f1044811be2c187cbcec4e34c8f078a080de715087ec1ddd29ef"
+      },
+      "NativeOrderRecords.owns_recovery": {
+        "line": 473,
+        "end_line": 489,
+        "ast_sha256": "f93bf62ce2b8edb226e094239da0af6d4c28db42e106146e534cee77eb456e9d"
+      },
+      "NativeOrderRecords.end_recovery": {
+        "line": 491,
+        "end_line": 512,
+        "ast_sha256": "3d866bb0437902efaf044ec452fe98bbbac280481f2a456f8a0f26248b8cf5c5"
+      },
+      "NativeOrderRecords._retire_recovery_after_reap": {
+        "line": 514,
+        "end_line": 529,
+        "ast_sha256": "5af9b153438226a253c4c0aa6d00a0b6e75b587e13587de98c50d3b9ce0d83d0"
+      },
+      "NativeOrderRecords.commit": {
+        "line": 531,
+        "end_line": 615,
+        "ast_sha256": "f0ee3e81b202ae420503802902c500c2ae7ad684d5be8dcf17c9addb09bcb60f"
+      },
+      "NativeOrderRecords.claim_sent_async": {
+        "line": 617,
+        "end_line": 622,
+        "ast_sha256": "6014ac2987e3555b749f005e8670c295884361022a1492a0298d6e3c79922ac7"
+      },
+      "NativeOrderRecords._check_read_worker": {
+        "line": 624,
+        "end_line": 643,
+        "ast_sha256": "9f5f9406584298f21c1820d28cbeeccfaaeab9c21b6d8ff762393af6c8bb8c96"
+      },
+      "NativeOrderRecords.order": {
+        "line": 645,
+        "end_line": 661,
+        "ast_sha256": "c02699cedb34b624a7de3d85a2075e8866dff41aa800f1ddad10a003bafc398e"
+      }
+    },
+    "tests/unit/service/test_system_startup_recovery.py": {
+      "_real_clock_risk": {
+        "line": 86,
+        "end_line": 105,
+        "ast_sha256": "48efa8f25f46597c3eca8f0b00f26a4975672d6de64d9ffa59b98ad897aa3dba"
+      },
+      "_native_system_actors": {
+        "line": 117,
+        "end_line": 210,
+        "ast_sha256": "0245da45370c2baf0dc8f78f7efb5e7052149df58872162c23e9975e6bfc9e7f"
+      },
+      "_native_system_actors.open_inputs": {
+        "line": 130,
+        "end_line": 182,
+        "ast_sha256": "370289c3e305ac3bf9774bb83286785f284c406c8e13a6e83496b7798a0695af"
+      },
+      "_native_system_actors.open_inputs.build": {
+        "line": 158,
+        "end_line": 180,
+        "ast_sha256": "6ec51335b9154c7c96a82d6c2faf2aa9ee3ef3fab6076cd1a157f14366e796d0"
+      },
+      "_cancel_record": {
+        "line": 213,
+        "end_line": 245,
+        "ast_sha256": "bfb1d7843c43d8d71453bb6dc71e0f477245132ea2bcc703d91c1e8df09238d3"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held": {
+        "line": 248,
+        "end_line": 393,
+        "ast_sha256": "37abad4345b6e3184826adea65c2f4ff166c38c6817a665c98b3d5ac61c6a338"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario": {
+        "line": 257,
+        "end_line": 391,
+        "ast_sha256": "d33c6caad708c9a830372f1f4bc0bc6835c6b1fbe9e44a882a5985215632837d"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.seed_history": {
+        "line": 268,
+        "end_line": 280,
+        "ast_sha256": "0bbe37c1e164aad4c7bf48a5f1e24105107f68bb953162dd3fc68ced737db9b4"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.seed_pending": {
+        "line": 282,
+        "end_line": 288,
+        "ast_sha256": "6cc03571278075f61cd5f3f9fc3a11caad26270bd1fefa02ff30a38b0d04b746"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.hold": {
+        "line": 320,
+        "end_line": 324,
+        "ast_sha256": "f3f39a07e922834042df1c9aba0826cf0c54df3bbe9da346b152736f212986db"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.emergency_release": {
+        "line": 326,
+        "end_line": 328,
+        "ast_sha256": "8015e3ab282ed660b9ce3d119079ea4a7d282583504027e0c650fd38494aa981"
+      },
+      "test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held.scenario.tick": {
+        "line": 330,
+        "end_line": 332,
+        "ast_sha256": "d1242174b6c0386b96ea6480f4c1d90f8204afcd10dc52e1a2cd8764f1f79179"
+      },
+      "_system_settings": {
+        "line": 396,
+        "end_line": 413,
+        "ast_sha256": "20d63c150c896e74d5a1b6c22a4f43db526821239431a94e315e313cc1e70769"
+      },
+      "test_actual_empty_system_scan_requires_the_registered_user_and_original_worker": {
+        "line": 416,
+        "end_line": 447,
+        "ast_sha256": "8f08a42af901d8a904c5d3db888b9421ad46bcbb3274a80a017ea8f2f39b399d"
+      },
+      "test_actual_empty_system_scan_requires_the_registered_user_and_original_worker.scenario": {
+        "line": 424,
+        "end_line": 445,
+        "ast_sha256": "2ab1118709e4726b7175788947dbb8a7357934275a1d847d1cb50a1a7f7e29c1"
+      },
+      "test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan": {
+        "line": 450,
+        "end_line": 489,
+        "ast_sha256": "c5346f6f3d13438f1f8be97c73d0e41b05495e30240c4769440484951fc6a109"
+      },
+      "test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan.scenario": {
+        "line": 458,
+        "end_line": 487,
+        "ast_sha256": "0de14a9765abbe86168ec0eb6490b132a2c77f1d242fe51b14117add619c8bf0"
+      },
+      "test_class_replaced_system_keys_after_real_enter_cannot_donate_an_empty_scan.scenario.fake_empty": {
+        "line": 466,
+        "end_line": 470,
+        "ast_sha256": "e05254c43d12197948659c143e8c853009d41f3aa446233c901da1a906523e44"
+      },
+      "test_actual_system_record_origin_rejects_copied_or_foreign_mutation_data": {
+        "line": 492,
+        "end_line": 541,
+        "ast_sha256": "a9d11ee48f39a58781a4fa79a25e60d63afaf6a94cf74fc9ad07a166398b2865"
+      },
+      "test_actual_system_record_origin_rejects_copied_or_foreign_mutation_data.scenario": {
+        "line": 500,
+        "end_line": 539,
+        "ast_sha256": "91eabb254fe94b6a22e28dfa9e22f2fa654ce7618c434755e6da143c94ca71b3"
+      },
+      "test_missing_completion_observation_never_reports_physical_never_sent_success": {
+        "line": 544,
+        "end_line": 599,
+        "ast_sha256": "78750fe534f5ce131f751812404586eb3298e03e55dbfdc5127bc3adcfa2e4fc"
+      },
+      "test_missing_completion_observation_never_reports_physical_never_sent_success.scenario": {
+        "line": 553,
+        "end_line": 597,
+        "ast_sha256": "ba30c1950ca37a2a9c0a5c9a0f0b43a7b2a3f0e65390fa8a4a3e12cfd8011da6"
+      },
+      "test_missing_completion_observation_never_reports_physical_never_sent_success.scenario.lose_observation": {
+        "line": 568,
+        "end_line": 572,
+        "ast_sha256": "ac3a87aaa67e3c24c8d66ddbcd611fa9fae38a674e2990539189aa98caa59208"
+      },
+      "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap": {
+        "line": 603,
+        "end_line": 711,
+        "ast_sha256": "a644e6f62aa8b500fd8957e9305978477a2f8ede533b69ecf6b1e7ddba8637d0"
+      },
+      "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap.scenario": {
+        "line": 615,
+        "end_line": 709,
+        "ast_sha256": "f21f211f3f3eee8205912ae4ea584cfeab0ca3ac89e8c0fe3dc79bd6df7dbbe9"
+      },
+      "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap.scenario.mutation": {
+        "line": 628,
+        "end_line": 638,
+        "ast_sha256": "58b08b25709e5d52d23ac49742039ca683db326fcecd1b5ee0787bae5a516d22"
+      },
+      "test_unobserved_actual_system_mutation_retains_original_resources_until_physical_reap.scenario.hold": {
+        "line": 644,
+        "end_line": 648,
+        "ast_sha256": "807eeb2d23a426c43ac541ee2aac6de6f91d2a6ebb7665300e1f9f74b784bbca"
+      }
+    }
+  }
+}

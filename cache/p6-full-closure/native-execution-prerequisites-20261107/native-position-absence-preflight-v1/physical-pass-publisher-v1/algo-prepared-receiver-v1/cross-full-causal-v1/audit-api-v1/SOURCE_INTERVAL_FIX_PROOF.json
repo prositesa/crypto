@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-07T23:04:37.314502+00:00",
+  "grade": "MEASURED_ORIGINAL_CAUSE_THEN_NARROW_SOURCE_REMEDY_NATIVE_AFTER_UNRUN",
+  "claim_head": "4eb3ab115008265ef2c3c3e687e5918361aed10f",
+  "original_cause_head": "71bf4e20ebc824eb096efe385b617094c4818561",
+  "original_cause_packet_sha256": "26532548f9f43da2bd184e4017922772fd470a3a7883c545f1746cc2a6281ff4",
+  "owner_release": "Root exact265325 ACK; own nested read query guard only and reserved57",
+  "source_path": "src/trader/store/repos/recon_runtime.py",
+  "before_sha256": "aef76a3c73e28c39e003600ccbd7be964cfa0f40c2e06cbb436deb978cdebd77",
+  "after_sha256": "7e316647337aec87ba9a136c940fc0d4c3b01a56d367ee4ae721f8079142da8d",
+  "whole_productmodule_inverse_ast_exact": true,
+  "inverse": "Remove ONLY the new unique interval-refusal If node in the original nested read For body. Complete product module AST then equals actual measured71bf.",
+  "guard_source": "if (\n                        type(data) is NativeAlgoChainCheckpoint\n                        and writer.query(\n                            \"SELECT seq FROM audit_log WHERE action=? \"\n                            \"AND seq>? ORDER BY seq LIMIT 1\",\n                            (\"reconciliation.native.full_pass\", data.source_read_sequence),\n                        )\n                        != markers\n                    ):\n                        raise RepositoryConflictError(\"RECON_ALGO_CHAIN_SOURCE_INTERVAL_CHANGED\")",
+  "query_sql_bytes_exact_to_original_bounded_marker_query": true,
+  "original_helpers_protocols_codecs_marker5_fields_effects_custody_unchanged": true,
+  "all87_test_bytes_exact": true,
+  "other_held_paths_sha256": {
+    "tests/unit/service/test_native_recon_algo_receiver.py": "af2a02d928ed8fe2111088c58d3ad4182f39ef10cf096f3d4f4cf7c6d8f23e02",
+    "src/trader/sys/service/recon_runtime.py": "432fbb66570cd5ff095bafae834d4ab4f6a2e0b2b52a6f3bbce124e2a3738fc1",
+    "src/trader/execution/protection.py": "f7d4ab2b6885a688a8fbcc2cd99378f0bcefb4f33b9a489b655e23cb1bf909a4"
+  },
+  "static_checks": {
+    "Ruff": "GREEN",
+    "format": "GREEN",
+    "strict_mypy": "GREEN",
+    "actual_tool_chunk": "3a6cc4",
+    "actual_combined_exit": 0
+  },
+  "author_preparation_refusals": [
+    "Combined patch verification refused before any edit on an incomplete AGENTS marker.",
+    "New guard formatting and long indented SQL literal fixed without changing SQL bytes.",
+    "Initial inverse helper incorrectly sought the If immediately in read.body; its actual immediate parent is the original For body. Narrow source inverse then qualified. No product/native failure inferred."
+  ],
+  "lesson57": "SAME actual fix; Root reserves57 and canonical56SYSTEM. Never overwrite canonical scanner51.",
+  "prior_native": "Official71bf RED1failed1passed: sameFULL positive PASSED, actual crossFULL acceptance measured; original evidence retained.",
+  "after_native": "UNRUN; clean current defaultPG +Root independent fixed-delta review required before actual pair -x.",
+  "other_acceptance": "Source/native87/H1-H5/allowner/STREAMboot/SYSTEM/FOLLOW/Rootcensus/factory/PAPER/full/phase5+6 OPEN."
+}

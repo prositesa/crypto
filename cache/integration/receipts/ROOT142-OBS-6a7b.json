@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-private-vault-migration-source",
+ "label": "ROOT142-OBS-6a7b",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT142-OBS-6a7b",
+  "--",
+  "tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin"
+ ],
+ "before": {
+  "utc": "2026-11-08T00:07:00Z",
+  "head": "6a7b771bcb8ac91d0c642a925f8c6f17a7b59189",
+  "tree": "c431ffa405e4188feaf7bd539caf0fb75c9d772a",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "5e7fe20d3075159c65b10adc42ea1269d98ca63e1ffaec83ff8c3041999b1e43"
+ },
+ "after": {
+  "utc": "2026-11-08T00:07:48Z",
+  "head": "6a7b771bcb8ac91d0c642a925f8c6f17a7b59189",
+  "tree": "c431ffa405e4188feaf7bd539caf0fb75c9d772a",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "5e7fe20d3075159c65b10adc42ea1269d98ca63e1ffaec83ff8c3041999b1e43"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin",
+  "RED ROOT142-OBS-6a7b: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

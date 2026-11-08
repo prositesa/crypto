@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery",
+ "label": "SYSTEM-ASYNC-ad51",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SYSTEM-ASYNC-ad51",
+  "--",
+  "-x",
+  "tests/unit/service/test_system_startup_recovery.py",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-07T22:55:19Z",
+  "head": "ad51c67390fad387d4077fd3e8e5b91029a3ffbd",
+  "tree": "cb8e5e2f0e6d2fc3835511394fb3ceece516663e",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2a611b8c86d62364a621d4ced6d7a0d6e32c7a41fccd1da5eaef25951e46c247"
+ },
+ "after": {
+  "utc": "2026-11-07T22:58:17Z",
+  "head": "ad51c67390fad387d4077fd3e8e5b91029a3ffbd",
+  "tree": "cb8e5e2f0e6d2fc3835511394fb3ceece516663e",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2a611b8c86d62364a621d4ced6d7a0d6e32c7a41fccd1da5eaef25951e46c247"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+  "RED SYSTEM-ASYNC-ad51: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

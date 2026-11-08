@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-image-input-identity",
+ "label": "ROOT136-ORACLES-a2a5",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT136-ORACLES-a2a5",
+  "--",
+  "tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact",
+  "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+  "tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit"
+ ],
+ "before": {
+  "utc": "2026-11-07T23:01:11Z",
+  "head": "a2a542c5199de14817a23c66b44c251c95f80b7f",
+  "tree": "17be21f15680a8f0930d67c80bf0bb751288a5c2",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "ad5b9b9cf5a7dabbd4765f27e5016f377318b67930d63d152208dbb0b9aafb30"
+ },
+ "after": {
+  "utc": "2026-11-07T23:01:54Z",
+  "head": "a2a542c5199de14817a23c66b44c251c95f80b7f",
+  "tree": "17be21f15680a8f0930d67c80bf0bb751288a5c2",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "ad5b9b9cf5a7dabbd4765f27e5016f377318b67930d63d152208dbb0b9aafb30"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT136-ORACLES-a2a5: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,114 @@
+{
+  "grade": "EXISTING_QUERY_SUPPLIER_ACTION_INTEGRATION_PRECISE_PROPOSAL_BEFORE_CODE",
+  "base": "d8628f1846e575566f3770a601e36cfd61bbf7f0",
+  "actual_cause_sha256": "3d1431dd385f556d4c2abd9f4cbf97579140b9e314c8e96987fda65dd9f88100",
+  "owner_inventory": {
+    "file": "OWNER_INV.json",
+    "sha256": "f221363744e659af2924f31ac2295fe36bb731c666e170af37377bf9129e3df8",
+    "actual_open_prs": 33,
+    "actual_open_registered_worktrees": 28,
+    "dirty_node_candidates": 0,
+    "unreadable_errors": 0,
+    "overlap": "24actualPRheads share SAME ownershipProjection AST422597a9; otheroldheads verifiablylackfile. No active registered tree modifiedfile. Root owns currentbroader mapper/supplier andmustrelease exactnodes; no otherbranch edit."
+  },
+  "exact_product_scope": {
+    "file": "src/trader/store/repos/execution.py",
+    "change_existing": [
+      "module imports for original closedDomain OrderEvidence/DispatchKey/note_payload +strict TypeAdapter and OrderEventRow/FillRow/read_events helpers if needed; noOMS import",
+      "_ownership_order_projection add keywordonly original writer/audit context defaultNone, narrowly recognize actual OMS_QUERY_ORDER_RECONCILED ONLY after native validation; alloldactions/originalcommonrow/economic-anchor behavior retained",
+      "_ownership_history pass its SAME real writer/verified Audit to original projection call; no verifiedhead/cache/history/event-query ordering orabsence/position change"
+    ],
+    "new": "One private _ownership_query_projection validator (and closed Domain codec constants), read-only originalStore causality. No readiness/callback/owner DTO, reducer replay, newWriter/pool/Query/exchange side effect.",
+    "other_products": "OMS._query_order_pending/_query_order_row/replace_pending/DbJournal.note_pending/Domainreducers, currentSource29fence/Storefirstreceive/absence/position and allRoot sideeffects unchanged."
+  },
+  "legitimate_original_grammar": {
+    "order_payload_exact_fields": [
+      "table",
+      "key",
+      "after",
+      "effect_hash",
+      "before_hash"
+    ],
+    "typed_after": "Original OrderRow.model_validate_json(canonical_json(after),strict=True), roundtripplain equality; tableorder/keyexactclient/effecthash and book originalchecks retained. Unknownextra fields refusedfornewaction.",
+    "original_context": "Actual queryorder audit row seq must be book=book, actor=prior.order.origin, component=execution.oms.query in SAME verified owned Writer/FULL read. No allowlist acceptancewithout actual native ctx/cause.",
+    "predecessor": "Require actualprior projectedOrderRow from sameoriginalhistory; seq strictlyadvances, row.revision=old+1, before_hash=effect_hash(old), originalkeyunchanged, ts_utc nonregressing. Use current strict materialized row/financial predecessor checks unchanged.",
+    "immutable_fields": [
+      "client_id",
+      "intent_id",
+      "algo_id",
+      "kind",
+      "side",
+      "order_type",
+      "tif",
+      "qty",
+      "price",
+      "trigger",
+      "reduce_only",
+      "close_position",
+      "origin",
+      "purpose",
+      "attempt",
+      "book",
+      "venue_id",
+      "venue",
+      "symbol",
+      "family",
+      "margin_asset",
+      "limit_set_hash",
+      "verdict_id",
+      "reservation_id",
+      "strategy_version_id",
+      "decision_id",
+      "live_stage",
+      "journal_source"
+    ],
+    "mutable_fields_only_original_updated_and_query_row": [
+      "state",
+      "pending_op",
+      "cum_qty",
+      "order_id",
+      "last_source",
+      "last_exchange_T",
+      "er",
+      "revision",
+      "ts_utc_ns",
+      "avg_price",
+      "terminal_unfilled_qty"
+    ],
+    "monotone_and_identity": "cum_qty >=old.cum_qty and <=unchangedknownqty; previouslyboundorder_id cannotchange, unbound maybindonlyoriginalQUERYsnapshotopaqueID. Existinglast_exchange_T cannotregress/disappear. last_source mayremainold (genuineuntimedQUERY aftertimedSTREAM) orbeQUERY, neverinventanother source. terminal_unfilled_qty exactqty-cum onlyforFILLED/CANCELED/EXPIRED/REJECTED asoriginal_query_order_row. State/PendingOp fromclosedDomainenums; do not duplicate/rewrite Domain state reducer or restrictunknown legitimate queryoutcome.",
+    "original_note_chain": "Original querybatch is contiguous DISPATCH_EVIDENCE ->zeroormore OMS_QUERY_FILL_RECORDED ->OMS_QUERY_ORDER_RECONCILED. Validate unique exact preceding original note ratherthan newest-event/CID/time fallback: closed3field note tableorder_event/after/effecthash; typedOrderEventRow physicalrow/audit-seq join, sourceQUERY/eventkindOrderEvidence, book/venue/segment/symbol/client/dk. Decode exact key+OrderEvidence canonicalnote using Domain codec andnote_payload, verify event_id/evidence_hash, bind actual DispatchRow key+scope/client/origin and strict serialized native record. No invented dk/slice/boot.",
+    "finite_read": "Use alreadyverified originalhistory event bounds or indexedseq backwalk over exact contiguous currentfill chunk to note; never scan allorder_event forlatest and never addunbounded per-query historyscan. No queryset/performance rewrite; actual wallclock/growth affectedcontrols required beforemerge.",
+    "fill_outbox_pairs": "For genuinefreshcumdelta require contiguous audited FillRow effects whose nested orderpayload equals EXACTcurrentclosed5field orderpayload, query_event_id/evidence_json bind exactoriginalnote, scopes/dispatch/fillkey/after/effecthash physicalFillRow.audit_seq join; one exactoriginal outbox perfillaudit with ORDER_PARTIAL_FILL/ORDER_FILLED payload and originalsequence. Sumunique freshfillqty exactlycumdelta, no repeatedtrade/foreignscope.",
+    "conditional_outcomes": "Originalterminal CANCELED/EXPIRED/REJECTED/UNKNOWN querypath closesdispatch then appends OMS_QUERY_OUTCOME_RECORDED/cause_event_id +pairedoutbox. Validate actualsamecause/beforeafter/nativerow/outbox whereoriginalproduceremits it; doNOT inventoutboxforgenuinezero-freshfill nonterminal metadata update (originalproducerhasnone). Exactbound outcome query fromsame alreadyverified batch/context, not newestrowfallback.",
+    "anchor": "Preserve originaleconomic-anchor rule foronlyrevision/time metadata equivalence; changed actualeconomic fields anchoratactualnewseq, nohistoricalabsence/flat-proof reset orborrowedanchor."
+  },
+  "proposed_test_scope": {
+    "preferred_whole_existing_file": "tests/unit/execution/test_ownership_supplier.py (Root-ownedsupplier; requiresexplicitrelease, nocurrentotherwriter)",
+    "fixtures": "Reuse actual nativeQuery OMS fixture/Writer/full/audit/outbox/financial state, no fakeowner/aliasaction or merely constructedRow asauthority. ExistingSourceadoptionpositive+earliest testunchanged.",
+    "healthy": [
+      "actualpartialQUERY withfreshfill andexactoutbox",
+      "actualfullQUERY completefill/dispatchOUTCOME",
+      "zero-new-fill nonterminal metadata update withoutinventedoutbox",
+      "actualterminalqueryoutcome withnativecause+outbox",
+      "unchangedexisting tx2/ACK/FILL/OUTCOME/ROW_INSERT/ROW_REPLACE projections andeconomic-anchor/cachedelta controls"
+    ],
+    "negative_matrix": [
+      "unknownaction evenwithvalidRow",
+      "newactionextra/missingpayloadfield",
+      "wrongkey/effecthash/beforehash",
+      "missingprior/revisiongap/nonadvancingseq/regressedUTC",
+      "eachimmutableidentity groupchanged",
+      "cumdecrease/overfill/boundopaqueorderIDswitch",
+      "foreignactor/book/component",
+      "missing/corrupt/duplicateoriginalDISPATCH_EVIDENCE",
+      "wrongqueryeventsource/eventhash/key/evidenceJSON/scope",
+      "physicaleventrow/dispatch mismatch",
+      "noncontiguousorforeignQueryfillchunk",
+      "fillkey/qty/row/effect/cause/orderpayload/outbox mismatch",
+      "terminaloutcome cause/outbox mismatch"
+    ],
+    "read_method": "Paramdeclared damage names (neverrequest), allnative auditedmalformedrecords individuallychanged, originalfinancial/norowsideeffects proveheld. PreserveoriginalpositiveRED1/0 andearliestUNRUN. No blindfullmodule replay."
+  },
+  "claim_and_gate": "AfterRoot preciseACK sourceBeforeCODE claim onSAME156, no134push/newbranch, measuredScope+ruleRootfreshnumber afterreservation; sourcefreeze/currentdefaultPG/newaffectedtests/H1-H5/perfgrowth andindependentbatchreview. First actualadoptionpositive mustpass beforerunning originalearliestcausal; no first-reception productchange beforeactualcause.",
+  "status": "PROPOSAL_ONLY_SOURCEd862FROZEN_NOEDIT; Rootreview required on exactgrammar/permittednodes, Sourcewhole/phaseallOPEN"
+}

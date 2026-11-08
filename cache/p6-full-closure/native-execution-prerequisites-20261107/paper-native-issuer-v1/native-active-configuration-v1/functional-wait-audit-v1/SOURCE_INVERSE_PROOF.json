@@ -1,0 +1,25 @@
+{
+  "base": "a25c2e964cfd72ffe35e6917df61bd7ee4cbbf76",
+  "all_original_named_nodes_inverse_exact": true,
+  "product_delta_empty": true,
+  "functional_cases": 5,
+  "settings_constructions": 6,
+  "expire500_preserved": true,
+  "diagnostic500_preserved": true,
+  "assertions_exact_except_approved_committed_wait_argument": true,
+  "no_function_move_clone": true,
+  "statics": "ruff/format/mypyPASS",
+  "preparation": "Initial inverse targeted firststatement rather than named Settings assignment for docstring-bearing cases; corrected selector only. Approved direct diagnostic optional kwarg narrow Ruff PT019/PT028 comments. Native collection UNRUN.",
+  "test_sha256": "961b825904fcf1298e8799b9a053b9a3511039266f6ee6c25322e7d412183570",
+  "selectors": [
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+    "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+    "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]"
+  ],
+  "literal_selector_ast_preflight": true,
+  "reserved_param_names_none": true,
+  "count": 5,
+  "pytest_default_keyword": "Explicit diagnostic override is a default-valued keyword excluded from normal fixture discovery; no declared parametrize or original assertions changed."
+}

@@ -1,0 +1,39 @@
+_order_projection(payload, action, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': '100.5', 'book': 'LIVE', ...}, 'before_hash': '2be69085277c4014...: 'a5d9354ed96b662d3609160a37789cb6feadbfcb7028a461bfca611fd87af0b6', 'key': ['entL00PX00DS7EDGXR5YZNP0AVDSVJG1'], ...}
+action = 'OMS_QUERY_ORDER_RECONCILED', book = <RiskBook.LIVE: 'LIVE'>
+sequence = 26
+previous = {'entL00PX00DS7EDGXR5YZNP0AVDSVJG1': (OrderRow(client_id='entL00PX00DS7EDGXR5YZNP0AVDSVJG1', intent_id='ti_21CNG6TWEPV...01JA0000000000000000000000', live_stage=None, journal_source='DB', revision=2, ts_utc_ns=1791619201000000000), 19, 19)}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        action: str,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        if action not in {
+            "ORDER_CREATED",
+            "ORDER_SENT_TO_GATE",
+            "ROW_INSERT",
+            "ROW_REPLACE",
+            "OMS_ORDER_ACKNOWLEDGED",
+            "OMS_ORDER_FILLED",
+            "OMS_ORDER_OUTCOME_STATE",
+        }:
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED
+
+src/trader/store/repos/execution.py:440: RepositoryConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 14.84s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T23:53:41.938756+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 206992, "steps": {"snapshot": {"exit": 0, "seconds": 107.1, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 17.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]", "kind": "failed", "fingerprint": "b41afb8a677ee54184dd47e457932b8dbc58c9f27ea99fa10851f6a5b885aeff", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once[False]
+RED SOURCE-QUERY-FIRST-d8628: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED d8628f184 SOURCE-QUERY-FIRST-d8628

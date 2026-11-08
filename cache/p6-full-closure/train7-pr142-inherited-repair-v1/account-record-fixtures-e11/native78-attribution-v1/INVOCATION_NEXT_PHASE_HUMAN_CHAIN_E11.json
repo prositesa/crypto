@@ -1,0 +1,19 @@
+{
+  "status": "NEW_SOURCE_PREFLIGHT_NEXT_PHASE_CAUSE_BEFORE_NATIVE",
+  "head": "25be9741003ba6ae77b8ce279823529b554823f3",
+  "cases": [
+    {
+      "name": "test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "synthetic_enabled_line": 204,
+      "actual_owned_runtime_line": 215
+    },
+    {
+      "name": "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+      "synthetic_enabled_line": 256,
+      "actual_owned_runtime_line": 270
+    }
+  ],
+  "cause": "After fixing earlierstrictjournal directory, bothsameoptedSTATUS invocation tests stillcall identical synthetic enabled(HUMAN a*64->b*64) before actual owned_runtime->SettingsFile.check, same exact fake-digest cause already measured in native loopback. This would reachsame originalbefore_sha guard; no productfix needed.",
+  "proposal": "Remove ONLY enabled(journal,clock) fromthese two ownedRuntime cases; actual StatusOwner.connect later performs genuine Admin provider enable with exact SettingsFile lineage. Allotherlegacy invocations/controls remain exact; originaldurablecontext/no debit/intent/once assertions unchanged.",
+  "limits": "Source-equivalent next-phase attribution, not a new native observation. CurrentPG25be mustterminal before anyHEAD change; Rootrelease and qualifiedcurrentprep needed. Do not knowingly dispatch25be fivecases beforeaddressingthisactualcallee path."
+}

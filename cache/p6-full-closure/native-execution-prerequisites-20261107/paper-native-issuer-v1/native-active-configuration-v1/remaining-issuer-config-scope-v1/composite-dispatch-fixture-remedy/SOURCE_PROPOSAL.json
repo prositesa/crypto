@@ -1,0 +1,30 @@
+{
+  "status": "READ_ONLY_PROPOSAL_WAIT_ROOT_ACK",
+  "base": "8d71e5a33f7a323ae6a65da563e6d033f329a314",
+  "mapped_sites4modules": [
+    {
+      "path": "tests/unit/risk/test_paper_native_issuer.py",
+      "node": "test_every_primary_slice_requires_its_own_original_plan",
+      "cases": 3,
+      "cause": "validLIVE make_record then replace scopePAPER leavesLIVE clientid; afteronlyclientid swap canonical_request/hash would also mismatch. Mustjointlyconstruct."
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_issuer.py",
+      "node": "_system_publication",
+      "consumed_by": [
+        "test_system_native_replay_keeps_sent_debt_and_refuses_never_sent_cleanup",
+        "test_native_order_replay_uses_original_evidence_and_independent_predecessor"
+      ],
+      "cause": "Current make_record(client_id=hardcodedPAPER) has defaultLIVE scope and refuses ALREADY at initialconstructor before laterreplace; sameclassdefect notyetexecuted."
+    },
+    {
+      "other3modules": "No DispatchRecord make_record calls or LIVE\u2192PAPER DispatchRecord replacements. Storetest PaperOrderRow paper-client is separate original DB-mirror DATA/validator, untouched. Other RiskRoot book replacements are not dispatch/client/wire structs."
+    }
+  ],
+  "proposed_test_only_helper": "NEW _paper_dispatch_record(*, purpose:DispatchPurpose=PRIMARY,slice_number:int=0,kind:OrderKind|None=ORDER)->DispatchRecord: template=make_record() valid LIVE DATA solely venue/segment/key; scope=VenueScope(PAPER,samevenue/segment); key=replace(template.key,purpose=actualpurpose,slice=actualslice); originalclient_id(key,ClientIdRole.ENT,BookLetter.PAPER,scope.segment,revision=0); return originalmake_record(scope=scope,key=key,client_id=generated,kind=kind). Original helper rewrites paired canonical_request.client_id AND SHA before original strict constructor; no hardcodedPprefix, no bypass. Original0revision/ENTrole retainedfixture semantics, no issuanceauthority.",
+  "callers": "Primarytest record=_paper_dispatch_record(slice_number=slice_number); Systemhelper record=_paper_dispatch_record(purpose=SETTING_LEVERAGE,kind=None). Original actual purpose/slice/intent/book values and allnegative/replay assertions unchanged.",
+  "source_contract_checked": "exec_journal._client_id +_request_binding compare originalrowbook/attempt/venue/segment/intent/client_id then canonicalrequestSHA; originalmake_record handles client/hashpair. Originalclient_id deterministic includes actualkey purpose/slice/revision/segment/book.",
+  "inverse": "Remove only new testDATAhelper andnewpublicfactoryimports; restore original DATA construction blocks in2nodes: WHOLEtestmoduleAST exact, allassertions exact/productexact. No productfunctionmove ordeepclone/catch.",
+  "remaining88": "Prior90first2 PASS retained (coincident originalmath+18field); nextfailed1+87unexecuted ONLY. Include3 sliceparams and2system consumers coherently, no8+2+5 replay.",
+  "native": "UNRUN"
+}

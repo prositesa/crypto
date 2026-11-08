@@ -1,0 +1,82 @@
+{
+  "status": "SOURCE_PREPARATION_ONLY_NATIVE_UNRUN_ROOT_REVIEW_REQUIRED",
+  "before": "770e660ba25854d874dc14fa327d490c4fa19147",
+  "source_files": {
+    "tests/integration/brain/test_core_runner_loopback.py": "aefc1d4df37f1d0be82bb8c40215268b29ced56745e338cc6e4b4dd6a6ca39c2",
+    "tests/unit/brain/test_invocation_runtime.py": "457b2be4708e51a1a882b3d4bfd2ea1abca83f7e1ca8f6d5aa3ed3bf632b540f",
+    "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+    "tests/unit/service/test_brain_account_status.py": "51ab9803cfd7a6ee88f5d90be3951a531f064226be9694b0569c1e58d0c3de65"
+  },
+  "comparisons": {
+    "tests/integration/brain/test_core_runner_loopback.py": {
+      "old_nodes": 23,
+      "exact": 22,
+      "changed": [
+        "core"
+      ],
+      "new": []
+    },
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "old_nodes": 12,
+      "exact": 8,
+      "changed": [
+        "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+        "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit.run",
+        "test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+        "test_production_context_is_fsynced_before_send_and_keeps_budget_rules.run"
+      ],
+      "new": []
+    },
+    "tests/unit/brain/test_admin.py": {
+      "old_nodes": 59,
+      "exact": 57,
+      "changed": [
+        "test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+        "test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund.run"
+      ],
+      "new": []
+    },
+    "tests/unit/service/test_brain_account_status.py": {
+      "old_nodes": 40,
+      "exact": 40,
+      "changed": [],
+      "new": [
+        "test_diagnostic_actual_signout_pending_refusal_origin",
+        "test_diagnostic_actual_signout_pending_refusal_origin.observe"
+      ]
+    }
+  },
+  "inverse_qualified": {
+    "core_whole_function_with_legacy_history_restored": true,
+    "two_invocation_whole_functions_after_location_and_synthetic_history_inverse": true,
+    "disable_whole_function_after_declared_earlier_refusal_and_strengthening_inverse": true,
+    "old_status_all_nodes_exact": true
+  },
+  "disable_new_strengthening_ast_sha256": [
+    "0e6b0197430cc4c607279bccd0540d824013fa66d177d59a686d8efcf81424a1",
+    "6a4b1214d2798c8a760d83c7e4a1bb64a6e5f211075ee8f39b8d8e79411275f2",
+    "4a6e6b0d7601d7c3b58f2915f664e7b775aa4bd43f080c41851b9a356efcfc1d",
+    "5055cdc6eb03bc8c1c41048b5af0b7f8367f06b231f0168330faa899468d1228",
+    "2d88c22509bea464fefca1aed40f3065fda4fdbb74682ff1523ffba93cae642e",
+    "6dd3ea159458bac7d44a75e26154a33d2529591e2c8b608a9d263607b9368abd",
+    "2f1354be1f7d53096f5ccc18770205539f483fc93477b79e39ea02bc39340210",
+    "847d35453fdda2666d1c9073aca6f9375437020d0917d221adce51327e505ba4",
+    "d0100feed95dab7e57ef6417098b2e13281401cc66cdb522798fd36da6649d88",
+    "3c450558d3c7f6020222f9dee2743eec504997f39b212a7cbc98b65d311316c6",
+    "2c0d026e471d4c28cbc18591f486e479ce537a652512232c6a2e00147fb440c0",
+    "7ad1719418e70dcd0b2728fbeb39defc21afa75cbe63019f0784ed4a5e88dc4a",
+    "9e444bf975a104851d561cd2bc28dcad0e745295b7b998b4f2c47142520f9185",
+    "82ed826237268025449f9879f0e51aa434ce997d75e50a64442a853f4895dd72"
+  ],
+  "actual_product_src_tree_unchanged": true,
+  "shared_status_helper_bytes_unchanged": true,
+  "original_fifth_case_unchanged": true,
+  "diagnostic_original_case_invocations": 1,
+  "diagnostic_fixed_source_map_sha256": "547338a13f5e54eb811a82c48d1e758758cc15cd39b9d8f27443e7adeac04ef9",
+  "diagnostic_safety": "Only fixed originalCodeObjects, bounded512 labels/events/lines +exceptionCLASS; no exceptioninstance/messages/args/frame locals/path/bytes; originalfailure propagates; priortrace restored finally; overflow UNKNOWN, no phase approval.",
+  "goal_changes": "Current real disable invalidates STATUS before downstream disabled guard. Exact SIGNED_IN_CONTEXT_REQUIRED refusal and durable disabled HUMAN/current settings/status-retirement/no-wire/no-extra-debit/no-refund asserted; historical downstream DISABLED-message goal is not falsely claimed reached.",
+  "fifth_masked_cause": "OPEN; Runtime ACCOUNT_CONTEXT_UNAVAILABLE also maps PENDING_OR_BROKEN. Actual revoke->state journal before prepare-HUMAN-tip is candidate only, observer must measure before any product fix.",
+  "preserved_evidence": "OriginalRouter84 +currenta2 Native78 RED5/73PASS/raw73208; prior385 qualifiedscope not replayed. OriginalARMControl500RED retained despite currentx86PASS.",
+  "superseded_25be": "PG GREEN188 and exactidentity retained STATIC_ONLY. No25be native; two additional same-helper fake HUMAN calls caught in sourcepreflight before dispatch. Old proof/freeze bytes retained as HISTORICAL_25BE files.",
+  "rule": "Existing lesson47 upstream DATA prerequisites/subject reach applies; no globalAGENTS/number edits."
+}

@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-07T22:59:37.222623+00:00",
+  "grade": "ACTUAL_ORIGINAL_NATIVE_CAUSE_MEASURED_BEFORE_REMEDY",
+  "source_head": "71bf4e20ebc824eb096efe385b617094c4818561",
+  "official_verdict": "RED",
+  "counts": {
+    "failed": 1,
+    "passed": 1
+  },
+  "positive_first_passed": "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+  "negative_failed": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval",
+  "raw_failure": "E               Failed: ORIGINAL_CROSS_FULL_CHAIN_REPLAY_ACCEPTED source=32 first_marker=33 cover=34 debt=35 second_marker=36 pass=1566aa5e93a334489ed61bb1c3d11a48d988b41c41d026ad185ce6cdd7b5cac3 before=03da88382d6e89ef995e16fe56eee05d1bbf8da1dadacd97f8566b0ab175f213 after=03da88382d6e89ef995e16fe56eee05d1bbf8da1dadacd97f8566b0ab175f213 returned=(('a4e4408cd929850168e20812f9f0323a775c0ae4237a21a2029b1e701983b80d', 35, 36),)",
+  "physical_sequences": {
+    "source_read": 32,
+    "source_first_FULL_marker": 33,
+    "chain_cover": 34,
+    "chain_debt": 35,
+    "chain_first_FULL_marker": 36
+  },
+  "expected": "Original chain replay must refuse earlier physicalFULL source origin even when pass hash and financial roots repeat; original sameFULL positive must remain passed.",
+  "actual": "_algo_pending_owned returned actual chain marker36 using authenticated source_read32 whose first marker33 belongs to preceding distinct physicalFULL. Native source/owner/transactions/codecs/financial/audit/outbox all genuine; no fixture/API failure.",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-CHILD-71bf-DE21.json",
+  "receipt_sha256": "1e08b39eea7383661b287343e37a836a715605c536426849a20f26aaa5d67bc7",
+  "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-CHILD-71bf-DE21\\run-0001\\pytest-A.log",
+  "raw_log_sha256": "1a4aece3294dbfc56dbbbd2fd7860d30579f67594b46c26ec48c84b958ce7360",
+  "summary": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-CHILD-71bf-DE21\\run-0001\\summary.json",
+  "summary_sha256": "098b33668354eb2d669ca93356deb1a60e44e861aa461e0ab1e5e7d740b40e23",
+  "summary_head_note": "Gate summary intrinsically says unknown; separate official receipt proves actual clean71bf before/after; no relabel.",
+  "current_pregate_receipt_sha256": "ab944e88c8c1dff728d259b072ee2ab55a46cee821ae34094d742f47de66467e",
+  "pair_result_sha256": "8608d98456ae350440b3fbc19eab6611d41d6e0527a7686b27f919569bf468f3",
+  "current_tool_and_plan_identity": "PROVEN_CLEAN_UNCHANGED_TOOL_AND_INPUTS",
+  "source_file_sha256": "aef76a3c73e28c39e003600ccbd7be964cfa0f40c2e06cbb436deb978cdebd77",
+  "receiver_before_ast_sha256": "36b475af6f61518e73fb67a4d1ce0a8f1daaa552496cda6b277e9c0f290bd3db",
+  "precise_proposed_remedy": {
+    "node": "trader.store.repos.recon_runtime.NativeReconRepository._algo_pending_owned.read after existing chain/source/outbox checks and first subsequent marker query",
+    "scope": "Only this existing owned Store consumer node; all87 test bytes and all other producer/helper/codec/source/Desk/reducer/functions unchanged.",
+    "delta": "For NativeAlgoChainCheckpoint ONLY, use same existing bounded SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1 with data.source_read_sequence. Require its exact seq-row list equals already validated markers for this pending chain; otherwise original RepositoryConflictError with new RECON_ALGO_CHAIN_SOURCE_INTERVAL_CHANGED. No helper signature/move, cache, marker field/hash rewrite, Source epoch/clock/CID/query/resend/debtclear authority.",
+    "reason": "Earlier existing _native_algo_source_marker authenticates source first marker33 and completeclosed5fields; actual pending validates first marker36 independently. Exact sequence equality joins those two actual sameFULL interval witnesses; hashes alone cannot.",
+    "healthy": "S<cover<debt<M in sameactualFULL yields identical source/chain marker M and remains valid; legacy single/group-v1 have no newcondition.",
+    "controls": "Reuse exact actual sameFULLpositive +crossFULL diagnostic after measuredremedy; no newduplicate selector/oracle relaxation. Additional original affected87/H1-H5/allowner/full/review still required."
+  },
+  "status": "NO_PRODUCT_REMEDY_YET; SOURCE/full/default/STREAMboot/SYSTEM/child/external effects and phase5+6 acceptance remainOPEN"
+}

@@ -1,0 +1,33 @@
+{
+  "grade": "COMPLETE_ORIGINAL_RECEIVER_MODULE_CURRENT_SOURCE_RED_NOT_PHASE_ACCEPTANCE",
+  "head": "ecb37b90aced5073879c9e0363824428fd0643e0",
+  "actual_aggregate_counts": {
+    "passed": 86,
+    "failed": 1,
+    "total_unique": 87,
+    "skipped": 0
+  },
+  "literalAST_expected_total": 87,
+  "all_unique_cases_accounted": true,
+  "qualified_native_inputs_identical": true,
+  "actual_pair": {
+    "label": "SOURCE-CHILD-FIX-ecb37-DE21",
+    "verdict": "GREEN",
+    "passed": 2,
+    "receipt_sha256": "73f61f7fc3ac96ef954e66c51f5b40e94faec9ec2176c8b3d2f483cdcbfdc400"
+  },
+  "actual_remaining": {
+    "label": "SOURCE-RECEIVER-REST-ecb37",
+    "verdict": "RED",
+    "passed": 84,
+    "failed": 1,
+    "deselected_exact_already_passed": 2,
+    "receipt_sha256": "c774ed8ad0f99febf6bf25026204931dd17194c93f42258952660d047bc31da0",
+    "failure_ids": [
+      "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority"
+    ]
+  },
+  "interval_fix": "BOUNDED_ACTUAL_COMPONENT_FIXED, original71bfRED1PASS1 and currentecb2PASS retained",
+  "class_capture_fence": "ACTUAL_CAUSE_MEASURED_OPEN; preciseunimplementedproposal class-capture-fence-v1/PROPOSAL.json SHAef533663",
+  "meaning": "All original runtime assertions held. RED cannot be relabelled frompasscount. This is one x86leg onactualsource only, not nativeARM/fullgate/wholeSource/root/boot/SYSTEM/FOLLOW/default/PAPER/phase5+6 acceptance."
+}

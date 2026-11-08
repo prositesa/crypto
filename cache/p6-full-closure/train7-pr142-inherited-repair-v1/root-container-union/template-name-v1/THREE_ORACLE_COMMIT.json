@@ -1,0 +1,23 @@
+{
+  "base": "0520c803b2d289e3ea9880eb580300aaf4205c5b",
+  "actual_native_before": "ROOT136-TEMPLATE-0520 cleanRED3/382PASS; originalfailureandrawretained",
+  "change": "Only3 exact dependent oracles; product/config/source/copy/runtime/filter/gate/legacy allbyteexact",
+  "whole_module_inverse": {
+    "tests/unit/deploy/test_container_checks.py": {
+      "inverse_whole_module_exact": true,
+      "sha256": "3a317dd4a541b3c10d24f40e045604245efcb84aab1a44ba081e9d780c974769"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "inverse_whole_module_exact": true,
+      "sha256": "9dd11090aa141689dd2421312791c7c86725849e11dd2ea5d7d5fd67e5383e0f"
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "inverse_whole_module_exact": true,
+      "sha256": "75a0c40b1b8f5dc641037ac7b9d35d9e4afb26046b0e7e0818169a900698067f"
+    }
+  },
+  "statics": "3py ruff/format/mypyGREEN",
+  "native_after": "UNRUN; do not replay382unchangedPASS. Original3failed/thenuncollectedaffected necessary only.",
+  "rule": "48 extended dependentliteral/COPY/doc oracle contract",
+  "head": "a2a542c5199de14817a23c66b44c251c95f80b7f"
+}

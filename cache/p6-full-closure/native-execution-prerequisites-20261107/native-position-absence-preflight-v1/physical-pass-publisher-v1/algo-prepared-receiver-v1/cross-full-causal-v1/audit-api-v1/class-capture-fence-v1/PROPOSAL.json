@@ -1,0 +1,76 @@
+{
+  "utc": "2026-11-07T23:19:39.464982+00:00",
+  "grade": "ACTUAL_ORIGINAL_SOURCE_CAPTURE_CLASS_FENCE_CAUSE_MEASURED_BEFORE_REMEDY",
+  "head": "ecb37b90aced5073879c9e0363824428fd0643e0",
+  "actual_verdict": "RED",
+  "actual_counts": {
+    "failed": 1,
+    "passed": 84,
+    "deselected": 2
+  },
+  "seconds": 83.1,
+  "aggregate_exact_same_head_87": {
+    "passed": 86,
+    "failed": 1
+  },
+  "failure": {
+    "id": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+    "kind": "failed",
+    "fingerprint": "37525cd94436e2ecd3115e811fce01c948039fb14027b0b85fb4dbdd4ee1e622",
+    "lines": [
+      "E                   Failed: DID NOT RAISE NativeReconHeldError"
+    ]
+  },
+  "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-RECEIVER-REST-ecb37.json",
+  "receipt_sha256": "c774ed8ad0f99febf6bf25026204931dd17194c93f42258952660d047bc31da0",
+  "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-RECEIVER-REST-ecb37\\run-0001\\pytest-A.log",
+  "raw_log_sha256": "1267a71c6742fde45930ebe1cff15885ed6ea74b37d813fa5dfd914d4885c883",
+  "whole_source_sha256": "432fbb66570cd5ff095bafae834d4ab4f6a2e0b2b52a6f3bbce124e2a3738fc1",
+  "original_check_ast_sha256": "0bd45f10cdf7533d070382aa8b89a3e2b513639609891c6f526060b2c95ad132",
+  "original_check_source": "def _check(self) -> None:\n        self._check_desks()\n        if self._closed:\n            raise NativeReconHeldError(\"RECON_NATIVE_SOURCE_CLOSED\")\n        if self._observation_failed:\n            raise NativeReconHeldError(\"RECON_NATIVE_READ_UNCONFIRMED\")\n        if self._checkpoint_failed:\n            raise NativeReconHeldError(\"RECON_PROTECTION_CHECKPOINT_UNCONFIRMED\")\n        if (\n            self._store.clock is not self._clock\n            or not native_method_matches(\n                self.capture_fills, self, NativeLocalStateSource.capture_fills\n            )\n            or not native_method_matches(\n                self.capture_pass, self, NativeLocalStateSource.capture_pass\n            )\n            or not native_method_matches(self.retire_pass, self, NativeLocalStateSource.retire_pass)\n            or not native_method_matches(\n                self._prepare_native_projection,\n                self,\n                NativeLocalStateSource._prepare_native_projection,\n            )\n            or not native_method_matches(\n                self._capture_guard_binding, self, NativeLocalStateSource._capture_guard_binding\n            )\n            or not native_method_matches(self._guard_work, self, NativeLocalStateSource._guard_work)\n            or not native_method_matches(\n                self._query_orders, self, NativeLocalStateSource._query_orders\n            )\n            or not native_method_matches(\n                self._flush_receptions_owned, self, NativeLocalStateSource._flush_receptions_owned\n            )\n            or not native_method_matches(\n                self._wait_receptions, self, NativeLocalStateSource._wait_receptions\n            )\n            or self._writer.clock is not self._clock\n            or self._store._core is not self._writer\n            or type(self._store.journal_timeout_ms) is not int\n            or self._store.journal_timeout_ms != self._budget\n            or self._financial.repository is not self._repository\n            or self._financial._store is not self._financial_store\n            or self._financial_store.owner is not self._writer\n            or self._repository.clock_source() is not self._clock_source\n            or self._clock_source._clock is not self._clock\n            or self._clock_source._repository is not self._repository\n            or self._clock_source._policy is not self._corrected_policy\n            or type(self._corrected_clock) is not RepositoryClock\n            or self._corrected_clock is not self._owned_corrected_clock\n            or self._corrected_clock._repository is not self._repository\n            or self._corrected_clock._clock is not self._clock\n            or not native_method_matches(\n                self._corrected_clock.now_utc_ns, self._corrected_clock, RepositoryClock.now_utc_ns\n            )\n            or self._machine.owner is not self._writer\n            or self._machine.clock is not self._clock\n            or self._machine.boot_id != self._boot_id\n            or not native_method_matches(\n                self._check_native_algo_selections, self, _NATIVE_ALGO_SELECTION_CHECK\n            )\n            or not native_method_matches(\n                self._capture_native_algo_children, self, _NATIVE_CHILD_CAPTURE\n            )\n            or not native_method_matches(\n                self._validate_native_algo_children, self, _NATIVE_CHILD_VALIDATE\n            )\n            or any(\n                not native_method_matches(getattr(self, method.__name__), self, method)\n                for method in (\n                    NativeLocalStateSource.publish_pass,\n                    NativeLocalStateSource.projection_facts,\n                    NativeLocalStateSource._verify_full_owner,\n                    NativeLocalStateSource._validate_full_pass,\n                    NativeLocalStateSource._publish_full_owned,\n                    NativeLocalStateSource._commit_full_owned,\n                    NativeLocalStateSource._recon_policy,\n                    NativeLocalStateSource._desk_images,\n                    NativeLocalStateSource._financial_frame,\n                    NativeLocalStateSource.corrected_utc_ns,\n                    NativeLocalStateSource.capture_clock_cut,\n                    NativeLocalStateSource._prepare_native_algo_batch,\n                    NativeLocalStateSource._complete_native_algo_publication,\n                    NativeLocalStateSource._validate_native_algo_commit,\n                    NativeLocalStateSource._collect_native_full_physical,\n                    NativeLocalStateSource._observe_native_algo_completion,\n                    NativeLocalStateSource._load_native_cover_census,\n                    NativeLocalStateSource._restore_native_covers,\n                    NativeLocalStateSource._validate_native_cover_restore,\n                    NativeLocalStateSource._native_cover_projection,\n                )\n            )\n        ):\n            raise NativeReconHeldError(\"RECON_NATIVE_BINDING_CHANGED\")\n        self._check_native_repository()\n\n        if self._recon is not None:\n            self._check_recon()\n        for desk in self._desks.values():\n            self._check_desk(bound=True, desk=desk)\n        jobs = self._jobs\n        if jobs is not self._owned_jobs:\n            raise NativeReconHeldError(\"RECON_NATIVE_JOB_OWNER_CHANGED\")\n        if jobs is not None:\n            if (\n                type(jobs) is not RetainedJob\n                or jobs._clock is not self._clock\n                or type(jobs._wait_ms) is not int\n                or jobs._wait_ms != self._report_wait_ms\n                or type(jobs._pool) is not ThreadPoolExecutor\n                or jobs._pool is not self._job_pool\n            ):\n                raise NativeReconHeldError(\"RECON_NATIVE_JOB_BINDING_CHANGED\")\n            for operation, original in (\n                (jobs.start, RetainedJob.start),\n                (jobs.collect, RetainedJob.collect),\n                (jobs._run, RetainedJob._run),\n                (jobs._collect, RetainedJob._collect),\n                (jobs.reap, RetainedJob.reap),\n            ):\n                if not native_method_matches(operation, jobs, original):\n                    raise NativeReconHeldError(\"RECON_NATIVE_JOB_OPERATION_CHANGED\")",
+  "original_constructor_ast_sha256": "ed20a793ed785d77fc6b478954a70692c378cf272df8bb6936b3b5fbb4b0a50c",
+  "original_causal_test_ast_sha256": "4a6d30410e14d32532bc4d6be8ee802739b9d9d3fe5b24b0e8d2f9e2e560a615",
+  "test_module_sha256": "af2a02d928ed8fe2111088c58d3ad4182f39ef10cf096f3d4f4cf7c6d8f23e02",
+  "actual_cause": "Original _check compares self.capture_fills.__func__ to current NativeLocalStateSource.capture_fills. A class swap replaces BOTH sides with the same substituted function, so the fence passes. Baseline originalcheck succeeds before swap; intended native control didnotraise afterswap; donor trap notcalled and no permission/root was requested.",
+  "native_source_class_lookups_in_original_check": [
+    "_capture_guard_binding",
+    "_collect_native_full_physical",
+    "_commit_full_owned",
+    "_complete_native_algo_publication",
+    "_desk_images",
+    "_financial_frame",
+    "_flush_receptions_owned",
+    "_guard_work",
+    "_load_native_cover_census",
+    "_native_cover_projection",
+    "_observe_native_algo_completion",
+    "_prepare_native_algo_batch",
+    "_prepare_native_projection",
+    "_publish_full_owned",
+    "_query_orders",
+    "_recon_policy",
+    "_restore_native_covers",
+    "_validate_full_pass",
+    "_validate_native_algo_commit",
+    "_validate_native_cover_restore",
+    "_verify_full_owner",
+    "_wait_receptions",
+    "capture_clock_cut",
+    "capture_fills",
+    "capture_pass",
+    "corrected_utc_ns",
+    "projection_facts",
+    "publish_pass",
+    "retire_pass"
+  ],
+  "precise_proposal": {
+    "change_node": "NativeLocalStateSource._check only capture_fills expected-function operand",
+    "add_node": "ONE private module-level _NATIVE_FILL_CAPTURE = NativeLocalStateSource.capture_fills alongside existing original _NATIVE_CHILD_CAPTURE/_NATIVE_ALGO_SELECTION_CHECK; frozen from actual original function definition at module initialization before any caller constructor/producer binding.",
+    "delta": "Replace ONLY expected NativeLocalStateSource.capture_fills with _NATIVE_FILL_CAPTURE in existing native_method_matches(self.capture_fills,self,expected). At genuine __init__ _check authenticates originalboundmethod against this originalfunction; preconstructor or laterclassswap refuses without invoking donatedcallback. No caller-supplied reference/newDTO/readinessflag/lateclass lookup.",
+    "preservation": "Original __init__ andcapture_fills and all other original Source checks/methods and Store/protection/test87 bytes exact. No methodmove/split, broadercatch, helperdispatch, runtimepermission/Clock/schema/FULL/financial/effect or lifecycle change. Other current class-reference operands remain unchanged outside actualmeasured selected scope.",
+    "healthy_subjects": "Reuse actual failed literal control +meaningfullyaffected original unchanged healthy native source/census/binding controls, Root exactselectors release before native. No blind87replay.",
+    "lesson": "Root reserve58+ after actual measured captured-function identity lesson; canonical56SYSTEM/57FULLjoin alreadyallocated."
+  },
+  "preparation_note": "Initial proposed evidence filename length272 exceeded Windows path boundary, filewasnotcreated. Same actual packet uses concise PROPOSAL.json length245 within SAMEcanonicalQ; no inventory/complete claim or sourcecode change.",
+  "status": "NO_PRODUCT_EDIT_YET; sourcefull/phase remainsRED; original before evidence and currentpair2PASS bothretained"
+}

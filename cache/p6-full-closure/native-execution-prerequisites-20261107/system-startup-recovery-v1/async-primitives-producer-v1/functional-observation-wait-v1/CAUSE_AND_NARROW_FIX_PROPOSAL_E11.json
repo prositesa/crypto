@@ -1,0 +1,49 @@
+{
+  "status": "SOURCE_AND_ACTUAL_NATIVE_FAILURE_ATTRIBUTION_TEST_FIX_PROPOSAL_ONLY",
+  "source": "ad51c67390fad387d4077fd3e8e5b91029a3ffbd",
+  "created_utc": "2026-11-07T23:03:43.316460+00:00",
+  "owner": "/root/e11_takeover readonly; Root author/dispatch",
+  "failure": "Official cleanRED1 at UNHELD baseline system_load_keys->_reads.collect TimeoutError; originalheld2s subject neverstarted; -x leaves sixnew+hardeningUNRUN",
+  "actual_selected_report_wait_ms": 8000,
+  "selection_trace": [
+    "Original test calls settings_at(no config rows)",
+    "settings_at returns load_settings(bootstrap)",
+    "load_settings rows default() ->build_settings defaults",
+    "EXEC_REPORT_WAIT_MS registereddefault8000 ->Settings.get ->AsyncOmsRuntime._wait_ms and SAME reads RetainedJob8000",
+    "system_load_keys captures _deadline sample+8000ms ->collect real asyncio timeout",
+    "Original synchronous019 baseline did not use this new outer observer; original Writer waits already30000ms"
+  ],
+  "separate_values": {
+    "product_report_default_ms": 8000,
+    "product_journal_default_ms": 500,
+    "fixture_Writer_functional_ms": 30000,
+    "existing_newcases_explicit_report_functional_ms": 30000,
+    "actual_held_Core_subject_watchdog_s": 2.0
+  },
+  "proposal": {
+    "edit_only": "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held settings assignment",
+    "before": "settings = settings_at(tmp_path / configuration)",
+    "after": "settings = _system_settings(tmp_path / configuration)",
+    "meaning": "Use alreadyexisting real registered ConfigRow loader helper default FUNCTIONAL30000 for functional observation; everyother test/body/20k/128batch/2s/foreign/finance/cleanup/Writer30k exact",
+    "not_authorized_here": "No productdefault/runtime/deadline/algorithm/rows/oracle relaxation or guessed performance patch",
+    "lesson": "When an original synchronous functional operation gains a bounded async observer, explicitly declare the functional observer setting too; a long Writer wait does not configure exec.report_wait_ms. Keep any time-budget subject and real product defaults unchanged."
+  },
+  "limits": [
+    "Attribution identifies actual implicit8s observer expiration, not exact CPU/fsync subphase or production throughput",
+    "30s fixture correction is not yet tested or claimed sufficient",
+    "Real product default8s/large-history startup/recovery and fullphase acceptance remain separate measured work; ControlFallback realdefault500 failure is separate"
+  ],
+  "hashes": {
+    "src/trader/config/keys.py": "9a9a03934bd83a889acf2f6837a93b3071a9d35c1ebde07312c8224a0216f7a8",
+    "tests/unit/service/test_app.py": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/sys/service/oms_runtime.py": "e00403cc4347fbfafe18c3d2d1d136d94fd037da3859237edad0bf86be7d77d8",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "tests/unit/service/test_system_startup_recovery.py": "b48ac3efa5153f288bcdcf3cd3fee1bf8546a00eb92394fb167abc658bf0d44b",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418"
+  },
+  "original_case_ast_sha256": "37abad4345b6e3184826adea65c2f4ff166c38c6817a665c98b3d5ac61c6a338",
+  "helper_ast_sha256": "20d63c150c896e74d5a1b6c22a4f43db526821239431a94e315e313cc1e70769",
+  "receipt_sha256": "1a0cb840b233fad34c3bb5104869320c179c119537d5c7b2ebe9ef1270a630db",
+  "raw_log_sha256": "ed928d4937112ea71e9a77d6ce8d42da11004097e6d8108dd9c2f9193b97fe59"
+}

@@ -1,0 +1,99 @@
+{
+  "status": "CLOSED0_NEW_TEMPLATE_SOURCE_ONLY_WITH_KNOWN_NATIVE_RED3_OPEN",
+  "created_utc": "2026-11-07T22:57:47.220104+00:00",
+  "reviewer": "/root/e11_takeover / nonauthor",
+  "before": "2ff9c85fa007bc357cde6cf58ac6457b8ba3d063",
+  "after": "0520c803b2d289e3ea9880eb580300aaf4205c5b",
+  "claim": "INDEPENDENT_TEMPLATE_REVIEW_E11_CLAIM.json",
+  "scope": "ONE new template-name delta only; original inherited142/136 integrated source review reused, no featureHEAD/HANDOFF/product mutation or native execution.",
+  "new_findings": [],
+  "new_source_delta_disposition": "CLOSED0_SOURCE_ONLY",
+  "author_proof_sha256": "c87c91d0e478bfe5c420b107afeb0b37ae13857fbbc7f84a77938490b151ee06",
+  "source_pins": {
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "deploy/router/.dockerignore": "5c400f29e7734a64d7eac956f40398d04f5baea265c7e749353cdb20f4e7ea44",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "scripts/container_checks.py": "352d4b0b6e1a7c578f6015f87714fd4e6075e93a71dc27e35a9df24423c4e132",
+    "tests/unit/deploy/test_entrypoint_static.py": "e8900722dc1e8637bc8bb0af619c8b72289d0d8150ad4f940713b18af48d7f47",
+    "tests/unit/deploy/test_image_context.py": "950b75797490db6512d805b699a2ec4e628f0b14fc60fac9f5874637001f7a74",
+    "tests/unit/deploy/test_wrappers_static.py": "e8217b60978a8cf1b22e4cb52123baf9187994c415a6e5c3329e52e037e79957",
+    "tests/unit/deploy/test_container_checks.py": "f9c73272bf3d32642fc142145e29d0f2937db0455311231c984c11afc0f9543b"
+  },
+  "qualified_template": {
+    "old": "deploy/router/bootstrap.toml",
+    "new": "deploy/router/bootstrap.example.toml",
+    "sha256": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+    "bytes": 475
+  },
+  "whole_module_inverse_ast_exact": {
+    "scripts/deploy/build_image_context.py": true,
+    "scripts/container_checks.py": true,
+    "tests/unit/deploy/test_container_checks.py": true,
+    "tests/unit/deploy/test_entrypoint_static.py": true,
+    "tests/unit/deploy/test_image_context.py": true,
+    "tests/unit/deploy/test_wrappers_static.py": true
+  },
+  "legacy_v1": {
+    "original13_tuple_exact": true,
+    "files": [
+      "deploy/router/Dockerfile",
+      "deploy/router/.dockerignore",
+      "deploy/router/entrypoint.sh",
+      "deploy/router/sshd_config",
+      "deploy/router/profile.sh",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/wrappers.sh",
+      "deploy/router/health.sh",
+      "deploy/router/bootstrap.toml",
+      "deploy/router/brain_spawn_helper.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_release.py"
+    ],
+    "meaning": "Historical V1 codec names retain original bootstrap.toml; qualified/current SOURCE_FILES keeps21 and only public-template source name changes. V2 still requires current source set/context and all original report checks."
+  },
+  "current_source_count": {
+    "before": 21,
+    "after": 21,
+    "meaning": "Known expected20 native test was already stale against before21; rename itself adds no source member."
+  },
+  "unchanged_filter_gate_and_provenance_files": {
+    "scripts/linux_gate.py": "836ad8190b16ffef49e30e7e69bd759558c1a7341c643129094af1bf0d8353f1",
+    "scripts/sync_state.py": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    ".gitignore": "7a82809071afb59ed7fe4957b4dc6f24ef7de7622426477962bf0979d03ea0e5",
+    "deploy/router/README.md": "7de2b6cec493f8b73d7609bf159f5b8bf534996df896f1a5963c4c7ace3c1810",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+  },
+  "useful_review_conclusions": [
+    "Original tracked public template bytes survive exact rename; Docker COPY still installs same bytes/mode to /etc/trader/bootstrap.toml. Runtime configuration path/semantics unchanged.",
+    "Default-deny Docker allowlist and explicit closed context ROUTER_FILES select only new public filename; original context pin/lock/wheel/source census/no-extra-file and digest logic unchanged by whole-module inverse.",
+    "Current BAKED_FILES and SOURCE_FILES name new source consistently. Legacy V1 independently captures exact original13 rather than deriving historical codec names from changed current tuple; all V2/report/context validation outside exact name/predicate substitution is AST exact.",
+    "All four affected test module changes invert exactly to originals by source-name substitution or explicit legacy13 reference. Original negative/refusal/assertion bodies remain unchanged. Secret filters/gate code are byte-exact; this review never reads actual credentials or proposes exclusions.",
+    "Previous Recon fixed142 source review is reused, not replayed. Actual ordinary dependency770 is ancestor of2ff, and reviewed fixed142fbc is ancestor of770; no merge-ready/whole native upgrade follows from ancestry or this source review."
+  ],
+  "known_required_native_failures": {
+    "status": "OPEN_ROOT_OWNED_MEASURED_BEFORE_ORACLE_REPAIR",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT136-TEMPLATE-0520.json",
+    "sha256": "14291e58c926a78ebb31bf7ccba2ebd4874acfc2453fd1351f6d28d8185b8138",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "reported_pytest_outcome": "3failed/382passed (Root official raw summary); judge result line retains4finding aggregation",
+    "selectors": [
+      "test_manifest_detects_changed_source_and_changed_build_artifact",
+      "test_image_identities_groups_directory_modes_and_closed_build_context",
+      "test_documentation_keeps_c3_and_unimplemented_runtime_explicit"
+    ],
+    "measured_causes": [
+      "Current21 manifest pins vs stale expected20 (before source already21)",
+      "Actual SafeBox COPY includes original safebox.lock plus wheel glob; old strict expected list only has wheels",
+      "Current README0.2.1 says image source not built/accepted, while old documentation test requires removed literal No new image build"
+    ],
+    "limits": "Root owns exact measured oracle/source attribution repair; no guard/budget/filter/secret policy weakening and no full replay. Native result remains RED; no merge ACK."
+  },
+  "remaining": [
+    "Root exact3 measured stale-oracle repair and narrow fixed-delta qualification",
+    "failed+genuinely affected current clean native scope/all required authoritative acceptance",
+    "No IMAGE build, router source/release/deploy, original global C3, full136/142 or phase5/6 closure inferred"
+  ]
+}

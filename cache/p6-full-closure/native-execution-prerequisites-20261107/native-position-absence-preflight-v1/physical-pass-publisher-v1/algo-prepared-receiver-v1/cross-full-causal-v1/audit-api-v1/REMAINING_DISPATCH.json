@@ -1,0 +1,48 @@
+{
+  "utc": "2026-11-07T23:13:46.847103+00:00",
+  "root_release": "Remaining actual receiver suite, same frozenecb; original assertions retained, exclude exactly2actual qualified passes; one x86 native slot.",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-RECEIVER-REST-ecb37",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-RECEIVER-REST-ecb37",
+    "--",
+    "tests/unit/service/test_native_recon_algo_receiver.py",
+    "--deselect",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+    "--deselect",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+  ],
+  "before": {
+    "head": "ecb37b90aced5073879c9e0363824428fd0643e0",
+    "tree": "ef33df37d4b3a0f0c40dc6342cea8a9df457ed6e",
+    "index_sha256": "a3d64c597428934a11c572d0650e3d78a0f1c404d659723ce44d7dfcc37f6283",
+    "status": "",
+    "merge_base": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+    "tool_sha256": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+    "runner_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+    "plans": {
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "requested_module": "tests/unit/service/test_native_recon_algo_receiver.py",
+  "qualified_exact_deselections": [
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+  ],
+  "literal_ast_total": 87,
+  "literal_expected_remaining": 85,
+  "count_grade": "AST expectation only; actual pytest counts required after execution.",
+  "current_pregate_receipt_sha256": "d1dfb079a459d570980a71e99c769211a66e023bf6df2b296be58407bdfeb2e1",
+  "qualified_pair_result_sha256": "e59866783e80d134d9b8862f81525378cc78894f61d9fc680c7bba846dd97100",
+  "fixed_delta_review_sha256": "17cec096b155a4e75f7ef7af27c8713ef3d3507731ba2d6f5763193a510b8054"
+}

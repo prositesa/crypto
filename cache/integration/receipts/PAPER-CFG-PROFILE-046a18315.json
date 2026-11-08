@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-issuer",
+ "label": "PAPER-CFG-PROFILE-046a18315",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-CFG-PROFILE-046a18315",
+  "--",
+  "--capture=tee-sys",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile"
+ ],
+ "before": {
+  "utc": "2026-11-07T22:52:59Z",
+  "head": "046a1831509fad3f7fd0a553b8ac4509db03e62b",
+  "tree": "15ee081553f7ce2ec28722acf85f5924dfbc4875",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "db7dcec2cf89f107dd24d9ee25f57d356de59ada6a227a7333da4d00f47de0c8"
+ },
+ "after": {
+  "utc": "2026-11-07T22:54:05Z",
+  "head": "046a1831509fad3f7fd0a553b8ac4509db03e62b",
+  "tree": "15ee081553f7ce2ec28722acf85f5924dfbc4875",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "db7dcec2cf89f107dd24d9ee25f57d356de59ada6a227a7333da4d00f47de0c8"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+  "RED PAPER-CFG-PROFILE-046a18315: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

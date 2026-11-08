@@ -244,6 +244,10 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                                 monotonic_after_ns=bracket.monotonic_after_ns,
                             )
                             again = source._bundle.repository.clock_source().capture()
+                            market = before_root.market
+                            instrument = (
+                                None if market is None else market.observations.instruments.get(BTC)
+                            )
                             diagnostics = {
                                 "sample_count": len(held.snapshot.samples),
                                 "invalidated": held.snapshot.invalidated,
@@ -262,6 +266,22 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                                 "policies_equal": held.snapshot.policy == again.snapshot.policy,
                                 "clock_sync": asdict(runtime.hub._clock_sync.counters),
                                 "time_requests": len(rig.futures.requests_for("/fapi/v1/time")),
+                                "wanted_mark_connection": None
+                                if instrument is None
+                                else instrument.mark_connection,
+                                "published_connections": {}
+                                if market is None
+                                else {
+                                    name: {
+                                        "generation": row.generation,
+                                        "phase": row.facts.phase.value,
+                                    }
+                                    for name, row in market.observations.connections.items()
+                                },
+                                "supervisor_connections": {
+                                    name: facts.phase.value
+                                    for name, facts in runtime.hub._supervisor.link_facts().items()
+                                },
                             }
                             raise AssertionError(
                                 f"original funding pair never became available: {last}; "

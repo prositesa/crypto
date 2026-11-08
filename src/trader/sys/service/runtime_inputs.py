@@ -58,6 +58,7 @@ from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
+from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
@@ -141,6 +142,24 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
+
+
+def _check_native_operating_reader(
+    reader: OperatingReader | None, hub: MarketHub, clock: Clock, repository: object
+) -> None:
+    if reader is None:
+        return
+    if type(reader) is not NativeOperatingReader:
+        raise TypeError("NATIVE_OPERATING_READER_REQUIRED")
+    if (
+        reader.hub is not hub
+        or reader.clock is not clock
+        or reader.repository is not repository
+        or type(reader._owned) is not RepositoryClock
+        or reader._owned._repository is not repository
+        or reader._owned._clock is not clock
+    ):
+        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1025,6 +1044,7 @@ class RuntimeInputs:
         financial = bundle.financial
         if type(financial) is not DurableRiskPublication:
             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
+        _check_native_operating_reader(operating, hub, store.clock, financial.repository)
         self.financial, self.registry = financial, registry
         if configuration is not None and (
             type(configuration) is not NativeRuntimeConfiguration

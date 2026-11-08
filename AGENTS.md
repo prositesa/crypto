@@ -650,6 +650,13 @@ they stay where Claude Code keeps them and on claude.ai.
   the defining snapshot rather than ignoring added fields or weakening callable/MRO guards.
   Retain the failed diagnostic and retry only the concretely affected scope.
 
+- Restore inherited metaclass attributes through their original type descriptor/value in finally.
+  pytest.monkeypatch snapshots the class dictionary and may try deleting __bases__; a failed
+  fixture restore poisons later tests and must be repaired without changing product guards.
+- Functional live-clock setup respects the original whole-predecessor CAS. Quiesce only synthetic
+  peer DATA and observe actual publication stability; retry only the original stale result within
+  the functional driver bound, never count it as an installed sample or relax the product clock.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

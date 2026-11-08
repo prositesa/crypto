@@ -63,6 +63,7 @@ from trader_domain.risk_records import (
     RiskCheckRecord,
     canonical_json,
     content_hash,
+    plain,
     plain_object,
 )
 from trader_domain.risk_reservations import (
@@ -745,7 +746,7 @@ def _ownership_query_projection(  # noqa: C901, PLR0912, PLR0915 -- Keep the com
             or body["order"] != payload
             or body["effects"]
             != [
-                {"kind": "PROTECT_FILL", "quantity": plain_object(fill.qty)},
+                {"kind": "PROTECT_FILL", "quantity": plain(fill.qty)},
                 {"kind": "VERIFY_ORDER", "quantity": None},
             ]
         ):
@@ -803,7 +804,9 @@ def _ownership_query_projection(  # noqa: C901, PLR0912, PLR0915 -- Keep the com
         effects = TypeAdapter(tuple[OrderEffect, ...]).validate_json(
             canonical_json(outcome["effects"]), strict=True
         )
-        if plain_object(effects) != outcome["effects"]:
+        if [
+            {"kind": effect.kind.value, "quantity": plain(effect.quantity)} for effect in effects
+        ] != outcome["effects"]:
             raise RepositoryConflictError("OWNERSHIP_QUERY_OUTCOME_EFFECTS_CHANGED")
         outbox(following, outcome, kinds[row.state])
 

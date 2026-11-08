@@ -374,6 +374,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Media-fault fixtures first prove the original append-only trigger refuses the mutation; use the
   existing test-only corruption pattern and restore its exact captured definition before observing
   the consumer. A trigger/setup refusal is not evidence that the intended consumer rejected damage.
+  Read the original producer's value codec before comparing payloads: object-only wrappers reject
+  scalar quantities and effect lists. Serialize each actual dataclass effect through its original
+  closed field expression; preserving an object wrapper or traversing an unsupported dataclass is
+  not a valid shape correction.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

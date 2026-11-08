@@ -563,6 +563,7 @@ they stay where Claude Code keeps them and on claude.ai.
   Missing composition code is implementation debt, not a new user decision. Never require a new
   manual setup or real deposit for PAPER when existing policy already delegates its configuration;
   preserve approved limits, actual market facts and separate LIVE authorization.
+  Funding-source preparation: runtime dataclass annotations need runtime imports (not a TYPE_CHECKING-only protocol). Run strict Ruff/format/mypy before native; type hostile constructor dictionaries explicitly and assert actual model fields, never the truthiness of a data object. Resolve source paths before reading and put quote-sensitive multiline preparation in a script file. Sample rolling-quota time in the admission lock so real callers cannot reverse chronology by lock acquisition order.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

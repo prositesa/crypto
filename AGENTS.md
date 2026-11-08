@@ -693,3 +693,13 @@ H1 reservation/event retains an existing trade_ref. Validate record book/key/
 client/request/event hashes, and let the unchanged original H1 transition check
 trade_ref against the original reservation spec. Never invent record trade_id as
 an extra authority join or manufacture an approved ADD context to test that join.
+
+Nested metadata holders need their own defining class/binding fence before their
+owned construction, fields or equality. A parent's surface does not cover a
+nested holder. Pin inherited/absent hash/equality slots for new weak-key holders
+and check the fixed class before weak-registry lookup, then retain the separate
+issued-origin/identity checks before any supplied field or callback. Never let a
+class-binding replacement select a constructor merely because original class
+slots remained unchanged. Authenticate a prepared argument with its original
+closed capture FIRST; annotations and supplied methods/properties are not origin.
+Definition-only getter0/constructor0 tests do not prove an operational publication.

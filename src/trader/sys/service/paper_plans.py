@@ -40,6 +40,7 @@ from trader.risk.paper_prepared import (
     _ENTRY_PLAN_METADATA_CHECK,
     _complete_paper_entry_plan_metadata,
     _EngineMetadata,
+    _entry_plan_data_type,
     _EntryPlanData,
     _runtime_storage,
     _RuntimeMetadata,
@@ -736,7 +737,7 @@ _ENTRY_STAGES: weakref.WeakKeyDictionary[
     _NativePaperEntryStage,
     tuple[NativePaperPlans, _Owners, _Final, weakref.ReferenceType[asyncio.Task[object]], int],
 ] = weakref.WeakKeyDictionary()
-_ENTRY_STAGE_SURFACE = _surface(_NativePaperEntryStage)
+_ENTRY_STAGE_SURFACE = _surface(_NativePaperEntryStage, ("__hash__", "__eq__"))
 
 
 def _take_native_paper_entry_stage(
@@ -768,7 +769,8 @@ def _take_native_paper_entry_stage(
     payload = original(plans, engine, approval, record)
     if payload != final.payload:
         raise NativePaperPlanUnavailableError("PAPER_ENTRY_FINAL_STAGE_CHANGED")
-    stage = _NativePaperEntryStage(
+    stage_type = _entry_stage_type()
+    stage = stage_type(
         plans, owner, final, weakref.ref(task), min(final.planned.deadline_ns, deadline_ns)
     )
     _ENTRY_STAGES[stage] = (plans, owner, final, stage.task, stage.deadline_ns)
@@ -780,8 +782,8 @@ def _check_native_paper_entry_stage(stage: object, *, caller: bool) -> _EntryPla
     if metadata is None:
         raise NativePaperPlanUnavailableError("PAPER_ENTRY_CANONICAL_STAGE_DEFINITION_REQUIRED")
     _ENTRY_PLAN_METADATA_CHECK(metadata)
-    _ENTRY_STAGE_SURFACE.check()
-    if type(stage) is not _NativePaperEntryStage or stage not in _ENTRY_STAGES:
+    stage_type = _entry_stage_type()
+    if type(stage) is not stage_type or stage not in _ENTRY_STAGES:
         raise NativePaperPlanUnavailableError("PAPER_ENTRY_UNISSUED_FINAL_STAGE")
     original = _ENTRY_STAGES[stage]
     if any(
@@ -810,7 +812,8 @@ def _check_native_paper_entry_stage(stage: object, *, caller: bool) -> _EntryPla
             raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_TASK_REQUIRED")
         _check_owners(owner)
         _current_plan(owner, final.planned)
-    return _EntryPlanData(
+    data_type = _entry_plan_data_type()
+    return data_type(
         owner.repository,
         owner.risk,
         owner.runtime,
@@ -841,3 +844,10 @@ def _check_native_paper_entry_stage(stage: object, *, caller: bool) -> _EntryPla
 _NATIVE_PAPER_ENTRY_STAGE_METADATA = (
     _complete_paper_entry_plan_metadata() if __name__ == "trader.sys.service.paper_plans" else None
 )
+
+
+def _entry_stage_type() -> type[_NativePaperEntryStage]:
+    _ENTRY_STAGE_SURFACE.check()
+    if _NativePaperEntryStage is not _ENTRY_STAGE_SURFACE.cls:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_STAGE_DEFINITION_REQUIRED")
+    return _NativePaperEntryStage

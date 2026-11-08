@@ -149,6 +149,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Run third-party static tools with the existing locked project venv interpreter, not the bare
+  system Python. A missing tool module is preparation failure, not a product/test failure; preserve
+  it, switch to the already installed project tool, and never install a second environment to hide it.
+
 - Before comparing an audit prefix across a fixture close/reopen, trace the original startup
   writes. Preserve the original prefix sequence and row hash, then require the exact documented
   suffix count, original action, owner, previous hash and measured payload. Never ignore new

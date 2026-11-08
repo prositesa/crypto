@@ -1745,3 +1745,485 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                     assert owner.disposal_ready
 
         asyncio.run(scenario())
+
+
+def test_actual_source_close_adopts_system_fills_from_two_physical_full_intervals_once(  # noqa: C901, PLR0915 -- Keep actual historical producer, Source passes, private facts and physical custody in one lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual partial financial FULL precedes a later flat close; not LIVE readiness.
+
+    The synthetic peer supplies ordinary private-read business facts. No Source
+    result, plan origin, Cover, TradeRow, signing answer or readiness is donated.
+    """
+    from decimal import Decimal  # noqa: PLC0415
+
+    from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+    from trader.adapters.base.sbox_verbs import SboxGateReader, read_request_body  # noqa: PLC0415
+    from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: PLC0415
+    from trader.execution.protection import CloseRole  # noqa: PLC0415
+    from trader.store.repos.base import load_row  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+    from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+    from trader_domain.exchange_models import OrderKind, Side  # noqa: PLC0415
+    from trader_domain.exec_machine import TradeState  # noqa: PLC0415
+    from trader_domain.guard_wire import MarginMode, WriteRequest, decode  # noqa: PLC0415
+
+    with _historical_system_receiver(tmp_path, monkeypatch) as (world, history):
+        store, inputs = world.risk.runtime, world.inputs
+        writer_owner = store.core_writer
+        assert store.clock is history.clock
+        clock = history.clock
+        record = history.record
+        assert record.client_id is not None
+        assert record.quantity is not None
+        assert record.side is not None
+        price = history.world.intents[0].entry_price
+        assert price is not None
+        entry_wire = decode(WriteRequest, record.canonical_request)
+        entry_envelope = entry_wire.envelope
+        assert entry_envelope is not None
+        assert entry_envelope.margin_type is MarginMode.ISOLATED
+        margin_label = entry_envelope.margin_type.value
+        target_leverage = entry_envelope.target_leverage
+        assert type(target_leverage) is int
+        orders: list[dict[str, object]] = []
+        fills: list[dict[str, object]] = []
+        signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
+
+        async def scenario() -> None:  # noqa: C901, PLR0915 -- All real owners and every admitted physical job retire here.
+            owner = world.factory.create(world.settings, store)
+            signed_tool: int | None = None
+            unknown_sends: list[CodeType] = []
+            try:
+                await owner.start()
+                world.factory.bind(owner)
+                await inputs.financial.repository.clock_source().probe_once()
+                await inputs.start_execution(owner)
+                assert len(world.lanes) == len(world.engines) == 1
+                actual = world.lanes[0]
+                source, recon = actual.local, actual.recon
+                assert source._system_query is not None
+                assert source._guard_binding is not None
+                assert source._guard_binding_error is None
+                assert type(inputs._startup) is VenueStart
+                assert not inputs._startup.report.aggregate_open
+                reader = recon._reads[record.scope.segment]
+                assert type(reader) is BinanceReconReads
+                gate = reader._reader
+                assert type(gate) is SboxGateReader
+                original_exchange = gate._exchange
+
+                def order_body(
+                    original: DispatchRecord,
+                    order_id: int,
+                    *,
+                    cumulative: Decimal | None = None,
+                    status: str = "FILLED",
+                ) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "symbol": original.instrument.symbol,
+                        "orderId": order_id,
+                        "clientOrderId": original.client_id,
+                        "side": original.side.value,
+                        "type": "MARKET" if original.reduce_only else "LIMIT",
+                        "timeInForce": "IOC",
+                        "status": status,
+                        "origQty": str(original.quantity),
+                        "executedQty": str(original.quantity if cumulative is None else cumulative),
+                        "price": "0" if original.reduce_only else str(price),
+                        "avgPrice": str(price),
+                        "reduceOnly": original.reduce_only,
+                        "closePosition": False,
+                        "positionSide": "BOTH",
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "updateTime": clock.now_utc_ns() // 1_000_000,
+                    }
+
+                def fill_body(
+                    original: DispatchRecord,
+                    order_id: int,
+                    trade_id: int,
+                    *,
+                    pnl: str,
+                    commission: str,
+                    quantity: Decimal | None = None,
+                ) -> dict[str, object]:
+                    assert original.side is not None
+                    assert original.quantity is not None
+                    return {
+                        "id": trade_id,
+                        "orderId": order_id,
+                        "symbol": original.instrument.symbol,
+                        "side": original.side.value,
+                        "qty": str(original.quantity if quantity is None else quantity),
+                        "price": str(price),
+                        "quoteQty": str(
+                            (original.quantity if quantity is None else quantity) * price
+                        ),
+                        "commission": commission,
+                        "commissionAsset": "USDT",
+                        "realizedPnl": pnl,
+                        "time": clock.now_utc_ns() // 1_000_000,
+                        "buyer": original.side is Side.BUY,
+                        "maker": False,
+                    }
+
+                orders.append(order_body(record, 1001))
+                fills.append(fill_body(record, 1001, 2001, pnl="0", commission="0.01"))
+
+                async def exchange(
+                    request: GateReadRequest, body: bytes, deadline_ns: int
+                ) -> GateOutcome:
+                    assert body == read_request_body(request)
+                    assert clock.monotonic_ns() < deadline_ns
+                    result: object
+                    if request.read_id == "BN-UM-R-ALL-ORDERS":
+                        result = orders
+                    elif request.read_id == "BN-UM-R-OPEN-ORDERS":
+                        result = [
+                            row for row in orders if row["status"] in {"NEW", "PARTIALLY_FILLED"}
+                        ]
+                    elif request.read_id == "BN-UM-R-USER-TRADES":
+                        result = fills
+                    elif request.read_id == "BN-UM-R-ORDER":
+                        params = dict(request.params)
+                        matched = [
+                            row
+                            for row in orders
+                            if str(row["orderId"]) == params.get("orderId")
+                            or row["clientOrderId"] == params.get("origClientOrderId")
+                        ]
+                        if not matched:
+                            return sent(
+                                request.request_id,
+                                {"code": -2013, "msg": "Order does not exist"},
+                                400,
+                            )
+                        assert len(matched) == 1
+                        result = matched[0]
+                    elif request.read_id == "BN-UM-R-SYMBOL-CONFIG":
+                        result = [
+                            {
+                                "symbol": record.instrument.symbol,
+                                "marginType": margin_label,
+                                "isAutoAddMargin": "false",
+                                "leverage": target_leverage,
+                                "maxNotionalValue": "INF",
+                            }
+                        ]
+                    elif request.read_id == "BN-UM-R-POSITION-RISK":
+                        row = _position_facts_body(record.instrument.symbol)
+                        row.update(
+                            positionAmt=str(signed_quantity[0]),
+                            entryPrice=str(price) if signed_quantity[0] else "0",
+                            markPrice=str(price),
+                            unRealizedProfit="0",
+                            notional=str(signed_quantity[0] * price),
+                            updateTime=clock.now_utc_ns() // 1_000_000,
+                        )
+                        result = [row]
+                    else:
+                        return await original_exchange(request, body, deadline_ns)
+                    world.requests.append(request.read_id)
+                    return sent(request.request_id, result)
+
+                # Only the external peer seam changes. Original Source/read
+                # parser, pass receipts, OMS and physical callbacks all run.
+                monkeypatch.setattr(gate, "_exchange", exchange)
+                first = await recon.full(
+                    "SYSTEM_SOURCE_PRIMARY_QUERY_FILL", boot=True, execute=False
+                )
+                assert first is not None
+                signed_code = SignedVenueClient.write.__code__
+
+                def lose_write_observation(actual_code: CodeType, _offset: int) -> None:
+                    assert actual_code is signed_code
+                    unknown_sends.append(actual_code)
+                    # A real exception after original TX2; only the original
+                    # dispatcher classifies it and the original Desk acts on it.
+                    raise OSError("declared post-TX2 observation loss")
+
+                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                assert available
+                signed_tool = available[0]
+                sys.monitoring.use_tool_id(signed_tool, "source-b2-original-write-loss")
+                sys.monitoring.register_callback(
+                    signed_tool, sys.monitoring.events.PY_START, lose_write_observation
+                )
+                sys.monitoring.set_local_events(
+                    signed_tool, signed_code, sys.monitoring.events.PY_START
+                )
+                second = await recon.full(
+                    "SYSTEM_SOURCE_ORIGINAL_FIRST_COVER", boot=True, execute=False
+                )
+                assert second is not None
+                desk = source._desks[record.scope]
+                covers = desk.covers()
+                assert len(covers) == 1
+                cover = covers[0]
+                assert cover.binding.intent_id == record.key.intent_id
+                assert cover.trade.entry_client_id == record.client_id
+                assert cover.trade.filled_quantity == record.quantity
+                assert cover.trade.first_fill_mono_ns is not None
+                assert cover.trade.reduced_quantity == 0
+                assert desk._checkpoint_owner is source
+                quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+                original_first = cover.trade.first_fill_mono_ns
+                original_deadline = cover.trade.protection_deadline_mono_ns
+                await desk.emergency(cover.trade.trade_id, CloseRole.KILL)
+                before_trade = cover.trade
+                assert before_trade.state in {TradeState.CLOSING, TradeState.UNKNOWN}
+                flight = cover.closing
+                assert flight is not None
+                journal = world.engines[0]._journal
+                assert type(journal) is DbJournal
+
+                def original_closing_record() -> DispatchRecord:
+                    records = tuple(journal.record(key) for key in journal.load_keys())
+                    selected = tuple(
+                        row
+                        for row in records
+                        if row is not None
+                        and row.client_id == flight.client_id
+                        and row.kind is OrderKind.ORDER
+                        and row.reduce_only
+                        and row.trade_id == cover.trade.trade_id
+                    )
+                    assert len(selected) == 1
+                    return selected[0]
+
+                system = await asyncio.to_thread(original_closing_record)
+                assert await asyncio.to_thread(journal.dispatch_state, system.key) in {
+                    "SENT",
+                    "UNKNOWN",
+                }
+                assert system.side is not cover.trade.entry_side
+                assert unknown_sends
+                sys.monitoring.set_local_events(signed_tool, signed_code, 0)
+                sys.monitoring.register_callback(signed_tool, sys.monitoring.events.PY_START, None)
+                sys.monitoring.free_tool_id(signed_tool)
+                signed_tool = None
+
+                partial_quantity = quantity / 2
+                remaining_quantity = quantity - partial_quantity
+                assert 0 < partial_quantity < quantity
+                assert remaining_quantity > 0
+                system_row = order_body(
+                    system, 1002, cumulative=partial_quantity, status="PARTIALLY_FILLED"
+                )
+                orders.append(system_row)
+                original_fill = fill_body(
+                    system,
+                    1002,
+                    2002,
+                    pnl="3.5",
+                    commission="-0.01",
+                    quantity=partial_quantity,
+                )
+                fills.append(original_fill)
+                original_fill_time = original_fill["time"]
+                signed_quantity[0] = (
+                    remaining_quantity if record.side is Side.BUY else -remaining_quantity
+                )
+                prior_pass = await recon.full(
+                    "SYSTEM_SOURCE_GENUINE_PARTIAL_PRIOR_FULL", boot=True, execute=False
+                )
+                assert prior_pass is not None
+                prior_trade = cover.trade
+                assert prior_trade.state is not TradeState.CLOSED
+
+                def partial_cause(writer: WriterConnection) -> tuple[FillRow, int, int, str]:
+                    assert writer is writer_owner._writer
+                    assert writer_owner.audit_connection_is_owned(writer)
+                    assert not writer.transaction_active
+                    audit = AuditLog(writer, clock)
+                    audit.verify()
+                    key = (
+                        system.scope.venue_id.value,
+                        system.instrument.segment.value,
+                        system.instrument.symbol,
+                        "2002",
+                    )
+                    row = load_row(writer, FillRow, key, clock)
+                    assert row is not None
+                    assert row.trade_ref == cover.trade.trade_id
+                    assert row.qty == partial_quantity
+                    assert row.realized_pnl == Decimal("3.5")
+                    assert row.commission == Decimal("-0.01")
+                    physical = writer.query(
+                        "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                        "AND symbol=? AND trade_id=?",
+                        key,
+                    )
+                    assert len(physical) == 1
+                    sequence = physical[0][0]
+                    assert type(sequence) is int
+                    markers = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+                        ("reconciliation.native.full_pass", sequence),
+                    )
+                    assert len(markers) == 1
+                    marker_sequence = markers[0][0]
+                    assert type(marker_sequence) is int
+                    publication = source._financial_store._read(writer)
+                    assert publication is not None
+                    marker = audit.payload(marker_sequence)
+                    assert marker["financial_after_sha256"] == publication.sha256
+                    assert publication.sha256 == inputs.financial.repository._digest
+                    snapshots = system_orders_for(journal)
+                    assert snapshots is not None
+                    current = snapshots.current_pending(writer, system)
+                    assert current.state is OrderState.PARTIALLY_FILLED
+                    assert current.cumulative_quantity == partial_quantity
+                    return row, sequence, marker_sequence, publication.sha256
+
+                old_fill, old_sequence, old_marker, old_financial = await asyncio.to_thread(
+                    writer_owner.call,
+                    partial_cause,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                # The next complete packet retains the original old trade facts.
+                # It supplies neither prior Source membership nor a close receipt.
+                system_row.update(status="FILLED", executedQty=str(quantity))
+                fills.append(
+                    fill_body(
+                        system,
+                        1002,
+                        2003,
+                        pnl="4",
+                        commission="-0.01",
+                        quantity=remaining_quantity,
+                    )
+                )
+                signed_quantity[0] = Decimal(0)
+                assert original_fill["time"] == original_fill_time
+                final_pass = await recon.full(
+                    "SYSTEM_SOURCE_CLOSE_WITH_GENUINE_PRIOR_FULL_FILL", boot=True, execute=False
+                )
+                assert final_pass is not None
+                # This is the functional subject, not a guessed refusal string.
+                # Either original partial adoption or later historical adoption
+                # must preserve exactly-once identities and all original policy.
+                assert cover.trade.state is TradeState.CLOSED
+                assert cover.trade.reduced_quantity == quantity
+                assert cover.trade.open_quantity == 0
+                assert cover.trade.first_fill_mono_ns == original_first
+                assert cover.trade.protection_deadline_mono_ns == original_deadline
+                assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+                assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+                assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+                assert source._physical_pass is None
+                assert source._captured_pass is None
+                assert source._owned_jobs is not None
+                assert not source._owned_jobs.uncollected
+                assert desk._native_recon_prepared == {}
+                assert not desk._locks[cover.trade.trade_id].locked()
+
+                def final_causes(writer: WriterConnection) -> None:
+                    assert writer is writer_owner._writer
+                    assert writer_owner.audit_connection_is_owned(writer)
+                    assert not writer.transaction_active
+                    audit = AuditLog(writer, clock)
+                    audit.verify()
+                    rows: list[FillRow] = []
+                    sequences: list[int] = []
+                    for identity in ("2002", "2003"):
+                        key = (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            identity,
+                        )
+                        row = load_row(writer, FillRow, key, clock)
+                        assert row is not None
+                        assert row.trade_ref == cover.trade.trade_id
+                        rows.append(row)
+                        found = writer.query(
+                            "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                            "AND symbol=? AND trade_id=?",
+                            key,
+                        )
+                        assert len(found) == 1
+                        sequence = found[0][0]
+                        assert type(sequence) is int
+                        sequences.append(sequence)
+                    assert rows[0] == old_fill
+                    assert sequences[0] == old_sequence
+                    assert rows[1].qty == remaining_quantity
+                    assert rows[1].realized_pnl == Decimal(4)
+                    assert rows[1].commission == Decimal("-0.01")
+                    assert sum(row.qty for row in rows) == quantity
+                    first_pnl, last_pnl = rows[0].realized_pnl, rows[1].realized_pnl
+                    first_fee, last_fee = rows[0].commission, rows[1].commission
+                    assert first_pnl is not None
+                    assert last_pnl is not None
+                    assert first_fee is not None
+                    assert last_fee is not None
+                    assert first_pnl + last_pnl == Decimal("7.5")
+                    assert first_fee + last_fee == Decimal("-0.02")
+                    assert writer.query(
+                        "SELECT COUNT(*) FROM fill WHERE venue_id=? AND venue=? "
+                        "AND symbol=? AND client_id=?",
+                        (
+                            system.scope.venue_id.value,
+                            system.instrument.segment.value,
+                            system.instrument.symbol,
+                            system.client_id,
+                        ),
+                    ) == [(2,)]
+                    markers = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq",
+                        ("reconciliation.native.full_pass", old_marker),
+                    )
+                    assert len(markers) == 1
+                    final_marker = markers[0][0]
+                    assert type(final_marker) is int
+                    assert old_sequence < old_marker < sequences[1] < final_marker
+                    marker = audit.payload(final_marker)
+                    assert set(marker) == {
+                        "format",
+                        "native_pass_sha256",
+                        "financial_before_sha256",
+                        "financial_after_sha256",
+                        "position_absence_effects",
+                    }
+                    assert marker["financial_before_sha256"] == old_financial
+                    publication = source._financial_store._read(writer)
+                    assert publication is not None
+                    assert marker["financial_after_sha256"] == publication.sha256
+                    assert publication.sha256 == inputs.financial.repository._digest
+                    snapshots = system_orders_for(journal)
+                    assert snapshots is not None
+                    current = snapshots.current_pending(writer, system)
+                    assert current.state is OrderState.FILLED
+                    assert current.cumulative_quantity == quantity
+
+                await asyncio.to_thread(
+                    writer_owner.call,
+                    final_causes,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                assert not inputs._startup.report.aggregate_open
+            finally:
+                if signed_tool is not None:
+                    sys.monitoring.set_local_events(
+                        signed_tool, SignedVenueClient.write.__code__, 0
+                    )
+                    sys.monitoring.register_callback(
+                        signed_tool, sys.monitoring.events.PY_START, None
+                    )
+                    sys.monitoring.free_tool_id(signed_tool)
+                inputs.revoke()
+                try:
+                    await inputs.quiesce()
+                finally:
+                    await owner.reap()
+                    await world.opener.close()
+                    await world.profile.close()
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+
+        asyncio.run(scenario())

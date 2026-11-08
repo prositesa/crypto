@@ -514,6 +514,12 @@ they stay where Claude Code keeps them and on claude.ai.
   a display/member name can differ from its persisted value and make a healthy assertion fail or a
   corruption fixture select zero rows. Qualify every such new predicate before native execution.
 
+  (63) A production deadline includes the CPU work before its physical write. Measure the original
+  full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
+  bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,
+  chain, custody and post-fsync deadline checks. Host CPU measurements are diagnostics only;
+  qualify the unchanged production deadline on Linux and target hardware before claiming repair.
+
   Retained measured fixture lessons from the reviewed dependency (formerly branch15-17):
   Concurrency fixture observations must not call a getter taking the lock deliberately held by the barrier.
   Observe actual nonblocking metadata or the real RAM fields under their short RAM-only lock, then retain the final

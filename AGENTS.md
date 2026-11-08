@@ -387,6 +387,13 @@ they stay where Claude Code keeps them and on claude.ai.
   A callback already on the original Writer reads that same captured connection directly; never
   submit a bounded synchronous wait to its own Writer. Preserve the off-thread functional wait,
   actual append-before-abort observation, rollback, restart and idempotence oracles.
+  Authenticate the current committed QUERY effect's exact original receipt independently from its
+  earliest historical reception. A valid older same-boot, same-fill Source note is not a conflict:
+  validate every matching original note, retain the minimum original time only, and keep the current
+  OMS evidence/event/cause and physical effect joins. Foreign boots never donate a reception point.
+  Before formatting or checking a new test addition, verify that the complete original module
+  prefix is unchanged and the whole new node is at the true module end; preserve displaced
+  assertions and preparation-failure bytes before correcting a partial patch anchor.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

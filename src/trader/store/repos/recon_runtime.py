@@ -889,20 +889,16 @@ class NativeReconRepository:
             if note.get("boot_id") == reception.boot_id
             and note.get("fill_json") == original_reception["fill_json"]
         )
-        if (
-            not matches
-            or any(
-                _original_query_fill_reception(note, evidence, record, fill).received_mono_ns
-                < reception.received_mono_ns
-                for note in matches
-            )
-            or original_reception not in matches
-        ):
+        if not matches or original_reception not in matches:
             raise RepositoryConflictError("RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED")
-        _original_query_fill_effect(writer, self._clock, record, fill, payload, sequence)
-        return _NativeFillReception(
-            evidence, reception.received_mono_ns, reception.boot_id, event_id
+        # The current effect keeps its exact original receipt and cause. Older
+        # authenticated observations supply only the retained reception point.
+        receptions = tuple(
+            _original_query_fill_reception(note, evidence, record, fill) for note in matches
         )
+        earliest = min(receptions, key=lambda item: item.received_mono_ns)
+        _original_query_fill_effect(writer, self._clock, record, fill, payload, sequence)
+        return _NativeFillReception(evidence, earliest.received_mono_ns, earliest.boot_id, event_id)
 
     def _trade_associations_pending(self, writer: WriterConnection) -> dict[str, str]:
         """Validate the one-shot identity index against its actual native originals."""

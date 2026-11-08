@@ -2672,3 +2672,86 @@ def test_native_corrected_timestamp_alone_cannot_issue_a_pass_clock_cut(tmp_path
 
         asyncio.run(scenario())
         assert db_state(current) == before
+
+
+@pytest.mark.parametrize("damage", ["malformed-matching-earlier", "foreign-boot-earlier"])
+def test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance(
+    tmp_path: Path, damage: str
+) -> None:
+    """Original native recorder/OMS with synthetic reads, never a Source pass grant.
+
+    An additional hostile audited note uses an earlier captured DATA point. It
+    cannot donate a boot or bypass closed validation of every matching note.
+    """
+    with query_oms.query_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        quantity = current.record.quantity
+        assert quantity is not None
+        early, fills = query_oms.prepare(current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2)
+        early_receipt = early._receptions[0]
+        # Discard these earlier read DATA without recording or applying them.
+        later, later_fills = query_oms.prepare(
+            current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2, existing_fills=fills
+        )
+        current_receipt = later._receptions[0]
+        assert later_fills == fills
+        assert early_receipt.received_mono_ns < current_receipt.received_mono_ns
+        repository._record_query_receptions_owned(
+            current.record.scope.book, current.record.scope.venue_id, later._receptions
+        )
+
+        def hostile_note(writer: WriterConnection) -> None:
+            with writer.transaction():
+                rows = writer.query(
+                    "SELECT seq FROM audit_log WHERE action=? ORDER BY seq LIMIT 1",
+                    ("reconciliation.native.query-fill",),
+                )
+                assert len(rows) == 1
+                sequence = rows[0][0]
+                assert type(sequence) is int
+                audit = AuditLog(writer, runtime.clock)
+                original = audit.payload(sequence)
+                expected_fill = canonical_bytes(
+                    loads_strict(TypeAdapter(NativeVenueFillData).dump_json(early_receipt.fills[0]))
+                ).decode("ascii")
+                assert original["fill_json"] == expected_fill
+                assert original["received_mono_ns"] == current_receipt.received_mono_ns
+                body = dict(original)
+                body["received_mono_ns"] = early_receipt.received_mono_ns
+                body["result_sha256"] = early_receipt.result_sha256
+                if damage == "malformed-matching-earlier":
+                    body["unexpected"] = True
+                else:
+                    body["boot_id"] = "FOREIGN_DECLARED_EARLIER_BOOT_DATA"
+                audit.append_pending(
+                    "reconciliation.native.query-fill",
+                    body,
+                    AuditContext("SYSTEM", "test.hostile-earlier-data", current.record.scope.book),
+                )
+
+        runtime.core_writer.call(hostile_note, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        query_oms.commit(current, later)
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        digest = current.risk.durable.repository._digest
+        if damage == "malformed-matching-earlier":
+            with pytest.raises(
+                RepositoryConflictError, match=r"^RECON_QUERY_FILL_RECEPTION_CHANGED$"
+            ):
+                repository._fill_observation_owned(current.record.key, digest)
+        else:
+            observation = repository._fill_observation_owned(current.record.key, digest)
+            assert observation.first_received_mono_ns == current_receipt.received_mono_ns
+            assert observation.first_reception_boot_id == current.machine.boot_id
+            assert observation.first_evidence == later.prepared.data.orders[0].evidence
+            causes = {
+                event.payload["query_event_id"]
+                for event in runtime.outbox.read(after=0, limit=100)
+                if "query_event_id" in event.payload
+            }
+            assert observation.association_event_id in causes
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial

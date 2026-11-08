@@ -159,3 +159,13 @@ Evidence: `.cache/p7-claude-provider/continuation-20261108/`.
 Clean current pregate, affected native Linux/ARM scope (including symlink2), full gates,
 integrated train/verified merge/actual protected installation/activation/B12/release/formal
 phase exit all remain OPEN. The original foundation above is reused, not replayed.
+
+
+## User pause, 2026-11-08 05:36 UTC
+
+The user stopped Phase7/8 work until full Phases5/6 complete. Source and all original
+failures/results remain preserved. Current clean pregate is STATIC GREEN only; its
+printed affected native leg has not started. No new native/full gate, actual build,
+install, activation, merge or deployment proceeds during this pause. Resume from
+the exact current HANDOFF next step only after actual full5/6 closure or an explicit
+user resume. This phase remains OPEN, not accepted or complete.

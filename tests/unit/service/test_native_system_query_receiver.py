@@ -861,15 +861,22 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
     source: NativeLocalStateSource, desk: ProtectionDesk, cover: Cover
 ) -> Iterator[None]:
     import json  # noqa: PLC0415
-    from threading import Lock  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    from threading import Lock, get_ident  # noqa: PLC0415
     from time import perf_counter_ns  # noqa: PLC0415
     from types import CodeType  # noqa: PLC0415
 
-    from trader.execution.oms import OMS  # noqa: PLC0415
+    import pydantic  # noqa: PLC0415
+    from pydantic import TypeAdapter  # noqa: PLC0415
+    from pydantic._internal._generate_schema import GenerateSchema  # noqa: PLC0415
+
+    from trader.execution.oms import OMS, NativeReconPreparation  # noqa: PLC0415
     from trader.execution.protection import ProtectionDesk  # noqa: PLC0415
+    from trader.risk.durable_repository import NativeReconOutcomeStore  # noqa: PLC0415
     from trader.store.writer_thread import WriterThread  # noqa: PLC0415
     from trader.sys.service.recon_runtime import NativeLocalStateSource  # noqa: PLC0415
     from trader.sys.service.retained_job import RetainedJob  # noqa: PLC0415
+    from trader_domain import exec_publication  # noqa: PLC0415
 
     original_write = tuple(
         child
@@ -904,6 +911,119 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
     started_ns = perf_counter_ns()
     overflow = False
     snapshot: dict[str, object] = {}
+    prepared_data = vars(exec_publication.PreparedReconPublication)["data"]
+    assert isinstance(prepared_data, property)
+    assert prepared_data.fget is not None
+    leaf_operations = (
+        (exec_publication._recon_bytes, "DOMAIN_RECON_BYTES"),
+        (exec_publication.PreparedReconPublication.check, "PREPARED_CHECK"),
+        (prepared_data.fget, "PREPARED_DATA"),
+        (NativeReconPreparation.check, "OMS_PREPARATION_CHECK"),
+        (NativeReconOutcomeStore.check, "OUTCOME_CHECK"),
+        (NativeLocalStateSource._validate_full_pass, "SOURCE_VALIDATE_FULL"),
+        (NativeLocalStateSource._validate_native_close_commit, "SOURCE_VALIDATE_CLOSE_COMMIT"),
+        (NativeLocalStateSource._validate_native_close_captures, "SOURCE_VALIDATE_CLOSE_CAPTURE"),
+    )
+    library_operations = (
+        (TypeAdapter.__init__, "ADAPTER_INIT"),
+        (GenerateSchema.generate_schema, "GENERATE_SCHEMA"),
+    )
+    leaf_aliases = {operation.__code__: label for operation, label in leaf_operations}
+    library_aliases = {operation.__code__: label for operation, label in library_operations}
+    root_code = exec_publication._recon_bytes.__code__
+    assert len(leaf_aliases) == 8
+    assert len(library_aliases) == 2
+    assert not (aliases.keys() & leaf_aliases.keys())
+    assert not (aliases.keys() & library_aliases.keys())
+    assert not (leaf_aliases.keys() & library_aliases.keys())
+    assert pydantic.__version__ == "2.13.5"
+    leaf_identities = tuple(
+        {
+            "label": label,
+            "module": operation.__module__,
+            "qualname": operation.__qualname__,
+            "first_line": operation.__code__.co_firstlineno,
+        }
+        for operation, label in leaf_operations
+    )
+    library_identities = tuple(
+        {
+            "label": label,
+            "module": operation.__module__,
+            "qualname": operation.__qualname__,
+            "first_line": operation.__code__.co_firstlineno,
+            "file_sha256": sha256(Path(operation.__code__.co_filename).read_bytes()).hexdigest(),
+        }
+        for operation, label in library_operations
+    )
+
+    @dataclass(slots=True)
+    class LeafState:
+        stack: list[tuple[CodeType, int]]
+        root_depth: int
+        invalid: bool
+
+    states: dict[int, LeafState] = {}
+    aggregates: dict[tuple[str, int], tuple[int, int, int, int, str | None]] = {}
+    loop_thread, writer_thread = get_ident(), source._writer._owner
+    leaf_overflow = False
+
+    def leaf_start(code: CodeType) -> None:
+        nonlocal leaf_overflow
+        if code not in leaf_aliases and code not in library_aliases:
+            return
+        identity = get_ident()
+        with trace_lock:
+            state = states.get(identity)
+            # No library state/metric is created for another thread or scope.
+            if code in library_aliases and (state is None or state.root_depth == 0):
+                return
+            if state is None:
+                if len(states) >= 8:
+                    leaf_overflow = True
+                    return
+                state = LeafState([], 0, invalid=False)
+                states[identity] = state
+            if state.invalid:
+                return
+            if len(state.stack) >= 128:
+                state.invalid = leaf_overflow = True
+                return
+            state.stack.append((code, perf_counter_ns()))
+            if code is root_code:
+                state.root_depth += 1
+
+    def leaf_finish(code: CodeType, failure: BaseException | None = None) -> None:
+        nonlocal leaf_overflow
+        if code not in leaf_aliases and code not in library_aliases:
+            return
+        identity = get_ident()
+        with trace_lock:
+            state = states.get(identity)
+            if code in library_aliases and (state is None or state.root_depth == 0):
+                return
+            if state is None or state.invalid:
+                return
+            if not state.stack or state.stack[-1][0] is not code:
+                state.invalid = leaf_overflow = True
+                return
+            _original, begin = state.stack.pop()
+            elapsed = perf_counter_ns() - begin
+            error_type = None if failure is None else type(failure).__name__
+            if code is root_code:
+                state.root_depth -= 1
+            key = (leaf_aliases.get(code, library_aliases.get(code, "")), identity)
+            if key not in aggregates and len(aggregates) >= 30:
+                state.invalid = leaf_overflow = True
+                return
+            calls, total, maximum, unwinds, last_error = aggregates.get(key, (0, 0, 0, 0, None))
+            aggregates[key] = (
+                calls + 1,
+                total + elapsed,
+                max(maximum, elapsed),
+                unwinds + int(error_type is not None),
+                error_type if error_type is not None else last_error,
+            )
 
     def record(code: CodeType, event: str, location: int, detail: str = "") -> None:
         nonlocal overflow
@@ -927,17 +1047,21 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
 
     def entered(code: CodeType, offset: int) -> None:
         record(code, "START_OR_RESUME", offset)
+        leaf_start(code)
 
     def yielded(code: CodeType, offset: int, _value: object) -> None:
         record(code, "YIELD", offset)
 
     def returned(code: CodeType, offset: int, value: object) -> None:
+        leaf_finish(code)
         record(code, "RETURN", offset, "NONE" if value is None else "VALUE")
 
     def unwound(code: CodeType, offset: int, failure: BaseException) -> None:
         # PY_UNWIND is global-only in 3.14; filter before inspecting its type.
         if code in aliases:
             record(code, "UNWIND", offset, type(failure).__name__)
+        if code in leaf_aliases or code in library_aliases:
+            leaf_finish(code, failure)
 
     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
     assert available
@@ -962,6 +1086,10 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
         for code, label in aliases.items():
             if label not in {"WRITER_CALL", "WRITER_WORK"}:
                 sys.monitoring.set_local_events(tool, code, local_events)
+        for code in (*leaf_aliases, *library_aliases):
+            sys.monitoring.set_local_events(
+                tool, code, sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+            )
         sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
         try:
             yield
@@ -1012,11 +1140,14 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
                 snapshot["lease_installed"] = lease.installed is not None
     finally:
         sys.monitoring.set_events(tool, 0)
-        for code in aliases:
+        for code in (*aliases, *leaf_aliases, *library_aliases):
             sys.monitoring.set_local_events(tool, code, 0)
         for event, _callback in callbacks:
             sys.monitoring.register_callback(tool, event, None)
         sys.monitoring.free_tool_id(tool)
+        leaf_incomplete = any(
+            state.invalid or state.stack or state.root_depth for state in states.values()
+        )
         snapshot.update(
             events=trace,
             event_columns=("original_code", "phase", "source_line", "detail", "elapsed_ns"),
@@ -1024,6 +1155,30 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
             sample_phase="AFTER_ORIGINAL_RECON_FULL_EXIT",
             overflow=overflow,
             retired=True,
+            leaf_identities=leaf_identities,
+            library_identities=library_identities,
+            leaf_overflow=leaf_overflow,
+            leaf_incomplete=leaf_incomplete,
+            leaf_bounds={"threads": 8, "depth": 128, "keys": 30},
+            leaf_scope="Library metrics ONLY inside original_recon_bytes on that actual thread",
+            leaf_timing="Inclusive; nested totals are NOT additive; overflow/incomplete UNKNOWN",
+            leaf_aggregates=tuple(
+                {
+                    "label": key[0],
+                    "thread_index": tuple(states).index(key[1]),
+                    "role": "LOOP"
+                    if key[1] == loop_thread
+                    else "WRITER"
+                    if key[1] == writer_thread
+                    else "WORKER",
+                    "calls": value[0],
+                    "inclusive_ns": value[1],
+                    "max_ns": value[2],
+                    "unwinds": value[3],
+                    "last_error_type": value[4],
+                }
+                for key, value in sorted(aggregates.items())
+            ),
         )
         print("SOURCE_B2_PUBLICATION_DIAG " + json.dumps(snapshot, sort_keys=True))  # noqa: T201 -- Fixed bounded causal evidence only, no payloads or frame locals.
 

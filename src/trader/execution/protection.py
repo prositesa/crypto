@@ -2768,3 +2768,19 @@ __all__ = (
     "take_profit_request",
     "trailing_request",
 )
+
+
+_NATIVE_RECON_CLOSE_ORIGINAL_METHODS = (
+    ProtectionDesk._prepare_native_recon_algo,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._check_native_recon_algo,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._abort_native_recon_algo,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._install_native_recon_algo,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._retire_native_recon_algo,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._native_close_parent,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._prepare_native_recon_close,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._native_close_owned,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._check_native_recon_close,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._install_native_recon_close,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._abort_native_recon_close,  # noqa: SLF001 -- Freeze defining-module originals.
+    ProtectionDesk._retire_native_recon_close,  # noqa: SLF001 -- Freeze defining-module originals.
+)

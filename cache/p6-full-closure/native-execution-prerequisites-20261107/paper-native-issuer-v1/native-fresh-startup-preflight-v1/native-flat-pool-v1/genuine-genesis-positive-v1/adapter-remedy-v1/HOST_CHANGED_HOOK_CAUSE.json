@@ -1,0 +1,16 @@
+{
+  "grade": "HOST_PURE_DOMAIN_CAUSAL_ONLY_NOT_NATIVE",
+  "source": "0af00e2967e5cbb37a7473674024caac722b8a34",
+  "actual_same_schema_validator_serializer_identities": true,
+  "mutation": "dependent PaperPoolGenesis custom core schema hook added, original compiled three refs unchanged, same publicDATA wallet10000",
+  "original_fresh_codec": {
+    "kind": "REFUSAL",
+    "type": "ValidationError",
+    "text": "2 validation errors for tuple[int, ...]\n0\n  Input should be a valid integer [type=int_type, input_value=PaperPoolGenesis(venue=<V... usd_price=Decimal('1')), input_type=PaperPoolGenesis]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(PaperPoolGenesis(venue=<...sd_price=Decimal('1')),), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+  },
+  "candidate_reused_codec": {
+    "kind": "BYTES",
+    "sha256": "086da6e53cc31f3f0d8a04d7ee7ed2c00f0588bba51bc5d83c97175f91495021"
+  },
+  "matched": false
+}

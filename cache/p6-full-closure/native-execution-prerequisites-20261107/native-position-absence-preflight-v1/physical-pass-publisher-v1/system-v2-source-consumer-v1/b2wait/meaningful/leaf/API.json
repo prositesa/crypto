@@ -1,0 +1,32 @@
+{
+  "grade": "HOST_STDLIB_EXACT_CALLBACK_AST_SCOPE_ONLY_NOT_NATIVE_PRODUCT",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "source_callback_AST": [
+    "LeafState",
+    "leaf_start",
+    "leaf_finish"
+  ],
+  "actual_other_thread_library_call_while_root_active": "IGNORED/no state/no metric",
+  "same_thread_root_scoped_library": "3 completions, 1 unwind, callback stays alive",
+  "metadata": [
+    {
+      "label": "LIB",
+      "role": "LOOP",
+      "calls": 3,
+      "inclusive_ns": 204300,
+      "max_ns": 198300,
+      "unwinds": 1
+    },
+    {
+      "label": "ROOT",
+      "role": "LOOP",
+      "calls": 1,
+      "inclusive_ns": 278900,
+      "max_ns": 278900,
+      "unwinds": 0
+    }
+  ],
+  "bounded_depth128_overflow_and_incomplete": "UNKNOWN correctly detected",
+  "tool_retired": true,
+  "limits": "Only extracted diagnostic callback AST and stdlib operations executed; no product imports, owners, annotation or payload values. Inclusive nested timings NOT additive."
+}

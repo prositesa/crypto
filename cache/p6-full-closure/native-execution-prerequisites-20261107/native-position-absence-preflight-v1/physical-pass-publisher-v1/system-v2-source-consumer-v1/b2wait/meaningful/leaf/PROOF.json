@@ -1,0 +1,128 @@
+{
+  "grade": "SOURCE_ONLY_BOUNDED_LEAF_DIAGNOSTIC_NATIVE_UNRUN",
+  "claim": "54d8b9028b24d53b0538777f0373a62503c3c593",
+  "root_release": "fixed8 Source/Domain+2 installedlibrary scoped insideoriginal_recon_bytes peractualthread; no productedit",
+  "whole_old_module_normalized_byte_inverse_exact": true,
+  "all_original_test_bodies_and_fixture_inputs_oracles_exact": true,
+  "new8_source_refs_and_library2": [
+    {
+      "path": "src/trader_domain/exec_publication.py",
+      "owner": null,
+      "node": "_recon_bytes",
+      "line": 411,
+      "end": 414,
+      "ast_sha256": "3954ee64e0cfc207af17b59f808c721575ae80b3859e8724d63ad54b112dc00d",
+      "file_sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214"
+    },
+    {
+      "path": "src/trader_domain/exec_publication.py",
+      "owner": "PreparedReconPublication",
+      "node": "check",
+      "line": 435,
+      "end": 442,
+      "ast_sha256": "daaa32313aa9b06e6b5e7ba8c1fa005b4c02c205c6a737479ea90c81300592c3",
+      "file_sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214"
+    },
+    {
+      "path": "src/trader_domain/exec_publication.py",
+      "owner": "PreparedReconPublication",
+      "node": "data",
+      "line": 445,
+      "end": 451,
+      "ast_sha256": "3272517d8df430d938163d2d93c452b558cfc71744b865223cf68734b7816510",
+      "file_sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "owner": "NativeReconPreparation",
+      "node": "check",
+      "line": 238,
+      "end": 253,
+      "ast_sha256": "5885c9b51b29ffc24adf52c89b647e9b2ad5ee0fcf2b5d2a4db199fdf576c661",
+      "file_sha256": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411"
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "owner": "NativeReconOutcomeStore",
+      "node": "check",
+      "line": 501,
+      "end": 506,
+      "ast_sha256": "c937f0cb730c705a5243dc92499f77647b7aedc2b406b71b74209f78593ad378",
+      "file_sha256": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "owner": "NativeLocalStateSource",
+      "node": "_validate_full_pass",
+      "line": 4169,
+      "end": 4252,
+      "ast_sha256": "6df18853fc69c1ce49e61d33e041663c9b2df678cd29381939cfc370d72423c6",
+      "file_sha256": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "owner": "NativeLocalStateSource",
+      "node": "_validate_native_close_commit",
+      "line": 3077,
+      "end": 3132,
+      "ast_sha256": "7190d221c1b054d243e3b26a71c998a1d3bcc817b44427ea6017ee0fae0a2f2b",
+      "file_sha256": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "owner": "NativeLocalStateSource",
+      "node": "_validate_native_close_captures",
+      "line": 3013,
+      "end": 3039,
+      "ast_sha256": "7f1fe26727408add9ff978a3ab255a485f0685e92eba98bd3d5b61527d02b684",
+      "file_sha256": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3"
+    }
+  ],
+  "library_metadata": [
+    {
+      "installed_path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\type_adapter.py",
+      "module_relative": "pydantic/type_adapter.py",
+      "owner": "TypeAdapter",
+      "node": "__init__",
+      "line": 196,
+      "ast_sha256": "beea8c363d265d61670661c58a0df25af016f7886cdafde07207cbf10126cd25",
+      "file_sha256": "4f4e60f1641ccc1b1553fdf945d2b1823222ed8ecb222a7aee9177348ed7e061"
+    },
+    {
+      "installed_path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\_internal\\_generate_schema.py",
+      "module_relative": "pydantic/_internal/_generate_schema.py",
+      "owner": "GenerateSchema",
+      "node": "generate_schema",
+      "line": 717,
+      "ast_sha256": "c4a2e53e37baec6b8b7b1591c77049705ff5e23a39e69eda908c8a291da10ee5",
+      "file_sha256": "3e3a2051ac085e67fc2ee2cd7bdb1e26987b58b5b8309efe181b17c02b100bd4"
+    }
+  ],
+  "bounds": {
+    "threads": 8,
+    "stackdepth": 128,
+    "aggregatekeys": 30,
+    "overflow_incomplete": "UNKNOWN"
+  },
+  "library_scope": "peractualthread root_depth of exact_original_recon_bytes only; unrelated thread no state or metrics. ExceptionTYPE read only afterscope andstack matched.",
+  "metrics": "counts/inclusive/max/unwinds peractualthread index+role; nestedtimesNOTADDITIVE; no rawhot eventstream",
+  "products_and_callees_exact_e310": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "src/trader/execution/protection.py": "d332526519dc76c8a09a72c56b489c486af0bd0612127adee1fd66132f962d59",
+    "src/trader/execution/oms.py": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411",
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "src/trader/risk/durable_state.py": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+    "src/trader_domain/exec_publication.py": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214",
+    "src/trader/sys/service/runtime_inputs.py": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+    "tests/unit/service/test_native_recon_absence_receiver.py": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0"
+  },
+  "test_sha256": "ee03ab51a190351d5866e22d8f21a8aa6c076e696b6ffc758d98ecc277e6a5b8",
+  "patch_sha256": "8cc2d7ce79575fd22f611546e684ac1442a612e8ef3b646a786f9d073299d02d",
+  "host_stdlib_exact_callback_AST_probe_sha256": "9526a6c88e605bc4cc8ad54d8759534a46110c9381f2dd5d5974c657604a283e",
+  "checks": "Ruff full/format/mypy1/cheapasyncAST PASS; no native/productHost execution.",
+  "native_next": "Root ONE samefailedB2none measurement afterClauderouterturn; physical2HOLD",
+  "original16_aliases_phase_mask_callback_registration_expr_and_cap1024_exact": true,
+  "original_phase_callback_bodies_inverse_exact_after_only_leaf_dispatch_removed": true
+}

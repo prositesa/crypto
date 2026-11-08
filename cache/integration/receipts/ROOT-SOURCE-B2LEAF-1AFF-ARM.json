@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-SOURCE-B2LEAF-1AFF-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SOURCE-B2LEAF-1AFF-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:03:22Z",
+  "head": "1aff5eb8ef40caef3780949f87d6a3ff6892a88e",
+  "tree": "0a452e513344c16e8b27d7e9b377aaa76693fef0",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "6a509926f55bf87153b9120deae3332cf12bb28d332547f05fd6c05cc8e00b82"
+ },
+ "after": {
+  "utc": "2026-11-08T18:06:19Z",
+  "head": "1aff5eb8ef40caef3780949f87d6a3ff6892a88e",
+  "tree": "0a452e513344c16e8b27d7e9b377aaa76693fef0",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "6a509926f55bf87153b9120deae3332cf12bb28d332547f05fd6c05cc8e00b82"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+  "RED ROOT-SOURCE-B2LEAF-1AFF-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-SOURCE-B2LEAF-1AFF-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

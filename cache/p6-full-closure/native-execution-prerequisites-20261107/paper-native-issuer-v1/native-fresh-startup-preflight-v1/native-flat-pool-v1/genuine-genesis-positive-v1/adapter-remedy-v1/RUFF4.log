@@ -1,0 +1,31 @@
+unused-function-argument: Unused function argument: `cls`
+   --> tests\unit\paper\test_financial_schema_adapters.py:290:24
+    |
+288 |     original = tuple(vars(kind)[name] for name in names)
+289 |
+290 |     def integer_schema(cls: type, source: object, handler: object) -> core_schema.CoreSchema:
+    |                        ^^^
+291 |         return core_schema.int_schema()
+    |
+
+unused-function-argument: Unused function argument: `source`
+   --> tests\unit\paper\test_financial_schema_adapters.py:290:35
+    |
+288 |     original = tuple(vars(kind)[name] for name in names)
+289 |
+290 |     def integer_schema(cls: type, source: object, handler: object) -> core_schema.CoreSchema:
+    |                                   ^^^^^^
+291 |         return core_schema.int_schema()
+    |
+
+unused-function-argument: Unused function argument: `handler`
+   --> tests\unit\paper\test_financial_schema_adapters.py:290:51
+    |
+288 |     original = tuple(vars(kind)[name] for name in names)
+289 |
+290 |     def integer_schema(cls: type, source: object, handler: object) -> core_schema.CoreSchema:
+    |                                                   ^^^^^^^
+291 |         return core_schema.int_schema()
+    |
+
+Found 3 errors.

@@ -1,0 +1,687 @@
+{
+  "grade": "HOST_METADATA_ONLY_NO_VALUES_OR_NATIVE_PERFORMANCE",
+  "financial_values_or_runtime_owners_created": 0,
+  "fixed_annotation_targets": 60,
+  "transitive_schema_classes": [
+    {
+      "class": "fractions.Fraction",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.contract_family.ContractFamily",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.contract_family.ContractVenue",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.contract_family.QuantityUnit",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.AlgoStatus",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.OrderStatus",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.OrderType",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.PositionDirection",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.Side",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exchange_models.TimeInForce",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exec_ids.DispatchKey",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.exec_ids.DispatchPurpose",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.exec_ids.Ownership",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.AuthorityKind",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.AuthoritySide",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.B3Steps",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.guard_wire.BandToleranceRule",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.guard_wire.CeilingKey",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.CeilingView",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 12
+    },
+    {
+      "class": "trader_domain.guard_wire.GateEffect",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.GateEnvelope",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 14
+    },
+    {
+      "class": "trader_domain.guard_wire.GateOrigin",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.GlobalSteps",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.guard_wire.LiquidityLimits",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.guard_wire.MarginMode",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.guard_wire.RegisteredAuthority",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 8
+    },
+    {
+      "class": "trader_domain.guard_wire.StepsPending",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.guard_wire.VenueSteps",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.paper_cash.PaperCashAmount",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_cash.PaperCashPart",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_cash._Identity",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_cash._Operation",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_cash._Value",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperCashFlow",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperDayOpening",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperFinancialCut",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperFinancialInputs",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperFinancialPolicy",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperFundingForecast",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperInstrumentGenesis",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperInstrumentLedger",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperIntentFinancial",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperPoolGenesis",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperPoolLedger",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperPoolPrice",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_financial.PaperReservationSettlement",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_native_flat.NativeFlatInstrumentGenesis",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_native_flat.NativePaperAllocation",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_ports.PaperBudget",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_ports.PaperEngineRecord",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_ports.PaperIntentContext",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.paper_ports.PaperState",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_book.RiskScope",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.risk_book.ScopeKind",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_ceilings.FenceLeg",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperAccount",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 7
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperPendingEntry",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 8
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperPool",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 5
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperPosition",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 14
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperSteps",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.risk_ceilings.PaperVenueAccount",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 12
+    },
+    {
+      "class": "trader_domain.risk_inputs.BracketBasis",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_inputs.BracketSource",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_inputs.BracketTable",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_inputs.BracketTier",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_inputs.ReservationView",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_intent.OrderKind",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_intent.RiskBook",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_intent.WorkingType",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_reservations.OrderBinding",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 4
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationConflict",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 6
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationEvent",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 5
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationEventKind",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationFaultCode",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationItem",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 5
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationLedger",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 3
+    },
+    {
+      "class": "trader_domain.risk_reservations.ReservationSpec",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.venue_core.CoreAlgo",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 9
+    },
+    {
+      "class": "trader_domain.venue_core.CoreFill",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 14
+    },
+    {
+      "class": "trader_domain.venue_core.CoreIncome",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 6
+    },
+    {
+      "class": "trader_domain.venue_core.CoreOrder",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 12
+    },
+    {
+      "class": "trader_domain.venue_core.LiquidityLevel",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.venue_core.MarketFrame",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 6
+    },
+    {
+      "class": "trader_domain.venue_models.AckSemantics",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.AlgoRequest",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.CapabilityStatus",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.ConditionalStore",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.MarginModeScope",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.OrderRequest",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.RespType",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.StpMode",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.VenueCapabilities",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_models.VenueScope",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venue_profile.VenueProfile",
+      "pydantic_model": true,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": true,
+      "dataclass_fields": null
+    },
+    {
+      "class": "trader_domain.venues.InstrumentKey",
+      "pydantic_model": false,
+      "dataclass": true,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": 2
+    },
+    {
+      "class": "trader_domain.venues.VenueId",
+      "pydantic_model": false,
+      "dataclass": false,
+      "has_original_schema_validator_serializer": false,
+      "dataclass_fields": null
+    }
+  ],
+  "actual_same_class_model_rebuild_witness": {
+    "same_annotation_identity": true,
+    "old_adapter_validator_is_current": false,
+    "new_adapter_validator_is_current": true,
+    "validator_replaced": true,
+    "serializer_replaced": true
+  },
+  "conclusion": "Annotation identity alone is insufficient for reused adapters. Compare fixed original schema/validator/serializer declaration references and fall back to original fresh construction after rebuild; never cache values or grant authority."
+}

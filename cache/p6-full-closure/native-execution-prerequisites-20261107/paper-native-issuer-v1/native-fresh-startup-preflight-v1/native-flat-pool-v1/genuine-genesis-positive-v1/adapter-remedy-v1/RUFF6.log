@@ -1,0 +1,12 @@
+assert: Use of `assert` detected
+    --> src\trader_domain\paper_financial.py:2290:17
+     |
+2288 |             function = slot
+2289 |             if type(slot) in (classmethod, staticmethod):
+2290 |                 assert isinstance(slot, (classmethod, staticmethod))
+     |                 ^^^^^^
+2291 |                 function = slot.__func__
+2292 |             code = function.__code__ if type(function) is FunctionType else None
+     |
+
+Found 1 error.

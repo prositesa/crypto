@@ -1,0 +1,947 @@
+{
+  "grade": "HOST_DECLARATION_METADATA_ONLY_NO_INPUT_POLICY_ROOT_OWNER_INSTANTIATION",
+  "source_sha256": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be",
+  "templates": 60,
+  "dependent_classes": 96,
+  "classes": [
+    "fractions.Fraction",
+    "trader_domain.contract_family.ContractFamily",
+    "trader_domain.contract_family.ContractVenue",
+    "trader_domain.contract_family.QuantityUnit",
+    "trader_domain.exchange_models.AlgoStatus",
+    "trader_domain.exchange_models.OrderStatus",
+    "trader_domain.exchange_models.OrderType",
+    "trader_domain.exchange_models.PositionDirection",
+    "trader_domain.exchange_models.Side",
+    "trader_domain.exchange_models.TimeInForce",
+    "trader_domain.exec_ids.DispatchKey",
+    "trader_domain.exec_ids.DispatchPurpose",
+    "trader_domain.exec_ids.Ownership",
+    "trader_domain.guard_wire.AuthorityKind",
+    "trader_domain.guard_wire.AuthoritySide",
+    "trader_domain.guard_wire.B3Steps",
+    "trader_domain.guard_wire.BandToleranceRule",
+    "trader_domain.guard_wire.CeilingKey",
+    "trader_domain.guard_wire.CeilingView",
+    "trader_domain.guard_wire.GateEffect",
+    "trader_domain.guard_wire.GateEnvelope",
+    "trader_domain.guard_wire.GateOrigin",
+    "trader_domain.guard_wire.GlobalSteps",
+    "trader_domain.guard_wire.LiquidityLimits",
+    "trader_domain.guard_wire.MarginMode",
+    "trader_domain.guard_wire.RegisteredAuthority",
+    "trader_domain.guard_wire.StepsPending",
+    "trader_domain.guard_wire.VenueSteps",
+    "trader_domain.paper_cash.PaperCashAmount",
+    "trader_domain.paper_cash.PaperCashPart",
+    "trader_domain.paper_cash._Identity",
+    "trader_domain.paper_cash._Operation",
+    "trader_domain.paper_cash._Value",
+    "trader_domain.paper_financial.PaperCashFlow",
+    "trader_domain.paper_financial.PaperDayOpening",
+    "trader_domain.paper_financial.PaperFinancialCut",
+    "trader_domain.paper_financial.PaperFinancialInputs",
+    "trader_domain.paper_financial.PaperFinancialPolicy",
+    "trader_domain.paper_financial.PaperFundingForecast",
+    "trader_domain.paper_financial.PaperInstrumentGenesis",
+    "trader_domain.paper_financial.PaperInstrumentLedger",
+    "trader_domain.paper_financial.PaperIntentFinancial",
+    "trader_domain.paper_financial.PaperPoolGenesis",
+    "trader_domain.paper_financial.PaperPoolLedger",
+    "trader_domain.paper_financial.PaperPoolPrice",
+    "trader_domain.paper_financial.PaperReservationSettlement",
+    "trader_domain.paper_native_flat.NativeFlatInstrumentGenesis",
+    "trader_domain.paper_native_flat.NativePaperAllocation",
+    "trader_domain.paper_ports.PaperBudget",
+    "trader_domain.paper_ports.PaperEngineRecord",
+    "trader_domain.paper_ports.PaperIntentContext",
+    "trader_domain.paper_ports.PaperState",
+    "trader_domain.risk_book.RiskScope",
+    "trader_domain.risk_book.ScopeKind",
+    "trader_domain.risk_ceilings.FenceLeg",
+    "trader_domain.risk_ceilings.PaperAccount",
+    "trader_domain.risk_ceilings.PaperPendingEntry",
+    "trader_domain.risk_ceilings.PaperPool",
+    "trader_domain.risk_ceilings.PaperPosition",
+    "trader_domain.risk_ceilings.PaperSteps",
+    "trader_domain.risk_ceilings.PaperVenueAccount",
+    "trader_domain.risk_inputs.BracketBasis",
+    "trader_domain.risk_inputs.BracketSource",
+    "trader_domain.risk_inputs.BracketTable",
+    "trader_domain.risk_inputs.BracketTier",
+    "trader_domain.risk_inputs.ReservationView",
+    "trader_domain.risk_intent.OrderKind",
+    "trader_domain.risk_intent.RiskBook",
+    "trader_domain.risk_intent.WorkingType",
+    "trader_domain.risk_reservations.OrderBinding",
+    "trader_domain.risk_reservations.ReservationConflict",
+    "trader_domain.risk_reservations.ReservationEvent",
+    "trader_domain.risk_reservations.ReservationEventKind",
+    "trader_domain.risk_reservations.ReservationFaultCode",
+    "trader_domain.risk_reservations.ReservationItem",
+    "trader_domain.risk_reservations.ReservationLedger",
+    "trader_domain.risk_reservations.ReservationSpec",
+    "trader_domain.venue_core.CoreAlgo",
+    "trader_domain.venue_core.CoreFill",
+    "trader_domain.venue_core.CoreIncome",
+    "trader_domain.venue_core.CoreOrder",
+    "trader_domain.venue_core.LiquidityLevel",
+    "trader_domain.venue_core.MarketFrame",
+    "trader_domain.venue_models.AckSemantics",
+    "trader_domain.venue_models.AlgoRequest",
+    "trader_domain.venue_models.CapabilityStatus",
+    "trader_domain.venue_models.ConditionalStore",
+    "trader_domain.venue_models.MarginModeScope",
+    "trader_domain.venue_models.OrderRequest",
+    "trader_domain.venue_models.RespType",
+    "trader_domain.venue_models.StpMode",
+    "trader_domain.venue_models.VenueCapabilities",
+    "trader_domain.venue_models.VenueScope",
+    "trader_domain.venue_profile.VenueProfile",
+    "trader_domain.venues.InstrumentKey",
+    "trader_domain.venues.VenueId"
+  ],
+  "entries": [
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.guard_wire.B3Steps",
+        "trader_domain.guard_wire.BandToleranceRule",
+        "trader_domain.guard_wire.CeilingKey",
+        "trader_domain.guard_wire.CeilingView",
+        "trader_domain.guard_wire.GlobalSteps",
+        "trader_domain.guard_wire.LiquidityLimits",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.guard_wire.StepsPending",
+        "trader_domain.guard_wire.VenueSteps",
+        "trader_domain.paper_financial.PaperFinancialPolicy",
+        "trader_domain.paper_financial.PaperInstrumentGenesis",
+        "trader_domain.paper_financial.PaperPoolGenesis",
+        "trader_domain.paper_native_flat.NativeFlatInstrumentGenesis",
+        "trader_domain.risk_ceilings.PaperSteps",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Literal[1]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.paper_financial.PaperPoolGenesis",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.paper_financial.PaperInstrumentGenesis",
+        "trader_domain.paper_native_flat.NativeFlatInstrumentGenesis",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.CeilingView'>",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.guard_wire.BandToleranceRule",
+        "trader_domain.guard_wire.CeilingKey",
+        "trader_domain.guard_wire.CeilingView",
+        "trader_domain.guard_wire.LiquidityLimits",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.guard_wire.CeilingKey, decimal.Decimal | trader_domain.guard_wire.MarginMode]",
+      "dependent_classes": [
+        "trader_domain.guard_wire.CeilingKey",
+        "trader_domain.guard_wire.MarginMode"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.LiquidityLimits'>",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.guard_wire.LiquidityLimits"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.contract_family.ContractFamily, decimal.Decimal]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.contract_family.ContractFamily, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, decimal.Decimal]",
+      "dependent_classes": [
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'decimal.Decimal'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'decimal.Decimal'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "decimal.Decimal | trader_domain.guard_wire.BandToleranceRule",
+      "dependent_classes": [
+        "trader_domain.guard_wire.BandToleranceRule"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'int'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'str'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'int'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperSteps'>",
+      "dependent_classes": [
+        "trader_domain.guard_wire.B3Steps",
+        "trader_domain.guard_wire.GlobalSteps",
+        "trader_domain.guard_wire.StepsPending",
+        "trader_domain.guard_wire.VenueSteps",
+        "trader_domain.risk_ceilings.PaperSteps",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.VenueSteps]",
+      "dependent_classes": [
+        "trader_domain.guard_wire.VenueSteps",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.guard_wire.GlobalSteps'>",
+      "dependent_classes": [
+        "trader_domain.guard_wire.GlobalSteps"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.StepsPending]",
+      "dependent_classes": [
+        "trader_domain.guard_wire.StepsPending",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.B3Steps]",
+      "dependent_classes": [
+        "trader_domain.guard_wire.B3Steps",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "dependent_classes": [
+        "fractions.Fraction",
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.AlgoStatus",
+        "trader_domain.exchange_models.OrderStatus",
+        "trader_domain.exchange_models.OrderType",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.exchange_models.Side",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.exec_ids.Ownership",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.GateEffect",
+        "trader_domain.guard_wire.GateEnvelope",
+        "trader_domain.guard_wire.GateOrigin",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.paper_financial.PaperCashFlow",
+        "trader_domain.paper_financial.PaperDayOpening",
+        "trader_domain.paper_financial.PaperFinancialInputs",
+        "trader_domain.paper_financial.PaperFundingForecast",
+        "trader_domain.paper_financial.PaperIntentFinancial",
+        "trader_domain.paper_financial.PaperPoolPrice",
+        "trader_domain.paper_native_flat.NativePaperAllocation",
+        "trader_domain.paper_ports.PaperBudget",
+        "trader_domain.paper_ports.PaperEngineRecord",
+        "trader_domain.paper_ports.PaperIntentContext",
+        "trader_domain.paper_ports.PaperState",
+        "trader_domain.risk_book.RiskScope",
+        "trader_domain.risk_book.ScopeKind",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_intent.OrderKind",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_intent.WorkingType",
+        "trader_domain.risk_reservations.OrderBinding",
+        "trader_domain.risk_reservations.ReservationConflict",
+        "trader_domain.risk_reservations.ReservationEvent",
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "trader_domain.risk_reservations.ReservationItem",
+        "trader_domain.risk_reservations.ReservationLedger",
+        "trader_domain.risk_reservations.ReservationSpec",
+        "trader_domain.venue_core.CoreAlgo",
+        "trader_domain.venue_core.CoreFill",
+        "trader_domain.venue_core.CoreIncome",
+        "trader_domain.venue_core.CoreOrder",
+        "trader_domain.venue_core.LiquidityLevel",
+        "trader_domain.venue_core.MarketFrame",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.OrderRequest",
+        "trader_domain.venue_models.RespType",
+        "trader_domain.venue_models.StpMode",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolPrice, ...]",
+      "dependent_classes": [
+        "trader_domain.paper_financial.PaperPoolPrice",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperFundingForecast, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.paper_financial.PaperFundingForecast",
+        "trader_domain.venues.InstrumentKey"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperIntentFinancial, ...]",
+      "dependent_classes": [
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.paper_financial.PaperIntentFinancial"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_reservations.ReservationLedger'>",
+      "dependent_classes": [
+        "fractions.Fraction",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.risk_book.RiskScope",
+        "trader_domain.risk_book.ScopeKind",
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_reservations.OrderBinding",
+        "trader_domain.risk_reservations.ReservationConflict",
+        "trader_domain.risk_reservations.ReservationEvent",
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "trader_domain.risk_reservations.ReservationItem",
+        "trader_domain.risk_reservations.ReservationLedger",
+        "trader_domain.risk_reservations.ReservationSpec",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<enum 'RiskBook'>",
+      "dependent_classes": [
+        "trader_domain.risk_intent.RiskBook"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'int'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.risk_reservations.ReservationItem, ...]",
+      "dependent_classes": [
+        "fractions.Fraction",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.risk_book.RiskScope",
+        "trader_domain.risk_book.ScopeKind",
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_reservations.OrderBinding",
+        "trader_domain.risk_reservations.ReservationConflict",
+        "trader_domain.risk_reservations.ReservationEvent",
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "trader_domain.risk_reservations.ReservationItem",
+        "trader_domain.risk_reservations.ReservationSpec",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperCashFlow, ...]",
+      "dependent_classes": [
+        "trader_domain.paper_financial.PaperCashFlow",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperDayOpening, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.AlgoStatus",
+        "trader_domain.exchange_models.OrderStatus",
+        "trader_domain.exchange_models.OrderType",
+        "trader_domain.exchange_models.Side",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.exec_ids.Ownership",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.GateEffect",
+        "trader_domain.guard_wire.GateEnvelope",
+        "trader_domain.guard_wire.GateOrigin",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.paper_financial.PaperDayOpening",
+        "trader_domain.paper_financial.PaperPoolPrice",
+        "trader_domain.paper_native_flat.NativePaperAllocation",
+        "trader_domain.paper_ports.PaperBudget",
+        "trader_domain.paper_ports.PaperEngineRecord",
+        "trader_domain.paper_ports.PaperIntentContext",
+        "trader_domain.paper_ports.PaperState",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_intent.OrderKind",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_intent.WorkingType",
+        "trader_domain.venue_core.CoreAlgo",
+        "trader_domain.venue_core.CoreFill",
+        "trader_domain.venue_core.CoreIncome",
+        "trader_domain.venue_core.CoreOrder",
+        "trader_domain.venue_core.LiquidityLevel",
+        "trader_domain.venue_core.MarketFrame",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.OrderRequest",
+        "trader_domain.venue_models.RespType",
+        "trader_domain.venue_models.StpMode",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialCut'>",
+      "dependent_classes": [
+        "fractions.Fraction",
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.AlgoStatus",
+        "trader_domain.exchange_models.OrderStatus",
+        "trader_domain.exchange_models.OrderType",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.exchange_models.Side",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.exec_ids.Ownership",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.GateEffect",
+        "trader_domain.guard_wire.GateEnvelope",
+        "trader_domain.guard_wire.GateOrigin",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.paper_cash.PaperCashAmount",
+        "trader_domain.paper_cash.PaperCashPart",
+        "trader_domain.paper_cash._Identity",
+        "trader_domain.paper_cash._Operation",
+        "trader_domain.paper_cash._Value",
+        "trader_domain.paper_financial.PaperCashFlow",
+        "trader_domain.paper_financial.PaperDayOpening",
+        "trader_domain.paper_financial.PaperFinancialCut",
+        "trader_domain.paper_financial.PaperFinancialInputs",
+        "trader_domain.paper_financial.PaperFundingForecast",
+        "trader_domain.paper_financial.PaperInstrumentLedger",
+        "trader_domain.paper_financial.PaperIntentFinancial",
+        "trader_domain.paper_financial.PaperPoolLedger",
+        "trader_domain.paper_financial.PaperPoolPrice",
+        "trader_domain.paper_financial.PaperReservationSettlement",
+        "trader_domain.paper_native_flat.NativePaperAllocation",
+        "trader_domain.paper_ports.PaperBudget",
+        "trader_domain.paper_ports.PaperEngineRecord",
+        "trader_domain.paper_ports.PaperIntentContext",
+        "trader_domain.paper_ports.PaperState",
+        "trader_domain.risk_book.RiskScope",
+        "trader_domain.risk_book.ScopeKind",
+        "trader_domain.risk_ceilings.FenceLeg",
+        "trader_domain.risk_ceilings.PaperAccount",
+        "trader_domain.risk_ceilings.PaperPendingEntry",
+        "trader_domain.risk_ceilings.PaperPool",
+        "trader_domain.risk_ceilings.PaperPosition",
+        "trader_domain.risk_ceilings.PaperVenueAccount",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_intent.OrderKind",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_intent.WorkingType",
+        "trader_domain.risk_reservations.OrderBinding",
+        "trader_domain.risk_reservations.ReservationConflict",
+        "trader_domain.risk_reservations.ReservationEvent",
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "trader_domain.risk_reservations.ReservationItem",
+        "trader_domain.risk_reservations.ReservationLedger",
+        "trader_domain.risk_reservations.ReservationSpec",
+        "trader_domain.venue_core.CoreAlgo",
+        "trader_domain.venue_core.CoreFill",
+        "trader_domain.venue_core.CoreIncome",
+        "trader_domain.venue_core.CoreOrder",
+        "trader_domain.venue_core.LiquidityLevel",
+        "trader_domain.venue_core.MarketFrame",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.OrderRequest",
+        "trader_domain.venue_models.RespType",
+        "trader_domain.venue_models.StpMode",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Literal[1]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=1), Strict(strict=True)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>",
+      "dependent_classes": [
+        "fractions.Fraction",
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.AlgoStatus",
+        "trader_domain.exchange_models.OrderStatus",
+        "trader_domain.exchange_models.OrderType",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.exchange_models.Side",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.exec_ids.Ownership",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.GateEffect",
+        "trader_domain.guard_wire.GateEnvelope",
+        "trader_domain.guard_wire.GateOrigin",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.paper_financial.PaperCashFlow",
+        "trader_domain.paper_financial.PaperDayOpening",
+        "trader_domain.paper_financial.PaperFinancialInputs",
+        "trader_domain.paper_financial.PaperFundingForecast",
+        "trader_domain.paper_financial.PaperIntentFinancial",
+        "trader_domain.paper_financial.PaperPoolPrice",
+        "trader_domain.paper_native_flat.NativePaperAllocation",
+        "trader_domain.paper_ports.PaperBudget",
+        "trader_domain.paper_ports.PaperEngineRecord",
+        "trader_domain.paper_ports.PaperIntentContext",
+        "trader_domain.paper_ports.PaperState",
+        "trader_domain.risk_book.RiskScope",
+        "trader_domain.risk_book.ScopeKind",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_intent.OrderKind",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_intent.WorkingType",
+        "trader_domain.risk_reservations.OrderBinding",
+        "trader_domain.risk_reservations.ReservationConflict",
+        "trader_domain.risk_reservations.ReservationEvent",
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "trader_domain.risk_reservations.ReservationItem",
+        "trader_domain.risk_reservations.ReservationLedger",
+        "trader_domain.risk_reservations.ReservationSpec",
+        "trader_domain.venue_core.CoreAlgo",
+        "trader_domain.venue_core.CoreFill",
+        "trader_domain.venue_core.CoreIncome",
+        "trader_domain.venue_core.CoreOrder",
+        "trader_domain.venue_core.LiquidityLevel",
+        "trader_domain.venue_core.MarketFrame",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.OrderRequest",
+        "trader_domain.venue_models.RespType",
+        "trader_domain.venue_models.StpMode",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_ports.PaperState, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.contract_family.QuantityUnit",
+        "trader_domain.exchange_models.AlgoStatus",
+        "trader_domain.exchange_models.OrderStatus",
+        "trader_domain.exchange_models.OrderType",
+        "trader_domain.exchange_models.Side",
+        "trader_domain.exchange_models.TimeInForce",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.exec_ids.Ownership",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.GateEffect",
+        "trader_domain.guard_wire.GateEnvelope",
+        "trader_domain.guard_wire.GateOrigin",
+        "trader_domain.guard_wire.MarginMode",
+        "trader_domain.paper_native_flat.NativePaperAllocation",
+        "trader_domain.paper_ports.PaperBudget",
+        "trader_domain.paper_ports.PaperEngineRecord",
+        "trader_domain.paper_ports.PaperIntentContext",
+        "trader_domain.paper_ports.PaperState",
+        "trader_domain.risk_inputs.BracketBasis",
+        "trader_domain.risk_inputs.BracketSource",
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_intent.OrderKind",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.risk_intent.WorkingType",
+        "trader_domain.venue_core.CoreAlgo",
+        "trader_domain.venue_core.CoreFill",
+        "trader_domain.venue_core.CoreIncome",
+        "trader_domain.venue_core.CoreOrder",
+        "trader_domain.venue_core.LiquidityLevel",
+        "trader_domain.venue_core.MarketFrame",
+        "trader_domain.venue_models.AckSemantics",
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models.CapabilityStatus",
+        "trader_domain.venue_models.ConditionalStore",
+        "trader_domain.venue_models.MarginModeScope",
+        "trader_domain.venue_models.OrderRequest",
+        "trader_domain.venue_models.RespType",
+        "trader_domain.venue_models.StpMode",
+        "trader_domain.venue_models.VenueCapabilities",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_profile.VenueProfile",
+        "trader_domain.venues.InstrumentKey",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'trader_domain.risk_ceilings.PaperAccount'>",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.paper_cash.PaperCashAmount",
+        "trader_domain.paper_cash.PaperCashPart",
+        "trader_domain.paper_cash._Identity",
+        "trader_domain.paper_cash._Operation",
+        "trader_domain.paper_cash._Value",
+        "trader_domain.risk_ceilings.FenceLeg",
+        "trader_domain.risk_ceilings.PaperAccount",
+        "trader_domain.risk_ceilings.PaperPendingEntry",
+        "trader_domain.risk_ceilings.PaperPool",
+        "trader_domain.risk_ceilings.PaperPosition",
+        "trader_domain.risk_ceilings.PaperVenueAccount",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<enum 'RiskBook'>",
+      "dependent_classes": [
+        "trader_domain.risk_intent.RiskBook"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.risk_ceilings.PaperVenueAccount, ...]",
+      "dependent_classes": [
+        "trader_domain.exchange_models.PositionDirection",
+        "trader_domain.paper_cash.PaperCashAmount",
+        "trader_domain.paper_cash.PaperCashPart",
+        "trader_domain.paper_cash._Identity",
+        "trader_domain.paper_cash._Operation",
+        "trader_domain.paper_cash._Value",
+        "trader_domain.risk_ceilings.FenceLeg",
+        "trader_domain.risk_ceilings.PaperPendingEntry",
+        "trader_domain.risk_ceilings.PaperPool",
+        "trader_domain.risk_ceilings.PaperPosition",
+        "trader_domain.risk_ceilings.PaperVenueAccount",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'int'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'int'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractFamily",
+        "trader_domain.guard_wire.AuthorityKind",
+        "trader_domain.guard_wire.AuthoritySide",
+        "trader_domain.guard_wire.RegisteredAuthority",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "<class 'bool'>",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperPoolLedger, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.paper_cash.PaperCashAmount",
+        "trader_domain.paper_cash.PaperCashPart",
+        "trader_domain.paper_cash._Identity",
+        "trader_domain.paper_cash._Operation",
+        "trader_domain.paper_cash._Value",
+        "trader_domain.paper_financial.PaperPoolLedger",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperInstrumentLedger, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.paper_financial.PaperInstrumentLedger",
+        "trader_domain.venues.InstrumentKey"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.paper_financial.PaperReservationSettlement, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.exec_ids.DispatchKey",
+        "trader_domain.exec_ids.DispatchPurpose",
+        "trader_domain.paper_financial.PaperReservationSettlement",
+        "trader_domain.venues.InstrumentKey"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>)], ...]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000022B478A2770>)], ...]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "tuple[trader_domain.venue_models.VenueScope, ...]",
+      "dependent_classes": [
+        "trader_domain.contract_family.ContractVenue",
+        "trader_domain.risk_intent.RiskBook",
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venues.VenueId"
+      ],
+      "current_qualified_reuse": true
+    },
+    {
+      "annotation": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]",
+      "dependent_classes": [],
+      "current_qualified_reuse": true
+    }
+  ],
+  "retained": "Only TypeAdapters, original annotations and immutable declaration-comparison metadata at defining-module completion; no first-use registration/input/value/root/owner cache",
+  "fallback": "Unknown/annotation change/metadata mutation/model-rebuild/dependent dataclass declaration => fresh original TypeAdapter; original value checks execute every call"
+}

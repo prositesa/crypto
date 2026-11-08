@@ -1,0 +1,46 @@
+{
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "base": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "claim": "899a5fb48",
+  "lease_sha256": "c3ddcbcf36990a61acebfff2ec06895a4e2e4659d041532216bfcf4b8abd9ded",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "new_files": {
+    "src/trader/sys/service/paper_plans.py": "42fa4a0f1267ee89056654d8164c30c3427a5503406b20c49936eccd06518094",
+    "tests/unit/service/test_native_paper_plans.py": "4fefd4139b648ce63ae9fbb3549b44eff4732a7f308925c77c796808f8e3e553"
+  },
+  "all_existing_product_and_test_files": "git diff cb834 -- src tests empty; only new untracked two files",
+  "selectors": [
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_real_started_owner_requires_genuine_financial_source",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_exact_financial_class_shell_has_no_issued_source",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_copied_runtime_cannot_borrow_actual_store_origin",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_runtime_descriptor_refused_before_binding",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_source_canonical_guard_precedes_changed_descriptor",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[inputs]",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[retain]",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[take]",
+    "tests/unit/service/test_native_paper_plans.py::test_paper_plans_failed_original_constructor_cannot_retry_or_retain_shell"
+  ],
+  "case_count": 9,
+  "reserved_names": "operation only; no request",
+  "scope": "real Store/Runtime custody negatives+unissued method/weakGC controls. No real G1/S9/ACTIVE positive fabricated. Actual integration remains required",
+  "source_prerequisites_open": [
+    "genuine G1/S9/ACTIVE actual source positive",
+    "PAPER sealed actor/machine ENTRY FULL publication",
+    "actual PaperVenue ENTRY context/waiter/default composition"
+  ],
+  "preparation_RED": [
+    "initial newmodule Ruff formatting/type-only imports/assert/complexity; refactored only NEW helpers/no oldbody moves",
+    "initial mypy export+RiskGate narrowing then test method-restoration assignment; corrected with exact type validation/cast+captured original type setter",
+    "sync45126 LOCK_HELD canonical .git/sync-state/lock; no override/mirror success"
+  ],
+  "source_design": [
+    "existing canonical Source issuer check before tuple fields/callback; actual completed origin, one bound runtime/paper/financial/Clock/settings/venue",
+    "original Runtime require_configuration_store/started repo; actual native clock canonical fields/controller/market/Hub original graph",
+    "exact original Intake/RiskEngine/repo/source/record/result/approval identity and original verify/verdict",
+    "original sameTask ACTIVE capture and immutable policy/profile/listing/fee association; original freshness/budgets; no async Core SQL",
+    "private completed weak plans origin +private perTask maps with no Task/self backrefs, actual Engine weakref; one final original record consumed",
+    "original Domain final planning remains Engine; provenance bytes are DATA not entry/actor permission"
+  ],
+  "static_status": "Ruff/format/mypy2 GREEN",
+  "import_status": "actual task namespace/src importlinter32 GREEN"
+}

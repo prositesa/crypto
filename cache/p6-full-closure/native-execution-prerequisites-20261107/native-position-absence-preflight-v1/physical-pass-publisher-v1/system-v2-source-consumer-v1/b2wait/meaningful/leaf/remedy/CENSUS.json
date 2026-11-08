@@ -1,0 +1,2489 @@
+{
+  "grade": "EXPLICIT_HOST_METADATA_ONLY_FIXED_L0_SCHEMA_NO_VALUES_OR_RUNTIME",
+  "source_sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214",
+  "actual_source_origin": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\src\\trader_domain\\exec_publication.py",
+  "pydantic": "2.13.5",
+  "fixed_target": "trader_domain.exec_publication.ReconPublicationData",
+  "schema_compile_only": true,
+  "class_count": 109,
+  "classes": [
+    {
+      "name": "trader_domain.contract_family.ContractFamily",
+      "mro": [
+        "trader_domain.contract_family.ContractFamily",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.contract_family.ContractVenue",
+      "mro": [
+        "trader_domain.contract_family.ContractVenue",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.contract_family.QuantityUnit",
+      "mro": [
+        "trader_domain.contract_family.QuantityUnit",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.AlgoStatus",
+      "mro": [
+        "trader_domain.exchange_models.AlgoStatus",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.ApiTradingStatus",
+      "mro": [
+        "trader_domain.exchange_models.ApiTradingStatus",
+        "trader_domain.exchange_models.ExchangeModel",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "indicators",
+        "update_time_ms",
+        "as_of_utc_ns"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exchange_models.MarginType",
+      "mro": [
+        "trader_domain.exchange_models.MarginType",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.OrderKind",
+      "mro": [
+        "trader_domain.exchange_models.OrderKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.OrderStatus",
+      "mro": [
+        "trader_domain.exchange_models.OrderStatus",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.OrderType",
+      "mro": [
+        "trader_domain.exchange_models.OrderType",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.PositionDirection",
+      "mro": [
+        "trader_domain.exchange_models.PositionDirection",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.PositionSide",
+      "mro": [
+        "trader_domain.exchange_models.PositionSide",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.Side",
+      "mro": [
+        "trader_domain.exchange_models.Side",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.TimeInForce",
+      "mro": [
+        "trader_domain.exchange_models.TimeInForce",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exchange_models.TradingIndicator",
+      "mro": [
+        "trader_domain.exchange_models.TradingIndicator",
+        "trader_domain.exchange_models.ExchangeModel",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "indicator",
+        "is_locked",
+        "planned_recover_time_ms",
+        "value",
+        "trigger_value"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exchange_models.WorkingType",
+      "mro": [
+        "trader_domain.exchange_models.WorkingType",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_ids.DispatchKey",
+      "mro": [
+        "trader_domain.exec_ids.DispatchKey",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "intent_id",
+        "purpose",
+        "attempt",
+        "slice"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_ids.DispatchKey",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_ids.DispatchPurpose",
+      "mro": [
+        "trader_domain.exec_ids.DispatchPurpose",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_ids.Ownership",
+      "mro": [
+        "trader_domain.exec_ids.Ownership",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.AlgoRecord",
+      "mro": [
+        "trader_domain.exec_machine.AlgoRecord",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "request",
+        "family",
+        "protection_deadline_mono_ns",
+        "trigger_stall_ns",
+        "settle_window_ns",
+        "entry_client_id",
+        "state",
+        "algo_id",
+        "child_order_id",
+        "pending_op",
+        "sent_mono_ns",
+        "last_source",
+        "last_timed_source",
+        "last_exchange_ms",
+        "last_observed_mono_ns",
+        "verification_due_mono_ns",
+        "triggering_since_mono_ns",
+        "cancel_read_due_mono_ns",
+        "expired_observed_mono_ns",
+        "rejection_reason_raw",
+        "engine_cumulative_quantity",
+        "engine_last_source",
+        "engine_last_exchange_ms",
+        "engine_last_observed_mono_ns",
+        "position",
+        "position_observed_mono_ns"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_machine.AlgoRecord",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_machine.AlgoState",
+      "mro": [
+        "trader_domain.exec_machine.AlgoState",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.EvidenceSource",
+      "mro": [
+        "trader_domain.exec_machine.EvidenceSource",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.OrderEvidence",
+      "mro": [
+        "trader_domain.exec_machine.OrderEvidence",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "source",
+        "scope",
+        "key",
+        "family",
+        "client_id",
+        "observed_mono_ns",
+        "result",
+        "event",
+        "ack_semantics"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.OrderRecord",
+      "mro": [
+        "trader_domain.exec_machine.OrderRecord",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "family",
+        "client_id",
+        "quantity",
+        "settle_window_ns",
+        "fills_cursor",
+        "pre_dispatch_position",
+        "state",
+        "cumulative_quantity",
+        "order_id",
+        "pending_op",
+        "sent_mono_ns",
+        "sent_exchange_ms",
+        "acceptance_horizon_mono_ns",
+        "last_source",
+        "last_exchange_ms",
+        "last_observed_mono_ns",
+        "verification_due_mono_ns",
+        "expiry_reason_raw"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_machine.OrderRecord",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_machine.OrderState",
+      "mro": [
+        "trader_domain.exec_machine.OrderState",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.PendingOp",
+      "mro": [
+        "trader_domain.exec_machine.PendingOp",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.ReadObservation",
+      "mro": [
+        "trader_domain.exec_machine.ReadObservation",
+        "typing.Generic",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "family",
+        "client_id",
+        "observed_mono_ns",
+        "result"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_machine.TradeRecord",
+      "mro": [
+        "trader_domain.exec_machine.TradeRecord",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "trade_id",
+        "scope",
+        "key",
+        "family",
+        "state",
+        "entry_client_id",
+        "entry_client_ids",
+        "entry_side",
+        "reference_price",
+        "stop",
+        "filled_quantity",
+        "fill_ids",
+        "first_fill_mono_ns",
+        "protection_deadline_mono_ns",
+        "protection_verified_mono_ns",
+        "last_reconcile_mono_ns",
+        "closing_client_id",
+        "closing_order_id",
+        "entry_to_stop_window_ns",
+        "slippage_bps",
+        "verification_latency_ns",
+        "reduced_quantity"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_machine.TradeRecord",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_machine.TradeState",
+      "mro": [
+        "trader_domain.exec_machine.TradeState",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.exec_publication.ReconLifecycleData",
+      "mro": [
+        "trader_domain.exec_publication.ReconLifecycleData",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "reservation_id",
+        "event"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_publication.ReconLifecycleData",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_publication.ReconOrderData",
+      "mro": [
+        "trader_domain.exec_publication.ReconOrderData",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "key",
+        "before",
+        "after",
+        "evidence"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_publication.ReconOrderData",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.exec_publication.ReconPublicationData",
+      "mro": [
+        "trader_domain.exec_publication.ReconPublicationData",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "financial_before",
+        "local",
+        "read",
+        "policy",
+        "verdicts",
+        "orders",
+        "fills",
+        "ledger_before",
+        "ledger_after",
+        "lifecycle"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.exec_publication.ReconPublicationData",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.guard_wire.AuthorityKind",
+      "mro": [
+        "trader_domain.guard_wire.AuthorityKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.guard_wire.GateEffect",
+      "mro": [
+        "trader_domain.guard_wire.GateEffect",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.guard_wire.GateEnvelope",
+      "mro": [
+        "trader_domain.guard_wire.GateEnvelope",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "origin",
+        "effect",
+        "reference_symbol",
+        "authority_ref",
+        "authority_kind",
+        "declared_stop",
+        "worst_entry_price",
+        "target_leverage",
+        "margin_type",
+        "ceiling_set_sha256",
+        "guard_facts_sha256",
+        "facts_seq",
+        "mark_event_ms",
+        "bracket_sha256"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.guard_wire.GateOrigin",
+      "mro": [
+        "trader_domain.guard_wire.GateOrigin",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.guard_wire.MarginMode",
+      "mro": [
+        "trader_domain.guard_wire.MarginMode",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.outcomes.ClassifiedOutcome",
+      "mro": [
+        "trader_domain.outcomes.ClassifiedOutcome",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "outcome_class",
+        "rule",
+        "http_status",
+        "exchange_code",
+        "retry_after_s"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.outcomes.OutcomeClass",
+      "mro": [
+        "trader_domain.outcomes.OutcomeClass",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.CapturedRead",
+      "mro": [
+        "trader_domain.recon_model.CapturedRead",
+        "typing.Generic",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "received_mono_ns",
+        "result",
+        "complete",
+        "since_exchange_ms",
+        "cursor"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.CapturedRead",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.ClientBinding",
+      "mro": [
+        "trader_domain.recon_model.ClientBinding",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "client_id"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.ClientBinding",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.ContractFact",
+      "mro": [
+        "trader_domain.recon_model.ContractFact",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "delivered",
+        "session_open"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.ContractFact",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.DriftRule",
+      "mro": [
+        "trader_domain.recon_model.DriftRule",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.FundingFact",
+      "mro": [
+        "trader_domain.recon_model.FundingFact",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "rate",
+        "notional",
+        "actual_amount"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.FundingFact",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.IntentExposure",
+      "mro": [
+        "trader_domain.recon_model.IntentExposure",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "intent_id",
+        "scope",
+        "key",
+        "side",
+        "approved_quantity",
+        "client_ids"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.IntentExposure",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.LiquidationFact",
+      "mro": [
+        "trader_domain.recon_model.LiquidationFact",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "estimated_price",
+        "required_distance",
+        "reduce_fraction"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.LiquidationFact",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.Quarantine",
+      "mro": [
+        "trader_domain.recon_model.Quarantine",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "binding",
+        "family",
+        "effect",
+        "boot_id",
+        "absent_utc_ns",
+        "period_started_mono_ns",
+        "sent_exchange_ms",
+        "pre_signed_quantity",
+        "pre_fill_cursor",
+        "pre_fill_ids",
+        "reservation_quantity",
+        "state",
+        "stable_observations",
+        "last_observed_mono_ns"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.Quarantine",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.QuarantineState",
+      "mro": [
+        "trader_domain.recon_model.QuarantineState",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.ReadSet",
+      "mro": [
+        "trader_domain.recon_model.ReadSet",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "book",
+        "venue_id",
+        "boot_id",
+        "started_mono_ns",
+        "observed_mono_ns",
+        "as_of_utc_ns",
+        "full",
+        "segments",
+        "sbox_sent_cids",
+        "modes",
+        "permissions"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.ReadSet",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.ReconKind",
+      "mro": [
+        "trader_domain.recon_model.ReconKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.ReconLocalState",
+      "mro": [
+        "trader_domain.recon_model.ReconLocalState",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "book",
+        "venue_id",
+        "orders",
+        "algos",
+        "trades",
+        "positions",
+        "fill_ids",
+        "journal_clients",
+        "tracked_keys",
+        "held_keys",
+        "ntc",
+        "expected_pools",
+        "expected_configs",
+        "previous_reads",
+        "stop_facts",
+        "liquidation",
+        "funding",
+        "contracts",
+        "permissions",
+        "equity",
+        "unresolved_since_mono_ns",
+        "live_authorized",
+        "quarantines",
+        "take_profit_requirements",
+        "intent_exposures"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.ReconLocalState",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.ReconPolicy",
+      "mro": [
+        "trader_domain.recon_model.ReconPolicy",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "settle_ns",
+        "quarantine_ns",
+        "max_resolve_ns",
+        "stable_reads_required",
+        "flat_reads_required",
+        "protection_deadline_ns",
+        "balance_fraction",
+        "balance_min_units",
+        "liquidation_fraction",
+        "funding_fraction"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.ReconPolicy",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.ReconVerdict",
+      "mro": [
+        "trader_domain.recon_model.ReconVerdict",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "rule",
+        "scope",
+        "key",
+        "client_id",
+        "kind",
+        "table_row",
+        "incident"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.ReconVerdicts",
+      "mro": [
+        "trader_domain.recon_model.ReconVerdicts",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "book",
+        "venue_id",
+        "as_of_utc_ns",
+        "verdicts",
+        "blocked_keys",
+        "account_entry_hold",
+        "ntc",
+        "halted",
+        "void_live_authorization",
+        "actions",
+        "read_keys",
+        "order_updates",
+        "algo_updates",
+        "take_profits",
+        "exchange_fault"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.RepairAction",
+      "mro": [
+        "trader_domain.recon_model.RepairAction",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "kind",
+        "scope",
+        "key",
+        "target_id",
+        "quantity",
+        "after_protection_verified",
+        "target_store"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.RepairAction",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.RepairKind",
+      "mro": [
+        "trader_domain.recon_model.RepairKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.SegmentReads",
+      "mro": [
+        "trader_domain.recon_model.SegmentReads",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "orders",
+        "algos",
+        "positions",
+        "fills",
+        "all_orders",
+        "balances",
+        "configs",
+        "income",
+        "all_algos",
+        "force_orders",
+        "by_id",
+        "account_events"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.SegmentReads",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.StopFact",
+      "mro": [
+        "trader_domain.recon_model.StopFact",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "identifier",
+        "trigger_price",
+        "working_type",
+        "price_protect",
+        "reduce_only",
+        "close_position"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.StopFact",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.TakeProfitCheck",
+      "mro": [
+        "trader_domain.recon_model.TakeProfitCheck",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "key",
+        "state",
+        "missing",
+        "actions"
+      ],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.recon_model.TakeProfitRequirement",
+      "mro": [
+        "trader_domain.recon_model.TakeProfitRequirement",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "scope",
+        "key",
+        "trade_id",
+        "levels"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.recon_model.TakeProfitRequirement",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.recon_model.TakeProfitState",
+      "mro": [
+        "trader_domain.recon_model.TakeProfitState",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_book.RiskScope",
+      "mro": [
+        "trader_domain.risk_book.RiskScope",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "kind",
+        "venue"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_book.RiskScope",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_book.ScopeKind",
+      "mro": [
+        "trader_domain.risk_book.ScopeKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_codes.RiskCode",
+      "mro": [
+        "trader_domain.risk_codes.RiskCode",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_inputs.AccountModes",
+      "mro": [
+        "trader_domain.risk_inputs.AccountModes",
+        "trader_domain.risk_inputs._Input",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "one_way",
+        "single_asset_ok",
+        "trading_locked",
+        "unified_wallet",
+        "pnl_usd_symbols"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_inputs.BracketBasis",
+      "mro": [
+        "trader_domain.risk_inputs.BracketBasis",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_inputs.BracketSource",
+      "mro": [
+        "trader_domain.risk_inputs.BracketSource",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_inputs.BracketTable",
+      "mro": [
+        "trader_domain.risk_inputs.BracketTable",
+        "trader_domain.risk_inputs._Input",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "symbol",
+        "venue",
+        "source",
+        "basis",
+        "tiers",
+        "as_of_utc_ns"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_inputs.BracketTier",
+      "mro": [
+        "trader_domain.risk_inputs.BracketTier",
+        "trader_domain.risk_inputs._Input",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "floor",
+        "cap",
+        "maint_margin_ratio",
+        "cum",
+        "max_leverage"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_inputs.PoolBalance",
+      "mro": [
+        "trader_domain.risk_inputs.PoolBalance",
+        "trader_domain.risk_inputs._Input",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "venue",
+        "asset",
+        "wallet_balance",
+        "margin_balance",
+        "available_balance"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_inputs.ReservationView",
+      "mro": [
+        "trader_domain.risk_inputs.ReservationView",
+        "trader_domain.risk_inputs._Input",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "reservation_id",
+        "intent_id",
+        "book",
+        "symbol",
+        "venue",
+        "trade_ref",
+        "direction",
+        "quantity",
+        "entry_price",
+        "stop_price",
+        "margin_asset",
+        "margin",
+        "valid_until_utc_ns",
+        "dispatched"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_intent.IntentEffect",
+      "mro": [
+        "trader_domain.risk_intent.IntentEffect",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_intent.RiskBook",
+      "mro": [
+        "trader_domain.risk_intent.RiskBook",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_intent.WorkingType",
+      "mro": [
+        "trader_domain.risk_intent.WorkingType",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_reservations.OrderBinding",
+      "mro": [
+        "trader_domain.risk_reservations.OrderBinding",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "book",
+        "key",
+        "trade_ref",
+        "client_order_id"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.OrderBinding",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationConflict",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationConflict",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "reservation_id",
+        "code",
+        "event",
+        "proposed_spec",
+        "witnessed_lower_bound",
+        "accepted_prefix_count"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.ReservationConflict",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationEvent",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationEvent",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "kind",
+        "event_id",
+        "binding",
+        "units",
+        "evidence_sha256"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.ReservationEvent",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationEventKind",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationEventKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationFaultCode",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationFaultCode",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationItem",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationItem",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "spec",
+        "binding",
+        "events",
+        "expired_at_ns",
+        "conflicts"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.ReservationItem",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationLedger",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationLedger",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "book",
+        "revision",
+        "items"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.ReservationLedger",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_reservations.ReservationSpec",
+      "mro": [
+        "trader_domain.risk_reservations.ReservationSpec",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "original",
+        "scope"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.risk_reservations.ReservationSpec",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_verdict.StopPlan",
+      "mro": [
+        "trader_domain.risk_verdict.StopPlan",
+        "trader_domain.risk_verdict._Answer",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "order_type",
+        "trigger_price",
+        "working_type",
+        "close_position",
+        "quantity"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.risk_verdict.TakeProfitPlan",
+      "mro": [
+        "trader_domain.risk_verdict.TakeProfitPlan",
+        "trader_domain.risk_verdict._Answer",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "order_type",
+        "trigger_price",
+        "quantity"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.user_events.AccountBalanceUpdate",
+      "mro": [
+        "trader_domain.user_events.AccountBalanceUpdate",
+        "trader_domain.user_events._EventRecord",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "asset",
+        "wallet_balance",
+        "cross_wallet_balance",
+        "balance_change"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.user_events.AccountEvent",
+      "mro": [
+        "trader_domain.user_events.AccountEvent",
+        "trader_domain.user_events._EventRecord",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "kind",
+        "stamp",
+        "reason_raw",
+        "balances",
+        "positions",
+        "funding_symbol"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.user_events.AccountPositionUpdate",
+      "mro": [
+        "trader_domain.user_events.AccountPositionUpdate",
+        "trader_domain.user_events._InstrumentRecord",
+        "trader_domain.user_events._EventRecord",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "key",
+        "position_side",
+        "signed_quantity",
+        "entry_price",
+        "break_even_price",
+        "cumulative_realized",
+        "unrealized_pnl",
+        "margin_type",
+        "isolated_wallet"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.user_events.EventStamp",
+      "mro": [
+        "trader_domain.user_events.EventStamp",
+        "trader_domain.user_events._EventRecord",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "received_mono_ns",
+        "received_utc_ns",
+        "event_time_ms",
+        "transaction_time_ms"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.user_events.OrderEvent",
+      "mro": [
+        "trader_domain.user_events.OrderEvent",
+        "trader_domain.user_events._InstrumentEvent",
+        "trader_domain.user_events._InstrumentRecord",
+        "trader_domain.user_events._EventRecord",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "key",
+        "stamp",
+        "kind",
+        "order_id",
+        "client_id",
+        "execution_type",
+        "status",
+        "exchange_status",
+        "original_quantity",
+        "last_quantity",
+        "cumulative_quantity",
+        "last_price",
+        "order_price",
+        "average_price",
+        "trade_id",
+        "modification_id",
+        "order_trade_time_ms",
+        "side",
+        "order_type",
+        "tif",
+        "position_side",
+        "reduce_only",
+        "close_position",
+        "maker",
+        "working_type",
+        "stop_price",
+        "activation_price",
+        "callback_rate",
+        "price_protect",
+        "commission",
+        "commission_asset",
+        "margin_asset",
+        "realized_pnl",
+        "stp_raw",
+        "price_match_raw",
+        "good_till_date_ms",
+        "expiry_reason_raw"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_keys.FindingScope",
+      "mro": [
+        "trader_domain.venue_keys.FindingScope",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_keys.KeyFinding",
+      "mro": [
+        "trader_domain.venue_keys.KeyFinding",
+        "trader_domain.venue_keys._Model",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "reason",
+        "verdict",
+        "scope",
+        "subject"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_keys.KeyPermissions",
+      "mro": [
+        "trader_domain.venue_keys.KeyPermissions",
+        "trader_domain.venue_keys._Model",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "venue",
+        "trade",
+        "read_only",
+        "withdraw",
+        "transfer",
+        "other_groups",
+        "ip_bound",
+        "expires_at_ms",
+        "verdict",
+        "reasons"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_keys.KeyReason",
+      "mro": [
+        "trader_domain.venue_keys.KeyReason",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_keys.KeyVerdict",
+      "mro": [
+        "trader_domain.venue_keys.KeyVerdict",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_models.AckSemantics",
+      "mro": [
+        "trader_domain.venue_models.AckSemantics",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_models.AlgoRequest",
+      "mro": [
+        "trader_domain.venue_models.AlgoRequest",
+        "trader_domain.venue_models._NewRequest",
+        "trader_domain.venue_models._EnvelopeRequest",
+        "trader_domain.venue_models._DispatchRequest",
+        "trader_domain.venue_models._ScopedInstrument",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "dispatch_key",
+        "envelope",
+        "client_id",
+        "side",
+        "stp",
+        "resp_type",
+        "algo_type",
+        "quantity",
+        "trigger_price",
+        "limit_price",
+        "tif",
+        "good_till_date_ms",
+        "working_type",
+        "reduce_only",
+        "close_position",
+        "price_protect",
+        "callback_rate",
+        "activation_price"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.ConfigKind",
+      "mro": [
+        "trader_domain.venue_models.ConfigKind",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_models.RespType",
+      "mro": [
+        "trader_domain.venue_models.RespType",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_models.StpMode",
+      "mro": [
+        "trader_domain.venue_models.StpMode",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    },
+    {
+      "name": "trader_domain.venue_models.VenueAlgo",
+      "mro": [
+        "trader_domain.venue_models.VenueAlgo",
+        "trader_domain.venue_models._ScopedInstrument",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "family",
+        "algo_id",
+        "client_id",
+        "child_order_id",
+        "side",
+        "algo_type",
+        "status",
+        "quantity",
+        "trigger_price",
+        "limit_price",
+        "tif",
+        "good_till_date_ms",
+        "working_type",
+        "reduce_only",
+        "close_position",
+        "update_time_ms",
+        "ownership"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueBalance",
+      "mro": [
+        "trader_domain.venue_models.VenueBalance",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "asset",
+        "wallet_balance",
+        "available_balance",
+        "unrealized_pnl",
+        "update_time_ms"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueConfig",
+      "mro": [
+        "trader_domain.venue_models.VenueConfig",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "kind",
+        "key",
+        "leverage",
+        "margin_type",
+        "dual_side_position",
+        "multi_assets_margin",
+        "trading_status",
+        "brackets",
+        "maker_commission",
+        "taker_commission"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueFill",
+      "mro": [
+        "trader_domain.venue_models.VenueFill",
+        "trader_domain.venue_models._ScopedInstrument",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "trade_id",
+        "order_id",
+        "client_id",
+        "side",
+        "quantity",
+        "price",
+        "commission",
+        "commission_asset",
+        "realized_pnl",
+        "event_time_ms",
+        "ownership"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueIncome",
+      "mro": [
+        "trader_domain.venue_models.VenueIncome",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "transaction_id",
+        "income_type",
+        "asset",
+        "amount",
+        "event_time_ms"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueOrder",
+      "mro": [
+        "trader_domain.venue_models.VenueOrder",
+        "trader_domain.venue_models._ScopedInstrument",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "family",
+        "order_id",
+        "client_id",
+        "side",
+        "order_type",
+        "status",
+        "quantity",
+        "executed_quantity",
+        "price",
+        "average_price",
+        "tif",
+        "good_till_date_ms",
+        "reduce_only",
+        "update_time_ms",
+        "ownership"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenuePosition",
+      "mro": [
+        "trader_domain.venue_models.VenuePosition",
+        "trader_domain.venue_models._ScopedInstrument",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "scope",
+        "key",
+        "family",
+        "signed_quantity",
+        "qty_unit",
+        "entry_price",
+        "mark_price",
+        "liquidation_price",
+        "leverage",
+        "margin_type",
+        "margin_asset",
+        "unrealized_pnl",
+        "update_time_ms"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueResult",
+      "mro": [
+        "trader_domain.venue_models.VenueResult",
+        "typing.Generic",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "outcome",
+        "snapshot",
+        "native_code"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.venue_models.VenueResult",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venue_models.VenueScope",
+      "mro": [
+        "trader_domain.venue_models.VenueScope",
+        "trader_domain.venue_models._Record",
+        "pydantic.main.BaseModel",
+        "builtins.object"
+      ],
+      "kind": "BaseModel",
+      "fields": [
+        "book",
+        "venue_id",
+        "segment"
+      ],
+      "hooks": [
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_core_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        },
+        {
+          "owner": "pydantic.main.BaseModel",
+          "name": "__get_pydantic_json_schema__",
+          "descriptor": "classmethod",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venues.InstrumentKey",
+      "mro": [
+        "trader_domain.venues.InstrumentKey",
+        "builtins.object"
+      ],
+      "kind": "dataclass",
+      "fields": [
+        "segment",
+        "symbol"
+      ],
+      "hooks": [
+        {
+          "owner": "trader_domain.venues.InstrumentKey",
+          "name": "__post_init__",
+          "descriptor": "function",
+          "function": true
+        }
+      ]
+    },
+    {
+      "name": "trader_domain.venues.VenueId",
+      "mro": [
+        "trader_domain.venues.VenueId",
+        "enum.StrEnum",
+        "builtins.str",
+        "enum.ReprEnum",
+        "enum.Enum",
+        "builtins.object"
+      ],
+      "kind": "enum/opaque",
+      "fields": [],
+      "hooks": []
+    }
+  ],
+  "runtime_modules_imported": false,
+  "limits": "Metadata census only; no financial/OrderRecord/ReadSet values or owners, no source/runtime/test execution/native or speed claim. No PAPERcodec or DTO reused."
+}

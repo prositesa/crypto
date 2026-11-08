@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "src/trader/sys/service/paper_runtime.py"
+      ],
+      "exit": 0,
+      "stdout": "Found 1 error (1 fixed, 0 remaining).\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_port_custody.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "whole_runtime_module_AST_inverse_exact": true,
+  "only_changed_old_method": [
+    "restore_initial_risk"
+  ],
+  "only_added_old_statement": "original Store canonical ports checker before any tuple callback",
+  "all_other_product_test_exact": "9dac checked; actualtest assertions/input unchanged",
+  "files": {
+    "src/trader/sys/service/paper_runtime.py": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+    "tests/unit/service/test_native_paper_initial_port_custody.py": "a80d7990235869de06c6ebf30628adc5e5c9f9e01128c5ec43a0fbccbb588a47"
+  },
+  "native": "failedcausal1/notyetpostfix; prepared17UNRUN; Claude routerowns"
+}

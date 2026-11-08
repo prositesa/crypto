@@ -1,0 +1,22 @@
+{
+  "grade": "ACTUAL_E310_PHASE_SPANS_ONLY_LEAF_CAUSE_UNRESOLVED",
+  "result_sha256": "ad46376f045a4d5189d9e245e7d624633c34284b82c9d02ad9f0ecebfe328eb6",
+  "SOURCE_COMPLETE_start_end_seconds": [
+    4.460531756,
+    36.283823491
+  ],
+  "SOURCE_COMPLETE_duration_seconds": 31.823291735,
+  "SOURCE_COMMIT_duration_seconds": 26.290914163,
+  "unattributed_intervals_seconds": {
+    "OMS_end_to_nativepublisher_entry": 8.259793968,
+    "Writer_entry_to_B2refs_entry": 6.663213174,
+    "B2write_end_to_Writer_return": 4.052788384,
+    "publisher_return_to_commit_return": 3.340730637,
+    "Source_collect_return_to_complete_return": 5.240909466
+  },
+  "measured_B2_refs_seconds": 0.194269653,
+  "measured_B2_write_seconds": 0.626877905,
+  "actual_source_map": "LIVE durable_state originalcachedstate/step codecs, not E11PAPERcodec; repeated exec_publication._recon_bytes/Prepared.data viaNativeReconPreparation.check andNativeReconOutcomeStore.check sourcecandidate only.",
+  "no_product_fix_or_deadline_increase": true,
+  "next": "exactRoot-approved perthread originalcodec/schema leaf aggregate measurement"
+}

@@ -1,0 +1,899 @@
+{
+  "grade": "ACTUAL_PHASE_TIMING_ONLY_NO_PRODUCT_CAUSE_INFERRED",
+  "source_head": "1aff5eb8ef40caef3780949f87d6a3ff6892a88e",
+  "leaf_grade": "ACTUAL_SOURCE_SCOPED_LEAF_COUNTS_AND_INCLUSIVE_TIMES_ONLY",
+  "leaf_metrics": [
+    {
+      "label": "ADAPTER_INIT",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 72,
+      "inclusive_ms": 8847.390664,
+      "max_ms": 295.51056,
+      "unwinds": 0
+    },
+    {
+      "label": "ADAPTER_INIT",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 43,
+      "inclusive_ms": 5154.722663,
+      "max_ms": 121.954388,
+      "unwinds": 0
+    },
+    {
+      "label": "ADAPTER_INIT",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 24,
+      "inclusive_ms": 2887.22922,
+      "max_ms": 120.822941,
+      "unwinds": 0
+    },
+    {
+      "label": "DOMAIN_RECON_BYTES",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 72,
+      "inclusive_ms": 9038.447418,
+      "max_ms": 298.14021,
+      "unwinds": 0
+    },
+    {
+      "label": "DOMAIN_RECON_BYTES",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 43,
+      "inclusive_ms": 5269.258765,
+      "max_ms": 124.733851,
+      "unwinds": 0
+    },
+    {
+      "label": "DOMAIN_RECON_BYTES",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 24,
+      "inclusive_ms": 2950.164776,
+      "max_ms": 123.496219,
+      "unwinds": 0
+    },
+    {
+      "label": "GENERATE_SCHEMA",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 12744,
+      "inclusive_ms": 20567.562096,
+      "max_ms": 286.786039,
+      "unwinds": 0
+    },
+    {
+      "label": "GENERATE_SCHEMA",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 7611,
+      "inclusive_ms": 12009.868908,
+      "max_ms": 111.741023,
+      "unwinds": 0
+    },
+    {
+      "label": "GENERATE_SCHEMA",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 4248,
+      "inclusive_ms": 6727.292519,
+      "max_ms": 112.19706,
+      "unwinds": 0
+    },
+    {
+      "label": "OMS_PREPARATION_CHECK",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 15,
+      "inclusive_ms": 12737.283969,
+      "max_ms": 1011.116519,
+      "unwinds": 0
+    },
+    {
+      "label": "OMS_PREPARATION_CHECK",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 10,
+      "inclusive_ms": 8334.794858,
+      "max_ms": 836.036463,
+      "unwinds": 0
+    },
+    {
+      "label": "OMS_PREPARATION_CHECK",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 6,
+      "inclusive_ms": 5016.325853,
+      "max_ms": 836.697698,
+      "unwinds": 0
+    },
+    {
+      "label": "OUTCOME_CHECK",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 3,
+      "inclusive_ms": 10694.974719,
+      "max_ms": 3689.152979,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_CHECK",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 36,
+      "inclusive_ms": 4437.475022,
+      "max_ms": 130.662136,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_CHECK",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 21,
+      "inclusive_ms": 2573.137982,
+      "max_ms": 122.929742,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_CHECK",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 12,
+      "inclusive_ms": 1476.711206,
+      "max_ms": 123.691871,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_DATA",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 17,
+      "inclusive_ms": 9246.201469,
+      "max_ms": 707.499794,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_DATA",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 11,
+      "inclusive_ms": 5838.962262,
+      "max_ms": 531.967288,
+      "unwinds": 0
+    },
+    {
+      "label": "PREPARED_DATA",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 6,
+      "inclusive_ms": 3192.116149,
+      "max_ms": 532.559871,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 6,
+      "inclusive_ms": 0.739769,
+      "max_ms": 0.142933,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 4,
+      "inclusive_ms": 0.481117,
+      "max_ms": 0.121946,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 5,
+      "inclusive_ms": 0.757369,
+      "max_ms": 0.192732,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_CLOSE_COMMIT",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 3,
+      "inclusive_ms": 5017.810379,
+      "max_ms": 1673.286251,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_FULL",
+      "thread_index": 1,
+      "role": "WORKER",
+      "calls": 7,
+      "inclusive_ms": 12018.222631,
+      "max_ms": 1869.792178,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_FULL",
+      "thread_index": 2,
+      "role": "WRITER",
+      "calls": 4,
+      "inclusive_ms": 6762.562721,
+      "max_ms": 1693.44629,
+      "unwinds": 0
+    },
+    {
+      "label": "SOURCE_VALIDATE_FULL",
+      "thread_index": 0,
+      "role": "LOOP",
+      "calls": 3,
+      "inclusive_ms": 5016.556599,
+      "max_ms": 1672.838933,
+      "unwinds": 0
+    }
+  ],
+  "leaf_library_installed_source_hashes_match_preflight": true,
+  "leaf_limits": "Nested inclusive times NOT additive. No cache/fix, readiness, policy or phase acceptance inferred.",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "native_outcomes": {
+    "failed": 1
+  },
+  "event_count": 64,
+  "overflow": false,
+  "metadata_after_original_recon_full_exit": {
+    "bridge_done": null,
+    "completion_cancelled": false,
+    "completion_done": true,
+    "completion_error_type": null,
+    "completion_fixed_stack": [],
+    "completion_present": true,
+    "cover_lock": false,
+    "elapsed_ns": 37361366814,
+    "event_columns": [
+      "original_code",
+      "phase",
+      "source_line",
+      "detail",
+      "elapsed_ns"
+    ],
+    "leaf_aggregates": [
+      {
+        "calls": 72,
+        "inclusive_ns": 8847390664,
+        "label": "ADAPTER_INIT",
+        "last_error_type": null,
+        "max_ns": 295510560,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 43,
+        "inclusive_ns": 5154722663,
+        "label": "ADAPTER_INIT",
+        "last_error_type": null,
+        "max_ns": 121954388,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 24,
+        "inclusive_ns": 2887229220,
+        "label": "ADAPTER_INIT",
+        "last_error_type": null,
+        "max_ns": 120822941,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 72,
+        "inclusive_ns": 9038447418,
+        "label": "DOMAIN_RECON_BYTES",
+        "last_error_type": null,
+        "max_ns": 298140210,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 43,
+        "inclusive_ns": 5269258765,
+        "label": "DOMAIN_RECON_BYTES",
+        "last_error_type": null,
+        "max_ns": 124733851,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 24,
+        "inclusive_ns": 2950164776,
+        "label": "DOMAIN_RECON_BYTES",
+        "last_error_type": null,
+        "max_ns": 123496219,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 12744,
+        "inclusive_ns": 20567562096,
+        "label": "GENERATE_SCHEMA",
+        "last_error_type": null,
+        "max_ns": 286786039,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 7611,
+        "inclusive_ns": 12009868908,
+        "label": "GENERATE_SCHEMA",
+        "last_error_type": null,
+        "max_ns": 111741023,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 4248,
+        "inclusive_ns": 6727292519,
+        "label": "GENERATE_SCHEMA",
+        "last_error_type": null,
+        "max_ns": 112197060,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 15,
+        "inclusive_ns": 12737283969,
+        "label": "OMS_PREPARATION_CHECK",
+        "last_error_type": null,
+        "max_ns": 1011116519,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 10,
+        "inclusive_ns": 8334794858,
+        "label": "OMS_PREPARATION_CHECK",
+        "last_error_type": null,
+        "max_ns": 836036463,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 6,
+        "inclusive_ns": 5016325853,
+        "label": "OMS_PREPARATION_CHECK",
+        "last_error_type": null,
+        "max_ns": 836697698,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 3,
+        "inclusive_ns": 10694974719,
+        "label": "OUTCOME_CHECK",
+        "last_error_type": null,
+        "max_ns": 3689152979,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 36,
+        "inclusive_ns": 4437475022,
+        "label": "PREPARED_CHECK",
+        "last_error_type": null,
+        "max_ns": 130662136,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 21,
+        "inclusive_ns": 2573137982,
+        "label": "PREPARED_CHECK",
+        "last_error_type": null,
+        "max_ns": 122929742,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 12,
+        "inclusive_ns": 1476711206,
+        "label": "PREPARED_CHECK",
+        "last_error_type": null,
+        "max_ns": 123691871,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 17,
+        "inclusive_ns": 9246201469,
+        "label": "PREPARED_DATA",
+        "last_error_type": null,
+        "max_ns": 707499794,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 11,
+        "inclusive_ns": 5838962262,
+        "label": "PREPARED_DATA",
+        "last_error_type": null,
+        "max_ns": 531967288,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 6,
+        "inclusive_ns": 3192116149,
+        "label": "PREPARED_DATA",
+        "last_error_type": null,
+        "max_ns": 532559871,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 6,
+        "inclusive_ns": 739769,
+        "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+        "last_error_type": null,
+        "max_ns": 142933,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 4,
+        "inclusive_ns": 481117,
+        "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+        "last_error_type": null,
+        "max_ns": 121946,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 5,
+        "inclusive_ns": 757369,
+        "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+        "last_error_type": null,
+        "max_ns": 192732,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 3,
+        "inclusive_ns": 5017810379,
+        "label": "SOURCE_VALIDATE_CLOSE_COMMIT",
+        "last_error_type": null,
+        "max_ns": 1673286251,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      },
+      {
+        "calls": 7,
+        "inclusive_ns": 12018222631,
+        "label": "SOURCE_VALIDATE_FULL",
+        "last_error_type": null,
+        "max_ns": 1869792178,
+        "role": "WORKER",
+        "thread_index": 1,
+        "unwinds": 0
+      },
+      {
+        "calls": 4,
+        "inclusive_ns": 6762562721,
+        "label": "SOURCE_VALIDATE_FULL",
+        "last_error_type": null,
+        "max_ns": 1693446290,
+        "role": "WRITER",
+        "thread_index": 2,
+        "unwinds": 0
+      },
+      {
+        "calls": 3,
+        "inclusive_ns": 5016556599,
+        "label": "SOURCE_VALIDATE_FULL",
+        "last_error_type": null,
+        "max_ns": 1672838933,
+        "role": "LOOP",
+        "thread_index": 0,
+        "unwinds": 0
+      }
+    ],
+    "leaf_bounds": {
+      "depth": 128,
+      "keys": 30,
+      "threads": 8
+    },
+    "leaf_identities": [
+      {
+        "first_line": 411,
+        "label": "DOMAIN_RECON_BYTES",
+        "module": "trader_domain.exec_publication",
+        "qualname": "_recon_bytes"
+      },
+      {
+        "first_line": 435,
+        "label": "PREPARED_CHECK",
+        "module": "trader_domain.exec_publication",
+        "qualname": "PreparedReconPublication.check"
+      },
+      {
+        "first_line": 444,
+        "label": "PREPARED_DATA",
+        "module": "trader_domain.exec_publication",
+        "qualname": "PreparedReconPublication.data"
+      },
+      {
+        "first_line": 238,
+        "label": "OMS_PREPARATION_CHECK",
+        "module": "trader.execution.oms",
+        "qualname": "NativeReconPreparation.check"
+      },
+      {
+        "first_line": 501,
+        "label": "OUTCOME_CHECK",
+        "module": "trader.risk.durable_repository",
+        "qualname": "NativeReconOutcomeStore.check"
+      },
+      {
+        "first_line": 4169,
+        "label": "SOURCE_VALIDATE_FULL",
+        "module": "trader.sys.service.recon_runtime",
+        "qualname": "NativeLocalStateSource._validate_full_pass"
+      },
+      {
+        "first_line": 3077,
+        "label": "SOURCE_VALIDATE_CLOSE_COMMIT",
+        "module": "trader.sys.service.recon_runtime",
+        "qualname": "NativeLocalStateSource._validate_native_close_commit"
+      },
+      {
+        "first_line": 3013,
+        "label": "SOURCE_VALIDATE_CLOSE_CAPTURE",
+        "module": "trader.sys.service.recon_runtime",
+        "qualname": "NativeLocalStateSource._validate_native_close_captures"
+      }
+    ],
+    "leaf_incomplete": false,
+    "leaf_overflow": false,
+    "leaf_scope": "Library metrics ONLY inside original_recon_bytes on that actual thread",
+    "leaf_timing": "Inclusive; nested totals are NOT additive; overflow/incomplete UNKNOWN",
+    "lease_present": false,
+    "library_identities": [
+      {
+        "file_sha256": "4f4e60f1641ccc1b1553fdf945d2b1823222ed8ecb222a7aee9177348ed7e061",
+        "first_line": 196,
+        "label": "ADAPTER_INIT",
+        "module": "pydantic.type_adapter",
+        "qualname": "TypeAdapter.__init__"
+      },
+      {
+        "file_sha256": "3e3a2051ac085e67fc2ee2cd7bdb1e26987b58b5b8309efe181b17c02b100bd4",
+        "first_line": 717,
+        "label": "GENERATE_SCHEMA",
+        "module": "pydantic._internal._generate_schema",
+        "qualname": "GenerateSchema.generate_schema"
+      }
+    ],
+    "observer_error_type": "TimeoutError",
+    "overflow": false,
+    "retained_last_error": null,
+    "retired": true,
+    "sample_phase": "AFTER_ORIGINAL_RECON_FULL_EXIT",
+    "source_job_lock": false,
+    "worker_present": false
+  },
+  "phase_counts": [
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "START_OR_RESUME",
+      "count": 12
+    },
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "YIELD",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_WORKER",
+      "event": "START_OR_RESUME",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_WORKER",
+      "event": "RETURN",
+      "count": 6
+    },
+    {
+      "code": "RETAINED_COLLECT",
+      "event": "RETURN",
+      "count": 6
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "START_OR_RESUME",
+      "count": 2
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "START_OR_RESUME",
+      "count": 2
+    },
+    {
+      "code": "SOURCE_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_LOCK_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_LOCK_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "COVER_CLOSE_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "COVER_CLOSE_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "YIELD",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "YIELD",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMMIT",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "OMS_PREPARE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "OMS_PREPARE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PUBLISH",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_CLOSE_DATA",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_CLOSE_DATA",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_WRITE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_REFS",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_REFS",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_WRITE",
+      "event": "START_OR_RESUME",
+      "count": 1
+    },
+    {
+      "code": "STORE_B2_WRITE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_WRITE",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_PUBLISH",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMMIT",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COLLECT",
+      "event": "RETURN",
+      "count": 1
+    },
+    {
+      "code": "SOURCE_COMPLETE",
+      "event": "RETURN",
+      "count": 1
+    }
+  ],
+  "phase_spans": {
+    "RETAINED_COLLECT": {
+      "first_ms": 4.715531,
+      "last_ms": 31916.505919,
+      "event_count": 24,
+      "start_or_resume_count": 12,
+      "return_count": 6,
+      "first_start_to_last_return_ms": 31911.790388,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "RETAINED_WORKER": {
+      "first_ms": 4.827384,
+      "last_ms": 31916.080121,
+      "event_count": 12,
+      "start_or_resume_count": 6,
+      "return_count": 6,
+      "first_start_to_last_return_ms": 31911.252737,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COMPLETE": {
+      "first_ms": 4474.596065,
+      "last_ms": 37360.841644,
+      "event_count": 4,
+      "start_or_resume_count": 2,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 32886.245579,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_PREPARE": {
+      "first_ms": 4474.668931,
+      "last_ms": 4776.142016,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 301.473085,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "COVER_LOCK_PREPARE": {
+      "first_ms": 4475.237941,
+      "last_ms": 4510.854661,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 35.61672,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "COVER_CLOSE_PREPARE": {
+      "first_ms": 4510.894541,
+      "last_ms": 4661.083706,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 150.189165,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COLLECT": {
+      "first_ms": 4776.860691,
+      "last_ms": 31916.520612,
+      "event_count": 4,
+      "start_or_resume_count": 2,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 27139.659921,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_COMMIT": {
+      "first_ms": 4777.05893,
+      "last_ms": 31916.064508,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 27139.005578,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "OMS_PREPARE": {
+      "first_ms": 4777.60326,
+      "last_ms": 6043.965167,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 1266.361907,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_PUBLISH": {
+      "first_ms": 14640.175003,
+      "last_ms": 28440.052356,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 13799.877353,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_CLOSE_DATA": {
+      "first_ms": 16460.053374,
+      "last_ms": 16470.335033,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 10.281659,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "SOURCE_WRITE": {
+      "first_ms": 16471.095708,
+      "last_ms": 28439.646718,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 11968.55101,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "STORE_B2_REFS": {
+      "first_ms": 23299.707553,
+      "last_ms": 23494.445984,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 194.738431,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    },
+    "STORE_B2_WRITE": {
+      "first_ms": 23663.785701,
+      "last_ms": 24290.91267,
+      "event_count": 2,
+      "start_or_resume_count": 1,
+      "return_count": 1,
+      "first_start_to_last_return_ms": 627.126969,
+      "limit": "Repeated/shared helpers cannot be attributed to one owner/call from this aggregate alone; coroutine spans include await time."
+    }
+  },
+  "raw_sha256": "a8912ffdcd1d29faea6209a61d97ad9ef6f284f01a4451eb6b161e9283f1eee5",
+  "receipt_sha256": "28d21e4cef7c8fedee6ca908c9f33b7b0aa5a3d81e7d334dd1ff49b3cb55c7b8",
+  "limits": "No causality from after-retirement success metadata. Original product Clock/30-second setting unchanged. Native physical/default/phase acceptance remains OPEN."
+}

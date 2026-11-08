@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-PORT-POSTFIX-CB834-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-PORT-POSTFIX-CB834-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_initial_port_custody.py::test_started_runtime_refuses_unissued_flat_ports_before_any_callback"
+ ],
+ "before": {
+  "utc": "2026-11-08T17:59:35Z",
+  "head": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "tree": "d2e231a79bd72636f681641da7930c5f3caf3b86",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bce82f40334291d6b3852268e8b60341ba8e69ee0ea014bc595d045c0ddbc6ec"
+ },
+ "after": {
+  "utc": "2026-11-08T18:00:52Z",
+  "head": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "tree": "d2e231a79bd72636f681641da7930c5f3caf3b86",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bce82f40334291d6b3852268e8b60341ba8e69ee0ea014bc595d045c0ddbc6ec"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-S9-PORT-POSTFIX-CB834-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-S9-PORT-POSTFIX-CB834-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

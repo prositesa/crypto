@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE_REMEDY_NATIVE10_UNRUN",
+  "base": "f26f415210119abc548a24bfb13decb18df9fc38",
+  "before_integrated_review_sha256": "61ca6dcbdad37b153cd4ff56c2001c1bb8dad19971390065c32d5a465731e73c",
+  "before_ordering_probe_sha256": "daa89473ff0218c31c8237bf6ea0368d7894389d49524ec42054a937c183f46e",
+  "same_whole_old_test_AST_exact_after_only_append_import_inverse": true,
+  "old9_assertions_exact": true,
+  "unchanged_product_data_math_provenance_methods": [
+    "inputs",
+    "retain_dispatch",
+    "take_dispatch_origin",
+    "_prices",
+    "_active",
+    "_build_planned",
+    "_current_plan",
+    "_profile_matches",
+    "_held",
+    "_engine",
+    "_venue_inputs",
+    "_venue_scope",
+    "_original",
+    "_json"
+  ],
+  "changed_product_nodes": [
+    "defining metadata imports and original Runtime/Settings/get/store/started refs after exacttype+completed check",
+    "NativePaperPlans.__init__ uses original _runtime_storage before getter; original defining RiskEngine capsule before risk fields",
+    "_check_owners uses defining original Runtime/RiskEngine checks before fields",
+    "new _check_risk exacttype+defining captured _ENGINE_METADATA_CHECK before metadata.surface"
+  ],
+  "new_test": "actual same Store/observed Runtime; load exact product file first under isolated test-only name while original Runtime getter replaced; donor0, original root, unconditional Runtime+sys.modules restoration and original legacy financial-source refusal continues",
+  "no_new_registry_or_old_Runtime_Engine_edits": true,
+  "new_source_sha256": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba",
+  "new_test_sha256": "92cc2e950a1f3e42a4ec1af0c7adebb82880f959f7eeee6a4f1ec31a87665d38"
+}

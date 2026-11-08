@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-PAPER-PREPARED17-CB834-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PAPER-PREPARED17-CB834-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_keeps_original_publisher_identity_across_lease",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[lease]",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[admission]",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_method_shadow_is_refused_before_callback",
+  "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:14:33Z",
+  "head": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "tree": "d2e231a79bd72636f681641da7930c5f3caf3b86",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bce82f40334291d6b3852268e8b60341ba8e69ee0ea014bc595d045c0ddbc6ec"
+ },
+ "after": {
+  "utc": "2026-11-08T18:18:27Z",
+  "head": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "tree": "d2e231a79bd72636f681641da7930c5f3caf3b86",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bce82f40334291d6b3852268e8b60341ba8e69ee0ea014bc595d045c0ddbc6ec"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-PAPER-PREPARED17-CB834-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 17}; .cache/linux-gate/ROOT-PAPER-PREPARED17-CB834-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-FIN-SCHEMA25-6E1-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FIN-SCHEMA25-6E1-ARM",
+  "--",
+  "-x",
+  "tests/unit/paper/test_financial_schema_adapters.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:26:41Z",
+  "head": "6e1b68e2d439a8007af02ca58bce0a268c5bf784",
+  "tree": "5f26b4e78dc26886542e207704d4ee02f8146623",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "0c1af06e9ddbf3b0fd08de9eec4641c52ec13892caac1ba58a0546200188ef35"
+ },
+ "after": {
+  "utc": "2026-11-08T18:27:03Z",
+  "head": "6e1b68e2d439a8007af02ca58bce0a268c5bf784",
+  "tree": "5f26b4e78dc26886542e207704d4ee02f8146623",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "0c1af06e9ddbf3b0fd08de9eec4641c52ec13892caac1ba58a0546200188ef35"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-FIN-SCHEMA25-6E1-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 25}; .cache/linux-gate/ROOT-FIN-SCHEMA25-6E1-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

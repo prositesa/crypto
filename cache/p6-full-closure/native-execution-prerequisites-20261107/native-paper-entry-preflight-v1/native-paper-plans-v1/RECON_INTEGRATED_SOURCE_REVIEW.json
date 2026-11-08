@@ -1,0 +1,67 @@
+{
+  "reviewer": "recon_takeover independent nonauthor / Root01a187fc / win-naji",
+  "grade": "OPEN1_SOURCE_ONLY",
+  "source_head": "f26f415210119abc548a24bfb13decb18df9fc38",
+  "base": "cb834d91aecf78edc9504890dd2c67737ecc1d91",
+  "carrier": "79a2a8b6342e2b9d41faa49979ce82d0f783eed1",
+  "scope": "ONE new690line plansmodule +whole265line9control batch, exactconcrete callees only; no inheritedwholePR expansion",
+  "source_sha256": "42fa4a0f1267ee89056654d8164c30c3427a5503406b20c49936eccd06518094",
+  "test_sha256": "4fefd4139b648ce63ae9fbb3549b44eff4732a7f308925c77c796808f8e3e553",
+  "all_original_src_tests_git_blobs_exact": true,
+  "new_only_diff_paths": [
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/paper_plans.py",
+    "tests/unit/service/test_native_paper_plans.py"
+  ],
+  "findings": [
+    {
+      "id": "PAPER-PLAN-PREIMPORT-RUNTIME-01",
+      "severity": "HIGH",
+      "path": "src/trader/sys/service/paper_plans.py",
+      "lines": [
+        80,
+        89,
+        205,
+        206,
+        211
+      ],
+      "title": "Consumer-import Runtime capture can authenticate an earlier replacement and execute its getter",
+      "cause": "_RUNTIME=_surface(NativePaperRuntime) and _RUNTIME_STORE=NativePaperRuntime.require_configuration_store capture currentclass state when this consumer imports. If genuine Runtime classgetter was replaced before firstimport, _original205 validates the replaced snapshot and _RUNTIME_STORE206 executes donor before defining canonicalfinancial-source check211. Classmethod donor executes evenwhen later financial input isunissued.",
+      "evidence": "Exactactual _Surface/_surface/_original AST host-stdlib orderingprobe executes donor, while earlier defining-original surface rejects same mutation; runtime defining completedmetadata already exists. UID independently confirms no earlierguard/refutation.",
+      "probe": "RECON_FIRST_IMPORT_PROBE.json",
+      "probe_sha256": "daa89473ff0218c31c8237bf6ea0368d7894389d49524ec42054a937c183f46e",
+      "fix_direction": "Authenticate real defining Runtime completedmetadata/type/issuer BEFORE first fields/getter, reuse its original runtime/settings surfaces and store/started/get refs/storage checks. Never bless replacement by a new consumer snapshot; preserve all math/oldbodies.",
+      "control_gap": "Existing test141 mutates Runtime AFTER paper_plans import only. Add actualfirst-import hostile function with donor0, then healthyoriginalcompletedowner restoration; native control remainsUNRUN."
+    }
+  ],
+  "qualified_source_observations": [
+    "Exactunissued/completedweak plans registry checked before donated input processing; construction tombstone hasweak ownership andfailedregistrationnevercompletes.",
+    "Financialsource closedcanonical tuple validated before source callback; source object joined actualRuntime/Store/clock/configuration/venue/loop/binding.",
+    "Settings/market/instrument/configuration owners and callbacks checked; profile/generalLOT+MARKETtriple/listing/fee inputs compared to original current specs; no new financialmath/defaults.",
+    "SameTask _Planned/_Final capture, onceconsumption, originalApproval/spec/facts identity+canonicalbytes, originalroot/config/deadline fences retained.",
+    "Engine helper checks class/plans/intake/Clock only forfinalplanDATA; actualsealedPAPERactor and machine/TX1 receiver explicitlyOPEN, so no permission accepted fromstructuralprotocol.",
+    "No Core observe or exchange write introduced; oldmodule/test blobs unchanged."
+  ],
+  "test_scope": {
+    "literal_cases": [
+      "test_paper_plans_real_started_owner_requires_genuine_financial_source",
+      "test_paper_plans_exact_financial_class_shell_has_no_issued_source",
+      "test_paper_plans_copied_runtime_cannot_borrow_actual_store_origin",
+      "test_paper_plans_runtime_descriptor_refused_before_binding",
+      "test_paper_plans_source_canonical_guard_precedes_changed_descriptor",
+      "test_paper_plans_unissued_shell_never_inspects_donated_values[inputs]",
+      "test_paper_plans_unissued_shell_never_inspects_donated_values[retain]",
+      "test_paper_plans_unissued_shell_never_inspects_donated_values[take]",
+      "test_paper_plans_failed_original_constructor_cannot_retry_or_retain_shell"
+    ],
+    "count": 9,
+    "native": "ALLUNRUN; negative/metadata only; nopositivefixture fabricated"
+  },
+  "open_integration_debts": [
+    "GenuineG1/S9/ACTIVE nativeapprovedplanpositive",
+    "ActualPAPERactor/machine/TX1 plus originalbefore-getter methodcensus binding; exports alone areDATA",
+    "Currentcaller market/finalclock economics/acceptedENTRY/fullfactory/gates/review/merge/release/phase5+6 acceptance"
+  ],
+  "no_tracked_edits_tests_native_or_source_head_mutation": true,
+  "limits": "Source-only review plus narrowlygraded hoststdlib Pythonorderingcause. No actualnative Runtime bypass/result or healthyPAPER/ENTRY/phase acceptance claimed."
+}

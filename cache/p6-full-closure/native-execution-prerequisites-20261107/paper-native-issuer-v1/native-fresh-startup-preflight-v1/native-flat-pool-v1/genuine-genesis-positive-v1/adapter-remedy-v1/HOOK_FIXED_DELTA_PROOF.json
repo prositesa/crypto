@@ -1,0 +1,25 @@
+{
+  "old_head": "0af00e2967e5cbb37a7473674024caac722b8a34",
+  "old_pg": "PG_SCHEMA_0AF_RECEIPT.json staticGREEN168 historical/noNative",
+  "measured_before": "HOST_CHANGED_HOOK_CAUSE.json ORIGINALfreshValidationError vs0afcachedBYTES",
+  "fixed": "actualMRO core-schema hook slot/underlyingfunction/Code references join dependentBaseModel declarations; strictvalues/math exact",
+  "node_inverse": {
+    "src/trader_domain/paper_financial.py": {
+      "changed_original_nodes": [
+        "_codec_class_definition"
+      ],
+      "new_nodes": [],
+      "all_other_original_nodes_exact": true
+    },
+    "tests/unit/paper/test_financial_schema_adapters.py": {
+      "changed_original_nodes": [],
+      "new_nodes": [
+        "test_changed_dependent_model_schema_hook_uses_original_fresh_refusal"
+      ],
+      "all_other_original_nodes_exact": true
+    }
+  },
+  "host_after": "HOST_CONTROLS_7.json 25PASS pureDATA notnative",
+  "source_sha256": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be",
+  "test_sha256": "4df6c0f51d15f69282c5641ddcd39655d5f89593606b3802fe8181da3f98603f"
+}

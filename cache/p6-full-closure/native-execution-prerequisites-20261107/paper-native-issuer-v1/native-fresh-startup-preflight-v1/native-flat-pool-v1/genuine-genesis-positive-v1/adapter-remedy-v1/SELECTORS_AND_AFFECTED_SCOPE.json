@@ -1,0 +1,64 @@
+{
+  "grade": "SOURCE_SCOPE_NATIVE_UNRUN_NO_HARDENING_WAIVER",
+  "head": "6e1b68e2d439a8007af02ca58bce0a268c5bf784",
+  "source_proof_sha256": "e248c2c1098d50297f4da3d6b99724a0e4aa45905717c68a3c299a342ad16ef5",
+  "primary_native_scope_order": [
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+    "tests/unit/paper/test_financial_schema_adapters.py"
+  ],
+  "literal_new_controls": 25,
+  "g1_test_sha256": "f78e981cd025e8dd2d0e3a8b053437825df79150b331d4cc5d2743ef0067d6dd",
+  "old_production_4s_and_schedule": "BYTE_EXACT322",
+  "affected_runtime_caller_scope": [
+    "tests/unit/paper/test_financial_root.py",
+    "tests/unit/paper/test_financial_restart.py",
+    "tests/unit/paper/test_financial_guard.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/store/test_e4_paper.py",
+    "tests/unit/store/test_native_paper_flat_root.py",
+    "tests/unit/risk/test_paper_native_boundaries.py"
+  ],
+  "global_ast_scanners": [
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "function": "test_step_1b_scope_law_holds_in_src",
+      "line": 336,
+      "file_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "function": "test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "line": 1265,
+      "file_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "function": "test_l0_execution_vocabulary_is_covered",
+      "line": 119,
+      "file_sha256": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850"
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "function": "test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "line": 478,
+      "file_sha256": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850"
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "function": "test_m02_the_whole_src_guards_fail_on_a_write_in_recon",
+      "line": 244,
+      "file_sha256": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2"
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "function": "test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "line": 294,
+      "file_sha256": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2"
+    }
+  ],
+  "h5_direct_domain_mutation_rows": 0,
+  "h5_rows_reviewed": 408,
+  "concrete_input_caveat": "HARDENING_IMPORT_INPUTS.json has30affected import roots/773closure/220dynamic killing imports. New module-completion compilation genuinely changes import input; H3 original global SRC scanners include changedDomain. Legacy H1 paper_rig constructs original PaperRepository(owner) financial=None (repo lines487-493), so cannot equate an import path with execution of financial codec. Root must judge actual runtime/scanner/catalogue inputs and mandatory checks; no blanket reuse/waiver from unchanged test AST.",
+  "native_ownership": "ROOT only after ONE integratedreview/currentdefaultPG/resource release; allLinux/ARM after UNRUN",
+  "all_owner_scope": "Full cumulative printed affectedcommand must be copied from current PG_SCHEMA_6E1_RECEIPT.json when terminal; old0af receipt retainedhistorical."
+}

@@ -1,0 +1,12 @@
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\paper\test_financial_schema_adapters.py:155:26
+    |
+155 | @pytest.mark.parametrize("field,value", [("version", True), ("policy_id", ""), ("pools", ())])
+    |                          ^^^^^^^^^^^^^
+156 | def test_policy_codec_matches_original_bytes_or_refusal(field: str, value: object) -> None:
+157 |     invalid = _policy().model_copy(update={field: value})
+    |
+help: Use a `tuple` for the first argument
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

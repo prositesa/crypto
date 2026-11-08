@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7e",
+ "label": "train7e-2ea3-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "train7e-2ea3-arm",
+  "--",
+  "tests/architecture",
+  "tests/unit/service/test_control_fallback.py",
+  "tests/unit/service/test_control_fallback_codec.py",
+  "tests/unit/service/test_control_fallback_decode_once.py",
+  "tests/unit/service/test_control_fallback_files.py",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_safety_boot.py",
+  "tests/unit/service/test_safety_boot_causal.py",
+  "tests/unit/service/test_safety_runtime.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T17:25:50Z",
+  "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+  "status_porcelain": [],
+  "tracked_files": 2475,
+  "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+ },
+ "after": {
+  "utc": "2026-11-08T17:55:54Z",
+  "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+  "status_porcelain": [],
+  "tracked_files": 2475,
+  "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN train7e-2ea3-arm: router pytest-B: strict checks passed; pytest-B {'passed': 1983}; .cache/linux-gate/train7e-2ea3-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

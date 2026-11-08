@@ -1,0 +1,115 @@
+{
+  "grade": "HOST_PURE_DOMAIN_ONLY_NOT_NATIVE_GATE",
+  "source_sha256": "2734a4a55f7ce72fb44f7abe1e55830d0fcde748e44091d6f8f7a326117a6430",
+  "test_sha256": "048f00ccbc693928d058f83196b9626d6a57c8f6f8d6d8456ae521630fb4ce17",
+  "results": [
+    {
+      "name": "constructorcount",
+      "result": "PASS"
+    },
+    {
+      "name": "final_strict_json_each_call",
+      "result": "PASS"
+    },
+    {
+      "name": "test_original_declared_proxy_policy_bytes_remain_exact",
+      "args": "(True,)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_original_declared_proxy_policy_bytes_remain_exact",
+      "args": "(False,)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_policy_codec_matches_original_bytes_or_refusal",
+      "args": "('version', True)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_policy_codec_matches_original_bytes_or_refusal",
+      "args": "('policy_id', '')",
+      "result": "PASS"
+    },
+    {
+      "name": "test_policy_codec_matches_original_bytes_or_refusal",
+      "args": "('pools', ())",
+      "result": "PASS"
+    },
+    {
+      "name": "test_complete_field_and_unsupported_proxy_refusals_remain_exact",
+      "args": "('missing',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_complete_field_and_unsupported_proxy_refusals_remain_exact",
+      "args": "('extra',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_complete_field_and_unsupported_proxy_refusals_remain_exact",
+      "args": "('unsupported-proxy',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_decimal_representation_and_nonfinite_refusals_remain_exact",
+      "args": "('10000.00',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_decimal_representation_and_nonfinite_refusals_remain_exact",
+      "args": "('1.0000E+4',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_decimal_representation_and_nonfinite_refusals_remain_exact",
+      "args": "('NaN',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_decimal_representation_and_nonfinite_refusals_remain_exact",
+      "args": "('Infinity',)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_input_codec_bytes_and_new_values_are_not_cached",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_model_rebuild_same_class_uses_fresh_original_schema",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_changed_field_annotation_uses_original_fresh_refusal",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_mutated_existing_annotation_metadata_cannot_reuse_stale_validator",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_changed_dataclass_declaration_uses_original_fresh_refusal",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_unknown_mutable_annotation_is_not_registered_or_retained",
+      "args": "()",
+      "result": "PASS"
+    },
+    {
+      "name": "test_original_derived_financial_cut_bytes_and_roundtrip_are_exact",
+      "args": "(True,)",
+      "result": "PASS"
+    },
+    {
+      "name": "test_original_derived_financial_cut_bytes_and_roundtrip_are_exact",
+      "args": "(False,)",
+      "result": "PASS"
+    }
+  ]
+}

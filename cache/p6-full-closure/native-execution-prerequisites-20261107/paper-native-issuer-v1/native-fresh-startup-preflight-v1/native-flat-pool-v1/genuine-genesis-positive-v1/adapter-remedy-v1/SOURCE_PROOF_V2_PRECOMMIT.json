@@ -1,0 +1,199 @@
+{
+  "utc": "2026-11-08T18:15:31.522349+00:00",
+  "owner": "E11/e11_takeover/win-naji SAMEG1 isolated source",
+  "claim_head": "0af00e2967e5cbb37a7473674024caac722b8a34",
+  "lease_sha256": "cc3c6c48672267d13c8142b4760553d9f1ee5c0484ff20539641e8689f7301f6",
+  "grade": "SOURCE_AND_HOST_DATA_ONLY_NATIVE_AFTER_UNRUN",
+  "source": {
+    "path": "src/trader_domain/paper_financial.py",
+    "before_sha256": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4",
+    "after_sha256": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be",
+    "whole_old_module_inverse": "EXACT after only one constructor expression and additive imports/EOF helpers",
+    "old_nodes": 80,
+    "new_nodes": 9,
+    "added_imports": [
+      [
+        "dataclasses",
+        "MISSING",
+        null
+      ],
+      [
+        "enum",
+        "Enum",
+        null
+      ],
+      [
+        "pydantic_core",
+        "PydanticUndefined",
+        null
+      ],
+      [
+        "types",
+        "FunctionType",
+        null
+      ]
+    ]
+  },
+  "unchanged_original_function_ast": {
+    "_money": "d6c262eb59138e1d43649d8e161da2b6cfdcdad558d09308e1da53e979b5b65c",
+    "_numbers": "323ef7b356b5eac988277d1de45cc8e3d89c4073dee516a5f8ac10f4c62c4789",
+    "_has_proxy": "15122230491860ae9d2a97d2ec64ed85160c2359c668cf2b11101fccf3b582b7",
+    "_codec_model": "53c0c4f4eb66e8faff56d68f6bd6dffce790ad786b9bfa53e16738542676357c",
+    "_codec_data": "c07d359e224837485131036fb39f7f84837033a034f5b871247bbea739c21cc5",
+    "copy_financial_inputs": "e04d4a9261ce04da5d565388857d14bc2e0d1ca386c38cce18ff082d2864480f",
+    "encode_financial": "863e91d40f25e1dc55fbb61c74cf084100358d5e5f84777a858a4877376b577e",
+    "decode_financial": "68e62ee09e03ac0012140371d7f0bd999af289a1c3289d0ea9cd08da042fd8f6",
+    "policy_hash": "45395be9d033b3396583dfc6a4d08d54b9c0c983956c0990e77e45a774175ff1",
+    "_exact": "5879b17be970807a1dd48dad7beb6c3987b24bfff44be60c5472798b6349f253",
+    "_sum": "4f17e9f366dd5432176dc77afce672dfe570280d704c1688ab80011bef15d0e1",
+    "_core": "0cecc7a102a29680fa4cc63e3fc368f7e1a96d4b083373bc6778e4f67159b55d",
+    "_states": "993d964c81ed3952a6c59def38a461a07f77cf0a84f7bc405f3129543ba69341",
+    "_validate_inputs": "4471064fd1ff0b9143acf1b3c60ebcd91b96864c2d91ebfabce9d4ee44e0f3d8",
+    "_validate_day_inputs": "56bad15a9e2a277d5907a272d48054f4bc0ac936a5c2846c12429e5e22346e2f",
+    "_engines": "2503e3e3e49526bdbffe13f54e25003f5efa43bae792964c58e43bd989bfcf64",
+    "_pending_prices": "d740933109f92d3330e08ed1e527e98f2ea77e2a187f833e4d19a7e2f05cb563",
+    "_pending_margin_rows": "9fcad2cb9d257d79feed7a6e6ef9d47c70a598273b67e246ba951f583b605816",
+    "_pool_for_core": "55d44c4260c4910a185cd6d076ce78d9cc0085767dd0728ff8db7a3cf9e15857",
+    "_cash_value": "a9577349a8f71cc69a604f6222e9ff571264c7f54b57547c52f0eb1d1ee660b9",
+    "_cash_zero": "975bd03d1cd000c3bc3cd608cb7a77f2d1401c823a771728dd1c12e9565d460d",
+    "_cash_sum": "cb32d32b2c12dde622c9c108396467f1a9eba01d7553ccf7f195ec4f9330144c",
+    "_cash_op": "d65cfb40d73ffe6eeee36c0d12d947793468f05bbe7e32e3b48bdadb13c49c51",
+    "_pool_terms": "b7115f01be7f8edffeda65d10f304c5bea03a3a15187e4f2864aea0ff30dac0b",
+    "_ledger": "e962345fbbfa6e10bf881ad346374ed2c74e0eb606a0ebbba05c88d02577fdeb",
+    "_cover": "334602b2e3ac91d464e54fae92888821ec92b4607d8ea2a5d39fab10d5ded05d",
+    "_position": "306528dd1d5ff207499ae28e7db550d94a62526493a86fe8fd342a52586622ba",
+    "_fast": "ff57a1a7f9a8e2368f9f6c5de75e61913d7cc705c248bd6b65dce5912b5bce66",
+    "_pending": "8c26e9929b9f64e65334ce831649dc08f4459b357692e1df97cbdd94ede0c0ba",
+    "_scope_set": "d4314c66094af176310372c3cbc0f08c4b0e5833978039230adf7306fe75435c",
+    "_reservation_price": "91da983dd35d143c743572ef02e0ec4f1d1c58f79e652f430afa21ee70f5c40a",
+    "_settlement_identity": "2eb50c156ded196c7a4831bf47cd55118747f4e15e2ca934bc2c196d3f767842",
+    "_settlements": "f4d6822966cd95f7478642d939d62501fc0b96ff08fa680b4543ba0f7fd6828c",
+    "_native_cash": "3dfa507d3347bcd0c846e14529d2dec3f66a81295eaeb042382896459774a7d5",
+    "_fx": "82749b1ba4068594ffc0c25fc588d19362ad2bca529e3d40f4d52cd1ee707fe9",
+    "_equity": "85c803c7b0e91966e8251e11f32103fd46932f712a6fb6c4b21c7e5c769f78af",
+    "_opening_prefix": "de501bf715a37942122dd68bd4b9ccab873c7e9509a005dd9e5d47ebfa508d67",
+    "_opening_pool": "035a6e27e855f237618c7d3fc6adfeb68a48156b05b5d34209bb6d0d8d4d2492",
+    "_day_opening": "6231239160e4566f53b5bb4a6dc100d5bb931a7e5e2405c792f80ac54ba6742a",
+    "_fast_after": "a06a57b5bf1162c3f88407c64a7945cbfa64bc01ad08dc45f5e0b51f0cf74801",
+    "_fast_cash": "4268fc1726b3d6998febcbea97583f412cc75568dd1b5ce0bdbb5347b21a0f6d",
+    "_venue_account": "f4ab88664d0d90a9cb18340a03086587844096557ddaaca326e3ee47104896ad",
+    "_native_pool_preflight": "c493831512a97f368113b0700a8b75a273f2806b917a0c3aff9a42c228f36eaf",
+    "_genesis_exact": "ead04a55aae509985b3560e677be3fadc9763a68eb6c3f958dcf124bfa5a33d7",
+    "_reservation_prefix": "2d6c4f76b0fa7ba19e71a001093925ab2c7adfea1cc2ac6f7d2c53c50af74894",
+    "_original_input_prefix": "e64cee1c82a08752a23ab829f2aac166c64cc2ca9a9303bafb8a70c6c729b1b8",
+    "_economic_cut": "56c50fc90e768077572b3bef19b260b16344396355320cfbaf8bc467e75c6953",
+    "derive_financial": "8df61742947b5defbb36f7d548283a251ab85936f90eb62633a665879fff8615",
+    "financial_guard": "40ef57a1f0c6512b82e8197176d689d438aa4e130617c130c3d5de9e0dfc7be0",
+    "_native_paper_instrument": "57799f8e4b5d3fdcba3e8e9be70005203b2a9d04031e5eb349dbaf7741865d75",
+    "native_paper_projection": "3d8b4a429e8100f15e8b3c451047b5e64440c1a03c2595922d63917956bbb76a"
+  },
+  "747_source_file_inventory": {
+    "count": 747,
+    "changed": {
+      "src/trader_domain/paper_financial.py": {
+        "before": "c48006bc6d33fe42a66f66b5fad3722091ca0ceab777e584578e986bd3c333e4",
+        "after": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be"
+      }
+    },
+    "all_other_src_exact201": true
+  },
+  "g1_original_test": {
+    "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+    "sha256": "f78e981cd025e8dd2d0e3a8b053437825df79150b331d4cc5d2743ef0067d6dd",
+    "schedule_20coarse_9leaf_cap256_4s_oracles": "BYTE_EXACT322"
+  },
+  "test": {
+    "path": "tests/unit/paper/test_financial_schema_adapters.py",
+    "sha256": "4df6c0f51d15f69282c5641ddcd39655d5f89593606b3802fe8181da3f98603f",
+    "original_comparator_ast": {
+      "_before_model": {
+        "original": "_codec_model",
+        "normalized_ast_sha256": "53c0c4f4eb66e8faff56d68f6bd6dffce790ad786b9bfa53e16738542676357c"
+      },
+      "_before_typed": {
+        "original": "_codec_typed",
+        "normalized_ast_sha256": "c432387f51776344af4565fdb3b0bd24f0df48c198e9df7db82519f89387c2d1"
+      },
+      "_before_data": {
+        "original": "_codec_data",
+        "normalized_ast_sha256": "c07d359e224837485131036fb39f7f84837033a034f5b871247bbea739c21cc5"
+      }
+    },
+    "literal_cases": 25,
+    "selectors": [
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_original_declared_proxy_policy_bytes_remain_exact",
+        "literal_cases": 2
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_policy_codec_matches_original_bytes_or_refusal",
+        "literal_cases": 3
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_complete_field_and_unsupported_proxy_refusals_remain_exact",
+        "literal_cases": 3
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_decimal_representation_and_nonfinite_refusals_remain_exact",
+        "literal_cases": 4
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_input_codec_bytes_and_new_values_are_not_cached",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_model_rebuild_same_class_uses_fresh_original_schema",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_changed_field_annotation_uses_original_fresh_refusal",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_mutated_existing_annotation_metadata_cannot_reuse_stale_validator",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_changed_dataclass_declaration_uses_original_fresh_refusal",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_incomplete_declared_metadata_uses_original_fresh_refusal",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_changed_dependent_model_schema_hook_uses_original_fresh_refusal",
+        "literal_cases": 2
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_unknown_mutable_annotation_is_not_registered_or_retained",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode",
+        "literal_cases": 1
+      },
+      {
+        "selector": "tests/unit/paper/test_financial_schema_adapters.py::test_original_derived_financial_cut_bytes_and_roundtrip_are_exact",
+        "literal_cases": 2
+      }
+    ]
+  },
+  "host_controls": {
+    "file": "HOST_CONTROLS_7.json",
+    "sha256": "b675eb8560862c73ecea31cb67a9c422c0501ceabb86b295afd0ebf445f7bb55",
+    "pass": 25,
+    "native_performance_authority": false
+  },
+  "retained_failures": [
+    "native LEAF322 RED1 final age4.348s vs4s",
+    "original HOST proxy policy constructs10 vs required1 before source",
+    "initial HOST negative versionTrue oracle corrected to original comparator accepts bytes",
+    "newtest Ruff/mypy preparation failures fixed, never native acceptance"
+  ],
+  "remaining": "Root integrated source review/current defaultPG/actual Linux+ARM G1 and affected codec/caller/architecture/H1-H5 input qualification; financial/default/fullP5P6 OPEN"
+}

@@ -225,6 +225,8 @@ def _declare_native_paper_entry_engine() -> _EngineMetadata:
 
 @dataclass(frozen=True, slots=True)
 class _Capture:
+    engine: RiskEngine
+    engine_metadata: _EngineMetadata
     repository: NativePaperRiskRepository
     runtime: object
     metadata: _RuntimeMetadata
@@ -245,6 +247,7 @@ class _Capture:
     deadline: int
 
     def check(self, *, current: bool = False) -> None:
+        self.engine_metadata.check(self.engine)
         self.metadata.check()
         raw: object = self.metadata.storage.__get__(self.runtime, self.metadata.runtime.cls)
         if raw is not self.storage or any(
@@ -253,7 +256,8 @@ class _Capture:
             raise InvalidCommit("PAPER_PREPARATION_STORAGE_CHANGED")
         repository = self.repository
         if (
-            asyncio.current_task() is not self.task()
+            self.engine._repository is not repository
+            or asyncio.current_task() is not self.task()
             or get_ident() != self.thread
             or repository._closed
             or repository._store is not self.backend
@@ -355,6 +359,8 @@ def _runtime_capture(
     storage: object = runtime_metadata.storage.__get__(runtime, runtime_metadata.runtime.cls)
     if type(storage) is not dict:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+    if storage.get("_loop") is not asyncio.get_running_loop():
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")
     settings = storage.get("_settings")
     if type(settings) is not runtime_metadata.settings.cls:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_SETTINGS_REQUIRED")
@@ -373,6 +379,7 @@ def _runtime_capture(
     pins = tuple(
         (name, storage.get(name, _ABSENT))
         for name in (
+            "_loop",
             "_settings",
             "_values",
             "_versions",
@@ -415,7 +422,8 @@ async def _prepare_native_paper_entry(
             runtime_metadata.check()
             runtime_metadata.started(runtime)
             if (
-                repository._store is not backend
+                engine._repository is not repository
+                or repository._store is not backend
                 or repository._publisher is not publisher
                 or repository._original_publisher is not publisher
                 or repository._configuration is not configuration
@@ -436,6 +444,8 @@ async def _prepare_native_paper_entry(
             if known.answer.approval is not None:
                 root = await metadata.retained(engine, original, known)
             capture = _Capture(
+                engine,
+                metadata,
                 repository,
                 runtime,
                 runtime_metadata,

@@ -327,3 +327,49 @@ def test_paper_prepared_keeps_original_publisher_identity_across_lease(
                 prepared.check_current()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("across_admission", [False, True], ids=["lease", "admission"])
+def test_paper_preparation_keeps_original_engine_repository_identity(
+    financial_case: _FinancialCase,
+    across_admission: bool,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(financial_case) as (_, repository, engine, intent):
+            answer = await engine.evaluate(intent)
+            # Hostile copied shell is NOT another issued owner or financial state.
+            replacement = copy.copy(repository)
+            assert replacement is not repository
+            before = repository._capture_root()
+            if not across_admission:
+                async with engine.prepare_paper_entry(intent) as prepared:
+                    engine._repository = replacement
+                    try:
+                        with pytest.raises(InvalidCommit, match="LEASE_CHANGED"):
+                            _ = prepared.answer
+                    finally:
+                        engine._repository = repository
+                    assert prepared.answer == answer
+            else:
+                started = asyncio.Event()
+
+                async def worker() -> None:
+                    started.set()
+                    async with engine.prepare_paper_entry(intent):
+                        pytest.fail("changed Engine repository acquired an old-owner lease")
+
+                lock = repository._admissions[RiskBook.PAPER]
+                async with lock:
+                    task = asyncio.create_task(worker())
+                    async with asyncio.timeout(30):
+                        await started.wait()
+                    assert lock._waiters
+                    engine._repository = replacement
+                try:
+                    with pytest.raises(InvalidCommit, match="OWNER_CHANGED_DURING_ADMISSION"):
+                        await task
+                finally:
+                    engine._repository = repository
+            assert repository._capture_root() is before
+
+    asyncio.run(scenario())

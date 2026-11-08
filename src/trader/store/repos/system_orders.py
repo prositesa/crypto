@@ -7,10 +7,13 @@ created here. Historical journal rows without this original history stay held.
 # ruff: noqa: SLF001 -- Same original registered native Writer/reader metadata.
 from __future__ import annotations
 
-from dataclasses import replace
-from threading import get_ident
+import asyncio
+from dataclasses import dataclass, replace
+from enum import Enum
+from threading import Event, Lock, get_ident
 from types import MethodType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, cast
+from weakref import ReferenceType, ref
 
 from pydantic import TypeAdapter
 
@@ -25,6 +28,7 @@ from trader.store.repos.order_machine import (
     order_json,
     registered_machine,
 )
+from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind
@@ -42,20 +46,207 @@ from trader_domain.exec_machine import (
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
 
-_ACTION = "SYSTEM_ORDER_SNAPSHOT"
-_FORMAT = "trader.native-system-order.v1"
+_ACTION = "SYSTEM_ORDER_SNAPSHOT_V2"
+_FORMAT = "trader.native-system-order.v2"
 _EVIDENCE: TypeAdapter[LocalEvidence | OrderEvidence] = TypeAdapter(LocalEvidence | OrderEvidence)
 _EFFECTS: TypeAdapter[tuple[OrderEffect, ...]] = TypeAdapter(tuple[OrderEffect, ...])
+
+
+class _OriginRuntime(Protocol):
+    _closed: bool
+    _loop_thread: int
+    _users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int, object]]
+
+
+class _OriginEngine(Protocol):
+    _native_system_emitter: SystemDispatchEmitter | None
+    _clock: object
+    _journal: object
+    _system: object
+    _orders: object
+    _boot_id: str
+    _settlement: object
+
+
+class _OriginStage(Enum):
+    TX1 = "TX1"
+    TX2 = "TX2"
+    O2 = "O2"
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _IssuedSystemRecord:
+    record: ReferenceType[DispatchRecord]
+    task: ReferenceType[asyncio.Task[object]]
+    emitter: ReferenceType[SystemDispatchEmitter]
+    writer: ReferenceType[WriterThread]
+    body: str
+
+
+@dataclass(slots=True, eq=False)
+class _SystemPhysicalOrigin:
+    """A real queued callback retains these actual objects, not its observer."""
+
+    snapshots: SystemOrderSnapshots
+    issued: _IssuedSystemRecord
+    record: DispatchRecord
+    task: asyncio.Task[object]
+    emitter: SystemDispatchEmitter
+    stage: _OriginStage
+    started: Event
+    done: Event
+    error: BaseException | None = None
+    sequence: int | None = None
+    finalization_error: BaseException | None = None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _SystemSnapshotReceipt:
+    work: _SystemPhysicalOrigin
+    issued: _IssuedSystemRecord
+    record: DispatchRecord
+    task: asyncio.Task[object]
+    emitter: SystemDispatchEmitter
+    writer: WriterConnection
+    key: tuple[int, _OriginStage]
+    sequence: int
+    row_hash: str
+    payload_json: str
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _SystemOriginIdentity:
+    issued: _IssuedSystemRecord
+    record: DispatchRecord
+    task: asyncio.Task[object]
+    emitter: SystemDispatchEmitter
+    stage: _OriginStage
+    writer: WriterThread
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _SystemObservedReturn:
+    work: _SystemPhysicalOrigin
+    identity: _SystemOriginIdentity
+
+
+_EMITTER_SEAL = object()
+
+
+class SystemDispatchEmitter:
+    """Concrete closed emitter; caller callbacks and DTO flags are never accepted."""
+
+    def __init__(
+        self,
+        snapshots: SystemOrderSnapshots,
+        engine: object,
+        runtime: object,
+        scope: VenueScope,
+        *,
+        seal: object,
+    ) -> None:
+        if hasattr(self, "snapshots"):
+            raise JournalConflictError("SYSTEM_ORIGIN_EMITTER_ALREADY_INITIALIZED")
+        if seal is not _EMITTER_SEAL:
+            raise JournalConflictError("SYSTEM_ORIGIN_CLOSED_BINDER_REQUIRED")
+        self.snapshots, self.scope = snapshots, scope
+        self._engine, self._runtime = ref(engine), ref(runtime)
+        self._loop = asyncio.get_running_loop()
+
+    @property
+    def engine(self) -> object:
+        engine = self._engine()
+        if engine is None:
+            raise JournalConflictError("SYSTEM_ORIGIN_ACTOR_RETIRED")
+        return engine
+
+    @property
+    def runtime(self) -> object:
+        runtime = self._runtime()
+        if runtime is None:
+            raise JournalConflictError("SYSTEM_ORIGIN_RUNTIME_RETIRED")
+        return runtime
+
+    def check_binding(self) -> None:
+        snapshots = self.snapshots
+        snapshots.check_metadata()
+        engine = cast("_OriginEngine", self.engine)
+        if (
+            snapshots._emitters.get(id(self.engine)) is not self
+            or engine._native_system_emitter is not self
+            or engine._clock is not snapshots.clock
+            or engine._journal is not snapshots._journal
+            or engine._system is not snapshots._journal
+            or engine._orders is not snapshots._reader
+            or engine._settlement is not self.runtime
+            or engine._boot_id != snapshots.boot_id
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_BOUND_ACTOR_CHANGED")
+
+    def _issue_original_record(self, record: DispatchRecord) -> None:
+        self.check_binding()
+        if not self.snapshots.eligible(record):
+            return  # Original ALGO/setting/cancel paths remain separate.
+        task = asyncio.current_task()
+        runtime = cast("_OriginRuntime", self.runtime)
+        user = None if task is None else runtime._users.get(task)
+        if (
+            task is None
+            or runtime._closed
+            or user is None
+            or user[2] is not self.engine
+            or get_ident() != runtime._loop_thread
+            or asyncio.get_running_loop() is not self._loop
+            or record.scope != self.scope
+            or record.tx2_boot_id != self.snapshots.boot_id
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_ACTUAL_ENGINE_TASK_REQUIRED")
+        key = id(record)
+        owner = self.snapshots
+
+        def discard(dead: ReferenceType[DispatchRecord]) -> None:
+            with owner._origin_lock:
+                current = owner._issued.get(key)
+                if current is not None and current.record is dead:
+                    del owner._issued[key]
+                    owner._committed.discard(key)
+
+        entry = _IssuedSystemRecord(
+            ref(record, discard), ref(task), ref(self), ref(owner.owner), canonical_json(record.body())
+        )
+        with owner._origin_lock:
+            if key in owner._issued:
+                raise JournalConflictError("SYSTEM_ORIGIN_RECORD_ALREADY_ISSUED")
+            owner._issued[key] = entry
+
+    def current_owner_task(self) -> asyncio.Task[object]:
+        self.check_binding()
+        task = asyncio.current_task()
+        runtime = cast("_OriginRuntime", self.runtime)
+        user = None if task is None else runtime._users.get(task)
+        if (
+            task is None
+            or user is None
+            or user[2] is not self.engine
+            or get_ident() != runtime._loop_thread
+            or asyncio.get_running_loop() is not self._loop
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_ACTUAL_ENGINE_TASK_REQUIRED")
+        return task
 
 
 class SystemOrderSnapshots:
     """One journal's original registered native machine metadata, not its FSM."""
 
     def __init__(self, machine: OrderMachineRepository) -> None:
+        if hasattr(self, "_origin_lock"):
+            raise JournalConflictError("SYSTEM_ORIGIN_OWNER_ALREADY_INITIALIZED")
         if (
             type(machine) is not OrderMachineRepository
             or registered_machine(machine.owner) is not machine
@@ -66,8 +257,247 @@ class SystemOrderSnapshots:
         self.owner, self.clock, self.machine = machine.owner, machine.clock, machine
         self._reader, self._token = machine._reader, machine._reader_token
         self.boot_id, self.settle_window_ns = machine.boot_id, machine._settle_window_ns
+        self._journal: object | None = None
+        self._origin_lock = Lock()
+        self._emitters: dict[int, SystemDispatchEmitter] = {}
+        self._issued: dict[int, _IssuedSystemRecord] = {}
+        self._physical: dict[tuple[int, _OriginStage], _SystemPhysicalOrigin] = {}
+        self._committed: set[int] = set()
+        self._receipts: dict[_SystemPhysicalOrigin, _SystemSnapshotReceipt] = {}
+        self._physical_identity: dict[_SystemPhysicalOrigin, _SystemOriginIdentity] = {}
+        self._observed: dict[_SystemPhysicalOrigin, _SystemObservedReturn] = {}
+
+    def bind_journal(self, journal: object) -> None:
+        from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- Same defining Store composition.
+
+        if (
+            type(journal) is not DbJournal
+            or journal.owner is not self.owner
+            or journal.clock is not self.clock
+            or (self._journal is not None and self._journal is not journal)
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_JOURNAL_REQUIRED")
+        self._journal = journal
+
+    def bind_engine(
+        self, engine: object, runtime: object, scope: VenueScope, *, token: object
+    ) -> SystemDispatchEmitter:
+        """Called by the original concrete service binder, never a callback registry."""
+        self.check_metadata()
+        if token is not self._token or self._journal is None or type(scope) is not VenueScope:
+            raise JournalConflictError("SYSTEM_ORIGIN_ACTUAL_READER_BINDING_REQUIRED")
+        if id(engine) in self._emitters:
+            raise JournalConflictError("SYSTEM_ORIGIN_ENGINE_ALREADY_BOUND")
+        emitter = SystemDispatchEmitter(self, engine, runtime, scope, seal=_EMITTER_SEAL)
+        self._emitters[id(engine)] = emitter
+        return emitter
+
+    def retain_origin(
+        self, record: DispatchRecord, stage: _OriginStage
+    ) -> _SystemPhysicalOrigin | None:
+        """Capture actual physical work BEFORE queueing, on the original Core Task."""
+        with self._origin_lock:
+            entry = self._issued.get(id(record))
+        if entry is None or entry.record() is not record:
+            return None  # Original direct public Journal DATA remains legal.
+        emitter = entry.emitter()
+        task = None if emitter is None else emitter.current_owner_task()
+        if (
+            task is None
+            or entry.task() is not task
+            or emitter is None
+            or entry.body != canonical_json(record.body())
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_TASK_RECORD_REQUIRED")
+        emitter.check_binding()
+        key = id(record), stage
+        with self._origin_lock:
+            if key in self._physical:
+                raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WORK_ALREADY_OWNED")
+            if stage is _OriginStage.TX1 and id(record) in self._committed:
+                return None  # Original idempotent Journal DATA, no second issuance.
+            if stage is not _OriginStage.TX1 and id(record) not in self._committed:
+                raise JournalConflictError("SYSTEM_ORIGIN_ACTUAL_TX1_REQUIRED")
+            work = _SystemPhysicalOrigin(
+                self,
+                entry,
+                record,
+                task,
+                emitter,
+                stage,
+                Event(),
+                Event(),
+            )
+            self._physical[key] = work
+            self._physical_identity[work] = _SystemOriginIdentity(
+                entry, record, task, emitter, stage, self.owner
+            )
+        return work
+
+    def retain_o2(self, key: object) -> _SystemPhysicalOrigin | None:
+        try:
+            task = asyncio.current_task()
+        except RuntimeError:
+            return None  # Original synchronous DATA caller has no native Task.
+        with self._origin_lock:
+            records = tuple(
+                record
+                for entry in self._issued.values()
+                if entry.task() is task
+                and (record := entry.record()) is not None
+                and record.key == key
+            )
+        if len(records) > 1:
+            raise JournalConflictError("SYSTEM_ORIGIN_AMBIGUOUS_O2_RECORD")
+        return None if not records else self.retain_origin(records[0], _OriginStage.O2)
+
+    def check_origin(
+        self, work: _SystemPhysicalOrigin, record: DispatchRecord, stage: _OriginStage
+    ) -> None:
+        # No asyncio.current_task on the Writer. The actual Task is already
+        # strongly retained by this registered physical invocation.
+        original = self._physical_identity.get(work)
+        if (
+            type(work) is not _SystemPhysicalOrigin
+            or original is None or original.issued is not work.issued
+            or original.record is not work.record or original.task is not work.task
+            or original.emitter is not work.emitter or original.stage is not work.stage
+            or original.writer is not self.owner
+            or self._physical.get((id(work.record), stage)) is not work
+            or work.snapshots is not self
+            or work.stage is not stage
+            or self._issued.get(id(work.record)) is not work.issued
+            or work.issued.record() is not work.record
+            or work.issued.task() is not work.task
+            or work.issued.emitter() is not work.emitter
+            or work.issued.body != canonical_json(record.body())
+            or work.issued.body != canonical_json(work.record.body())
+            or work.done.is_set()
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_RECORD_CHANGED")
+
+    def start_origin(self, writer: WriterConnection, work: _SystemPhysicalOrigin) -> None:
+        self.check(writer)
+        self.check_origin(work, work.record, work.stage)
+        work.started.set()
+
+    def finish_origin(
+        self, writer: WriterConnection, work: _SystemPhysicalOrigin, error: BaseException | None
+    ) -> None:
+        original = self._physical_identity.get(work)
+        if original is None:
+            raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_INVOCATION_MISSING")
+        owner = original.writer
+        if owner._writer is not writer or get_ident() != owner._owner:
+            raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WRITER_CHANGED")
+        if writer.transaction_active:
+            raise JournalConflictError("SYSTEM_ORIGIN_TRANSACTION_NOT_RETIRED")
+        receipt = self._receipts.get(work)
+        if receipt is None:
+            self.check_origin(work, work.record, work.stage)
+        else:
+            if (
+                receipt.work is not work
+                or receipt.writer is not writer
+                or self._physical.get(receipt.key) is not work
+                or self._issued.get(id(receipt.record)) is not receipt.issued
+                or receipt.issued.record() is not receipt.record
+                or receipt.issued.task() is not receipt.task
+                or receipt.issued.emitter() is not receipt.emitter
+            ):
+                raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_RECEIPT_CHANGED")
+            if error is None:
+                payload = AuditLog(writer, self.clock).payload(receipt.sequence)
+                if canonical_json(payload) != receipt.payload_json or writer.query(
+                    "SELECT row_hash FROM audit_log WHERE seq=?", (receipt.sequence,)
+                ) != [(receipt.row_hash,)]:
+                    raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_AUDIT_CHANGED")
+                if receipt.key[1] is _OriginStage.TX1:
+                    self._committed.add(id(receipt.record))
+        work.error = error
+        work.done.set()
+
+
+    def physical_work(self) -> tuple[_SystemPhysicalOrigin, ...]:
+        with self._origin_lock:
+            return tuple(self._physical.values())
+
+    def retire_observed(self, work: _SystemPhysicalOrigin) -> None:
+        # Called ONLY after the original synchronous Writer.call returned.
+        # The original Task could not resume here before that actual Future.
+        observed = self._observed.get(work)
+        if observed is None or observed.work is not work:
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_FUTURE_RETURN_REQUIRED")
+        original = observed.identity
+        task = original.task
+        if asyncio.current_task() is not task or not work.done.is_set() or work.error is not None:
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_COMPLETION_REQUIRED")
+        with self._origin_lock:
+            key = id(original.record), original.stage
+            if self._physical.get(key) is not work:
+                raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WORK_CHANGED")
+            del self._physical[key]
+            self._receipts.pop(work, None)
+            self._physical_identity.pop(work, None)
+            self._observed.pop(work, None)
+
+    def _observe_returned(self, work: _SystemPhysicalOrigin) -> None:
+        original = self._physical_identity.get(work)
+        if original is None or asyncio.current_task() is not original.task or not work.done.is_set():
+            raise JournalConflictError("SYSTEM_ORIGIN_REAL_RETURN_INVOCATION_REQUIRED")
+        self._observed[work] = _SystemObservedReturn(work, original)
+
+    def reject_unqueued(self, work: _SystemPhysicalOrigin, error: BaseException) -> None:
+        """Only the original call's pre-submission/typed WriterClosed branch."""
+        if asyncio.current_task() is not work.task or work.started.is_set():
+            raise JournalConflictError("SYSTEM_ORIGIN_QUEUED_OUTCOME_STILL_HELD")
+        self.check_origin(work, work.record, work.stage)
+        with self._origin_lock:
+            key = id(work.record), work.stage
+            if self._physical.get(key) is not work:
+                raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WORK_CHANGED")
+            work.error = error
+            work.done.set()
+            del self._physical[key]
+            self._physical_identity.pop(work, None)
+
+    async def reap_origins(self) -> None:
+        """One barrier on the EXISTING Writer, never a new pool or send horizon."""
+        with self._origin_lock:
+            captured = tuple(self._physical.items())
+        if not captured:
+            return
+        identities = tuple(self._physical_identity[work] for _key, work in captured)
+        owner = identities[0].writer
+        if any(identity.writer is not owner for identity in identities):
+            raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WRITER_JOIN_CHANGED")
+
+        def barrier(writer: WriterConnection) -> None:
+            if owner._writer is not writer or get_ident() != owner._owner:
+                raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_BARRIER_WRITER_REQUIRED")
+            require_full(writer)
+            if any(not work.done.is_set() for _key, work in captured):
+                raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_CALLBACK_UNREAPED")
+
+        # Original Writer.run completes only after its own queue/retirement
+        # finally. This also proves all preceding original callbacks retired.
+        run = owner.run
+        if type(run) is not MethodType or run.__func__ is not _SYSTEM_ORIGIN_WRITER_RUN:
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_REAPER_REQUIRED")
+        await run(barrier)
+        with self._origin_lock:
+            for key, work in captured:
+                if self._physical.get(key) is not work or not work.done.is_set():
+                    raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WORK_CHANGED")
+            for key, work in captured:
+                del self._physical[key]
+                self._receipts.pop(work, None)
+                self._physical_identity.pop(work, None)
+                self._observed.pop(work, None)
 
     def check_metadata(self) -> None:
+        from trader.store.journal_db import check_system_journal_originals  # noqa: PLC0415 -- Fixed Store producer, no caller callback.
+
         if (
             type(self) is not SystemOrderSnapshots
             or registered_machine(self.owner) is not self.machine
@@ -80,6 +510,8 @@ class SystemOrderSnapshots:
             or self.machine._settle_window_ns != self.settle_window_ns
         ):
             raise JournalConflictError("SYSTEM_ORDER_NATIVE_OWNER_CHANGED")
+        if self._journal is not None:
+            check_system_journal_originals(self._journal)
         for name, original in _SYSTEM_ORDER_ORIGINAL_METHODS:
             bound = getattr(self, name)
             if (
@@ -91,6 +523,21 @@ class SystemOrderSnapshots:
         for static_name, static_original in _SYSTEM_ORDER_ORIGINAL_STATIC_METHODS:
             if getattr(self, static_name) is not static_original:
                 raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_KIND_CHANGED")
+        for emitter in self._emitters.values():
+            if (
+                type(emitter) is not SystemDispatchEmitter
+                or type(emitter).__dict__.get("engine") is not _SYSTEM_EMITTER_ENGINE
+                or type(emitter).__dict__.get("runtime") is not _SYSTEM_EMITTER_RUNTIME
+            ):
+                raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED")
+            for name, emitter_original in _SYSTEM_EMITTER_ORIGINAL_METHODS:
+                bound = getattr(emitter, name)
+                if (
+                    type(bound) is not MethodType
+                    or bound.__self__ is not emitter
+                    or bound.__func__ is not emitter_original
+                ):
+                    raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED")
 
     def check(self, writer: WriterConnection) -> None:
         self.check_metadata()
@@ -104,6 +551,7 @@ class SystemOrderSnapshots:
         # Its legal original dispatch remains unchanged; QUERY stays held.
         return (
             record.scope.book is RiskBook.LIVE
+            and record.scope.venue_id is VenueId.BINANCE
             and record.origin.value == "SYSTEM"
             and record.key.purpose is not DispatchPurpose.PRIMARY
             and record.kind is OrderKind.ORDER
@@ -115,8 +563,12 @@ class SystemOrderSnapshots:
             and record.trade_id is not None
         )
 
-    def current_pending(  # noqa: C901, PLR0912 -- Replay complete original history before returning any snapshot.
-        self, writer: WriterConnection, record: DispatchRecord
+    def current_pending(  # noqa: C901, PLR0912, PLR0915 -- Replay complete original history before returning any snapshot.
+        self,
+        writer: WriterConnection,
+        record: DispatchRecord,
+        *,
+        native_origin: _SystemPhysicalOrigin | None = None,
     ) -> OrderRecord:
         from trader.store.journal_db import key_text  # noqa: PLC0415 -- Original fixed journal codec, no replacement caller key.
 
@@ -190,6 +642,15 @@ class SystemOrderSnapshots:
             current = after
         if current is None:
             raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_SNAPSHOT_MISSING")
+        if native_origin is None:
+            if (
+                (dispatch.state == "CREATED" and current.state is not OrderState.CREATED)
+                or (dispatch.state == "SENT" and current.sent_mono_ns is None)
+                or (dispatch.state == "NOT_SENT" and current.state is not OrderState.REJECTED)
+            ):
+                raise JournalConflictError("SYSTEM_ORDER_NATIVE_PHYSICAL_STAGE_MISSING")
+        else:
+            self.check_origin(native_origin, record, native_origin.stage)
         return copy_order(current)
 
     def _identity(self, record: DispatchRecord, order: OrderRecord) -> None:
@@ -235,6 +696,7 @@ class SystemOrderSnapshots:
         after: OrderRecord,
         stage: str,
         evidence: LocalEvidence | OrderEvidence | None = None,
+        origin: _SystemPhysicalOrigin | None = None,
     ) -> None:
         self.check(writer)
         if not writer.transaction_active:
@@ -260,20 +722,49 @@ class SystemOrderSnapshots:
         # Effects are retained as original DATA for the genuine SYSTEM/Cover
         # consumer; a RELEASE_RESERVATION effect never borrows an entry ledger.
         outbox_pending(writer, self.clock, context, _ACTION, payload, head.sequence)
+        if origin is not None:
+            origin.sequence = head.sequence
+            # A mutable work/result pointer is not physical proof. This actual
+            # original append registers immutable audit/record/writer custody;
+            # transaction exit is checked independently by finish_origin.
+            self._receipts[origin] = _SystemSnapshotReceipt(
+                origin,
+                origin.issued,
+                origin.record,
+                origin.task,
+                origin.emitter,
+                writer,
+                (id(origin.record), origin.stage),
+                head.sequence,
+                head.row_hash,
+                canonical_json(payload),
+            )
 
-    def create_pending(self, writer: WriterConnection, record: DispatchRecord) -> None:
+    def create_pending(
+        self,
+        writer: WriterConnection,
+        record: DispatchRecord,
+        origin: _SystemPhysicalOrigin | None = None,
+    ) -> None:
         self.check(writer)
-        if self.eligible(record):
+        if self.eligible(record) and origin is not None:
+            self.check_origin(origin, record, _OriginStage.TX1)
             if record.tx2_boot_id != self.boot_id:
                 raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_BOOT_CHANGED")
-            self._append(writer, record, None, self._baseline(record), "CREATED")
+            self._append(writer, record, None, self._baseline(record), "CREATED", origin=origin)
 
-    def claim_pending(self, writer: WriterConnection, record: DispatchRecord) -> None:
-        if not self.eligible(record):
+    def claim_pending(
+        self,
+        writer: WriterConnection,
+        record: DispatchRecord,
+        origin: _SystemPhysicalOrigin | None = None,
+    ) -> None:
+        if not self.eligible(record) or origin is None:
             return
-        before = self.current_pending(writer, record)
+        self.check_origin(origin, record, _OriginStage.TX2)
+        before = self.current_pending(writer, record, native_origin=origin)
         after = self._claimed(record, before, self.clock.monotonic_ns())
-        self._append(writer, record, before, after, "CLAIMED")
+        self._append(writer, record, before, after, "CLAIMED", origin=origin)
 
     @staticmethod
     def _evidence_json(evidence: LocalEvidence | OrderEvidence) -> str:
@@ -297,10 +788,16 @@ class SystemOrderSnapshots:
             acceptance_horizon_mono_ns=record.horizon_local_ns,
         )
 
-    def never_sent_pending(self, writer: WriterConnection, record: DispatchRecord) -> None:
-        if not self.eligible(record):
+    def never_sent_pending(
+        self,
+        writer: WriterConnection,
+        record: DispatchRecord,
+        origin: _SystemPhysicalOrigin | None = None,
+    ) -> None:
+        if not self.eligible(record) or origin is None:
             return
-        before = self.current_pending(writer, record)
+        self.check_origin(origin, record, _OriginStage.O2)
+        before = self.current_pending(writer, record, native_origin=origin)
         evidence = LocalEvidence(LocalAction.NOT_SENT, self.clock.monotonic_ns())
         after, _effects = apply_evidence(before, evidence)
         if before.state is None or after.state is None or record.side is None:
@@ -337,7 +834,7 @@ class SystemOrderSnapshots:
             AuditContext(record.origin.value, "execution.system_orders", record.scope.book),
             "SYSTEM_ORDER_NOT_SENT",
         )
-        self._append(writer, record, before, after, "NOT_SENT", evidence)
+        self._append(writer, record, before, after, "NOT_SENT", evidence, origin)
 
     def query_pending(
         self,
@@ -370,4 +867,28 @@ _SYSTEM_ORDER_ORIGINAL_METHODS = (
     ("_identity", SystemOrderSnapshots._identity),
     ("_baseline", SystemOrderSnapshots._baseline),
     ("_append", SystemOrderSnapshots._append),
+    ("bind_journal", SystemOrderSnapshots.bind_journal),
+    ("bind_engine", SystemOrderSnapshots.bind_engine),
+    ("retain_origin", SystemOrderSnapshots.retain_origin),
+    ("retain_o2", SystemOrderSnapshots.retain_o2),
+    ("check_origin", SystemOrderSnapshots.check_origin),
+    ("start_origin", SystemOrderSnapshots.start_origin),
+    ("finish_origin", SystemOrderSnapshots.finish_origin),
+    ("physical_work", SystemOrderSnapshots.physical_work),
+    ("retire_observed", SystemOrderSnapshots.retire_observed),
+    ("reject_unqueued", SystemOrderSnapshots.reject_unqueued),
+    ("reap_origins", SystemOrderSnapshots.reap_origins),
+    ("_observe_returned", SystemOrderSnapshots._observe_returned),
 )
+_SYSTEM_ORIGIN_PHYSICAL_WORK = SystemOrderSnapshots.physical_work
+_SYSTEM_ORIGIN_WRITER_RUN = WriterThread.run
+_SYSTEM_ORIGIN_OBSERVE_RETURN = SystemOrderSnapshots._observe_returned
+_SYSTEM_ORIGIN_REAP = SystemOrderSnapshots.reap_origins
+_SYSTEM_EMITTER_ENGINE = SystemDispatchEmitter.__dict__["engine"]
+_SYSTEM_EMITTER_RUNTIME = SystemDispatchEmitter.__dict__["runtime"]
+_SYSTEM_EMITTER_ORIGINAL_METHODS = (
+    ("check_binding", SystemDispatchEmitter.check_binding),
+    ("_issue_original_record", SystemDispatchEmitter._issue_original_record),
+    ("current_owner_task", SystemDispatchEmitter.current_owner_task),
+)
+_SYSTEM_DISPATCH_ISSUE = SystemDispatchEmitter._issue_original_record

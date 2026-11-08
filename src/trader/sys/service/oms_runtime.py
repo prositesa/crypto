@@ -17,7 +17,12 @@ from typing import TYPE_CHECKING
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.dispatch import DispatchClaimHeldError, DispatchClaimPendingError, send_window
-from trader.execution.engine import _SYSTEM_PURPOSES, ExecEngine, OrderRecords
+from trader.execution.engine import (
+    _SYSTEM_ORIGIN_ENGINE_METHODS,
+    _SYSTEM_PURPOSES,
+    ExecEngine,
+    OrderRecords,
+)
 from trader.execution.oms import OMS, FillTransition, OrderOutcomeTransition, OrderTransition
 from trader.risk.durable_repository import (
     DurableRiskRepository,
@@ -31,7 +36,11 @@ from trader.store.journal_db import (
 )
 from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
-from trader.store.repos.system_orders import SystemOrderSnapshots
+from trader.store.repos.system_orders import (
+    _SYSTEM_ORIGIN_PHYSICAL_WORK,
+    _SYSTEM_ORIGIN_REAP,
+    SystemOrderSnapshots,
+)
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.entry_admission import NativeEntryAdmission
@@ -262,6 +271,8 @@ class AsyncOmsRuntime:
             self._clock, wait_ms=wait
         )
         self._orders: OrderRecords | None = None
+        self._system_snapshots: SystemOrderSnapshots | None = None
+        self._original_system_snapshots: SystemOrderSnapshots | None = None
         self._read_call: _NativeRead | None = None
         self._system_call: _NativeSystemCall | None = None
         # At most one origin per genuine registered actor; no scan-sized cache.
@@ -291,6 +302,7 @@ class AsyncOmsRuntime:
             or wait != self._wait_ms
             or self._store.clock is not self._clock
             or self._store._closed
+            or self._system_snapshots is not self._original_system_snapshots
         ):
             raise ValueError("ASYNC_OMS_BINDING_CHANGED")
         with self._time_lock:
@@ -452,6 +464,10 @@ class AsyncOmsRuntime:
             raise RuntimeError("ASYNC_OMS_LOCAL_RECOVERY_HELD")
         if self._financial_owner().repository._entry_leases:
             raise RuntimeError("ASYNC_OMS_LOCAL_ENTRY_LEASE_HELD")
+        if self._system_snapshots is not None and _SYSTEM_ORIGIN_PHYSICAL_WORK(
+            self._system_snapshots
+        ):
+            raise RuntimeError("ASYNC_OMS_LOCAL_SYSTEM_WRITER_WORK_HELD")
 
     def _enter(self, engine: ExecEngine) -> None:
         if engine not in self._engine_actors or self._closed:
@@ -555,6 +571,7 @@ class AsyncOmsRuntime:
             engine._system,
             engine._system_recovery,
             engine._system_recovery_calls,
+            engine._native_system_emitter,
         )
 
     def seal_engines(self) -> None:
@@ -609,12 +626,27 @@ class AsyncOmsRuntime:
             _SYSTEM_CHECK_METHODS(self)
             if engine._system is not native._journal or engine._journal is not native._journal:
                 raise ValueError("ASYNC_OMS_NATIVE_SYSTEM_LEDGER_REQUIRED")
-            snapshots = system_orders_for(database)
+            snapshots = self._system_snapshots
             if snapshots is None:
-                database.bind_system_orders(SystemOrderSnapshots(engine._orders._machine))
-            elif snapshots.machine is not engine._orders._machine:
+                if system_orders_for(database) is not None:
+                    raise ValueError("ASYNC_OMS_SYSTEM_SNAPSHOT_PREEMPTION_REFUSED")
+                snapshots = SystemOrderSnapshots(engine._orders._machine)
+                database.bind_system_orders(snapshots)
+                self._system_snapshots = self._original_system_snapshots = snapshots
+            elif (
+                snapshots.machine is not engine._orders._machine
+                or system_orders_for(database) is not snapshots
+            ):
                 raise ValueError("ASYNC_OMS_SHARED_SYSTEM_SNAPSHOTS_REQUIRED")
             engine.bind_async_settlement(self, system_recovery=self)
+            for name, original in _SYSTEM_ORIGIN_ENGINE_METHODS:
+                if not native_method_matches(getattr(engine, name), engine, original):
+                    raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_ENGINE_REQUIRED")
+            engine._bind_native_system_origin(
+                snapshots.bind_engine(
+                    engine, self, engine._writes.scope, token=engine._orders._token
+                )
+            )
         else:
             engine.bind_async_settlement(self)
         self._orders = engine._orders
@@ -1066,7 +1098,7 @@ class AsyncOmsRuntime:
             raise RuntimeError("ASYNC_OMS_NOT_STARTED")
         return await settlement.outcome(key, order, evidence, deadline_ns=self._deadline())
 
-    async def _reap(self) -> None:
+    async def _reap(self) -> None:  # noqa: C901 -- Retire every original pool and the actual same-Writer SYSTEM loans before releasing the machine.
         failures: list[BaseException] = []
         # The original admission/recheck/dispatch Task must exit before its Store
         # can be disposed; callback completion alone is not a whole-Engine lease.
@@ -1086,6 +1118,11 @@ class AsyncOmsRuntime:
             try:
                 await owner.reap()
             except BaseException as error:  # noqa: BLE001 -- Never discard a native failure or cancellation.
+                failures.append(error)
+        if self._system_snapshots is not None:
+            try:
+                await _SYSTEM_ORIGIN_REAP(self._system_snapshots)
+            except BaseException as error:  # noqa: BLE001 -- Retain actual unknown Writer work and continue owned cleanup.
                 failures.append(error)
         if self._reads.physical_reaped:
             self._read_call = None
@@ -1116,6 +1153,11 @@ class AsyncOmsRuntime:
             and self._reads.physical_reaped
             and self._acks.physical_reaped
             and (self._settlement is None or self._settlement.physical_reaped)
+            and self._system_snapshots is self._original_system_snapshots
+            and (
+                self._system_snapshots is None
+                or not _SYSTEM_ORIGIN_PHYSICAL_WORK(self._system_snapshots)
+            )
         )
 
     @property

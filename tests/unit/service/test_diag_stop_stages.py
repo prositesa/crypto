@@ -17,7 +17,7 @@ from tests.unit.service import test_control_runtime as original
 from trader.sys.service import control_fallback_files as cff
 from trader.sys.service.control_fallback import ControlFallback
 
-ITERATIONS = 12
+ITERATIONS = 40
 
 
 @pytest.mark.parametrize("iteration", range(ITERATIONS))

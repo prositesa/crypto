@@ -93,6 +93,11 @@ from trader_domain.market_models import (
     safe_sample,
 )
 from trader_domain.order_book import DepthSnapshot, Level
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+    UsdFundingHistoryRow,
+)
 from trader_domain.venues import require_binance_segment
 
 MAX_DECIMAL_CHARS: Final = 64
@@ -668,3 +673,44 @@ def parse_coin_m_funding_history(
         return FundingHistoryPage(request=request, rows=rows)
     except ValueError:
         raise ParseFailure("funding_history", "rows differ from request") from None
+
+
+def _usdm_funding_history_row(value: object) -> UsdFundingHistoryRow:
+    """Preserve native known wire fields without a settlement-type inference."""
+    if type(value) is not dict or any(type(key) is not str for key in value):
+        raise ParseFailure("usdm_funding_history.row", "expected native object and text keys")
+    row = cast("dict[str, object]", value)
+    where = "usdm_funding_history"
+    symbol = _text(required(row, "symbol"), where + ".symbol")
+    time_ms = _integer(required(row, "fundingTime"), where + ".fundingTime")
+    rate = _decimal(required(row, "fundingRate"), where + ".fundingRate", signed=True)
+    price = _decimal(row["markPrice"], where + ".markPrice") if "markPrice" in row else None
+    rate_type = row.get("rateType")
+    if "rateType" in row and type(rate_type) is not str:
+        raise ParseFailure(where + ".rateType", "expected native text")
+    try:
+        return UsdFundingHistoryRow(
+            venue=ContractVenue.USD_M,
+            symbol=symbol,
+            funding_time_ms=time_ms,
+            funding_rate=rate,
+            mark_price=price,
+            rate_type=cast("str | None", rate_type),
+        )
+    except ValueError:
+        raise ParseFailure(where + ".row", "invalid known fields") from None
+
+
+def parse_usdm_funding_history(
+    body: object, *, request: UsdFundingHistoryRequest
+) -> UsdFundingHistoryPage:
+    """One bounded whole page; retain arrival order and every duplicate."""
+    if type(request) is not UsdFundingHistoryRequest or type(body) is not list:
+        raise ParseFailure("usdm_funding_history", "expected native request and list")
+    if len(body) > request.limit:
+        raise ParseFailure("usdm_funding_history", "response exceeds requested limit")
+    rows = tuple(_usdm_funding_history_row(row) for row in body)
+    try:
+        return UsdFundingHistoryPage(request=request, rows=rows)
+    except ValueError:
+        raise ParseFailure("usdm_funding_history", "rows differ from request") from None

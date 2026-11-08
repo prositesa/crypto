@@ -758,3 +758,16 @@ def build_binance_clock_bundle(
         ledgers=ledgers,
         pending_virtual=pending_virtual,
     )
+
+
+# Frozen defining-module operations, without constructing another clock owner.
+_PAPER_FUNDING_CLOCK_METHODS = tuple(
+    (kind, name, vars(kind)[name])
+    for kind, names in (
+        (_OwnedExchangeTime, ("__init__", "estimate", "corrected_utc_ns")),
+        (OwnedClockController, ("capture", "estimate")),
+        (BinanceClockBundle, ("__init__", "_require_ready")),
+        (DurableBinanceClockBundle, ("__init__", "_require_ready")),
+    )
+    for name in names
+)

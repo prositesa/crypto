@@ -456,3 +456,23 @@ class ReadClient:
         if outcome.clock_resync_required:
             self._on_clock_refused()
         return waited
+
+
+# Defining-module originals only: these references issue no read or authority.
+_PAPER_FUNDING_READ_METHODS = tuple(
+    (name, vars(ReadClient)[name])
+    for name in (
+        "__init__",
+        "require_clock_binding",
+        "get_observed",
+        "_request",
+        "_origin",
+        "_cap",
+        "_signed",
+        "_admit",
+        "_send",
+        "_interpret",
+        "_apply_status_consequences",
+        "_apply_class_consequences",
+    )
+)

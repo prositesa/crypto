@@ -27,6 +27,7 @@ from trader.risk.native_paper import (
     _issue_native_paper_publisher,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
+from trader.risk.paper_prepared import _declare_native_paper_preparation_runtime
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
@@ -622,3 +623,7 @@ _NATIVE_FLAT_RUNTIME_DECLARATION = (
     ),
     _NATIVE_FLAT_RUNTIME_ABSENT,
 )
+
+
+# Defining-module completion: no caller-supplied type, callback or horizon.
+_NATIVE_PAPER_PREPARATION_METADATA = _declare_native_paper_preparation_runtime()

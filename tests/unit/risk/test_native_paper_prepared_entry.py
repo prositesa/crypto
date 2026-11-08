@@ -1,0 +1,273 @@
+"""Real native PAPER retained-refusal leases; not executable ENTRY/TX1 proof.
+
+The economic fixture declares its original component input. A real audited refusal
+is issued by RiskEngine, never an invented approval or prepared decision. Genuine
+G1/S9 approved-entry integration remains a separate prerequisite.
+"""
+
+import asyncio
+import copy
+import gc
+import weakref
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import pytest
+
+from tests.unit.risk.engine_support import entry_case, on_book
+from tests.unit.service.test_paper_runtime import (
+    _financial,
+    _functional_paper_runtime_settings,
+    _physical_reaped,
+    _started,
+    _UnavailablePreview,
+)
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+from trader.risk.engine import RiskEngine
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_prepared import NativePaperPreparedEntry
+from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.risk_intent import RiskBook, TradeIntent
+
+
+@asynccontextmanager
+async def _native_case(
+    directory: Path,
+) -> AsyncIterator[tuple[NativePaperRuntime, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
+    settings = _functional_paper_runtime_settings(
+        directory / "settings",
+        (
+            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+            EXEC_REPORT_WAIT_MS,
+        ),
+    )
+    with _financial(directory) as (paper, configured_clock):
+        runtime = NativePaperRuntime(settings, paper, configured_clock)
+        try:
+            repository = await _started(runtime)
+            yield (
+                runtime,
+                repository,
+                RiskEngine(repository, _UnavailablePreview()),
+                on_book(entry_case(), RiskBook.PAPER)[0],
+            )
+        finally:
+            await runtime.close()
+        assert _physical_reaped(runtime)
+
+
+def test_paper_preparation_requires_actual_retained_committed_receipt(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, repository, engine, intent):
+            before = repository._capture_root()
+            with pytest.raises(InvalidCommit, match="RETAINED_COMMITTED_RECEIPT_REQUIRED"):
+                async with engine.prepare_paper_entry(intent):
+                    pytest.fail("uncommitted intent acquired a preparation")
+            assert repository._capture_root() is before
+            assert repository.lookup(EvaluationRequest(intent)) is None
+
+    asyncio.run(scenario())
+
+
+def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, repository, engine, intent):
+            answer = await engine.evaluate(intent)
+            receipt = repository.lookup(EvaluationRequest(intent))
+            assert receipt is not None
+            assert receipt.answer == answer
+            assert answer.approval is None
+            before = repository._capture_root()
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert type(prepared) is NativePaperPreparedEntry
+                assert prepared.intent == intent
+                assert prepared.answer == answer
+                assert prepared.reservation_spec is None
+                prepared.check_current()
+                assert repository._capture_root() is before
+            assert repository._capture_root() is before
+            with pytest.raises(InvalidCommit, match="UNISSUED_OR_RETIRED"):
+                _ = prepared.answer
+
+    asyncio.run(scenario())
+
+
+def test_paper_prepared_historical_data_is_distinct_from_current_root(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, repository, engine, intent):
+            answer = await engine.evaluate(intent)
+            async with engine.prepare_paper_entry(intent) as prepared:
+                before = repository._capture_root()
+                repository.clock_source().invalidate()
+                assert repository._capture_root() is not before
+                assert prepared.answer == answer
+                assert prepared.intent == intent
+                with pytest.raises(InvalidCommit, match="CURRENT_ROOT_OR_DEADLINE_CHANGED"):
+                    prepared.check_current()
+
+    asyncio.run(scenario())
+
+
+def test_paper_prepared_foreign_task_and_copied_shell_have_no_lease(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, _, engine, intent):
+            answer = await engine.evaluate(intent)
+            async with engine.prepare_paper_entry(intent) as prepared:
+
+                async def foreign() -> None:
+                    with pytest.raises(InvalidCommit, match="LEASE_CHANGED"):
+                        _ = prepared.answer
+
+                await asyncio.create_task(foreign())
+                shell = copy.copy(prepared)
+                assert shell is not prepared
+                with pytest.raises(InvalidCommit, match="UNISSUED_OR_RETIRED"):
+                    _ = shell.answer
+                assert prepared.answer == answer
+
+    asyncio.run(scenario())
+
+
+def test_paper_prepared_public_constructor_and_raw_shell_cannot_issue() -> None:
+    with pytest.raises(InvalidCommit, match="CLOSED_ISSUER_REQUIRED"):
+        NativePaperPreparedEntry()
+    shell = object.__new__(NativePaperPreparedEntry)
+    with pytest.raises(InvalidCommit, match="UNISSUED_OR_RETIRED"):
+        _ = shell.intent
+
+
+def test_paper_preparation_runtime_storage_descriptor_refused_before_getter(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, _, engine, intent):
+            await engine.evaluate(intent)
+            calls = 0
+
+            def donated(_self: object) -> object:
+                nonlocal calls
+                calls += 1
+                raise AssertionError("donated storage getter executed")
+
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert "_settings" not in vars(NativePaperRuntime)
+                setattr(NativePaperRuntime, "_settings", property(donated))  # noqa: B010 -- Hostile class-slot DATA; restored in finally.
+                try:
+                    with pytest.raises(InvalidCommit, match="ORIGINAL_CLASS_REQUIRED"):
+                        _ = prepared.answer
+                    assert calls == 0
+                finally:
+                    delattr(NativePaperRuntime, "_settings")
+                prepared.check_current()
+
+    asyncio.run(scenario())
+
+
+def test_paper_prepared_closed_runtime_withdraws_retained_lease(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (runtime, _, engine, intent):
+            await engine.evaluate(intent)
+            async with engine.prepare_paper_entry(intent) as prepared:
+                await runtime.close()
+                with pytest.raises(
+                    (InvalidCommit, RuntimeError), match=r"LEASE_CHANGED|LIFETIME_CHANGED"
+                ):
+                    _ = prepared.answer
+            assert _physical_reaped(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_paper_prepared_observer_cancellation_retires_exact_lease(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (_, _, engine, intent):
+            await engine.evaluate(intent)
+            entered = asyncio.Event()
+            observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
+
+            async def worker() -> None:
+                async with engine.prepare_paper_entry(intent) as prepared:
+                    observed.append(weakref.ref(prepared))
+                    entered.set()
+                    await asyncio.Event().wait()
+
+            task = asyncio.create_task(worker())
+            async with asyncio.timeout(30):
+                await entered.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            reference = weakref.ref(task)
+            del task
+            await asyncio.sleep(0)
+            gc.collect()
+            assert reference() is None
+            assert observed[0]() is None
+            # Same real admission lock was released; no new SQL or fake success.
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert prepared.answer.approval is None
+
+    asyncio.run(scenario())
+
+
+def test_paper_preparation_settings_identity_swap_is_not_a_new_horizon(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (runtime, _, engine, intent):
+            await engine.evaluate(intent)
+            async with engine.prepare_paper_entry(intent) as prepared:
+                original = runtime._settings
+                runtime._settings = copy.copy(original)
+                assert runtime._settings is not original
+                try:
+                    with pytest.raises(InvalidCommit, match="STORAGE_CHANGED"):
+                        _ = prepared.answer
+                finally:
+                    runtime._settings = original
+                prepared.check_current()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("cancel_observer", [False, True], ids=["settings-changed", "cancel"])
+def test_paper_preparation_held_original_admission_does_not_donate_a_lease(
+    tmp_path: Path,
+    cancel_observer: bool,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(tmp_path) as (runtime, repository, engine, intent):
+            await engine.evaluate(intent)
+            before = repository._capture_root()
+            lock = repository._admissions[RiskBook.PAPER]
+            original_settings = runtime._settings
+            started = asyncio.Event()
+
+            async def worker() -> None:
+                started.set()
+                async with engine.prepare_paper_entry(intent):
+                    pytest.fail("held/cancelled or replaced-settings observation issued a lease")
+
+            async with lock:
+                task = asyncio.create_task(worker())
+                async with asyncio.timeout(30):
+                    await started.wait()
+                assert lock._waiters
+                assert not task.done()
+                if cancel_observer:
+                    task.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                else:
+                    runtime._settings = copy.copy(original_settings)
+            try:
+                if not cancel_observer:
+                    with pytest.raises(InvalidCommit, match="STORAGE_CHANGED"):
+                        await task
+                assert repository._capture_root() is before
+            finally:
+                runtime._settings = original_settings
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert prepared.answer.approval is None
+
+    asyncio.run(scenario())

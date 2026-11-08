@@ -642,3 +642,12 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
 ## Mandatory external-component phase-exit checklist (user 2026-11-08)
 
 COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/releasing its whole-phase acceptance, close every (phase,project,scope) obligation from the existing17-project allocation. Require owner/task, pinned upstream/license, measured gap/baseline, concrete useful adopted/reference deliverable and consumed path/control, exact source identity, appropriate acceptance/review/merge/release evidence and disposition in existing phase evidence/HANDOFF. Reading/downloading/planning is not completed benefit. Future-phase scope does not block earlier phases; reuse valid evidence without replay. Unmeasured, license-pending or unfinished obligations stay OPEN/BLOCKING; no silent omission or claim of integration for rejected items. See the binding readme-answers decision for reviewed NOT_SELECTED and scope-amendment rules. No new full frameworks, risk/tool privileges, phase1-4 reopening or gate waiver is implied.
+
+
+Retained preparation metadata lesson (P5 PAPER): a defining-module completion must
+pin original storage descriptors, relevant field/callable slots and MRO before
+binding metadata methods. A mutable raw tuple or caller callback is not issuance.
+Do not reject unrelated interpreter caches (for example __slotnames__) as product
+changes. Capture the registered original observation horizon once before awaiting
+admission; immutable retained DATA and current pre-effect root validation are
+separate obligations, and neither is a physical FULL receipt.

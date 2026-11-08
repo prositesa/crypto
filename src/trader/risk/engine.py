@@ -48,6 +48,11 @@ from trader.risk.memory_store import (
     _model,
 )
 from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_prepared import (
+    NativePaperPreparedEntry,
+    _declare_native_paper_entry_engine,
+    _prepare_native_paper_entry,
+)
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
@@ -862,6 +867,14 @@ class RiskEngine:
         whose unit the store itself refuses (InvalidCommit, a pending virtual book) is refused
         CALC_FAILURE and not counted."""
         return self._audit_failures
+
+    @asynccontextmanager
+    async def prepare_paper_entry(
+        self, intent: TradeIntent
+    ) -> AsyncIterator[NativePaperPreparedEntry]:
+        """Lease only an actual retained PAPER receipt; no new decision or TX1."""
+        async with _prepare_native_paper_entry(self, intent) as prepared:
+            yield prepared
 
     @asynccontextmanager
     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:
@@ -1809,3 +1822,6 @@ class RiskEngine:
             return _fault(original, stage)
         else:
             return result
+
+
+_NATIVE_PAPER_ENTRY_PREPARATION = _declare_native_paper_entry_engine()

@@ -6,12 +6,13 @@ Inputs are explicit observations. Native AccountState/Engine wiring is separate.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import MISSING, dataclass, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, localcontext
+from enum import Enum
 from fractions import Fraction
 from hashlib import sha256
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self, get_args, get_origin
 
 from pydantic import (
@@ -25,6 +26,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from pydantic_core import PydanticUndefined
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
@@ -523,7 +525,7 @@ def _codec_typed(value: object, annotation: object) -> object:
     if type(value) is MappingProxyType:
         value = dict(value)
     if not _has_proxy(value):
-        adapter: TypeAdapter[object] = TypeAdapter(annotation)
+        adapter: TypeAdapter[object] = _codec_schema_adapter(annotation)
         adapter.validate_python(value, strict=True)
         return adapter.dump_python(value, mode="json", warnings="error")
     expected = get_args(annotation)[0] if get_origin(annotation) is Annotated else annotation
@@ -2183,3 +2185,218 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
         Fraction(0),
     )
     return PaperNativeProjection(checked, cut, policy, tuple(accounts), reference)
+
+
+# These are schema compiler results only. No input, policy instance, financial
+# root, owner or admission result is retained. Every value still passes the
+# original strict validation, dump, number and final JSON checks above.
+@dataclass(frozen=True, eq=False)
+class _CodecIdentity:
+    value: object
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _CodecIdentity) and self.value is other.value
+
+    def __hash__(self) -> int:
+        return id(self.value)
+
+
+def _codec_metadata_layout(kind: type) -> object:
+    return tuple(
+        (
+            _CodecIdentity(base),
+            tuple(
+                (
+                    name,
+                    _CodecIdentity(value),
+                    _CodecIdentity(value.__code__) if type(value) is FunctionType else None,
+                )
+                for name, value in vars(base).items()
+            ),
+        )
+        for base in kind.__mro__
+    )
+
+
+def _codec_definition(value: object) -> object | None:  # noqa: C901, PLR0911, PLR0912 -- Closed declaration metadata, not arbitrary input serialization.
+    kind = type(value)
+    if value is None or kind in (str, bytes, int, bool, float):
+        return kind, value
+    if type(value) is Decimal:
+        return kind, value.as_tuple()
+    if value is MISSING or value is PydanticUndefined or value is Ellipsis:
+        return _CodecIdentity(value)
+    if isinstance(value, type):
+        return _CodecIdentity(value)
+    if isinstance(value, Enum):
+        return _CodecIdentity(value)
+    if type(value) is FunctionType:
+        return _CodecIdentity(value), _CodecIdentity(value.__code__)
+    if kind in (tuple, list, dict, MappingProxyType):
+        if isinstance(value, (dict, MappingProxyType)):
+            pairs = tuple((_codec_definition(k), _codec_definition(v)) for k, v in value.items())
+            return None if any(k is None or v is None for k, v in pairs) else (kind, pairs)
+        if not isinstance(value, (tuple, list)):
+            return None
+        sequence = tuple(_codec_definition(item) for item in value)
+        return None if any(item is None for item in sequence) else (kind, sequence)
+    if kind in _CODEC_ANNOTATION_KINDS:
+        arguments = tuple(_codec_definition(item) for item in get_args(value))
+        return (
+            None
+            if any(item is None for item in arguments)
+            else (_CodecIdentity(value), _CodecIdentity(get_origin(value)), arguments)
+        )
+    for metadata_kind, original_layout in _CODEC_METADATA_ORIGINALS:
+        if kind is not metadata_kind:
+            continue
+        # Refuse a changed accessor layout before reading even declaration DATA.
+        if _codec_metadata_layout(kind) != original_layout:
+            return None
+        if is_dataclass(value):
+            items = tuple(
+                (item.name, _codec_definition(object.__getattribute__(value, item.name)))
+                for item in fields(value)
+            )
+        else:
+            namespace = object.__getattribute__(value, "__dict__")
+            if type(namespace) is not dict or any(type(name) is not str for name in namespace):
+                return None
+            items = tuple((name, _codec_definition(item)) for name, item in namespace.items())
+        return None if any(item is None for _, item in items) else (_CodecIdentity(kind), items)
+    return None
+
+
+def _codec_class_definition(kind: type) -> object | None:
+    namespace = vars(kind)
+    if issubclass(kind, BaseModel):
+        # A fresh TypeAdapter of a model uses these current compiled objects.
+        # A model_rebuild keeps class identity but replaces these declarations.
+        return tuple(
+            _CodecIdentity(namespace.get(name))
+            for name in (
+                "__pydantic_core_schema__",
+                "__pydantic_validator__",
+                "__pydantic_serializer__",
+            )
+        )
+    if kind is Fraction:
+        return _codec_metadata_layout(kind)
+    if issubclass(kind, Enum):
+        return tuple((name, _CodecIdentity(member)) for name, member in kind.__members__.items())
+    if is_dataclass(kind):
+        items = tuple(
+            (
+                item.name,
+                _codec_definition(item.type),
+                _codec_definition(item.default),
+                _codec_definition(item.default_factory),
+                _codec_definition(item.metadata),
+                item.init,
+                item.kw_only,
+            )
+            for item in fields(kind)
+        )
+        if any(any(part is None for part in item[1:5]) for item in items):
+            return None
+        hooks = tuple(
+            _codec_definition(namespace.get(name))
+            for name in ("__get_pydantic_core_schema__", "__post_init__", "__pydantic_config__")
+        )
+        return None if any(hook is None for hook in hooks) else (items, hooks)
+    return None
+
+
+def _codec_schema_dependencies(schema: object) -> tuple[type, ...]:
+    pending = [schema]
+    seen: set[int] = set()
+    dependencies: set[type] = set()
+    while pending:
+        item = pending.pop()
+        if type(item) not in (dict, list, tuple) or id(item) in seen:
+            continue
+        seen.add(id(item))
+        if type(item) is dict:
+            kind = item.get("cls")
+            if isinstance(kind, type):
+                dependencies.add(kind)
+            pending.extend(item.values())
+        elif isinstance(item, (list, tuple)):
+            pending.extend(item)
+    return tuple(dependencies)
+
+
+def _codec_schema_templates() -> tuple[
+    tuple[tuple[object, TypeAdapter[object], tuple[type, ...]], ...],
+    frozenset[type],
+    tuple[tuple[type, object], ...],
+]:
+    annotations: list[object] = []
+    for model in (PaperFinancialPolicy, PaperFinancialInputs, PaperFinancialCut):
+        annotations.append(model)
+        for field in model.model_fields.values():
+            annotation = field.rebuild_annotation()
+            annotations.append(annotation)
+            if isinstance(annotation, type) and is_dataclass(annotation):
+                annotations.extend(item.type for item in fields(annotation))
+    annotation_kinds: set[type] = set()
+    metadata_kinds: set[type] = set()
+
+    def declaration(annotation: object) -> None:
+        origin = get_origin(annotation)
+        if origin is Annotated:
+            metadata_kinds.update(type(item) for item in get_args(annotation)[1:])
+        if origin is not None:
+            annotation_kinds.add(type(annotation))
+            for item in get_args(annotation):
+                declaration(item)
+
+    templates = []
+    for annotation in annotations:
+        declaration(annotation)
+        adapter: TypeAdapter[object] = TypeAdapter(annotation)
+        dependencies = _codec_schema_dependencies(adapter.core_schema)
+        for kind in dependencies:
+            if issubclass(kind, BaseModel):
+                for field in kind.model_fields.values():
+                    metadata_kinds.update(type(item) for item in field.metadata)
+        templates.append((annotation, adapter, tuple(dependencies)))
+    return (
+        tuple(templates),
+        frozenset(annotation_kinds),
+        tuple((kind, _codec_metadata_layout(kind)) for kind in metadata_kinds),
+    )
+
+
+def _codec_schema_adapter(annotation: object) -> TypeAdapter[object]:
+    for original, adapter, declaration, dependencies in _CODEC_SCHEMA_ADAPTERS:
+        if annotation is not original or declaration is None:
+            continue
+        try:
+            if _codec_definition(annotation) != declaration:
+                break
+            if all(_codec_class_definition(kind) == before for kind, before in dependencies):
+                return adapter
+        except (AttributeError, TypeError, ValueError, RecursionError):
+            # Malformed declaration metadata must reach the original compiler,
+            # whose current refusal is authoritative. No value check is caught.
+            break
+        break
+    # An unknown/replaced/rebuilt declaration receives precisely the old path.
+    # It is never registered or retained by this fixed module-completion census.
+    return TypeAdapter(annotation)
+
+
+_CODEC_SCHEMA_TEMPLATES, _CODEC_ANNOTATION_KINDS, _CODEC_METADATA_ORIGINALS = (
+    _codec_schema_templates()
+)
+_CODEC_SCHEMA_ADAPTERS = tuple(
+    (
+        annotation,
+        adapter,
+        _codec_definition(annotation),
+        tuple((kind, _codec_class_definition(kind)) for kind in dependencies),
+    )
+    for annotation, adapter, dependencies in _CODEC_SCHEMA_TEMPLATES
+    if all(_codec_class_definition(kind) is not None for kind in dependencies)
+)

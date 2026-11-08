@@ -408,7 +408,14 @@ def test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ac
             with hold_original_publish() as (entered, release):
                 operation = asyncio.create_task(case.runtime.restore_initial_risk())
                 try:
-                    await wait_entered(entered)
+                    try:
+                        await wait_entered(entered)
+                    except BaseException:
+                        release.set()
+                        await (
+                            operation
+                        )  # Preserve the actual early failure; never leave its Task unobserved.
+                        raise
                     binding = _CHECK_SOURCE(case.financial).bound[0]
                     operation.cancel()
                     await asyncio.sleep(0)
@@ -426,5 +433,57 @@ def test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ac
             assert await physical_census(case) == before
             assert not binding.initial_cuts
             assert all(not venue._lock.locked() for venue in binding.venues)
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("mutation", ["replacement", "inplace"])
+def test_actual_local_state_tamper_refuses_before_full_and_original_continues(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            binding = _CHECK_SOURCE(case.financial).bound[0]
+            venue = binding.venues[0]
+            original = venue._state
+            assert original is not None
+            counter = original.wire_counter
+            before = await physical_census(case)
+            venue._state = original.model_copy(update={"wire_counter": counter + 1})
+            try:
+                with pytest.raises(
+                    NativePaperFinancialUnavailableError,
+                    match=r"^PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED$",
+                ):
+                    await case.runtime.restore_initial_risk()
+            finally:
+                venue._state = original
+            assert await physical_census(case) == before
+            with hold_original_publish() as (entered, release):
+                operation = asyncio.create_task(case.runtime.restore_initial_risk())
+                try:
+                    await wait_entered(entered)
+                    cut = next(iter(binding.initial_cuts))
+                    work = next(iter(case.owner._works))
+                    if mutation == "replacement":
+                        venue._state = original.model_copy(update={"wire_counter": counter + 1})
+                        expected = "PAPER_INITIAL_STATE_ACTOR_CHANGED"
+                    else:
+                        object.__setattr__(original, "wire_counter", counter + 1)
+                        expected = "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"
+                    with pytest.raises(
+                        NativePaperFinancialUnavailableError,
+                        match="^" + expected + "$",
+                    ):
+                        await case.paper.owner.run(
+                            lambda writer: case.financial.initial_state_unit(cut, work, writer)
+                        )
+                    assert await physical_census(case) == before
+                finally:
+                    object.__setattr__(original, "wire_counter", counter)
+                    venue._state = original
+                    release.set()
+                    result = await operation
+                assert all(row.status is StateStatus.RESTORED for row in result)
 
     run_async(scenario())

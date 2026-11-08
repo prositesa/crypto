@@ -529,3 +529,19 @@ def native_facts(
             for index, row in enumerate(core.fills, start=1)
         )
     return tuple(orders), tuple(fills)
+
+
+# Defining-module schema/codec references only, never a state value or authority.
+_NATIVE_PAPER_STATE_CODECS = (
+    PaperState,
+    (encode_state, encode_state.__code__),
+    (decode_state, decode_state.__code__),
+    tuple(
+        (name, vars(PaperState)[name])
+        for name in (
+            "__pydantic_core_schema__",
+            "__pydantic_validator__",
+            "__pydantic_serializer__",
+        )
+    ),
+)

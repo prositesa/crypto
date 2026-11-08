@@ -94,6 +94,7 @@ from trader_domain.paper_financial import (
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import (
+    _NATIVE_PAPER_STATE_CODECS,
     PaperContractPrint,
     PaperIntentContext,
     PaperSaved,
@@ -748,14 +749,7 @@ class NativePaperFinancialSource:
                     "PAPER_INITIAL_STATE_COMPLETE_GR1_REQUIRED"
                 )
             for venue, saved in zip(binding.venues, history.latest, strict=True):
-                if (
-                    saved is None
-                    or venue._saved != saved
-                    or venue._state is not venue._saved.transition.state
-                ):
-                    raise NativePaperFinancialUnavailableError(
-                        "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"
-                    )
+                _initial_local_state(venue, saved)
             before = repository._capture_root()
             book = before.books[RiskBook.PAPER]
             if {row.scope for row in book.states} != {
@@ -878,7 +872,7 @@ class NativePaperFinancialSource:
                 origin.clock,
                 repository._configuration,
                 tuple(binding.venues),
-                tuple(binding.venue_inputs[id(venue)] for venue in binding.venues),
+                tuple(_initial_venue_inputs(venue) for venue in binding.venues),
                 raw,
                 now,
             )
@@ -955,10 +949,13 @@ class NativePaperFinancialSource:
             or not all(venue._lock.locked() for venue in binding.venues)
         ):
             raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_CUT_OWNER_CHANGED")
-        for venue, inputs in zip(cut.venues, cut.venue_inputs, strict=True):
+        for venue, inputs, saved in zip(
+            cut.venues, cut.venue_inputs, cut.history.latest, strict=True
+        ):
             current = _initial_venue_inputs(venue)
             if any(left is not right for left, right in zip(inputs, current, strict=True)):
                 raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ACTOR_CHANGED")
+            _initial_local_state(venue, saved)
         _NATIVE_FLAT_CHECK_HISTORY(_paper(binding), cut.history, writer)
         return TypeAdapter(PreparedStateEvents).validate_json(cut.unit_json, strict=True)
 
@@ -974,7 +971,18 @@ _SOURCE_SEAL = object()
 
 
 def _initial_venue_inputs(venue: PaperVenue) -> tuple[object, ...]:
-    names = ("settings", "market", "wire", "store", "intents", "waiter", "financial_store", "_lock")
+    names = (
+        "settings",
+        "market",
+        "wire",
+        "store",
+        "intents",
+        "waiter",
+        "financial_store",
+        "_lock",
+        "_saved",
+        "_state",
+    )
     kind = _NATIVE_FLAT_VENUE_DECLARATION[0]
     # The original concrete Venue has only object as its base and keeps these
     # fields in its instance dictionary. Refuse descriptors BEFORE binding them.
@@ -984,6 +992,33 @@ def _initial_venue_inputs(venue: PaperVenue) -> tuple[object, ...]:
         )
     _declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
     return tuple(getattr(venue, name) for name in names)
+
+
+def _initial_local_state(venue: PaperVenue, saved: PaperSaved | None) -> None:
+    """Compare original installed DATA, retaining original actor/record custody."""
+    _initial_venue_inputs(venue)  # Refuse field descriptors BEFORE these reads.
+    local_saved, local_state = venue._saved, venue._state
+    kind, encoder, decoder, declaration = _NATIVE_PAPER_STATE_CODECS
+    if (
+        encoder[0].__code__ is not encoder[1]
+        or decoder[0].__code__ is not decoder[1]
+        or any(vars(kind).get(name) is not original for name, original in declaration)
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ORIGINAL_CODEC_REQUIRED")
+    if (
+        saved is None
+        or local_saved is None
+        or local_state is None
+        or type(saved) is not PaperSaved
+        or type(local_saved) is not PaperSaved
+        or type(local_state) is not kind
+        or local_saved != saved
+        or local_state.scope != venue.scope
+        or encoder[0](local_state) != encoder[0](local_saved.transition.state)
+    ):
+        raise NativePaperFinancialUnavailableError(
+            "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"
+        )
 
 
 def _make_source_factory() -> tuple[

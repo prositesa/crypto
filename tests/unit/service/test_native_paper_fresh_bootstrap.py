@@ -42,7 +42,10 @@ from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_funding as owned_funding
-from trader.sys.service.paper_financial_source import load_native_flat_financial_source
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
+    load_native_flat_financial_source,
+)
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
@@ -305,6 +308,56 @@ def _note_original_funding_pair_failure() -> Iterator[None]:
         assert original.__code__ is code
 
 
+@contextmanager
+def _pause_peer_after_original_bootstrap_cut(
+    emitting: list[bool],
+) -> Iterator[list[owned_funding.NativePaperFundingCut]]:
+    """Only the genuine original bootstrap Task's successful cut pauses the peer."""
+    bootstrap = NativePaperFinancialSource.bootstrap
+    capture = dict(owned_funding._OWNER_METHODS)["capture"]
+    bootstrap_code, capture_code = bootstrap.__code__, capture.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    task: asyncio.Task[object] | None = None
+    cuts: list[owned_funding.NativePaperFundingCut] = []
+
+    def entered(code: CodeType, _offset: int) -> None:
+        nonlocal task
+        assert code is bootstrap_code
+        assert task is None
+        task = asyncio.current_task()
+        assert task is not None
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        assert code is capture_code
+        if task is not None and asyncio.current_task() is task:
+            assert type(value) is owned_funding.NativePaperFundingCut
+            assert not cuts, "one original fresh bootstrap cut only"
+            cuts.append(value)
+            # This changes ONLY controlled exchange emission. The actual cut,
+            # reception, original four-second guard and transition stay intact.
+            emitting[0] = False
+
+    monitor.use_tool_id(tool, "original-bootstrap-fresh-funding-cut")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        monitor.set_local_events(tool, bootstrap_code, monitor.events.PY_START)
+        monitor.set_local_events(tool, capture_code, monitor.events.PY_RETURN)
+        yield cuts
+    finally:
+        monitor.set_local_events(tool, bootstrap_code, 0)
+        monitor.set_local_events(tool, capture_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert NativePaperFinancialSource.bootstrap is bootstrap
+        assert dict(owned_funding._OWNER_METHODS)["capture"] is capture
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
 def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -413,10 +466,8 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                                     (BTC,),
                                     deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
                                 )
-                            # Hold only peer emission after actual profile/loan
-                            # construction. Never rewrite a reception or renew a cut.
-                            emitting[0] = False
-                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Keep real peer observations fresh through original
+                            # Core/config startup. Pause only after its actual cut.
                             parts = BinanceNativeClockParts(
                                 settings=source._bundle._settings,
                                 transport=source._bundle._transport,
@@ -433,6 +484,7 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             with (
                                 original_gr1_order() as events,
                                 _note_original_funding_pair_failure(),
+                                _pause_peer_after_original_bootstrap_cut(emitting) as cuts,
                             ):
                                 owner = await _started(runtime)
                                 assert await runtime.start() is owner
@@ -444,6 +496,8 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             assert saved.transition.operation_id == "GENESIS"
                             assert saved.transition.expected_revision == 0
                             assert saved.revision == 1
+                            assert len(cuts) == 1
+                            assert cuts[0].utc_ns == saved.transition.utc_ns
                             assert runtime.require_started_repository() is owner
                             assert runtime.require_opened_configuration_store() is store
                             paper = runtime._paper

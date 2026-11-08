@@ -483,11 +483,84 @@ they stay where Claude Code keeps them and on claude.ai.
   variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
   variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
   explicit; separate production-default deadline failures from those functional results.
+  Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.
+  Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
+  When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
+  Before serializing a producer result, check its exact native type against the original codec.
+  A frozen dataclass is not a BaseModel or Mapping; use its original typed copier when no codec
+  exists, rather than inventing asdict/generic JSON conversion or repairing defaults.
   (59) A native binding fence compares each bound operation with the original function captured from
   its defining module before caller construction. Comparing it with the current class attribute lets
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
+  frequently called assertion helper, collect its exceptions only and retain the trace callback so
+  later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
+  guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
+  that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  (61) When durable admission requires the HUMAN record to be the current journal tip, validate
+  and retain its INTENT before local cleanup can append state. Retire previous operations before
+  registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+  exact HUMAN/INTENT lineage and UNKNOWN handling on real cleanup failure; never relax the tip
+  check or infer physical completion from publication.
+  (62) When a real producer adds an audited action, integrate its consumer with the complete original
+  causal protocol, not an action-name allowlist. Trace the actual closed payloads, predecessor and
+  immutable fields, genuine Writer/audit owner, physical rows and conditional outboxes. Qualify multiple
+  fresh fills, a zero-new-fill nonterminal update and terminal outcomes with the original producer;
+  preserve existing action calls and reject missing or donated context before granting authority.
+  Media-fault fixtures first prove the original append-only trigger refuses the mutation; use the
+  existing test-only corruption pattern and restore its exact captured definition before observing
+  the consumer. A trigger/setup refusal is not evidence that the intended consumer rejected damage.
+  Read the original producer's value codec before comparing payloads: object-only wrappers reject
+  scalar quantities and effect lists. Serialize each actual dataclass effect through its original
+  closed field expression; preserving an object wrapper or traversing an unsupported dataclass is
+  not a valid shape correction.
+  Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
+  a display/member name can differ from its persisted value and make a healthy assertion fail or a
+  corruption fixture select zero rows. Qualify every such new predicate before native execution.
+  A negative must prove its intended guard, not pass through a later unrelated refusal. Assert the
+  original guard-specific error; if that error occurs at multiple sites, prove the actual original
+  code object and fixed causal sequence in the exception. Keep genuine positive and physical joins.
+  A callback already on the original Writer reads that same captured connection directly; never
+  submit a bounded synchronous wait to its own Writer. Preserve the off-thread functional wait,
+  actual append-before-abort observation, rollback, restart and idempotence oracles.
+  Authenticate the current committed QUERY effect's exact original receipt independently from its
+  earliest historical reception. A valid older same-boot, same-fill Source note is not a conflict:
+  validate every matching original note, retain the minimum original time only, and keep the current
+  OMS evidence/event/cause and physical effect joins. Foreign boots never donate a reception point.
+  Before formatting or checking a new test addition, verify that the complete original module
+  prefix is unchanged and the whole new node is at the true module end; preserve displaced
+  assertions and preparation-failure bytes before correcting a partial patch anchor.
+  If an upstream supplier rejects damaged physical lineage before the intended primitive, retain
+  that composed refusal with a finite source-qualified error set and separately prove the original
+  owned primitive's exact causal error using actual physical inputs. Never weaken the supplier,
+  reset its cache, substitute an audit/row or count an unrelated earlier refusal as downstream proof.
+  Trace properties as real operations: a native owner getter may itself issue a bounded Writer
+  call. Capture the genuine port before entering its callback, then use that same captured owner
+  and connection for identity checks instead of invoking the public getter from its own Writer.
+  (63) A production deadline includes the CPU work before its physical write. Measure the original
+  full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
+  bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,
+  chain, custody and post-fsync deadline checks. Host CPU measurements are diagnostics only;
+  qualify the unchanged production deadline on Linux and target hardware before claiming repair.
+  (64) Startup consumes the actual native SYSTEM recovery, not a second journal facade or
+  a readiness flag. Bind each sealed actor to the SAME captured journal used by its OMS, await
+  every original actor recovery before Source or venue startup, and retain the one startup task
+  through observer cancellation. Recheck the sealed actor set, owners and original methods after
+  awaits; a missing result, error or cancelled operation is never an empty successful recovery.
+  Cancellation controls must name the exact post-await owner refusal and retain the actual native
+  job through physical retirement; a broad exception type alone does not prove that causal fence.
+  (65) Preserve distinct order-type filters from the actual listing. A MARKET quantity rule
+  must not replace the original general LOT rules or clamp a valid LIMIT order. Extend the
+  explicit profile with complete native facts, retain old wire bytes when those new facts are
+  absent, and reject unsupported/partial observations instead of inventing a step or bound.
+  Qualify the producer and its actual matching consumer; host-only logic is not native acceptance.
+  (66) Before asking for a product decision or reporting a user-dependent blocker, qualify the
+  existing answers, precedence and delegated defaults against the original producer contract.
+  Missing composition code is implementation debt, not a new user decision. Never require a new
+  manual setup or real deposit for PAPER when existing policy already delegates its configuration;
+  preserve approved limits, actual market facts and separate LIVE authorization.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

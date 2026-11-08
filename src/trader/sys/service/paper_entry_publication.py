@@ -89,7 +89,8 @@ class NativePaperEntryPublication:
             or risk._repository is not repository
         ):
             raise InvalidCommit("PAPER_ENTRY_ACTUAL_OWNER_ASSOCIATION_REQUIRED")
-        _OWNERS[self] = _PublicationOwner(
+        owner_type = _publication_owner_type()
+        _OWNERS[self] = owner_type(
             runtime, risk, plans, repository, asyncio.get_running_loop()
         )
 
@@ -102,9 +103,14 @@ class NativePaperEntryPublication:
         deadline_ns: int,
     ) -> EntryCommitted:
         _PUBLICATION_SURFACE.check()
-        owner = _OWNERS.get(self)
-        if type(self) is not NativePaperEntryPublication or owner is None:
+        if type(self) is not NativePaperEntryPublication:
             raise InvalidCommit("PAPER_ENTRY_UNISSUED_PUBLICATION")
+        owner = _OWNERS.get(self)
+        if owner is None:
+            raise InvalidCommit("PAPER_ENTRY_UNISSUED_PUBLICATION")
+        owner_type = _publication_owner_type()
+        if type(owner) is not owner_type:
+            raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PUBLICATION_OWNER_REQUIRED")
         _RuntimeMetadata.check(_RUNTIME)
         _runtime_storage(_RUNTIME, owner.runtime)
         _ENGINE_METADATA_CHECK(_NATIVE_PAPER_ENTRY_PREPARATION, owner.risk)
@@ -129,4 +135,14 @@ class NativePaperEntryPublication:
         return await owner.repository.commit_entry_async(loan)
 
 
-_PUBLICATION_SURFACE = _surface(NativePaperEntryPublication)
+_PUBLICATION_SURFACE = _surface(NativePaperEntryPublication, ("__hash__", "__eq__"))
+
+
+_PUBLICATION_OWNER_SURFACE = _surface(_PublicationOwner)
+
+
+def _publication_owner_type() -> type[_PublicationOwner]:
+    _PUBLICATION_OWNER_SURFACE.check()
+    if _PublicationOwner is not _PUBLICATION_OWNER_SURFACE.cls:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PUBLICATION_OWNER_DEFINITION_REQUIRED")
+    return _PublicationOwner

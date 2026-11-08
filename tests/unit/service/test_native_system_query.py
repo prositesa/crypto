@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import json
 import sys
 from dataclasses import replace
 from threading import Event
 from typing import TYPE_CHECKING, cast
+from weakref import ref
 
 import pytest
 
@@ -40,6 +42,8 @@ from trader.sys.service import recon_runtime as defining
 from trader.sys.service.oms_runtime import (
     _SYSTEM_CHECK_METHODS,
     _SYSTEM_CHECK_PORTS,
+    _SYSTEM_JOURNAL_KEYS,
+    _SYSTEM_PHYSICAL_REAPED_PROPERTY,
     AsyncOmsRuntime,
 )
 from trader.sys.service.recon_runtime import NativeLocalStateSource
@@ -53,6 +57,7 @@ from trader_domain.guard_wire import GateOrigin
 if TYPE_CHECKING:
     from pathlib import Path
     from types import CodeType
+    from weakref import ReferenceType
 
     from trader.store.connection import WriterConnection
 
@@ -800,6 +805,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 assert available
                 tool = available[0]
                 task: asyncio.Task[DispatchRecord | None] | None = None
+                task_reference: ReferenceType[asyncio.Task[DispatchRecord | None]] | None = None
                 mutated: DispatchRecord | None = None
                 method_name = (
                     "_recovery_read_identity" if boundary == "identity" else "observe_recovery_read"
@@ -820,11 +826,13 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                     assert (read in snapshots._recovery_receipts) is (boundary != "identity")
                     assert snapshots._issued == {}
                     if boundary == "cancel":
+                        task_reference = ref(task)
                         task.cancel()
                         with pytest.raises(asyncio.CancelledError):
                             await task
                         assert read in snapshots._recovery_reads
                         assert not owner._reads.physical_reaped
+                        assert owner._system_unobserved[engine].task is task
                     elif boundary == "mutation":
                         returned = snapshots._recovery_receipts[read].record
                         assert returned is not None
@@ -866,6 +874,13 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 assert owner.physical_reaped
                 assert snapshots._recovery_reads == {}
                 assert snapshots._issued == {}
+                assert owner._system_unobserved == {}
+                if boundary == "cancel":
+                    assert task_reference is not None
+                    del task, read, reads
+                    await asyncio.sleep(0)
+                    gc.collect()
+                    assert task_reference() is None
                 assert (
                     await asyncio.to_thread(journal.dispatch_state, originals[0].key) == "CREATED"
                 )
@@ -938,3 +953,112 @@ def test_original_native_system_record_failure_phase_diagnostic(tmp_path: Path) 
                 }
             ),
         )
+
+
+def test_changed_original_reap_property_never_executes_getter_or_drops_actual_task(  # noqa: PLR0915 -- Actual held SQL read, observer loss, integrity failure and original cleanup are one causal lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with system_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:  # noqa: PLR0915 -- Keep actual native owner and its unknown Task until original physical cleanup.
+            groups: list[BaseExceptionGroup[BaseException]] = []
+
+            async def drive() -> None:  # noqa: PLR0915 -- One original context owns the real integrity error and physical teardown.
+                async with _native_system_actors(settings, risk) as actors:
+                    owner, engine = actors.owner, actors.engine
+                    source_reap = AsyncOmsRuntime._reap
+                    original_property = _SYSTEM_PHYSICAL_REAPED_PROPERTY
+                    started, release = Event(), Event()
+                    functions = tuple(
+                        value
+                        for value in _SYSTEM_JOURNAL_KEYS.__code__.co_consts
+                        if type(value) is type(_SYSTEM_JOURNAL_KEYS.__code__)
+                        and value.co_name == "read"
+                    )
+                    assert len(functions) == 1
+                    code = functions[0]
+                    getter_calls: list[object] = []
+
+                    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+                        assert actual is code
+                        started.set()
+                        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+                    def favourable(actual: object) -> bool:
+                        getter_calls.append(actual)
+                        return True
+
+                    async def observe() -> tuple[object, ...]:
+                        owner.enter_system(engine)
+                        try:
+                            return await owner.system_load_keys(engine)
+                        finally:
+                            owner.leave(engine)
+
+                    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                    assert available
+                    tool = available[0]
+                    task: asyncio.Task[tuple[object, ...]] | None = None
+                    sys.monitoring.use_tool_id(tool, "original-reap-property-integrity")
+                    try:
+                        sys.monitoring.register_callback(
+                            tool, sys.monitoring.events.PY_RETURN, returned
+                        )
+                        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+                        task = asyncio.create_task(observe())
+                        assert await asyncio.to_thread(
+                            started.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        task.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await task
+                        actual_call = owner._system_unobserved[engine]
+                        assert actual_call.task is task
+                        assert not owner._reads.physical_reaped
+                        monkeypatch.setattr(
+                            AsyncOmsRuntime, "physical_reaped", property(favourable)
+                        )
+                        release.set()
+                        with pytest.raises(BaseExceptionGroup) as first:
+                            await owner.reap()
+                        groups.append(first.value)
+                        assert len(first.value.exceptions) == 1
+                        failure = first.value.exceptions[0]
+                        assert type(failure) is RuntimeError
+                        assert failure.args == ("ASYNC_OMS_ORIGINAL_PHYSICAL_REAPED_REQUIRED",)
+                        assert getter_calls == []
+                        assert owner._system_unobserved[engine] is actual_call
+                        assert owner._native is not None
+                        assert not bool(owner._native._closed)
+                    finally:
+                        release.set()
+                        monkeypatch.setattr(AsyncOmsRuntime, "physical_reaped", original_property)
+                        if task is not None and not task.done():
+                            task.cancel()
+                            await asyncio.gather(task, return_exceptions=True)
+                        try:
+                            # TEST CLEANUP ONLY: original joins/barrier against the
+                            # same actual reaped facts after class integrity is restored.
+                            # The original failed _cleaning Task/error stays unchanged.
+                            await source_reap(owner)
+                        finally:
+                            sys.monitoring.set_local_events(tool, code, 0)
+                            sys.monitoring.register_callback(
+                                tool, sys.monitoring.events.PY_RETURN, None
+                            )
+                            sys.monitoring.free_tool_id(tool)
+                    assert sys.monitoring.get_tool(tool) is None
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+                    assert owner._system_unobserved == {}
+                    assert owner._native is not None
+                    assert owner._native._closed
+                    assert getter_calls == []
+
+            with pytest.raises(BaseExceptionGroup) as outer:
+                await drive()
+            assert len(groups) == 1
+            assert outer.value is groups[0]
+
+        asyncio.run(scenario())

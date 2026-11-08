@@ -1151,7 +1151,7 @@ class AsyncOmsRuntime:
             raise RuntimeError("ASYNC_OMS_NOT_STARTED")
         return await settlement.outcome(key, order, evidence, deadline_ns=self._deadline())
 
-    async def _reap(self) -> None:  # noqa: C901 -- Retire every original pool and the actual same-Writer SYSTEM loans before releasing the machine.
+    async def _reap(self) -> None:  # noqa: C901, PLR0912 -- Keep original joins/barrier and exact captured-call retirement in one physical lifetime.
         failures: list[BaseException] = []
         # The original admission/recheck/dispatch Task must exit before its Store
         # can be disposed; callback completion alone is not a whole-Engine lease.
@@ -1159,6 +1159,12 @@ class AsyncOmsRuntime:
             await asyncio.shield(
                 asyncio.gather(*(entry[0] for entry in tuple(self._users.values())))
             )
+        retained = tuple(
+            (engine, call, call.task, call.writer, call.clock)
+            for engine, call in self._system_unobserved.items()
+            if type(call) is _NativeSystemCall
+        )
+        captured_native, captured_snapshots = self._native, self._system_snapshots
         try:
             native = await self._startup.quiesce()
             if native is not None:
@@ -1172,16 +1178,51 @@ class AsyncOmsRuntime:
                 await owner.reap()
             except BaseException as error:  # noqa: BLE001 -- Never discard a native failure or cancellation.
                 failures.append(error)
+        barrier_completed = False
         if self._system_snapshots is not None:
             try:
                 await _SYSTEM_ORIGIN_REAP(self._system_snapshots)
             except BaseException as error:  # noqa: BLE001 -- Retain actual unknown Writer work and continue owned cleanup.
                 failures.append(error)
+            else:
+                barrier_completed = True
+        physical = False
+        if (
+            AsyncOmsRuntime.__dict__.get("physical_reaped") is not _SYSTEM_PHYSICAL_REAPED_PROPERTY
+            or _SYSTEM_PHYSICAL_REAPED_GETTER is None
+        ):
+            failures.append(RuntimeError("ASYNC_OMS_ORIGINAL_PHYSICAL_REAPED_REQUIRED"))
+        else:
+            physical = _SYSTEM_PHYSICAL_REAPED_GETTER(self) is True
+        if (
+            barrier_completed
+            and not failures
+            and self._closed
+            and not self._users
+            and physical
+            and captured_native is not None
+            and self._native is captured_native
+            and self._system_snapshots is captured_snapshots
+            and captured_snapshots is self._original_system_snapshots
+        ):
+            for engine, call, task, writer, clock in retained:
+                if (
+                    self._system_unobserved.get(engine) is call
+                    and call.owner is self
+                    and call.engine is engine
+                    and call.task is task
+                    and call.writer is writer
+                    and writer is captured_native._writer
+                    and call.clock is clock
+                    and clock is self._clock
+                    and call.thread_id is None
+                ):
+                    del self._system_unobserved[engine]
         if self._reads.physical_reaped:
             self._read_call = None
             self._system_call = None
             self._system_origins.clear()
-        if self._native is not None and self.physical_reaped:
+        if self._native is not None and physical:
             from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Actual physical cleanup, not observer cancellation.
 
             if type(self._orders) is NativeOrderRecords:
@@ -1304,6 +1345,8 @@ _SYSTEM_JOURNAL_METHODS = (
     *_SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS,
 )
 _SYSTEM_CHECK_METHODS = AsyncOmsRuntime._check_system_methods
+_SYSTEM_PHYSICAL_REAPED_PROPERTY: property = AsyncOmsRuntime.__dict__["physical_reaped"]
+_SYSTEM_PHYSICAL_REAPED_GETTER = _SYSTEM_PHYSICAL_REAPED_PROPERTY.fget
 _SYSTEM_CHECK_PORTS = AsyncOmsRuntime._check_system_ports
 _SYSTEM_CAPTURE = AsyncOmsRuntime._capture_system_call
 _SYSTEM_RUN = AsyncOmsRuntime._run_system_call

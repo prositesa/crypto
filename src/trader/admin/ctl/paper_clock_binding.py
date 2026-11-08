@@ -79,6 +79,8 @@ _GLOBAL_NAMES = (
     "_CLOCK_STORAGE",
     "_CLOCK_METADATA",
     "_CLOCK_ORIGIN_FIELDS",
+    "_CLOCK_STORAGE_FIELDS",
+    "_CLOSED_ISSUANCE",
 )
 _PORT_COUNT = 5
 
@@ -201,3 +203,43 @@ def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
     functions = tuple.__getitem__(ports, 2)
     operation = cast("Callable[[object], _OwnedExchangeTime]", tuple.__getitem__(functions, 1)[1])
     return operation(value)
+
+
+def _defining_operations() -> tuple[
+    Callable[[object], TypeGuard[NativePaperMarketBundle]],
+    Callable[[object], dict[str, Any]],
+    Callable[[object], _OwnedExchangeTime],
+]:
+    predicate = is_native_paper_market_bundle
+    values = native_paper_market_bundle_values
+    reader = native_paper_market_owned_reader
+    namespace = globals()
+    originals = tuple((operation, operation.__code__) for operation in (predicate, values, reader))
+
+    def current() -> None:
+        if any(
+            operation.__globals__ is not namespace or operation.__code__ is not code
+            for operation, code in originals
+        ):
+            raise RuntimeError("PAPER_CLOCK_MARKET_ORIGINAL_OPERATION_REQUIRED")
+
+    def original_predicate(value: object) -> TypeGuard[NativePaperMarketBundle]:
+        current()
+        return predicate(value)
+
+    def original_values(value: object) -> dict[str, Any]:
+        current()
+        return values(value)
+
+    def original_reader(value: object) -> _OwnedExchangeTime:
+        current()
+        return reader(value)
+
+    return original_predicate, original_values, original_reader
+
+
+(
+    _original_is_native_paper_market_bundle,
+    _original_native_paper_market_bundle_values,
+    _original_native_paper_market_owned_reader,
+) = _defining_operations()

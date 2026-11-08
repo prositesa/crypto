@@ -41,8 +41,12 @@ from trader.admin.ctl.market_source import (
 )
 from trader.admin.ctl.paper_clock_binding import (
     NativePaperMarketBundle,
-    is_native_paper_market_bundle,
-    native_paper_market_owned_reader,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    _original_is_native_paper_market_bundle as is_native_paper_market_bundle,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    _original_native_paper_market_owned_reader as native_paper_market_owned_reader,
 )
 from trader.marketdata.state import MarketStateStore
 from trader.risk.market_source import _market_blocked

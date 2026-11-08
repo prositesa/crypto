@@ -40,6 +40,7 @@ from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.clock_service import OwnedClockRound, OwnedRoundStop
 from trader_domain.contract_family import ContractVenue
 from trader_domain.venues import InstrumentKey
 
@@ -283,8 +284,11 @@ def test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner( 
         )
         original_frame = exchange_peer.synthetic_frame
         emitting_mark = [True]
+        quiet_public_data = [False]
 
         def peer_frame(name: str, now_ms: int, counter: int) -> str | None:
+            if quiet_public_data[0]:
+                return None
             raw = original_frame(name, now_ms, counter)
             if raw is None or name != "!markPrice@arr@1s":
                 return raw
@@ -359,8 +363,11 @@ def test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner( 
                         funding.validate(cut, max_age_ns=3 * NS_PER_S)
                         assert repository._digest == before_digest
                         assert not transport._closed
-                        # Original measurement continues while the real market publishes.
-                        refreshed = await bundle.service.refresh_round()
+                        # Keep actual market sockets/owners live, but stop only the
+                        # synthetic DATA while observing the original strict clock CAS.
+                        # A lost whole predecessor is never an installed sample.
+                        quiet_public_data[0] = True
+                        refreshed = await _refresh_original_clock_after_quiet_peer(bundle)
                         assert refreshed.installed > 0, refreshed
                         assert bundle.exchange_time.estimate().usable_for_signing
                         assert repository._digest == before_digest
@@ -404,9 +411,45 @@ def test_retired_original_clock_registry_does_not_keep_its_owner_alive(tmp_path:
     assert reference() is None
 
 
-def test_original_retained_clock_mro_refuses_before_an_inserted_property(
+def test_donated_empty_loan_map_cannot_issue_a_closed_clock_lifetime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    with parts(tmp_path) as (paper, native, transport):
+
+        async def scenario() -> None:
+            owner = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
+            await _started(owner)
+            bundle = NativePaperClockBundle(parts=native, runtime=owner)
+            transport.hold_response = True
+            job = asyncio.create_task(bundle.service.refresh_once())
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await transport.entered.wait()
+                actual = bundle._loans
+                origin = paper_clock._ISSUED[bundle]
+                assert actual
+                assert type(origin) is tuple
+                with monkeypatch.context() as local:
+                    local.setattr(bundle, "_loans", {})
+                    with pytest.raises(RuntimeError, match="PHYSICAL_RETIREMENT_UNCONFIRMED"):
+                        await bundle.quiesce()
+                    assert paper_clock._ISSUED[bundle] is origin
+                    assert not bundle.release_ready
+                    assert not job.done()
+            finally:
+                # Restore the real loan map before releasing its actual HTTP.
+                transport.release.set()
+                await asyncio.gather(job, return_exceptions=True)
+                # The first drain correctly refused the donated map. This
+                # test-only original reaper now joins the SAME physical work.
+                await NativePaperClockBundle._drain(bundle)
+                assert bundle.release_ready
+                await owner.close()
+
+        asyncio.run(scenario())
+
+
+def test_original_retained_clock_mro_refuses_before_an_inserted_property(tmp_path: Path) -> None:
     with parts(tmp_path) as (paper, native, _transport):
 
         async def scenario() -> None:
@@ -422,13 +465,19 @@ def test_original_retained_clock_mro_refuses_before_an_inserted_property(
                     return None
 
             retained = type(bundle._service._original)
-            assert retained.__bases__ == (_BinanceClockService,)
+            original_bases = retained.__bases__
+            assert original_bases == (_BinanceClockService,)
             try:
-                with monkeypatch.context() as local:
-                    local.setattr(retained, "__bases__", (Inserted,))
+                try:
+                    # __bases__ lives on type, not the class dictionary used by
+                    # pytest.monkeypatch's automatic restore. Restore the actual
+                    # original descriptor value before healthy access/cleanup.
+                    type.__setattr__(retained, "__bases__", (Inserted,))
                     with pytest.raises(RuntimeError, match="ORIGINAL_SERVICE_METHOD_REQUIRED"):
                         native_paper_market_bundle_values(bundle)
                     assert touched == []
+                finally:
+                    type.__setattr__(retained, "__bases__", original_bases)
                 native_paper_market_bundle_values(bundle)
             finally:
                 await bundle.quiesce()
@@ -584,3 +633,20 @@ else:
         assert child.returncode == 0, (child.returncode, stdout, stderr)
         assert json.loads(stdout)["donated_calls"] == 0
         assert not stderr, stderr
+
+
+async def _refresh_original_clock_after_quiet_peer(
+    bundle: NativePaperClockBundle,
+) -> OwnedClockRound:
+    clock, repository = bundle._clock, bundle._repository
+    measurement_deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    while True:
+        observed_market = repository._capture_root().market
+        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+        if repository._capture_root().market is not observed_market:
+            assert clock.monotonic_ns() < measurement_deadline
+            continue
+        refreshed = await bundle.service.refresh_round()
+        if refreshed.installed or refreshed.stop is not OwnedRoundStop.OWNER_CHANGED:
+            return refreshed
+        assert clock.monotonic_ns() < measurement_deadline, refreshed

@@ -10,6 +10,7 @@ composition owns market work, the runtime, Store and transport disposal.
 from __future__ import annotations
 
 import asyncio
+import copyreg
 import weakref
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -82,9 +83,8 @@ _CONTROLLER_METHODS = MappingProxyType(
 )
 
 _CONSTRUCTED: weakref.WeakSet[NativePaperClockBundle] = weakref.WeakSet()
-_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, tuple[object, ...]] = (
-    weakref.WeakKeyDictionary()
-)
+_CLOSED_ISSUANCE = object()
+_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, object] = weakref.WeakKeyDictionary()
 
 
 @dataclass(frozen=True, slots=True)
@@ -358,10 +358,17 @@ class NativePaperClockBundle:
         origin = _ISSUED.get(self)
         raw: object = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
         if (
-            origin is None
-            or type(raw) is not dict
+            type(raw) is not dict
             or any(type(key) is not str for key in raw)
+            or raw.keys() != _CLOCK_STORAGE_FIELDS
             or type(raw.get("_closed")) is not bool
+        ):
+            raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+        if origin is _CLOSED_ISSUANCE:
+            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
+        if (
+            type(origin) is not tuple
+            or len(origin) != len(_CLOCK_ORIGIN_FIELDS)
             or any(
                 raw.get(name) is not expected
                 for name, expected in zip(_CLOCK_ORIGIN_FIELDS, origin, strict=True)
@@ -622,6 +629,27 @@ class NativePaperClockBundle:
         return self._quiescing
 
     async def _drain(self) -> None:
+        _require_original_clock_class()
+        original = _ISSUED.get(self)
+
+        def graph_current() -> bool:
+            _require_original_clock_class()
+            raw = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
+            return (
+                type(original) is tuple
+                and _ISSUED.get(self) is original
+                and len(original) == len(_CLOCK_ORIGIN_FIELDS)
+                and type(raw) is dict
+                and all(type(key) is str for key in raw)
+                and raw.keys() == _CLOCK_STORAGE_FIELDS
+                and all(
+                    raw.get(name) is expected
+                    for name, expected in zip(_CLOCK_ORIGIN_FIELDS, original, strict=True)
+                )
+            )
+
+        if not graph_current():
+            raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
         # No new work is admitted after close, so this is the exact finite set.
         with self._loan_lock:
             retained = tuple(self._loans)
@@ -629,11 +657,20 @@ class NativePaperClockBundle:
             await asyncio.gather(
                 *(asyncio.shield(task) for task in retained), return_exceptions=True
             )
+        if not graph_current():
+            raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
         self._retire_completed()
         if self._loans:
             raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
         if self._close_failure is not None:
             raise self._close_failure
+        if not self._closed:
+            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
+        if not graph_current():
+            raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
+        # Keep the completed lifetime, but release the active graph only after
+        # the ORIGINAL physical drain has confirmed every loan/session ended.
+        _ISSUED[self] = _CLOSED_ISSUANCE
 
     async def quiesce(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -643,12 +680,46 @@ class NativePaperClockBundle:
 
     @property
     def release_ready(self) -> bool:
+        try:
+            _require_original_clock_class()
+        except RuntimeError:
+            return False
+        original = _ISSUED.get(self)
+        if original is _CLOSED_ISSUANCE:
+            return True  # Only the successful ORIGINAL physical drain issues it.
+        raw = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
+        if (
+            type(original) is not tuple
+            or len(original) != len(_CLOCK_ORIGIN_FIELDS)
+            or type(raw) is not dict
+            or any(type(key) is not str for key in raw)
+            or raw.keys() != _CLOCK_STORAGE_FIELDS
+            or any(
+                raw.get(name) is not expected
+                for name, expected in zip(_CLOCK_ORIGIN_FIELDS, original, strict=True)
+            )
+        ):
+            return False
         with self._loan_lock:
             return self._closed and not self._loans and self._close_failure is None
 
 
+# CPython copy materializes this standard cache lazily. Complete it through
+# the original stdlib operation before freezing the entire class namespace;
+# later copies cannot look like a changed runtime method/property surface.
+_original_slot_names = cast("Callable[[type[object]], list[str]]", vars(copyreg)["_slotnames"])
+for _original_kind in (
+    NativePaperClockBundle,
+    _ExchangeReader,
+    _ClockService,
+    _RetainedClockService,
+    _BinanceClockService,
+):
+    _original_slot_names(_original_kind)
+
+
 _CLOCK_NAMESPACES = tuple(
-    (kind, tuple(vars(kind).items()), error)
+    (kind, tuple(vars(kind).items()), kind.__mro__, kind.__bases__, error)
     for kind, error in (
         (NativePaperClockBundle, "PAPER_CLOCK_ORIGINAL_CLASS_CHANGED"),
         (_ExchangeReader, "PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED"),
@@ -684,13 +755,26 @@ _CLOCK_ORIGIN_FIELDS = (
     "_sync",
     "_service",
 )
+_CLOCK_STORAGE_FIELDS = frozenset(
+    (*_CLOCK_ORIGIN_FIELDS, "_closed", "_quiescing", "_close_failure")
+)
 
 
 def _require_original_clock_class() -> None:
-    for kind, originals, error in _CLOCK_NAMESPACES:
+    for kind, originals, mro, bases, error in _CLOCK_NAMESPACES:
         current = vars(kind)
-        if len(current) != len(originals) or any(
-            current.get(name) is not original for name, original in originals
+        if (
+            len(current) != len(originals)
+            or any(current.get(name) is not original for name, original in originals)
+            or len(kind.__mro__) != len(mro)
+            or any(
+                actual is not original for actual, original in zip(kind.__mro__, mro, strict=True)
+            )
+            or len(kind.__bases__) != len(bases)
+            or any(
+                actual is not original
+                for actual, original in zip(kind.__bases__, bases, strict=True)
+            )
         ):
             raise RuntimeError(error)
 

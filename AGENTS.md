@@ -420,6 +420,7 @@ they stay where Claude Code keeps them and on claude.ai.
   (39) A fixture helper that creates directories without exist_ok is not idempotent. Construct shared Settings once for multiple real runtimes, preserving the original assertions and runtime/Store identities; never hide FileExistsError with a broader fixture cleanup.
   (40) Inventory every actually consumed method in an original-function fence, including synchronous invalidation. Capturing a subset does not protect a dynamic call omitted from that subset; qualify the exposed path with real owner class-replacement refusal and unchanged original positive behavior.
   (41) Before calling a fixture from an async test/helper, trace its real helper calls for asyncio.run. Create such a fixture synchronously before entering the running loop and pass its actual objects into the coroutine; never nest asyncio.run, replace the real owner with a mock, or count a setup error as a product failure. Run the cheap async-fixture AST check against the actual task source before native execution.
+  Apply the same preflight to original synchronous Store.startup_call and Writer setup: an async context-manager fixture still executes on the caller loop. Keep their preparation and retirement in the synchronous pytest driver, pass the SAME genuine owners/Clock into the coroutine and preserve subject/oracle AST. A source-preflight refusal is not a measured native failure.
   (42) A Runtime property may construct a fresh repository facade on each access. Read its getter before
   asserting identity: compare Engine/System ports to the original retained native composition's instance,
   and compare distinct legitimate facades by their actual Writer/Clock metadata. A setup identity failure
@@ -491,8 +492,11 @@ they stay where Claude Code keeps them and on claude.ai.
   A SQLite Connection context manager commits or rolls back but does not close the connection. Test-owned raw adversarial connections require explicit finally/closing retirement and an immediate real-close witness, so a later test cannot inherit their ResourceWarning.
   Before serializing a new producer return value, check its exact native type against the original codec's accepted domain. A frozen dataclass is not a BaseModel or Mapping. If no original codec exists, retain and validate the original typed DATA with its original copier; do not invent asdict/generic JSON conversion or repair defaults.
   New optional native state must traverse the original explicit capture and restore nodes as well as its Domain record. Prove that propagation in both directions and preserve absent-field legacy wire bytes; adding a dataclass/model field alone does not update a hand-written codec.
+  Original codecs may deliberately install a freshly decoded immutable value. Authenticate the actual owner/actor/saved lineage separately from complete original canonical value bytes anchored directly to the current physical-history saved record; do not require decoded DATA to be the serialized record's same object. Capture the actual installed saved/state references under their original locks and recheck both references and content before physical effects; test healthy roundtrip plus changed content/object refusal.
+  An original repository constructor may clone validated policy DATA. Bind that constructor-created reference to the SAME authenticated repository/Source at its actual preparation boundary and retain exact canonical bytes; an arbitrary equal copy never gains that association. Test both producer and bound-clone paths, foreign equal copies and owner-field replacement/restore without weakening existing provenance checks.
   Configuration identity must use the original registry per-key typed codec: valid nonfinancial float settings are not Risk record values. Retain original codec bytes in a canonical type/name envelope; never str(float), discard fields or weaken the financial float refusal to make whole-settings hashing pass.
   A validated frozen model can contain immutable mapping proxies that strict Python reconstruction refuses. For a one-field negative fixture, first prove the original complete typed JSON roundtrip, replace only that field through its original validated JSON, and assert the intended single validator error and underlying cause rather than accepting an upstream construction failure.
+  Reuse only compiled schema metadata for a finite original annotation census frozen at defining-module completion. Qualify the actual dependent schema/validator/serializer/field declarations; a rebuild, changed or unknown declaration uses the original fresh compiler. Never retain validated values, policies, roots, owners or approval results. Preserve strict per-value validation, dumps, number checks and final JSON validation; compare exact original bytes/refusals and constructor counts. Host timing is not native performance acceptance. Include each actual MRO core-schema hook descriptor, underlying function and Code reference: unchanged compiled model references alone do not prove unchanged fresh outer-adapter construction.
   (59) A native binding fence compares each bound operation with the original function captured from
   its defining module before caller construction. Comparing it with the current class attribute lets
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
@@ -631,10 +635,44 @@ they stay where Claude Code keeps them and on claude.ai.
   Qualify unchanged downstream consumers with the actual annotation and original object, not an
   author-only focused mypy pass; fix the contract annotation without inventing runtime authority.
 
+- A weak-key lifetime registry must not keep a retired owner alive through strong value back-references.
+  Retain the exact active graph through failed/canceled physical work; replace it only after the
+  ORIGINAL successful drain with a non-rooting closed tombstone, preserving closed/reinit refusals.
+- Closed owner checks include original MRO/base identities and a closed instance-field census
+  before binding methods: a class-only function check does not reject inherited or instance shadows.
+- Consumers import original defining-module callable references, captured before any consumer import.
+  Public export replacement must not become a new trusted callback; fence the original code/globals.
+  Name captured callable exports as functions so lint does not mistake them for aliased constants.
+
+- Recheck a closed original class and the same physical graph after every awaited drain, before
+  binding cleanup methods or reading fields, and again before issuing a retirement marker.
+  A check performed only before an await does not fence replacements made while it is suspended.
+
+- Write LF-tracked Python source on Windows with an explicit newline when editing text,
+  then apply the configured formatter before its check; preserve a formatting refusal and
+  stop dependent commit/push steps until corrected.
+
+- A closed class snapshot must account for normal interpreter-owned lazy metadata.
+  Measure the actual namespace delta first; materialize the original stdlib cache before
+  the defining snapshot rather than ignoring added fields or weakening callable/MRO guards.
+  Retain the failed diagnostic and retry only the concretely affected scope.
+
+- Restore inherited metaclass attributes through their original type descriptor/value in finally.
+  pytest.monkeypatch snapshots the class dictionary and may try deleting __bases__; a failed
+  fixture restore poisons later tests and must be repaired without changing product guards.
+- Functional live-clock setup respects the original whole-predecessor CAS. Quiesce only synthetic
+  peer DATA and observe actual publication stability; retry only the original stale result within
+  the functional driver bound, never count it as an installed sample or relax the product clock.
+  Keep a new bounded setup driver in a small helper when the parent test exceeds complexity;
+  preserve the preflight refusal and the original assertions, without disabling the lint rule.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
+
+- Constructor compatibility (GapReplayCore hardening regression): when a constructor or inherited restore/factory adds a keyword, enumerate its concrete PRODUCT subclass constructors and original restore callers. Forward explicit variants with unchanged legacy defaults; qualify legacy/native round trips and the actual hardening/mutation path. Never hide a product constructor failure in its test oracle or arbitrary kwargs.
+- HOST fixture import closure: before labeling a check pure L0 on Windows, qualify test package __init__ and fixture imports too. tests.unit.paper imports Store/fcntl and is Linux-only even when selected assertions use Domain DATA. Retain any HOST collection failure as unqualified and use the official native runner without changing the Linux backend or payload. Keep evidence filenames within Windows path limits or use a short logical task directory inside the shared project cache.
 
 ## 5. Before you stop (or when a usage limit is near)
 

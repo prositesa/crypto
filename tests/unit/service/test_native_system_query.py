@@ -7,23 +7,85 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_system_startup_recovery import (
     _native_system_actors,
     _real_clock_risk,
     _system_settings,
 )
-from tests.unit.store.test_system_order_snapshots import system_record
+from tests.unit.store.test_system_order_snapshots import system_record, system_request
+from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal
 from trader.store.repos.system_orders import SystemOrderSnapshots
 from trader.sys.service import recon_runtime as defining
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.system_query import NativeSystemQuery
-from trader_domain.exec_journal import JournalConflictError
+from trader_domain.canonical_json import loads_strict
+from trader_domain.exec_journal import DispatchRecord, JournalConflictError
+from trader_domain.exec_machine import OrderState
+from trader_domain.guard_wire import GateOrigin
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from trader.store.connection import WriterConnection
     from trader.sys.service.oms_runtime import AsyncOmsRuntime
+
+
+def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
+    tmp_path: Path,
+) -> None:
+    """Closed keyless face grants no send; original Engine/journal really claim the record."""
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with _native_system_actors(settings, risk) as actors:
+                engine = actors.engine
+                journal = engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                request, family = system_request(engine)
+                report = await engine.submit_system(
+                    request,
+                    family=family,
+                    envelope=request.envelope,
+                    origin=GateOrigin.SYSTEM,
+                    trade_id="system-trade-1",
+                    safety_exit=True,
+                    deadline_ns=engine._clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+                assert report.key == request.dispatch_key
+
+                def inspect(writer: WriterConnection) -> None:
+                    audit = AuditLog(writer, engine._clock)
+                    audit.verify_new()
+                    rows = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq",
+                        ("SYSTEM_ORDER_SNAPSHOT_V2",),
+                    )
+                    bodies = []
+                    for (sequence,) in rows:
+                        assert type(sequence) is int
+                        bodies.append(audit.payload(sequence))
+                    assert tuple(body["stage"] for body in bodies) == ("CREATED", "CLAIMED")
+                    encoded = bodies[0]["dispatch"]
+                    assert type(encoded) is str
+                    record = DispatchRecord.from_body(loads_strict(encoded.encode("ascii")))
+                    assert record.key == request.dispatch_key
+                    assert record.trade_id == "system-trade-1"
+                    assert snapshots.current_pending(writer, record).state is OrderState.SENT
+                    assert writer.query(
+                        'SELECT reservation_id FROM "order" WHERE client_id=?', (record.client_id,)
+                    ) == [(None,)]
+
+                await asyncio.to_thread(journal.owner.call, inspect)
+                assert actors.owner._users == {}
+                assert snapshots.physical_work() == ()
+
+        asyncio.run(scenario())
 
 
 def test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect(

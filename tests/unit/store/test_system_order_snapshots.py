@@ -35,10 +35,11 @@ if TYPE_CHECKING:
 
     from trader.execution.engine import ExecEngine
     from trader.store.connection import WriterConnection
+    from trader_domain.contract_family import ContractFamily
 
 
-def system_record(engine: ExecEngine, index: int = 1) -> DispatchRecord:
-    """Original final-record constructor; sealed plan here is explicit request DATA."""
+def system_request(engine: ExecEngine, index: int = 1) -> tuple[OrderRequest, ContractFamily]:
+    """Request DATA only; only actual submit_system may issue its native record."""
     plan = dispatch()
     template = plan.request
     assert template.envelope is not None
@@ -61,11 +62,19 @@ def system_record(engine: ExecEngine, index: int = 1) -> DispatchRecord:
         good_till_date_ms=None,
         reduce_only=True,
     )
+    return request, plan.approved.family
+
+
+def system_record(engine: ExecEngine, index: int = 1) -> DispatchRecord:
+    """Original final-record constructor; this direct result remains unissued DATA."""
+    request, family = system_request(engine, index)
+    envelope = request.envelope
+    assert envelope is not None
     record = engine._system_record(
         _system_operation(request),
         request,
         _SystemBinding(
-            family=plan.approved.family,
+            family=family,
             envelope=envelope,
             origin=GateOrigin.SYSTEM,
             trade_id="system-trade-" + str(index),

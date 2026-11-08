@@ -5,23 +5,28 @@ Source objects. It sends nothing until started. These controls establish the
 closed owner/issuance boundaries, not a healthy financial or funding result.
 """
 
+import asyncio
 import copy
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from decimal import Decimal
 from typing import Any
 
 import pytest
 
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
 from trader.adapters.binance.client import ReadClient
-from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
+from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.sys.service.paper_funding import (
     NativePaperFunding,
     NativePaperFundingCut,
     PaperFundingUnavailableError,
 )
-from trader_domain.clock import NS_PER_S, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.venues import InstrumentKey
 
@@ -134,3 +139,104 @@ async def test_unknown_or_non_native_freshness_is_never_a_default(age: Any) -> N
             PaperFundingUnavailableError, match="PAPER_FUNDING_APPROVED_AGE_REQUIRED"
         ):
             owner.capture(max_age_ns=age)
+
+
+@pytest.mark.asyncio
+async def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full wire lifecycle.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual HTTPX2/WS/Clock/Source; only the loopback exchange sends fixtures."""
+    with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+        exchange_peer.serve_rest(rig)
+        clock = rig.clock
+        assert type(clock) is SystemClock
+        anchor = clock.now_utc_ns() // NS_PER_MS - 60_000
+        # A supplied synthetic peer period, never a program default.
+        interval = exchange_peer.HOUR_MS
+        next_ms = anchor + interval
+        rows = [
+            {
+                "symbol": "BTCUSDT",
+                "fundingTime": anchor - interval,
+                "fundingRate": "0.0003000",
+                "rateType": "Regular",
+            },
+            {
+                "symbol": "BTCUSDT",
+                "fundingTime": anchor,
+                "fundingRate": "-0.0002500",
+                "rateType": "Regular",
+            },
+        ]
+        rig.futures.respond("/fapi/v1/fundingRate", rows)
+        original_frame = exchange_peer.synthetic_frame
+        emitting_mark = [True]
+
+        def period_frame(name: str, now_ms: int, counter: int) -> str | None:
+            raw = original_frame(name, now_ms, counter)
+            if raw is None or name != "!markPrice@arr@1s":
+                return raw
+            if not emitting_mark[0]:
+                return None
+            document = json.loads(raw)
+            for mark in document["data"]:
+                mark["T"] = next_ms
+                mark["r"] = "0.00010000"
+            return json.dumps(document)
+
+        # This seam belongs to the fake exchange, not a program operation or Clock.
+        with monkeypatch.context() as patch:
+            patch.setattr(exchange_peer, "synthetic_frame", period_frame)
+            wiring = BinanceMarketWiring(
+                production_market_config(),
+                rig.settings(),
+                stream_origins=streams.origins,
+                allow_plaintext_loopback=True,
+            )
+            async with wiring.runtime(clock) as runtime:
+                source = runtime.hub._store._source_operations._sink
+                assert type(source) is BinanceMarketSource
+                owner = NativePaperFunding(source, (BTC,))
+                try:
+                    await runtime.hub.start()
+                    runtime.hub.watch((BTC.symbol,))
+                    deadline = clock.monotonic_ns() + int(exchange_peer.JOIN_S * NS_PER_S)
+                    last: PaperFundingUnavailableError | None = None
+                    while clock.monotonic_ns() < deadline:
+                        try:
+                            await owner.refresh(BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+                        except PaperFundingUnavailableError as failure:
+                            last = failure
+                            await asyncio.sleep(0.02)
+                        else:
+                            break
+                    else:
+                        raise AssertionError(
+                            f"original funding pair never became available: {last}"
+                        )
+                    emitting_mark[0] = False
+                    await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                    cut = owner.capture(max_age_ns=3 * NS_PER_S)
+                    (forecast,) = cut.forecasts
+                    assert forecast.predicted_rate.as_tuple() == Decimal("0.00010000").as_tuple()
+                    assert forecast.last_rate.as_tuple() == Decimal("-0.0002500").as_tuple()
+                    assert forecast.utc_ns == cut.utc_ns
+                    requests = rig.futures.requests_for("/fapi/v1/fundingRate")
+                    assert len(requests) == 1
+                    assert requests[0].query == {"symbol": "BTCUSDT", "limit": "2"}
+                    assert not requests[0].has_api_key_header
+                    before = runtime.hub.view.symbol(BTC.symbol)
+                    assert before is not None
+                    await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                    after = runtime.hub.view.symbol(BTC.symbol)
+                    assert after is not None
+                    assert after.top != before.top
+                    assert after.mark == before.mark
+                    assert after.mark_received_mono_ns == before.mark_received_mono_ns
+                    owner.validate(cut, max_age_ns=3 * NS_PER_S)
+                    with pytest.raises(
+                        PaperFundingUnavailableError, match="PAPER_FUNDING_ORIGINAL_CUT_REQUIRED"
+                    ):
+                        owner.validate(copy.copy(cut), max_age_ns=3 * NS_PER_S)
+                finally:
+                    owner.close()

@@ -282,7 +282,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "53cdbd2a9382cd7dcf60c8825e5684b0f22a680e",
+ "commit": "2784d3c486b9ea1b05aff14d0ba526e69c66c917",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18468,6 +18468,16 @@
   {
    "bytes": 1586,
    "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe2-arm/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 14551,
+   "path": "cache/claude-85437152/train7-20261107/stop16m/c7dc-router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3215,
+   "path": "cache/claude-85437152/train7-20261107/stop16m/tail2363-router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -199501,11 +199511,6 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 2886,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/query-first-reception-v1/RUN_ABSENCE6B.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 13006010,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-query-publication-producer-v1/SOURCE_CHECKPOINT.zip",
    "reason": "excluded suffix"
@@ -199519,11 +199524,6 @@
    "bytes": 13126163,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-query-publication-producer-v1/predispatch-context-v1/SOURCE_CHECKPOINT.zip",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 2331,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/paper-native-issuer-v1/native-default500-performance-v1/PR149_CURRENT_BODY.md",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 12524566,
@@ -275256,13 +275256,18 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 3804,
+   "bytes": 3980,
    "path": "wf/claude-85437152/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 4368,
+   "path": "wf/codex-01a187fc/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-paper-issuer",
+  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275271,7 +275276,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "53cdbd2a9382cd7dcf60c8825e5684b0f22a680e",
+   "commit": "2784d3c486b9ea1b05aff14d0ba526e69c66c917",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276045,7 +276050,7 @@
   },
   {
    "branch": "codex/p5-live-runtime-inputs",
-   "commit": "b626096b38dbdcd3af238d9e76c4754ac59c4133",
+   "commit": "d011bcb61b3d4fb5efe843e94e4e616a830351c5",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs"
   },
@@ -276087,8 +276092,8 @@
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "4bd8433cf64aa09a0bb347e46292c08a66a0c3e4",
-   "dirty": true,
+   "commit": "ed4814b6f3da851697fe35b6c2088841f452829a",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
@@ -276111,8 +276116,8 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "3f0ec615504b734d877527ae1a66c738dc488983",
-   "dirty": false,
+   "commit": "dbd674c91b21fc356ec9b7889847931aecc8258a",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {

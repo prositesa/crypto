@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs",
+ "label": "ROOTSYS-CANCEL1-67ec",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOTSYS-CANCEL1-67ec",
+  "--",
+  "-x",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_cancelled_observer_revoke_retains_physical_read"
+ ],
+ "before": {
+  "utc": "2026-11-08T04:04:07Z",
+  "head": "67ec4ad1645128244da23f80d97462c838bcddd0",
+  "tree": "0598e56c9f0f7f84247b3951d7ade21559ed6979",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "8d268c98ab35a2e49d86e4ac99f7d6f262c0667555fadc0854cf5ac6c14f16f0"
+ },
+ "after": {
+  "utc": "2026-11-08T04:05:14Z",
+  "head": "67ec4ad1645128244da23f80d97462c838bcddd0",
+  "tree": "0598e56c9f0f7f84247b3951d7ade21559ed6979",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "8d268c98ab35a2e49d86e4ac99f7d6f262c0667555fadc0854cf5ac6c14f16f0"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOTSYS-CANCEL1-67ec: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

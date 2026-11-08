@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-ABSENCE6C-f33e9",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-ABSENCE6C-f33e9",
+  "--",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T03:10:14Z",
+  "head": "f33e96c5c9f07e0016d08ab28f9f8ff066e08a24",
+  "tree": "c3fbde0227b836bfd3ff1d27121264cfa78b1f3a",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "b2ba3633305c7ccef9086c4bb0e56b13503aaf0f459df46a907cbb585438da47"
+ },
+ "after": {
+  "utc": "2026-11-08T03:11:16Z",
+  "head": "f33e96c5c9f07e0016d08ab28f9f8ff066e08a24",
+  "tree": "c3fbde0227b836bfd3ff1d27121264cfa78b1f3a",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "b2ba3633305c7ccef9086c4bb0e56b13503aaf0f459df46a907cbb585438da47"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+  "RED SOURCE-ABSENCE6C-f33e9: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

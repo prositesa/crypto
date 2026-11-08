@@ -1,0 +1,30 @@
+on(native(record)).encode("ascii")).hexdigest()
+                                         ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+record = PositionRow(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, venue=<ContractVenue.USD_M: 'USD_M'>,...KNOWN', margin_asset='USDT', unrealized_pnl=None, update_time_ms=None, owned_trade_id=None, revision=2, ts_utc_ns=True)
+
+    def native[R: Record](record: R) -> R:
+        cls = type(record)
+        if cls not in ROW_TABLES or set(vars(record)) != set(cls.model_fields):
+            raise RepositoryError("ROW_KIND_OR_FIELDS_REFUSED")
+        if record.__pydantic_extra__ is not None or record.__pydantic_private__ is not None:
+            raise RepositoryError("ROW_EXTRA_OR_PRIVATE_REFUSED")
+>       return cls.model_validate({name: vars(record)[name] for name in cls.model_fields}, strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PositionRow
+E       ts_utc_ns
+E         Input should be a valid integer [type=int_type, input_value=True, input_type=bool]
+E           For further information visit https://errors.pydantic.dev/2.13/v/int_type
+
+src/trader/store/repos/base.py:87: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 4.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T03:10:29.569788+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142836, "steps": {"snapshot": {"exit": 0, "seconds": 37.1, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 6.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]", "kind": "failed", "fingerprint": "e7335ab2c8f193f1f6b1b76f8dd8c018425b38876a384ebdf655fde94ee6ee91", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PositionRow", "E       ts_utc_ns", "E         Input should be a valid integer [type=int_type, input_value=True, input_type=bool]", "E           For further information visit https://errors.pydantic.dev/2.13/v/int_type"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]
+RED SOURCE-ABSENCE6C-f33e9: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f33e96c5c SOURCE-ABSENCE6C-f33e9

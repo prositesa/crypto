@@ -1,0 +1,40 @@
+{
+  "grade": "SOURCE_ONLY_EXACT_ONE_CONSUMER_IMPORT_INVERSE_NATIVE_AFTER_UNRUN",
+  "claim_head": "0911204734f1025fb0a9e4469a1c4224af213fa7",
+  "product_before": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+  "native_measured_cause_head": "96538f3c0780fa56543802e923533cb10c9c98d0",
+  "cause_packet_sha256": "e278fd48fbb4e92b9b28b5751b9f08a2f25908e1be005f23472b50b53b211019",
+  "proposal_sha256": "039a96aa9b71291293bc8173b5fce86a3c45cdda57ac44c588de91a6afc64749",
+  "source_path": "src/trader/store/repos/execution.py",
+  "before_source_sha256_normalized": "ccfdf7371a1d1776d34e39d45dac93ed906f5143c302f6f74cb390a0247d433d",
+  "after_source_sha256_normalized": "d7fa8fb3d6a8e5f49eea7e9e64bfe00a68705eb243a41e54fdc9e3276c506914",
+  "whole_module_inverse_source_exact": true,
+  "whole_module_inverse_ast_exact": true,
+  "all_other_product_files_unchanged": true,
+  "all_existing_test_files_unchanged": true,
+  "six_original_selector_scope_and_test_bytes_exact": {
+    "grade": "ROOT_RELEASED_MEASURED_SETUP_CORRECTION_FAILED1_PLUS_UNRUN5",
+    "head": "96538f3c0780fa56543802e923533cb10c9c98d0",
+    "base_qualified_pg_head": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+    "literal_selectors_in_order": [
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data"
+    ],
+    "scope_cases": 6,
+    "test_sha256": "cbf8ed83263bb02211cbcb64c13b4fd4f9e63d53d2e18b47d483cd8794ddb5a9",
+    "boundaries": "ActualnativeStore/ownedClockprobe and syntheticserver/proofpositionDATA; noSourcepass/absenceexchange/RootREADY/financial/LIVE grant. No sourceedit before actualintendedcause; setup/clock/codec failures distinct.",
+    "preserved": "Originalsixselectors/IDs/order/time/Count/oracles held; pairedLIVEbooktestdata corrected, allproduct536unchanged; no rawhostproductcause yet."
+  },
+  "delta": "Only expected raw-host comparison in position_absence_pending replaced with strict original SQL Count capture type/range; existing MAX_SQL_INT models import. Original proof.body/CAS/FULL/ownership/effects/marker checks exact.",
+  "statics": {
+    "ruff_check": "GREEN",
+    "ruff_format_check": "GREEN",
+    "strict_mypy": "GREEN1"
+  },
+  "preparation": "Initial static command used absent worktree-local venv; no static tool ran. Corrected to existing canonical venv, all three checks passed. Not a product finding.",
+  "pending": "Current defaultPG, meaningful6native after Root resource release and concrete UID independent safety findings addressed; no full Source/phase acceptance."
+}

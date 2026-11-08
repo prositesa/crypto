@@ -1,0 +1,29 @@
+{
+  "status": "READONLY_LOCAL_PRIMARY_DOC_SEMANTIC_QUALIFICATION",
+  "utc": "2026-11-08T03:19:05.894940+00:00",
+  "local_doc": "C:\\Python314\\Doc\\html\\library\\sys.monitoring.html",
+  "doc_sha256": "41bb7581f3a110ad10fbf31f2b9bce21fd1c0ab569a0e3480eba8a00a4d57d17",
+  "draft_sha256": "2a81701feead5d05578836b1cb96eb63ca5d3b16b4fcb3b858b5742f3b00470f",
+  "primary_url": "https://docs.python.org/3.14/library/sys.monitoring.html",
+  "bounded_interpretation": "PY_START records actualcoroutine start, PY_RETURN actualfinalreturn (yield/resume separateevents). CallbackAPI usescode+offset,returnextraactualvalue; localSTART/RETURN only; noUNWIND/globalmask. OriginalExecEngine.resume_system entersregisteredowneruser beforeawaitingprivate_resume; privatePY_RETURN precedes outerfinally.leave, so originalowner._users[currentTask][2] bindsrealactor withoutframes/locals or functionreplacement. ActualSystem_unobserved dictconfirmed byRoot/source, not a shapeflag.",
+  "sections": [
+    {
+      "marker": "PY_START",
+      "text": "on the stack). sys.monitoring.events. PY_START ¶ Start of a Python function (occurs immediately after the call, the callee’s frame will be on the stack) sys.monitoring.events. PY_THROW ¶ A Python function is resumed by a throw() call. sys.monitoring.events. PY_UNWIND ¶ Exit from a Python function during exception unwinding. This includes exceptions raised directly within the function and that are allowed to continue to propagate. sys.monitoring.events. PY_YIELD ¶ Yield from a Python function (occurs immediately before the yield, the callee’s frame will be on the stack). sys.monitoring.events. <span cl"
+    },
+    {
+      "marker": "PY_RETURN",
+      "text": " calls. sys.monitoring.events. PY_RETURN ¶ Return from a Python function (occurs immediately before the return, the callee’s frame will be on the stack). sys.monitoring.events. PY_START ¶ Start of a Python function (occurs immediately after the call, the callee’s frame will be on the stack) sys.monitoring.events. PY_THROW ¶ A Python function is resumed by a throw() call. sys.monitoring.events. PY_UNWIND ¶ Exit from a Python function during exception unwinding. This includes exceptions raised directly within the function and that are allowed to continue to propagate. sys.monitoring.events. "
+    },
+    {
+      "marker": "set_local_events",
+      "text": "n> for code sys.monitoring. set_local_events ( tool_id : int , code : CodeType , event_set : int , / ) → None ¶ Activates all the local events for code which are set in event_set . Raises a ValueError if tool_id is not in use. Disabling events<a class=\"headerlink\" href=\"#disabling-events\" title=\"Link to"
+    },
+    {
+      "marker": "PY_YIELD",
+      "text": " to propagate. sys.monitoring.events. PY_YIELD ¶ Yield from a Python function (occurs immediately before the yield, the callee’s frame will be on the stack). sys.monitoring.events. RAISE ¶ An exception is raised, except those that cause a STOP_ITERATION event. sys.monitoring.events. RERAISE ¶ An exception is re-raised, for example at the end of a finally block. sys.monitoring.events. STOP_ITERATION ¶ An artificial <cod"
+    }
+  ],
+  "no_execution": "ReadlocalHTML/retainedactualAPIpreflight only, no target/stdlibprobe/native/imported draft or product.",
+  "callback_signature_excerpt": "t could be turned on for both global and local events by your code then the callback needs to be written to handle either trigger. Callback function arguments ¶ sys.monitoring. MISSING ¶ A special value that is passed to a callback function to indicate that there are no arguments to the call. When an active event occurs, the registered callback function is called. Callback functions returning an object other than DISABLE will have no effect. Different events will provide the callback function with different arguments, as follows: PY_START and PY_RESUME : func ( code : CodeType , instruction_offset : int ) -> object PY_RETURN and PY_YIELD : func ( code : CodeType , instruction_offset : int , retval : object ) -> object CALL , C_RAISE and C_RETURN ( arg0 can be MISSING specifically): func ( code : CodeType , instruction_offset : int , callable : object , arg0 : object ) -> object code represents the code object where the call is being made, while callable is the object that is about to be called (and thus triggered the event). If there are no arguments, arg0 is set to sys.monitoring.MISSING . For instance methods, callable will be the function object as found on the class with arg0 set to the instance (i.e. the self argument to the method). RAISE , RERAISE , EXCEPTION_HANDLED , PY_"
+}

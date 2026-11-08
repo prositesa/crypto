@@ -1,0 +1,35 @@
+{
+  "grade": "MEASURED_ORIGINAL_STRICT_CODEC_SAFE_REFUSAL_TEST_EXPECTATION_DEBT",
+  "head": "f33e96c5c9f07e0016d08ab28f9f8ff066e08a24",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "label": "SOURCE-ABSENCE6C-f33e9",
+  "counts": {
+    "passed": 2,
+    "failed": 1,
+    "unrun": 3,
+    "seconds": 4.42
+  },
+  "passed": [
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]"
+  ],
+  "failed": "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+  "raw_sha256": "4aeb8c5050bbeb63fd3293c3d64a589f4dd6c9b9fcdfe811f7fce7e41a08359e",
+  "source_order": [
+    "IntentRepository.position_absence_pending: original owner/FULL and read-only PRAGMA require_full",
+    "PositionAbsenceProof.body: original closed guard (negative as_of refuses DATA_CHANGED)",
+    "PositionAbsenceProof.body: effect_hash(projection)",
+    "base.effect_hash -> base.native -> original PositionRow.model_validate strict (bool int_type / overflow less_than_equal)",
+    "Only if valid: current row CAS, captured Count fence, audit append and position replacement"
+  ],
+  "proposed_test_only": "In existing malformedCount node, require exact original PositionRow ValidationError title and single ts_utc_ns/int_type or less_than_equal with exact input and MAX ctx; negative keeps exact RepositoryConflictError DATA_CHANGED. Add same-Writer read-only total_changes() equality; retain audit head and before-row invariance. Existing actual data/Count payloads and all other tests exact.",
+  "no_product_defect_inferred": true,
+  "product_f33_held": true,
+  "next_native": [
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data"
+  ],
+  "not_replayed": "Both current correctedoffset positives PASS; no2positive/5/20/28/8 replay. Whole actual Source absence producer/default/phase acceptance remains OPEN."
+}

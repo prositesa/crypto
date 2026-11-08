@@ -1,0 +1,61 @@
+{
+  "grade": "OPEN_SOURCE_CONTRACT_GAP_NATIVE_CAUSE_UNRUN",
+  "time": "2026-11-08T04:11:55.618469+00:00",
+  "source_base": "ed4814b6f3da851697fe35b6c2088841f452829a",
+  "pins": {
+    "src\\trader_domain\\venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "src\\trader_domain\\venue_core.py": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+    "src\\trader_domain\\risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "tests\\unit\\adapters\\binance\\data\\exchange_info_risk_fapi.json": "f03f82edcc0df68d0109e71f23e7431fa4b99ae867a9eadc3e49aaa5db8bf6a7"
+  },
+  "actual_captured_filters": [
+    {
+      "maxQty": "1000",
+      "minQty": "0.001",
+      "stepSize": "0.001",
+      "filterType": "LOT_SIZE"
+    },
+    {
+      "stepSize": "0.001",
+      "filterType": "MARKET_LOT_SIZE",
+      "minQty": "0.001",
+      "maxQty": "120"
+    }
+  ],
+  "profile_fields": [
+    "brackets",
+    "capabilities",
+    "commission_asset",
+    "contract_value",
+    "family",
+    "fee_source",
+    "funding_source",
+    "key",
+    "latency_ns",
+    "liquidation_fee",
+    "liquidation_model",
+    "maker_fee",
+    "margin_asset",
+    "market_take_bound",
+    "maximum_quantity",
+    "minimum_notional",
+    "minimum_quantity",
+    "percent_price_down",
+    "percent_price_up",
+    "price_tick",
+    "profile_id",
+    "qty_unit",
+    "quantity_step",
+    "taker_fee",
+    "trigger_protect"
+  ],
+  "original_request_filter_ast": "def _check_request(self, request: OrderRequest) -> None:\n    if type(request) is not OrderRequest or request.key != self.profile.key or request.scope != self.profile.capabilities.scope:\n        raise ValueError('the native order must match the explicit profile scope and instrument')\n    p = self.profile\n    with localcontext(_MATH):\n        if not p.minimum_quantity <= request.quantity <= p.maximum_quantity or request.quantity % p.quantity_step:\n            raise ValueError('quantity violates the explicit native filters')\n        if request.price is not None and request.price % p.price_tick:\n            raise ValueError('limit price violates the explicit tick')\n        if self.inverse and request.quantity % 1:\n            raise ValueError('inverse quantities are integer contracts')\n    if request.tif is TimeInForce.GTD and (not p.capabilities.gtd):\n        raise ValueError('GTD is not supported by the supplied profile')\n    if request.tif is TimeInForce.GTX and p.capabilities.post_only_tif is not TimeInForce.GTX:\n        raise ValueError('post-only is not supported by the supplied profile')",
+  "cause": "InstrumentRiskSpec retains distinct original market quantity bounds. Original VenueProfile cannot express them; original VenueCore checks one shared triple for normal MARKET/LIMIT. Proposed production mapping of LOT_SIZE alone loses MARKET_LOT_SIZE. No native acceptance or behavior remedy claimed.",
+  "rejected_shortcuts": [
+    "do not clamp LIMIT into market bounds",
+    "do not set market fields from limit or invent defaults",
+    "do not call original single-bound model complete production fidelity",
+    "no domain/core edit without measured native cause and exact lease"
+  ],
+  "next": "Root disposition plus precise original VenueCore MARKET-above-market-below-lot native causal control; retain same LIMIT positive. Separate from Core profile DATA loan/preRisk accessor."
+}

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs",
+ "label": "ROOTSYS-TWO-d58fb",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOTSYS-TWO-d58fb",
+  "--",
+  "-x",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[staged]",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[finalized_failed]"
+ ],
+ "before": {
+  "utc": "2026-11-08T03:27:43Z",
+  "head": "d58fb5e26e4354897e99c60aeb771bc3b87f5742",
+  "tree": "e101e6c19664c96c5e6512a0e94f1ada652baeeb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "44f32a7c6a12d688910a26f6e131f0a7f4d2df615a5c0dfab929d3a2dc8f6b09"
+ },
+ "after": {
+  "utc": "2026-11-08T03:28:54Z",
+  "head": "d58fb5e26e4354897e99c60aeb771bc3b87f5742",
+  "tree": "e101e6c19664c96c5e6512a0e94f1ada652baeeb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "44f32a7c6a12d688910a26f6e131f0a7f4d2df615a5c0dfab929d3a2dc8f6b09"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOTSYS-TWO-d58fb: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

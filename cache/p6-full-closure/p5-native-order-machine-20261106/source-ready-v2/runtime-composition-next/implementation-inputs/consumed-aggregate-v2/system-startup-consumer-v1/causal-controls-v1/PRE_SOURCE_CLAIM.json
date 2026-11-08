@@ -1,0 +1,26 @@
+{
+  "base": "bb7dc75c7e0d2a614746cbf8492880f3ad611935",
+  "product": "d58fb5e26e4354897e99c60aeb771bc3b87f5742",
+  "lease": [
+    "tests/unit/service/test_runtime_inputs.py",
+    "docs/HANDOFF.md"
+  ],
+  "excluded": [
+    "runtime_inputs.py",
+    "AGENTS.md",
+    "producer source"
+  ],
+  "new_nodes": [
+    "test_actual_system_startup_cancelled_observer_revoke_retains_physical_read",
+    "test_actual_system_startup_rechecks_original_method_and_startup_owner[instance_resume]",
+    "test_actual_system_startup_rechecks_original_method_and_startup_owner[class_resume]",
+    "test_actual_system_startup_rechecks_original_method_and_startup_owner[startup_owner]",
+    "test_actual_system_startup_missing_secondary_actor_uses_original_records_census"
+  ],
+  "old2": "PASS6.06s preserved/alloldAST intendedunchanged",
+  "native": "UNRUN",
+  "plan_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "grade": "COHERENT_THREE_FILE_SOURCE_WIP_NOT_READY_NATIVE_AND_WHOLE_MODULE_INVERSE_PENDING",
+  "base": "dbd674c91b21fc356ec9b7889847931aecc8258a",
+  "scope": [
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "original_named_nodes": 90,
+      "changed_original_nodes": [
+        "NativeLocalStateSource.__init__",
+        "NativeLocalStateSource._check",
+        "NativeLocalStateSource._check_desk",
+        "NativeLocalStateSource._complete_native_algo_publication",
+        "NativeLocalStateSource._prepare_native_algo_batch",
+        "NativeLocalStateSource._publish_full_owned",
+        "NativeLocalStateSource._publish_full_owned.write",
+        "NativeLocalStateSource._validate_full_pass",
+        "NativeLocalStateSource.capture_pass",
+        "NativeLocalStateSource.publish_pass"
+      ],
+      "all_other_original_named_nodes_AST_exact": true,
+      "new_nodes": [
+        "NativeLocalStateSource._capture_native_position_absences",
+        "NativeLocalStateSource._closed_native_position_obligations",
+        "NativeLocalStateSource._validate_native_absence_commit",
+        "NativeLocalStateSource._validate_native_position_absences"
+      ],
+      "source_sha256": "33d4c34a6636e39eed2684601298fa4d881a04dbe250fe11c101f8bcb261af8a"
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "original_named_nodes": 64,
+      "changed_original_nodes": [
+        "NativeReconRepository._publication_marker_pending"
+      ],
+      "all_other_original_named_nodes_AST_exact": true,
+      "new_nodes": [
+        "NativeReconRepository._position_absence_proofs_pending",
+        "NativeReconRepository._position_absences_pending"
+      ],
+      "source_sha256": "df4de5e106c10068eab95876ac6ae484f0fff64e0666af718fe98490aa280582"
+    },
+    {
+      "file": "src/trader/execution/protection.py",
+      "original_named_nodes": 99,
+      "changed_original_nodes": [
+        "ProtectionDesk.__init__"
+      ],
+      "all_other_original_named_nodes_AST_exact": true,
+      "new_nodes": [
+        "ProtectionDesk._abort_native_recon_absence",
+        "ProtectionDesk._check_native_recon_absence",
+        "ProtectionDesk._prepare_native_recon_absence",
+        "ProtectionDesk._retire_native_recon_absence",
+        "_NativeReconPositionAbsenceOwner._validate_native_absence_commit"
+      ],
+      "source_sha256": "bdee80bde8d6f9a281307b86f8f8962ec57f499414ad87c3f256e88e75362615"
+    }
+  ],
+  "critical_original_method_inverses_AST_exact": [
+    "__init__",
+    "_check",
+    "_check_desk",
+    "capture_pass",
+    "_validate_full_pass",
+    "_prepare_native_algo_batch",
+    "_complete_native_algo_publication",
+    "publish_pass"
+  ],
+  "original_protection_constructor_only_added_union_annotation": true,
+  "all_original_tests_Domain_OMS_runtimeInputs_reportedPosition_and_qualifiedrowprimitive_bytes_unchanged": true,
+  "source_status": "True original authenticated empty-obligation absence path wired through capture/currentvalidation/read-onlyallproofprepare BEFORE any originalOMS/report mutation/oneFULL/actualmarkerrefs/realCOMMIT/taskretirement. Unsupportednonzero and recoverednonzero-derived predecessor remainHELD for UID134 genuineclosureproducer; no legacyCLOSED/reduced==filled policy.",
+  "statics": "Ruff/format/strictmypy3GREEN after disclosed preparation corrections.",
+  "preparation_evidence": [
+    "ABSENCE_RETIRE_PREP.json +original brokenbytes: newfinallyloop misplaced, restoredcompleteoriginalbranch before statics/native",
+    "ABSENCE_NOQA_PREP.json +originalbrokenbytes: narrowedRUF100 removed olddirectives; originalscoped directives restored, codeASTunchanged by restoration; fullRuffGREEN"
+  ],
+  "remaining": "New wholeactualSource receiver test stillUNAUTHORED. Root159/actualregistry/readfixture feasibility andUIDclose ABI integration remain. Complete _publish_full_owned/finalmarker inverse proof pending before readiness/native. No defaultPG/native/rootready/merge/phase acceptance inferred. Protectionwriter needs sequentialrelease toUID afterthis sourcecheckpoint."
+}

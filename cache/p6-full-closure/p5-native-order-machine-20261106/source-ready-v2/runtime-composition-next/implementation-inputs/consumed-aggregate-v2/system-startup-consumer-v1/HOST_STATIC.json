@@ -1,0 +1,40 @@
+{
+  "records": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\sys\\service\\runtime_inputs.py"
+      ],
+      "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\sys\\service\\runtime_inputs.py"
+      ],
+      "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\sys\\service\\runtime_inputs.py"
+      ],
+      "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src",
+      "exit": 0
+    }
+  ],
+  "prior_unqualified": "globalPython has no Ruff; firstmanualmypy configrelative src resolvedcanonical oldmain, not consumer. Before-native preparation failures retained in tool transcript; corrected explicit projectvenv+MYPYPATH below. No productcause/readiness inferred."
+}

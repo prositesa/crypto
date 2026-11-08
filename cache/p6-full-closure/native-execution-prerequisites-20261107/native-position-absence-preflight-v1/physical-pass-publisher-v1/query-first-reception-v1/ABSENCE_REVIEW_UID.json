@@ -1,0 +1,46 @@
+{
+  "reviewer": "UID same149 owner, read-only Root assignment",
+  "verdict": "APPROVE_EXACT_PROPOSED_STORAGE_FIX_SOURCE_ONLY",
+  "blocking_findings": 0,
+  "reviewed_frozen_base": "a6c0d527270d98b983d923428d8f2f475d058277",
+  "proposal_sha256": "039a96aa9b71291293bc8173b5fce86a3c45cdda57ac44c588de91a6afc64749",
+  "git_object_source_sha256": {
+    "src/trader/store/repos/execution.py": "518d2def85284a99fa7b552abffef0885cac0c208ba83e4d26f78fdb0e8dae68",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/sys/service/recon_runtime.py": "3b481aa5837a6d91e4fb4e27c7fd61b9d9c8c972c11dd25cc03f06e45019bc41",
+    "tests/unit/execution/test_position_absence_cut.py": "cbf8ed83263bb02211cbcb64c13b4fd4f9e63d53d2e18b47d483cd8794ddb5a9"
+  },
+  "observed_current_author_tree": {
+    "head": "0911204734f1025fb0a9e4469a1c4224af213fa7",
+    "status": " M AGENTS.md\n M src/trader/store/repos/execution.py\n",
+    "qualification": "authoradvanced duringreadonly review; final verdictpinsoriginala6c+exactproposal, NOTcurrentdirtyfullsource"
+  },
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "clauses": [
+      "P5 arithmetic/determinism line448: injected exchange-corrected clock for acceptance horizons; monotonic for deadlines",
+      "P5 AMENDMENT5 scope2121-2131 and signed-read/userstream boundary2180: actual Source/SafeBox authority retained; rowDATA cannot confer it",
+      "COMPONENT-PHASE-EXIT-20261108 keeps complete component-evidence obligation; no readiness/clock waiver"
+    ]
+  },
+  "findings": [
+    "execution.py178-276 explicitly defines proof as closed replayDATA not adoption capability. body requires exactnonnegativeint as_of and equality projection.ts==as_of plus scope/revision/flatshape/hash agreement. The primitive never issued correctedtime.",
+    "execution.py1093-1139 owned nativeWriter/FULL/transaction/currentbefore-row/audit-seq CAS and adjacentproof/effect remain. raw now(self.owner.clock) at1121 is distinct from RepositoryClock correcteddomain and legitimately less than correctedUTC withpositiveoffset. It is neither genuine correctedclock custody nor a freshness proof.",
+    "models.py Count is StrictInt0..MAX_SQL_INT. Explicit projection type/range at effectboundary rejects bypassedbool (bool==int equality edge), negatives andoverflow; inclusiveMAX is storageDATA not a nativecut permission.",
+    "Source.recon_runtime2178-2215 retains actualsameSource/sameTask/rootClock sample, capture_pass2414-2423 joins exactReadSet as_of, validate_full_pass2990+ retains original owner/preparation/currentclock/deadline/financial/FULL checks, postaccount3743 joins capturedrootClock. None may be weakened by this primitive repair.",
+    "execution ownership replay988-1058 requires exactpriorrow/auditpair and exactlyone latermatchingpublication reference. Structural marker/hash agreement remains DATA, not nativeSource authorization."
+  ],
+  "required_scope": [
+    "ONLY old raw-host inequality becomes exact existing SQLCount check plus MAX_SQL_INT import. proof.body/CAS/adjacent audit/effect/finalmarker/nativeSource/currentclock/lifetime/financial predicates stayexact.",
+    "Run actualsixcontrols afterRoot release, failedpositivefirst. CountMAX remains explicitDATAcontrol; test has realStore/ownedclock with scriptedtime/manualproof/marker, NOT actualSourceabsence/adoption/financial/LIVE acceptance."
+  ],
+  "remaining_real_producer": [
+    "Production search at frozenbase has no position_absence_pending call outside definition. Source.publish_pass3632-3636 explicitly rejects missingreportedpositions with RECON_NATIVE_POSITION_ABSENCE_PUBLICATION_REQUIRED. Fullabsence supplier staysOPEN; this storagecorrection cannot close it."
+  ],
+  "review_scope_limit": "No fullSource/newcode acceptance; exactlythe proposed rowprimitive clockdomain/count repair. No authority removed that belongs to primitive: native clockauthority belongs to owningSource, not rawhostsample comparison.",
+  "source_edits": false,
+  "test_edits": false,
+  "handoff_edits": false,
+  "native": false
+}

@@ -1,0 +1,34 @@
+{
+  "base": "d58fb5e26e4354897e99c60aeb771bc3b87f5742",
+  "old_top_level_node_count": 25,
+  "all_old_nodes_ast_exact": true,
+  "all_product_and_AGENTS_exact": true,
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/service/test_runtime_inputs.py"
+  ],
+  "new_nodes": [
+    "_causal_system_factory",
+    "_causal_system_owner",
+    "_causal_start_effects",
+    "_causal_held_writer",
+    "_causal_wait_actual_system_read",
+    "test_actual_system_startup_cancelled_observer_revoke_retains_physical_read",
+    "test_actual_system_startup_rechecks_original_method_and_startup_owner",
+    "test_actual_system_startup_missing_secondary_actor_uses_original_records_census"
+  ],
+  "test_sha256": "5a54a9b24ab33bf843f2e55f2e0789e4b8e468d18b7a3241390257d9cce1f24e",
+  "selectors": [
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_cancelled_observer_revoke_retains_physical_read",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[instance_resume]",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[class_resume]",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[startup_owner]",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_missing_secondary_actor_uses_original_records_census"
+  ],
+  "native": "UNRUN",
+  "statics": "Ruff/check/format and strict mypy PASS",
+  "notes": [
+    "Original qualified positive2 untouched. New helper uses original concrete constructors; no product method replacements in cancellation control.",
+    "Recovery replacements are adversarial test DATA; donated callback execution fails test."
+  ]
+}

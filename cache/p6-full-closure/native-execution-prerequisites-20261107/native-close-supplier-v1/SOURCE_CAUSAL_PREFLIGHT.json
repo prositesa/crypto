@@ -1,0 +1,121 @@
+{
+  "grade": "READONLY_SOURCE_CAUSAL_PREFLIGHT_NOT_NATIVE_CAUSE_OR_PRODUCT_ACCEPTANCE",
+  "head": "f779d2658dbc82480acb906fc44accc6ebcba195",
+  "dependency": "ordinary frozen ab48; only HF conflict all3 stages preserved; no Recon dirty wiring; SYSTEM157 not merged because no selected implementation requires it yet",
+  "plan": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p5-design/PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "clauses": [
+      "5.5 lines741-749 original trade states/owned FSM",
+      "D2/D8/D9 lines874-881 actual fills/UNKNOWN/protection",
+      "AM5 2235-2236 actual guard fills and UNKNOWN remain failclosed",
+      "E17 composition/current own-write/source fences unchanged"
+    ]
+  },
+  "source_sha256": {
+    "src/trader/execution/protection.py": "f7d4ab2b6885a688a8fbcc2cd99378f0bcefb4f33b9a489b655e23cb1bf909a4",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/execution/oms.py": "4df0c925023f4bd597af6a5891e129d2b325bbc55dd633bad9ad52ddafe573a1",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+    "src/trader/sys/service/recon_runtime.py": "3b481aa5837a6d91e4fb4e27c7fd61b9d9c8c972c11dd25cc03f06e45019bc41",
+    "src/trader/store/repos/recon_runtime.py": "a3ae317c4c2073be4298a732c57fa0d34d2501ba8320c105ba84bcb219678aa8",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader_domain/exec_publication.py": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214"
+  },
+  "nodes": {
+    "src/trader/execution/protection.py::_prepare_native_recon_algo": {
+      "line": 807,
+      "ast_sha256": "d7a7d323dee904e2046586858701748858d9f39308d7d4f44768f014373f918a"
+    },
+    "src/trader/execution/protection.py::_install_native_recon_algo": {
+      "line": 1244,
+      "ast_sha256": "64cacf6967dbd50f7322114f8a9d2846aecfd58502192eb7466436e905172084"
+    },
+    "src/trader/execution/protection.py::_checkpoint": {
+      "line": 1298,
+      "ast_sha256": "ea330c3523e4cdf8442356276d5da71a33550d45837f43f4e1d45d9745a70e61"
+    },
+    "src/trader/execution/protection.py::_join": {
+      "line": 1654,
+      "ast_sha256": "184193f727b82c89b48dfa20eb7c670da47c83fbc27d78a4411566911c4cb93d"
+    },
+    "src/trader/execution/protection.py::_verify": {
+      "line": 1694,
+      "ast_sha256": "debb384500a1386370e8dc7a5b712859219696a4dadad2e188deaa37d11dfcc8"
+    },
+    "src/trader/execution/protection.py::_verify_close": {
+      "line": 1968,
+      "ast_sha256": "b4586e94cd226c0afd778ba1df7296af6b9c3749945f23bc72d9c63e623a87ab"
+    },
+    "src/trader/execution/protection.py::_cleanup": {
+      "line": 2014,
+      "ast_sha256": "0b69bddb608301d1d37ceee7680fab1d7cfa3b39e35aeb0aa0dabaa6b380287d"
+    },
+    "src/trader/execution/protection.py::on_fills": {
+      "line": 2037,
+      "ast_sha256": "67f6f6a45d3ad94e8e0a1c54e6606a0aca6c2a1f7a3ee398e3b8ff99883ebea4"
+    },
+    "src/trader_domain/exec_machine.py::protection_read": {
+      "line": 2493,
+      "ast_sha256": "283290d6eacac9b3f74afc515fca394ba86f2bce068c9f40b029936590b850ea"
+    },
+    "src/trader_domain/exec_machine.py::_trade_fills": {
+      "line": 2900,
+      "ast_sha256": "101e7ce9f143c2287d3af5883c5d6b694f1a9f5c50886ee944943cf1ee1e4c1f"
+    },
+    "src/trader_domain/exec_machine.py::_trade_flat": {
+      "line": 2949,
+      "ast_sha256": "e11f028441ba38524b36b294fe7a4d813b4d4f87ecc7da6d805be067274380e1"
+    },
+    "src/trader_domain/exec_machine.py::_trade_reconcile": {
+      "line": 3011,
+      "ast_sha256": "2aa953f0f167a44c99cb15586d9d13643f8c194d24a48c83b3f61f3f90767360"
+    },
+    "src/trader/execution/oms.py::_advance_machine": {
+      "line": 307,
+      "ast_sha256": "6e6d7ad8cf6db742d898a2966d45bb848842dcbf4f5da0c69d5b42f649f13b58"
+    },
+    "src/trader/execution/oms.py::_query_data_pending": {
+      "line": 970,
+      "ast_sha256": "d8abb3a3aa34611c4424b14ef1e017ffee41571ea3e475c68f7f35a462d36db4"
+    },
+    "src/trader/execution/oms.py::_query_order_pending": {
+      "line": 1138,
+      "ast_sha256": "c1e72fe3e1d91d596c520463499c0b4667a37f5fb702a6a238fa547369cdbaf8"
+    },
+    "src/trader/sys/service/recon_runtime.py::checkpoint_protection": {
+      "line": 1115,
+      "ast_sha256": "41cb134919e3866684e033e7c5507013fb6725b2981537ae170b627af4bdfbb9"
+    },
+    "src/trader/sys/service/recon_runtime.py::_query_orders": {
+      "line": 2568,
+      "ast_sha256": "46f0a01398ea69d473f9d6f02cbe9627c078ec84ef507f29abf01fc4536e4a3d"
+    }
+  },
+  "facts": [
+    "ProtectionDesk._verify_close ownclose QUERY then actual position zero sets Cover.status FLAT/clears closing and checkpoints; no trade_step; _verify returns this branch early for CLOSING/FLAT.",
+    "Original _trade_reconcile delegates protection_read: flat only when genuine bound positionzero, ledger_quantity0 and no working own orders/algos; _trade_flat then CLOSED for original CLOSING/UNKNOWN or original terminalQUERY emptyentry path. This is not a new reduced==filled policy.",
+    "Original _trade_fills accepts exact bound reducing fills and updates reduced_quantity/fill_ids but not CLOSED; on_fills deliberately skips _verify for CLOSING/FLAT.",
+    "Existing native checkpoint audits original actual Cover with original entry/fill/reservation/decision lineage; it does not write TradeRow/TradeLeg economics. Recon owner confirms SQL trade rows are not a closure authority requirement to invent.",
+    "OMS._query_data_pending requires PRIMARY, current native PRIMARY machine predecessor, entry reservation and full unique fill history; Source-only removal of purpose refusal cannot produce SYSTEM native outcome.",
+    "Existing OMS._bound_oms/_advance_machine only bind PRIMARY machine; SYSTEM journal original dispatch exists but it does not supply current native QUERY financial publication path. No alias/new purpose allowlist is justified."
+  ],
+  "recommended_supplier": {
+    "scope": "Additive actual ProtectionDesk native close preparation/install, mirroring existing native algo lifetime; existing _verify_close/Domain policy/effect schedule unchanged initially.",
+    "issuer": "same bound original checkpoint Source; same native Desk/Engine/current Task/Cover lock; full actual Source pass/read/SQL/financial custody remains Source responsibility, not caller evidence shape.",
+    "prepare": "private async _prepare_native_recon_trade_close(owner,trade_id,original_evidence) -> private frozen preparation; same actual Cover before, original trade_step only; only actual original CLOSED/TRADE_COMPLETED produces closed preparation; no mutation/extra GET/send at prepare.",
+    "install": "private _install_native_recon_trade_close(preparation) only original Source after own real FULL/current receipt, exact before Cover/current Task/owner lock; same closed trade/staged Cover installed once; unknown/late observer never donated proof.",
+    "persistence": "Source owner persists prepared original actual Cover alongside its own order/fill/publication transaction; source retains physical preparation/lock through FULL and retirement; no new generic SQL CLOSED insertion.",
+    "real_reducing_fills": "If open_quantity remainsnonzero, closure refuses until original genuine own reducing fill evidence is already published/attributed to SAME original native SYSTEM dispatch+trade via exact original source. Never infer fill quantity from position flatness."
+  },
+  "proposed_minimal_lease_not_yet_granted": [
+    "src/trader/execution/protection.py ONLY new private native trade-close preparation+prepare/install/retire nodes; original nodes byte/AST held",
+    "NEW whole tests/unit/execution/test_native_trade_close.py actual original native positive/uncertain/foreign/lock/late controls; exact fixture choice to qualify before source"
+  ],
+  "unresolved_precise_producer": [
+    "SYSTEM QUERY+fill publication remains separately real upstream requirement: current OMS native batch is PRIMARY/reservation specific; Root must disposition genuine source/financial/native SYSTEM boundary before any full nonzero-absence claim. No edits requested/granted to OMS/Domain/financial here.",
+    "Source _query_orders consumer belongs Recon; actual same-pass preparation/evidence adapter must be coordinated before either side codes."
+  ],
+  "native": "UNRUN; original Guard32/System1332/Source6 retained bounded; no replay",
+  "next": "Root exact supplier disposition/lease + Recon API agreement, then original-source real causal controls before production remedy"
+}

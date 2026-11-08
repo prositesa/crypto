@@ -1,0 +1,100 @@
+{
+  "status": "READONLY_CONTRACT_DERIVED_EXISTING_INPUTS_NOT_YET_COMPLETE_FOR_CLOSED_FRESH_FACTORY",
+  "reviewer": "Rootteam /root/e11_takeover",
+  "utc": "2026-11-08T03:35:53.512987+00:00",
+  "reused_UID_preflight_sha256": "3985cabec558752a658697a67879169abe636e2ed67dcf906ee43efbc9024834",
+  "current_source_basis": {
+    "head": "ed4814b6f3da851697fe35b6c2088841f452829a",
+    "workingtree": "clean atcapture",
+    "58dd_to_current": "docs/HANDOFF.md only; models/product pins are separately read fromcurrentimmutableHEAD. This does not qualify a later dirty source."
+  },
+  "effective_plan": {
+    "P5": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "MV": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08",
+    "clauses": [
+      "P5section8:956-1000 originalVenueCore/publicPhase3/correctedclock/paper.dbFULL/keyless/GR1/gapreplay",
+      "P5AM4:2112-2115 MV20profiles/PaperVenue perVenueId; AM5:2276 unchanged/keyless",
+      "MV20:1610-1629 productionprofiles ownsfees/funding/unit/liq/capability/bands; not a readyfactory from a type definition"
+    ]
+  },
+  "decisions_already_answered": [
+    {
+      "source": "readme-answers.md:151; config/defaults.export.toml:472-477; keys.py:2098-2120",
+      "contract": "PAPER starting equity10000USD and paperfee maker0.0002/taker0.0005 are alreadyaccepted selecteddefaults, mutablethroughoriginalHconfiguration. USDC andCOIN-M wallets explicitlyUNFUNDED untiluserfunds. Do not askuseragain forbasecapital, clone10000intoeachcoin/venue or inventcoinFX."
+    },
+    {
+      "source": "virtual_account.py::_seed_config349-391; virtual_account.py:_account_state368-399/_paper_account426-475",
+      "contract": "Originalselected equity+version/REGISTRY_DEFAULT or exactConfigRowActorTimestamp origin alreadyavailable. Originalflatmodel fundsUSD-M USDT and labels itsinitialusd_price=1; mayreuse as ORIGINALsyntheticseed-modelDATA, not universalUSDTmarketpeg/otherasset/liveFX authority. OriginalflatVirtualGenesis remains durableFalse and is not a nativeRisk/S9 owner."
+    },
+    {
+      "source": "keys.py:2946-2971",
+      "contract": "Existingloadedmodel: impact0, queue1, fault0.002, deterministicpaper.seed1. PRNGseed is notcapital; no newmodelnumbers needed."
+    }
+  ],
+  "exact_mapping_contract": [
+    {
+      "target": "PaperFinancialPolicy.pools / PaperCapital.wallet / PaperInstrumentGenesis.initial_wallet",
+      "available": "UseONE originalconfiguredseed amount/origin for theactualfundedUSDT/USD-M pool. Policyvalidator paper_financial.py:174-183 REQUIRES everyinstrument sharingthatpool to have initial_wallet==SAMEpool.wallet. This is a sharedbase, not a new additive10000allocationperinstrument.",
+      "missing": "No authoritativenewcoin/USDC/pervenuefunding exists bydefault; retainunfunded/refused status. Laterfunding needsactualrecordedcapitalflow/source, notcopyUSDscalar."
+    },
+    {
+      "target": "PaperCapital.isolated_collateral / leverage",
+      "available": "CurrentPaperCapital18-30 andPaperInstrumentGenesis144-154 requirestrictpositivecollateral<=wallet andinitialintegerleverage>=1; GR1exactlychecksoriginalvalues1679-1708.",
+      "missing": "No currentregisteredpaper collateral/leverage setting or productionissuer mapsvalues. Leverageceiling is notselectedleverage; a flat/no-position book does not authorizeinventing1, maximumleverage, equalwalletcollateral or a persymbolsplit. Root mustclose this bootstrap-policy/configproducer contract beforeUIDchoosesnumbers."
+    },
+    {
+      "target": "VenueProfile + PaperSettings.profiles",
+      "available": "OriginalInstrumentRiskSpec508-562 supplieskey/family/qtyunit/contractvalue/tick/LOT_SIZE/notional/bands/trigger/liquidationfee fromactualownedpubliclisting. Use quantity_unit_of and actualinversecontract_size asapplicable. Reuse synthetic_paper_table(key,family):840-853 (SYNTHETIC_PAPER), originalcompiledPaperFeeSelection forfee rates/origin, actualPaper implementation capability scope, measuredRestRttWindow/PaperWire forlatency.",
+      "missing": "No productionVenueProfile(...) ctor found in src, onlythetype. MV20selector/origin/lifetime bridge is missing. Requiredpositivefilters mustnotreplacezero/None with epsilon/defaults; unsupportedfacts remainheld. Do notborrowLIVEfee tier/privatebrackets/SBoxcapabilities. CurrentPaperSettings RTT_hostsupportsBinanceUSD-M/COIN-M only, so onefundedUSD-M factory is NOT wholemultiVenueE15/MV20closure."
+    },
+    {
+      "target": "Policy.ceilings / steps",
+      "available": "ReuseoriginalcompiledPaperRiskSelection andoriginalinitialofflinePaperGuardProfile derivation forPaperCeilingView/PaperSteps(DATA); exactpoolvenues==steps.venues.",
+      "missing": "NoLIVEceilings/GuardOrigin/ACTIVEregistration may be donated. Owner-mediatedread-onlyaccess toactualLOADED Corecompiler rows/selection/seed maybeneeded; NativePaperConfiguration publicfee_selection/risk_selection/historical_settings exist, but historicalSettings alone omitsrowactor/time seedprovenance."
+    },
+    {
+      "target": "PaperFinancialInputs.funding forEVERYprofile, evenflatGR1",
+      "available": "FundingSample1430-1445 explicitlyrequiresbothobservedpredicted_rate+last_rate; currentpublichubquote carriesmark/index andonefunding_rate/nexttime.",
+      "missing": "HubRiskInputs.funding243-245 literallyreturnsNone. This is a realproductionfactissuer gap; do not duplicateonehistoricalmark asbothrates, useNone->0 or fabricatefundingasof. Needownedpublicfundingobservations/cadence peractualkey throughnativeadapter/source contract (MV20/Phase3/PAPERowner), not a usernumber or newfundingalgorithm."
+    },
+    {
+      "target": "Inputs.utc/source/prices, originalclock",
+      "available": "PaperMarket.capture_clock36-41 acceptsactualOwnedExchangeTime onlywhenusable. ExistingProduction publicMarketRuntime.exchange_time canserve originalGR1; NativePaperClock155 legitimatelystarts AFTER nativeRisk. _validate_inputs665-679 requires exactpoolset, exactfundingkeyset andsamefinancialcuttime.",
+      "missing": "FinancialSource.capture(transition)->PaperFinancialInputs isstillprotocolonly (no productioncaptureimplementation found). Source mustown oneactualjointpublication/clockcut, retainrawobservationtimes/origin/freshness andmatchactualtransition.utc; nohostclock fallback, price/FXrestamp or newclock owner. OriginalUSDTseedmodel1 isinitialmodeldata, not an inferredcurrentquote forallfuturecuts/coinpools."
+    },
+    {
+      "target": "intents/reservations/flows/dayopenings/authorities",
+      "available": "Useoriginalactualtransitioncontexts andnativeledger; truepristineGR1 permitsactualemptycontexts/ledgerrevision0/flows/openings/authoritymap onlyafterSQL/history proof.",
+      "missing": "Existing/restart mustretainoriginalH1/reservation/cash/flow/dayopeningprefix andactualregisteredPAPERstate. Noemptyreset/staticPositions-import or fabricatedmidnight/MemoryRisk/RESTORED."
+    }
+  ],
+  "minimal_executable_factory_contract": [
+    "ResolveaboveMV20profile+capital+funding dataissuers first; then bindONEclosedsource toactualNativePaperConfiguration/Coregeneration+publicMarketHub/OwnedExchangeTime/clock+finiteactualPaperprofiles. Not an injectedhealthyPolicy/source DTO or unusedalwaysrefusingfactory.",
+    "KeepStore.open_paper_repository exactlyONCE inexistingNativePaperRuntime retainedlifetime; itconsumestheconstructorclaim. CaptureoriginalCoreconfig withpairedstartup_call andoriginalcompiler. Do notopenexternallytoseed and reopen.",
+    "Onoriginalservice loop, runoriginalPaperVenue publicread/positions->_genesis for EVERYdeclaredrequiredscope usingtheSAMEactualPaperRepository/financialstore andvalidatedPolicy/source. Sourcecapture issynchronous/nonblocking: prepareactualownedfacts asynchronously before originaltransaction; noasyncio.run worker/newpool/replacementVenueCore/ledger.",
+    "OnlyafteroriginalALLflatGR1financialFULL invokeUNCHANGED initialize_native_risk inretainedworker. ThenbindnativeClock155/freshprobe andoriginalCFGactivation/recovery. ConfigurationLOADED/financialcut/emptytuple isnotACTIVE, S9RESTORED or prepared/dispatch permission.",
+    "Onegenuinefreshpositive mustexerciseconsumedproducer endtoend; preserveoriginalmissingfinancialGENESISrefusal, foreignroot/config/fee/cut controls andphysicalcommit/cancel/reap truth. Existing104/10/Clock16 evidence remainsbounded, no replay/phaseupgrade."
+  ],
+  "owners_and_release_boundary": {
+    "Root": "Existing E17defaultconsumer/servicepublicmarket lifetime +technicalcapital/bootstrap-policy disposition; no edits bythisreviewer. Do not askuserforalreadyansweredbasecapital.",
+    "UID_same149": "Candidateclosedfinancialsource +asyncGR1-beforeRisk startup integration afterexactdatafields/providercontracts are released; currentownnativePAPER remains.",
+    "MV20": "Productionprofile/capability/latency/funding-source selector is explicitlyMV20scope; canonicalHANDOFFhasno separatecurrentnamedMV20productionprofileclaim found. Rootmustallocate/claimthispreciselywithinP5, not silentlyassignClaudeornewengine.",
+    "original_admin_config_owner": "ExistingCorecompiler/nativefee+risk+seedhistory access; coordinateexactread-onlyaccessor/nodelease ifneeded, nohistory/ACTIVEmutation.",
+    "Source156": "Currentabsenceproducer separatelyowned; nofileoverlap or reassignment."
+  },
+  "release_conclusion": "Existingconfiguredinputs partly suffice (baseUSDseed/fees/model/syntheticbrackets/publicclock), but NOT a completeclosedfreshfactory today. Actualcapitalcollateral+initialleverage mapping andpublicprofile/funding/financialcapture producers remain OPEN. No evidence requiresa newclock/MemoryRisk/secondStore, anotherbasecapitalquestion orinventedcoinfunds; unresolvedoptionalcoinfundingdoesnotblocklawfulfundedUSD-M PAPER. Root mayreleaseONLYtheconcretecohesiveproducer once thosefieldcontracts are closed, notanAPI-onlyalwaysrefusingcompletion.",
+  "source_pins": {
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "src/trader/adapters/paper/settings.py": "e703038571da0292fb9eb8f94f604dae1355100cbd169e31188f00b24ecc25cd",
+    "src/trader_domain/paper_financial.py": "16b7cfa4a43ddde808717d0aa168c308fc4fa3082f7ab1bb159b2d97d83b6457",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "src/trader/admin/ctl/virtual_account.py": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader/adapters/paper/market.py": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "src/trader/adapters/paper/venue.py": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+    "src/trader/sys/service/paper_configuration.py": "a9c49afd4b90cf14050bf592886f615bfce2d938756f6b8671b669f3d81db0b4",
+    "src/trader/config/keys.py": "9a9a03934bd83a889acf2f6837a93b3071a9d35c1ebde07312c8224a0216f7a8"
+  },
+  "actions": "Readimmutablecurrentmodels/specs/config andcanonicalclaims; wroteonlycacheclaim/thiscontract. No productimports/native/source/tracked/HF/main/newbranch/research or inboxACK/seed."
+}

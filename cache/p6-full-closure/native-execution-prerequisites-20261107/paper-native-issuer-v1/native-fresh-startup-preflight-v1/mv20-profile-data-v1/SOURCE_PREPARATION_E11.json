@@ -1,0 +1,71 @@
+{
+  "time": "2026-11-08T04:13:35.337187+00:00",
+  "status": "WIP_SOURCE_PREPARATION_ONLY_NATIVE_UNRUN_NOT_READY",
+  "base": "ed4814b6f3da851697fe35b6c2088841f452829a",
+  "claim": "64345bd5645555f6ada173e025be647d38af9c0b",
+  "paths": {
+    "src/trader/sys/service/paper_profiles.py": "4ce43a6eff2f35237d99ef70d5ab630cab1ddad04e102f5e634d205344ed9911",
+    "src/trader/sys/service/paper_configuration.py": "38c0bf21b2bd7853fa50d6c8dc1468bbd11dac3914b2e34222aaa419e2cb5fa3",
+    "tests/unit/service/test_paper_profiles.py": "4b58c4b5864a204d56d53f5f038ee5b727504dc2d92cd0f640bfa69b9f769166"
+  },
+  "old_configuration_functions_exact": 17,
+  "whole_configuration_ast_inverse": true,
+  "original_runtime_store_domain_and_old_tests": "UNEDITED; only two new files and additive config imports/constant/dataclass/method",
+  "meaningful_new_cases": [
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_original_core_load_selects_owned_profile_for_original_venue_core",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_loan_refuses_real_changed_or_unavailable_core",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_foreign_store_copied_shell_and_constructor_replay_never_make_owned_loan",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_profiles_require_actual_bound_market_and_measured_latency",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_replaced_constructor_and_original_core_method_refuse_before_callback",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_cancelled_observer_does_not_cancel_actual_read_or_create_financial_effects",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_profiles.py::test_real_runtime_original_configuration_matches_loan_before_risk_starts",
+      "cases": 1
+    }
+  ],
+  "new_case_count": 14,
+  "static": {
+    "ruff": "GREEN 3 source/test files",
+    "format": "GREEN 3 source/test files",
+    "mypy": "GREEN 3 source/test files; explicit task MYPYPATH"
+  },
+  "original_consumed_algorithms": [
+    "ExecutionStoreRuntime.startup_call/configuration_generation/observe_configuration",
+    "NativeConfigurationRepository.capture",
+    "_NativePaperConfiguration original constructor/compiler and _seed_config",
+    "OwnedInstruments.instrument on actual bound native source",
+    "PaperWire actual MeteredRest.window",
+    "synthetic_paper_table",
+    "VenueCore original constructor"
+  ],
+  "limits": [
+    "All native14 UNRUN",
+    "MARKET_LOT_SIZE fidelity gap OPEN; profile DATA mapping alone is not production-ready",
+    "Actual runtime GR1/source consumption remains UID future explicit lease; required PaperCapital/funding Root-owned",
+    "No default/whole104/ARM/full phase approval; old receipts reused only unchanged source"
+  ],
+  "preparation_failures_retained": [
+    "Relative worktree .venv command was absent; corrected to canonical existing venv, no target execution occurred",
+    "Ruff/mypy caught nullable required filters/actual runtime.close/type-only import and formatting before native",
+    "Source review caught VirtualAccountConfig dataclass passed to plain_object: changed new DATA to original copied typed record without new codec; no native had run"
+  ],
+  "next": "Root exact MARKET_LOT_SIZE causal/disposition; current default pregate on frozen WIP source; coordinated native14 and one integrated review before READY"
+}

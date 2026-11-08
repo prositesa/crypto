@@ -1,0 +1,53 @@
+{
+  "grade": "BOUNDED_SIX_ORIGINAL_STORAGE_CONTROLS_QUALIFIED_ACROSS_ACTUAL_2_AND_4_SCOPES_NOT_ONE_GREEN6_GATE",
+  "product_source": "f33e96c5c9f07e0016d08ab28f9f8ff066e08a24",
+  "count_oracle_source": "84f6c95275f175b013632c6334498ad77c3e6832",
+  "actual_scopes": [
+    {
+      "label": "SOURCE-ABSENCE6C-f33e9",
+      "whole_run_still_RED": true,
+      "outcomes": {
+        "passed": 2,
+        "failed": 1
+      },
+      "seconds": 4.42,
+      "qualified_only": [
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]"
+      ],
+      "raw_sha256": "4aeb8c5050bbeb63fd3293c3d64a589f4dd6c9b9fcdfe811f7fce7e41a08359e"
+    },
+    {
+      "label": "SOURCE-ABSENCE4-84f6c",
+      "whole_run_GREEN": true,
+      "outcomes": {
+        "passed": 4
+      },
+      "seconds": 3.69,
+      "qualified_only": [
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+        "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data"
+      ],
+      "raw_sha256": "a606099155641ea2d93711d4cd13c7bf6a0c3be78b0aaffd485f3fdef3e19b91"
+    }
+  ],
+  "unchanged_inputs_qualification": {
+    "all_product_source_bytes_exact_f33_to84": true,
+    "original_positive_function_and_helper_AST_exact": true,
+    "canonical_tools_effective_plans_precedence_answers_exact": true,
+    "dependency_delta": "Only existingCount test oracle +direct ValidationError import from existing already-loaded locked Pydantic package; no module state/fixture/helper/healthypositive/dependency configuration changed."
+  },
+  "source_cause": "Actual965 native correctedpositive reached originalrawhost fence andfailed. f33 replacement keeps originalcorrectedcut and strictSQLCount without Sourcepermission; actualpositive+negative correctedcuts nowPASS.",
+  "count_cause": "Originalproof.body strictrowcodec safelyrefusedbool/overflow before newguard; finiteoriginalerror/actualsameWritertotalchanges+audithead+before-row oracles nowPASS, negativeDATA guard andinclusiveMAX DATA alsoPASS.",
+  "prior_failures_preserved": [
+    "SOURCE-ABSENCE6-91558:setupRED1/0/2.97 beforeconsumerROW_AUDIT_BOOK_REFUSED",
+    "SOURCE-ABSENCE6B-96538:actualconsumerRED1/0/3.39 rawhostdomainfence",
+    "SOURCE-ABSENCE6C-f33e9:RED2PASS1FAIL4.42s originalboolcodec oracle mismatch"
+  ],
+  "independent_safety_review": "ABSENCE_REVIEW_UID.json e0705498; UID separately confirmed exactf33source matches039a with0newfindings. Final integratedtest-oracle/merge review remains Rootowned.",
+  "current_defaultPG": "SUP11_PG_RECEIPT.json exactclean84GREEN STATIC all159affectedpathsprinted, affectednativewhole159UNRUN",
+  "remaining": "Real Source absence producer: publish_pass still refuses missingreportedrows and no production caller exists for the rowprimitive. FullSource/default/PAPER/STREAMboot/SYSTEM/FOLLOW/159/H1-H5/full/ARM/verifiedmerge/deploy/phase5+6OPEN.",
+  "no_replay": "No2positive rerun aftertestonlyoracle delta; no previous5/20/28/8 replay. No nativeGREEN6 gate invented."
+}

@@ -1,0 +1,44 @@
+{
+  "grade": "PRE_EDIT_PRECISE_CAUSE_BASED_PROPOSAL_ROOT_SCOPE_REQUIRED",
+  "source_head": "96538f3c0780fa56543802e923533cb10c9c98d0",
+  "cause_packet": "ABSENCE_CAUSE.json",
+  "cause_packet_sha256": "e278fd48fbb4e92b9b28b5751b9f08a2f25908e1be005f23472b50b53b211019",
+  "files_nodes": {
+    "src/trader/store/repos/execution.py": [
+      "existing MAX_SQL_INT models import only",
+      "IntentRepository.position_absence_pending exact raw-host fence replacement only"
+    ]
+  },
+  "old": "        # Source captures the original Clock once for the whole FULL batch.\n        # A second SystemClock sample cannot equal that earlier capture exactly.\n        if projection.ts_utc_ns > now(self.owner.clock):\n            raise RepositoryConflictError(\"OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED\")",
+  "proposed": "        # The original Source owns the captured corrected cut. Raw host time is\n        # a different clock domain and cannot veto that already captured value.\n        if type(projection.ts_utc_ns) is not int or not 0 <= projection.ts_utc_ns <= MAX_SQL_INT:\n            raise RepositoryConflictError(\"OWNERSHIP_POSITION_ABSENCE_CAPTURED_CUT_REFUSED\")",
+  "semantics": "Keep original proof.body exact; it already requires an exact-int nonnegative as_of and exact projection.ts == as_of. Replace the invalid raw-host comparison with strict original SQL Count type/range of the captured projection timestamp, rejecting bool/negative/overflow before any effect while accepting inclusive MAX as DATA. Import the existing models.MAX_SQL_INT constant; no new clock source or resampling.",
+  "unchanged": [
+    "original native writer/owner/FULL/transaction guards",
+    "original closed proof/hash/scope/cut equality codec",
+    "actual before-row and audit-sequence CAS",
+    "original append/adjacent replace/effect references",
+    "original financial/full-marker replay and owner authorization",
+    "all existing six tests and shared helpers",
+    "all other methods/imports except one existing models constant"
+  ],
+  "not_granted": [
+    "new capability from DATA",
+    "current/foreign boot reinterpretation",
+    "Source readiness or financial authority",
+    "new clock/GET/SQL schema/cache/pool",
+    "mapper-native equivalence",
+    "effect/debt clearing"
+  ],
+  "next_actual_native": {
+    "scope": [
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data"
+    ],
+    "order": "failed positive-offset first/-x, then unrun negative-offset/Count3/inclusiveMAX only",
+    "preconditions": "Root narrow source release; same-commit existing lesson/HF claim; whole-module inverse and all tests exact; static/grants/current defaultPG; Root resource release; no completed5/20/28/8 replay"
+  }
+}

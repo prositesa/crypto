@@ -1,0 +1,27 @@
+{
+  "grade": "ACTUAL_ORIGINAL_CONSUMER_NATIVE_CAUSE_MEASURED_NOT_FULL_SOURCE_ACCEPTANCE",
+  "head": "96538f3c0780fa56543802e923533cb10c9c98d0",
+  "tree": "4f75e2fc6b742f0f1ec3df3882ab0e6b676a22cf",
+  "label": "SOURCE-ABSENCE6B-96538",
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "actual_counts": {
+    "passed": 0,
+    "failed": 1,
+    "unrun": 5,
+    "seconds": 3.39
+  },
+  "actual_selector": "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-ABSENCE6B-96538\\run-0001\\pytest-A.log",
+  "raw_sha256": "9c6cc1221a71e482f43a141d09036d591d170f2eb8f4f9a338476dcf53d99bef",
+  "consumer": "src/trader/store/repos/execution.py::IntentRepository.position_absence_pending",
+  "consumer_ast_sha256": "84619c6cc6006c2676189a4612684239141467fce22e3b48139ff3cb8c79566f",
+  "module_sha256": "518d2def85284a99fa7b552abffef0885cac0c208ba83e4d26f78fdb0e8dae68",
+  "cause": "Actual original owned RepositoryClock probe produced exact int corrected UTC greater than raw host UTC; the original test assertions, strict paired LIVE insert, original proof.body and original physical before-row CAS reached the consumer raw-host comparison, which refused the genuine corrected cut at execution.py1121-1122.",
+  "boundaries": "Actual native Store/owned Clock with synthetic exchange time and proof DATA. No Source pass/adoption, exchange absence, RootREADY, financial or LIVE permission acceptance. Earlier915 ROW_AUDIT_BOOK_REFUSED remains distinct setup RED. Remaining negative offset/Count/MAX5 UNRUN.",
+  "no_replayed_completed_scopes": [
+    "supplier28",
+    "supplier20",
+    "earliest5",
+    "old8"
+  ]
+}

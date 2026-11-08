@@ -1,0 +1,22 @@
+{
+  "source": "2ddaa656e0e879b3bf00194c06e35d6dac38d4a4",
+  "label": "PAPER-TRUST10-2dda",
+  "outcomes": {
+    "passed": 4,
+    "failed": 1,
+    "unexecuted": 5
+  },
+  "raw_sha256": "0932e8d95f3a484499210ad5ada74a09a116bed2adc756da4c77e522f363fb5d",
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "own_cid_after": [],
+  "actual_passed": [
+    "original productiondefault500 fullpositive",
+    "losttrust fullreplay",
+    "copiedtrust fullreplay",
+    "externalrawcommit actualdata_version/fullgraphfallback/outboxtampererror"
+  ],
+  "actual_failure": "next optionalread pytestunraisable ResourceWarning unclosedsqlite3connection, exposed duringPydanticallocation",
+  "measured_fixture_cause": "with sqlite3.connect contextmanager commits/rollsback but doesnotclose. Newforeignadversarialfixture lacks explicitclose. Originalassertions/product unaffected.",
+  "no_whole10_pass": true,
+  "next_scope": "changedforeigncleanup1 +failedoptional1 +unexecuted5 =7; no baseline/trust2 replay"
+}

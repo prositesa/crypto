@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-ABSENCE4-84f6c",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-ABSENCE4-84f6c",
+  "--",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T03:18:10Z",
+  "head": "84f6c95275f175b013632c6334498ad77c3e6832",
+  "tree": "23d2157f3581ae8c1a70c36b341c68447683cc21",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "13e2326026886c925bda8747e790bc820cb232fc24e72c26560367d649f80702"
+ },
+ "after": {
+  "utc": "2026-11-08T03:19:07Z",
+  "head": "84f6c95275f175b013632c6334498ad77c3e6832",
+  "tree": "23d2157f3581ae8c1a70c36b341c68447683cc21",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "13e2326026886c925bda8747e790bc820cb232fc24e72c26560367d649f80702"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SOURCE-ABSENCE4-84f6c: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

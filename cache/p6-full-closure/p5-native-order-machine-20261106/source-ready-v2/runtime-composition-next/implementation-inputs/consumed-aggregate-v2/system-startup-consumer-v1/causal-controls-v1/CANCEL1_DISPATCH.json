@@ -1,0 +1,23 @@
+{
+  "head": "67ec4ad1645128244da23f80d97462c838bcddd0",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs",
+    "ROOTSYS-CANCEL1-67ec",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "ROOTSYS-CANCEL1-67ec",
+    "--",
+    "-x",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_cancelled_observer_revoke_retains_physical_read"
+  ],
+  "cases": 1,
+  "scope": "ONLY changed exactguard oracle; reuse unchanged4+2; no product/factory acceptance"
+}

@@ -1,0 +1,6 @@
+{
+  "grade": "AUTHOR_PATCH_ANCHOR_PREPARATION_ERROR_BEFORE_STATIC_OR_NATIVE",
+  "source_bytes_sha256": "096045e01211279802c8f081d0c23294d981b29a4791a1161676f4cb5b6de6c7",
+  "cause": "New absence-finally loop inserted between original precommit if and postcommit elif. Readback caught original retirement branch displaced under new loop before statics/native; preserve bytes then move only added loop after complete original branch.",
+  "product_or_native_failure_claim": false
+}

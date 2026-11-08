@@ -1,0 +1,37 @@
+e effect is rejected by ownership-history replay.
+        """
+        if (
+            type(writer) is not WriterConnection
+            or not self.owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(proof) is not PositionAbsenceProof
+        ):
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_NATIVE_TRANSACTION_REQUIRED")
+        require_full(writer)
+        payload = proof.body()
+        before, projection = proof.before, proof.projection
+        key = (before.book.value, before.venue_id.value, before.venue.value, before.symbol)
+        actual = load_row(writer, PositionRow, key, self.owner.clock)
+        if actual != before or writer.query(
+            'SELECT audit_seq FROM "position" WHERE book=? AND venue_id=? AND venue=? AND symbol=?',
+            key,
+        ) != [(proof.before_audit_sequence,)]:
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_CURRENT_ROW_CHANGED")
+        # Source captures the original Clock once for the whole FULL batch.
+        # A second SystemClock sample cannot equal that earlier capture exactly.
+        if projection.ts_utc_ns > now(self.owner.clock):
+>           raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED
+
+src/trader/store/repos/execution.py:1122: RepositoryConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.39s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T02:55:00.194208+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142248, "steps": {"snapshot": {"exit": 0, "seconds": 32.0, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]", "kind": "failed", "fingerprint": "b77d4873047eb9f15826c30457e75228e980fe14f7b3fe2b798c3e636a91153b", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]
+RED SOURCE-ABSENCE6B-96538: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 96538f3c0 SOURCE-ABSENCE6B-96538

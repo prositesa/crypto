@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-h142c7",
+ "label": "stop16m-c7dc-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "stop16m-c7dc-arm",
+  "--",
+  "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation"
+ ],
+ "before": {
+  "utc": "2026-11-08T04:03:56Z",
+  "head": "c7dcde111b50107ad165f474618c384b33471b14",
+  "tree": "8ba403ac542deba3911731053ad4fafed5d08bfa",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "bbf56023300553bca9231fee6787a08432b444e748b59d942b611bd525f4cfdf"
+ },
+ "after": {
+  "utc": "2026-11-08T04:05:29Z",
+  "head": "c7dcde111b50107ad165f474618c384b33471b14",
+  "tree": "8ba403ac542deba3911731053ad4fafed5d08bfa",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "bbf56023300553bca9231fee6787a08432b444e748b59d942b611bd525f4cfdf"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "RED stop16m-c7dc-arm: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/stop16m-c7dc-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

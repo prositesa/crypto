@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-h158",
+ "label": "stop16m-tail2363-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "stop16m-tail2363-arm",
+  "--",
+  "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "tests/unit/service/test_control_fallback_codec.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T04:05:42Z",
+  "head": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "tree": "c87e95a04bc93c932eb832bd45ed3fe69c448c6e",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "c68e9cfbd15772384e4f856c318ce9aa8c1698f4c6fc4749b8af6012a70593d6"
+ },
+ "after": {
+  "utc": "2026-11-08T04:07:02Z",
+  "head": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "tree": "c87e95a04bc93c932eb832bd45ed3fe69c448c6e",
+  "status_porcelain": [],
+  "tracked_files": 2468,
+  "tracked_index_sha256": "c68e9cfbd15772384e4f856c318ce9aa8c1698f4c6fc4749b8af6012a70593d6"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN stop16m-tail2363-arm: router pytest-B: strict checks passed; pytest-B {'passed': 50}; .cache/linux-gate/stop16m-tail2363-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

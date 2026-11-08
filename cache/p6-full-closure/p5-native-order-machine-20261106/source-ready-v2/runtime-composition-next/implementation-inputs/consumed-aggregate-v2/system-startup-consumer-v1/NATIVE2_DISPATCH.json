@@ -1,0 +1,29 @@
+{
+  "head": "d58fb5e26e4354897e99c60aeb771bc3b87f5742",
+  "label": "ROOTSYS-TWO-d58fb",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs",
+    "ROOTSYS-TWO-d58fb",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "ROOTSYS-TWO-d58fb",
+    "--",
+    "-x",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[staged]",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[finalized_failed]"
+  ],
+  "selectors": [
+    "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[staged]",
+    "tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[finalized_failed]"
+  ],
+  "cases": 2,
+  "scope": "ONLY new genuine actor/journal ordering; failed venue startup remains denied; whole159/phase UNRUN"
+}

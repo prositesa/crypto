@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[staged] tests/unit/service/test_runtime_inputs.py::test_actual_all_actor_system_scan_precedes_deny_only_venue_start[finalized_failed]
+..                                                                       [100%]
+2 passed in 6.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T03:28:00.375297+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190864, "steps": {"snapshot": {"exit": 0, "seconds": 42.5, "tail": "{\"files\": 2504, \"directories\": 203, \"skipped\": 0}", "files": 2504, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 8.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN ROOTSYS-TWO-d58fb: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED d58fb5e26 ROOTSYS-TWO-d58fb

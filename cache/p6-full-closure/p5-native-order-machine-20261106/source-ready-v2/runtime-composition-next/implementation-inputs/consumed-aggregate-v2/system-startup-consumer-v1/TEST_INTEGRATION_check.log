@@ -1,0 +1,294 @@
+typing-only-standard-library-import: Move standard library import `types.CodeType` into a type-checking block
+  --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:15:19
+   |
+13 | from decimal import Decimal
+14 | from threading import Event, Timer
+15 | from types import CodeType
+   |                   ^^^^^^^^
+16 | from typing import TYPE_CHECKING, NoReturn
+   |
+help: Move into type-checking block
+
+redefined-while-unused: Redefinition of unused `ContractVenue` from line 85
+   --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:100:34
+    |
+ 98 | )
+ 99 | from trader_domain.venue_write_binding import WriteOperation
+100 | from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
+    |                                  ^^^^^^^^^^^^^ `ContractVenue` redefined here
+101 |
+102 | if TYPE_CHECKING:
+    |
+   ::: .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:85:43
+    |
+ 83 | from trader_domain.canonical_json import canonical_bytes, loads_strict
+ 84 | from trader_domain.clock import ManualClock, SystemClock
+ 85 | from trader_domain.contract_family import ContractVenue
+    |                                           ------------- previous definition of `ContractVenue` here
+ 86 | from trader_domain.exchange_models import MarginType, Position, PositionSide
+ 87 | from trader_domain.exec_plan import PlanFacts
+    |
+help: Remove definition: `ContractVenue`
+
+redefined-while-unused: [*] Redefinition of unused `ExecutionStoreRuntime` from line 58
+   --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:109:38
+    |
+107 |     from trader.config.settings import Settings
+108 |     from trader.store.connection import WriterConnection
+109 |     from trader.store.runtime import ExecutionStoreRuntime
+    |                                      ^^^^^^^^^^^^^^^^^^^^^ `ExecutionStoreRuntime` redefined here
+110 |     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+111 |     from trader.sys.venues.registry import VenueFinished, VenueParts, VenueRegistry
+    |
+   ::: .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:58:34
+    |
+ 56 | from trader.store import core_database_settings
+ 57 | from trader.store.audit_db import AuditContext, AuditLog
+ 58 | from trader.store.runtime import ExecutionStoreRuntime
+    |                                  --------------------- previous definition of `ExecutionStoreRuntime` here
+ 59 | from trader.sys.power.boot import read_boot_id
+ 60 | from trader.sys.service.entry_admission import NativeEntryAdmission
+    |
+help: Remove definition: `ExecutionStoreRuntime`
+    |
+108 |     from trader.store.connection import WriterConnection
+    -     from trader.store.runtime import ExecutionStoreRuntime
+109 |     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+    |
+
+runtime-import-in-type-checking-block: Move import `trader.store.runtime.ExecutionStoreRuntime` out of type-checking block. Import is used for more than type hinting.
+   --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:109:38
+    |
+107 |     from trader.config.settings import Settings
+108 |     from trader.store.connection import WriterConnection
+109 |     from trader.store.runtime import ExecutionStoreRuntime
+    |                                      ^^^^^^^^^^^^^^^^^^^^^
+110 |     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+111 |     from trader.sys.venues.registry import VenueFinished, VenueParts, VenueRegistry
+    |
+   ::: .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:148:13
+    |
+146 |     clock = SystemClock()
+147 |     world = live_world()
+148 |     store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    |             --------------------- Used at runtime here
+149 |     transport = ScriptedTransport(ManualClock(world.inputs.now_utc_ns))
+150 |     read = BinanceReadSettings(
+    |
+help: Move out of type-checking block
+
+unused-import: [*] `trader.sys.service.oms_runtime.AsyncOmsRuntime` imported but unused
+   --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:110:48
+    |
+108 |     from trader.store.connection import WriterConnection
+109 |     from trader.store.runtime import ExecutionStoreRuntime
+110 |     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+    |                                                ^^^^^^^^^^^^^^^
+111 |     from trader.sys.venues.registry import VenueFinished, VenueParts, VenueRegistry
+112 |     from trader_domain.guard_wire import GateOutcome
+    |
+help: Remove unused import: `trader.sys.service.oms_runtime.AsyncOmsRuntime`
+    |
+109 |     from trader.store.runtime import ExecutionStoreRuntime
+    -     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+110 +     from trader.sys.service.oms_runtime import OmsRuntime
+111 |     from trader.sys.venues.registry import VenueFinished, VenueParts, VenueRegistry
+    |
+
+unused-method-argument: Unused method argument: `reconciled`
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1024:18
+     |
+1022 | class _DenyAggregate:
+1023 |     async def restore(
+1024 |         self, *, reconciled: bool, unknown: frozenset[VenueId], corrected_now_ns: int
+     |                  ^^^^^^^^^^
+1025 |     ) -> NoReturn:
+1026 |         raise AssertionError("deny-only startup must not reach an aggregate restore")
+     |
+
+unused-method-argument: Unused method argument: `unknown`
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1024:36
+     |
+1022 | class _DenyAggregate:
+1023 |     async def restore(
+1024 |         self, *, reconciled: bool, unknown: frozenset[VenueId], corrected_now_ns: int
+     |                                    ^^^^^^^
+1025 |     ) -> NoReturn:
+1026 |         raise AssertionError("deny-only startup must not reach an aggregate restore")
+     |
+
+unused-method-argument: Unused method argument: `corrected_now_ns`
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1024:65
+     |
+1022 | class _DenyAggregate:
+1023 |     async def restore(
+1024 |         self, *, reconciled: bool, unknown: frozenset[VenueId], corrected_now_ns: int
+     |                                                                 ^^^^^^^^^^^^^^^^
+1025 |     ) -> NoReturn:
+1026 |         raise AssertionError("deny-only startup must not reach an aggregate restore")
+     |
+
+unnecessary-dict-comprehension-for-iterable: [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1077:25
+     |
+1075 |             assert phase == "staged"
+1076 |             startup = None
+1077 |             finishers = {venue: _deny_finisher for venue in registry.venues}
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1078 |             staged_ports = ports
+1079 |         model = native_world(bind=False)
+     |
+help: Replace with `dict.fromkeys(iterable)`)
+     |
+1076 |             startup = None
+     -             finishers = {venue: _deny_finisher for venue in registry.venues}
+1077 +             finishers = dict.fromkeys(registry.venues, _deny_finisher)
+1078 |             staged_ports = ports
+     |
+
+complex-structure: `test_actual_all_actor_system_scan_precedes_deny_only_venue_start` is too complex (14 > 12)
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1123:5
+     |
+1122 | @pytest.mark.parametrize("phase", ["staged", "finalized_failed"])
+1123 | def test_actual_all_actor_system_scan_precedes_deny_only_venue_start(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1124 |     tmp_path: Path, phase: str
+1125 | ) -> None:
+     |
+
+too-many-statements: Too many statements (97 > 50)
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1123:5
+     |
+1122 | @pytest.mark.parametrize("phase", ["staged", "finalized_failed"])
+1123 | def test_actual_all_actor_system_scan_precedes_deny_only_venue_start(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1124 |     tmp_path: Path, phase: str
+1125 | ) -> None:
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1132:13
+     |
+1131 |         def open_inputs(config: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
+1132 |             assert config is settings and store is inputs.store
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1133 |             governor = RateGovernor(
+1134 |                 {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, store.clock, WeightBudget
+     |
+help: Break down assertion into multiple parts
+     |
+1131 |         def open_inputs(config: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
+     -             assert config is settings and store is inputs.store
+1132 +             assert config is settings
+1133 +             assert store is inputs.store
+1134 |             governor = RateGovernor(
+     |
+
+too-many-statements: Too many statements (82 > 50)
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1181:19
+     |
+1179 |             return ExecutionInputs(inputs.financial, build)
+1180 |
+1181 |         async def scenario() -> None:
+     |                   ^^^^^^^^
+1182 |             factory = ExecutionFactory(open_inputs)
+1183 |             owner = factory.create(settings, inputs.store)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1187:17
+     |
+1185 |                 await owner.start()
+1186 |                 factory.bind(owner)
+1187 |                 assert len(engines) == 2 and len(retained) == 1
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1188 |                 assert owner._registration_closed and set(owner._engine_actors) == set(engines)
+1189 |                 native = owner._native
+     |
+help: Break down assertion into multiple parts
+     |
+1186 |                 factory.bind(owner)
+     -                 assert len(engines) == 2 and len(retained) == 1
+1187 +                 assert len(engines) == 2
+1188 +                 assert len(retained) == 1
+1189 |                 assert owner._registration_closed and set(owner._engine_actors) == set(engines)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1188:17
+     |
+1186 |                 factory.bind(owner)
+1187 |                 assert len(engines) == 2 and len(retained) == 1
+1188 |                 assert owner._registration_closed and set(owner._engine_actors) == set(engines)
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1189 |                 native = owner._native
+1190 |                 assert native is not None
+     |
+help: Break down assertion into multiple parts
+     |
+1187 |                 assert len(engines) == 2 and len(retained) == 1
+     -                 assert owner._registration_closed and set(owner._engine_actors) == set(engines)
+1188 +                 assert owner._registration_closed
+1189 +                 assert set(owner._engine_actors) == set(engines)
+1190 |                 native = owner._native
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1232:21
+     |
+1230 |                     actor = None if user is None else user[2]
+1231 |                     # This is the actual original async return, not manufactured DATA.
+1232 |                     assert type(value) is tuple and value == ()
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1233 |                     if type(actor) is ExecEngine:
+1234 |                         returns.append(actor)
+     |
+help: Break down assertion into multiple parts
+     |
+1231 |                     # This is the actual original async return, not manufactured DATA.
+     -                     assert type(value) is tuple and value == ()
+1232 +                     assert type(value) is tuple
+1233 +                     assert value == ()
+1234 |                     if type(actor) is ExecEngine:
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1274:17
+     |
+1272 |                 assert all(task is inputs._starting for _kind, _actor, task in events)
+1273 |                 assert not any(e._submitted for e in engines)
+1274 |                 assert owner._users == {} and owner._system_unobserved == {}
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1275 |                 assert registry.bundles() == ()
+1276 |                 startup = inputs._startup
+     |
+help: Break down assertion into multiple parts
+     |
+1273 |                 assert not any(e._submitted for e in engines)
+     -                 assert owner._users == {} and owner._system_unobserved == {}
+1274 +                 assert owner._users == {}
+1275 +                 assert owner._system_unobserved == {}
+1276 |                 assert registry.bundles() == ()
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> .claude\worktrees\p5-live-runtime-inputs\tests\unit\service\test_runtime_inputs.py:1291:21
+     |
+1289 |                 finally:
+1290 |                     await owner.reap()
+1291 |                     assert owner.physical_reaped and owner.disposal_ready
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1292 |
+1293 |         asyncio.run(scenario())
+     |
+help: Break down assertion into multiple parts
+     |
+1290 |                     await owner.reap()
+     -                     assert owner.physical_reaped and owner.disposal_ready
+1291 +                     assert owner.physical_reaped
+1292 +                     assert owner.disposal_ready
+1293 |
+     |
+
+Found 18 errors.
+[*] 9 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

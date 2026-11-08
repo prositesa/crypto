@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-TRUST10-2dda",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-TRUST10-2dda",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[lost]",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[copied]",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_external_commit_forces_full_replay_and_refuses_duplicate",
+  "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+  "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]"
+ ],
+ "before": {
+  "utc": "2026-11-08T02:52:27Z",
+  "head": "2ddaa656e0e879b3bf00194c06e35d6dac38d4a4",
+  "tree": "4cdaa1ddaff1e3f619feeed87eb1e960459a51e0",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "d9eb5ff4f8940e34619cb6a340ff0f87fa7b654a46f97e160c24ff6eb30ba261"
+ },
+ "after": {
+  "utc": "2026-11-08T02:53:45Z",
+  "head": "2ddaa656e0e879b3bf00194c06e35d6dac38d4a4",
+  "tree": "4cdaa1ddaff1e3f619feeed87eb1e960459a51e0",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "d9eb5ff4f8940e34619cb6a340ff0f87fa7b654a46f97e160c24ff6eb30ba261"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+  "RED PAPER-TRUST10-2dda: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,162 @@
+{
+  "grade": "READONLY_ORIGINAL_SOURCE_ABI_GAP_NOT_NATIVE_CAUSE_OR_NEW_BUG_CLAIM",
+  "base": "dbd674c91",
+  "scope": "Nonzero old position with genuine fullyclosed native obligations; no invented CLOSED fixture or new Domain/OMS grant.",
+  "original_nodes": {
+    "src/trader/execution/protection.py::_join": {
+      "line": 1654,
+      "ast_sha256": "184193f727b82c89b48dfa20eb7c670da47c83fbc27d78a4411566911c4cb93d",
+      "calls": [
+        "ProtectionEvidence",
+        "ReadObservation",
+        "VenueResult",
+        "_signed",
+        "protection_read",
+        "self._deadline",
+        "self._native_cover",
+        "self._now",
+        "self._position",
+        "self._reads.working_algos",
+        "self._reads.working_orders"
+      ]
+    },
+    "src/trader/execution/protection.py::_verify": {
+      "line": 1694,
+      "ast_sha256": "debb384500a1386370e8dc7a5b712859219696a4dadad2e188deaa37d11dfcc8",
+      "calls": [
+        "TradeReconcileEvidence",
+        "cover.alarms.append",
+        "cover.incidents.append",
+        "self._checkpoint",
+        "self._cleanup",
+        "self._emergency",
+        "self._join",
+        "self._lagging",
+        "self._replace_soon",
+        "self._retire",
+        "self._verify_close",
+        "str",
+        "trade_step"
+      ]
+    },
+    "src/trader/execution/protection.py::_verify_close": {
+      "line": 1968,
+      "ast_sha256": "b4586e94cd226c0afd778ba1df7296af6b9c3749945f23bc72d9c63e623a87ab",
+      "calls": [
+        "cover.incidents.append",
+        "self._checkpoint",
+        "self._cleanup",
+        "self._close_ended",
+        "self._deadline",
+        "self._now",
+        "self._position",
+        "self._reads.order_by_client_id",
+        "self._send_close"
+      ]
+    },
+    "src/trader/execution/protection.py::on_fills": {
+      "line": 2037,
+      "ast_sha256": "67f6f6a45d3ad94e8e0a1c54e6606a0aca6c2a1f7a3ee398e3b8ff99883ebea4",
+      "calls": [
+        "TradeFillEvidence",
+        "_merge",
+        "cover.incidents.append",
+        "self._checkpoint",
+        "self._lock",
+        "self._now",
+        "self._verify",
+        "self.cover",
+        "str",
+        "trade_step",
+        "tuple"
+      ]
+    },
+    "src/trader_domain/exec_machine.py::_trade_fills": {
+      "line": 2900,
+      "ast_sha256": "101e7ce9f143c2287d3af5883c5d6b694f1a9f5c50886ee944943cf1ee1e4c1f",
+      "calls": [
+        "Decimal",
+        "ValueError",
+        "_time",
+        "_trade_fill_batch",
+        "localcontext",
+        "replace",
+        "sorted",
+        "tuple",
+        "type"
+      ]
+    },
+    "src/trader_domain/exec_machine.py::_trade_flat": {
+      "line": 2949,
+      "ast_sha256": "e11f028441ba38524b36b294fe7a4d813b4d4f87ecc7da6d805be067274380e1",
+      "calls": [
+        "replace"
+      ]
+    },
+    "src/trader_domain/exec_machine.py::trade_step": {
+      "line": 3200,
+      "ast_sha256": "96ce79987c43d5f8f59679da0d75805e291f62b40f7ea9b213ce649ba72cdcfb",
+      "calls": [
+        "ValueError",
+        "_trade_command",
+        "_trade_fills",
+        "_trade_reconcile",
+        "_trade_timer",
+        "replace",
+        "type"
+      ]
+    },
+    "src/trader/sys/service/recon_runtime.py::capture_pass": {
+      "line": 2375,
+      "ast_sha256": "902d0ab43951cea0d5d1219e02383ffd0d395662c65ed63f2ac4a7a00c022f9b",
+      "calls": [
+        "NativeReconHeldError",
+        "_NativeCapturedPass",
+        "_scoped_local",
+        "asyncio.current_task",
+        "fill_receipts.append",
+        "receptions.append",
+        "recon._judge",
+        "recon._ordered_history",
+        "recon.fill_receipts",
+        "replace",
+        "self._account._held.get",
+        "self._account._last.get",
+        "self._capture_native_algo_children",
+        "self._check",
+        "self._desk_images",
+        "self._financial_frame",
+        "self._guard_work",
+        "self._prepare_native_projection",
+        "self._query_orders",
+        "sorted",
+        "tuple",
+        "type"
+      ]
+    },
+    "src/trader/sys/service/recon_runtime.py::_query_orders": {
+      "line": 2568,
+      "ast_sha256": "46f0a01398ea69d473f9d6f02cbe9627c078ec84ef507f29abf01fc4536e4a3d",
+      "calls": [
+        "DispatchRecord.from_body",
+        "NativeReconHeldError",
+        "ReconOrderData",
+        "compare",
+        "len",
+        "loads_strict",
+        "row.record_json.encode",
+        "tuple",
+        "updates.append"
+      ]
+    }
+  },
+  "observed_gaps": [
+    "Original _verify_close: actual own close query then actual _position. On genuine reportedzero it sets Cover.status FLAT, clearsclosing/owed, cleanup+checkpoint; there is no original trade_step call in that branch. _verify routes CLOSING/FLAT directly to _verify_close, before ordinary _join/trade_step.",
+    "Original on_fills uses original TradeFillEvidence. _trade_fills adds reduced_quantity and fill_ids but does not set CLOSED. _trade_flat can set CLOSED only under actual TradeReconcileEvidence; its CLOSED policy itself does not require reduced_quantity==filled_quantity. No policy rewrite is inferred.",
+    "Original Source _query_orders refuses nonPRIMARY selected records. Original _compare_order appends original selected query tuple even when same terminal state/quantity. A real SYSTEMclose native fullQuery therefore cannot be fabricated as PRIMARY.",
+    "Production TradeRow/TradeLegRow references are models, ownership reader and trade_wiring consumer; search found no actual native trade/trade_leg production writer. Generic Repository.insert(CLOSED DATA) is not acceptable positive authority."
+  ],
+  "required_disposition": "Root route/qualify actual original native trade-close and SYSTEM query/financialfill lineage supplier. Keep exact original semantics and no new GET/fakeVenuePosition/clock/retry or conservativeunit release. Author original-source causal controls before any existing producer remedy; current no native cause measured for these gaps.",
+  "continuation": "Continue approved actualSource/capturedread/cut/census/typedStore/onceCoverlock/FULL/marker/receipt wiring and meaningful actual empty-obligation/trueflat-origin path, keeping nonzero closure strict/held until real supplier qualifies. Do not claim fullnonzeroabsence/default/phase closure. Root fixes runtime_inputs/UIDPAPER disjoint.",
+  "source_wip": "Only new owned Store typed pending/ref validation and Protectionabsence lock additions currently uncommitted; both Ruff/format/mypy1 GREEN, no new native. Sourcewiring continues, not stopped at DATAfoundation."
+}

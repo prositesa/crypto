@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_cancelled_observer_revoke_retains_physical_read tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[instance_resume] tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[class_resume] tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_rechecks_original_method_and_startup_owner[startup_owner] tests/unit/service/test_runtime_inputs.py::test_actual_system_startup_missing_secondary_actor_uses_original_records_census
+.....                                                                    [100%]
+5 passed in 8.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T03:46:52.773482+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191664, "steps": {"snapshot": {"exit": 0, "seconds": 39.5, "tail": "{\"files\": 2504, \"directories\": 203, \"skipped\": 0}", "files": 2504, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 10.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 5}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN ROOTSYS-CAUSAL5-acfa: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED acfa25262 ROOTSYS-CAUSAL5-acfa

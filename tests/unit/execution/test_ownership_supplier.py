@@ -1366,3 +1366,82 @@ def test_actual_query_order_history_refuses_broken_physical_causal_rows(  # noqa
         with pytest.raises((RepositoryConflictError, AuditIntegrityError)):
             runtime.intents.ownership_snapshot(RiskBook.LIVE, financial)
         assert current.risk.durable.repository.financial_digest() == financial
+
+
+@pytest.mark.parametrize("action", ["OMS_SYSTEM_QUERY_ORDER_RECONCILED", "SYSTEM_ORDER_NOT_SENT"])
+def test_system_history_actions_require_original_writer_context(
+    tmp_path: Path, action: str
+) -> None:
+    """A complete donated after-image cannot grant its missing native audit context.
+
+    Unlike the original PRIMARY fixture, this refusal control borrows a real
+    registered Engine solely to construct its native request metadata. It never
+    reserves, sends, publishes a SYSTEM snapshot or claims a native positive.
+    """
+    from tests.unit.service.test_system_startup_recovery import (  # noqa: PLC0415
+        _native_system_actors,
+        _real_clock_risk,
+        _system_settings,
+    )
+    from tests.unit.store.test_system_order_snapshots import system_record  # noqa: PLC0415
+    from trader.store.journal_db import DbJournal  # noqa: PLC0415
+
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+        writer_owner = risk.runtime.core_writer
+
+        def physical(writer: WriterConnection) -> tuple[object, ...]:
+            assert writer is writer_owner._writer
+            assert writer_owner.audit_connection_is_owned(writer)
+            return (
+                AuditLog(writer, risk.runtime.clock).verify(),
+                tuple(writer.query('SELECT * FROM "order"')),
+                tuple(writer.query('SELECT * FROM "dispatch"')),
+                tuple(writer.query('SELECT * FROM "event_outbox"')),
+            )
+
+        async def snapshot() -> tuple[object, ...]:
+            return await asyncio.to_thread(
+                writer_owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+
+        async def scenario() -> None:
+            async with _native_system_actors(settings, risk) as actors:
+                record = system_record(actors.engine)
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                before = journal.initial_order(record)
+                after = OrderRow.model_validate(
+                    {
+                        **vars(before),
+                        "state": "UNKNOWN"
+                        if action == "OMS_SYSTEM_QUERY_ORDER_RECONCILED"
+                        else "REJECTED",
+                        "revision": before.revision + 1,
+                        "ts_utc_ns": before.ts_utc_ns + 1,
+                    },
+                    strict=True,
+                )
+                payload: JsonObject = {
+                    "table": "order",
+                    "key": [after.client_id],
+                    "after": plain_object(after),
+                    "effect_hash": effect_hash(after),
+                    "before_hash": effect_hash(before),
+                }
+                previous = {before.client_id: (before, 1, 1)}
+                database = await snapshot()
+                financial = risk.durable.repository.financial_snapshot()
+                with pytest.raises(RepositoryConflictError) as caught:
+                    execution_repository._ownership_order_projection(
+                        payload, action, before.book, 3, previous
+                    )
+                assert str(caught.value) == "OWNERSHIP_SYSTEM_NATIVE_CONTEXT_REQUIRED"
+                assert previous == {before.client_id: (before, 1, 1)}
+                assert await snapshot() == database
+                assert risk.durable.repository.financial_snapshot() == financial
+                assert not actors.engine._submitted
+                assert actors.owner._users == {}
+                assert actors.owner._system_unobserved == {}
+
+        asyncio.run(scenario())

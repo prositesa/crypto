@@ -46,18 +46,26 @@ from trader.store.repos.models import (
     TradeRow,
 )
 from trader.store.repos.native import intent_copy, model_copy
+from trader.store.repos.order_machine import decode_order
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
 from trader.store.repos.risk import append_pending, checked_record
 from trader_domain.canonical_json import loads_strict
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import OrderKind
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EvidenceSource,
+    LocalAction,
+    LocalEvidence,
     OrderEffect,
     OrderEvidence,
+    OrderRecord,
     OrderState,
     PendingOp,
+    apply_evidence,
 )
+from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode
 from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
 from trader_domain.risk_records import (
     JsonObject,
@@ -75,7 +83,7 @@ from trader_domain.risk_reservations import (
     mark_dispatched,
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
-from trader_domain.venue_models import VenueOrder
+from trader_domain.venue_models import VenueFill, VenueOrder
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
@@ -439,7 +447,7 @@ def _ownership_sent_projection(
         raise RepositoryConflictError("OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED")
 
 
-def _ownership_order_projection(
+def _ownership_order_projection(  # noqa: C901, PLR0912 -- Preserve the original PRIMARY branches beside the two closed SYSTEM routes.
     payload: JsonObject,
     action: str,
     book: RiskBook,
@@ -458,6 +466,8 @@ def _ownership_order_projection(
         "OMS_ORDER_FILLED",
         "OMS_ORDER_OUTCOME_STATE",
         "OMS_QUERY_ORDER_RECONCILED",
+        "OMS_SYSTEM_QUERY_ORDER_RECONCILED",
+        "SYSTEM_ORDER_NOT_SENT",
     }:
         raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED")
     after = payload.get("after")
@@ -486,6 +496,10 @@ def _ownership_order_projection(
         _ownership_sent_projection(payload, row, sequence, prior)
     elif action == "OMS_QUERY_ORDER_RECONCILED":
         _ownership_query_projection(writer, audit, payload, row, sequence, prior)
+    elif action == "OMS_SYSTEM_QUERY_ORDER_RECONCILED":
+        _ownership_system_query_projection(writer, audit, payload, row, sequence, prior)
+    elif action == "SYSTEM_ORDER_NOT_SENT":
+        _ownership_system_not_sent_projection(writer, audit, payload, row, sequence, prior)
     elif payload.get("key") != [row.client_id]:
         raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_KEY_CHANGED")
     anchor = sequence
@@ -812,6 +826,747 @@ def _ownership_query_projection(  # noqa: C901, PLR0912, PLR0915 -- Keep the com
         outbox(following, outcome, kinds[row.state])
 
 
+# These codecs describe historical SQL DATA. Neither format issues a native
+# Source context; V2 admission belongs to the original Engine/Task producer.
+_SYSTEM_OWNERSHIP_EVIDENCE: TypeAdapter[LocalEvidence | OrderEvidence] = TypeAdapter(
+    LocalEvidence | OrderEvidence
+)
+_SYSTEM_OWNERSHIP_EFFECTS = TypeAdapter(tuple[OrderEffect, ...])
+_SYSTEM_OWNERSHIP_FILL = TypeAdapter(VenueFill)
+_SYSTEM_OWNERSHIP_SHA256_LENGTH = 64
+_SYSTEM_OWNERSHIP_FORMATS = {
+    "SYSTEM_ORDER_SNAPSHOT": "trader.native-system-order.v1",
+    "SYSTEM_ORDER_SNAPSHOT_V2": "trader.native-system-order.v2",
+}
+
+type _SystemOwnershipSnapshot = tuple[
+    DispatchRecord,
+    OrderRecord,
+    OrderRecord,
+    LocalEvidence | OrderEvidence,
+    tuple[OrderEffect, ...],
+    JsonObject,
+]
+
+
+def _ownership_system_context(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    at: int,
+    component: str,
+    action: str | None = None,
+) -> JsonObject:
+    found = writer.query("SELECT action,book,actor,component FROM audit_log WHERE seq=?", (at,))
+    if (
+        type(at) is not int
+        or at <= 0
+        or len(found) != 1
+        or found[0][1:] != (row.book.value, "SYSTEM", component)
+        or type(found[0][0]) is not str
+        or (action is not None and found[0][0] != action)
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_AUDIT_OWNER_CHANGED")
+    return audit.payload(at)
+
+
+def _ownership_system_outbox(
+    writer: WriterConnection,
+    row: OrderRow,
+    at: int,
+    body: JsonObject,
+    kind: str,
+) -> None:
+    found = writer.query("SELECT seq FROM event_outbox WHERE audit_seq=?", (at,))
+    if len(found) != 1 or type(found[0][0]) is not int:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_OUTBOX_REQUIRED")
+    events = read_events(writer, after=found[0][0] - 1, limit=1)
+    if (
+        len(events) != 1
+        or events[0].sequence != found[0][0]
+        or events[0].audit_sequence != at
+        or events[0].kind != kind
+        or events[0].payload != body
+        or row.book is not RiskBook.LIVE
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_OUTBOX_CHANGED")
+
+
+def _ownership_system_row_matches(
+    row: OrderRow,
+    order: OrderRecord,
+    record: DispatchRecord,
+) -> bool:
+    return (
+        order.state is not None
+        and (row.client_id, row.intent_id, row.purpose, row.attempt)
+        == (order.client_id, record.key.intent_id, record.key.purpose.value, record.key.attempt)
+        and (row.book, row.venue_id, row.venue, row.symbol, row.family)
+        == (
+            order.scope.book,
+            order.scope.venue_id,
+            order.key.segment,
+            order.key.symbol,
+            order.family,
+        )
+        and row.qty == order.quantity
+        and row.state == order.state.value
+        and row.pending_op == order.pending_op.value
+        and row.cum_qty == order.cumulative_quantity
+        and row.order_id == order.order_id
+        and row.last_source == (None if order.last_source is None else order.last_source.value)
+        and row.last_exchange_T == order.last_exchange_ms
+        and row.er == order.expiry_reason_raw
+    )
+
+
+def _ownership_system_successor(
+    writer: WriterConnection | None,
+    audit: Audit | None,
+    payload: JsonObject,
+    row: OrderRow,
+    sequence: int,
+    prior: tuple[OrderRow, int, int] | None,
+    *,
+    not_sent: bool,
+) -> tuple[WriterConnection, Audit, OrderRow, int]:
+    if (
+        type(writer) is not WriterConnection
+        or type(audit) is not Audit
+        or audit.handle is not writer
+        or not writer.transaction_active
+        or prior is None
+        or type(sequence) is not int
+        or sequence <= 0
+        or audit.payload(sequence) != payload
+        or set(payload) != {"table", "key", "after", "effect_hash", "before_hash"}
+        or row.book is not RiskBook.LIVE
+        or row.origin != "SYSTEM"
+        or row.purpose == DispatchPurpose.PRIMARY.value
+        or row.reservation_id is not None
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NATIVE_CONTEXT_REQUIRED")
+    require_full(writer)
+    old, old_sequence, _ = prior
+    mutable = (
+        {"state", "revision", "ts_utc_ns"}
+        if not_sent
+        else {
+            "state",
+            "pending_op",
+            "cum_qty",
+            "order_id",
+            "last_source",
+            "last_exchange_T",
+            "er",
+            "revision",
+            "ts_utc_ns",
+            "avg_price",
+            "terminal_unfilled_qty",
+        }
+    )
+    if (
+        payload["key"] != [row.client_id]
+        or payload["before_hash"] != effect_hash(old)
+        or sequence <= old_sequence
+        or row.revision != old.revision + 1
+        or row.ts_utc_ns < old.ts_utc_ns
+        or any(
+            getattr(row, name) != getattr(old, name)
+            for name in OrderRow.model_fields
+            if name not in mutable
+        )
+        or row.qty is None
+        or row.qty <= 0
+        or row.cum_qty < old.cum_qty
+        or row.cum_qty > row.qty
+        or (old.order_id is not None and row.order_id != old.order_id)
+        or (
+            old.last_exchange_T is not None
+            and (row.last_exchange_T is None or row.last_exchange_T < old.last_exchange_T)
+        )
+        or row.er != old.er
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SUCCESSOR_CHANGED")
+    return writer, audit, old, old_sequence
+
+
+def _ownership_system_dispatch(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    encoded: object,
+) -> tuple[DispatchRecord, DispatchRow]:
+    if type(encoded) is not str:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_DISPATCH_DOCUMENT_REQUIRED")
+    record = DispatchRecord.from_body(loads_strict(encoded.encode("ascii")))
+    physical = load_row(writer, DispatchRow, (key_text(record.key),), audit.clock)
+    if (
+        canonical_json(record.body()) != encoded
+        or physical is None
+        or physical.record_json != encoded
+        or row.kind != OrderKind.ORDER.value
+        or record.kind is not OrderKind.ORDER
+        or record.origin is not GateOrigin.SYSTEM
+        or record.scope.book is not RiskBook.LIVE
+        or not record.reduce_only
+        or record.key.purpose is DispatchPurpose.PRIMARY
+        or record.quantity is None
+        or record.quantity <= 0
+        or record.side is None
+        or record.client_id is None
+        or record.trade_id is None
+        or (row.client_id, row.intent_id, row.purpose, row.attempt, row.side, row.qty)
+        != (
+            record.client_id,
+            record.key.intent_id,
+            record.key.purpose.value,
+            record.key.attempt,
+            record.side.value,
+            record.quantity,
+        )
+        or (row.book, row.venue_id, row.venue, row.symbol, row.family)
+        != (
+            record.scope.book,
+            record.scope.venue_id,
+            record.scope.segment,
+            record.instrument.symbol,
+            record.family,
+        )
+        or row.reduce_only is not True
+        or row.reservation_id is not None
+        or (
+            physical.client_id,
+            physical.intent_id,
+            physical.purpose,
+            physical.attempt,
+            physical.slice,
+            physical.origin,
+            physical.kind,
+            physical.side,
+            physical.qty,
+            physical.reduce_only,
+            physical.trade_id,
+        )
+        != (
+            record.client_id,
+            record.key.intent_id,
+            record.key.purpose.value,
+            record.key.attempt,
+            record.key.slice,
+            record.origin.value,
+            record.kind.value,
+            record.side.value,
+            record.quantity,
+            record.reduce_only,
+            record.trade_id,
+        )
+        or (physical.book, physical.venue_id, physical.venue, physical.symbol, physical.family)
+        != (
+            record.scope.book,
+            record.scope.venue_id,
+            record.scope.segment,
+            record.instrument.symbol,
+            record.family,
+        )
+        or physical.request_hash != record.request_hash
+        or physical.canonical_request != record.canonical_request.decode("ascii")
+        or physical.gate_request_sha256 != record.gate_request_sha256
+        or physical.tx2_boot_id != record.tx2_boot_id
+        or physical.horizon_local_ns != record.horizon_local_ns
+        or physical.recv_window_ms != record.recv_window_ms
+        or physical.journal_source != record.journal_source
+        or physical.safety_exit != record.safety_exit
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NATIVE_DISPATCH_CHANGED")
+    wire = decode(WriteRequest, record.canonical_request)
+    if (
+        wire.venue is not record.scope.venue_id
+        or wire.client_id != record.client_id
+        or wire.intent_id != record.key.intent_id
+        or wire.params.get("side") != record.side.value
+        or wire.params.get("quantity") != decimal_text(record.quantity)
+        or wire.params.get("reduceOnly") != "true"
+        or wire.envelope is None
+        or wire.envelope.origin is not GateOrigin.SYSTEM
+        or wire.envelope.effect is not GateEffect.RISK_REDUCING
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_REQUEST_CHANGED")
+    return record, physical
+
+
+def _ownership_system_snapshot(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    at: int,
+    stage: str,
+) -> _SystemOwnershipSnapshot:
+    body = _ownership_system_context(writer, audit, row, at, "execution.system_orders")
+    metadata = writer.query("SELECT action,input_ref FROM audit_log WHERE seq=?", (at,))
+    if (
+        len(metadata) != 1
+        or metadata[0][0] not in _SYSTEM_OWNERSHIP_FORMATS
+        or set(body) != {"format", "dispatch", "before", "after", "stage", "evidence", "effects"}
+        or body["format"] != _SYSTEM_OWNERSHIP_FORMATS[metadata[0][0]]
+        or stage not in {"QUERY", "NOT_SENT"}
+        or body["stage"] != stage
+        or type(body["before"]) is not str
+        or type(body["after"]) is not str
+        or type(body["evidence"]) is not str
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_SHAPE_CHANGED")
+    record, _physical = _ownership_system_dispatch(writer, audit, row, body["dispatch"])
+    if metadata[0][1] != record.request_hash:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_DISPATCH_CHANGED")
+    before, after = decode_order(body["before"]), decode_order(body["after"])
+    evidence = _SYSTEM_OWNERSHIP_EVIDENCE.validate_json(body["evidence"], strict=True)
+    # Exact Pydantic evidence/effect bytes are kept separately from the journal's
+    # canonical Decimal text. Equal typed values need not have equal raw lexemes.
+    if (
+        canonical_json(
+            loads_strict(_SYSTEM_OWNERSHIP_EVIDENCE.dump_json(evidence, warnings="error"))
+        )
+        != body["evidence"]
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_EVIDENCE_CHANGED")
+    if (
+        (stage == "QUERY" and type(evidence) is not OrderEvidence)
+        or (
+            stage == "NOT_SENT"
+            and (type(evidence) is not LocalEvidence or evidence.action is not LocalAction.NOT_SENT)
+        )
+        or any(
+            (order.scope, order.key, order.family, order.client_id, order.quantity)
+            != (record.scope, record.instrument, record.family, record.client_id, record.quantity)
+            for order in (before, after)
+        )
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_CAUSE_CHANGED")
+    expected, effects = apply_evidence(before, evidence)
+    if after != expected or body["effects"] != loads_strict(
+        _SYSTEM_OWNERSHIP_EFFECTS.dump_json(effects, warnings="error")
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_REDUCER_CHANGED")
+    # This is the immediate predecessor in the original per-request audit chain,
+    # not a choice of a newest venue result or a donated row as authority.
+    previous = writer.query(
+        "SELECT seq FROM audit_log WHERE action IN (?,?) AND input_ref=? AND seq<? "
+        "ORDER BY seq DESC LIMIT 1",
+        ("SYSTEM_ORDER_SNAPSHOT", "SYSTEM_ORDER_SNAPSHOT_V2", record.request_hash, at),
+    )
+    if len(previous) != 1 or type(previous[0][0]) is not int:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_PREDECESSOR_REQUIRED")
+    prior_body = _ownership_system_context(
+        writer, audit, row, previous[0][0], "execution.system_orders"
+    )
+    previous_metadata = writer.query(
+        "SELECT action,input_ref FROM audit_log WHERE seq=?", (previous[0][0],)
+    )
+    if (
+        set(prior_body) != set(body)
+        or len(previous_metadata) != 1
+        or previous_metadata[0][0] not in _SYSTEM_OWNERSHIP_FORMATS
+        or previous_metadata[0][1] != record.request_hash
+        or prior_body["format"] != _SYSTEM_OWNERSHIP_FORMATS[previous_metadata[0][0]]
+        or prior_body["format"] != body["format"]
+        or type(prior_body["stage"]) is not str
+        or prior_body["stage"] not in {"CREATED", "CLAIMED", "NOT_SENT", "QUERY"}
+        or prior_body["dispatch"] != body["dispatch"]
+        or prior_body["after"] != body["before"]
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_SNAPSHOT_PREDECESSOR_CHANGED")
+    _ownership_system_outbox(writer, row, previous[0][0], prior_body, previous_metadata[0][0])
+    _ownership_system_outbox(writer, row, at, body, metadata[0][0])
+    return record, before, after, evidence, effects, body
+
+
+def _ownership_system_note(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    old: OrderRow,
+    at: int,
+    snapshot_data: _SystemOwnershipSnapshot,
+) -> OrderEventRow:
+    record, before, after, evidence, _, _ = snapshot_data
+    if type(evidence) is not OrderEvidence:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NOTE_EVIDENCE_REQUIRED")
+    note = _ownership_system_context(
+        writer, audit, row, at, "execution.db_journal", "DISPATCH_EVIDENCE"
+    )
+    if (
+        set(note) != {"table", "after", "effect_hash"}
+        or note["table"] != "order_event"
+        or type(note["after"]) is not dict
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NOTE_SHAPE_CHANGED")
+    event = OrderEventRow.model_validate_json(canonical_json(note["after"]), strict=True)
+    encoded = note_payload(record.key, evidence)
+    document = loads_strict(encoded)
+    snapshot = None if evidence.result is None else evidence.result.snapshot
+    if (
+        plain_object(event) != note["after"]
+        or effect_hash(event) != note["effect_hash"]
+        or load_row(writer, OrderEventRow, (event.event_id,), audit.clock) != event
+        or writer.query("SELECT audit_seq FROM order_event WHERE event_id=?", (event.event_id,))
+        != [(at,)]
+        or event.evidence_json != encoded.decode("ascii")
+        or event.evidence_hash != content_hash(document)
+        or event.event_id != content_hash({"dk": key_text(record.key), "evidence": document})
+        or event.dispatch_key != key_text(record.key)
+        or event.client_id != row.client_id
+        or event.source != EvidenceSource.QUERY.value
+        or event.event_kind != "OrderEvidence"
+        or (event.book, event.venue_id, event.venue, event.symbol)
+        != (row.book, row.venue_id, row.venue, row.symbol)
+        or evidence.source is not EvidenceSource.QUERY
+        or evidence.event is not None
+        or evidence.scope != record.scope
+        or evidence.key != record.instrument
+        or evidence.family != record.family
+        or evidence.client_id != row.client_id
+        or type(snapshot) is not VenueOrder
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_PHYSICAL_NOTE_CHANGED")
+    if (
+        snapshot.scope != record.scope
+        or snapshot.key != record.instrument
+        or snapshot.family != record.family
+        or snapshot.side is not record.side
+        or snapshot.quantity != record.quantity
+        or snapshot.reduce_only is not True
+        or (snapshot.client_id is not None and snapshot.client_id != row.client_id)
+        or (snapshot.client_id is None and before.order_id != snapshot.order_id)
+        or (after.order_id is not None and after.order_id != snapshot.order_id)
+        or row.avg_price
+        != (old.avg_price if snapshot.average_price is None else snapshot.average_price)
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NATIVE_ORDER_CHANGED")
+    return event
+
+
+def _ownership_system_fills(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    payload: JsonObject,
+    event: OrderEventRow,
+    fills: list[tuple[int, JsonObject]],
+    snapshot: _SystemOwnershipSnapshot,
+) -> None:
+    record, before, _after, _evidence, effects, _body = snapshot
+    quantity = Fraction(0)
+    seen: set[tuple[str, ...]] = set()
+    rendered = [
+        {"kind": effect.kind.value, "quantity": plain(effect.quantity)} for effect in effects
+    ]
+    for at, body in fills:
+        if (
+            set(body)
+            != {
+                "table",
+                "key",
+                "after",
+                "effect_hash",
+                "dispatch_key",
+                "effects",
+                "order",
+                "query_event_id",
+                "query_evidence_json",
+                "reception",
+            }
+            or type(body["after"]) is not dict
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_FILL_SHAPE_CHANGED")
+        fill = FillRow.model_validate_json(canonical_json(body["after"]), strict=True)
+        key = (fill.venue_id.value, fill.venue.value, fill.symbol, fill.trade_id)
+        if (
+            body["table"] != "fill"
+            or body["key"] != list(key)
+            or key in seen
+            or plain_object(fill) != body["after"]
+            or effect_hash(fill) != body["effect_hash"]
+            or load_row(writer, FillRow, key, audit.clock) != fill
+            or writer.query(
+                "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                "AND symbol=? AND trade_id=?",
+                key,
+            )
+            != [(at,)]
+            or (fill.book, fill.venue_id, fill.venue, fill.symbol, fill.client_id, fill.order_id)
+            != (row.book, row.venue_id, row.venue, row.symbol, row.client_id, row.order_id)
+            or fill.qty <= 0
+            or fill.ownership != Ownership.OWN.value
+            or fill.trade_ref != record.trade_id
+            or record.side is None
+            or fill.side != record.side.value
+            or body["dispatch_key"] != event.dispatch_key
+            or body["query_event_id"] != event.event_id
+            or body["query_evidence_json"] != event.evidence_json
+            or body["order"] != payload
+            or body["effects"] != rendered
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_FILL_CAUSE_CHANGED")
+        receipt = body["reception"]
+        if type(receipt) is not dict or set(receipt) != {
+            "format",
+            "book",
+            "venue_id",
+            "segment",
+            "boot_id",
+            "received_mono_ns",
+            "result_sha256",
+            "fill_json",
+        }:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_RECEPTION_SHAPE_CHANGED")
+        digest, mono, fill_json = (
+            receipt["result_sha256"],
+            receipt["received_mono_ns"],
+            receipt["fill_json"],
+        )
+        if (
+            receipt["format"] != "trader.native-query-fill-observation.v1"
+            or (receipt["book"], receipt["venue_id"], receipt["segment"], receipt["boot_id"])
+            != (row.book.value, row.venue_id.value, row.venue.value, record.tx2_boot_id)
+            or type(mono) is not int
+            or not 0 <= mono <= MAX_SQL_INT
+            or type(digest) is not str
+            or len(digest) != _SYSTEM_OWNERSHIP_SHA256_LENGTH
+            or any(c not in "0123456789abcdef" for c in digest)
+            or type(fill_json) is not str
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_RECEPTION_IDENTITY_CHANGED")
+        captured = _SYSTEM_OWNERSHIP_FILL.validate_json(fill_json, strict=True)
+        if canonical_json(
+            loads_strict(_SYSTEM_OWNERSHIP_FILL.dump_json(captured, warnings="error"))
+        ) != fill_json or (
+            captured.scope.book,
+            captured.scope.venue_id,
+            captured.key.segment,
+            captured.key.symbol,
+            captured.trade_id,
+            captured.order_id,
+            captured.client_id,
+            captured.side.value,
+            captured.quantity,
+            captured.price,
+            captured.commission,
+            captured.commission_asset,
+            captured.realized_pnl,
+            captured.event_time_ms,
+            captured.ownership.value,
+        ) != (
+            fill.book,
+            fill.venue_id,
+            fill.venue,
+            fill.symbol,
+            fill.trade_id,
+            fill.order_id,
+            fill.client_id,
+            fill.side,
+            fill.qty,
+            fill.price,
+            fill.commission,
+            fill.commission_asset,
+            fill.realized_pnl,
+            fill.event_time_ms,
+            fill.ownership,
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_RECEPTION_FILL_CHANGED")
+        _ownership_system_outbox(
+            writer, row, at, body, "ORDER_FILLED" if row.state == "FILLED" else "ORDER_PARTIAL_FILL"
+        )
+        quantity += Fraction(fill.qty)
+        seen.add(key)
+    if quantity != Fraction(row.cum_qty) - Fraction(before.cumulative_quantity):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_FILL_DELTA_CHANGED")
+
+
+def _ownership_system_dispatch_outcome(
+    writer: WriterConnection,
+    audit: Audit,
+    row: OrderRow,
+    record: DispatchRecord,
+    *,
+    note_sequence: int,
+    following: int,
+    evidence: OrderEvidence,
+) -> None:
+    references = writer.query("SELECT audit_seq FROM dispatch WHERE dk=?", (key_text(record.key),))
+    physical = load_row(writer, DispatchRow, (key_text(record.key),), audit.clock)
+    if physical is None or len(references) != 1 or type(references[0][0]) is not int:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_DISPATCH_OUTCOME_REQUIRED")
+    at = references[0][0]
+    if row.state not in {"FILLED", "CANCELED", "REJECTED", "EXPIRED"}:
+        # UNKNOWN/nonterminal never invents a close. An earlier genuine outcome
+        # is not re-opened by a later uncertain query.
+        if at == following:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_UNEXPECTED_DISPATCH_OUTCOME")
+        return
+    if physical.state != "OUTCOME" or not (at == following or at < note_sequence):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_DISPATCH_OUTCOME_REQUIRED")
+    body = _ownership_system_context(
+        writer, audit, row, at, "execution.db_journal", "DISPATCH_OUTCOME"
+    )
+    if (
+        set(body) != {"table", "key", "after", "effect_hash", "exchange_outcome"}
+        or body["table"] != "dispatch"
+        or body["key"] != key_text(record.key)
+        or body["after"] != plain_object(physical)
+        or body["effect_hash"] != effect_hash(physical)
+        or body["exchange_outcome"] is not None
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_DISPATCH_OUTCOME_CHANGED")
+    if at == following:
+        result = evidence.result
+        expected_class = (
+            None if row.state == "FILLED" or result is None else result.outcome.outcome_class.value
+        )
+        if physical.outcome_class != expected_class or physical.exchange_id != row.order_id:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_DISPATCH_OUTCOME_CAUSE_CHANGED")
+
+
+def _ownership_system_query_projection(
+    writer: WriterConnection | None,
+    audit: Audit | None,
+    payload: JsonObject,
+    row: OrderRow,
+    sequence: int,
+    prior: tuple[OrderRow, int, int] | None,
+) -> None:
+    writer, audit, old, old_sequence = _ownership_system_successor(
+        writer, audit, payload, row, sequence, prior, not_sent=False
+    )
+    if (
+        _ownership_system_context(
+            writer,
+            audit,
+            row,
+            sequence,
+            "execution.oms.system_query",
+            "OMS_SYSTEM_QUERY_ORDER_RECONCILED",
+        )
+        != payload
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_PAYLOAD_CHANGED")
+    snapshot = _ownership_system_snapshot(writer, audit, row, sequence + 1, "QUERY")
+    record, before, after, evidence, effects, _ = snapshot
+    if (
+        type(evidence) is not OrderEvidence
+        or not _ownership_system_row_matches(old, before, record)
+        or not _ownership_system_row_matches(row, after, record)
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_ROW_CHANGED")
+    if row.qty is None:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_TERMINAL_QUANTITY_CHANGED")
+    if (
+        row.state not in {"FILLED", "CANCELED", "REJECTED", "EXPIRED"}
+        and row.terminal_unfilled_qty != old.terminal_unfilled_qty
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_TERMINAL_QUANTITY_CHANGED")
+    if row.state in {"FILLED", "CANCELED", "REJECTED", "EXPIRED"} and Fraction(
+        -1 if row.terminal_unfilled_qty is None else row.terminal_unfilled_qty
+    ) != Fraction(row.qty) - Fraction(row.cum_qty):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_TERMINAL_QUANTITY_CHANGED")
+    cursor, fills = sequence - 1, []
+    while cursor > old_sequence:
+        if writer.query("SELECT action FROM audit_log WHERE seq=?", (cursor,)) != [
+            ("OMS_SYSTEM_QUERY_FILL_RECORDED",)
+        ]:
+            break
+        fills.append(
+            (
+                cursor,
+                _ownership_system_context(
+                    writer,
+                    audit,
+                    row,
+                    cursor,
+                    "execution.oms.system_query",
+                    "OMS_SYSTEM_QUERY_FILL_RECORDED",
+                ),
+            )
+        )
+        cursor -= 1
+    if cursor <= old_sequence:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_NOTE_REQUIRED")
+    event = _ownership_system_note(writer, audit, row, old, cursor, snapshot)
+    _ownership_system_fills(writer, audit, row, payload, event, fills, snapshot)
+    rendered = [
+        {"kind": effect.kind.value, "quantity": plain(effect.quantity)} for effect in effects
+    ]
+    retained = _ownership_system_context(
+        writer, audit, row, sequence + 2, "execution.oms.system_query", "OMS_SYSTEM_QUERY_EFFECTS"
+    )
+    if (
+        set(retained) != {"dispatch_key", "cause_event_id", "effects", "order"}
+        or retained["dispatch_key"] != event.dispatch_key
+        or retained["cause_event_id"] != event.event_id
+        or retained["effects"] != rendered
+        or retained["order"] != payload
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_RETAINED_EFFECTS_CHANGED")
+    _ownership_system_outbox(writer, row, sequence + 2, retained, "SYSTEM_ORDER_EFFECTS")
+    _ownership_system_dispatch_outcome(
+        writer, audit, row, record, note_sequence=cursor, following=sequence + 3, evidence=evidence
+    )
+
+
+def _ownership_system_not_sent_projection(
+    writer: WriterConnection | None,
+    audit: Audit | None,
+    payload: JsonObject,
+    row: OrderRow,
+    sequence: int,
+    prior: tuple[OrderRow, int, int] | None,
+) -> None:
+    writer, audit, old, old_sequence = _ownership_system_successor(
+        writer, audit, payload, row, sequence, prior, not_sent=True
+    )
+    if (
+        _ownership_system_context(
+            writer, audit, row, sequence, "execution.system_orders", "SYSTEM_ORDER_NOT_SENT"
+        )
+        != payload
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NOT_SENT_PAYLOAD_CHANGED")
+    record, before, after, evidence, _, _ = _ownership_system_snapshot(
+        writer, audit, row, sequence + 1, "NOT_SENT"
+    )
+    if (
+        type(evidence) is not LocalEvidence
+        or evidence.action is not LocalAction.NOT_SENT
+        or before.state is not OrderState.CREATED
+        or after.state is not OrderState.REJECTED
+        or old.state != "CREATED"
+        or row.state != "REJECTED"
+        or old.cum_qty != 0
+        or row.cum_qty != 0
+        or not _ownership_system_row_matches(old, before, record)
+        or not _ownership_system_row_matches(row, after, record)
+        or sequence - 1 <= old_sequence
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NOT_SENT_STATE_CHANGED")
+    body = _ownership_system_context(
+        writer, audit, row, sequence - 1, "execution.db_journal", "DISPATCH_NOT_SENT"
+    )
+    physical = load_row(writer, DispatchRow, (key_text(record.key),), audit.clock)
+    if (
+        physical is None
+        or physical.state != "NOT_SENT"
+        or writer.query("SELECT audit_seq FROM dispatch WHERE dk=?", (key_text(record.key),))
+        != [(sequence - 1,)]
+        or set(body) != {"table", "key", "after", "effect_hash", "exchange_outcome"}
+        or body["table"] != "dispatch"
+        or body["key"] != key_text(record.key)
+        or body["after"] != plain_object(physical)
+        or body["effect_hash"] != effect_hash(physical)
+        or body["exchange_outcome"] is not None
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_NOT_SENT_DISPATCH_CHANGED")
+
+
 @dataclass(frozen=True, slots=True)
 class _OwnershipHistory:
     """The book's order/position audit projection as of one verified audit head."""
@@ -970,7 +1725,11 @@ def _ownership_history(  # noqa: C901, PLR0912, PLR0915 -- One original incremen
         if payload.get("table") == "order":
             if type(action) is not str:
                 raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED")
-            if action == "OMS_QUERY_ORDER_RECONCILED":
+            if action in {
+                "OMS_QUERY_ORDER_RECONCILED",
+                "OMS_SYSTEM_QUERY_ORDER_RECONCILED",
+                "SYSTEM_ORDER_NOT_SENT",
+            }:
                 _ownership_order_projection(
                     payload, action, book, sequence, projections, writer=writer, audit=audit
                 )

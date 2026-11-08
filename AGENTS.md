@@ -574,6 +574,8 @@ they stay where Claude Code keeps them and on claude.ai.
   for scopes that must never be reached; never erase durable scopes or fabricate a healthy result.
   Verify every required supplier is an actual ancestor with matching consumed bytes; a recorded
   source review or handoff does not prove that its repair reached the running pipeline.
+  Read a discriminator's declared type before accessing enum.value; a string Literal is already
+  its stored value. Give a captured snapshot bundle and its decoded venue snapshot distinct names.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

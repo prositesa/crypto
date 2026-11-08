@@ -497,6 +497,7 @@ they stay where Claude Code keeps them and on claude.ai.
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
   Consumer import is not the defining boundary: import a reference already frozen by the defining module. A replacement made before the first consumer import must not authenticate itself on both sides. Inventory every newly consumed closed call, reuse existing original censuses, and freeze only missing originals at their defining completion; test actual owners, no donated callback, and healthy access after restoration.
+  A trusted module address is not tuple/callback issuance. Require the original concrete canonical capsule and completed-instance registry before effects; reject donated tuples and equal copied capsules before invoking their callbacks. Read immutable capsule cells through the original builtin rather than a replaceable dispatch method.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

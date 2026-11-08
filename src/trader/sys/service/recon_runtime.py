@@ -35,6 +35,8 @@ from trader.execution.protection import (
     _NativeReconAlgoChainPreparation,
     _NativeReconAlgoGroupPreparation,
     _NativeReconAlgoPreparation,
+    _NativeReconClosePreparation,
+    _NativeReconHeldCover,
     system_envelope,
 )
 from trader.recon.recon import Recon, ReconKeys, _scoped_local
@@ -68,6 +70,10 @@ from trader.store.repos.recon_runtime import (
     NativeQueryFillReception,
     NativeReconInventory,
     NativeReconRepository,
+    NativeTradeCloseData,
+    NativeTradeClosePending,
+    NativeTradeCloseSourceRead,
+    _native_trade_close_data_bytes,
     _query_reception_digest,
     encode_local_state,
 )
@@ -98,9 +104,12 @@ from trader_domain.exec_machine import (
     EvidenceSource,
     OrderState,
     PendingOp,
+    ProtectionEvidence,
+    ReadObservation,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
+    TradeReconcileEvidence,
     TradeRecord,
     TradeState,
     apply_algo_evidence,
@@ -191,6 +200,10 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._query_fill_reception_pending,
     NativeReconRepository._position_absences_pending,
     NativeReconRepository._position_absence_proofs_pending,
+    NativeReconRepository._trade_close_source_pending,
+    NativeReconRepository._trade_close_checkpoint_pending,
+    NativeReconRepository._trade_close_pending_owned,
+    NativeReconRepository._trade_close_prepared_references_pending,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 _NATIVE_WRITER_CALL = WriterThread.call
@@ -222,7 +235,17 @@ _NATIVE_ABSENCE_DESK_OPERATIONS = (
     ProtectionDesk._abort_native_recon_absence,
     ProtectionDesk._retire_native_recon_absence,
 )
+_NATIVE_CLOSE_DESK_OPERATIONS = (
+    ProtectionDesk._native_close_parent,
+    ProtectionDesk._prepare_native_recon_close,
+    ProtectionDesk._native_close_owned,
+    ProtectionDesk._check_native_recon_close,
+    ProtectionDesk._install_native_recon_close,
+    ProtectionDesk._abort_native_recon_close,
+    ProtectionDesk._retire_native_recon_close,
+)
 _NATIVE_PREPARED_READ_BYTES = _recon_bytes
+_NATIVE_CLOSE_DATA_BYTES = _native_trade_close_data_bytes
 
 
 _NATIVE_RECON_READ_METHODS = (
@@ -306,6 +329,7 @@ class _NativeLocalResult:
     covers: tuple[NativeProtectionSnapshot, ...]
     local: ReconLocalState
     algo_pending: tuple[NativeAlgoPending, ...] = ()
+    close_pending: tuple[NativeTradeClosePending, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -356,6 +380,7 @@ class _NativeCapturedPass:
     algos: tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...] = ()
     chains: tuple[_NativeCapturedAlgoChain, ...] = ()
     absences: tuple[_NativePositionAbsence, ...] = ()
+    closes: tuple[_NativeCloseContext, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -409,6 +434,23 @@ class _NativePositionAbsence:
     previous: PositionAbsenceProof | None
 
 
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativeCloseContext:
+    """Original Source pass references; an equal DATA object grants nothing."""
+
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    observation: _NativeLocalObservation
+    read: ReadSet
+    clock_cut: _NativeClockCut
+    projection: _NativeProjectionCapture
+    desk: ProtectionDesk
+    cover: Cover
+    position_packet: CapturedRead[tuple[VenuePosition, ...]]
+    position: VenuePosition
+    evidence: TradeReconcileEvidence
+
+
 @dataclass(slots=True, eq=False)
 class _NativePhysicalPass:
     """Strong physical ownership, not an observer-success or readiness receipt."""
@@ -430,6 +472,9 @@ class _NativePhysicalPass:
     ] = ()
     algo_keys: tuple[str, ...] = ()
     absence_guards: tuple[_NativeReconAbsencePreparation, ...] = ()
+    closes: tuple[_NativeReconClosePreparation, ...] = ()
+    close_keys: tuple[str, ...] = ()
+    close_proofs: tuple[NativeTradeClosePending, ...] = ()
     installed: _NativeInstalledPass | None = None
 
 
@@ -557,6 +602,7 @@ class NativeLocalStateSource:
         self._issued_cover_restores: WeakSet[_NativeCoverRestoreBatch] = WeakSet()
         self._issued_algo_children: WeakSet[_NativeCapturedAlgoChild] = WeakSet()
         self._issued_position_absences: WeakSet[_NativePositionAbsence] = WeakSet()
+        self._issued_close_contexts: WeakSet[_NativeCloseContext] = WeakSet()
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -713,6 +759,13 @@ class NativeLocalStateSource:
                     _SOURCE_ORIGINAL_VALIDATE_POSITION_ABSENCES,
                     _SOURCE_ORIGINAL_CLOSED_POSITION_OBLIGATIONS,
                     _SOURCE_ORIGINAL_VALIDATE_ABSENCE_COMMIT,
+                    _SOURCE_ORIGINAL_CAPTURE_CLOSE_CONTEXTS,
+                    _SOURCE_ORIGINAL_VALIDATE_CLOSE_CAPTURES,
+                    _SOURCE_ORIGINAL_VALIDATE_CLOSE_CONTEXT,
+                    _SOURCE_ORIGINAL_VALIDATE_CLOSE_COMMIT,
+                    _SOURCE_ORIGINAL_PREPARE_CLOSE_DATA,
+                    _SOURCE_ORIGINAL_CHECK_CLOSE_PREPARATIONS,
+                    _SOURCE_ORIGINAL_REQUIRE_CLOSED_COVER_PROOF,
                 )
             )
         ):
@@ -952,6 +1005,7 @@ class NativeLocalStateSource:
             *_NATIVE_ALGO_GROUP_DESK_OPERATIONS,
             *_NATIVE_ALGO_CHAIN_DESK_OPERATIONS,
             *_NATIVE_ABSENCE_DESK_OPERATIONS,
+            *_NATIVE_CLOSE_DESK_OPERATIONS,
         ):
             if not native_method_matches(
                 getattr(desk, group_original.__name__), desk, group_original
@@ -1579,6 +1633,7 @@ class NativeLocalStateSource:
         seen: set[str] = set()
         for snapshot in census.covers:
             cover = _COVER_CODEC.validate_json(snapshot.image, strict=True)
+            self._require_native_closed_cover_proof(census, snapshot, cover)
             trade = cover.trade
             desk = self._desks.get(trade.scope)
             if (
@@ -1797,6 +1852,25 @@ class NativeLocalStateSource:
             for current_lock in reversed(acquired):
                 current_lock.release()
 
+    def _require_native_closed_cover_proof(
+        self, census: NativeLocalCensus, snapshot: NativeProtectionSnapshot, cover: Cover
+    ) -> None:
+        if cover.trade.state is not TradeState.CLOSED:
+            return
+        proofs = tuple(
+            item for item in census.close_pending
+            if item.data.image.trade_id == snapshot.trade_id
+            and item.data.image.intent_id == snapshot.intent_id
+            and item.data.image.boot_id == snapshot.boot_id
+            and item.data.image.image == snapshot.image
+            and item.data.source.financial_after_sha256 == snapshot.financial_sha256
+            and item.data.after == cover.trade
+            and item.data.source.book is self._book
+            and item.data.source.venue_id is self._venue
+        )
+        if len(proofs) != 1:
+            raise NativeReconHeldError("RECON_NATIVE_CLOSED_COVER_PROOF_REQUIRED")
+
     def _native_cover_projection(
         self, census: NativeLocalCensus
     ) -> tuple[tuple[TradeRecord, ...], tuple[AlgoRecord, ...]]:
@@ -1821,6 +1895,7 @@ class NativeLocalStateSource:
             ):
                 raise NativeReconHeldError("RECON_NATIVE_RESTORED_PROJECTION_REQUIRED")
             self._check_desk(bound=True, desk=desk)
+            self._require_native_closed_cover_proof(census, snapshot, actual)
             trades.append(actual.trade)
             algos.extend(actual.retired)
             if actual.algo is not None:
@@ -2257,6 +2332,7 @@ class NativeLocalStateSource:
             root = self._repository._root
             covers: tuple[NativeProtectionSnapshot, ...] = ()
             algo_pending: tuple[NativeAlgoPending, ...] = ()
+            close_pending: tuple[NativeTradeClosePending, ...] = ()
             cover_trades: tuple[TradeRecord, ...] = ()
             cover_algos: tuple[AlgoRecord, ...] = ()
             if owned:
@@ -2266,6 +2342,7 @@ class NativeLocalStateSource:
                 inventory, checkpoint = census.inventory, census.checkpoint
                 covers = census.covers
                 algo_pending = census.algo_pending
+                close_pending = census.close_pending
                 cover_trades, cover_algos = self._native_cover_projection(census)
             else:
                 inventory = self._native.inventory(
@@ -2405,6 +2482,7 @@ class NativeLocalStateSource:
                     covers,
                     local,
                     algo_pending,
+                    close_pending,
                 )
             return local
 
@@ -2511,6 +2589,9 @@ class NativeLocalStateSource:
         absences = self._capture_native_position_absences(
             observation, read, clock_cut, projection, guards, task
         )
+        closes = self._capture_native_close_contexts(
+            observation, read, clock_cut, projection, guards, task
+        )
         self._captured_pass = _NativeCapturedPass(
             self,
             observation,
@@ -2532,7 +2613,347 @@ class NativeLocalStateSource:
             parent_refs,
             child_chains,
             absences,
+            closes,
         )
+
+    def _capture_native_close_contexts(
+        self,
+        observation: _NativeLocalObservation,
+        read: ReadSet,
+        clock_cut: _NativeClockCut,
+        projection: _NativeProjectionCapture | None,
+        guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...],
+        task: asyncio.Task[object],
+    ) -> tuple[_NativeCloseContext, ...]:
+        if not read.full:
+            return ()
+        if (
+            projection is None
+            or task is not asyncio.current_task()
+            or observation.task is not task
+            or observation.physical.source is not self
+            or clock_cut.source is not self
+            or clock_cut.task is not task
+            or clock_cut.utc_ns != read.as_of_utc_ns
+            or read.boot_id != self._boot_id
+        ):
+            raise NativeReconHeldError("RECON_CLOSE_ACTUAL_PASS_REQUIRED")
+        issued: list[_NativeCloseContext] = []
+        for scope, desk in self._owned_desks:
+            packet = read.segment(scope)
+            if (
+                packet is None
+                or packet.positions is None
+                or packet.positions.result.snapshot is None
+            ):
+                continue
+            for cover in desk.covers():
+                trade = cover.trade
+                # This first producer supports the original closable states.
+                # PENDING_ENTRY needs its genuine terminal PRIMARY QUERY and
+                # new fills need their original financial publisher, not aliases.
+                if (
+                    trade.state not in {TradeState.CLOSING, TradeState.UNKNOWN}
+                    or trade.open_quantity != 0
+                ):
+                    continue
+                positions = tuple(
+                    row for row in packet.positions.result.snapshot if row.key == trade.key
+                )
+                if len(positions) != 1 or positions[0].signed_quantity != 0:
+                    continue  # Missing/ambiguous positions never become zero.
+                if (
+                    positions[0].scope != scope
+                    or positions[0].family is not trade.family
+                    or not packet.positions.complete
+                    or not packet.positions.result.outcome.data_trustworthy
+                    or packet.orders is None
+                    or packet.algos is None
+                    or packet.fills is None
+                    or any(
+                        not row.complete
+                        or not row.result.outcome.data_trustworthy
+                        or row.result.snapshot is None
+                        for row in (packet.orders, packet.algos, packet.fills)
+                    )
+                    or any(
+                        work.queued or work.active or work.uncertain or work.faulted
+                        for _, work in guards
+                    )
+                ):
+                    raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_COMPLETE_READ_REQUIRED")
+                orders, algos, fills = (
+                    packet.orders.result.snapshot,
+                    packet.algos.result.snapshot,
+                    packet.fills.result.snapshot,
+                )
+                if orders is None or algos is None or fills is None:
+                    raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_COMPLETE_READ_REQUIRED")
+                selected_orders = tuple(row for row in orders if row.key == trade.key)
+                selected_algos = tuple(row for row in algos if row.key == trade.key)
+                if selected_orders or selected_algos:
+                    raise NativeReconHeldError("RECON_CLOSE_WORKING_OBLIGATION_OPEN")
+                if any(row.key == trade.key for row in fills):
+                    raise NativeReconHeldError("RECON_CLOSE_NATIVE_FILL_PRODUCER_REQUIRED")
+                self._check_desk(bound=True, desk=desk)
+                evidence = TradeReconcileEvidence(
+                    ProtectionEvidence(
+                        ReadObservation(
+                            scope,
+                            trade.key,
+                            trade.family,
+                            trade.entry_client_id,
+                            packet.positions.received_mono_ns,
+                            VenueResult(
+                                packet.positions.result.outcome,
+                                positions[0],
+                                native_code=packet.positions.result.native_code,
+                            ),
+                        ),
+                        ReadObservation(
+                            scope,
+                            trade.key,
+                            trade.family,
+                            trade.entry_client_id,
+                            packet.orders.received_mono_ns,
+                            VenueResult(
+                                packet.orders.result.outcome,
+                                selected_orders,
+                                native_code=packet.orders.result.native_code,
+                            ),
+                        ),
+                        ReadObservation(
+                            scope,
+                            trade.key,
+                            trade.family,
+                            trade.entry_client_id,
+                            packet.algos.received_mono_ns,
+                            VenueResult(
+                                packet.algos.result.outcome,
+                                selected_algos,
+                                native_code=packet.algos.result.native_code,
+                            ),
+                        ),
+                        trade.open_quantity if cover.long else -trade.open_quantity,
+                        read.started_mono_ns,
+                        read.observed_mono_ns,
+                    ),
+                    None,
+                    None,
+                )
+                context = _NativeCloseContext(
+                    self,
+                    task,
+                    observation,
+                    read,
+                    clock_cut,
+                    projection,
+                    desk,
+                    cover,
+                    packet.positions,
+                    positions[0],
+                    evidence,
+                )
+                self._issued_close_contexts.add(context)
+                issued.append(context)
+        return tuple(issued)
+
+    def _validate_native_close_captures(self, captured: _NativeCapturedPass) -> None:
+        seen: set[tuple[VenueScope, str]] = set()
+        for context in captured.closes:
+            identity = context.cover.trade.scope, context.cover.trade.trade_id
+            packet = captured.read.segment(context.cover.trade.scope)
+            if (
+                type(context) is not _NativeCloseContext
+                or context not in self._issued_close_contexts
+                or context.source is not self
+                or context.task is not captured.observation.task
+                or context.observation is not captured.observation
+                or context.read is not captured.read
+                or context.clock_cut is not captured.clock_cut
+                or context.projection is not captured.projection
+                or self._desks.get(identity[0]) is not context.desk
+                or context.desk._covers.get(identity[1]) is not context.cover
+                or identity in seen
+                or packet is None
+                or packet.positions is not context.position_packet
+                or context.position_packet.result.snapshot is None
+                or sum(row is context.position for row in context.position_packet.result.snapshot)
+                != 1
+                or context.position.signed_quantity != 0
+            ):
+                raise NativeReconHeldError("RECON_CLOSE_ACTUAL_CAPTURE_CHANGED")
+            seen.add(identity)
+
+    def _validate_native_close_context(
+        self,
+        desk: ProtectionDesk,
+        parent: _NativeReconHeldCover,
+        context: object,
+        fills: TradeFillEvidence | None,
+        evidence: TradeReconcileEvidence,
+    ) -> None:
+        lease = self._physical_pass
+        if (
+            lease is None
+            or type(context) is not _NativeCloseContext
+            or asyncio.current_task() is not self._algo_completion
+            or parent.task is not self._algo_completion
+            or parent.owner is not self
+            or parent.desk is not desk
+            or parent.cover is not context.cover
+            or context.desk is not desk
+            or fills is not None
+            or evidence is not context.evidence
+            or not any(actual is context for actual in lease.captured.closes)
+        ):
+            raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_CONTEXT_REQUIRED")
+        self._check()
+        self._check_recon()
+        self._validate_native_close_captures(lease.captured)
+        physical = lease.captured.observation.physical
+        self._financial_frame(physical.root, physical.financial_sha256)
+        if (
+            self._captured_pass is not lease.captured
+            or self._admission_closed
+            or self._sample_now() >= lease.deadline_ns
+            or self._desk_images() != lease.captured.desk_images
+        ):
+            raise NativeReconHeldError("RECON_CLOSE_PREPARATION_PREDECESSOR_CHANGED")
+
+    def _validate_native_close_commit(
+        self, desk: ProtectionDesk, prepared: _NativeReconClosePreparation, receipt: object
+    ) -> None:
+        lease = self._physical_pass
+        if (
+            lease is None
+            or type(receipt) is not _NativeCommittedPass
+            or receipt is not lease.receipt
+            or receipt.physical is not lease
+            or receipt.writer is not self._writer
+            or lease.finalized is None
+            or lease.finalized.committed is not receipt
+            or asyncio.current_task() is not self._algo_completion
+            or prepared.task is not self._algo_completion
+            or prepared.owner is not self
+            or prepared.desk is not desk
+            or self._desks.get(prepared.cover.trade.scope) is not desk
+            or desk._checkpoint_owner is not self
+            or not any(context is prepared.context for context in lease.captured.closes)
+            or not any(actual is prepared for actual in lease.closes)
+            or len(lease.close_keys) != len(lease.closes)
+            or len(lease.close_proofs) != len(lease.closes)
+        ):
+            raise NativeReconHeldError("RECON_CLOSE_ACTUAL_COMMIT_RECEIPT_REQUIRED")
+        self._validate_native_close_captures(lease.captured)
+        at = next(i for i, actual in enumerate(lease.closes) if actual is prepared)
+        proof = lease.close_proofs[at]
+        parent_key = None
+        if type(prepared.parent) is not _NativeReconAbsencePreparation:
+            indexes = tuple(i for i, actual in enumerate(lease.algos) if actual is prepared.parent)
+            if len(indexes) != 1:
+                raise NativeReconHeldError("RECON_CLOSE_ACTUAL_ALGO_PARENT_REQUIRED")
+            parent_key = lease.algo_keys[indexes[0]]
+        if (
+            proof.data.parent_algo_key != parent_key
+            or proof.data.source.book is not self._book
+            or proof.data.source.venue_id is not self._venue
+            or proof.key != lease.close_keys[at]
+            or proof.marker_sequence != receipt.marker_sequence
+            or proof.data.image.image != prepared.after_image
+            or proof.data.previous.image != prepared.parent_after_image
+            or proof.data.before != prepared.before
+            or proof.data.after != prepared.after
+            or proof.data.evidence != prepared.evidence
+            or proof.data.effects != prepared.effects
+            or proof.data.source.native_pass_sha256 != receipt.prepared._sha256
+            or proof.data.source.financial_before_sha256 != receipt.before
+            or proof.data.source.financial_after_sha256 != receipt.after
+        ):
+            raise NativeReconHeldError("RECON_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
+        self._validate_full_pass(lease, receipt.prepared)
+
+    def _check_native_close_preparations(self, lease: _NativePhysicalPass) -> None:
+        self._validate_native_close_captures(lease.captured)
+        if len(lease.closes) != len(lease.captured.closes):
+            raise NativeReconHeldError("RECON_CLOSE_COMPLETE_PREPARATION_REQUIRED")
+        for prepared in lease.closes:
+            identity = prepared.cover.trade.trade_id
+            if (
+                prepared.owner is not self
+                or prepared.task is not self._algo_completion
+                or prepared.desk._native_recon_closes.get(identity) is not prepared
+                or prepared.desk._native_recon_prepared.get(identity) is not prepared.parent
+                or prepared.desk._covers.get(identity) is not prepared.cover
+                or prepared.desk._locks.get(identity) is not prepared.lock
+                or not prepared.lock.locked()
+                or _cover_bytes(prepared.cover) != prepared.before_image
+                or _cover_bytes(prepared.staged) != prepared.after_image
+                or not any(context is prepared.context for context in lease.captured.closes)
+            ):
+                raise NativeReconHeldError("RECON_CLOSE_PHYSICAL_HELD_CONTEXT_CHANGED")
+
+    def _prepare_native_close_data(
+        self, lease: _NativePhysicalPass, source: NativeTradeCloseSourceRead
+    ) -> tuple[NativeTradeCloseData, ...]:
+        """Validate the complete B draft batch before the first physical effect.
+
+        Actual A keys do not exist until the original A append. Only that
+        native primitive's returned key replaces the draft's DATA None later.
+        """
+        drafts: list[NativeTradeCloseData] = []
+        self._validate_native_close_captures(lease.captured)
+        for prepared in lease.closes:
+            identity = prepared.cover.trade.trade_id
+            if (
+                prepared.owner is not self
+                or prepared.task is not self._algo_completion
+                or prepared.desk._native_recon_closes.get(identity) is not prepared
+                or prepared.desk._native_recon_prepared.get(identity) is not prepared.parent
+                or prepared.desk._covers.get(identity) is not prepared.cover
+                or prepared.desk._locks.get(identity) is not prepared.lock
+                or not prepared.lock.locked()
+                or _cover_bytes(prepared.cover) != prepared.before_image
+                or _cover_bytes(prepared.staged) != prepared.after_image
+            ):
+                raise NativeReconHeldError("RECON_CLOSE_PHYSICAL_HELD_CONTEXT_CHANGED")
+            originals = tuple(
+                snapshot
+                for snapshot in lease.captured.observation.physical.covers
+                if snapshot.trade_id == prepared.cover.trade.trade_id
+            )
+            if len(originals) != 1 or originals[0].image != prepared.before_image:
+                raise NativeReconHeldError("RECON_CLOSE_NATIVE_PREDECESSOR_REQUIRED")
+            previous = originals[0]
+            if type(prepared.parent) is not _NativeReconAbsencePreparation:
+                previous = replace(
+                    previous,
+                    image=prepared.parent_after_image,
+                    financial_sha256=source.financial_after_sha256,
+                )
+            image = NativeProtectionImage(
+                self._book,
+                self._venue,
+                prepared.after.trade_id,
+                prepared.cover.binding.intent_id,
+                prepared.after.entry_client_ids,
+                prepared.after.filled_quantity,
+                prepared.after_image,
+                self._boot_id,
+            )
+            draft = NativeTradeCloseData(
+                previous,
+                image,
+                prepared.before,
+                prepared.after,
+                prepared.evidence,
+                prepared.effects,
+                source,
+                None,
+            )
+            _NATIVE_CLOSE_DATA_BYTES(draft)
+            drafts.append(draft)
+        return tuple(drafts)
 
     def _capture_native_position_absences(
         self,
@@ -3271,6 +3692,7 @@ class NativeLocalStateSource:
         captured = value.captured
         physical = captured.observation.physical
         self._validate_native_position_absences(captured)
+        self._check_native_close_preparations(value)
         self._financial_frame(physical.root, physical.financial_sha256)
         if self._corrected_clock.now_utc_ns() is None:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_CLOCK_UNAVAILABLE")
@@ -3338,6 +3760,7 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_QUERY_PREPARATION_REQUIRED")
         has_chains = any(type(stage) is _NativeReconAlgoChainPreparation for stage in lease.algos)
         has_absences = any(item.previous is None for item in lease.captured.absences)
+        has_closes = bool(lease.closes)
         publication_bytes = (
             _NATIVE_PREPARED_READ_BYTES(prepared._data) if has_chains or has_absences else None
         )
@@ -3373,6 +3796,16 @@ class NativeLocalStateSource:
                 if item.previous is None
             )
 
+        close_source = None
+        close_drafts: tuple[NativeTradeCloseData, ...] = ()
+        if has_closes:
+            if publication_bytes is None:
+                raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_READ_BYTES_REQUIRED")
+            close_source = NativeTradeCloseSourceRead(
+                self._book, self._venue, publication_bytes, prepared._sha256, before, after
+            )
+            close_drafts = self._prepare_native_close_data(lease, close_source)
+
         def write(writer: WriterConnection) -> _NativeCommittedPass:  # noqa: C901, PLR0912, PLR0915 -- Keep all original validation, derived rows and final marker in one physical transaction.
             self._validate_full_pass(lease, prepared)
             # These original census readers own read transactions. Run them in
@@ -3390,6 +3823,7 @@ class NativeLocalStateSource:
                 or census.checkpoint != physical.checkpoint
                 or census.covers != physical.covers
                 or census.algo_pending != physical.algo_pending
+                or census.close_pending != physical.close_pending
             ):
                 raise NativeReconHeldError("RECON_NATIVE_FULL_PREDECESSOR_CHANGED")
             with writer.transaction():
@@ -3445,6 +3879,11 @@ class NativeLocalStateSource:
                             after,
                         ),
                     )
+                close_source_sequence = (
+                    self._native._trade_close_source_pending(writer, close_source)
+                    if close_source is not None
+                    else None
+                )
                 algo_keys: list[str] = []
                 for staged in lease.algos:
                     snapshots = tuple(
@@ -3534,6 +3973,27 @@ class NativeLocalStateSource:
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")
                 lease.algo_keys = tuple(algo_keys)
+                close_keys: list[str] = []
+                for close_staged, draft in zip(lease.closes, close_drafts, strict=True):
+                    if close_source_sequence is None:
+                        raise NativeReconHeldError("RECON_CLOSE_SOURCE_PUBLICATION_REQUIRED")
+                    parent_key = None
+                    close_parent = close_staged.parent
+                    if type(close_parent) is not _NativeReconAbsencePreparation:
+                        indexes = tuple(
+                            i for i, parent in enumerate(lease.algos) if parent is close_parent
+                        )
+                        if len(indexes) != 1:
+                            raise NativeReconHeldError("RECON_CLOSE_ACTUAL_ALGO_PARENT_REQUIRED")
+                        parent_key = lease.algo_keys[indexes[0]]
+                    close_keys.append(
+                        self._native._trade_close_checkpoint_pending(
+                            writer,
+                            replace(draft, parent_algo_key=parent_key),
+                            close_source_sequence,
+                        )
+                    )
+                lease.close_keys = tuple(close_keys)
                 self._financial_store.complete_reconciliation_pending(
                     writer, before, candidates, data
                 )
@@ -3552,6 +4012,10 @@ class NativeLocalStateSource:
                 else:
                     marker = self._native._publication_marker_pending(
                         writer, data.read.book, prepared._sha256, before, after
+                    )
+                if lease.closes:
+                    lease.close_proofs = self._native._trade_close_prepared_references_pending(
+                        writer, lease.close_keys, self._book, self._venue, marker
                     )
                 self._validate_full_pass(lease, prepared)
             # No observer-dependent check after this point. The actual COMMIT
@@ -3685,12 +4149,20 @@ class NativeLocalStateSource:
                     routes[identity] = desk, cover, []
                 elif route[0] is not desk or route[1] is not cover:
                     raise NativeReconHeldError("RECON_ABSENCE_UNIQUE_ORIGINAL_COVER_REQUIRED")
+        for context in lease.captured.closes:
+            identity = context.cover.trade.scope, context.cover.trade.trade_id
+            route = routes.get(identity)
+            if route is None:
+                routes[identity] = context.desk, context.cover, []
+            elif route[0] is not context.desk or route[1] is not context.cover:
+                raise NativeReconHeldError("RECON_CLOSE_UNIQUE_ORIGINAL_COVER_REQUIRED")
         prepared: list[
             _NativeReconAlgoPreparation
             | _NativeReconAlgoGroupPreparation
             | _NativeReconAlgoChainPreparation
         ] = []
         absence_guards: list[_NativeReconAbsencePreparation] = []
+        closes: list[_NativeReconClosePreparation] = []
         try:
             for desk, cover, selections in sorted(
                 routes.values(),
@@ -3726,11 +4198,38 @@ class NativeLocalStateSource:
                 prepared.append(stage)
             lease.algos = tuple(prepared)
             lease.absence_guards = tuple(absence_guards)
+            for context in lease.captured.closes:
+                parents: tuple[_NativeReconHeldCover, ...] = tuple(
+                    parent
+                    for parent in (*prepared, *absence_guards)
+                    if parent.cover is context.cover and parent.desk is context.desk
+                )
+                if len(parents) != 1:
+                    raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_HELD_UNION_REQUIRED")  # noqa: TRY301 -- Preserve every actual parent for the original failure cleanup.
+                closes.append(
+                    context.desk._prepare_native_recon_close(
+                        parents[0], context, None, context.evidence
+                    )
+                )
+            lease.closes = tuple(closes)
+            if closes:
+                closed = {item.after.trade_id: item.after for item in closes}
+                lease.checkpoint = replace(
+                    lease.checkpoint,
+                    trades=tuple(
+                        closed.get(trade.trade_id, trade) for trade in lease.checkpoint.trades
+                    ),
+                )
+            self._validate_native_close_captures(lease.captured)
             self._check_native_algo_selections(lease)
             self._validate_native_algo_children(lease)
             self._validate_native_position_absences(lease.captured)
         except BaseException as failure:
+            for close in reversed(closes):
+                close.desk._abort_native_recon_close(close)
             for stage in reversed(prepared):
+                if any(close.parent is stage for close in closes):
+                    continue
                 if type(stage) is _NativeReconAlgoChainPreparation:
                     stage.desk._abort_native_recon_algo_chain(stage)
                 elif type(stage) is _NativeReconAlgoGroupPreparation:
@@ -3740,7 +4239,8 @@ class NativeLocalStateSource:
                 else:
                     raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED") from failure
             for guard in reversed(absence_guards):
-                guard.desk._abort_native_recon_absence(guard)
+                if not any(close.parent is guard for close in closes):
+                    guard.desk._abort_native_recon_absence(guard)
             raise
 
     def _validate_native_absence_commit(
@@ -3833,6 +4333,8 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_ALGO_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- Retain failure until physical Cover lock retirement.
                 # Validate EVERY actual stage before the first no-await mutation.
                 for guard in lease.absence_guards:
+                    if any(close.parent is guard for close in lease.closes):
+                        continue
                     guard.desk._check_native_recon_absence(guard)
                     self._validate_native_absence_commit(guard.desk, guard, lease.receipt)
                 for stage in lease.algos:
@@ -3845,7 +4347,12 @@ class NativeLocalStateSource:
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")  # noqa: TRY301 -- A foreign stage cannot start partial installation.
                     self._validate_native_algo_commit(stage.desk, stage, lease.receipt)
+                for close in lease.closes:
+                    close.desk._check_native_recon_close(close)
+                    self._validate_native_close_commit(close.desk, close, lease.receipt)
                 for stage in lease.algos:
+                    if any(close.parent is stage for close in lease.closes):
+                        continue
                     if type(stage) is _NativeReconAlgoChainPreparation:
                         stage.desk._install_native_recon_algo_chain(stage, lease.receipt)
                     elif type(stage) is _NativeReconAlgoGroupPreparation:
@@ -3854,6 +4361,8 @@ class NativeLocalStateSource:
                         stage.desk._install_native_recon_algo(stage, lease.receipt)
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")  # noqa: TRY301 -- A foreign preparation cannot mint an installed image.
+                for close in lease.closes:
+                    close.desk._install_native_recon_close(close, lease.receipt)
                 expected_images = tuple(
                     (
                         scope,
@@ -3863,7 +4372,7 @@ class NativeLocalStateSource:
                                 next(
                                     (
                                         stage.after_image
-                                        for stage in lease.algos
+                                        for stage in (*lease.closes, *lease.algos)
                                         if stage.cover.trade.scope == scope
                                         and stage.cover.trade.trade_id == identity
                                     ),
@@ -3888,7 +4397,14 @@ class NativeLocalStateSource:
         finally:
             # This is the actual owned completion task, after the original
             # native callback has returned. Observer timeout never runs it.
+            for close in reversed(lease.closes):
+                if lease.receipt is None:
+                    close.desk._abort_native_recon_close(close)
+                elif lease.finalized is not None:
+                    close.desk._retire_native_recon_close(close, lease.receipt)
             for stage in reversed(lease.algos):
+                if any(close.parent is stage for close in lease.closes):
+                    continue
                 if lease.receipt is None:
                     if type(stage) is _NativeReconAlgoChainPreparation:
                         stage.desk._abort_native_recon_algo_chain(stage)
@@ -3908,6 +4424,8 @@ class NativeLocalStateSource:
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")
             for guard in reversed(lease.absence_guards):
+                if any(close.parent is guard for close in lease.closes):
+                    continue
                 if lease.receipt is None:
                     guard.desk._abort_native_recon_absence(guard)
                 elif lease.finalized is not None:
@@ -4562,3 +5080,14 @@ _SOURCE_ORIGINAL_CLOSED_POSITION_OBLIGATIONS = (
     NativeLocalStateSource._closed_native_position_obligations
 )
 _SOURCE_ORIGINAL_VALIDATE_ABSENCE_COMMIT = NativeLocalStateSource._validate_native_absence_commit
+
+_SOURCE_ORIGINAL_CAPTURE_CLOSE_CONTEXTS = NativeLocalStateSource._capture_native_close_contexts
+_SOURCE_ORIGINAL_VALIDATE_CLOSE_CAPTURES = NativeLocalStateSource._validate_native_close_captures
+_SOURCE_ORIGINAL_VALIDATE_CLOSE_CONTEXT = NativeLocalStateSource._validate_native_close_context
+_SOURCE_ORIGINAL_VALIDATE_CLOSE_COMMIT = NativeLocalStateSource._validate_native_close_commit
+
+_SOURCE_ORIGINAL_PREPARE_CLOSE_DATA = NativeLocalStateSource._prepare_native_close_data
+
+_SOURCE_ORIGINAL_CHECK_CLOSE_PREPARATIONS = NativeLocalStateSource._check_native_close_preparations
+
+_SOURCE_ORIGINAL_REQUIRE_CLOSED_COVER_PROOF = NativeLocalStateSource._require_native_closed_cover_proof

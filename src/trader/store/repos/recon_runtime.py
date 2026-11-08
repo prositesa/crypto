@@ -52,7 +52,10 @@ from trader_domain.exec_machine import (
     OrderEvidence,
     TradeAction,
     TradeCommandEvidence,
+    TradeEffectKind,
+    TradeReconcileEvidence,
     TradeRecord,
+    TradeState,
     trade_step,
 )
 from trader_domain.recon_model import ReadSet, ReconLocalState, ReconVerdicts, ReportIdentity
@@ -256,6 +259,49 @@ class NativeAlgoPending:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeTradeCloseSourceRead:
+    """Original pass bytes, never a caller's native close capability."""
+
+    book: RiskBook
+    venue_id: VenueId
+    publication_json: bytes
+    native_pass_sha256: str
+    financial_before_sha256: str
+    financial_after_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class NativeTradeCloseData:
+    """Complete B after the original held parent A; the Source owns provenance."""
+
+    previous: NativeProtectionSnapshot
+    image: NativeProtectionImage
+    before: TradeRecord
+    after: TradeRecord
+    evidence: TradeReconcileEvidence
+    effects: tuple[TradeEffectKind, ...]
+    source: NativeTradeCloseSourceRead
+    parent_algo_key: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class NativeTradeClosePending:
+    """Authenticated historical B and its real same-FULL marker, not readiness."""
+
+    key: str
+    data: NativeTradeCloseData
+    source_sequence: int
+    cover_sequence: int
+    audit_sequence: int
+    marker_sequence: int
+
+
+_NATIVE_CLOSE_SOURCE_CODEC = TypeAdapter(NativeTradeCloseSourceRead)
+_NATIVE_CLOSE_DATA_CODEC = TypeAdapter(NativeTradeCloseData)
+_NATIVE_CLOSE_PREFIX = "execution.native.trade_close."
+
+
+@dataclass(frozen=True, slots=True)
 class NativeLocalCensus:
     """One native writer-turn inventory; DATA, never restoration authority."""
 
@@ -264,6 +310,7 @@ class NativeLocalCensus:
     covers: tuple[NativeProtectionSnapshot, ...]
     algo_pending: tuple[NativeAlgoPending, ...] = ()
     associations: tuple[tuple[str, str], ...] = ()
+    close_pending: tuple[NativeTradeClosePending, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -845,10 +892,15 @@ class NativeReconRepository:
             covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
             algo_pending = self._algo_pending_owned(book, venue_id)
             associations = tuple(sorted(self._trade_associations_pending(writer).items()))
+            close_pending = _native_trade_close_pending_rows(
+                writer, AuditLog(writer, self._clock), book, venue_id
+            )
             self._check()
             if AuditLog(writer, self._clock).head() != inventory.audit:
                 raise RepositoryConflictError("RECON_LOCAL_CENSUS_PREDECESSOR_CHANGED")
-            return NativeLocalCensus(inventory, checkpoint, covers, algo_pending, associations)
+            return NativeLocalCensus(
+                inventory, checkpoint, covers, algo_pending, associations, close_pending
+            )
 
         result = self._owner.call(read)
         self._check()
@@ -1650,6 +1702,160 @@ class NativeReconRepository:
             writer, self._clock, context, "PROTECTION_ALGO_CHAIN_PENDING", payload, sequence
         )
         return key
+
+    def _trade_close_source_pending(
+        self, writer: WriterConnection, data: NativeTradeCloseSourceRead
+    ) -> int:
+        """Append original closed source bytes inside the owning physical FULL."""
+        self._check()
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_NATIVE_FULL_REQUIRED")
+        require_full(writer)
+        encoded = _native_trade_close_source_bytes(data)
+        payload: JsonObject = {
+            "format": "trader.native-trade-close-source.v1",
+            "data_json": encoded.decode("ascii"),
+        }
+        payload["key"] = content_hash(payload)
+        return (
+            AuditLog(writer, self._clock)
+            .append_pending(
+                "execution.native.trade_close.source_read",
+                payload,
+                AuditContext("SYSTEM", "reconciliation.native.trade_close", data.book),
+            )
+            .sequence
+        )
+
+    def _trade_close_checkpoint_pending(
+        self, writer: WriterConnection, data: NativeTradeCloseData, source_sequence: int
+    ) -> str:
+        """Append final B and exact retained lifecycle debt after original A."""
+        self._check()
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(source_sequence) is not int
+            or not 0 < source_sequence <= MAX_SQL_INT
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_NATIVE_FULL_REQUIRED")
+        require_full(writer)
+        encoded = _native_trade_close_data_bytes(data)
+        audit = AuditLog(writer, self._clock)
+        audit.verify_new()
+        _native_trade_close_source_reference(writer, audit, source_sequence, data.source)
+        previous, image = data.previous, data.image
+        covers = tuple(
+            payload
+            for action, payload in audit.rows_with_prefix("protection.native.")
+            if action == "protection.native.cover"
+            and (payload.get("book"), payload.get("venue_id"), payload.get("trade_id"))
+            == (image.book.value, image.venue_id.value, image.trade_id)
+        )
+        if not covers or (
+            covers[-1].get("image_json") != previous.image.decode("ascii")
+            or covers[-1].get("image_sha256") != sha256(previous.image).hexdigest()
+            or covers[-1].get("intent_id") != previous.intent_id
+            or covers[-1].get("boot_id") != previous.boot_id
+            or covers[-1].get("financial_sha256") != previous.financial_sha256
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_COVER_PREDECESSOR_CHANGED")
+        if self._trade_associations_pending(writer).get(image.intent_id) != image.trade_id:
+            raise RepositoryConflictError("RECON_CLOSE_NATIVE_TRADE_REQUIRED")
+        # An ALGO parent must be the actual already appended A in this FULL.
+        # Its effects are kept intact; B never acts on, acknowledges or clears A.
+        _native_trade_close_parent_reference(writer, audit, data, source_sequence)
+        context = AuditContext("SYSTEM", "reconciliation.native.trade_close", image.book)
+        cover_sequence = audit.append_pending(
+            "protection.native.cover",
+            {
+                "format": "trader.native-protection-cover.v1",
+                "book": image.book.value,
+                "venue_id": image.venue_id.value,
+                "trade_id": image.trade_id,
+                "intent_id": image.intent_id,
+                "boot_id": image.boot_id,
+                "entry_clients": image.entry_clients,
+                "financial_sha256": data.source.financial_after_sha256,
+                "image_sha256": sha256(image.image).hexdigest(),
+                "image_json": image.image.decode("ascii"),
+            },
+            context,
+        ).sequence
+        payload: JsonObject = {
+            "format": "trader.native-trade-close-pending.v1",
+            "data_json": encoded.decode("ascii"),
+            "source_audit_sequence": source_sequence,
+            "cover_audit_sequence": cover_sequence,
+        }
+        key = content_hash(payload)
+        payload["key"] = key
+        sequence = audit.append_pending(
+            "execution.native.trade_close.pending", payload, context
+        ).sequence
+        if sequence != cover_sequence + 1:
+            raise RepositoryConflictError("RECON_CLOSE_ADJACENT_COVER_REQUIRED")
+        from trader.store.repos.base import outbox_pending  # noqa: PLC0415 -- Original Store primitive, no engine import.
+
+        outbox_pending(
+            writer, self._clock, context, "PROTECTION_TRADE_CLOSE_PENDING", payload, sequence
+        )
+        return key
+
+    def _trade_close_pending_owned(
+        self, book: RiskBook, venue_id: VenueId, *, wait_timeout_ms: int | None = None
+    ) -> tuple[NativeTradeClosePending, ...]:
+        """Authenticate closed B, physical rows and its real first FULL interval."""
+        self._check()
+
+        def read(writer: WriterConnection) -> tuple[NativeTradeClosePending, ...]:
+            with writer.transaction():
+                audit = AuditLog(writer, self._clock)
+                audit.verify()
+                result = _native_trade_close_pending_rows(writer, audit, book, venue_id)
+                self._check()
+                return result
+
+        return self._owner.call(read, wait_timeout_ms=wait_timeout_ms)
+
+    def _trade_close_prepared_references_pending(
+        self,
+        writer: WriterConnection,
+        keys: tuple[str, ...],
+        book: RiskBook,
+        venue_id: VenueId,
+        marker_sequence: int,
+    ) -> tuple[NativeTradeClosePending, ...]:
+        """Read the actual completed audit interval before this FULL commits.
+
+        The callback constructs its physical receipt only AFTER COMMIT. No
+        fallible extra SQL after COMMIT can erase that observed physical fact.
+        """
+        self._check()
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(keys) is not tuple
+            or any(type(key) is not str for key in keys)
+            or len(set(keys)) != len(keys)
+            or type(marker_sequence) is not int
+            or not 0 < marker_sequence <= MAX_SQL_INT
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_NATIVE_FULL_REQUIRED")
+        require_full(writer)
+        audit = AuditLog(writer, self._clock)
+        audit.verify_new()
+        historical = _native_trade_close_pending_rows(writer, audit, book, venue_id)
+        by_key = {item.key: item for item in historical}
+        if any(key not in by_key or by_key[key].marker_sequence != marker_sequence for key in keys):
+            raise RepositoryConflictError("RECON_CLOSE_PHYSICAL_REFERENCES_REQUIRED")
+        return tuple(by_key[key] for key in keys)
 
     def _algo_pending_owned(  # noqa: C901, PLR0915 -- Keep all closed action/audit/cover/outbox/subsequent marker custody in one replay.
         self, book: RiskBook, venue_id: VenueId, *, wait_timeout_ms: int | None = None
@@ -3071,3 +3277,442 @@ def _native_trade_identity(row: TradeIntentRow) -> str:
         if original.trade_ref == NEW_TRADE
         else original.trade_ref
     )
+
+
+def _native_trade_close_source_bytes(data: NativeTradeCloseSourceRead) -> bytes:
+    if type(data) is not NativeTradeCloseSourceRead:
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_DATA_REQUIRED")
+    # Reuse the original exact prepared-byte/read grammar, without inventing a
+    # ReconPublicationData or replaying its comparator. The close record has
+    # its own closed tag and typed decoder.
+    _native_algo_source_read_bytes(
+        NativeAlgoSourceRead(
+            data.book,
+            data.venue_id,
+            data.publication_json,
+            data.native_pass_sha256,
+            data.financial_before_sha256,
+            data.financial_after_sha256,
+        )
+    )
+    encoded = canonical_bytes(loads_strict(_NATIVE_CLOSE_SOURCE_CODEC.dump_json(data)))
+    parsed = _NATIVE_CLOSE_SOURCE_CODEC.validate_json(encoded, strict=True)
+    if canonical_bytes(loads_strict(_NATIVE_CLOSE_SOURCE_CODEC.dump_json(parsed))) != encoded:
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_CODEC_CHANGED")
+    return encoded
+
+
+def _native_trade_close_data_bytes(data: NativeTradeCloseData) -> bytes:
+    if type(data) is not NativeTradeCloseData:
+        raise RepositoryConflictError("RECON_CLOSE_DATA_REQUIRED")
+    _native_trade_close_source_bytes(data.source)
+    before, after, image, previous = data.before, data.after, data.image, data.previous
+    if (
+        type(before) is not TradeRecord
+        or type(after) is not TradeRecord
+        or type(data.evidence) is not TradeReconcileEvidence
+        or type(data.effects) is not tuple
+        or any(type(effect) is not TradeEffectKind for effect in data.effects)
+        or after.state is not TradeState.CLOSED
+        or data.effects != (TradeEffectKind.TRADE_COMPLETED,)
+        or data.evidence.primary is not None
+        or data.evidence.closing_order is not None
+        or (image.book, image.venue_id) != (before.scope.book, before.scope.venue_id)
+        or (data.source.book, data.source.venue_id) != (image.book, image.venue_id)
+        or (previous.trade_id, previous.intent_id, previous.boot_id)
+        != (image.trade_id, image.intent_id, image.boot_id)
+        or image.trade_id != before.trade_id
+        or image.entry_clients != before.entry_client_ids
+        or image.filled_quantity != before.filled_quantity
+        or (
+            data.parent_algo_key is not None
+            and (
+                type(data.parent_algo_key) is not str
+                or len(data.parent_algo_key) != _SHA256_HEX_LENGTH
+                or any(char not in "0123456789abcdef" for char in data.parent_algo_key)
+            )
+        )
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_COMPLETE_DATA_CHANGED")
+    document = loads_strict(data.source.publication_json)
+    if not isinstance(document, dict):
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_DATA_REQUIRED")
+    read = TypeAdapter(ReadSet).validate_json(canonical_bytes(document["read"]), strict=True)
+    packet = read.segment(before.scope)
+    if (
+        packet is None
+        or read.boot_id != image.boot_id
+        or packet.positions is None
+        or packet.orders is None
+        or packet.algos is None
+        or packet.fills is None
+        or any(
+            not row.complete
+            or not row.result.outcome.data_trustworthy
+            or row.result.snapshot is None
+            for row in (packet.positions, packet.orders, packet.algos, packet.fills)
+        )
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_ORIGINAL_COMPLETE_READ_REQUIRED")
+    # Narrow the same complete native tuples before deriving per-trade DATA.
+    positions = packet.positions.result.snapshot
+    orders = packet.orders.result.snapshot
+    algos = packet.algos.result.snapshot
+    fills = packet.fills.result.snapshot
+    if positions is None or orders is None or algos is None or fills is None:
+        raise RepositoryConflictError("RECON_CLOSE_ORIGINAL_COMPLETE_READ_REQUIRED")
+    selected = tuple(row for row in positions if row.key == before.key)
+    own_orders = tuple(row for row in orders if row.key == before.key)
+    own_algos = tuple(row for row in algos if row.key == before.key)
+    facts = data.evidence.protection
+    if (
+        len(selected) != 1
+        or selected[0].signed_quantity != 0
+        or selected[0].scope != before.scope
+        or selected[0].family is not before.family
+        or own_orders
+        or own_algos
+        or any(row.key == before.key for row in fills)
+        or facts.verification_started_mono_ns != read.started_mono_ns
+        or facts.observed_mono_ns != read.observed_mono_ns
+        or facts.ledger_quantity
+        != (before.open_quantity if before.entry_side.value == "BUY" else -before.open_quantity)
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_EXPLICIT_FLAT_REQUIRED")
+    for observation, original, rows in (
+        (facts.position, packet.positions, selected[0]),
+        (facts.orders, packet.orders, own_orders),
+        (facts.algos, packet.algos, own_algos),
+    ):
+        if (
+            (observation.scope, observation.key, observation.family, observation.client_id)
+            != (before.scope, before.key, before.family, before.entry_client_id)
+            or observation.observed_mono_ns != original.received_mono_ns
+            or observation.result.outcome != original.result.outcome
+            or observation.result.native_code != original.result.native_code
+            or observation.result.snapshot != rows
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_ORIGINAL_EVIDENCE_CHANGED")
+    old, new = loads_strict(previous.image), loads_strict(image.image)
+    if (
+        not isinstance(old, dict)
+        or not isinstance(new, dict)
+        or canonical_bytes(old) != previous.image
+        or canonical_bytes(new) != image.image
+        or set(old) != set(new)
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_COMPLETE_IMAGE_REQUIRED")
+    if (
+        TypeAdapter(TradeRecord).validate_json(canonical_bytes(old.get("trade")), strict=True)
+        != before
+        or TypeAdapter(TradeRecord).validate_json(canonical_bytes(new.get("trade")), strict=True)
+        != after
+        or new.get("status") != "FLAT"
+        or new.get("closing") is not None
+        or new.get("close_owed") is not None
+        or any(
+            old[key] != new[key]
+            for key in old
+            if key not in {"trade", "status", "closing", "close_owed"}
+        )
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_IMAGE_TRANSITION_CHANGED")
+    encoded = canonical_bytes(
+        loads_strict(_NATIVE_CLOSE_DATA_CODEC.dump_json(data, warnings="error"))
+    )
+    restored = _NATIVE_CLOSE_DATA_CODEC.validate_json(encoded, strict=True)
+    if canonical_bytes(loads_strict(_NATIVE_CLOSE_DATA_CODEC.dump_json(restored))) != encoded:
+        raise RepositoryConflictError("RECON_CLOSE_CLOSED_CODEC_CHANGED")
+    return encoded
+
+
+def _native_trade_close_source_data(payload: Mapping[str, object]) -> NativeTradeCloseSourceRead:
+    if (
+        set(payload) != {"format", "data_json", "key"}
+        or payload["format"] != "trader.native-trade-close-source.v1"
+        or type(payload["data_json"]) is not str
+        or payload["key"]
+        != content_hash({key: value for key, value in payload.items() if key != "key"})
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_RECORD_CHANGED")
+    encoded = payload["data_json"]
+    if not isinstance(encoded, str):
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_RECORD_CHANGED")
+    data = _NATIVE_CLOSE_SOURCE_CODEC.validate_json(encoded, strict=True)
+    if _native_trade_close_source_bytes(data) != encoded.encode("ascii"):
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_RECORD_CHANGED")
+    return data
+
+
+def _native_trade_close_source_reference(
+    writer: WriterConnection,
+    audit: AuditLog,
+    sequence: int,
+    expected: NativeTradeCloseSourceRead,
+) -> None:
+    if (
+        type(sequence) is not int
+        or not 0 < sequence <= MAX_SQL_INT
+        or writer.query(
+            "SELECT action,book,actor,component FROM audit_log WHERE seq=?", (sequence,)
+        )
+        != [
+            (
+                "execution.native.trade_close.source_read",
+                expected.book.value,
+                "SYSTEM",
+                "reconciliation.native.trade_close",
+            )
+        ]
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_REFERENCE_CHANGED")
+    actual = _native_trade_close_source_data(audit.payload(sequence))
+    if actual != expected:
+        raise RepositoryConflictError("RECON_CLOSE_SOURCE_REFERENCE_CHANGED")
+
+
+def _native_trade_close_parent_reference(  # noqa: C901, PLR0912 -- Keep actual A/neutral predecessor and first-FULL interval checks together.
+    writer: WriterConnection,
+    audit: AuditLog,
+    data: NativeTradeCloseData,
+    source_sequence: int,
+    *,
+    before_sequence: int | None = None,
+) -> None:
+    image = data.image
+    previous_rows: list[tuple[int, JsonObject]] = []
+    for (sequence,) in writer.query(
+        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq",
+        ("protection.native.cover",),
+    ):
+        if type(sequence) is not int:
+            raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+        if before_sequence is not None and sequence >= before_sequence:
+            break
+        payload = audit.payload(sequence)
+        if (payload.get("book"), payload.get("venue_id"), payload.get("trade_id")) == (
+            image.book.value,
+            image.venue_id.value,
+            image.trade_id,
+        ):
+            previous_rows.append((sequence, payload))
+    if not previous_rows:
+        raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+    cover_sequence, previous = previous_rows[-1]
+    if (
+        previous.get("image_json") != data.previous.image.decode("ascii")
+        or previous.get("image_sha256") != sha256(data.previous.image).hexdigest()
+        or previous.get("intent_id") != data.previous.intent_id
+        or previous.get("boot_id") != data.previous.boot_id
+        or previous.get("financial_sha256") != data.previous.financial_sha256
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+    if data.parent_algo_key is None:
+        if cover_sequence >= source_sequence:
+            raise RepositoryConflictError("RECON_CLOSE_UNDECLARED_PARENT_CHANGED")
+        return
+    matches: list[tuple[int, str, JsonObject]] = []
+    for sequence, action in writer.query(
+        "SELECT seq,action FROM audit_log WHERE substr(action,1,?)=? ORDER BY seq",
+        (len(_NATIVE_ALGO_PREFIX), _NATIVE_ALGO_PREFIX),
+    ):
+        if type(sequence) is not int or type(action) is not str:
+            raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+        if before_sequence is not None and sequence >= before_sequence:
+            break
+        payload = audit.payload(sequence)
+        if payload.get("key") == data.parent_algo_key:
+            matches.append((sequence, action, payload))
+    if len(matches) != 1:
+        raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+    sequence, action, payload = matches[0]
+    parent: NativeAlgoCheckpoint | NativeAlgoGroupCheckpoint | NativeAlgoChainCheckpoint
+    if action == "execution.native.algo.pending":
+        parent = _native_algo_pending_data(payload)
+    elif action == "execution.native.algo.group_pending":
+        parent = _native_algo_group_pending_data(payload)
+    elif action == "execution.native.algo.chain_pending":
+        parent = _native_algo_chain_pending_data(payload)
+    else:
+        raise RepositoryConflictError("RECON_CLOSE_PARENT_REFERENCE_CHANGED")
+    if (
+        payload.get("cover_audit_sequence") != cover_sequence
+        or sequence != cover_sequence + 1
+        or source_sequence >= cover_sequence
+        or parent.image.image != data.previous.image
+        or parent.image.trade_id != image.trade_id
+        or parent.native_pass_sha256 != data.source.native_pass_sha256
+        or parent.financial_before_sha256 != data.source.financial_before_sha256
+        or parent.financial_after_sha256 != data.source.financial_after_sha256
+        or writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (sequence,))
+        != [(image.book.value, "SYSTEM", "reconciliation.native.algo")]
+        or writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND seq>? AND seq<? LIMIT 1",
+            ("reconciliation.native.full_pass", source_sequence, sequence),
+        )
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_PARENT_INTERVAL_CHANGED")
+    _native_algo_cover_reference(writer, audit, cover_sequence, parent)
+
+
+def _native_trade_close_pending_rows(  # noqa: C901, PLR0912, PLR0915 -- Closed source/A/B/physical cover/outbox/first marker join, no authority from a flag.
+    writer: WriterConnection, audit: AuditLog, book: RiskBook, venue_id: VenueId
+) -> tuple[NativeTradeClosePending, ...]:
+    result: list[NativeTradeClosePending] = []
+    seen: set[str] = set()
+    source_passes: set[str] = set()
+    for sequence, action in writer.query(
+        "SELECT seq,action FROM audit_log WHERE substr(action,1,?)=? ORDER BY seq",
+        (len(_NATIVE_CLOSE_PREFIX), _NATIVE_CLOSE_PREFIX),
+    ):
+        if type(sequence) is not int:
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_PREFIX_DAMAGED")
+        payload = audit.payload(sequence)
+        if action == "execution.native.trade_close.source_read":
+            source = _native_trade_close_source_data(payload)
+            _native_trade_close_source_reference(writer, audit, sequence, source)
+            if source.native_pass_sha256 in source_passes:
+                raise RepositoryConflictError("RECON_CLOSE_SOURCE_PASS_REPEATED")
+            source_passes.add(source.native_pass_sha256)
+            _native_trade_close_marker_reference(writer, audit, sequence, source)
+            continue
+        if action != "execution.native.trade_close.pending" or (
+            set(payload)
+            != {"format", "data_json", "key", "source_audit_sequence", "cover_audit_sequence"}
+            or payload["format"] != "trader.native-trade-close-pending.v1"
+            or type(payload["data_json"]) is not str
+            or payload["key"]
+            != content_hash({key: value for key, value in payload.items() if key != "key"})
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_PREFIX_DAMAGED")
+        encoded = payload["data_json"]
+        key = payload["key"]
+        source_sequence = payload["source_audit_sequence"]
+        cover_sequence = payload["cover_audit_sequence"]
+        if (
+            key in seen
+            or type(source_sequence) is not int
+            or type(cover_sequence) is not int
+            or not 0 < source_sequence < cover_sequence < sequence <= MAX_SQL_INT
+            or cover_sequence + 1 != sequence
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_REFERENCE_CHANGED")
+        seen.add(key)
+        data = _NATIVE_CLOSE_DATA_CODEC.validate_json(encoded, strict=True)
+        if _native_trade_close_data_bytes(data) != encoded.encode("ascii"):
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_CODEC_CHANGED")
+        # Independent historical causal verification, never a second live
+        # selected reduction in codec preparation or the physical writer.
+        if trade_step(data.before, data.evidence) != (data.after, data.effects):
+            raise RepositoryConflictError("RECON_CLOSE_ORIGINAL_TRANSITION_CHANGED")
+        image, source = data.image, data.source
+        context = (image.book.value, "SYSTEM", "reconciliation.native.trade_close")
+        if writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (sequence,)) != [
+            context
+        ] or writer.query(
+            "SELECT action,book,actor,component FROM audit_log WHERE seq=?", (cover_sequence,)
+        ) != [("protection.native.cover", *context)]:
+            raise RepositoryConflictError("RECON_CLOSE_AUDIT_OWNER_CHANGED")
+        _native_trade_close_source_reference(writer, audit, source_sequence, source)
+        expected_cover = plain_object(
+            {
+                "format": "trader.native-protection-cover.v1",
+                "book": image.book.value,
+                "venue_id": image.venue_id.value,
+                "trade_id": image.trade_id,
+                "intent_id": image.intent_id,
+                "boot_id": image.boot_id,
+                "entry_clients": image.entry_clients,
+                "financial_sha256": source.financial_after_sha256,
+                "image_sha256": sha256(image.image).hexdigest(),
+                "image_json": image.image.decode("ascii"),
+            }
+        )
+        if audit.payload(cover_sequence) != expected_cover:
+            raise RepositoryConflictError("RECON_CLOSE_PHYSICAL_COVER_CHANGED")
+        _native_trade_close_parent_reference(
+            writer, audit, data, source_sequence, before_sequence=cover_sequence
+        )
+        outbox = writer.query("SELECT seq FROM event_outbox WHERE audit_seq=?", (sequence,))
+        if len(outbox) != 1 or type(outbox[0][0]) is not int:
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_OUTBOX_REQUIRED")
+        events = read_events(writer, after=outbox[0][0] - 1, limit=1)
+        if (
+            len(events) != 1
+            or events[0].kind != "PROTECTION_TRADE_CLOSE_PENDING"
+            or events[0].audit_sequence != sequence
+            or events[0].payload != payload
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_PENDING_OUTBOX_CHANGED")
+        markers = writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+            ("reconciliation.native.full_pass", sequence),
+        )
+        if (
+            len(markers) != 1
+            or type(markers[0][0]) is not int
+            or writer.query(
+                "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+                ("reconciliation.native.full_pass", source_sequence),
+            )
+            != markers
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_SOURCE_INTERVAL_CHANGED")
+        marker = audit.payload(markers[0][0])
+        if (
+            writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (markers[0][0],))
+            != [(image.book.value, "SYSTEM", "reconciliation.native.publication")]
+            or set(marker)
+            != {
+                "format",
+                "native_pass_sha256",
+                "financial_before_sha256",
+                "financial_after_sha256",
+                "position_absence_effects",
+            }
+            or marker["format"] != "trader.native-reconciliation-publication.v1"
+            or marker["native_pass_sha256"] != source.native_pass_sha256
+            or marker["financial_before_sha256"] != source.financial_before_sha256
+            or marker["financial_after_sha256"] != source.financial_after_sha256
+            or type(marker["position_absence_effects"]) is not list
+        ):
+            raise RepositoryConflictError("RECON_CLOSE_FINALIZED_MARKER_CHANGED")
+        if image.book is book and image.venue_id is venue_id:
+            result.append(
+                NativeTradeClosePending(
+                    key, data, source_sequence, cover_sequence, sequence, markers[0][0]
+                )
+            )
+    return tuple(result)
+
+
+def _native_trade_close_marker_reference(
+    writer: WriterConnection, audit: AuditLog, sequence: int, source: NativeTradeCloseSourceRead
+) -> int:
+    markers = writer.query(
+        "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+        ("reconciliation.native.full_pass", sequence),
+    )
+    if len(markers) != 1 or type(markers[0][0]) is not int:
+        raise RepositoryConflictError("RECON_CLOSE_FINALIZED_MARKER_REQUIRED")
+    marker_sequence = markers[0][0]
+    marker = audit.payload(marker_sequence)
+    if (
+        writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (marker_sequence,))
+        != [(source.book.value, "SYSTEM", "reconciliation.native.publication")]
+        or set(marker)
+        != {
+            "format",
+            "native_pass_sha256",
+            "financial_before_sha256",
+            "financial_after_sha256",
+            "position_absence_effects",
+        }
+        or marker["format"] != "trader.native-reconciliation-publication.v1"
+        or marker["native_pass_sha256"] != source.native_pass_sha256
+        or marker["financial_before_sha256"] != source.financial_before_sha256
+        or marker["financial_after_sha256"] != source.financial_after_sha256
+        or type(marker["position_absence_effects"]) is not list
+    ):
+        raise RepositoryConflictError("RECON_CLOSE_FINALIZED_MARKER_CHANGED")
+    return marker_sequence

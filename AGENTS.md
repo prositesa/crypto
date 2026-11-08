@@ -513,6 +513,11 @@ they stay where Claude Code keeps them and on claude.ai.
   Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
   a display/member name can differ from its persisted value and make a healthy assertion fail or a
   corruption fixture select zero rows. Qualify every such new predicate before native execution.
+  (63) A production deadline includes the CPU work before its physical write. Measure the original
+  full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
+  bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,
+  chain, custody and post-fsync deadline checks. Host CPU measurements are diagnostics only;
+  qualify the unchanged production deadline on Linux and target hardware before claiming repair.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

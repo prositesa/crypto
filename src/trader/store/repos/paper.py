@@ -623,6 +623,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_CONFIGURATION_COMMITTED_WRITER_REQUIRED")
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None or financial is None:
                 raise RepositoryError("PAPER_CONFIGURATION_CURRENT_NATIVE_ROOT_REQUIRED")
@@ -674,7 +675,19 @@ class PaperRepository:
             self._configuration_commits[work] = (receipt, raw, receipt.digest, record)
             work._physical_commit = receipt  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             configured._account_physical(work, receipt)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
-            self._trust = None
+            after = self._fingerprint(writer)
+            if (
+                trusted is not None
+                and self._trust is trusted
+                and trusted.writer() is writer
+                and trusted.fingerprint == before
+                and after[1] == before[1]
+            ):
+                # Only this original Writer's confirmed FULL append extended the
+                # verified prefix. The unchanged sync verifies every new row.
+                self._trust = _Trust(weakref.ref(writer), after)
+            else:
+                self._trust = None
             self._sync(writer, self._financial_scopes)
             return _issue_native_configuration_result(work, record, receipt)
 

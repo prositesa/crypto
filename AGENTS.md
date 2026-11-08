@@ -414,6 +414,8 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
   Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
   When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
 
+  Extend an existing verified replay prefix after its own confirmed FULL append only with the SAME captured trust object, Writer, original fingerprint and unchanged external data_version. Lost/replaced trust or external commits require the original full replay; always retain new-row audit/outbox/configuration/completeness verification.
+
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

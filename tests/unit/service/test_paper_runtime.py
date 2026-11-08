@@ -5,6 +5,7 @@ import copy
 import gc
 import inspect
 import json
+import sqlite3
 import sys
 import threading
 import weakref
@@ -62,7 +63,7 @@ from trader.risk.paper_config import (
     PaperConfigurationUnavailable,
 )
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
@@ -1890,6 +1891,223 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
                         cleanup_errors.append(error)
                     assert _physical_reaped(runtime)
             assert cleanup_errors == []
+
+        asyncio.run(scenario())
+
+
+@contextmanager
+def _pause_configuration_physical_accounting(
+    writer: WriterConnection, paper: PaperRepository
+) -> Iterator[
+    tuple[
+        threading.Event,
+        threading.Event,
+        list[tuple[object, tuple[int, int]]],
+        list[tuple[int, int]],
+    ]
+]:
+    """Actual original account return on its Writer, after FULL and initial replay."""
+    monitor = sys.monitoring
+    original = NativePaperConfigurationOwner._account_physical
+    assert isinstance(original, FunctionType)
+    code = original.__code__
+    untouched = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index in range(6) if untouched[index] is None)
+    committed, release = threading.Event(), threading.Event()
+    captures: list[tuple[object, tuple[int, int]]] = []
+    after: list[tuple[int, int]] = []
+
+    def accounted(actual: CodeType, _offset: int, _value: object) -> None:
+        assert actual is code
+        assert not writer.transaction_active
+        assert not captures
+        journal = paper._risk
+        assert journal is not None
+        assert journal._risk_graph is not None
+        captures.append((journal._risk_graph, paper._fingerprint(writer)))
+        committed.set()
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        after.append(paper._fingerprint(writer))
+
+    monitor.use_tool_id(tool, "paper-post-full-causal-test")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, accounted) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield committed, release, captures, after
+    finally:
+        release.set()
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        assert monitor.get_events(tool) == 0
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == untouched
+        assert NativePaperConfigurationOwner._account_physical is original
+
+
+@pytest.mark.parametrize("trust_change", ["lost", "copied"])
+def test_configuration_own_full_lost_or_copied_trust_uses_full_replay(
+    tmp_path: Path, trust_change: str
+) -> None:
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
+        assert type(configured.clock) is SystemClock
+        clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, clock_config, financial_policy=policy, financial_source=source
+            )
+            owner = await _started(runtime)
+            await owner.clock_source().probe_once()
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            writer = await asyncio.to_thread(paper.owner.call, lambda writer: writer)
+            with _pause_configuration_physical_accounting(writer, paper) as (
+                committed,
+                release,
+                captures,
+                after,
+            ):
+                try:
+                    journal = paper._risk
+                    assert journal is not None
+                    configuration = owner.paper_configuration(RiskBook.PAPER)
+                    assert type(configuration) is NativePaperConfigurationOwner
+                    activation = asyncio.create_task(configuration.activate_initial_async())
+                    assert await asyncio.to_thread(
+                        committed.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                    )
+                    assert len(captures) == 1
+                    original_graph, before = captures[0]
+                    trusted = paper._trust
+                    assert trusted is not None
+                    assert trusted.writer() is writer
+                    assert trusted.fingerprint[0] < before[0]  # Actual own FULL appended rows.
+                    assert trusted.fingerprint[1] == before[1]
+                    # Explicit replay-metadata fault DATA, never native authority.
+                    paper._trust = None if trust_change == "lost" else replace(trusted)
+                    assert paper._trust is not trusted
+                    release.set()
+                    view = await activation
+                    assert after == [before]
+                    assert view.availability is PaperConfigAvailability.ACTIVE
+                    assert journal._risk_graph is not original_graph
+                    assert journal._risk_graph is not None
+                    assert paper._trust is not None
+                    assert owner._digest == await asyncio.to_thread(
+                        paper.owner.call, journal.current_digest
+                    )
+                    assert await asyncio.to_thread(
+                        paper.owner.call,
+                        lambda writer: writer.query(
+                            "SELECT COUNT(*) FROM event_outbox "
+                            "WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'"
+                        ),
+                    ) == [(1,)]
+                finally:
+                    release.set()
+                    await runtime.close()
+            assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+
+
+def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(  # noqa: PLR0915 -- One real post-FULL foreign SQL/replay/physical-retirement schedule.
+    tmp_path: Path,
+) -> None:
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
+        assert type(configured.clock) is SystemClock
+        clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, clock_config, financial_policy=policy, financial_source=source
+            )
+            owner = await _started(runtime)
+            await owner.clock_source().probe_once()
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            writer = await asyncio.to_thread(paper.owner.call, lambda writer: writer)
+            path = writer.settings.path
+            failure: AuditIntegrityError | None = None
+            with _pause_configuration_physical_accounting(writer, paper) as (
+                committed,
+                release,
+                captures,
+                after,
+            ):
+                try:
+                    journal = paper._risk
+                    assert journal is not None
+                    configuration = owner.paper_configuration(RiskBook.PAPER)
+                    assert type(configuration) is NativePaperConfigurationOwner
+                    activation = asyncio.create_task(configuration.activate_initial_async())
+                    assert await asyncio.to_thread(
+                        committed.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                    )
+                    assert len(captures) == 1
+                    original_graph, before = captures[0]
+
+                    def foreign_append() -> None:
+                        # Hostile raw SQLite bypasses the advisory product WriterLock.
+                        # Actual FULL has exited; no guarded method/receipt is replaced.
+                        with sqlite3.connect(
+                            path, autocommit=True, timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        ) as connection:
+                            appended = connection.execute(
+                                "INSERT INTO event_outbox "
+                                "(event_id,kind,book,venue_id,symbol,ts_utc_ns,"
+                                "payload_json,payload_hash,audit_seq) "
+                                "SELECT ?,kind,book,venue_id,symbol,ts_utc_ns,"
+                                "payload_json,payload_hash,audit_seq "
+                                "FROM event_outbox WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1' "
+                                "ORDER BY seq DESC LIMIT 1",
+                                ("e" * 64,),
+                            )
+                            assert appended.rowcount == 1
+                            appended.close()
+
+                    await asyncio.to_thread(foreign_append)
+                    release.set()
+                    with pytest.raises(
+                        AuditIntegrityError, match="PAPER_CONFIGURATION_RELOAD_UNSUPPORTED"
+                    ) as caught:
+                        await activation
+                    failure = caught.value
+                    assert len(after) == 1
+                    assert after[0][0] == before[0]  # Foreign writes do not alter total_changes.
+                    assert after[0][1] != before[1]  # Actual SQLite data_version changed.
+                    assert journal._risk_graph is not original_graph
+                    assert configuration._record is None
+                    assert configuration._historical is not None
+                    assert await asyncio.to_thread(
+                        paper.owner.call,
+                        lambda writer: writer.query(
+                            "SELECT COUNT(*) FROM event_outbox "
+                            "WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'"
+                        ),
+                    ) == [(2,)]
+                finally:
+                    release.set()
+                    if failure is None:
+                        await runtime.close()
+                    else:
+                        with pytest.raises(AuditIntegrityError) as retired:
+                            await runtime.close()
+                        assert retired.value is failure
+            assert _physical_reaped(runtime)
 
         asyncio.run(scenario())
 

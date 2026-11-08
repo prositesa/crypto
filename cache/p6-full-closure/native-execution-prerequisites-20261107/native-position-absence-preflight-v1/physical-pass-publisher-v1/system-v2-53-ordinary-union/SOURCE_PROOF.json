@@ -1,0 +1,65 @@
+{
+  "before": {
+    "head": "70b158610576166989be39cede44373f642c46fe",
+    "incoming": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+    "owned_files": {
+      "src/trader/store/repos/execution.py": "1d33d5977c56194bf80ec0637b5776421c711fdec5f3d711e5db5fe3a1dda598",
+      "tests/unit/execution/test_ownership_supplier.py": "95b934c9ce29e852cb95889136d064fd4a419e354b7a885c1c6267095493fade",
+      "src/trader/sys/service/recon_runtime.py": "9060eadf6ec6acee0ec15c43d8171b07e75f4329901694d18297a5aba97480da",
+      "src/trader/store/repos/recon_runtime.py": "1830734aace9d12b892fde08108bdb1bf2859cb593f973457bd5aa64f4ce10ee",
+      "tests/unit/service/test_native_recon_close_receiver.py": "6449be98bebcaf890a0289574d949a97fb2ef9c41af09879af93ffb00508b0fa",
+      "tests/unit/service/test_native_recon_absence_receiver.py": "471a28aec20d8d779d0c58c957257d77590e4fe46765fb3c2256693ce16c317e"
+    },
+    "grade": "BEFORE_ORDINARY_DEVELOPMENT_UNION_NO_NATIVE_GRANT"
+  },
+  "HF_conflict_stages": {
+    "base": "714e3c3a852c96da32bbe6b9d2ac61c990d08b5558d7495370431812153eeefe",
+    "ours": "c41ab5a895f682dd8bade85e0767bf4dc81614c9d719a65c31b70fd30f506a98",
+    "theirs": "3fff3fca640e5573947844cc079dcc094f0a758256eebc893bdd2350a2702c78"
+  },
+  "own_bytes_exact": true,
+  "incoming_bytes_exact": [
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "sha256": "9606b4f6ff94ccab0afb9e236a7e23177a9913326fc5db81b69eeb5558db351d"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "2c494bdf12a0be27f96ec3902edc4ee96835bec3c27bb978fb081ad408cb3381"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "a498e6b61bb61cd71617cda713776002fb9b23739ccae009339a69da2cfaa46c"
+    },
+    {
+      "path": "src/trader/store/repos/system_orders.py",
+      "sha256": "abe5d7175495ce26f6c464a0e83743d002208ca5769147dd481bfef6af3643c7"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "sha256": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840"
+    },
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "sha256": "b5a1b8bf73a376212058d47416007dda7fc3beb56ff3d46c3aea5b081186d9d7"
+    },
+    {
+      "path": "tests/unit/execution/test_native_trade_close.py",
+      "sha256": "bf14673beba0138e1e4566e1aa085bf0e4e106cc3f5fb359611b86e7539f81e7"
+    },
+    {
+      "path": "tests/unit/execution/test_system_query_publication.py",
+      "sha256": "06244a417bac288803a2a98d120ebbe29a1af904631bb80fe1eb1a2d40726c47"
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query.py",
+      "sha256": "a4e6e57a22258e2558bfa23812b85dcb8001316056821a5ae7913023ed0ff1ac"
+    },
+    {
+      "path": "tests/unit/store/test_system_order_snapshots.py",
+      "sha256": "c3d4cfd4a9d0e79985bdda325b61f94697fe0f02a82b38f2b52418ebc387191a"
+    }
+  ],
+  "grade": "ORDINARY_DEVELOPMENT_UNION_SOURCE_WIP_NATIVE_UNRUN",
+  "new_claim": "SOURCE SYSTEM V2 CONSUMER CURRENT / recon_takeover / Root01a187fc / win-naji SAME156: BEFORECODE existing Source/Store lease consumes immutableUID53be ordinarydevelopment only; genuineEngine issuer V2 sevenfields, restartO2 remainsUIDOPEN. Claim Source recon_runtime.py new exact _NativeSystemQueryContext+four originalvalidators/contextguards, append actualadapter/contextrefs toexisting ctor/capturedpass, start, _check, _read_local_state, _query_orders, capture_pass, _validate_full_pass, _publish_full_owned and retire_pass; Store recon_runtime.py append typedSystem record/order pairs, optionalactualDbJournal on _local_census_owned/_inventory_pending plus oneclosedinventoryhelper. DefaultNone/PRIMARY/ALGO/full5 originals preserved, no callerproof/Store-to-OMS/newpool. Add ONE whole service receiver test module +existingleased ownershipsupplier append only for actualV2 healthy/causalcontrols. Actualregistered originalEngine/Task/Writer/audit/physicalV2 history +sameCover/intent/oppositeSide/financialroot required; SourcepassTask neverdonatesdispatchTask. Actualphase distinction captureTask vsWriter/full callback; allnew Source functions frozen atdefiningmodule completion. Existing22/5/20/28/8/6 passes reused, no replay/newnative; defaultPG/statics/review/currentactualproduceracceptance remainOPEN. Existing Source6b bytes+all3HFstages preserved beforeunion; NEXT implement coherent ownedinventory/context/physical joins, genuinepositive beforehostile/closedB acceptance."
+}

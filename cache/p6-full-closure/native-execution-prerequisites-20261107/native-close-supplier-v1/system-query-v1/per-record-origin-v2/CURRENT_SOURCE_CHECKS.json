@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_WIP / NATIVE_ALL18_UNRUN / NO_FACTORY_OR_PHASE_ACCEPTANCE",
+  "source_files": {
+    "src/trader/execution/oms.py": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411",
+    "src/trader/execution/engine.py": "2c494bdf12a0be27f96ec3902edc4ee96835bec3c27bb978fb081ad408cb3381",
+    "src/trader/execution/dispatch.py": "9606b4f6ff94ccab0afb9e236a7e23177a9913326fc5db81b69eeb5558db351d",
+    "src/trader/store/journal_db.py": "a498e6b61bb61cd71617cda713776002fb9b23739ccae009339a69da2cfaa46c",
+    "src/trader/store/repos/system_orders.py": "abe5d7175495ce26f6c464a0e83743d002208ca5769147dd481bfef6af3643c7",
+    "src/trader/sys/service/oms_runtime.py": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840",
+    "src/trader/sys/service/system_query.py": "1f889e75a9d4a9616e14353c2d0b908c365cec191f791535a0fcc8b0ac523a7e",
+    "src/trader_domain/exec_journal.py": "b5a1b8bf73a376212058d47416007dda7fc3beb56ff3d46c3aea5b081186d9d7",
+    "tests/unit/store/test_system_order_snapshots.py": "c3d4cfd4a9d0e79985bdda325b61f94697fe0f02a82b38f2b52418ebc387191a",
+    "tests/unit/execution/test_system_query_publication.py": "06244a417bac288803a2a98d120ebbe29a1af904631bb80fe1eb1a2d40726c47",
+    "tests/unit/service/test_native_system_query.py": "a4e6e57a22258e2558bfa23812b85dcb8001316056821a5ae7913023ed0ff1ac"
+  },
+  "statics": "Ruff check/format and strict mypy11 PASS",
+  "statics_log_sha256": "3da003530f97954b267262f9aaeac67cddeb6842c1198dd65aaabd00f78ec7ec",
+  "import_contracts": "32 PASS on current product input; imports_current log retained",
+  "selectors_sha256": "293acc8a81b59d72c16aedf0b027f35e2bd5636c9d9b1bae096ea3ed85641e07",
+  "old11_setup": "original Engine TX1-only observed at fixed original handoff code; original callbacks untouched, local tool cleared/freed; same actual initiating Task/actor continuation",
+  "new7": "complete actual submit positive, direct/copied DATA2, foreign actual actor, foreign actual Task, copied issued record, same-Task observer loss and real Writer/FULL/barrier",
+  "remaining": [
+    "native18 and genuinely affected dispatcher/hardening checks",
+    "integrated review",
+    "restartO2 historical provenance/config continuation",
+    "actual Source consumer current dependency qualification"
+  ]
+}

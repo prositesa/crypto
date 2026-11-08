@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-08T08:04:18.631380+00:00",
+  "grade": "ACTUAL_COLLECTION_RED_TEST_SETUP_NOT_PRODUCT_RESULT",
+  "source": "bb7c6130c4009d3d34d6d6bf6ff59c1dc2513b13",
+  "receipt_sha256": "42f3ca17a2e53a15a2fc35ba606deb297632ee52d7d4580e99f49f26a55cb08b",
+  "passed": 0,
+  "unrun": 38,
+  "collection_errors": 2,
+  "cause": "New tests used pytest.mark.asyncio but repository has no such configured marker/plugin; original tests use run_async wrapper",
+  "original_test_source_sha256": "9925703b969af242d5d34b4890aa14428757442399bcba749e9a0440a334289e",
+  "remedy": "ONLY use original tests.unit.marketdata.support.run_async around exact original async test payload; remove unconfigured asyncio marker; all params/assertions/payloads unchanged",
+  "native_after": "previously uncollected38 only"
+}

@@ -1,0 +1,104 @@
+{
+  "utc": "2026-11-08T08:48:11.188319+00:00",
+  "parent": "e2098e4127fed4a6ef72adb484fd9e014803f7bd",
+  "grade": "MEASURED_NARROW_SOURCE_TEST_REMEDIES_STATIC_ONLY",
+  "independent_review_sha256": "1ec7d1d5c6ef123461f3218f9afcfdd1d09cd0d09bdd98b0c0bfdc54a68c72ce",
+  "descriptor_finding": "RF162-DESCRIPTOR-ORDER-01 SOURCE measured callback before fence; only swap slot-identity check before binding, wholehelperinverse exact",
+  "descriptor_new_actual_controls": 2,
+  "clock_native_receipt_sha256": "986892a8d89d0f98ce93fee7c6192a33af73b8033122ee81587261e77cb9ae70",
+  "clock_raw_sha256": "5ab06ebc7ad5e473a8b5e40fd48ab44bef8e0937a9b741b7bbb2682496b5b4d6",
+  "clock_measured": {
+    "installed_samples": 0,
+    "stale_candidates": 3,
+    "time_requests": 3,
+    "sample_rejections": 0,
+    "views_equal": true,
+    "whole_root_stable_during_projection": true,
+    "reason": "NO_SAMPLE"
+  },
+  "clock_change": "Actual original calibrate_adapter before starting market publications; assert actual signing-usable original result, no installed DTO/synthetic sample/CAS or clock algorithm change",
+  "source_runtime_scope": "Default public/nativePaper bootstrap must order actual initial calibration before starting corresponding market source jobs; continuous runtime refresh/liveness remains acceptance debt",
+  "source_sha256": "55d2c2a87e88655bce9afa374e0fe3d5d8024874226612f041c46c8878967f73",
+  "test_sha256": "a91d8d4345c7c8c462217d86d5f7e949bc544f17978913ae9dc6b1bc0cb6e837",
+  "case_count": 40,
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_quota_is_per_actual_shared_budget_not_one_client_or_global_wallet",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_bad_local_query_does_not_consume_either_budget",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_original_status_header_effects_precede_missing_body_metadata",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_whole_page_refuses_wrong_instrument_or_float_without_partial_result",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_cancelled_original_request_keeps_shared_admission_and_does_not_retry",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_public_owner_binds_once_across_close_and_reinitialization",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_equal_shell_cannot_borrow_actual_owner_registry",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_instance_still_requires_the_consumers_exact_source_and_key_census",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_defining_original_method_replacement_refuses_before_an_unavailable_clock",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_public_data_cut_has_no_original_issuance_even_with_an_actual_owner",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_unknown_or_non_native_freshness_is_never_a_default",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_replaced_descriptor_is_refused_before_its_getter_runs",
+      "cases": 2
+    }
+  ],
+  "static": "Ruff/format/mypy2 GREEN; only source helper order +genuine fixture warmup/new2guards",
+  "remaining": "CurrentdefaultPG/native40/independentreviewfindingdisposition/period-stale-cancel/poststartENTRY/fullgate/merge/phase OPEN; earliercollectionRED andclockREDs untouched"
+}

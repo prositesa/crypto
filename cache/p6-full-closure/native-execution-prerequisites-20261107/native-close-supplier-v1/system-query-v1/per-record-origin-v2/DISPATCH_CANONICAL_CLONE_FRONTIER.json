@@ -1,0 +1,26 @@
+{
+  "head": "226aa7521e6c04b1573f93cc2e29ddc157c0e96a",
+  "source": "src\\trader\\execution\\dispatch.py",
+  "sha256": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6",
+  "node": "dispatch",
+  "source_span": [
+    249,
+    315
+  ],
+  "actual_frontier": "strict canonical clone replaces actual Engine-issued record before both original claim callsites; weakidentity issuer intentionally refuses copied record as native permission",
+  "proposed_exact_delta": [
+    "capture original record reference immediately after existing exact-type check, before canonical roundtrip",
+    "retain strict clone for _bind, send windows, token/write/result behavior",
+    "pass original reference to journal.claim_sent and claim_owner.claim_sent_async ONLY"
+  ],
+  "invariants": [
+    "no body/wire/serialization/deadline/clock/PRIMARY predicate change",
+    "unissued directJournal DATA remains legal but not native SYSTEM snapshot",
+    "no clone registration/callback/flag/Task check on Writer"
+  ],
+  "requested_lease": [
+    "src/trader/execution/dispatch.py::dispatch",
+    "genuinely affected original dispatch tests and current SYSTEM origin controls"
+  ],
+  "native_cause_status": "source-traced concrete identity break BEFORE first actual Engine native controls; no native bug/pass claim"
+}

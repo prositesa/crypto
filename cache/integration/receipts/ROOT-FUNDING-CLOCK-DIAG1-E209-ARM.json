@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding",
+ "label": "ROOT-FUNDING-CLOCK-DIAG1-E209-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-FUNDING-CLOCK-DIAG1-E209-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates"
+ ],
+ "before": {
+  "utc": "2026-11-08T08:34:57Z",
+  "head": "e2098e4127fed4a6ef72adb484fd9e014803f7bd",
+  "tree": "087dadade9faa941af5026939fd2316709e44694",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "34b0982276f133fb1a8f161a0eabd0b4e6eda2bab2cdfbc03d5322aca7ea8df9"
+ },
+ "after": {
+  "utc": "2026-11-08T08:35:52Z",
+  "head": "e2098e4127fed4a6ef72adb484fd9e014803f7bd",
+  "tree": "087dadade9faa941af5026939fd2316709e44694",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "34b0982276f133fb1a8f161a0eabd0b4e6eda2bab2cdfbc03d5322aca7ea8df9"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates",
+  "RED ROOT-FUNDING-CLOCK-DIAG1-E209-ARM: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/ROOT-FUNDING-CLOCK-DIAG1-E209-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

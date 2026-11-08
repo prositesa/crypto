@@ -1,0 +1,63 @@
+[
+  {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\PROVE_SYSTEM_OWNER_PROTOCOL.py"
+    ],
+    "exit": 0,
+    "output": "8c7e0dacc0608f7c4f98e1742af8601a4e02a4251dcf9ad0e1708b981eed885e\n"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

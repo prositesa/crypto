@@ -1,0 +1,301 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none] tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard] tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]
+F
+=================================== FAILURES ===================================
+_ test_actual_source_absence_publication_requires_closed_original_obligations[none] _
+
+self = NativeReconOutcomeStore(_publish=<bound method NativeLocalStateSource._publish_full_owned of <trader.sys.service.recon...60>, <function NativeLocalStateSource._validate_full_pass at 0x7b2632e6c5c0>), _seal=<object object at 0x7b263650dc30>)
+before = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+candidates = ()
+prepared = PreparedReconPublication(_writer=<trader.store.writer_thread.WriterThread object at 0x7b26329334d0>, _data=ReconPublic...), _sha256='44e90b68b7e9cc54ef85abd683c2f5e041a5e06ba2ddc29d2ac247b2c460a6ea', _seal=<object object at 0x7b263650dbe0>)
+
+    def publish(
+        self, before: str, candidates: tuple[bytes, ...], prepared: PreparedReconPublication
+    ) -> None:
+        self.check(self._writer, prepared)
+        try:
+>           self._publish(self._writer, before, candidates, prepared)
+
+src/trader/risk/durable_repository.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/recon_runtime.py:4025: in _publish_full_owned
+    receipt = operation(write)
+              ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:300: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:134: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:3838: in write
+    self._reported_positions.pending(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.repos.recon_positions.NativeReportedPositions object at 0x7b2632621fd0>
+writer = <trader.store.connection.WriterConnection object at 0x7b26327146e0>
+book = <RiskBook.LIVE: 'LIVE'>, venue_id = <VenueId.BINANCE: 'BINANCE'>
+scopes = (VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),)
+expected = ()
+reported = (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),)
+ts_utc_ns = 1791619232000500000
+
+    def pending(
+        self,
+        writer: WriterConnection,
+        book: RiskBook,
+        venue_id: VenueId,
+        scopes: tuple[VenueScope, ...],
+        expected: tuple[PositionRow, ...],
+        reported: tuple[VenuePosition, ...],
+        ts_utc_ns: int,
+    ) -> tuple[PositionRow, ...]:
+        """Return the final declared scoped rows; missing reports leave old rows intact.
+    
+        Validate every input and the complete actual prior inventory before the
+        first audit/SQL effect. Never begin, commit or catch the caller's transaction.
+        """
+        owner = self._owner
+        if (
+            type(writer) is not WriterConnection
+            or writer is not self._writer
+            or not WriterThread.audit_connection_is_owned(owner, writer)
+            or owner.clock is not self._clock
+            or owner._store is not self._store  # noqa: SLF001 - original Store identity
+            or self._store is None
+            or self._store.closed
+            or owner.settings != self._settings
+            or owner.schema != self._schema
+            or writer.closed
+            or not writer.transaction_active
+        ):
+            raise RepositoryConflictError("RECON_POSITIONS_NATIVE_TRANSACTION_REQUIRED")
+        require_full(writer)
+        segments = self._scopes(book, venue_id, scopes)
+        if (
+            type(expected) is not tuple
+            or type(reported) is not tuple
+            or type(ts_utc_ns) is not int
+            or not 0 <= ts_utc_ns <= (1 << 63) - 1
+            or ts_utc_ns > now(self._clock)
+        ):
+>           raise RepositoryConflictError("RECON_POSITIONS_INPUT_REFUSED")
+E           trader.store.repos.base.RepositoryConflictError: RECON_POSITIONS_INPUT_REFUSED
+
+src/trader/store/repos/recon_positions.py:118: RepositoryConflictError
+
+The above exception was the direct cause of the following exception:
+
+self = <trader.sys.service.runtime_inputs.RuntimeInputs object at 0x7b2632732a50>
+
+    async def _quiesce(self) -> None:
+        failures: list[BaseException] = []
+        if self._starting is not None:
+            try:
+                await asyncio.shield(self._starting)
+            except BaseException as error:  # noqa: BLE001 -- Preserve the startup result separately from physical retirement.
+                self._startup_error = error
+        if self._startup is not None:
+            try:
+                await self._startup.close()
+            except BaseException as error:  # noqa: BLE001 -- Native source retirement is independent of lane cancellation.
+                failures.append(error)
+        for source in self._native_sources:
+            try:
+>               await source.quiesce()
+
+src/trader/sys/service/runtime_inputs.py:1812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/recon_runtime.py:1488: in quiesce
+    raise failure
+src/trader/sys/service/recon_runtime.py:1463: in quiesce
+    await asyncio.shield(completion)
+src/trader/sys/service/recon_runtime.py:4323: in _complete_native_algo_publication
+    result = await self._collect_native_full_physical(jobs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:4437: in _collect_native_full_physical
+    return await jobs._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:86: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:57: in _run
+    return operation()
+           ^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:4050: in _commit_full_owned
+    result = self._repository.commit_reconciliation(preparation.prepared, binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:1122: in commit_reconciliation
+    outcome.publish(before, tuple(candidates), prepared)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeReconOutcomeStore(_publish=<bound method NativeLocalStateSource._publish_full_owned of <trader.sys.service.recon...60>, <function NativeLocalStateSource._validate_full_pass at 0x7b2632e6c5c0>), _seal=<object object at 0x7b263650dc30>)
+before = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+candidates = ()
+prepared = PreparedReconPublication(_writer=<trader.store.writer_thread.WriterThread object at 0x7b26329334d0>, _data=ReconPublic...), _sha256='44e90b68b7e9cc54ef85abd683c2f5e041a5e06ba2ddc29d2ac247b2c460a6ea', _seal=<object object at 0x7b263650dbe0>)
+
+    def publish(
+        self, before: str, candidates: tuple[bytes, ...], prepared: PreparedReconPublication
+    ) -> None:
+        self.check(self._writer, prepared)
+        try:
+            self._publish(self._writer, before, candidates, prepared)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL reconciliation Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit
+
+src/trader/risk/durable_repository.py:517: AuditWriteError
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/runtime_inputs.py", line 1812, in _quiesce
+    await source.quiesce()
+  File "/work/src/trader/sys/service/recon_runtime.py", line 1488, in quiesce
+    raise failure
+  File "/work/src/trader/sys/service/recon_runtime.py", line 1463, in quiesce
+    await asyncio.shield(completion)
+  File "/work/src/trader/sys/service/recon_runtime.py", line 4323, in _complete_native_algo_publication
+    result = await self._collect_native_full_physical(jobs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/recon_runtime.py", line 4437, in _collect_native_full_physical
+    return await jobs._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/retained_job.py", line 86, in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/sys/service/retained_job.py", line 57, in _run
+    return operation()
+  File "/work/src/trader/sys/service/recon_runtime.py", line 4050, in _commit_full_owned
+    result = self._repository.commit_reconciliation(preparation.prepared, binding)
+  File "/work/src/trader/risk/durable_repository.py", line 1122, in commit_reconciliation
+    outcome.publish(before, tuple(candidates), prepared)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/risk/durable_repository.py", line 517, in publish
+    raise AuditWriteError("native FULL reconciliation Store did not commit") from exc
+trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_recon_absence_receiver.py", line 473, in test_actual_source_absence_publication_requires_closed_original_obligations
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_recon_absence_receiver.py", line 465, in scenario
+  |     await inputs.quiesce()
+  |   File "/work/src/trader/sys/service/runtime_inputs.py", line 1796, in quiesce
+  |     await asyncio.shield(self._retiring)
+  |   File "/work/src/trader/sys/service/runtime_inputs.py", line 1819, in _quiesce
+  |     raise BaseExceptionGroup("NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED", failures)
+  | ExceptionGroup: NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/risk/durable_repository.py", line 513, in publish
+    |     self._publish(self._writer, before, candidates, prepared)
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 4025, in _publish_full_owned
+    |     receipt = operation(write)
+    |   File "/work/src/trader/store/writer_thread.py", line 300, in call
+    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 134, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 118, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 3838, in write
+    |     self._reported_positions.pending(
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         writer,
+    |         ^^^^^^^
+    |     ...<13 lines>...
+    |         lease.captured.clock_cut.utc_ns,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/repos/recon_positions.py", line 118, in pending
+    |     raise RepositoryConflictError("RECON_POSITIONS_INPUT_REFUSED")
+    | trader.store.repos.base.RepositoryConflictError: RECON_POSITIONS_INPUT_REFUSED
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/runtime_inputs.py", line 1812, in _quiesce
+    |     await source.quiesce()
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 1488, in quiesce
+    |     raise failure
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 1463, in quiesce
+    |     await asyncio.shield(completion)
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 4323, in _complete_native_algo_publication
+    |     result = await self._collect_native_full_physical(jobs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 4437, in _collect_native_full_physical
+    |     return await jobs._collect()
+    |            ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/retained_job.py", line 86, in _collect
+    |     result = await asyncio.shield(bridge)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/sys/service/retained_job.py", line 57, in _run
+    |     return operation()
+    |   File "/work/src/trader/sys/service/recon_runtime.py", line 4050, in _commit_full_owned
+    |     result = self._repository.commit_reconciliation(preparation.prepared, binding)
+    |   File "/work/src/trader/risk/durable_repository.py", line 1122, in commit_reconciliation
+    |     outcome.publish(before, tuple(candidates), prepared)
+    |     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/risk/durable_repository.py", line 517, in publish
+    |     raise AuditWriteError("native FULL reconciliation Store did not commit") from exc
+    | trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 11.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T07:12:19.887233+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 219840, "steps": {"snapshot": {"exit": 0, "seconds": 52.6, "tail": "{\"files\": 2512, \"directories\": 203, \"skipped\": 0}", "files": 2512, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 14.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]", "kind": "failed", "fingerprint": "416db19ac6870ad2b6699e9deead56537f2b7be9189181a43b301907c212cbdc", "lines": ["E           trader.store.repos.base.RepositoryConflictError: RECON_POSITIONS_INPUT_REFUSED", "E           trader_domain.risk_ports.AuditWriteError: native FULL reconciliation Store did not commit"]}], "skips": {}, "skip_ids": {}}}}}

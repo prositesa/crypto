@@ -1,0 +1,73 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_native_paper_financial_source.py:86:27
+   |
+84 |                 with pytest.raises(
+85 |                     PaperConfigurationUnavailable,
+86 |                     match="^PAPER_PROFILE_FUNDED_USDM_FILTERS_UNAVAILABLE$",
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 |                 ):
+88 |                     await asyncio.to_thread(
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_native_paper_financial_source.py:114:27
+    |
+112 |                 with pytest.raises(
+113 |                     NativePaperFinancialUnavailableError,
+114 |                     match="^PAPER_FINANCIAL_ONE_SYSTEM_CLOCK_REQUIRED$",
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+115 |                 ):
+116 |                     await asyncio.to_thread(
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_native_paper_financial_source.py:149:31
+    |
+147 |                     with pytest.raises(
+148 |                         NativePaperFinancialUnavailableError,
+149 |                         match="^PAPER_FINANCIAL_CONSTRUCTOR_CHANGED$",
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |                     ):
+151 |                         await asyncio.to_thread(
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_native_paper_fresh_bootstrap.py:69:48
+   |
+67 |                 try:
+68 |                     with pytest.raises(
+69 |                         RepositoryError, match="^PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED$"
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 |                     ):
+71 |                         await _started(runtime)
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_native_paper_fresh_bootstrap.py:77:58
+   |
+75 |                     assert runtime._job.physical_reaped
+76 |                     assert store._paper_repository_claimed
+77 |                     with pytest.raises(ValueError, match="^PAPER_REPOSITORY_ALREADY_CONSTRUCTED$"):
+   |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 |                         # This is deliberately an off-loop genuine public call.
+79 |                         await asyncio.to_thread(store.open_paper_repository)
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_native_paper_fresh_bootstrap.py:82:48
+   |
+80 |                 finally:
+81 |                     with pytest.raises(
+82 |                         RepositoryError, match="^PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED$"
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |                     ):
+84 |                         await runtime.close()
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 6 errors.

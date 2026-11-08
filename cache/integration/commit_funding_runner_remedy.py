@@ -1,0 +1,22 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import ast,hashlib,json,subprocess,tomllib
+r=Path('C:/Users/NSDAA/CRYPTO');w=r/'.claude/worktrees/p5-native-paper-funding';q=r/'.cache/p6-full-closure/native-execution-prerequisites-20261107/paper-native-issuer-v1/native-fresh-startup-preflight-v1/funding-native-facts-v1';f='tests/unit/service/test_paper_funding.py'
+def git(*a):return subprocess.check_output(['git',*a],cwd=w,encoding='utf-8').strip()
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+base='bb7c6130c4009d3d34d6d6bf6ff59c1dc2513b13';assert git('rev-parse','HEAD')==base
+assert set(git('diff','--name-only').splitlines())=={'AGENTS.md',f}
+old=ast.parse(git('show',base+':'+f));new=ast.parse((w/f).read_text(encoding='utf-8'));oldtests={n.name:n for n in old.body if isinstance(n,ast.AsyncFunctionDef) and n.name.startswith('test_')};newtests={n.name:n for n in new.body if isinstance(n,ast.FunctionDef) and n.name.startswith('test_')}
+for name,node in oldtests.items():
+    current=newtests[name];inner=current.body[0];assert isinstance(inner,ast.AsyncFunctionDef)
+    assert [ast.dump(n,include_attributes=False) for n in inner.body]==[ast.dump(n,include_attributes=False) for n in node.body],name
+    assert ast.dump(current.args,include_attributes=False)==ast.dump(node.args,include_attributes=False)
+config=tomllib.loads((w/'pyproject.toml').read_text(encoding='utf-8'));allowed={'parametrize','usefixtures','filterwarnings','skip','skipif','xfail',*(m.split(':')[0] for m in config['tool']['pytest']['ini_options'].get('markers',[]))}
+for node in newtests.values():
+    for d in node.decorator_list:
+        target=d.func if isinstance(d,ast.Call) else d
+        if isinstance(target,ast.Attribute) and isinstance(target.value,ast.Attribute) and target.value.attr=='mark':assert target.attr in allowed,target.attr
+proof=q/'TEST_RUNNER_REMEDY_FINAL_QUALIFICATION.json';assert not proof.exists();proof.write_text(json.dumps({'utc':datetime.now(timezone.utc).isoformat(),'grade':'TEST_ONLY_COLLECTION_REMEDY_STATIC','base':base,'test_sha256':sha(w/f),'same_original_test_payloads_args':len(oldtests),'registered_markers_preflight':True,'all_product_bytes_exact':True,'new_native_cases':38,'native_before':'BB7 actualcollectionRED2/noPASS/38UNRUN retained','after_statics':'Ruff/format/mypy1 GREEN','next':'Current defaultPG then previouslyuncollected38 actualrouter, positiveFIRST; no original payload/assertion/financial guard change'},indent=2)+'\n',encoding='utf-8')
+h=w/'docs/HANDOFF.md';b=h.read_bytes();s=b.decode('utf-8');now=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC');line=f'ANSWER {now} TO CLAUDE/E11/ROOT: Funding38 BB7 ACTUALCOLLECTION RED2/0PASS/38UNRUN cleanreceipt; unsupportedpytest.asyncio authoredbyRoot (projectusesoriginalrun_async, no plugin). Rawfailure e885a10d retained. TESTONLYremedy originalrunner aroundall7 exactasyncpayloads, params/assertions/productbytes exact; registeredmarkerpreflight +Ruff/format/mypy1GREEN, finalproof {sha(proof)}, lesson samefix. CurrentPG thenpreviouslyuncollected38 only; no product/native-rate finding/passinvented. RootMODEL8 corrected226 nowRouterrunning whileRoot preparesfundingretry; noDocker/Claude7exclusive respected.';s=s.replace('## Now (current entries only)','## Now (current entries only)\n\n'+line,1);prefix='| P5 PAPER owned native funding facts |';oldrow=next(l for l in s.splitlines() if l.startswith(prefix));s=s.replace(oldrow,'| P5 PAPER owned native funding facts | Root01a187fc / win-naji / PR162 draft | Candidatebb7 actualnative38 stoppedatCOLLECTION RED2/0PASS/all38UNRUN (unsupportednewasyncio marker). Test-only originalrun_async remedy: all7payloads/params/assertions andallproductexact, static1GREEN/registeredmarkers qualified. TEST_RUNNER_REMEDY_FINAL_QUALIFICATION '+sha(proof)+'. CurrentPG/38retry/healthyI/O/currentness-hostile/review/financialintegration/fullgate/merge/phase OPEN. |',1);assert h.read_bytes()==b;h.write_bytes(s.encode('utf-8'))
+subprocess.run(['git','diff','--check'],cwd=w,check=True);subprocess.run(['git','add','--',f,'AGENTS.md','docs/HANDOFF.md'],cwd=w,check=True);subprocess.run(['git','commit','-m','Use original test runner for native PAPER funding controls'],cwd=w,check=True);subprocess.run(['git','push','origin','codex/p5-native-paper-funding'],cwd=w,check=True)
+print(json.dumps({'head':git('rev-parse','HEAD'),'proof_sha256':sha(proof)}))

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-close-model8-226",
+ "label": "ROOT-MODEL8-226-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-MODEL8-226-ARM",
+  "--",
+  "-x",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[chain]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[missing_row]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[ledger_donation]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[foreign_context]",
+  "tests/unit/execution/test_native_trade_close.py::test_foreign_task_cannot_borrow_original_model_parent_or_release_its_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_copied_wrapper_and_partial_model_successor_do_not_retire_original_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_same_original_reducing_fills_are_staged_before_original_flat_reconcile"
+ ],
+ "before": {
+  "utc": "2026-11-08T08:06:12Z",
+  "head": "226aa7521e6c04b1573f93cc2e29ddc157c0e96a",
+  "tree": "5a1ee7235d9407d6322277b60a208490a770707a",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "3b2f1ac7d87fe739e380799f4a092031c11bd5aded819835110f4cc70c6dbab5"
+ },
+ "after": {
+  "utc": "2026-11-08T08:07:22Z",
+  "head": "226aa7521e6c04b1573f93cc2e29ddc157c0e96a",
+  "tree": "5a1ee7235d9407d6322277b60a208490a770707a",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "3b2f1ac7d87fe739e380799f4a092031c11bd5aded819835110f4cc70c6dbab5"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+  "RED ROOT-MODEL8-226-ARM: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/ROOT-MODEL8-226-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

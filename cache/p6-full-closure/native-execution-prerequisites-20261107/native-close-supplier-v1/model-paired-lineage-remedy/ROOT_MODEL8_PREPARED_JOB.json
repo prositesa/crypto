@@ -1,0 +1,32 @@
+{
+  "head": "226aa7521e6c04b1573f93cc2e29ddc157c0e96a",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-close-model8-226",
+    "ROOT-MODEL8-226-ARM",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "ROOT-MODEL8-226-ARM",
+    "--",
+    "-x",
+    "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+    "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[chain]",
+    "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[missing_row]",
+    "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[ledger_donation]",
+    "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[foreign_context]",
+    "tests/unit/execution/test_native_trade_close.py::test_foreign_task_cannot_borrow_original_model_parent_or_release_its_lock",
+    "tests/unit/execution/test_native_trade_close.py::test_copied_wrapper_and_partial_model_successor_do_not_retire_original_lock",
+    "tests/unit/execution/test_native_trade_close.py::test_same_original_reducing_fills_are_staged_before_original_flat_reconcile"
+  ],
+  "source_review": "Root inspected exactfixture delta; original Sim thinchild/coexistence/cancel-noop lineage only, no Protection/guard changes",
+  "scope": "MODEL8 only; exact prior2passes not replayed, no actualSource authority",
+  "reused_static": "Author currentclean226 defaultPG159 GREEN/toolde21, exactwholetracked tree/test bytes; no passedstatic replay for temporary location",
+  "native": "8UNRUN before invocation"
+}

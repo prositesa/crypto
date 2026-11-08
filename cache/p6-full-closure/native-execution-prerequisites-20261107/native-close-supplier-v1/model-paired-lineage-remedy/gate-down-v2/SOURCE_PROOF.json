@@ -1,0 +1,18 @@
+{
+  "base_model": "6e6032fa449b1f6cee2f567a09b5a181cf0c58cf",
+  "previous_fixture": "226aa7521e6c04b1573f93cc2e29ddc157c0e96a",
+  "actual_before": "Root ARM MODEL8 group FIRST failed before parent: retired0; remaining7UNRUN; original neutral/single2PASS retained",
+  "measured_source_cause": "existing noop returns accepted HTTP200, original cancel_settled True removes retired; original move methods mutate same Cover, not stale-map replacement",
+  "exact_remedy": "original Sim GATE_DOWN cancel_algo twice, original move_stop, re-read same Cover/retired1/actual executed cancel empty, reset consumed fault script before original emergency; no facade",
+  "original_test_nodes_all_ast_exact": true,
+  "product_unchanged_from_f4f": true,
+  "statics": "Ruff check/format + strict mypy1 PASS",
+  "current_native8": "UNRUN",
+  "test_sha256": "bf14673beba0138e1e4566e1aa085bf0e4e106cc3f5fb359611b86e7539f81e7",
+  "qualified_retained2_dependency": "actual MemoryJournal.claim_sent strict-canonical-clones original ref before equality/state; CrashJournal uses only key/events; dispatch reference change has identical MODEL behavior, no 2 replay",
+  "source_references": [
+    "src/trader/execution/protection.py::_retire/_cancel/_move_stop",
+    "tests/unit/execution/test_guard_jobs.py::test_cleanup_cancel_that_never_left_is_owed_and_sent_at_the_next_tick",
+    "tests/unit/execution/e11_support.py::MemoryJournal.claim_sent/CrashJournal.claim_sent"
+  ]
+}

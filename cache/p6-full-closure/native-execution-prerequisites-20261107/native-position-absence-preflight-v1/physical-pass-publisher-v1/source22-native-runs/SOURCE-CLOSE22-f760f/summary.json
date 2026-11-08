@@ -1,0 +1,53 @@
+{
+ "label": "SOURCE-CLOSE22-f760f",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]"
+ ],
+ "started_utc": "2026-11-08T07:01:32.211484+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 205464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.0,
+   "tail": "{\"files\": 2512, \"directories\": 203, \"skipped\": 0}",
+   "files": 2512,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 11.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]",
+      "kind": "failed",
+      "fingerprint": "e11a35d865fcb0d3aa855261c16fb46e3492181e27197bfc2774c410a19b7bca",
+      "lines": [
+       "E           ValueError: VENUE_START_RESTORE_MISSING"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

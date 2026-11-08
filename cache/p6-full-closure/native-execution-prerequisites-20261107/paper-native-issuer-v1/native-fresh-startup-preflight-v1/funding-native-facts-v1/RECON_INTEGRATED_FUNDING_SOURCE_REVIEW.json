@@ -1,0 +1,183 @@
+{
+  "utc": "2026-11-08T08:38:37.412305+00:00",
+  "reviewer": "/root/recon_takeover (independent of Root162 author)",
+  "head": "9c5825d9e0aba6dd321d7d5f84394cdcca767950",
+  "base": "a00ef191996a5a9616ebb46462e03cf6e08be80a",
+  "grade": "OPEN1_SOURCE_ONLY_NOT_NATIVE",
+  "scope": "Immutable funding162 ten products +three new tests; no tracked Root source edits, no native dispatch",
+  "inputs": {
+    "PUBLIC_DATA_CHECKPOINT.json": "e817db50cb609f726a166c32bfe49511d38f8964e489e48dba7693269c7bb9fa",
+    "OWNED_SOURCE_CHECKPOINT.json": "d083faca9ae7f28b280ec4eb4f9d908a368d5b62d7a31cf91349002c33360786",
+    "WIRE_FOLLOWUP_SOURCE_PROOF.json": "bf6e73e0243d8c1031e0d04793a5611bbef3fecac545b1adc4582cd734a968d1",
+    "TEST_RUNNER_REMEDY_FINAL_QUALIFICATION.json": "e0a4ae7c1967d8e6a0b418f077f9bfc39cfd39fb47c9b6777b3fe9643500b9f6"
+  },
+  "original_compatibility": {
+    "whole_original_prefixes": {
+      "src/trader/adapters/binance/client.py": {
+        "whole_original_AST_prefix_exact": true,
+        "old_top_level_nodes": 42,
+        "new_EOF_nodes": 1,
+        "source_sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45"
+      },
+      "src/trader/adapters/base/transport/httpx2_transport.py": {
+        "whole_original_AST_prefix_exact": true,
+        "old_top_level_nodes": 25,
+        "new_EOF_nodes": 1,
+        "source_sha256": "6ac0553f4b06912f8e3ffeb51de3edd2ab9d289cc46b6cc8486ff391a3fbbd12"
+      },
+      "src/trader/admin/ctl/market_source.py": {
+        "whole_original_AST_prefix_exact": true,
+        "old_top_level_nodes": 190,
+        "new_EOF_nodes": 1,
+        "source_sha256": "fc72b7fb5f647085f871793123a373550bfa36bd1636e2b045ab766ab48ab15a"
+      },
+      "src/trader/admin/ctl/clock_service.py": {
+        "whole_original_AST_prefix_exact": true,
+        "old_top_level_nodes": 43,
+        "new_EOF_nodes": 1,
+        "source_sha256": "8e863cd5d1706c69ad32e61a1673a816dcd1be73c184df53812978a41f0f8c11"
+      }
+    },
+    "original_named_nodes": {
+      "src/trader/adapters/binance/market_client.py": {
+        "all_original_functions_methods_exact": true,
+        "count": 33
+      },
+      "src/trader/adapters/binance/market_endpoints.py": {
+        "all_original_functions_methods_exact": true,
+        "count": 12
+      },
+      "src/trader/adapters/binance/parse_market_rest.py": {
+        "all_original_functions_methods_exact": true,
+        "count": 29
+      }
+    },
+    "original_financial_domain_coin_history": "Git diff contains no existing financial or COIN-M product changes; market endpoint membership additive only"
+  },
+  "findings": [
+    {
+      "id": "RF162-DESCRIPTOR-ORDER-01",
+      "severity": "P1",
+      "status": "OPEN",
+      "file": "src/trader/sys/service/paper_funding.py",
+      "line": 77,
+      "actual_file": "src/trader/sys/service/paper_funding.py",
+      "title": "Class replacement descriptor executes before original-slot fence",
+      "cause": "Exact _methods reads getattr(owner,name) at81 before vars(kind).get(name) is original at82. A property/custom descriptor installed on the fenced class runs before rejection. Existing three method negatives replace plain lambda functions and do not exercise descriptor side effects.",
+      "measured_source_probe": {
+        "grade": "EXACT_ORIGINAL_HELPER_AST_HOST_STDLIB_ONLY_NO_NATIVE_OWNER",
+        "helper_ast_sha256": "613c2143b556cc3e4589f565c5c7d8c52c31b3bc12da17c5434c8d0c800ffafd",
+        "helper_original_source": "def _methods(owner: object, kind: type, methods: tuple[tuple[str, object], ...]) -> None:\n    if type(owner) is not kind:\n        raise PaperFundingUnavailableError(\"PAPER_FUNDING_ORIGINAL_KIND_REQUIRED\")\n    for name, original in methods:\n        actual = getattr(owner, name)\n        if vars(kind).get(name) is not original:\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_ORIGINAL_METHOD_CHANGED\")\n        if type(original) is staticmethod:\n            if actual is not original.__func__:\n                raise PaperFundingUnavailableError(\"PAPER_FUNDING_ORIGINAL_METHOD_CHANGED\")\n        elif (\n            type(actual) is not MethodType\n            or actual.__self__ is not owner\n            or actual.__func__ is not original\n        ):\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_ORIGINAL_METHOD_CHANGED\")",
+        "descriptor_side_effects": [
+          "DONATED_DESCRIPTOR_EXECUTED"
+        ],
+        "eventual_error": "PAPER_FUNDING_ORIGINAL_METHOD_CHANGED",
+        "native_inference": false
+      },
+      "bounded_remedy": "Check defining frozen class slot identity before getattr; then retain exact bound-method/instance checks. Add descriptor trap that proves no callback executes before refusal. Root owns any fix."
+    }
+  ],
+  "reviewed_behavior": [
+    "DTO preserves USD-M only, exact ints/Decimals/window/duplicates/order and opaque rateType; no DATA authority",
+    "Public history uses original unsigned pipeline and original headers/status/bans/body limits; shared per-actual-budget500/5min quota charged before IO and not refunded on cancel",
+    "Original defining tuple methods frozen at module completion; actual graph binds original Source, repository, hub, SystemClock, HTTPX2 and clock reader; owner/cut weak identity and constructor tombstone survive close",
+    "Funding pairs actual published STREAM estimate with separately observed latest two strictly ascending Regular-or-legacy-absent settlement rows; cadence mismatch, Special/unknown, boundary/stale/missing rejected",
+    "Capture/validate re-render only selected facts against latest original root; unrelated top updates allowed while selected facts remain exact; current actual clock snapshot and original cut identity remain required",
+    "Refresh retains raw body/page timing and same Task/period/deadline; close/cancel does not admit a late observed page. These lifecycle hostile controls remain native UNRUN",
+    "Current test runner correction removes unsupported marks without changing original payloads; literal selectors/reserved request checked source-only38cases"
+  ],
+  "clock_review": {
+    "snapshot_equality": "ClockSourceView(source,snapshot) and ClockOffsetSnapshot(policy,samples,invalidated) value equality contains no fresh incidental observation fields",
+    "point_site": "paper_funding._point199-211 combines source/projection signing+stable flags, same capturedClock value and wholeSourceRoot identity; exact failed predicate not inferred from single aggregate error",
+    "cas_source_trace": "OwnedClockController.probe_once captures whole root before await2276 and installs only same pointer2289; service round stops first stale333-336, original ClockSync counts stale and retries after backoff. Source hypothesis only; Root diagnostic pending.",
+    "native_9c_actual": "Parent reported CLEAN first wire RED1/0PASS/37UNRUN after30s last PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE; preserve original, do not attribute no-samples/CAS until observed."
+  },
+  "primary_sources": [
+    {
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+      "checked": "2026-11-08",
+      "supports": "USD-M history path, inclusive window/max1000, ascending rows, shared500/5min/IP with fundingInfo, Regular vs Special dividend type. Latest-without-window wording ambiguous200 vs limit; existing bounded public observation retained, no live request by reviewer."
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_public_owner_binds_once_across_close_and_reinitialization",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_equal_shell_cannot_borrow_actual_owner_registry",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_original_instance_still_requires_the_consumers_exact_source_and_key_census",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_defining_original_method_replacement_refuses_before_an_unavailable_clock",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_public_data_cut_has_no_original_issuance_even_with_an_actual_owner",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_unknown_or_non_native_freshness_is_never_a_default",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_quota_is_per_actual_shared_budget_not_one_client_or_global_wallet",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_bad_local_query_does_not_consume_either_budget",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_original_status_header_effects_precede_missing_body_metadata",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_whole_page_refuses_wrong_instrument_or_float_without_partial_result",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/binance_market/test_usdm_funding_history.py::test_cancelled_original_request_keeps_shared_admission_and_does_not_retry",
+      "cases": 1
+    }
+  ],
+  "limits": [
+    "No native test run by reviewer; old bb7 collectionRED and current9c first-wireRED retained",
+    "Healthy wire pair is not qualified yet; actual period/stale/foreign-clock/late-cancel hostile controls still open",
+    "Crypto USD-M USDT public facts only; no financial poststart/ENTRY Clock join, default readiness, merge/deploy/full gate or phase5/6 acceptance",
+    "Not approval of mutable Root diagnostic source; exact9c reviewed only",
+    "No shared inbox ACK/seed, no tracked Root source edits"
+  ]
+}

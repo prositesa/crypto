@@ -1,0 +1,201 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none] tests/unit/service/test_native_recon_close_receiver.py::test_actual_source_close_receiver_freezes_every_original_new_method tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[queued-guard] tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[malformed-position]
+F
+=================================== FAILURES ===================================
+_ test_actual_source_absence_publication_requires_closed_original_obligations[none] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_source_absence_pub0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77b1e9589220>
+blocker = 'none'
+
+    @pytest.mark.parametrize("blocker", ["none", "queued-guard", "malformed-position"])
+    def test_actual_source_absence_publication_requires_closed_original_obligations(  # noqa: PLR0915 -- Keep the real pair of FULLs and every no-write oracle in one owner lifetime.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, blocker: str
+    ) -> None:
+        """Two genuine native passes; no direct insertion of a prior PositionRow."""
+        with _receiver(tmp_path, monkeypatch) as world:
+            inputs, store = world.inputs, world.risk.runtime
+            writer_owner = store.core_writer  # Capture this bounded property outside Writer callbacks.
+            clock = store.clock
+            assert type(clock) is ManualClock
+    
+            def physical(writer: WriterConnection) -> tuple[object, ...]:
+                assert writer is writer_owner._writer
+                assert writer_owner.audit_connection_is_owned(writer)
+                assert not writer.transaction_active
+                audit = AuditLog(writer, clock)
+                audit.verify()
+                return (
+                    tuple(writer.query('SELECT signed_qty,ts_utc_ns,audit_seq FROM "position"')),
+                    tuple(
+                        writer.query(
+                            "SELECT seq,action,payload_json FROM audit_log "
+                            "WHERE action IN (?,?) ORDER BY seq",
+                            (
+                                "reconciliation.native.position_absence",
+                                "reconciliation.native.full_pass",
+                            ),
+                        )
+                    ),
+                )
+    
+            async def read_physical() -> tuple[object, ...]:
+                return await asyncio.to_thread(
+                    writer_owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+    
+            async def scenario() -> None:  # noqa: PLR0915 -- All originals retire in this same native lifetime.
+                owner = world.factory.create(world.settings, store)
+                try:
+                    await owner.start()
+                    world.factory.bind(owner)
+                    await inputs.financial.repository.clock_source().probe_once()
+                    await inputs.start_execution(owner)
+                    assert len(world.lanes) == len(world.guards) == len(world.engines) == 1
+                    actual = world.lanes[0]
+                    source, recon = actual.local, actual.recon
+                    assert source._guard_binding is not None
+                    assert source._guard_binding_error is None
+                    assert world.registry.bundle(VenueId.BINANCE).lanes[RiskBook.LIVE] is actual.lane
+                    assert owner._users == {}
+                    assert owner._system_unobserved == {}
+                    assert type(inputs._startup) is VenueStart
+                    assert not inputs._startup.report.aggregate_open
+                    baseline = inputs.financial.repository.read(RiskBook.LIVE)
+                    assert baseline is not None
+                    first = await recon.full("ABSENCE_ORIGINAL_EXPLICIT_FLAT", boot=True, execute=False)
+                    assert first is not None
+                    before = await read_physical()
+                    before_rows, before_audit = before
+                    assert isinstance(before_rows, tuple)
+                    assert len(before_rows) == 1
+                    assert before_rows[0][0] == "0"
+                    assert isinstance(before_audit, tuple)
+                    assert len(before_audit) == 1
+                    assert source._physical_pass is None
+                    assert source._owned_jobs is not None
+                    assert not source._owned_jobs.uncollected
+                    clock.advance_ns(1_000_000)
+                    world.mode[0] = "missing" if blocker != "malformed-position" else blocker
+                    if blocker == "queued-guard":
+                        world.guards[0].enqueue(
+                            GuardJob(
+                                kind=GuardJobKind.OUTAGE_POLICY,
+                                trade_id="declared-unresolved-guard-work",
+                                due_mono_ns=clock.monotonic_ns() + 1,
+                            )
+                        )
+                    if blocker == "none":
+                        second = await recon.full("ABSENCE_ORIGINAL_MISSING", boot=True, execute=False)
+                        assert second is not None
+                        after_rows, after_audit = await read_physical()
+                        assert isinstance(after_rows, tuple)
+                        assert len(after_rows) == 1
+                        assert after_rows[0][0] == "0"
+                        assert after_rows[0][1] == second.read.as_of_utc_ns > before_rows[0][1]
+                        assert isinstance(after_audit, tuple)
+                        assert len(after_audit) == 3
+                        proof_seq, action, payload = after_audit[-2]
+                        marker_seq, marker_action, marker_payload = after_audit[-1]
+                        assert action == "reconciliation.native.position_absence"
+                        assert marker_action == "reconciliation.native.full_pass"
+                        assert type(payload) is str
+                        assert type(marker_payload) is str
+                        proof = loads_strict(payload.encode("ascii"))
+                        marker = loads_strict(marker_payload.encode("ascii"))
+                        assert isinstance(proof, dict)
+                        assert isinstance(marker, dict)
+                        references = marker["position_absence_effects"]
+                        assert isinstance(references, list)
+                        assert len(references) == 1
+                        reference = references[0]
+                        assert isinstance(reference, dict)
+                        assert reference["proof_audit_sequence"] == proof_seq
+                        assert reference["effect_audit_sequence"] == proof_seq + 1 < marker_seq
+                        assert after_rows[0][2] == reference["effect_audit_sequence"]
+                        assert marker["native_pass_sha256"] == proof["native_pass_sha256"]
+                        assert source._physical_pass is None
+                        assert source._captured_pass is None
+                        assert source._local_observation is None
+                        assert not source._owned_jobs.uncollected
+                    else:
+                        expected = (
+                            "RECON_ABSENCE_UNRESOLVED_WORK"
+                            if blocker == "queued-guard"
+                            else "NATIVE_PROJECTION_FACTS_UNAVAILABLE"
+                        )
+                        with pytest.raises(
+                            (NativeReconHeldError, RuntimeInputsUnavailableError)
+                        ) as caught:
+                            await recon.full("ABSENCE_ORIGINAL_REFUSAL", boot=True, execute=False)
+                        assert str(caught.value) == expected
+                        assert await read_physical() == before
+                    state = inputs.financial.repository.read(RiskBook.LIVE)
+                    assert state is not None
+                    assert state.ledger == baseline.ledger
+                    assert not any(engine._submitted for engine in world.engines)
+                    assert not any(desk.covers() for desk in actual.desks)
+                    assert "BN-UM-R-POSITION-RISK" in world.requests
+                finally:
+                    inputs.revoke()
+                    try:
+                        await inputs.quiesce()
+                    finally:
+                        await owner.reap()
+                        await world.opener.close()
+                        await world.profile.close()
+                        assert owner.physical_reaped
+                        assert owner.disposal_ready
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_native_recon_absence_receiver.py:462: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/sys/service/runtime_inputs.py:1802: in _quiesce
+    await asyncio.shield(self._starting)
+src/trader/sys/service/runtime_inputs.py:1693: in _start_execution
+    startup = VenueStart(registry, self._startup_ports)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.venues.start.VenueStart object at 0x77b1e39fa7b0>
+registry = <trader.sys.venues.registry.VenueRegistry object at 0x77b1e3c8b380>
+ports = VenueStartPorts(clock=<trader_domain.clock.ManualClock object at 0x77b1e3d6b380>, clock_gate=<trader.recon.recovery.Bo...LIVE'>}), keyed_books=frozenset({<RiskBook.LIVE: 'LIVE'>}), venue_deadline_s=120.0, step_deadline_s=30.0, on_step=None)
+
+    def __init__(self, registry: VenueRegistry, ports: VenueStartPorts) -> None:
+        if type(registry) is not VenueRegistry or type(ports) is not VenueStartPorts:
+            raise ValueError("VENUE_START_REFUSED")
+        # Lanes and Guard exist only once the registry is FINALIZED (a staged registry has none),
+        # and a closed registry's venue I/O is gone.
+        if registry.phase is not RegistryPhase.FINALIZED:
+            raise ValueError("VENUE_START_REGISTRY_NOT_FINALIZED")
+        if registry.closed:
+            raise ValueError("VENUE_START_REGISTRY_CLOSED")
+        # P5 7.6 S9: a durable book stays UNRESTORED until its restore ran, so a durable lane
+        # without its venue restore, or a durable book without its aggregate restore, is a
+        # wiring fault refused here (it would otherwise never be restored).
+        if any(
+            book in ports.durable_books and (book, bundle.venue) not in ports.venue_restores
+            for bundle in registry.bundles()
+            for book in bundle.books
+        ) or any(book not in ports.aggregate_restores for book in ports.durable_books):
+>           raise ValueError("VENUE_START_RESTORE_MISSING")
+E           ValueError: VENUE_START_RESTORE_MISSING
+
+src/trader/sys/venues/start.py:227: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 8.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T07:01:32.211484+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 205464, "steps": {"snapshot": {"exit": 0, "seconds": 36.0, "tail": "{\"files\": 2512, \"directories\": 203, \"skipped\": 0}", "files": 2512, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_absence_receiver.py::test_actual_source_absence_publication_requires_closed_original_obligations[none]", "kind": "failed", "fingerprint": "e11a35d865fcb0d3aa855261c16fb46e3492181e27197bfc2774c410a19b7bca", "lines": ["E           ValueError: VENUE_START_RESTORE_MISSING"]}], "skips": {}, "skip_ids": {}}}}}

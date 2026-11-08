@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-08T07:54:59.695538+00:00",
+  "grade": "SOURCE_STATIC_ONLY_NATIVE38_ALL_UNRUN",
+  "parent": "273a420a9cd798df60cdcd9d523bd6e359e9f011",
+  "changes": {
+    "src/trader/sys/service/paper_funding.py": "819d05bb487a6df1f0593323d2fce33ad5ae90c65891d8cdbe20cbc207f56aac",
+    "tests/unit/service/test_paper_funding.py": "9925703b969af242d5d34b4890aa14428757442399bcba749e9a0440a334289e"
+  },
+  "old_test_named_nodes_exact": 7,
+  "new_actual_wire_positive": "test_actual_wire_pair_and_unrelated_updates",
+  "case_count": 38,
+  "source_finding_sha256": "4d2d2c7ed389520b2709dcc8aa92d3af7dd9305d74f5f78f0692d4c95df1987d",
+  "statics": "Ruff/format/mypy2 GREEN at frozen actualtask inputs; no hostpytest",
+  "public_ABI": "unchanged since273 (require_source/refresh/capture/validate/close)",
+  "preparation": "test fake exchange uses original requests_for, no guessed seen API; static checker caught it before native",
+  "scope": "Only selected current originals/fences/Clock determine cut, original raw observation samples retained; no caller cut or DTO authorization",
+  "remaining": "Current defaultPG/38 native/actual hostile period-stale-cancel controls/source-review/integrated consumer/gates/merge/phase OPEN"
+}

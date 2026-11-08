@@ -1,0 +1,55 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding",
+ "label": "ROOT-FUNDING38-RUNNER9C5-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-FUNDING38-RUNNER9C5-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates",
+  "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+  "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+  "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+  "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_quota_is_per_actual_shared_budget_not_one_client_or_global_wallet",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_bad_local_query_does_not_consume_either_budget",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_original_status_header_effects_precede_missing_body_metadata",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_whole_page_refuses_wrong_instrument_or_float_without_partial_result",
+  "tests/unit/binance_market/test_usdm_funding_history.py::test_cancelled_original_request_keeps_shared_admission_and_does_not_retry",
+  "tests/unit/service/test_paper_funding.py::test_original_public_owner_binds_once_across_close_and_reinitialization",
+  "tests/unit/service/test_paper_funding.py::test_equal_shell_cannot_borrow_actual_owner_registry",
+  "tests/unit/service/test_paper_funding.py::test_original_instance_still_requires_the_consumers_exact_source_and_key_census",
+  "tests/unit/service/test_paper_funding.py::test_defining_original_method_replacement_refuses_before_an_unavailable_clock",
+  "tests/unit/service/test_paper_funding.py::test_public_data_cut_has_no_original_issuance_even_with_an_actual_owner",
+  "tests/unit/service/test_paper_funding.py::test_unknown_or_non_native_freshness_is_never_a_default"
+ ],
+ "before": {
+  "utc": "2026-11-08T08:20:45Z",
+  "head": "9c5825d9e0aba6dd321d7d5f84394cdcca767950",
+  "tree": "7bd572f4e3eff9154a2600dd699fadf560f7d257",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "44167e5a71d114d4e6c59df6c40dd5a0771eed2ee979fe1dc5005d96ab43125c"
+ },
+ "after": {
+  "utc": "2026-11-08T08:21:40Z",
+  "head": "9c5825d9e0aba6dd321d7d5f84394cdcca767950",
+  "tree": "7bd572f4e3eff9154a2600dd699fadf560f7d257",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "44167e5a71d114d4e6c59df6c40dd5a0771eed2ee979fe1dc5005d96ab43125c"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates",
+  "RED ROOT-FUNDING38-RUNNER9C5-ARM: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/ROOT-FUNDING38-RUNNER9C5-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -47,6 +47,10 @@ Nonnegative = Annotated[Number, Field(ge=0)]
 Rate = Annotated[Number, Field(gt=-1, lt=1)]
 
 
+def _absent_market_filter(value: object) -> bool:
+    return value is None
+
+
 class VenueProfile(BaseModel):
     """All facts needed by one instrument; no business setting has a default."""
 
@@ -64,6 +68,9 @@ class VenueProfile(BaseModel):
     quantity_step: Positive
     minimum_quantity: Positive
     maximum_quantity: Positive
+    market_quantity_step: Positive | None = Field(default=None, exclude_if=_absent_market_filter)
+    market_minimum_quantity: Positive | None = Field(default=None, exclude_if=_absent_market_filter)
+    market_maximum_quantity: Positive | None = Field(default=None, exclude_if=_absent_market_filter)
     price_tick: Positive
     minimum_notional: Nonnegative
     percent_price_down: Positive
@@ -86,6 +93,22 @@ class VenueProfile(BaseModel):
         if type(value) is not InstrumentKey:
             raise ValueError("profile requires the exact native instrument key")
         return InstrumentKey(value.segment, value.symbol)
+
+    @model_validator(mode="after")
+    def _market_filters(self) -> Self:
+        """Legacy synthetic profiles omit these facts; native producers supply all three."""
+        minimum = self.market_minimum_quantity
+        maximum = self.market_maximum_quantity
+        step = self.market_quantity_step
+        if minimum is None and maximum is None and step is None:
+            return self
+        if minimum is None or maximum is None or step is None:
+            raise ValueError("market quantity filters must be supplied together")
+        if minimum > maximum:
+            raise ValueError("market quantity bounds are ordered")
+        if self.qty_unit is QuantityUnit.CONTRACT_INVERSE and step != step.to_integral_value():
+            raise ValueError("inverse market steps are integer contracts")
+        return self
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

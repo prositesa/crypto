@@ -149,6 +149,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before comparing an audit prefix across a fixture close/reopen, trace the original startup
+  writes. Preserve the original prefix sequence and row hash, then require the exact documented
+  suffix count, original action, owner, previous hash and measured payload. Never ignore new
+  rows or weaken the comparison to an arbitrary greater-than check; a startup audit assertion
+  before the intended consumer is fixture preparation, not a measured product failure.
+
 - Never combine selected lint rules with `RUF100` autofix on existing files. Judge unused
   `noqa` only under the complete project configuration. Preserve the full pre-tool bytes;
   restore original suppressions without discarding unrelated source hunks. The measured

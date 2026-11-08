@@ -41,6 +41,7 @@ if TYPE_CHECKING:
     from tests.unit.risk.test_engine_evaluate import World
     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
     from trader.adapters.base.sbox_verbs import GateReadRequest
+    from trader.store.audit_db import AuditHead
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
     from trader_domain.exec_journal import DispatchRecord
@@ -131,6 +132,7 @@ class _NativeSourceHistory:
     record: DispatchRecord
     plan_sha256: str
     audit_sequence: int
+    audit_row_hash: str
 
 
 def _seed_native_primary_history(  # noqa: PLR0915 -- Preserve the original native producer inputs and complete close before reopening its SQLite.
@@ -345,10 +347,10 @@ def _seed_native_primary_history(  # noqa: PLR0915 -- Preserve the original nati
                         )
                         assert raw is not None
 
-                        def audit_sequence(writer: WriterConnection) -> int:
+                        def audit_sequence(writer: WriterConnection) -> AuditHead:
                             assert writer is writer_owner._writer
                             assert writer_owner.audit_connection_is_owned(writer)
-                            return AuditLog(writer, clock).verify().sequence
+                            return AuditLog(writer, clock).verify()
 
                         sequence = await asyncio.to_thread(
                             writer_owner.call,
@@ -362,23 +364,24 @@ def _seed_native_primary_history(  # noqa: PLR0915 -- Preserve the original nati
                             record.tx2_boot_id,
                             record,
                             sha256(raw).hexdigest(),
-                            sequence,
+                            sequence.sequence,
+                            sequence.row_hash,
                         )
 
         history = asyncio.run(seed())
 
         # Capture the real final physical prefix AFTER original actor/worker
         # cleanup; that cleanup is allowed to append its own genuine records.
-        def final_sequence(writer: WriterConnection) -> int:
+        def final_sequence(writer: WriterConnection) -> AuditHead:
             assert writer is writer_owner._writer
             assert writer_owner.audit_connection_is_owned(writer)
-            return AuditLog(writer, clock).verify().sequence
+            return AuditLog(writer, clock).verify()
 
+        final = writer_owner.call(final_sequence, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         history = replace(
             history,
-            audit_sequence=writer_owner.call(
-                final_sequence, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
-            ),
+            audit_sequence=final.sequence,
+            audit_row_hash=final.row_hash,
         )
     assert writer_owner.closed
     assert history is not None
@@ -402,11 +405,30 @@ def _reopen_native_source_history(history: _NativeSourceHistory) -> Iterator[Exe
         )
         assert store.clock is history.clock
         writer_owner = store.core_writer
+        grade = store.grade()
 
         def verify(writer: WriterConnection) -> None:
             assert writer is writer_owner._writer
             assert writer_owner.audit_connection_is_owned(writer)
-            assert AuditLog(writer, history.clock).verify().sequence == history.audit_sequence
+            audit = AuditLog(writer, history.clock)
+            head = audit.verify()
+            assert head.sequence == history.audit_sequence + 1
+            assert writer.query(
+                "SELECT row_hash FROM audit_log WHERE seq=?", (history.audit_sequence,)
+            ) == [(history.audit_row_hash,)]
+            assert writer.query(
+                "SELECT action,book,actor,component,prev_hash FROM audit_log WHERE seq=?",
+                (head.sequence,),
+            ) == [
+                (
+                    "SQLITE_STARTUP_GRADE",
+                    "LIVE",
+                    "SYSTEM",
+                    "execution.store.startup",
+                    history.audit_row_hash,
+                )
+            ]
+            assert audit.payload(head.sequence) == grade.to_audit_payload()
 
         writer_owner.call(verify, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         yield store

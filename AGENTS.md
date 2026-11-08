@@ -589,6 +589,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Parametrized refusal controls choose the operation outside pytest.raises, then put only the actual target call inside the block. Run the project Ruff check before freezing generated tests; a static preparation failure is preserved and never reaches native dispatch.
 
+- Before an expensive dependent native run, compare the frozen supplier hashes with newer accepted prerequisite fixes already delivered to the project. Integrate those required inputs with ordinary history first; an old financial codec ancestor is not the current qualified input merely because a new kernel test is unchanged. An externally interrupted diagnostic run stays explicitly interrupted and cannot become whole-gate acceptance.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

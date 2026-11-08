@@ -364,7 +364,7 @@ class NativePaperPlans:
             asyncio.current_task() is not task
             or root_capture(owner.repository) is not root
             or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
-            or configuration._epoch != configuration_epoch
+            or configuration._epoch is not configuration_epoch
             or _held(owner, approved) is not held
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns

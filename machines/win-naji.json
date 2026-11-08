@@ -284,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "d09a9644577d18f123bc380310f8d08460263683",
+ "commit": "54e5f17d42047e7b263e630a77fc0288f8d70959",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18480,6 +18480,11 @@
   {
    "bytes": 3215,
    "path": "cache/claude-85437152/train7-20261107/stop16m/tail2363-router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 73457,
+   "path": "cache/claude-85437152/train7-20261107/train7c/decode1/DIAG-DECODE1-ARM-router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -199538,6 +199543,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 39148,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/b2wait/RAW.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 53534,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1audit/RAW.log",
    "reason": "possible secret (secret assignment)"
@@ -275396,9 +275406,35 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 24,
+   "path": "wf/claude-85437152/inbox/inbox_new.json",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 1011,
+   "path": "wf/claude-85437152/inbox/inbox_new.txt",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 5278,
+   "path": "wf/claude-85437152/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 992,
+   "path": "wf/codex-01a187fc/inbox/inbox_new.txt",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 4998,
+   "path": "wf/codex-01a187fc/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/codex/linux-gate-serial-full-legs",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275407,7 +275443,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "d09a9644577d18f123bc380310f8d08460263683",
+   "commit": "54e5f17d42047e7b263e630a77fc0288f8d70959",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276163,8 +276199,8 @@
   },
   {
    "branch": "codex/linux-gate-serial-full-legs",
-   "commit": "245ca5ca49dcd45862d70ab60214f72a2c4923c7",
-   "dirty": false,
+   "commit": "d2e66dc7748512cd5fa81317c34d2c901dd0d7e3",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\linux-gate-serial-full-legs"
   },
   {
@@ -276505,7 +276541,7 @@
   },
   {
    "branch": "codex/p5-native-paper-issuer-diag201",
-   "commit": "732ffc8c7be5ce869175deab2e3754ad9d76aff7",
+   "commit": "c027edf9b0cde547755149b5ce97e98448c032ab",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201"
   },

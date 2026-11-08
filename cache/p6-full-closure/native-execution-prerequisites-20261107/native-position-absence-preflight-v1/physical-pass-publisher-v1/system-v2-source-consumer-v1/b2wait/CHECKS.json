@@ -1,0 +1,35 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_system_query_receiver.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/service/test_native_system_query_receiver.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "tests/unit/service/test_native_system_query_receiver.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

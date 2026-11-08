@@ -1,0 +1,33 @@
+{
+  "grade": "SOURCE_TEST_DIAGNOSTIC_ONLY_NATIVE_UNRUN",
+  "claim_head": "e861e24fa4950da786811241a943c2e69920fc17",
+  "original_native_source_head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "whole_old_module_normalized_bytes_AST_inverse_exact": true,
+  "only_new_node": "_native_close_publication_diagnostic plus two TYPE_CHECKING imports; B2none originalawait wrapper",
+  "all_old_inputs_oracles_timeout_and_other_test_bodies_exact": true,
+  "bound": 1024,
+  "overflow": "UNKNOWN",
+  "global_unwind": "exactoriginalcode filter before TYPE; never f_locals/payload",
+  "source_and_supplier_inputs_exact614": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "src/trader/sys/service/runtime_inputs.py": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+    "src/trader/execution/protection.py": "d332526519dc76c8a09a72c56b489c486af0bd0612127adee1fd66132f962d59",
+    "tests/unit/service/test_native_recon_absence_receiver.py": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0",
+    "src/trader/execution/oms.py": "98e253904231fe1fcd42e89203212b2bb8fc616ab318774a0c1bdff922f28411",
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+  },
+  "literal_selectors": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "permitted_native_next": "ROOTONLY B2none diagnostic1; physical2HOLD; healthy1PASS retained/no replay",
+  "test_sha256": "898405c99488d5a171a77f0310ae8bd59798877bfbf62847c38cc6e6c3507b10",
+  "patch_sha256": "0a1835464d49ccdce88d05b65d69e69c183d9fd587659e5b0d400318482cfff3",
+  "api_probe_sha256": "d8eec7f4e137437302212467d52c2e42d3a6257bba86403b46b1154c50152099",
+  "cheap_async_ast": "PASS",
+  "ruff_full_config_format_mypy1": "PASS"
+}

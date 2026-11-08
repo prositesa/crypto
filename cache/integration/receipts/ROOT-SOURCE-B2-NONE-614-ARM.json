@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-sourcehealthy1-329",
+ "label": "ROOT-SOURCE-B2-NONE-614-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SOURCE-B2-NONE-614-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]"
+ ],
+ "before": {
+  "utc": "2026-11-08T15:53:53Z",
+  "head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "tree": "68d90a1760aa36804bae4cf34ca4053301dc91c4",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b5680168b16a86b7ea710b4811218a7088451e32d9526c97f3f8234660df6711"
+ },
+ "after": {
+  "utc": "2026-11-08T15:56:53Z",
+  "head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "tree": "68d90a1760aa36804bae4cf34ca4053301dc91c4",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b5680168b16a86b7ea710b4811218a7088451e32d9526c97f3f8234660df6711"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+  "RED ROOT-SOURCE-B2-NONE-614-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-SOURCE-B2-NONE-614-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

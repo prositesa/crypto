@@ -1,0 +1,29 @@
+{
+  "grade": "ACTUAL_COMPONENT_RED_NOT_B2_ACCEPTANCE",
+  "source": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "receipt_sha256": "7d761b91f17b6f43437e3575ed9f97932714c16eb75116740ad3199b97ed8a5d",
+  "raw_sha256": "c2a7887cd452196a3f64f3b443d5af17a113efd922d08f294d3e6888a67de6d4",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]",
+        "kind": "failed",
+        "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+        "lines": [
+          "E               asyncio.exceptions.CancelledError",
+          "E                   TimeoutError"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "cause": "UNKNOWN underlyingretainedcompletion; third recon.full -> Source.publish_pass attestation observer TimeoutError. Reconboundedactual task/Writer/lock localization pending, no timeoutwaiver.",
+  "healthy1": "actualPASS286b retained",
+  "physical2": "UNRUN/HOLD until actualnonepositive"
+}

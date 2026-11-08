@@ -1,0 +1,25 @@
+{
+  "utc": "2026-11-08T16:04:26.732370+00:00",
+  "grade": "SOURCE_AND_HOST_ORCHESTRATION_ONLY_NOT_NATIVE_OR_FULL_GATE",
+  "base": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+  "original_functions_AST_exact_except": [
+    "gate_main",
+    "_parser",
+    "_dispatch"
+  ],
+  "new_function": "_run_serial uses original_run_parallel once per SAMEjob; originalworker/error/cleanup logic exact",
+  "all_module_constants_AST_exact": true,
+  "protected": "ALLjobSpecs/fullsuiteA+B/env/timeouts/SlotCount/sourcefreeze/strictjudge/ONEoldSI5skip exact; defaultparallel; no selective/realclock replay",
+  "files": {
+    "scripts/linux_gate.py": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "tests/unit/scaffold/test_linux_gate_serial.py": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14"
+  },
+  "host_cases": {
+    "unique_pass": 4,
+    "first": "1schedulingPASS +1SpecsdefaultNoneoracleFAIL/2uncollected",
+    "corrected": "ONLYSpecs +CLI2 =>3PASS; original1notreplayed",
+    "source": "actualworktree scripts.__file__ verified; isolated3.14.6 Windows host/Pytest, no Docker/product/native acceptance"
+  },
+  "statics": "Ruff full/format+mypy2 GREEN before lasttest-only Noneoracle literal; finalsamechecks follow beforecommit",
+  "native": "UNRUN; officialfocusedscaffold andcurrentPG/review/fullgate required beforemerge"
+}

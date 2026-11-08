@@ -1,0 +1,134 @@
+{
+  "grade": "ACTUAL_OBSERVER_TIMEOUT_UNDERLYING_CAUSE_UNKNOWN",
+  "source_head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "native_label": "ROOT-SOURCE-B2-NONE-614-ARM",
+  "native_outcomes": {
+    "failed": 1,
+    "passed": 0
+  },
+  "healthy_source1": "ROOT-SOURCE-HEALTHY1-614-ARM actualPASS retained, no replay",
+  "budget_ms": 30000,
+  "budget_original_source": "Source._checkpoint_deadline1110 registeredexec.report_wait_ms; test_system_startup_recovery._system_settings396 default FUNCTIONAL_JOURNAL_WAIT_MS=30000; publish_pass5127 remainingdeadline asyncio.timeout shieldcompletion5133",
+  "underlying_completion_worker_error": "UNKNOWN: raw has observer CancelledError -> TimeoutError only",
+  "physical2": "HOLD/UNRUN",
+  "new_scope": "TESTONLY new _native_close_publication_diagnostic contextmanager + only B2none third recon.full wrapper; no product/source/data/budget edits",
+  "fixed_original_codes": [
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_prepare_native_algo_batch",
+      "line": 4636,
+      "end": 4802,
+      "ast_sha256": "8430fb2cdae77847b1526b15aea9519bbd16a7b2c2f40227c1598e9b98a6a250"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_complete_native_algo_publication",
+      "line": 4874,
+      "end": 4990,
+      "ast_sha256": "29189994d85600524526a86d34db7ef1da7949685062b97ab76a48884c924de4"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_commit_full_owned",
+      "line": 4576,
+      "end": 4606,
+      "ast_sha256": "4688a7b0c4b5e7f87a33612e639259d8981cb5da43ceb36a83eef8851ff6723a"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_publish_full_owned",
+      "line": 4254,
+      "end": 4574,
+      "ast_sha256": "2c76cf378b6fcdd043a3a8e61018b8b1d5ecee0cbf6e552ce25eb08cbcc2421a"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_prepare_native_close_data",
+      "line": 3154,
+      "end": 3226,
+      "ast_sha256": "c08d3c4fc5b08e23ed1e5ddf5ed779b0eb9a6e24e02dce6d3260d8074f47885e"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_collect_native_full_physical",
+      "line": 4992,
+      "end": 5001,
+      "ast_sha256": "aed7b946a65e48753bd7628ef2d17b865f963bbb130d69e142ac1c199129b3b4"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_publish_full_owned.<locals>.write",
+      "line": 4321,
+      "end": 4567,
+      "ast_sha256": "0fcef78f2a0d990ebabab277894fcdb80db857df5ba5bb6e685a36c14ac428f4"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "node": "_prepare_native_recon_absence",
+      "line": 1069,
+      "end": 1105,
+      "ast_sha256": "b7d043e4362458f22caf5b559ed0cb35068cc84f3b41b9678b8118847c07f094"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "node": "_prepare_native_recon_close",
+      "line": 870,
+      "end": 944,
+      "ast_sha256": "676daf6c828a9a27a555c102cd83efa2d55880e5d176f470ff777866d7977d5a"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "node": "_run",
+      "line": 55,
+      "end": 57,
+      "ast_sha256": "66276f394a6d6345978f1d9b367c8123802956168cda76872a88e9c1fbbca452"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "node": "_collect",
+      "line": 77,
+      "end": 93,
+      "ast_sha256": "17c713736e8cb7a462274d1c45bfd5cc9d2503d8ee8bdc7ce66133801da11d3f"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "node": "call",
+      "line": 284,
+      "end": 300,
+      "ast_sha256": "612f86faaddb8810e868a8d1e497439abce4abe2b71c7a557b4e9fd0d3b0907d"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "node": "_work",
+      "line": 112,
+      "end": 122,
+      "ast_sha256": "4389736d5a4264f0dfbf0323280b2795e09d17389ed64ae31023ce0ff4b5102e"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_trade_fill_close_references_pending",
+      "line": 1915,
+      "end": 2111,
+      "ast_sha256": "cf8271330236e32fed2c1634034f56a061013c6ef395bee27a5dffa93d4b0cf2"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_trade_fill_close_checkpoint_pending",
+      "line": 2113,
+      "end": 2173,
+      "ast_sha256": "51de01c298b7a80f7e7a925929114ec0bf966a43b7f9e7a0ae0b6c6ebb8544b2"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "node": "prepare_reconciliation",
+      "line": 943,
+      "end": 978,
+      "ast_sha256": "b085ba73974d73ceaf0d9e6ed0bdbe9a7f341ab3a3351273b529b36360da80d7"
+    }
+  ],
+  "events": "bounded phase/LINE/YIELD/RETURN; global PY_UNWIND exactcode filter FIRST/typeonly; cap1024 overflowUNKNOWN; actual Task/Future/lock/receipt metadata only, no frame locals/payload",
+  "native_resource": "ROOT ONLY; RouterClaude40 andDockerClaudeexclusive; no authornative",
+  "raw_sha256": "c2a7887cd452196a3f64f3b443d5af17a113efd922d08f294d3e6888a67de6d4",
+  "receipt_sha256": "7d761b91f17b6f43437e3575ed9f97932714c16eb75116740ad3199b97ed8a5d",
+  "before_test_sha256": "e0ded8f8c785074fbfec7d79ffc8634e7bf115e32193c47f61a0af5c4284c4c8"
+}

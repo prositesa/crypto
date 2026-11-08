@@ -1,0 +1,44 @@
+{
+  "reviewer": "UID independent nonauthor bounded GateSERIAL batch",
+  "status": "CLOSED0_SOURCE_AND_HOST_CONTROL_DESIGN",
+  "base": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+  "source_head": "64fe25acfb48d1012d7d1c832bc662c5e3f8ad96",
+  "input_proof_sha256": "6aa1fa0deb6c7d816d8f290257fe0287d9dc60f03094b9ab4d5a4025ed45e779",
+  "code_sha256": {
+    "scripts/linux_gate.py": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "tests/unit/scaffold/test_linux_gate_serial.py": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14"
+  },
+  "whole_script_AST_inverse_exact": true,
+  "declared_inverse_only": [
+    "module doc adds serial schedule explanation",
+    "new _run_serial removed",
+    "gate_main optional keyword, scheduler selection and two informational summary fields restored",
+    "parser new --serial argument removed",
+    "dispatch explicit-serial branch restored to old default call"
+  ],
+  "all_other_old_functions_classes_constants_specs_judges_exact": true,
+  "technical_findings": [],
+  "technical_disposition": [
+    "gate_main constructs SAME tools +ALL A/B specs and timeouts before scheduler selection; no selective paths, --only, env, UID wrapper, caps or skip change",
+    "serial iterates insertion order tools/A/B, runs original _run_parallel singleton job, joins original worker before next, aggregates all original outcomes including errors; no success fabricated or later leg omitted after earlier error",
+    "container execution/cleanup, admission/resource controls and strict observe/compare/infra verdict code are unchanged; physical container cleanup itself is NOT newly exercised by fake-infra host controls",
+    "default CLI remains parallel, and _dispatch still calls gate_main(label) with no new keyword unless explicit --serial, preserving old one-argument mock/caller behavior",
+    "schedule/job_order are informational; parallel job_order is declared job mapping/start order, not proof of completion chronology"
+  ],
+  "host_controls": {
+    "literal_cases": 4,
+    "source_functions": 3,
+    "coverage": "actual original worker path with fake run_container InfraError objects: thread-held firstjob, no overlap, exact spec identity/timeout/logs, all outcomes+order retained; actual original full tools/A/B specs; parser/dispatch false+true retain EXIT_RED",
+    "reported_execution": "Root input proof reports1 originalPASS +3 correctedPASS after exact argparse None-oracle prepRED; no rerun by reviewer and no fake full-gate GREEN",
+    "original_first_RED_read": {
+      "grade": "HOST_ORCHESTRATION_ONLY_RED",
+      "passed": 1,
+      "failed": 1,
+      "uncollected": 2,
+      "cause": "actual argparse repeatable --only defaultNone; newtest wronglyexpected emptylist, original parser/tool-all behaviorunchanged",
+      "test_sha256": "98eb90d06608ec5d80f3b4af7def86cdb62e3620142d788a199223369c8b568a"
+    }
+  },
+  "native_and_acceptance": "official focused4/currentPG/full required gate remain pending; no native/full/phase acceptance from this source/host-design review",
+  "reviewer_actions": "read-only Git objects +ignored review artifact; NO tracked edits/tests/native/inbox ACK"
+}

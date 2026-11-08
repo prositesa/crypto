@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diagfix",
+ "label": "DIAG-DECODE1-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-DECODE1-ARM",
+  "--",
+  "tests/unit/service/test_diag_stop_stages.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T16:02:34Z",
+  "head": "6a7f19df104aeeacce07e7586bf78aa08acad330",
+  "tree": "d6bac12f03214d598b6665b3c18f79e7314af339",
+  "status_porcelain": [],
+  "tracked_files": 2470,
+  "tracked_index_sha256": "598b9fc3bbcf73966c460f3f6aa0b7bc14630c2d19778d7a3d19cd1d91319380"
+ },
+ "after": {
+  "utc": "2026-11-08T16:09:18Z",
+  "head": "6a7f19df104aeeacce07e7586bf78aa08acad330",
+  "tree": "d6bac12f03214d598b6665b3c18f79e7314af339",
+  "status_porcelain": [],
+  "tracked_files": 2470,
+  "tracked_index_sha256": "598b9fc3bbcf73966c460f3f6aa0b7bc14630c2d19778d7a3d19cd1d91319380"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-DECODE1-ARM: router pytest-B: strict checks passed; pytest-B {'passed': 40}; .cache/linux-gate/DIAG-DECODE1-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

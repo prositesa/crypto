@@ -37,9 +37,19 @@ from trader.store.journal_db import (
 from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.repos.system_orders import (
+    _SYSTEM_ORIGIN_OBSERVE_RETURN,
     _SYSTEM_ORIGIN_PHYSICAL_WORK,
     _SYSTEM_ORIGIN_REAP,
+    _SYSTEM_ORIGIN_RETAIN,
+    _SYSTEM_ORIGIN_RETIRE_OBSERVED,
+    _SYSTEM_RECOVERY_BEGIN,
+    _SYSTEM_RECOVERY_CAPTURE,
+    _SYSTEM_RECOVERY_FINISH,
+    _SYSTEM_RECOVERY_OBSERVE,
     SystemOrderSnapshots,
+    _OriginStage,
+    _SystemPhysicalOrigin,
+    _SystemRecoveryRead,
     new_system_order_snapshots,
 )
 from trader.store.runtime import ExecutionStoreRuntime
@@ -218,6 +228,8 @@ class _NativeSystemCall:
     deadline_ns: int
     thread_id: int | None = None
     result: _NativeSystemResult | None = None
+    recovery_read: _SystemRecoveryRead | None = None
+    recovery_origin: _SystemPhysicalOrigin | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -820,7 +832,7 @@ class AsyncOmsRuntime:
             self._deadline(),
         )
 
-    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:
+    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:  # noqa: PLR0912 -- Retain the actual four original operations and their one recovery-read lifetime in this worker.
         from trader.sys.service.order_records import (  # noqa: PLC0415 -- Same actual native reader/pool registration as PRIMARY.
             _SYSTEM_RECORDS_WORKER,
             NativeOrderRecords,
@@ -844,7 +856,11 @@ class AsyncOmsRuntime:
         ):
             raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_WORKER_REQUIRED")
         call.thread_id = thread
+        recovery_started = False
         try:
+            if call.recovery_read is not None:
+                _SYSTEM_RECOVERY_BEGIN(call.recovery_read.snapshots, call.recovery_read)
+                recovery_started = True
             _SYSTEM_CHECK_PORTS(self, call.engine)
             if not native_method_matches(
                 records._check_system_worker, records, _SYSTEM_RECORDS_WORKER
@@ -858,7 +874,9 @@ class AsyncOmsRuntime:
             elif call.operation is _SystemOperation.RECORD:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
-                value = _SYSTEM_JOURNAL_RECORD(call.journal, call.key)
+                value = _SYSTEM_JOURNAL_RECORD(
+                    call.journal, call.key, _recovery_read=call.recovery_read
+                )
             elif call.operation is _SystemOperation.STATE:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
@@ -866,7 +884,9 @@ class AsyncOmsRuntime:
             elif call.operation is _SystemOperation.NEVER_SENT:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
-                _SYSTEM_JOURNAL_NEVER_SENT(call.journal, call.key)
+                _SYSTEM_JOURNAL_NEVER_SENT(
+                    call.journal, call.key, _recovery_origin=call.recovery_origin
+                )
                 value = None
             else:
                 raise ValueError("ASYNC_OMS_SYSTEM_OPERATION_REQUIRED")
@@ -875,6 +895,8 @@ class AsyncOmsRuntime:
             call.result = result
             return result
         finally:
+            if recovery_started and call.recovery_read is not None:
+                _SYSTEM_RECOVERY_FINISH(call.recovery_read.snapshots, call.recovery_read)
             call.thread_id = None
 
     async def _system_primitive(
@@ -888,6 +910,14 @@ class AsyncOmsRuntime:
         call = _SYSTEM_CAPTURE(self, operation, engine, key, record)
         self._system_call = call
         try:
+            snapshots = self._system_snapshots
+            if snapshots is not None:
+                if operation is _SystemOperation.RECORD:
+                    call.recovery_read = _SYSTEM_RECOVERY_CAPTURE(snapshots, engine, call)
+                elif operation is _SystemOperation.NEVER_SENT:
+                    if record is None:
+                        raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")  # noqa: TRY301 -- Refuse before the original worker is queued, retaining the original failure path.
+                    call.recovery_origin = _SYSTEM_ORIGIN_RETAIN(snapshots, record, _OriginStage.O2)
             self._reads.start(lambda: _SYSTEM_RUN(self, call), deadline_ns=call.deadline_ns)
             result = await self._reads.collect(deadline_ns=call.deadline_ns)
             if (
@@ -919,6 +949,10 @@ class AsyncOmsRuntime:
         value = result.value
         if value is not None and (type(value) is not DispatchRecord or value.key != key):
             raise ValueError("ASYNC_OMS_SYSTEM_RECORD_RESULT_CHANGED")
+        read = result.call.recovery_read
+        if read is not None:
+            _SYSTEM_CHECK_PORTS(self, engine)
+            _SYSTEM_RECOVERY_OBSERVE(read.snapshots, read, value)
         if value is None:
             self._system_origins.pop(engine, None)
         else:
@@ -939,6 +973,11 @@ class AsyncOmsRuntime:
         )
         if result.value is not None:
             raise ValueError("ASYNC_OMS_SYSTEM_NEVER_SENT_RESULT_CHANGED")
+        origin = result.call.recovery_origin
+        if origin is not None:
+            _SYSTEM_CHECK_PORTS(self, engine)
+            _SYSTEM_ORIGIN_OBSERVE_RETURN(origin.snapshots, origin)
+            _SYSTEM_ORIGIN_RETIRE_OBSERVED(origin.snapshots, origin)
 
     def _claim_native(self, record: DispatchRecord, engine: ExecEngine) -> bool | _ClaimRefusal:
         self._sample()

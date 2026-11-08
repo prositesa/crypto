@@ -32,7 +32,7 @@ from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import (
     LocalAction,
@@ -62,6 +62,21 @@ class _OriginRuntime(Protocol):
     _closed: bool
     _loop_thread: int
     _users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int, object]]
+    _system_call: object | None
+
+
+class _RecoveryCall(Protocol):
+    owner: object
+    task: asyncio.Task[object]
+    engine: object
+    records: object
+    journal: object
+    writer: WriterThread
+    clock: object
+    scope: VenueScope
+    key: DispatchKey | None
+    record: DispatchRecord | None
+    deadline_ns: int
 
 
 class _OriginEngine(Protocol):
@@ -87,6 +102,29 @@ class _IssuedSystemRecord:
     emitter: ReferenceType[SystemDispatchEmitter]
     writer: ReferenceType[WriterThread]
     body: str
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _RecoveredSystemRecord(_IssuedSystemRecord):
+    baseline: OrderRecord
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _SystemRecoveryRead:
+    snapshots: SystemOrderSnapshots
+    emitter: SystemDispatchEmitter
+    task: asyncio.Task[object]
+    call: object
+    key: DispatchKey
+    deadline_ns: int
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _SystemRecoveryReadReceipt:
+    work: _SystemRecoveryRead
+    writer: WriterConnection
+    record: DispatchRecord | None
+    baseline: OrderRecord | None
 
 
 @dataclass(slots=True, eq=False)
@@ -270,6 +308,15 @@ class SystemOrderSnapshots:
         self._receipts: dict[_SystemPhysicalOrigin, _SystemSnapshotReceipt] = {}
         self._physical_identity: dict[_SystemPhysicalOrigin, _SystemOriginIdentity] = {}
         self._observed: dict[_SystemPhysicalOrigin, _SystemObservedReturn] = {}
+        self._recovery_reads: dict[
+            _SystemRecoveryRead,
+            tuple[SystemDispatchEmitter, asyncio.Task[object], object, DispatchKey, int],
+        ] = {}
+        self._recovery_threads: dict[_SystemRecoveryRead, int] = {}
+        self._recovery_owners: dict[_SystemRecoveryRead, tuple[WriterThread, object]] = {}
+        self._recovery_finished: set[_SystemRecoveryRead] = set()
+        self._recovery_receipts: dict[_SystemRecoveryRead, _SystemRecoveryReadReceipt] = {}
+        self._recovery_baselines: dict[_SystemRecoveryRead, OrderRecord] = {}
 
     def bind_journal(self, journal: object) -> None:
         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- Same defining Store composition.
@@ -298,6 +345,144 @@ class SystemOrderSnapshots:
         self._emitters[id(engine)] = emitter
         return emitter
 
+    def capture_recovery_read(self, engine: object, call: object) -> _SystemRecoveryRead:
+        """Loan for the original service's already-registered RECORD operation."""
+        _SYSTEM_ORDER_METADATA_CHECK(self)
+        emitter = self._emitters.get(id(engine))
+        if emitter is None or emitter.engine is not engine:
+            raise JournalConflictError("SYSTEM_RECOVERY_ACTUAL_ACTOR_REQUIRED")
+        task = _SYSTEM_EMITTER_OWNER_TASK(emitter)
+        runtime = cast("_OriginRuntime", emitter.runtime)
+        original = cast("_RecoveryCall", call)
+        if (
+            runtime._system_call is not call
+            or original.owner is not runtime
+            or original.task is not task
+            or original.engine is not engine
+            or original.records is not self._reader
+            or original.journal is not self._journal
+            or original.writer is not self.owner
+            or original.clock is not self.clock
+            or original.scope != emitter.scope
+            or type(original.key) is not DispatchKey
+            or original.key.purpose is DispatchPurpose.PRIMARY
+            or original.record is not None
+            or type(original.deadline_ns) is not int
+            or original.deadline_ns <= self.clock.monotonic_ns()
+        ):
+            raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_READ_CALL_REQUIRED")
+        work = _SystemRecoveryRead(self, emitter, task, call, original.key, original.deadline_ns)
+        self._recovery_reads[work] = (emitter, task, call, original.key, original.deadline_ns)
+        self._recovery_owners[work] = (self.owner, self.clock)
+        return work
+
+    def _recovery_read_identity(
+        self, work: _SystemRecoveryRead
+    ) -> tuple[SystemDispatchEmitter, asyncio.Task[object], object, DispatchKey, int]:
+        captured = self._recovery_reads.get(work)
+        owners = self._recovery_owners.get(work)
+        if (
+            type(work) is not _SystemRecoveryRead
+            or captured is None
+            or work.snapshots is not self
+            or work.emitter is not captured[0]
+            or work.task is not captured[1]
+            or work.call is not captured[2]
+            or work.key is not captured[3]
+            or work.deadline_ns != captured[4]
+            or owners is None
+            or owners[0] is not self.owner
+            or owners[1] is not self.clock
+        ):
+            raise JournalConflictError("SYSTEM_RECOVERY_UNISSUED_READ_REQUIRED")
+        return captured
+
+    def begin_recovery_call(self, work: _SystemRecoveryRead) -> None:
+        captured = self._recovery_read_identity(work)
+        runtime = cast("_OriginRuntime", captured[0].runtime)
+        thread = get_ident()
+        if (
+            thread == runtime._loop_thread
+            or runtime._system_call is not captured[2]
+            or work in self._recovery_threads
+            or work in self._recovery_finished
+        ):
+            raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_WORKER_REQUIRED")
+        self._recovery_threads[work] = thread
+
+    def finish_recovery_call(self, work: _SystemRecoveryRead) -> None:
+        self._recovery_read_identity(work)
+        if self._recovery_threads.get(work) != get_ident():
+            raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_WORKER_REQUIRED")
+        self._recovery_finished.add(work)
+
+    def record_recovery_read(
+        self, writer: WriterConnection, work: _SystemRecoveryRead, record: DispatchRecord | None
+    ) -> None:
+        _SYSTEM_ORDER_CHECK(self, writer)
+        emitter, _task, _call, key, _deadline = self._recovery_read_identity(work)
+        if work not in self._recovery_threads or work in self._recovery_receipts:
+            raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_READ_REQUIRED")
+        baseline = None
+        if (
+            record is not None
+            and record.key == key
+            and record.scope == emitter.scope
+            and self.eligible(record)
+            and writer.query(
+                "SELECT seq FROM audit_log WHERE action=? AND input_ref=? LIMIT 1",
+                (_ACTION, record.request_hash),
+            )
+        ):
+            self.current_pending(writer, record, recovery_read=work)
+            baseline = self._recovery_baselines[work]
+        self._recovery_receipts[work] = _SystemRecoveryReadReceipt(work, writer, record, baseline)
+
+    def observe_recovery_read(
+        self, work: _SystemRecoveryRead, record: DispatchRecord | None
+    ) -> None:
+        _SYSTEM_ORDER_METADATA_CHECK(self)
+        emitter, task, _call, _key, deadline = self._recovery_read_identity(work)
+        receipt = self._recovery_receipts.get(work)
+        if (
+            asyncio.current_task() is not task
+            or _SYSTEM_EMITTER_OWNER_TASK(emitter) is not task
+            or self.clock.monotonic_ns() >= deadline
+            or work not in self._recovery_finished
+            or receipt is None
+            or receipt.work is not work
+            or receipt.writer is not self.owner._writer
+            or receipt.record is not record
+        ):
+            raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_OBSERVED_READ_REQUIRED")
+        if record is not None and receipt.baseline is not None:
+            identity = id(record)
+
+            def discarded(dead: ReferenceType[DispatchRecord]) -> None:
+                with self._origin_lock:
+                    prior = self._issued.get(identity)
+                    if prior is not None and prior.record is dead:
+                        self._issued.pop(identity, None)
+                        self._committed.discard(identity)
+
+            entry = _RecoveredSystemRecord(
+                ref(record, discarded),
+                ref(task),
+                ref(emitter),
+                ref(self.owner),
+                canonical_json(record.body()),
+                copy_order(receipt.baseline),
+            )
+            with self._origin_lock:
+                self._issued[identity] = entry
+                self._committed.add(identity)
+        self._recovery_reads.pop(work)
+        self._recovery_owners.pop(work)
+        self._recovery_receipts.pop(work)
+        self._recovery_baselines.pop(work, None)
+        self._recovery_threads.pop(work)
+        self._recovery_finished.remove(work)
+
     def retain_origin(
         self, record: DispatchRecord, stage: _OriginStage
     ) -> _SystemPhysicalOrigin | None:
@@ -308,6 +493,8 @@ class SystemOrderSnapshots:
                 return None  # Original idempotent DATA replay grants nothing new.
         if entry is None or entry.record() is not record:
             return None  # Original direct public Journal DATA remains legal.
+        if type(entry) is _RecoveredSystemRecord and stage is not _OriginStage.O2:
+            raise JournalConflictError("SYSTEM_RECOVERY_O2_ONLY")
         emitter = entry.emitter()
         task = None if emitter is None else _SYSTEM_EMITTER_OWNER_TASK(emitter)
         if (
@@ -481,14 +668,15 @@ class SystemOrderSnapshots:
             del self._physical[key]
             self._physical_identity.pop(work, None)
 
-    async def reap_origins(self) -> None:
+    async def reap_origins(self) -> None:  # noqa: C901 -- The same original Writer barrier retires both physical effects and original recovery reads.
         """One barrier on the EXISTING Writer, never a new pool or send horizon."""
         with self._origin_lock:
             captured = tuple(self._physical.items())
-        if not captured:
+        reads = tuple(self._recovery_reads)
+        if not captured and not reads:
             return
         identities = tuple(self._physical_identity[work] for _key, work in captured)
-        owner = identities[0].writer
+        owner = identities[0].writer if identities else self._recovery_owners[reads[0]][0]
         if any(identity.writer is not owner for identity in identities):
             raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_WRITER_JOIN_CHANGED")
 
@@ -507,6 +695,15 @@ class SystemOrderSnapshots:
         if type(run) is not MethodType or run.__func__ is not _SYSTEM_ORIGIN_WRITER_RUN:
             raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_REAPER_REQUIRED")
         await run(barrier)
+        for read in reads:
+            if read in self._recovery_threads and read not in self._recovery_finished:
+                raise JournalConflictError("SYSTEM_RECOVERY_READ_WORKER_UNREAPED")
+            self._recovery_reads.pop(read, None)
+            self._recovery_owners.pop(read, None)
+            self._recovery_threads.pop(read, None)
+            self._recovery_receipts.pop(read, None)
+            self._recovery_baselines.pop(read, None)
+            self._recovery_finished.discard(read)
         with self._origin_lock:
             for key, work in captured:
                 if self._physical.get(key) is not work or not work.done.is_set():
@@ -609,11 +806,27 @@ class SystemOrderSnapshots:
         record: DispatchRecord,
         *,
         native_origin: _SystemPhysicalOrigin | None = None,
+        recovery_read: _SystemRecoveryRead | None = None,
     ) -> OrderRecord:
         from trader.store.journal_db import key_text  # noqa: PLC0415 -- Original fixed journal codec, no replacement caller key.
 
         self.check(writer)
-        if not self.eligible(record) or record.tx2_boot_id != self.boot_id:
+        recovered = None if native_origin is None else native_origin.issued
+        historical = type(recovered) is _RecoveredSystemRecord
+        if recovery_read is not None:
+            emitter, _task, _call, key, _deadline = self._recovery_read_identity(recovery_read)
+            if (
+                recovery_read not in self._recovery_threads
+                or recovery_read in self._recovery_finished
+                or key != record.key
+                or record.scope != emitter.scope
+            ):
+                raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_WRITER_READ_REQUIRED")
+        if historical and native_origin is not None:
+            self.check_origin(native_origin, record, _OriginStage.O2)
+        if not self.eligible(record) or (
+            record.tx2_boot_id != self.boot_id and recovery_read is None and not historical
+        ):
             raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_DISPATCH_REQUIRED")
         dispatch = load_row(writer, DispatchRow, (key_text(record.key),), self.clock)
         if dispatch is None or dispatch.record_json != canonical_json(record.body()):
@@ -621,6 +834,7 @@ class SystemOrderSnapshots:
         audit = AuditLog(writer, self.clock)
         audit.verify_new()
         current: OrderRecord | None = None
+        baseline = self._baseline(record)
         for (sequence,) in writer.query(
             "SELECT seq FROM audit_log WHERE action=? AND input_ref=? ORDER BY seq",
             (_ACTION, record.request_hash),
@@ -646,8 +860,14 @@ class SystemOrderSnapshots:
             if body["before"] != expected:
                 raise JournalConflictError("SYSTEM_ORDER_HISTORY_LINK_CHANGED")
             after = decode_order(body["after"])
-            self._identity(record, after)
-            if current is None and (body["stage"] != "CREATED" or after != self._baseline(record)):
+            if current is None:
+                baseline = self._baseline(record)
+                if recovery_read is not None:
+                    baseline = replace(baseline, settle_window_ns=after.settle_window_ns)
+                elif type(recovered) is _RecoveredSystemRecord:
+                    baseline = recovered.baseline
+            self._identity(record, after, settle_window_ns=baseline.settle_window_ns)
+            if current is None and (body["stage"] != "CREATED" or after != baseline):
                 raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_BASELINE_CHANGED")
             if current is not None:
                 effects: tuple[OrderEffect, ...] = ()
@@ -682,6 +902,8 @@ class SystemOrderSnapshots:
             current = after
         if current is None:
             raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_SNAPSHOT_MISSING")
+        if recovery_read is not None:
+            self._recovery_baselines[recovery_read] = copy_order(baseline)
         if native_origin is None:
             if (
                 (dispatch.state == "CREATED" and current.state is not OrderState.CREATED)
@@ -693,7 +915,9 @@ class SystemOrderSnapshots:
             self.check_origin(native_origin, record, native_origin.stage)
         return copy_order(current)
 
-    def _identity(self, record: DispatchRecord, order: OrderRecord) -> None:
+    def _identity(
+        self, record: DispatchRecord, order: OrderRecord, *, settle_window_ns: int | None = None
+    ) -> None:
         wire = decode(WriteRequest, record.canonical_request)
         if (
             record.quantity is None
@@ -702,7 +926,8 @@ class SystemOrderSnapshots:
             or order.family != record.family
             or order.client_id != record.client_id
             or order.quantity != record.quantity
-            or order.settle_window_ns != self.settle_window_ns
+            or order.settle_window_ns
+            != (self.settle_window_ns if settle_window_ns is None else settle_window_ns)
             or record.side is None
             or wire.params.get("side") != record.side.value
             or wire.params.get("quantity") != decimal_text(record.quantity)
@@ -741,7 +966,16 @@ class SystemOrderSnapshots:
         self.check(writer)
         if not writer.transaction_active:
             raise JournalConflictError("SYSTEM_ORDER_EXISTING_FULL_REQUIRED")
-        self._identity(record, after)
+        recovered = None if origin is None else origin.issued
+        self._identity(
+            record,
+            after,
+            settle_window_ns=(
+                recovered.baseline.settle_window_ns
+                if type(recovered) is _RecoveredSystemRecord
+                else None
+            ),
+        )
         effects = () if evidence is None or before is None else apply_evidence(before, evidence)[1]
         payload = {
             "format": _FORMAT,
@@ -902,6 +1136,12 @@ _SYSTEM_ORDER_ORIGINAL_STATIC_METHODS = (
     ("_evidence_json", SystemOrderSnapshots._evidence_json),
 )
 _SYSTEM_ORDER_ORIGINAL_METHODS = (
+    ("capture_recovery_read", SystemOrderSnapshots.capture_recovery_read),
+    ("_recovery_read_identity", SystemOrderSnapshots._recovery_read_identity),
+    ("begin_recovery_call", SystemOrderSnapshots.begin_recovery_call),
+    ("finish_recovery_call", SystemOrderSnapshots.finish_recovery_call),
+    ("record_recovery_read", SystemOrderSnapshots.record_recovery_read),
+    ("observe_recovery_read", SystemOrderSnapshots.observe_recovery_read),
     ("check_metadata", SystemOrderSnapshots.check_metadata),
     ("check", SystemOrderSnapshots.check),
     ("current_pending", SystemOrderSnapshots.current_pending),
@@ -936,6 +1176,11 @@ _SYSTEM_ORIGIN_REJECT = SystemOrderSnapshots.reject_unqueued
 _SYSTEM_ORIGIN_RETIRE_OBSERVED = SystemOrderSnapshots.retire_observed
 _SYSTEM_ORIGIN_RETAIN = SystemOrderSnapshots.retain_origin
 _SYSTEM_ORIGIN_RETAIN_O2 = SystemOrderSnapshots.retain_o2
+_SYSTEM_RECOVERY_CAPTURE = SystemOrderSnapshots.capture_recovery_read
+_SYSTEM_RECOVERY_BEGIN = SystemOrderSnapshots.begin_recovery_call
+_SYSTEM_RECOVERY_FINISH = SystemOrderSnapshots.finish_recovery_call
+_SYSTEM_RECOVERY_RECORD = SystemOrderSnapshots.record_recovery_read
+_SYSTEM_RECOVERY_OBSERVE = SystemOrderSnapshots.observe_recovery_read
 _SYSTEM_EMITTER_ENGINE = SystemDispatchEmitter.__dict__["engine"]
 _SYSTEM_EMITTER_RUNTIME = SystemDispatchEmitter.__dict__["runtime"]
 _SYSTEM_EMITTER_ORIGINAL_METHODS = (

@@ -12,6 +12,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_system_startup_recovery import (
     _native_system_actors,
+    _real_clock_risk,
     _system_settings,
 )
 from tests.unit.store.test_system_order_snapshots import (
@@ -21,6 +22,7 @@ from tests.unit.store.test_system_order_snapshots import (
     system_risk,
 )
 from trader.execution.engine import ExecEngine, ExecEngineError, _check_system_origin_engine
+from trader.execution.system import SystemStatus
 from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal, check_system_journal_originals
 from trader.store.repos.system_orders import (
@@ -601,3 +603,132 @@ def test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_in
                     assert journal.system_orders() is original
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("sent", [False, True])
+def test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch(  # noqa: PLR0915 -- Both genuine Store lifetimes and all audit/state oracles stay in this causal control.
+    tmp_path: Path, sent: bool
+) -> None:
+    """Two real Store/Writer lifetimes; only actual CREATED may become NOT_SENT."""
+    directory = tmp_path / "risk"
+    settings = _system_settings(tmp_path / "settings")
+    records: list[DispatchRecord] = []
+    with system_risk(directory) as risk:
+
+        async def create() -> None:
+            async with issued_system_actors(settings, risk, 571) as (actors, record):
+                records.append(record)
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                if sent:
+                    assert journal.claim_sent(record)
+                assert journal.dispatch_state(record.key) == ("SENT" if sent else "CREATED")
+
+        asyncio.run(create())
+    assert risk.runtime._closed
+    assert len(records) == 1
+    original = records[0]
+    before_body = original.body()
+    with _real_clock_risk(directory) as reopened:
+        assert reopened.runtime is not risk.runtime
+
+        async def resume() -> None:
+            async with _native_system_actors(settings, reopened) as actors:
+                engine = actors.engine
+                journal = engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                reports = await engine.resume_system()
+                assert len(reports) == 1
+                assert reports[0].key == original.key
+                assert reports[0].status is (
+                    SystemStatus.UNKNOWN_OUTCOME if sent else SystemStatus.NOT_SENT
+                )
+                row = await asyncio.to_thread(journal.record, original.key)
+                assert row is not None
+                assert row.body() == before_body
+
+                def inspect(writer: WriterConnection) -> None:
+                    audit = AuditLog(writer, engine._clock)
+                    audit.verify_new()
+                    stages = []
+                    for (sequence,) in writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq",
+                        ("SYSTEM_ORDER_SNAPSHOT_V2",),
+                    ):
+                        assert type(sequence) is int
+                        stages.append(audit.payload(sequence)["stage"])
+                    assert tuple(stages) == (
+                        ("CREATED", "CLAIMED") if sent else ("CREATED", "NOT_SENT")
+                    )
+                    state = snapshots.current_pending(writer, row)
+                    assert state.state is (OrderState.SENT if sent else OrderState.REJECTED)
+                    assert state.fills_cursor is None
+                    assert state.pre_dispatch_position is None
+
+                await asyncio.to_thread(journal.owner.call, inspect)
+                assert not engine._submitted
+                assert snapshots.physical_work() == ()
+                assert snapshots._recovery_reads == {}
+                assert actors.owner._users == {}
+
+        asyncio.run(resume())
+
+
+def test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "risk"
+    settings = _system_settings(tmp_path / "settings")
+    originals: list[DispatchRecord] = []
+    with system_risk(directory) as risk:
+
+        async def create() -> None:
+            async with issued_system_actors(settings, risk, 572) as (_actors, record):
+                originals.append(record)
+
+        asyncio.run(create())
+    assert len(originals) == 1
+    with _real_clock_risk(directory) as reopened:
+
+        async def hostile() -> None:
+            async with _native_system_actors(settings, reopened) as actors:
+                owner, engine = actors.owner, actors.engine
+                journal = engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                owner.enter_system(engine)
+                try:
+                    record = await owner.system_record(engine, originals[0].key)
+                    assert record is not None
+                    assert record is not originals[0]
+                    assert record.body() == originals[0].body()
+                    before = await asyncio.to_thread(
+                        journal.owner.call,
+                        lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"),
+                    )
+                    with pytest.raises(
+                        ValueError, match="ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED"
+                    ):
+                        await owner.system_never_sent(engine, replace(record))
+                    foreign = asyncio.create_task(owner.system_never_sent(engine, record))
+                    with pytest.raises(ValueError, match="ASYNC_OMS_ACTUAL_SYSTEM_TASK_REQUIRED"):
+                        await foreign
+                    with pytest.raises(JournalConflictError, match="SYSTEM_RECOVERY_O2_ONLY"):
+                        snapshots.retain_origin(record, _OriginStage.TX2)
+                    assert (
+                        await asyncio.to_thread(
+                            journal.owner.call,
+                            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"),
+                        )
+                        == before
+                    )
+                    assert await asyncio.to_thread(journal.dispatch_state, record.key) == "CREATED"
+                    assert snapshots.physical_work() == ()
+                    assert snapshots._recovery_reads == {}
+                finally:
+                    owner.leave(engine)
+
+        asyncio.run(hostile())

@@ -40,9 +40,12 @@ from trader.store.repos.system_orders import (
     _SYSTEM_ORIGIN_RETAIN_O2,
     _SYSTEM_ORIGIN_RETIRE_OBSERVED,
     _SYSTEM_ORIGIN_START,
+    _SYSTEM_RECOVERY_RECORD,
     SystemOrderSnapshots,
     _OriginStage,
+    _RecoveredSystemRecord,
     _SystemPhysicalOrigin,
+    _SystemRecoveryRead,
 )
 from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.canonical_json import loads_strict
@@ -196,7 +199,8 @@ class DbJournal:
                         _SYSTEM_ORIGIN_REJECT(origin.snapshots, origin, error)
                     raise
                 else:
-                    _SYSTEM_ORIGIN_OBSERVE_RETURN(origin.snapshots, origin)
+                    if type(origin.issued) is not _RecoveredSystemRecord:
+                        _SYSTEM_ORIGIN_OBSERVE_RETURN(origin.snapshots, origin)
                     return value
             return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
         except sqlite3.IntegrityError as error:
@@ -554,7 +558,9 @@ class DbJournal:
         if snapshots is not None and native_origin is not None and state == "NOT_SENT":
             snapshots.never_sent_pending(writer, _record(old), native_origin)
 
-    def never_sent(self, key: DispatchKey) -> None:
+    def never_sent(
+        self, key: DispatchKey, *, _recovery_origin: _SystemPhysicalOrigin | None = None
+    ) -> None:
         """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
 
         Only a row that never committed TX2 (no byte of it can have left) may be settled; a
@@ -565,7 +571,19 @@ class DbJournal:
         key_text(key)
         checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
         snapshots = self._original_system_orders
-        origin = None if snapshots is None else _SYSTEM_ORIGIN_RETAIN_O2(snapshots, checked)
+        origin = (
+            _recovery_origin
+            if _recovery_origin is not None
+            else None
+            if snapshots is None
+            else _SYSTEM_ORIGIN_RETAIN_O2(snapshots, checked)
+        )
+        if _recovery_origin is not None and (
+            snapshots is not _recovery_origin.snapshots
+            or _recovery_origin.record.key != checked
+            or type(_recovery_origin.issued) is not _RecoveredSystemRecord
+        ):
+            raise JournalConflictError("DB_ORIGINAL_RECOVERY_O2_REQUIRED")
 
         def apply(writer: WriterConnection) -> None:
             require_full(writer)
@@ -580,7 +598,7 @@ class DbJournal:
                 )
 
         self._io(self._with_system_origin(apply, origin), origin=origin)
-        if origin is not None:
+        if origin is not None and type(origin.issued) is not _RecoveredSystemRecord:
             _SYSTEM_ORIGIN_RETIRE_OBSERVED(origin.snapshots, origin)
 
     def mark_sent(self, key: DispatchKey) -> None:
@@ -698,7 +716,9 @@ class DbJournal:
 
         return self._io(read)
 
-    def record(self, key: DispatchKey) -> DispatchRecord | None:
+    def record(
+        self, key: DispatchKey, *, _recovery_read: _SystemRecoveryRead | None = None
+    ) -> DispatchRecord | None:
         """The committed original DispatchRecord of one key, or None when TX1 never stored it.
 
         DATA for the ExecEngine's restart scan only; never a right to build or send again.
@@ -707,7 +727,12 @@ class DbJournal:
 
         def read(writer: WriterConnection) -> DispatchRecord | None:
             row = load_row(writer, DispatchRow, (text,), self.clock)
-            return None if row is None else _record(row)
+            record = None if row is None else _record(row)
+            if _recovery_read is not None:
+                if _recovery_read.snapshots is not self._original_system_orders:
+                    raise JournalConflictError("DB_ORIGINAL_RECOVERY_READ_REQUIRED")
+                _SYSTEM_RECOVERY_RECORD(_recovery_read.snapshots, writer, _recovery_read, record)
+            return record
 
         return self._io(read)
 

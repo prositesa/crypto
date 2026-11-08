@@ -1180,6 +1180,7 @@ class _WorkCapture:
     expiry: _ExpiryCut | None
     initial_state: object | None
     entry: object | None
+    read_deadline_ns: int | None
     deadline_ns: int | None
     seal: object
 
@@ -1187,7 +1188,7 @@ class _WorkCapture:
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Distinct closed native work variants retain original inputs.
         self,
         owner: NativePaperRiskRepository,
         expected: AdmissionStamp,
@@ -1197,6 +1198,7 @@ class NativePaperWork:
         expiry: _ExpiryCut | None = None,
         initial_state: object | None = None,
         entry: object | None = None,
+        read_deadline_ns: int | None = None,
     ) -> None:
         task = asyncio.current_task()
         if (
@@ -1256,6 +1258,13 @@ class NativePaperWork:
             if unit is None
             else NativePaperWorkKind.DECISION
         )
+        if read_deadline_ns is not None and (
+            self._kind is not NativePaperWorkKind.READ
+            or type(read_deadline_ns) is not int
+            or read_deadline_ns < 0
+        ):
+            raise InvalidCommit("native PAPER restrictive READ horizon required")
+        self._read_deadline_ns = read_deadline_ns
         self._expiry = expiry
         if initial_state is not None and (expiry is not None or unit is not None):
             raise InvalidCommit("native PAPER state work cannot alias another operation")
@@ -1301,6 +1310,7 @@ class NativePaperWork:
             expiry=expiry,
             initial_state=initial_state,
             entry=entry,
+            read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
             seal=seal,
         )
@@ -1369,6 +1379,8 @@ class NativePaperWork:
             or self._expiry is not captured.expiry
             or self._initial_state is not captured.initial_state
             or self._entry is not captured.entry
+            or type(self._read_deadline_ns) is not type(captured.read_deadline_ns)
+            or self._read_deadline_ns != captured.read_deadline_ns
             or (
                 captured.expiry is not None
                 and owner._expiry_cuts.get(captured.expiry)  # noqa: SLF001 -- Original issued native work custody.
@@ -1443,6 +1455,11 @@ class NativePaperWork:
             or self._accounted_root.market is not self._before.market
         ):
             raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")
+        if (
+            self._capture.read_deadline_ns is not None
+            and self._controller._clock.monotonic_ns() >= self._capture.read_deadline_ns  # noqa: SLF001 -- Original actual READ owner/Clock; bound only restricts.
+        ):
+            raise InvalidCommit("native PAPER original restrictive READ horizon expired")
         # The registered observation horizon is captured once, never renewed.
         if (
             self._deadline_ns is not None
@@ -1891,7 +1908,11 @@ class NativePaperRiskRepository:
         else:
             return result.result
 
-    async def capture_source_async(self, expected: AdmissionStamp) -> NativePaperSourceV2:
+    async def capture_source_async(
+        self, expected: AdmissionStamp, *, deadline_ns: int | None = None
+    ) -> NativePaperSourceV2:
+        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+            raise InvalidCommit("native PAPER restrictive READ horizon required")
         configured = self._paper_configurations.get(RiskBook.PAPER)
         if type(configured) is NativePaperConfigurationOwner:
             configured.begin_native_read()
@@ -1900,7 +1921,11 @@ class NativePaperRiskRepository:
             raise InvalidCommit("native PAPER source publisher unavailable")
         publisher.check(self)
         backend = self._store
-        work = NativePaperWork(self, expected, None, seal=_NATIVE_PAPER_WORK_SEAL)
+        if deadline_ns is not None and deadline_ns <= self._clock_controller._clock.monotonic_ns():  # noqa: SLF001 -- Original authenticated owner Clock, before any queue.
+            raise InvalidCommit("native PAPER original restrictive READ horizon expired")
+        work = NativePaperWork(
+            self, expected, None, seal=_NATIVE_PAPER_WORK_SEAL, read_deadline_ns=deadline_ns
+        )
         self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
         try:
             source = await publisher._capture(work)  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -2173,3 +2198,20 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
     setattr(kind, "__init__", construct)  # noqa: B010 -- Closed trusted declaration wraps original constructor.
     setattr(kind, "native_binding", bind)  # noqa: B010 -- Closed trusted declaration wraps original binding.
     return issuer
+
+
+# Defining code references only: actual native owner/origin checks remain mandatory.
+# Consumers verify these class slots BEFORE lookup/binding and never adopt a
+# replacement made before their own import. No callback registration or authority.
+_NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
+_NATIVE_PAPER_READ_ORIGINALS = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in ("read", "capture_source_async", "_capture_root")
+    if type(operation := vars(NativePaperRiskRepository).get(name)) is FunctionType
+)
+if tuple(row[0] for row in _NATIVE_PAPER_READ_ORIGINALS) != (
+    "read",
+    "capture_source_async",
+    "_capture_root",
+):
+    raise InvalidCommit("native PAPER original READ definitions required")

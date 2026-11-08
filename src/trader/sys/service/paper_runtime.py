@@ -369,13 +369,13 @@ class NativePaperRuntime:
                     outcome = await self._job.collect(deadline_ns=deadline)
                 except TimeoutError:
                     if self._job.last_error is not None or not self._job.uncollected:
-                        self._withdraw()
+                        self._revoke_exposure()
                         self._begin_retirement()
                         raise
                     self._current()
                     return None
                 except BaseException:
-                    self._withdraw()
+                    self._revoke_exposure()
                     self._begin_retirement()
                     raise
                 self._current()
@@ -383,17 +383,17 @@ class NativePaperRuntime:
                     # Another genuine observer consumed this same terminal startup.
                     return self.require_started_repository()
                 if type(outcome) is not _Outcome:
-                    self._withdraw()
+                    self._revoke_exposure()
                     self._begin_retirement()
                     raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STARTUP_OUTCOME_REQUIRED")
                 if outcome.error is not None:
                     self._failure = outcome.error
-                    self._withdraw()
+                    self._revoke_exposure()
                     await asyncio.shield(self._begin_retirement())
                     raise outcome.error
                 result = outcome.value
                 if type(result) is not NativePaperRiskRepository or result is not self.repository:
-                    self._withdraw()
+                    self._revoke_exposure()
                     self._begin_retirement()
                     raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
                 self._startup_result = result
@@ -402,12 +402,12 @@ class NativePaperRuntime:
                         result.bind_configuration(self._configuration_load)
                     except BaseException:
                         self._startup_result = None
-                        self._withdraw()
+                        self._revoke_exposure()
                         self._begin_retirement()
                         raise
                 return result
         except asyncio.CancelledError:
-            self._withdraw()
+            self._revoke_exposure()
             self._begin_retirement()
             raise
 
@@ -441,6 +441,11 @@ class NativePaperRuntime:
         deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000
         if type(work) is NativePaperWork and work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001 -- Original entry loan horizon, never renewed by this observation.
             deadline = min(deadline, work.entry(caller=True).deadline_ns)
+        elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.READ:  # noqa: SLF001 -- Restrictive bound captured in actual registered READ work before queue.
+            work._issued()  # noqa: SLF001 -- Supplied fields never select a new observation window.
+            bound = work._capture.read_deadline_ns  # noqa: SLF001
+            if bound is not None:
+                deadline = min(deadline, bound)
         if work is not None:
             repository = self.repository
             if repository is None or repository._publisher is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
@@ -454,13 +459,13 @@ class NativePaperRuntime:
                 raise RuntimeError("PAPER_RUNTIME_PHYSICAL_OUTCOME_REQUIRED")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
             if outcome.error is not None:
                 self._failure = outcome.error
-                self._withdraw()
+                self._revoke_exposure()
                 # The callback is already terminal. Reap before propagating an
                 # original process interrupt on its original observing Task.
                 await asyncio.shield(self._begin_retirement())
                 raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
         except BaseException:
-            self._withdraw()
+            self._revoke_exposure()
             self._begin_retirement()
             raise
         else:
@@ -503,7 +508,7 @@ class NativePaperRuntime:
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:
-            self._withdraw()
+            self._revoke_exposure()
             self._begin_retirement()
             raise
         else:
@@ -527,7 +532,7 @@ class NativePaperRuntime:
             if type(result) is not NativePaperConfigurationResult:
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_CONFIGURATION_RESULT_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
         except BaseException:
-            self._withdraw()
+            self._revoke_exposure()
             self._begin_retirement()
             raise
         else:
@@ -551,13 +556,13 @@ class NativePaperRuntime:
             if type(result) is not NativePaperSourceV2:
                 raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_RESULT_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
         except BaseException:
-            self._withdraw()
+            self._revoke_exposure()
             self._begin_retirement()
             raise
         else:
             return result
 
-    def _withdraw(self) -> None:
+    def _revoke_exposure(self) -> None:
         self._closed = True
         configuration = self._configuration_load
         if configuration is not None:
@@ -592,7 +597,7 @@ class NativePaperRuntime:
         finally:
             # Late successful constructors are captured before their worker
             # returns. Restrict them even when the original observer vanished.
-            self._withdraw()
+            self._revoke_exposure()
         self._retired = self._job.physical_reaped
         repository = self.repository
         if self._retired and repository is not None:
@@ -611,7 +616,7 @@ class NativePaperRuntime:
     async def close(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
             raise RuntimeError("PAPER_RUNTIME_LOOP_CHANGED")
-        self._withdraw()
+        self._revoke_exposure()
         await asyncio.shield(self._begin_retirement())
         if self._failure is not None:
             raise self._failure

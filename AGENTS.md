@@ -360,6 +360,11 @@ they stay where Claude Code keeps them and on claude.ai.
   (47) A test isolating a downstream policy supplies newly mandatory upstream metadata explicitly and
   proves the intended subject is reached. Synthetic role/account fixture input stays DATA, with its own
   retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
+  (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
+  frequently called assertion helper, collect its exceptions only and retain the trace callback so
+  later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
+  guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
+  that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

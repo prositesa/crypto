@@ -942,6 +942,9 @@ def test_diagnostic_actual_signout_pending_refusal_origin(
             return None
         frame.f_trace_lines = False
         frame.f_trace_opcodes = False
+        if label == "operation.need" and event != "exception":
+            # Retain this frame's exception callback without logging hot successes.
+            return observe
         if event in {"call", "return", "exception"}:
             if len(events) >= 512:
                 overflow = True

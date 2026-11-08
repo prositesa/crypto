@@ -2,7 +2,7 @@
 
 The public source uses real HTTPX2/WebSocket/SystemClock and original producer
 custody. Peer frame values are explicitly synthetic. This proves neither ENTRY,
-S9 nor a completed phase. New positive is UNRUN until its official native gate.
+S9 nor a completed phase. Original profile refusal remains recorded, not a pass.
 """
 
 import asyncio
@@ -31,7 +31,10 @@ from tests.unit.store.test_native_paper_flat_root import TrapSource
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.risk.inputs import OwnedInstruments
+from trader.risk.market_source import _compact_fences
 from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
@@ -41,7 +44,9 @@ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUna
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
+from trader_domain.market_source import _SourceFamily
 from trader_domain.paper_ports import PaperSaved
+from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import InstrumentKey
@@ -161,6 +166,61 @@ def original_gr1_order() -> Iterator[list[tuple[str, PaperSaved | None]]]:
         assert PaperRepository.initialize_native_risk is initialize
 
 
+def _risk_listing_fields(spec: InstrumentRiskSpec | None) -> dict[str, str] | None:
+    if spec is None:
+        return None
+    return {
+        "margin_asset": spec.margin_asset,
+        "quote_asset": spec.quote_asset,
+        "status_raw": spec.status_raw,
+    }
+
+
+def _risk_listing_failure_diagnostic(
+    source: BinanceMarketSource, returned_listing: InstrumentRiskListing
+) -> dict[str, object]:
+    historical = source.reader.capture_risk_listing(ContractVenue.USD_M)
+    current = OwnedInstruments(source._controller).instrument(BTC)
+    market = source._controller._capture().market
+    point = (
+        None
+        if market is None
+        else _compact_fences(market.fences).states.get(
+            (_SourceFamily.RISK_LISTING, (ContractVenue.USD_M.value,))
+        )
+    )
+    return {
+        "returned": _risk_listing_fields(returned_listing.spec(BTC.symbol)),
+        "returned_skipped_btc": BTC.symbol in returned_listing.skipped_symbols,
+        "historical": None
+        if historical is None
+        else _risk_listing_fields(historical.listing.spec(BTC.symbol)),
+        "current": _risk_listing_fields(current),
+        "risk_listing_fence": None
+        if point is None
+        else {
+            "closed": point.closed,
+            "sequence": point.sequence,
+            "cause": None if point.cause is None else point.cause.value,
+        },
+    }
+
+
+@contextmanager
+def _note_risk_listing_refusal(
+    source: BinanceMarketSource, returned_listing: InstrumentRiskListing
+) -> Iterator[None]:
+    try:
+        yield
+    except PaperConfigurationUnavailable as error:
+        # Failure-only DATA, no default or permission. Rethrow the SAME refusal.
+        error.add_note(
+            "GENESIS-RISK-LISTING-DIAGNOSTIC "
+            + json.dumps(_risk_listing_failure_diagnostic(source, returned_listing), sort_keys=True)
+        )
+        raise
+
+
 def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -240,7 +300,9 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             public.hub.watch((BTC.symbol,))
                             # These distinct original prerequisites are not created
                             # by normal hub listing or clock calibration alone.
-                            await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+                            returned_listing = await source._bundle.market.fetch_instrument_risk(
+                                ContractVenue.USD_M
+                            )
                             await source._bundle.metered_rest.fetch_server_time()
                             deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
                             last: PaperFundingUnavailableError | None = None
@@ -256,14 +318,15 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                                     break
                             else:
                                 raise AssertionError(f"actual original funding unavailable: {last}")
-                            financial = await asyncio.to_thread(
-                                load_native_flat_financial_source,
-                                settings,
-                                store,
-                                source,
-                                (BTC,),
-                                deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
-                            )
+                            with _note_risk_listing_refusal(source, returned_listing):
+                                financial = await asyncio.to_thread(
+                                    load_native_flat_financial_source,
+                                    settings,
+                                    store,
+                                    source,
+                                    (BTC,),
+                                    deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                                )
                             # Hold only peer emission after actual profile/loan
                             # construction. Never rewrite a reception or renew a cut.
                             emitting[0] = False

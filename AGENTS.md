@@ -658,3 +658,8 @@ function. Bind the original function to its captured surface; closed completion
 accepts no caller types/callbacks. Keep weak registry values from rooting their
 own capsule keys through function globals. This is metadata integrity, not a
 financial receipt or new runtime permission.
+
+Reuse a pytest fixture through its original module and an explicit attribute binding
+when importing it would create an unused shadow. This project rejects redundant
+`fixture as fixture` exports. Match the fixture argument to its discovered attribute
+name; preserve the original setup/retirement and never suppress either lint rule.

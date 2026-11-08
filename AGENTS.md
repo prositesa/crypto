@@ -591,6 +591,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before an expensive dependent native run, compare the frozen supplier hashes with newer accepted prerequisite fixes already delivered to the project. Integrate those required inputs with ordinary history first; an old financial codec ancestor is not the current qualified input merely because a new kernel test is unchanged. An externally interrupted diagnostic run stays explicitly interrupted and cannot become whole-gate acceptance.
 
+- Before a carrier full gate, qualify current main against the candidate by actual non-document paths and blobs, not a remembered docs-only update. Preserve and integrate already-merged parallel source changes before freezing the final candidate. A GREEN gate on an older carrier is reusable evidence for that carrier, never a GREEN claim for an untested composition.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

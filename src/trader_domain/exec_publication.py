@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from enum import StrEnum
+from dataclasses import MISSING, dataclass, fields, is_dataclass, replace
+from decimal import Decimal
+from enum import Enum, StrEnum
+from fractions import Fraction
 from hashlib import sha256
-from typing import ClassVar, Final
+from types import FunctionType, MappingProxyType
+from typing import (
+    Annotated,
+    ClassVar,
+    Final,
+    NoDefault,
+    TypeVar,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
-from pydantic import ConfigDict, TypeAdapter
+from pydantic import BaseModel, ConfigDict, TypeAdapter
+from pydantic.fields import FieldInfo
+from pydantic_core import PydanticUndefined
 
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_machine import (
@@ -411,7 +425,7 @@ _RECON_SEAL: Final = object()
 def _recon_bytes(data: ReconPublicationData) -> bytes:
     if type(data) is not ReconPublicationData:
         raise TypeError("exact closed reconciliation DATA required")
-    return TypeAdapter(ReconPublicationData).dump_json(data, warnings="error")
+    return _recon_schema_adapter().dump_json(data, warnings="error")
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -445,7 +459,7 @@ class PreparedReconPublication:
     def data(self) -> ReconPublicationData:
         self.check(self._writer)
         raw = _recon_bytes(self._data)
-        copied = TypeAdapter(ReconPublicationData).validate_json(raw, strict=True)
+        copied = _recon_schema_adapter().validate_json(raw, strict=True)
         if _recon_bytes(copied) != raw:
             raise ValueError("native reconciliation DATA changed during copy")
         return copied
@@ -453,3 +467,344 @@ class PreparedReconPublication:
 
 def _issue_prepared_recon(writer: object, data: ReconPublicationData) -> PreparedReconPublication:
     return PreparedReconPublication(writer, data, seal=_RECON_SEAL)
+
+
+@dataclass(frozen=True, eq=False)
+class _ReconSchemaIdentity:
+    """Identity of declaration metadata; never a model value or capability."""
+
+    value: object
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _ReconSchemaIdentity) and self.value is other.value
+
+    def __hash__(self) -> int:
+        return id(self.value)
+
+
+def _recon_schema_metadata_layout(kind: type) -> object:
+    return tuple(
+        (
+            _ReconSchemaIdentity(base),
+            tuple(
+                (
+                    name,
+                    _ReconSchemaIdentity(value),
+                    _ReconSchemaIdentity(value.__code__) if type(value) is FunctionType else None,
+                )
+                for name, value in vars(base).items()
+            ),
+        )
+        for base in kind.__mro__
+    )
+
+
+def _recon_schema_definition(value: object, depth: int = 0) -> object | None:  # noqa: C901, PLR0911, PLR0912 -- Closed, bounded declaration metadata only; unknown declarations use the original compiler.
+    if depth >= _RECON_SCHEMA_METADATA_DEPTH:
+        return None
+    kind = type(value)
+    if value is None or kind in (str, bytes, int, bool, float):
+        return kind, value
+    if kind is Decimal and isinstance(value, Decimal):
+        return kind, value.as_tuple()
+    if value is MISSING or value is PydanticUndefined or value is Ellipsis or value is NoDefault:
+        return _ReconSchemaIdentity(value)
+    if isinstance(value, (type, Enum)):
+        return _ReconSchemaIdentity(value)
+    if isinstance(value, TypeVar):
+        declarations = tuple(
+            _recon_schema_definition(item, depth + 1)
+            for item in (
+                value.__bound__,
+                value.__constraints__,
+                value.__covariant__,
+                value.__contravariant__,
+                value.__infer_variance__,
+                value.__default__,
+            )
+        )
+        return (
+            None
+            if any(item is None for item in declarations)
+            else (_ReconSchemaIdentity(value), declarations)
+        )
+    if kind is FunctionType and isinstance(value, FunctionType):
+        defaults = _recon_schema_definition(value.__defaults__, depth + 1)
+        keywords = _recon_schema_definition(value.__kwdefaults__, depth + 1)
+        if defaults is None or keywords is None:
+            return None
+        return (
+            _ReconSchemaIdentity(value),
+            _ReconSchemaIdentity(value.__code__),
+            _ReconSchemaIdentity(value.__globals__),
+            defaults,
+            keywords,
+        )
+    if kind in (tuple, list, set, frozenset, dict, MappingProxyType):
+        if isinstance(value, (dict, MappingProxyType)):
+            pairs = tuple(
+                (
+                    _recon_schema_definition(key, depth + 1),
+                    _recon_schema_definition(item, depth + 1),
+                )
+                for key, item in value.items()
+            )
+            return None if any(a is None or b is None for a, b in pairs) else (kind, pairs)
+        if not isinstance(value, (tuple, list, set, frozenset)):
+            return None
+        items = tuple(_recon_schema_definition(item, depth + 1) for item in value)
+        return (
+            None
+            if any(item is None for item in items)
+            else (kind, frozenset(items) if kind in (set, frozenset) else items)
+        )
+    if kind in _RECON_SCHEMA_ANNOTATION_KINDS:
+        args = tuple(_recon_schema_definition(item, depth + 1) for item in get_args(value))
+        return (
+            None
+            if any(item is None for item in args)
+            else (_ReconSchemaIdentity(value), _ReconSchemaIdentity(get_origin(value)), args)
+        )
+    for metadata_kind, layout in _RECON_SCHEMA_METADATA_ORIGINALS:
+        if kind is not metadata_kind:
+            continue
+        if _recon_schema_metadata_layout(kind) != layout:
+            return None
+        if is_dataclass(value) and not isinstance(value, type):
+            metadata = tuple(
+                (
+                    item.name,
+                    _recon_schema_definition(object.__getattribute__(value, item.name), depth + 1),
+                )
+                for item in fields(value)
+            )
+        elif kind is FieldInfo and isinstance(value, FieldInfo):
+            metadata = tuple(
+                (
+                    name,
+                    _recon_schema_definition(object.__getattribute__(value, name), depth + 1),
+                )
+                for name in FieldInfo.__slots__
+            )
+        else:
+            namespace = object.__getattribute__(value, "__dict__")
+            if type(namespace) is not dict or any(type(name) is not str for name in namespace):
+                return None
+            metadata = tuple(
+                (name, _recon_schema_definition(item, depth + 1))
+                for name, item in namespace.items()
+            )
+        return (
+            None
+            if any(item is None for _, item in metadata)
+            else (_ReconSchemaIdentity(kind), metadata)
+        )
+    return None
+
+
+def _recon_schema_class_definition(kind: type) -> object | None:  # noqa: PLR0911 -- Every dependent declaration participates; rebuilt/changed/unknown uses fresh compilation.
+    namespace = vars(kind)
+    hooks = []
+    for base in kind.__mro__:
+        for name in (
+            "__get_pydantic_core_schema__",
+            "__get_pydantic_json_schema__",
+            "__post_init__",
+        ):
+            slot = vars(base).get(name)
+            function = slot.__func__ if isinstance(slot, (classmethod, staticmethod)) else slot
+            hooks.append(
+                (
+                    _ReconSchemaIdentity(base),
+                    name,
+                    _ReconSchemaIdentity(slot),
+                    _ReconSchemaIdentity(function),
+                    _recon_schema_definition(function),
+                )
+            )
+    if any(item[-1] is None for item in hooks):
+        return None
+    if kind is Fraction:
+        return _recon_schema_metadata_layout(kind), tuple(hooks)
+    if issubclass(kind, BaseModel):
+        compiled = tuple(
+            _ReconSchemaIdentity(namespace.get(name))
+            for name in (
+                "__pydantic_core_schema__",
+                "__pydantic_validator__",
+                "__pydantic_serializer__",
+            )
+        )
+        declared = namespace.get("__pydantic_fields__")
+        if type(declared) is not dict:
+            return None
+        model_fields = tuple(
+            (name, _recon_schema_definition(field)) for name, field in declared.items()
+        )
+        configuration = _recon_schema_definition(namespace.get("model_config"))
+        return (
+            None
+            if configuration is None or any(item is None for _, item in model_fields)
+            else (compiled, model_fields, configuration, tuple(hooks))
+        )
+    if issubclass(kind, Enum):
+        return (
+            tuple(
+                (name, _ReconSchemaIdentity(member)) for name, member in kind.__members__.items()
+            ),
+            tuple(hooks),
+        )
+    if is_dataclass(kind):
+        declarations = tuple(
+            (
+                item.name,
+                _recon_schema_definition(item.type),
+                _recon_schema_definition(item.default),
+                _recon_schema_definition(item.default_factory),
+                _recon_schema_definition(item.metadata),
+                item.init,
+                item.kw_only,
+            )
+            for item in fields(kind)
+        )
+        if any(any(item is None for item in row[1:5]) for row in declarations):
+            return None
+        configuration = _recon_schema_definition(namespace.get("__pydantic_config__"))
+        annotations = _recon_schema_definition(namespace.get("__annotations__"))
+        return (
+            None
+            if configuration is None or annotations is None
+            else (declarations, configuration, annotations, tuple(hooks))
+        )
+    return None
+
+
+def _recon_schema_dependencies(schema: object) -> tuple[type, ...]:  # noqa: C901 -- One fixed root's transitive declarations; never caller registration.
+    pending = [schema]
+    seen: set[int] = set()
+    declarations: set[type] = set()
+    while pending:
+        value = pending.pop()
+        if type(value) not in (dict, list, tuple) or id(value) in seen:
+            continue
+        seen.add(id(value))
+        if type(value) is dict and isinstance(value, dict):
+            kind = value.get("cls")
+            if isinstance(kind, type):
+                declarations.add(kind)
+            pending.extend(value.values())
+        elif isinstance(value, (tuple, list)):
+            pending.extend(value)
+    targets: list[object] = [ReconPublicationData, *declarations]
+    seen.clear()
+    while targets:
+        value = targets.pop()
+        if id(value) in seen:
+            continue
+        seen.add(id(value))
+        origin = get_origin(value)
+        if origin is not None:
+            targets.extend(get_args(value))
+            if isinstance(origin, type):
+                targets.append(origin)
+            continue
+        if not isinstance(value, type) or value.__module__ in {
+            "builtins",
+            "typing",
+            "types",
+            "decimal",
+            "fractions",
+            "datetime",
+        }:
+            continue
+        declarations.add(value)
+        if issubclass(value, BaseModel):
+            targets.extend(field.rebuild_annotation() for field in value.model_fields.values())
+        elif is_dataclass(value):
+            hints = get_type_hints(value, include_extras=True)
+            targets.extend(hints[item.name] for item in fields(value))
+    return tuple(sorted(declarations, key=lambda kind: (kind.__module__, kind.__qualname__)))
+
+
+def _recon_schema_entry() -> tuple[
+    TypeAdapter[ReconPublicationData],
+    tuple[type, ...],
+    frozenset[type],
+    tuple[tuple[type, object], ...],
+]:
+    adapter = TypeAdapter(ReconPublicationData)
+    dependencies = _recon_schema_dependencies(adapter.core_schema)
+    annotation_kinds: set[type] = set()
+    metadata_kinds: set[type] = {FieldInfo}
+
+    def declaration(annotation: object) -> None:
+        origin = get_origin(annotation)
+        if origin is Annotated:
+            metadata_kinds.update(type(item) for item in get_args(annotation)[1:])
+        if origin is not None:
+            annotation_kinds.add(type(annotation))
+            for item in get_args(annotation):
+                declaration(item)
+
+    for kind in dependencies:
+        if issubclass(kind, BaseModel):
+            for item in kind.model_fields.values():
+                declaration(item.rebuild_annotation())
+                metadata_kinds.update(type(value) for value in item.metadata)
+        elif is_dataclass(kind):
+            for dataclass_field in fields(kind):
+                declaration(dataclass_field.type)
+    return (
+        adapter,
+        dependencies,
+        frozenset(annotation_kinds),
+        tuple((kind, _recon_schema_metadata_layout(kind)) for kind in metadata_kinds),
+    )
+
+
+def _recon_schema_adapter() -> TypeAdapter[ReconPublicationData]:
+    try:
+        if (
+            ReconPublicationData is _RECON_SCHEMA_ROOT
+            and TypeAdapter is _RECON_SCHEMA_FACTORY
+            and _recon_schema_metadata_layout(TypeAdapter) == _RECON_SCHEMA_FACTORY_LAYOUT
+            and tuple(
+                (name, _ReconSchemaIdentity(value))
+                for name, value in vars(_RECON_SCHEMA_ADAPTER).items()
+            )
+            == _RECON_SCHEMA_ADAPTER_LAYOUT
+            and _RECON_SCHEMA_DECLARATIONS is not None
+            and all(
+                _recon_schema_class_definition(kind) == before
+                for kind, before in _RECON_SCHEMA_DECLARATIONS
+            )
+        ):
+            return _RECON_SCHEMA_ADAPTER
+    except (AttributeError, TypeError, ValueError, RecursionError):
+        # Catch declaration inspection only. Every value check below remains
+        # outside this handler, using precisely the original fresh compiler.
+        pass
+    return TypeAdapter(ReconPublicationData)
+
+
+_RECON_SCHEMA_ROOT = ReconPublicationData
+_RECON_SCHEMA_FACTORY = TypeAdapter
+_RECON_SCHEMA_METADATA_DEPTH = 64
+(
+    _RECON_SCHEMA_ADAPTER,
+    _RECON_SCHEMA_DEPENDENCIES,
+    _RECON_SCHEMA_ANNOTATION_KINDS,
+    _RECON_SCHEMA_METADATA_ORIGINALS,
+) = _recon_schema_entry()
+_RECON_SCHEMA_FACTORY_LAYOUT = _recon_schema_metadata_layout(TypeAdapter)
+_RECON_SCHEMA_ADAPTER_LAYOUT = tuple(
+    (name, _ReconSchemaIdentity(value)) for name, value in vars(_RECON_SCHEMA_ADAPTER).items()
+)
+_RECON_SCHEMA_CLASS_DEFINITIONS = tuple(
+    (kind, _recon_schema_class_definition(kind)) for kind in _RECON_SCHEMA_DEPENDENCIES
+)
+_RECON_SCHEMA_DECLARATIONS = (
+    _RECON_SCHEMA_CLASS_DEFINITIONS
+    if all(before is not None for _, before in _RECON_SCHEMA_CLASS_DEFINITIONS)
+    else None
+)

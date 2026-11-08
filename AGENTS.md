@@ -605,6 +605,14 @@ they stay where Claude Code keeps them and on claude.ai.
   awaits; a missing result, error or cancelled operation is never an empty successful recovery.
   Cancellation controls must name the exact post-await owner refusal and retain the actual native
   job through physical retirement; a broad exception type alone does not prove that causal fence.
+- Fixed-schema performance repairs must measure the original full path first. Reuse only the one
+  original compiled schema while its complete known declaration metadata, dependent model rebuild
+  objects, MRO schema-hook slot/function/code, factory and adapter state remain original; changed
+  or unknown metadata uses the original fresh compiler without registration. Keep every original
+  value validation, byte/hash/owner check and deadline per call. Host construction/metadata tests
+  do not prove native runtime timing or phase acceptance. Resolve an existing helper by its exact
+  absolute path before dispatch; a nonexistent helper path is a preparation error, not its result.
+
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

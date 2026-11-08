@@ -1,0 +1,362 @@
+--- a/tests/unit/service/test_native_paper_fresh_bootstrap.py
++++ b/tests/unit/service/test_native_paper_fresh_bootstrap.py
+@@ -8,15 +8,19 @@
+ import asyncio
+ import json
+ import sys
+-from collections.abc import Iterator
++import threading
++from collections.abc import Callable, Iterator
+ from contextlib import contextmanager
+ from decimal import Decimal
++from hashlib import sha256
+ from pathlib import Path
+ from types import CodeType
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.fake_exchange import Recorded, Reply
+ from tests.unit.binance_read.rig import loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+ from tests.unit.marketdata.support import run_async
+@@ -34,22 +38,30 @@
+ from trader.risk.inputs import OwnedInstruments
+ from trader.risk.market_source import _compact_fences
+ from trader.risk.native_paper import NativePaperRiskRepository
+-from trader.risk.paper_config import PaperConfigurationUnavailable
++from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
+ from trader.store.audit_db import AuditLog
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos.base import RepositoryError
+ from trader.store.repos.paper import PaperRepository
+-from trader.sys.service.paper_financial_source import load_native_flat_financial_source
++from trader.sys.service import paper_funding as owned_funding
++from trader.sys.service.paper_financial_source import (
++    NativePaperFinancialSource,
++    load_native_flat_financial_source,
++)
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_source import _SourceFamily
++from trader_domain.paper_config import PaperConfigAvailability
+ from trader_domain.paper_ports import PaperSaved
+ from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_state import StateStatus
+ from trader_domain.venues import InstrumentKey
++
++if TYPE_CHECKING:
++    from trader_domain.market_models import SymbolSnapshot
+ 
+ 
+ def test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1(
+@@ -221,6 +233,207 @@
+         raise
+ 
+ 
++@contextmanager
++def _note_original_funding_pair_failure() -> Iterator[None]:
++    """Failure ONLY: fixed original code frame, twelve booleans and time scalars.
++
++    No generic locals/argument dump, payload, source Root, credential or guard
++    replacement. The actual exception and every original invocation survive.
++    """
++    original = owned_funding._forecast
++    code = original.__code__
++    try:
++        yield
++    except PaperFundingUnavailableError as error:
++        if str(error) == "PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE":
++            diagnostic: dict[str, object] = {
++                "matched_original_frame": False,
++                "original_code_sha256": sha256(code.co_code).hexdigest(),
++            }
++            trace = error.__traceback__
++            while trace is not None:
++                if trace.tb_frame.f_code is code:
++                    # Read ONLY these original public-data locals from the exact
++                    # failing frame; never serialize their objects or mappings.
++                    fields = trace.tb_frame.f_locals
++                    point = cast("owned_funding._Point", fields["point"])
++                    key = cast("InstrumentKey", fields["key"])
++                    snapshot = cast("SymbolSnapshot", fields["snapshot"])
++                    history = cast("owned_funding._History", fields["history"])
++                    age = cast("int", fields["max_age_ns"])
++                    mark, received = snapshot.mark, snapshot.mark_received_mono_ns
++                    observation = history.observation
++                    assert mark is not None
++                    assert received is not None
++                    rows = observation.page.rows
++                    diagnostic["matched_original_frame"] = True
++                    diagnostic["row_count"] = len(rows)
++                    if len(rows) == 2:
++                        conditions = {
++                            "row_count": len(rows) == owned_funding._HISTORY_ROWS,
++                            "ordered_settlements": rows[0].funding_time_ms
++                            < rows[1].funding_time_ms,
++                            "regular_types": all(
++                                row.rate_type in (None, "Regular") for row in rows
++                            ),
++                            "same_next_funding": history.next_funding_ms == mark.next_funding_ms,
++                            "same_observed_period": mark.next_funding_ms - rows[1].funding_time_ms
++                            == rows[1].funding_time_ms - rows[0].funding_time_ms,
++                            "mark_in_period": rows[1].funding_time_ms
++                            <= mark.event_ms
++                            < mark.next_funding_ms,
++                            "next_is_future": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
++                            "monotonic_fresh": 0 <= point.mono_ns - received <= age,
++                            "utc_fresh": 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= age,
++                            "observed_page_order": observation.body_available_mono_ns
++                            <= observation.page_accepted_mono_ns
++                            <= point.mono_ns,
++                            "same_symbol": observation.page.request.symbol == key.symbol,
++                            "same_venue": observation.page.request.venue is key.segment,
++                        }
++                        diagnostic["conditions"] = conditions
++                        diagnostic["false_conditions"] = [
++                            name for name, good in conditions.items() if not good
++                        ]
++                        diagnostic["monotonic_age_ns"] = point.mono_ns - received
++                        diagnostic["utc_age_ns"] = point.utc_ns - mark.event_ms * NS_PER_MS
++                        diagnostic["maximum_age_ns"] = age
++                    del fields, point, key, snapshot, history, mark, observation, rows
++                    break
++                trace = trace.tb_next
++            del trace
++            error.add_note(
++                "GENESIS-FUNDING-PAIR-DIAGNOSTIC " + json.dumps(diagnostic, sort_keys=True)
++            )
++        raise
++    finally:
++        assert owned_funding._forecast is original
++        assert original.__code__ is code
++
++
++@contextmanager
++def _quiesce_peer_at_original_bootstrap(
++    emitting: list[bool], started: threading.Event, response_gate: threading.Event
++) -> Iterator[tuple[list[owned_funding.NativePaperFundingCut], asyncio.Event]]:
++    """Pause only after Core prework; allow original pending frames to drain."""
++    bootstrap = NativePaperFinancialSource.bootstrap
++    capture = dict(owned_funding._OWNER_METHODS)["capture"]
++    bootstrap_code, capture_code = bootstrap.__code__, capture.__code__
++    monitor = sys.monitoring
++    before = tuple(monitor.get_tool(i) for i in range(6))
++    tool = next(i for i in range(6) if before[i] is None)
++    task: asyncio.Task[object] | None = None
++    cuts: list[owned_funding.NativePaperFundingCut] = []
++    entered_event = asyncio.Event()
++
++    def entered(code: CodeType, _offset: int) -> None:
++        nonlocal task
++        assert code is bootstrap_code
++        assert task is None
++        task = asyncio.current_task()
++        assert task is not None
++        response_gate.clear()
++        emitting[0] = False
++        started.set()
++        entered_event.set()
++
++    def returned(code: CodeType, _offset: int, value: object) -> None:
++        assert code is capture_code
++        if task is not None and asyncio.current_task() is task:
++            assert type(value) is owned_funding.NativePaperFundingCut
++            assert not cuts, "one original fresh bootstrap cut only"
++            cuts.append(value)
++
++    monitor.use_tool_id(tool, "original-bootstrap-fresh-funding-cut")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        monitor.set_local_events(tool, bootstrap_code, monitor.events.PY_START)
++        monitor.set_local_events(tool, capture_code, monitor.events.PY_RETURN)
++        yield cuts, entered_event
++    finally:
++        response_gate.set()
++        monitor.set_local_events(tool, bootstrap_code, 0)
++        monitor.set_local_events(tool, capture_code, 0)
++        monitor.register_callback(tool, monitor.events.PY_START, None)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++        monitor.free_tool_id(tool)
++        assert NativePaperFinancialSource.bootstrap is bootstrap
++        assert dict(owned_funding._OWNER_METHODS)["capture"] is capture
++        assert tuple(monitor.get_tool(i) for i in range(6)) == before
++
++
++def _actual_native_mark(source: BinanceMarketSource) -> tuple[object, int]:
++    """Read actual published/native and raw reception together; never donate it."""
++    root = source._controller._repository._capture_root()
++    assert root.market is not None
++    row = root.market.observations.instruments.get(BTC)
++    assert row is not None
++    snapshot = row.snapshot
++    raw = source._hub_required()._store.snapshot(BTC.symbol)
++    assert raw is not None
++    assert snapshot.mark is not None
++    assert snapshot.mark == raw.mark
++    assert snapshot.mark_received_mono_ns is not None
++    assert snapshot.mark_received_mono_ns == raw.mark_received_mono_ns
++    return snapshot.mark, snapshot.mark_received_mono_ns
++
++
++async def _drain_original_peer(
++    entered: asyncio.Event, response_gate: threading.Event, source: BinanceMarketSource
++) -> None:
++    try:
++        await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        # Existing fake-peer period, not a production sleep/clock/budget change.
++        # The original bootstrap HTTP read awaits its unchanged response body.
++        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
++        first = _actual_native_mark(source)
++        await asyncio.sleep(exchange_peer.PUSH_EVERY_S)
++        second = _actual_native_mark(source)
++        assert second == first, "original selected STREAM reception has not quiesced"
++        assert source._bundle._clock.monotonic_ns() >= second[1]
++    finally:
++        response_gate.set()
++
++
++def _gate_original_history(
++    original: Callable[[Recorded], Reply],
++    entered: threading.Event,
++    response_gate: threading.Event,
++) -> Callable[[Recorded], Reply]:
++    def reply(recorded: Recorded) -> Reply:
++        if entered.is_set():
++            assert response_gate.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
++                "bounded original bootstrap HTTP gate expired"
++            )
++        return original(recorded)
++
++    return reply
++
++
++async def _start_with_original_peer_drain(
++    runtime: NativePaperRuntime,
++    entered: asyncio.Event,
++    response_gate: threading.Event,
++    source: BinanceMarketSource,
++) -> NativePaperRiskRepository:
++    drain = asyncio.create_task(_drain_original_peer(entered, response_gate, source))
++    try:
++        owner = await _started(runtime)
++        assert await runtime.start() is owner
++        await drain
++        return owner
++    finally:
++        response_gate.set()
++        if not drain.done():
++            drain.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await drain
++        else:
++            drain.result()
++
++
+ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+@@ -247,6 +460,15 @@
+                     "rateType": "Regular",
+                 },
+             ],
++        )
++        bootstrap_entered = threading.Event()
++        response_gate = threading.Event()
++        response_gate.set()
++        original_history_reply = rig.futures.routes["/fapi/v1/fundingRate"]
++
++        rig.futures.route(
++            "/fapi/v1/fundingRate",
++            _gate_original_history(original_history_reply, bootstrap_entered, response_gate),
+         )
+         original_frame = exchange_peer.synthetic_frame
+         emitting = [True]
+@@ -329,10 +551,8 @@
+                                     (BTC,),
+                                     deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                                 )
+-                            # Hold only peer emission after actual profile/loan
+-                            # construction. Never rewrite a reception or renew a cut.
+-                            emitting[0] = False
+-                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
++                            # Keep real peer observations fresh through original
++                            # Core/config startup, then drain before its original cut.
+                             parts = BinanceNativeClockParts(
+                                 settings=source._bundle._settings,
+                                 transport=source._bundle._transport,
+@@ -346,9 +566,16 @@
+                                 financial_policy=financial.policy,
+                                 financial_source=financial,
+                             )
+-                            with original_gr1_order() as events:
+-                                owner = await _started(runtime)
+-                                assert await runtime.start() is owner
++                            with (
++                                original_gr1_order() as events,
++                                _note_original_funding_pair_failure(),
++                                _quiesce_peer_at_original_bootstrap(
++                                    emitting, bootstrap_entered, response_gate
++                                ) as (cuts, entered),
++                            ):
++                                owner = await _start_with_original_peer_drain(
++                                    runtime, entered, response_gate, source
++                                )
+                             assert type(owner) is NativePaperRiskRepository
+                             assert [name for name, _value in events] == ["COMMIT", "RISK_INIT"]
+                             saved = events[0][1]
+@@ -357,6 +584,8 @@
+                             assert saved.transition.operation_id == "GENESIS"
+                             assert saved.transition.expected_revision == 0
+                             assert saved.revision == 1
++                            assert len(cuts) == 1
++                            assert cuts[0].utc_ns == saved.transition.utc_ns
+                             assert runtime.require_started_repository() is owner
+                             assert runtime.require_opened_configuration_store() is store
+                             paper = runtime._paper
+@@ -392,17 +621,31 @@
+                                 row.status is StateStatus.UNRESTORED for row in snapshot.states
+                             )
+                             assert owner.virtual_account(RiskBook.PAPER) is None
+-                            assert owner.paper_configuration(RiskBook.PAPER) is None
++                            configured = owner.paper_configuration(RiskBook.PAPER)
++                            assert type(configured) is NativePaperConfigurationOwner
++                            assert configured._repository is owner
++                            assert configured._source is runtime._configuration_load
++                            assert configured._record is None
++                            view = configured.capture()
++                            assert view.availability is PaperConfigAvailability.UNAVAILABLE
++                            assert view.activation is None
++                            assert view.publication_id is None
+                             assert owner.paper_guard(RiskBook.PAPER) is None
+                             assert len(events) == 2
+                         finally:
+                             emitting[0] = True
+-                            if runtime is not None:
+-                                await runtime.close()
+-                                assert runtime._job.physical_reaped
+-                            elif financial is not None:
+-                                financial.close()
+-                            warm.close()
+-                            assert not paper_writer.closed  # Store remains the actual owner.
++                            try:
++                                if runtime is not None:
++                                    try:
++                                        await runtime.close()
++                                    finally:
++                                        assert runtime._job.physical_reaped
++                                elif financial is not None:
++                                    financial.close()
++                            finally:
++                                # Original close can rethrow the actual startup
++                                # error; the separately owned warm source still closes.
++                                warm.close()
++                                assert not paper_writer.closed  # Store remains the actual owner.
+ 
+             run_async(scenario())

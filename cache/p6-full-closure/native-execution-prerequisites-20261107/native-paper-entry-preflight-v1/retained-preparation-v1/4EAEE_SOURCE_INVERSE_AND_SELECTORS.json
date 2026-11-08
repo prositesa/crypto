@@ -1,0 +1,43 @@
+{
+  "status": "SOURCE_WIP_ALL11_NATIVE_UNRUN",
+  "base": "496e5a8209cfde4f7997b578ce2a1a1478737e5a",
+  "old_nodes": {
+    "src/trader/risk/engine.py": {
+      "all_old_function_AST_exact": true,
+      "old_count": 66
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "all_old_function_AST_exact": true,
+      "old_count": 23,
+      "whole_prefix_inverse_exact": true
+    }
+  },
+  "untouched_S9_paths": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/recon/recovery.py"
+  ],
+  "sha256": {
+    "src/trader/risk/engine.py": "980793957a638146439815e09208bf33ceed614bf9b7006e5a2360a2728ed67c",
+    "src/trader/risk/paper_prepared.py": "36ac5cfd7f8849dfafbe55f6c866ad48863b313d2e74128b2e82d48d387613d8",
+    "src/trader/sys/service/paper_runtime.py": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "920f4274549b9a990a1b4f011db847ebae595f294b88c3f5152158bc6f856345"
+  },
+  "selectors": [
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]"
+  ],
+  "native_count": 11,
+  "scope": "actual retained audited refusal/lifetime; genuine executable G1/S9 preparation and ENTRY/TX1 still OPEN",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+}

@@ -1,0 +1,49 @@
+{
+  "grade": "ACTUAL_COMPONENT_RED_WITH_11_NEW_PASSES_NOT_PHASE",
+  "head": "15327970d9564d8e69f8acd859e09013bfefe690",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 3,
+      "passed": 11
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_market_clock.py::test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+        "kind": "failed",
+        "fingerprint": "6e253347eaea25cc867134be8bddae6d2c76b455a73760040ffa67753721f65d",
+        "lines": [
+          "E                   AssertionError: OwnedClockRound(attempted=1, installed=0, stale_candidates=1, failed=0, rejected=0, stop=<OwnedRoundStop.OWNER_CHANGED: 'OWNER_CHANGED'>, estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=367258, uncertainty_ns=2979431, rtt_ns=4662607, sample_age_ns=1481271496, samples_usable=8, samples_held=8))",
+          "E                   assert 0 > 0",
+          "E                    +  where 0 = OwnedClockRound(attempted=1, installed=0, stale_candidates=1, failed=0, rejected=0, stop=<OwnedRoundStop.OWNER_CHANGED: 'OWNER_CHANGED'>, estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=367258, uncertainty_ns=2979431, rtt_ns=4662607, sample_age_ns=1481271496, samples_usable=8, samples_held=8)).installed"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+        "kind": "failed",
+        "fingerprint": "b11a67b79ec08b7e0ff4a458cf500f976cb46ee45fcb907c7acf5ba12b7d1415",
+        "lines": [
+          "E               TypeError: cannot delete '__bases__' attribute of immutable type '_RetainedClockService'",
+          "E               RuntimeError: PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation",
+        "kind": "failed",
+        "fingerprint": "b1ff3c8a0a92c6e7eac52b262a828088ff15edc0bec19e6bde91516f004b4894",
+        "lines": [
+          "E               RuntimeError: PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "complete": true,
+  "receipt_sha256": "b099fe1f0453cd162a79d85eaef3cfa73964ab38bd582133b92d3fd2f9e5f141",
+  "raw_sha256": "30271b119c36816e00f1e9d5ddb00715f000e2ffbf1ebf30771cdb849dfc3f02",
+  "total_with_prior28": 39,
+  "source_cache_cause_fixed_for11": "originalcopy/shell/GC/physicalretirement controls passed",
+  "remaining": "wireactualrefresh OWNER_CHANGED originalCAS/refusal preserved; MRO test monkeypatch restore usesdelattr onmetaclass__bases__ ->TypeError, leaves changedMRO poisonsfollowingShadowcase. Root owns exactfixturecleanup/causequalification; no guardwaiver."
+}

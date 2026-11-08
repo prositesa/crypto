@@ -1,0 +1,51 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock",
+ "label": "ROOT-CLOCK-FAILED14-153-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CLOCK-FAILED14-153-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[copy]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[unconstructed]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_closed_original_clock_cannot_reinitialize_its_market_lifetime",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[bundle]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[service]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[reader]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[controller]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[runtime]",
+  "tests/unit/service/test_native_paper_market_clock.py::test_donated_clock_service_is_refused_before_its_original_property",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+  "tests/unit/service/test_native_paper_market_clock.py::test_retired_original_clock_registry_does_not_keep_its_owner_alive",
+  "tests/unit/service/test_native_paper_market_clock.py::test_donated_empty_loan_map_cannot_issue_a_closed_clock_lifetime",
+  "tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:59:53Z",
+  "head": "15327970d9564d8e69f8acd859e09013bfefe690",
+  "tree": "9cc60e5763a677c7b25401ec2c52cbc875c5e09a",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "c204064babfa5732058efca66ad9e3ca3cd116ff2edbdd4af201026f82d44956"
+ },
+ "after": {
+  "utc": "2026-11-08T15:02:09Z",
+  "head": "15327970d9564d8e69f8acd859e09013bfefe690",
+  "tree": "9cc60e5763a677c7b25401ec2c52cbc875c5e09a",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "c204064babfa5732058efca66ad9e3ca3cd116ff2edbdd4af201026f82d44956"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_instance_cannot_shadow_original_runtime_validation",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "RED ROOT-CLOCK-FAILED14-153-ARM: router pytest-A: 3 strict finding(s); pytest-A {'failed': 3, 'passed': 11}; .cache/linux-gate/ROOT-CLOCK-FAILED14-153-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

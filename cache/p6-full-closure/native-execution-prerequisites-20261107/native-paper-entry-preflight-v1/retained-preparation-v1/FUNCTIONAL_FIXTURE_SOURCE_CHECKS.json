@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "src/trader/risk/engine.py": "980793957a638146439815e09208bf33ceed614bf9b7006e5a2360a2728ed67c",
+    "src/trader/risk/paper_prepared.py": "36ac5cfd7f8849dfafbe55f6c866ad48863b313d2e74128b2e82d48d387613d8",
+    "src/trader/sys/service/paper_runtime.py": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "06a661add22a4bc598552fbc52c150ce6ddc052b22378e676716422042700fb0"
+  },
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/paper_prepared.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_native_paper_prepared_entry.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/paper_prepared.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_native_paper_prepared_entry.py"
+      ],
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/paper_prepared.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_native_paper_prepared_entry.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  ],
+  "import32": "reuse4eae exact production import inputs",
+  "native": "UNRUN"
+}

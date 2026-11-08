@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-08T14:56:35.243250+00:00",
+  "grade": "NATIVE_MEASURED_PAIRED_FIXTURE_MARGIN_CONTRADICTION",
+  "head": "fba6fd9e00fb6de48bf893ea116727a3f25eef7d",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "receipt_sha256": "3d0ecf1355f31f783dc53baaeb6dbf1a065c97732b959614763c8dbd8d954b23",
+  "raw_sha256": "b1ff58498bc99cab3a3b95126877a629014f7564fad938ba7a395565aa3d1623",
+  "events_count": 100,
+  "overflow": false,
+  "tool_retired": true,
+  "original_guard": "if margin is MarginType.CROSSED and parsed.isolated_wallet not in {\n            None,\n            Decimal(0),\n        }:\n            return None",
+  "native_last_segment_events": [
+    [
+      "segment",
+      "LINE",
+      1182,
+      ""
+    ],
+    [
+      "segment",
+      "LINE",
+      1183,
+      ""
+    ],
+    [
+      "segment",
+      "LINE",
+      1184,
+      ""
+    ],
+    [
+      "segment",
+      "LINE",
+      1182,
+      ""
+    ],
+    [
+      "segment",
+      "LINE",
+      1186,
+      ""
+    ],
+    [
+      "segment",
+      "RETURN",
+      1876,
+      "NONE"
+    ]
+  ],
+  "actual_unchanged_peer_inputs": "Nonzero original V3 position fixture isolatedWallet defaults500; inherited empty receiver SYMBOL-CONFIG CROSSED/leverage1; primary original wire requestsISOLATED/targetleverage1. No caller supplied nativefacts or permission.",
+  "repair_claim": "TESTONLY healthy1 and SAME knownB2 private-peer fixture: derive symbolconfig margin/leverage from original strict-decoded PRIMARY wire, require ISOLATED, retain actual500wallet/nonzeroquantity/allfinancialoracles, remove diagnosticobserver only. No sharedreceiver/product/guard/schema/qty changes.",
+  "next": "Current statics/defaultPG thenROOT-only failedhealthy1 retry. B2 allUNRUN."
+}

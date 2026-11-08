@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1",
+ "label": "PRE-decode1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-decode1-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/service/test_control_fallback.py",
+  "tests/unit/service/test_control_fallback_codec.py",
+  "tests/unit/service/test_control_fallback_decode_once.py",
+  "tests/unit/service/test_control_fallback_files.py",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_safety_boot.py",
+  "tests/unit/service/test_safety_boot_causal.py",
+  "tests/unit/service/test_safety_runtime.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:36:51Z",
+  "head": "6db9c5a97383a32d56355a236c8ba4e1202a6c06",
+  "tree": "5dc15eb6b4c0704d06ecaa4a86a82842ddaed8e6",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "6faf44a8a03065db96aface07cb02f9ec54d35572ddb58865d3b3f7ec2bbdd21"
+ },
+ "after": {
+  "utc": "2026-11-08T15:21:45Z",
+  "head": "432b63dfec696abed258b0fd975fc09132eecc74",
+  "tree": "f28242de247b43407d0406f6e7e57ee473c6bc42",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "7074e8eece1a71576794ed0e03fa8e5688f4bafec4dde66d3ce7b183a898c845"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-decode1-A: pytest-A"
+ ],
+ "identity": "IDENTITY_UNPROVEN"
+}

@@ -1,0 +1,180 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index ff04c0ecf..79f92b9a3 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -551,6 +551,9 @@ they stay where Claude Code keeps them and on claude.ai.
+   Qualify paired fixture scope against the real Runtime/AuditContext book before insertion:
+   before row, projection, proof.before and final physical lookup must use that same explicit book.
+   A shared codec fixture's default book is DATA and cannot supply another runtime's scope.
++  When an originally flat fixture becomes nonzero, qualify its same-read symbol margin/leverage
++  and wallet fields together against the captured PRIMARY command. Derive declared configuration
++  from the original closed wire; never zero economic fields or relax a guard to hide a contradiction.
+   A derived projection uses its original captured corrected-clock cut; a fresh raw-host sample
+   belongs to a different clock domain and cannot veto it. Preserve original Source authorization,
+   closed proof equality and physical CAS, and enforce strict SQL Count type/range before effects;
+diff --git a/tests/unit/service/test_native_system_query_receiver.py b/tests/unit/service/test_native_system_query_receiver.py
+index 7a554fd4f..63f15d6b9 100644
+--- a/tests/unit/service/test_native_system_query_receiver.py
++++ b/tests/unit/service/test_native_system_query_receiver.py
+@@ -459,7 +459,6 @@ def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # n
+     The synthetic peer supplies ordinary private-read business facts. No Source
+     result, plan origin, Cover, TradeRow, signing answer or readiness is donated.
+     """
+-    import json  # noqa: PLC0415
+     from decimal import Decimal  # noqa: PLC0415
+ 
+     from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+@@ -469,10 +468,9 @@ def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # n
+     from trader.execution.protection import CloseRole, close_request  # noqa: PLC0415
+     from trader.store.repos.base import load_row  # noqa: PLC0415
+     from trader.store.repos.models import FillRow  # noqa: PLC0415
+-    from trader.sys.service import runtime_inputs as projection_module  # noqa: PLC0415
+     from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+     from trader_domain.exchange_models import Side  # noqa: PLC0415
+-    from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415
++    from trader_domain.guard_wire import GateOrigin, MarginMode, WriteRequest, decode  # noqa: PLC0415
+ 
+     with _historical_system_receiver(tmp_path, monkeypatch) as (world, history):
+         store, inputs = world.risk.runtime, world.inputs
+@@ -485,6 +483,13 @@ def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # n
+         assert record.side is not None
+         price = history.world.intents[0].entry_price
+         assert price is not None
++        entry_wire = decode(WriteRequest, record.canonical_request)
++        entry_envelope = entry_wire.envelope
++        assert entry_envelope is not None
++        assert entry_envelope.margin_type is MarginMode.ISOLATED
++        margin_label = entry_envelope.margin_type.value
++        target_leverage = entry_envelope.target_leverage
++        assert type(target_leverage) is int
+         orders: list[dict[str, object]] = []
+         fills: list[dict[str, object]] = []
+         signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
+@@ -583,6 +588,16 @@ def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # n
+                         ]
+                         assert len(matched) == 1
+                         result = matched[0]
++                    elif request.read_id == "BN-UM-R-SYMBOL-CONFIG":
++                        result = [
++                            {
++                                "symbol": record.instrument.symbol,
++                                "marginType": margin_label,
++                                "isAutoAddMargin": "false",
++                                "leverage": target_leverage,
++                                "maxNotionalValue": "INF",
++                            }
++                        ]
+                     elif request.read_id == "BN-UM-R-POSITION-RISK":
+                         row = _position_facts_body(record.instrument.symbol)
+                         row.update(
+@@ -779,70 +794,7 @@ def test_actual_source_system_query_keeps_same_full_and_original_ownership(  # n
+                     assert owner.physical_reaped
+                     assert owner.disposal_ready
+ 
+-        capture_code = projection_module.NativeBinanceProjection.capture_positions.__code__
+-        targets = {
+-            capture_code: "capture_positions",
+-            projection_module.NativeBinanceProjection.facts.__code__: "facts",
+-            projection_module._native_projection_segment.__code__: "segment",
+-            projection_module._native_working_entries.__code__: "working_entries",
+-        }
+-        events: list[tuple[str, str, int, str]] = []
+-        overflow = False
+-
+-        def record_event(actual_code: CodeType, event: str, at: int, detail: str) -> None:
+-            nonlocal overflow
+-            if len(events) < 512:
+-                events.append((targets[actual_code], event, at, detail))
+-            else:
+-                overflow = True
+-
+-        def record_line(actual_code: CodeType, line: int) -> None:
+-            record_event(actual_code, "LINE", line, "")
+-
+-        def record_return(actual_code: CodeType, offset: int, result: object) -> None:
+-            record_event(actual_code, "RETURN", offset, "NONE" if result is None else "VALUE")
+-
+-        def record_unwind(actual_code: CodeType, offset: int, exc: BaseException) -> None:
+-            if actual_code in targets:
+-                record_event(actual_code, "UNWIND", offset, type(exc).__name__)
+-
+-        available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+-        assert available
+-        tool = available[0]
+-        sys.monitoring.use_tool_id(tool, "source-original-projection-refusal")
+-        try:
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, record_line)
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, record_return)
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, record_unwind)
+-            for actual_code in targets:
+-                sys.monitoring.set_local_events(
+-                    tool,
+-                    actual_code,
+-                    sys.monitoring.events.LINE | sys.monitoring.events.PY_RETURN,
+-                )
+-            # PY_UNWIND is global-only. Its callback ignores all other code
+-            # before reading anything from the exception.
+-            sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
+-            asyncio.run(scenario())
+-        finally:
+-            sys.monitoring.set_events(tool, 0)
+-            for actual_code in targets:
+-                sys.monitoring.set_local_events(tool, actual_code, 0)
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, None)
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+-            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, None)
+-            sys.monitoring.free_tool_id(tool)
+-            print(  # noqa: T201 -- Fixed bounded diagnostic, no payloads or readiness output.
+-                "SOURCE_PROJECTION_DIAGNOSTIC",
+-                json.dumps(
+-                    {
+-                        "grade": "OVERFLOW_UNKNOWN" if overflow else "BOUNDED_ORIGINAL_LINES_ONLY",
+-                        "overflow": overflow,
+-                        "tool_retired": sys.monitoring.get_tool(tool) is None,
+-                        "events": events,
+-                    }
+-                ),
+-            )
++        asyncio.run(scenario())
+ 
+ 
+ def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(
+@@ -926,6 +878,7 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901,
+     from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+     from trader_domain.exchange_models import OrderKind, Side  # noqa: PLC0415
+     from trader_domain.exec_machine import TradeState  # noqa: PLC0415
++    from trader_domain.guard_wire import MarginMode, WriteRequest, decode  # noqa: PLC0415
+ 
+     with _historical_system_receiver(tmp_path, monkeypatch) as (world, history):
+         store, inputs = world.risk.runtime, world.inputs
+@@ -938,6 +891,13 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901,
+         assert record.side is not None
+         price = history.world.intents[0].entry_price
+         assert price is not None
++        entry_wire = decode(WriteRequest, record.canonical_request)
++        entry_envelope = entry_wire.envelope
++        assert entry_envelope is not None
++        assert entry_envelope.margin_type is MarginMode.ISOLATED
++        margin_label = entry_envelope.margin_type.value
++        target_leverage = entry_envelope.target_leverage
++        assert type(target_leverage) is int
+         orders: list[dict[str, object]] = []
+         fills: list[dict[str, object]] = []
+         signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
+@@ -1047,6 +1007,16 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901,
+                             )
+                         assert len(matched) == 1
+                         result = matched[0]
++                    elif request.read_id == "BN-UM-R-SYMBOL-CONFIG":
++                        result = [
++                            {
++                                "symbol": record.instrument.symbol,
++                                "marginType": margin_label,
++                                "isAutoAddMargin": "false",
++                                "leverage": target_leverage,
++                                "maxNotionalValue": "INF",
++                            }
++                        ]
+                     elif request.read_id == "BN-UM-R-POSITION-RISK":
+                         row = _position_facts_body(record.instrument.symbol)
+                         row.update(

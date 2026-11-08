@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-sourcehealthy1-329",
+ "label": "ROOT-SOURCE-HEALTHY1-614-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SOURCE-HEALTHY1-614-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership"
+ ],
+ "before": {
+  "utc": "2026-11-08T15:27:24Z",
+  "head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "tree": "68d90a1760aa36804bae4cf34ca4053301dc91c4",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b5680168b16a86b7ea710b4811218a7088451e32d9526c97f3f8234660df6711"
+ },
+ "after": {
+  "utc": "2026-11-08T15:30:25Z",
+  "head": "6147a7ed2e4badf70456b4a46d29536c4cdde681",
+  "tree": "68d90a1760aa36804bae4cf34ca4053301dc91c4",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b5680168b16a86b7ea710b4811218a7088451e32d9526c97f3f8234660df6711"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-SOURCE-HEALTHY1-614-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-SOURCE-HEALTHY1-614-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

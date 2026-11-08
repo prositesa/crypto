@@ -1,0 +1,56 @@
+{
+  "grade": "MEASURED_TESTDATA_REPAIR_NATIVE_RETRY_UNRUN",
+  "native_cause": "Actual fba originalsegment1182CROSSED+isolatedWalletnot0\u21921186NONE, bounded100events/overflowfalse/retiredtrue.",
+  "whole_module_normalized_bytes_AST_inverse_to329_exact": true,
+  "inverse_anchors": [
+    {
+      "current": "    from trader_domain.guard_wire import GateOrigin, MarginMode, WriteRequest, decode  # noqa: PLC0415\n",
+      "original": "    from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415\n",
+      "count": 1
+    },
+    {
+      "current": "    from trader_domain.guard_wire import MarginMode, WriteRequest, decode  # noqa: PLC0415\n",
+      "original": "",
+      "count": 1
+    },
+    {
+      "current": "        entry_wire = decode(WriteRequest, record.canonical_request)\n        entry_envelope = entry_wire.envelope\n        assert entry_envelope is not None\n        assert entry_envelope.margin_type is MarginMode.ISOLATED\n        margin_label = entry_envelope.margin_type.value\n        target_leverage = entry_envelope.target_leverage\n        assert type(target_leverage) is int\n",
+      "original": "",
+      "count": 2
+    },
+    {
+      "current": "                    elif request.read_id == \"BN-UM-R-SYMBOL-CONFIG\":\n                        result = [\n                            {\n                                \"symbol\": record.instrument.symbol,\n                                \"marginType\": margin_label,\n                                \"isAutoAddMargin\": \"false\",\n                                \"leverage\": target_leverage,\n                                \"maxNotionalValue\": \"INF\",\n                            }\n                        ]\n",
+      "original": "",
+      "count": 2
+    }
+  ],
+  "original_observer_removed_exact": true,
+  "all_original_inputs_assertions_and_lifecycle_other_than_paired_config_exact": true,
+  "all_original_test_function_names": [
+    "test_actual_source_system_query_keeps_same_full_and_original_ownership",
+    "test_actual_source_system_trade_fill_close_physical_custody",
+    "test_actual_v2_system_order_is_in_the_original_owned_writer_census",
+    "test_direct_system_data_without_original_snapshot_is_not_an_empty_census"
+  ],
+  "wallet_economics_quantities_unchanged": true,
+  "derived_from": "Original strict WriteRequest/decode of SAME actual PRIMARY canonical record; actual ISOLATED asserted and original margin label/targetleverage captured before async closure.",
+  "no_shared_default_product_or_guard_change": true,
+  "source_pins_exact329": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "src/trader/sys/service/runtime_inputs.py": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "tests/unit/service/test_native_recon_absence_receiver.py": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0",
+    "tests/unit/adapters/binance/test_recon_reads.py": "171848e7bb5481038377adf5375f867b67d251f0167c76d2a3b02300dcf99e9d"
+  },
+  "test_sha256": "e0ded8f8c785074fbfec7d79ffc8634e7bf115e32193c47f61a0af5c4284c4c8",
+  "patch_sha256": "291c7276bd63b485c18277737eed532777641305d8fe95eb14a34ce534e12f31",
+  "checks": {
+    "ruff_full_config": "PASS",
+    "format_check": "PASS",
+    "mypy1": "PASS"
+  },
+  "preparation_type_error_preserved": "h1margin/TYPE_PREP.json/TYPE_BEFORE.py; no cast/ignore used.",
+  "next": "currentdefaultPG thenRoot-only failedhealthy1 beforeanyB2. Allsource/fullacceptance stillOPEN."
+}

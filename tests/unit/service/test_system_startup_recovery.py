@@ -83,10 +83,12 @@ _SETUP_BATCH_ROWS = 128
 
 
 @contextmanager
-def _real_clock_risk(directory: Path) -> Iterator[HandoffRig]:
+def _real_clock_risk(
+    directory: Path, *, journal_timeout_ms: int = FUNCTIONAL_JOURNAL_WAIT_MS
+) -> Iterator[HandoffRig]:
     """Same concrete owners as native fixtures; no entry/clock approval is invented."""
     clock, world = SystemClock(), live_world()
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=journal_timeout_ms)
     try:
         store.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
         financial = DurableRiskPublication(

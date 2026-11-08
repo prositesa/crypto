@@ -37,6 +37,10 @@ from trader.store.journal_db import (
 from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.repos.system_orders import (
+    _SYSTEM_OBSERVATION_BEGIN,
+    _SYSTEM_OBSERVATION_CAPTURE,
+    _SYSTEM_OBSERVATION_FINISH,
+    _SYSTEM_OBSERVATION_OBSERVE,
     _SYSTEM_ORIGIN_OBSERVE_RETURN,
     _SYSTEM_ORIGIN_PHYSICAL_WORK,
     _SYSTEM_ORIGIN_REAP,
@@ -49,6 +53,8 @@ from trader.store.repos.system_orders import (
     _SYSTEM_RECOVERY_READS,
     SystemOrderSnapshots,
     _OriginStage,
+    _SystemObservationKind,
+    _SystemObservationRead,
     _SystemPhysicalOrigin,
     _SystemRecoveryRead,
     new_system_order_snapshots,
@@ -231,6 +237,7 @@ class _NativeSystemCall:
     result: _NativeSystemResult | None = None
     recovery_read: _SystemRecoveryRead | None = None
     recovery_origin: _SystemPhysicalOrigin | None = None
+    observation: _SystemObservationRead | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -834,7 +841,7 @@ class AsyncOmsRuntime:
             self._deadline(),
         )
 
-    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:  # noqa: PLR0912 -- Retain the actual four original operations and their one recovery-read lifetime in this worker.
+    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:  # noqa: C901, PLR0912 -- Keep original operations and exact read/effect/metadata custody in one real worker.
         from trader.sys.service.order_records import (  # noqa: PLC0415 -- Same actual native reader/pool registration as PRIMARY.
             _SYSTEM_RECORDS_WORKER,
             NativeOrderRecords,
@@ -859,7 +866,11 @@ class AsyncOmsRuntime:
             raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_WORKER_REQUIRED")
         call.thread_id = thread
         recovery_started = False
+        observation_started = False
         try:
+            if call.observation is not None:
+                _SYSTEM_OBSERVATION_BEGIN(call.observation.snapshots, call.observation)
+                observation_started = True
             if call.recovery_read is not None:
                 _SYSTEM_RECOVERY_BEGIN(call.recovery_read.snapshots, call.recovery_read)
                 recovery_started = True
@@ -872,7 +883,7 @@ class AsyncOmsRuntime:
             native._check()  # Original verifier/Writer observation ONLY off the Core loop.
             value: _SystemValue
             if call.operation is _SystemOperation.KEYS:
-                value = _SYSTEM_JOURNAL_KEYS(call.journal)
+                value = _SYSTEM_JOURNAL_KEYS(call.journal, _observation=call.observation)
             elif call.operation is _SystemOperation.RECORD:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
@@ -882,12 +893,15 @@ class AsyncOmsRuntime:
             elif call.operation is _SystemOperation.STATE:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
-                value = _SYSTEM_JOURNAL_STATE(call.journal, call.key)
+                value = _SYSTEM_JOURNAL_STATE(call.journal, call.key, _observation=call.observation)
             elif call.operation is _SystemOperation.NEVER_SENT:
                 if call.key is None:
                     raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
                 _SYSTEM_JOURNAL_NEVER_SENT(
-                    call.journal, call.key, _recovery_origin=call.recovery_origin
+                    call.journal,
+                    call.key,
+                    _recovery_origin=call.recovery_origin,
+                    _observation=call.observation,
                 )
                 value = None
             else:
@@ -897,6 +911,8 @@ class AsyncOmsRuntime:
             call.result = result
             return result
         finally:
+            if observation_started and call.observation is not None:
+                _SYSTEM_OBSERVATION_FINISH(call.observation.snapshots, call.observation)
             if recovery_started and call.recovery_read is not None:
                 _SYSTEM_RECOVERY_FINISH(call.recovery_read.snapshots, call.recovery_read)
             call.thread_id = None
@@ -916,10 +932,19 @@ class AsyncOmsRuntime:
             if snapshots is not None:
                 if operation is _SystemOperation.RECORD:
                     call.recovery_read = _SYSTEM_RECOVERY_CAPTURE(snapshots, engine, call)
-                elif operation is _SystemOperation.NEVER_SENT:
-                    if record is None:
-                        raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")  # noqa: TRY301 -- Refuse before the original worker is queued, retaining the original failure path.
-                    call.recovery_origin = _SYSTEM_ORIGIN_RETAIN(snapshots, record, _OriginStage.O2)
+                else:
+                    kind = {
+                        _SystemOperation.KEYS: _SystemObservationKind.KEYS,
+                        _SystemOperation.STATE: _SystemObservationKind.STATE,
+                        _SystemOperation.NEVER_SENT: _SystemObservationKind.NEVER_SENT,
+                    }[operation]
+                    call.observation = _SYSTEM_OBSERVATION_CAPTURE(snapshots, engine, call, kind)
+                    if operation is _SystemOperation.NEVER_SENT:
+                        if record is None:
+                            raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")  # noqa: TRY301 -- Refuse before the original worker is queued, retaining the original failure path.
+                        call.recovery_origin = _SYSTEM_ORIGIN_RETAIN(
+                            snapshots, record, _OriginStage.O2
+                        )
             self._reads.start(lambda: _SYSTEM_RUN(self, call), deadline_ns=call.deadline_ns)
             result = await self._reads.collect(deadline_ns=call.deadline_ns)
             if (
@@ -930,6 +955,9 @@ class AsyncOmsRuntime:
             ):
                 raise RuntimeError("ASYNC_OMS_SYSTEM_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- None/missing observation is never successful physical O2.
             self._sample()
+            if call.observation is not None:
+                _SYSTEM_CHECK_PORTS(self, engine)
+                _SYSTEM_OBSERVATION_OBSERVE(call.observation.snapshots, call.observation)
         except BaseException:
             self._system_unobserved[engine] = call
             raise

@@ -621,6 +621,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 5. Before you stop (or when a usage limit is near)
 
+SYSTEM physical observation accounting: a returned worker or an empty effect-origin registry does
+not prove that queued Writer work retired. Retain each actual KEYS, STATE and legacy NEVER_SENT
+observation before queueing, including its original Task/owner/Clock and callback return. On observer
+loss, retain that metadata until the original same-Writer barrier actually returns. A late read or
+post-transaction return is physical accounting DATA only, never renewed recovery/send permission.
+
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
 `sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.
 

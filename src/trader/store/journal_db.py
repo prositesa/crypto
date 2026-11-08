@@ -32,6 +32,8 @@ from trader.store.repos.order_machine import (
     registered_machine,
 )
 from trader.store.repos.system_orders import (
+    _SYSTEM_OBSERVATION_IDENTITY,
+    _SYSTEM_OBSERVATION_RETURN,
     _SYSTEM_ORDER_METADATA_CHECK,
     _SYSTEM_ORIGIN_FINISH,
     _SYSTEM_ORIGIN_OBSERVE_RETURN,
@@ -44,6 +46,8 @@ from trader.store.repos.system_orders import (
     SystemOrderSnapshots,
     _OriginStage,
     _RecoveredSystemRecord,
+    _SystemObservationKind,
+    _SystemObservationRead,
     _SystemPhysicalOrigin,
     _SystemRecoveryRead,
 )
@@ -559,7 +563,11 @@ class DbJournal:
             snapshots.never_sent_pending(writer, _record(old), native_origin)
 
     def never_sent(
-        self, key: DispatchKey, *, _recovery_origin: _SystemPhysicalOrigin | None = None
+        self,
+        key: DispatchKey,
+        *,
+        _recovery_origin: _SystemPhysicalOrigin | None = None,
+        _observation: _SystemObservationRead | None = None,
     ) -> None:
         """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
 
@@ -571,6 +579,20 @@ class DbJournal:
         key_text(key)
         checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
         snapshots = self._original_system_orders
+        if _observation is not None:
+            if (
+                type(_observation) is not _SystemObservationRead
+                or _observation.snapshots is not snapshots
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
+            if (
+                observed.kind is not _SystemObservationKind.NEVER_SENT
+                or observed.key != checked
+                or observed.writer is not self.owner
+                or observed.clock is not self.clock
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
         origin = (
             _recovery_origin
             if _recovery_origin is not None
@@ -595,6 +617,12 @@ class DbJournal:
                     outcome_class="NOT_SENT",
                     exchange_id=None,
                     native_origin=origin,
+                )
+            if _observation is not None:
+                if _observation.snapshots is not snapshots:
+                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+                _SYSTEM_OBSERVATION_RETURN(
+                    _observation.snapshots, writer, _observation, _SystemObservationKind.NEVER_SENT
                 )
 
         self._io(self._with_system_origin(apply, origin), origin=origin)
@@ -702,16 +730,38 @@ class DbJournal:
 
         return self._io(read)
 
-    def dispatch_state(self, key: DispatchKey) -> str | None:
+    def dispatch_state(
+        self, key: DispatchKey, *, _observation: _SystemObservationRead | None = None
+    ) -> str | None:
         """The committed dispatch row state of one key, or None when TX1 never committed it.
 
         DATA for an idempotent caller only: an existing row of any state is never a reason
         to build, store or hand a second request for the same key.
         """
         text = key_text(key)
+        if _observation is not None:
+            if (
+                type(_observation) is not _SystemObservationRead
+                or _observation.snapshots is not self._original_system_orders
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
+            if (
+                observed.kind is not _SystemObservationKind.STATE
+                or observed.key != key
+                or observed.writer is not self.owner
+                or observed.clock is not self.clock
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
 
         def read(writer: WriterConnection) -> str | None:
             row = load_row(writer, DispatchRow, (text,), self.clock)
+            if _observation is not None:
+                if _observation.snapshots is not self._original_system_orders:
+                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+                _SYSTEM_OBSERVATION_RETURN(
+                    _observation.snapshots, writer, _observation, _SystemObservationKind.STATE
+                )
             return None if row is None else row.state
 
         return self._io(read)
@@ -789,7 +839,24 @@ class DbJournal:
 
         self._io(apply)
 
-    def load_keys(self) -> tuple[DispatchKey, ...]:
+    def load_keys(
+        self, *, _observation: _SystemObservationRead | None = None
+    ) -> tuple[DispatchKey, ...]:
+        if _observation is not None:
+            if (
+                type(_observation) is not _SystemObservationRead
+                or _observation.snapshots is not self._original_system_orders
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+            observed = _SYSTEM_OBSERVATION_IDENTITY(_observation.snapshots, _observation)
+            if (
+                observed.kind is not _SystemObservationKind.KEYS
+                or observed.key is not None
+                or observed.writer is not self.owner
+                or observed.clock is not self.clock
+            ):
+                raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+
         def read(writer: WriterConnection) -> tuple[DispatchKey, ...]:
             rows = writer.query("SELECT dk FROM dispatch ORDER BY dk")
             result = []
@@ -798,6 +865,12 @@ class DbJournal:
                 if row is None:
                     raise JournalConflictError("DB_DISPATCH_DISAPPEARED")
                 result.append(_record(row).key)
+            if _observation is not None:
+                if _observation.snapshots is not self._original_system_orders:
+                    raise JournalConflictError("DB_ORIGINAL_SYSTEM_OBSERVATION_REQUIRED")
+                _SYSTEM_OBSERVATION_RETURN(
+                    _observation.snapshots, writer, _observation, _SystemObservationKind.KEYS
+                )
             return tuple(result)
 
         return self._io(read)

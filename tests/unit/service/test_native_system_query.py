@@ -15,6 +15,7 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_system_startup_recovery import (
+    _cancel_record,
     _native_system_actors,
     _real_clock_risk,
     _system_settings,
@@ -25,6 +26,7 @@ from tests.unit.store.test_system_order_snapshots import (
     system_request,
     system_risk,
 )
+from trader.config.keys import REGISTERED_KEYS
 from trader.execution.engine import ExecEngine, ExecEngineError, _check_system_origin_engine
 from trader.execution.system import SystemStatus
 from trader.store.audit_db import AuditLog
@@ -43,6 +45,8 @@ from trader.sys.service.oms_runtime import (
     _SYSTEM_CHECK_METHODS,
     _SYSTEM_CHECK_PORTS,
     _SYSTEM_JOURNAL_KEYS,
+    _SYSTEM_JOURNAL_NEVER_SENT,
+    _SYSTEM_JOURNAL_STATE,
     _SYSTEM_PHYSICAL_REAPED_PROPERTY,
     AsyncOmsRuntime,
 )
@@ -50,7 +54,7 @@ from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.system_query import NativeSystemQuery
 from trader_domain import binance_write
 from trader_domain.canonical_json import loads_strict
-from trader_domain.exec_journal import DispatchRecord, JournalConflictError
+from trader_domain.exec_journal import DispatchRecord, JournalConflictError, SinkFailureError
 from trader_domain.exec_machine import OrderState
 from trader_domain.guard_wire import GateOrigin
 
@@ -125,6 +129,134 @@ def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
                 await asyncio.to_thread(journal.owner.call, inspect)
                 assert actors.owner._users == {}
                 assert snapshots.physical_work() == ()
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("operation", ["KEYS", "STATE", "NEVER_SENT"])
+def test_actual_metadata_observation_timeout_retains_same_writer_debt(  # noqa: C901,PLR0915 -- Real queued callback, timeout, barrier and unconditional resource cleanup form one causal lifetime.
+    tmp_path: Path, operation: str
+) -> None:
+    """Legacy DATA loans prove physical custody only; they never issue V2/O2 permission."""
+    settings = _system_settings(tmp_path / "settings")
+    journal_wait = settings.get(
+        next(key for key in REGISTERED_KEYS if key.name == "exec.journal.db_timeout_ms")
+    )
+    assert type(journal_wait) is int
+    assert journal_wait == 500
+    directory = tmp_path / "risk"
+    directory.mkdir(mode=0o700)
+    with _real_clock_risk(directory, journal_timeout_ms=journal_wait) as risk:
+
+        async def scenario() -> None:  # noqa: C901,PLR0915 -- Keep the actual observer, worker, SQL callback and barrier in one owner scope.
+            async with _native_system_actors(settings, risk) as actors:
+                owner, engine = actors.owner, actors.engine
+                journal = engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                started, release = Event(), Event()
+                barrier_seen = asyncio.Event()
+                method = {
+                    "KEYS": _SYSTEM_JOURNAL_KEYS,
+                    "STATE": _SYSTEM_JOURNAL_STATE,
+                    "NEVER_SENT": _SYSTEM_JOURNAL_NEVER_SENT,
+                }[operation]
+                functions = tuple(
+                    value
+                    for value in method.__code__.co_consts
+                    if type(value) is type(method.__code__)
+                    and value.co_name == ("apply" if operation == "NEVER_SENT" else "read")
+                )
+                assert len(functions) == 1
+                code = functions[0]
+                barrier_code = WriterThread.run.__code__
+                record = None if operation == "KEYS" else _cancel_record(engine, 700)
+                if record is not None:
+
+                    def seed(writer: WriterConnection) -> None:
+                        assert record is not None
+                        with writer.transaction():
+                            journal.reserve_pending(writer, record)
+
+                    await asyncio.to_thread(
+                        journal.owner.call, seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                    )
+
+                def entering(actual: CodeType, _offset: int) -> None:
+                    if actual is code:
+                        started.set()
+                        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    elif actual is barrier_code and asyncio.current_task() is owner._cleaning:
+                        barrier_seen.set()
+
+                async def observe() -> None:
+                    owner.enter_system(engine)
+                    try:
+                        if operation == "KEYS":
+                            await owner.system_load_keys(engine)
+                        else:
+                            assert record is not None
+                            current = await owner.system_record(engine, record.key)
+                            assert current is not None
+                            if operation == "STATE":
+                                await owner.system_dispatch_state(engine, current)
+                            else:
+                                await owner.system_never_sent(engine, current)
+                    finally:
+                        owner.leave(engine)
+
+                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                assert available
+                tool = available[0]
+                task: asyncio.Task[None] | None = None
+                reaper: asyncio.Task[None] | None = None
+                sys.monitoring.use_tool_id(tool, "actual-system-metadata-timeout")
+                try:
+                    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entering)
+                    for selected in (code, barrier_code):
+                        sys.monitoring.set_local_events(
+                            tool, selected, sys.monitoring.events.PY_START
+                        )
+                    task = asyncio.create_task(observe())
+                    assert await asyncio.to_thread(started.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    with pytest.raises(SinkFailureError, match="DB_WRITE_FAILED"):
+                        await task
+                    actual_call = owner._system_unobserved[engine]
+                    assert actual_call.task is task
+                    assert actual_call.thread_id is None
+                    assert actual_call.observation is not None
+                    assert actual_call.observation in snapshots.recovery_reads()
+                    reaper = asyncio.create_task(owner.reap())
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await barrier_seen.wait()
+                    assert not reaper.done()
+                    assert owner._reads.physical_reaped
+                    assert not bool(owner.physical_reaped)
+                    assert owner._system_unobserved[engine] is actual_call
+                    assert owner._native is not None
+                    assert not bool(owner._native._closed)
+                    release.set()
+                    await reaper
+                    assert snapshots.recovery_reads() == ()
+                    assert owner._system_unobserved == {}
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+                    assert bool(owner._native._closed)
+                    if record is not None:
+                        state = await asyncio.to_thread(journal.dispatch_state, record.key)
+                        assert state == ("NOT_SENT" if operation == "NEVER_SENT" else "CREATED")
+                finally:
+                    release.set()
+                    if task is not None and not task.done():
+                        await asyncio.gather(task, return_exceptions=True)
+                    if reaper is not None:
+                        await asyncio.gather(reaper, return_exceptions=True)
+                    for selected in (code, barrier_code):
+                        sys.monitoring.set_local_events(tool, selected, 0)
+                    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+                    sys.monitoring.free_tool_id(tool)
+                assert sys.monitoring.get_tool(tool) is None
 
         asyncio.run(scenario())
 

@@ -365,6 +365,11 @@ they stay where Claude Code keeps them and on claude.ai.
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  (61) When durable admission requires the HUMAN record to be the current journal tip, validate
+  and retain its INTENT before local cleanup can append state. Retire previous operations before
+  registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+  exact HUMAN/INTENT lineage and UNKNOWN handling on real cleanup failure; never relax the tip
+  check or infer physical completion from publication.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -46,7 +46,13 @@ from trader.sys.service import brain_admin as admin_source
 from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord
+from trader_domain.brain_records import (
+    AccountOperationRecordV1,
+    AdminVerb,
+    BrainAdminRecord,
+    ProviderBookState,
+    ProviderStateRecord,
+)
 from trader_domain.brain_wire import (
     AccountStatusCheckV1,
     LinkVerb,
@@ -898,6 +904,104 @@ def test_pending_intent_rechecks_real_file_and_current_domain_without_adoption(
         assert snapshot(value.path) == changed
         assert value.runtime._reports == {}
         assert value.runtime._canaries == set()
+
+
+def test_signout_retains_human_intent_before_actual_pending_status_retirement(
+    status_files: Path, tmp_path: Path
+) -> None:
+    """Real journal/files and original publication DATA, without terminal CLI proof."""
+    with rig(tmp_path, status_files, physical=True) as value:
+        value.verify()
+        assert value.runtime.pending_status(value.current, value.sid) is not None
+        reply = value.controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account))
+        native = published_operation(value.controller, reply)
+        owner = value.controller._account_operations
+        assert type(owner) is operation_source.AccountOperationOwner
+        pending = owner._pending[native.operation_id]
+        entries = value.journal.replay()
+        publication = next(
+            entry for entry in entries if entry.record_hash == native.publication_record_hash
+        )
+        human_index, intent_index = entries.index(pending.admin), entries.index(pending.intent)
+        publication_index = entries.index(publication)
+        assert intent_index == human_index + 1
+        state_entries = [
+            entry
+            for entry in entries[intent_index + 1 : publication_index]
+            if type(entry.record) is ProviderStateRecord
+            and entry.record.provider_id is P
+            and entry.record.account_id == value.account
+            and entry.record.state is ProviderBookState.SIGN_IN_NEEDED
+        ]
+        assert len(state_entries) == 1
+        assert not pending.revoked
+        assert pending.completion is None
+        assert pending.session is value.current
+        assert owner.current(native, "a" * 32).stage == "PUBLISHED"
+        sent = [
+            (session, frame)
+            for session, frame in value.runtime._outbox
+            if frame.verb is LinkVerb.SIGNOUT
+        ]
+        assert len(sent) == 1
+        assert sent[0][0] is value.current
+        assert sent[0][1].body is native
+        assert not value.path.exists()
+        assert not (value.root / "login" / f"{P.value}.json").exists()
+        assert value.sid not in value.runtime._status_pending
+        assert value.runtime._signins[value.sid].state is SignInState.CANCELLED
+        assert value.runtime.available
+
+
+def test_signout_status_unlink_failure_retains_unknown_without_run(
+    status_files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual cleanup uncertainty remains durable DATA, never operation completion."""
+    with rig(tmp_path, status_files, physical=True) as value:
+        value.verify()
+        original = snapshot(value.path)
+        status_intent = value.runtime.pending_status(value.current, value.sid)
+        assert status_intent is not None
+        before = value.journal.replay()
+
+        def fail_remove(_directories: object, _candidate: object) -> None:
+            raise OSError("synthetic owned status unlink failure")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(context, "_remove_status", fail_remove)
+            reply = value.controller.handle(
+                action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account)
+            )
+        assert type(reply) is aw.AdminRefusedV2
+        assert reply.code == "RUNNER_UNAVAILABLE"
+        appended = value.journal.replay()[len(before) :]
+        human = appended[0]
+        assert type(human.record) is BrainAdminRecord
+        assert human.record.actor == "HUMAN"
+        assert human.record.verb is AdminVerb.ACCOUNT_SIGNOUT
+        records = [entry for entry in appended if type(entry.record) is AccountOperationRecordV1]
+        assert len(records) == 2
+        intent, unknown = records
+        assert type(intent.record) is AccountOperationRecordV1
+        assert type(unknown.record) is AccountOperationRecordV1
+        assert [intent.record.stage, unknown.record.stage] == ["INTENT", "UNKNOWN"]
+        assert (
+            intent.record.admin_record_hash == unknown.record.admin_record_hash == human.record_hash
+        )
+        assert unknown.record.previous_operation_record_hash == intent.record_hash
+        assert intent.record.request is unknown.record.request is None
+        assert intent.record.result is unknown.record.result is None
+        owner = value.controller._account_operations
+        assert type(owner) is operation_source.AccountOperationOwner
+        assert owner._pending == {}
+        assert owner.contexts.read_operation_current(P, value.account) is None
+        assert not any(frame.verb is LinkVerb.SIGNOUT for _session, frame in value.runtime._outbox)
+        assert snapshot(value.path) == original
+        assert value.runtime._status_pending[value.sid][1] is status_intent
+        assert not (value.root / "login" / f"{P.value}.json").exists()
+        assert not value.runtime.available
+        with pytest.raises(RuntimeRefusedError, match="STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"):
+            value.runtime.check_context_retirement()
 
 
 def test_diagnostic_actual_signout_pending_refusal_origin(

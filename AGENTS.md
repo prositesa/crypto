@@ -541,6 +541,11 @@ they stay where Claude Code keeps them and on claude.ai.
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,
   chain, custody and post-fsync deadline checks. Host CPU measurements are diagnostics only;
   qualify the unchanged production deadline on Linux and target hardware before claiming repair.
+  (64) Startup consumes the actual native SYSTEM recovery, not a second journal facade or
+  a readiness flag. Bind each sealed actor to the SAME captured journal used by its OMS, await
+  every original actor recovery before Source or venue startup, and retain the one startup task
+  through observer cancellation. Recheck the sealed actor set, owners and original methods after
+  awaits; a missing result, error or cancelled operation is never an empty successful recovery.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

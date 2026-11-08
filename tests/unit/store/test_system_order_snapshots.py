@@ -30,7 +30,7 @@ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, Dispat
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import OrderState
 from trader_domain.guard_wire import GateOrigin
-from trader_domain.venue_models import OrderRequest, OrderType
+from trader_domain.venue_models import OrderRequest, OrderType, StpMode
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -60,7 +60,7 @@ def system_request(engine: ExecEngine, index: int = 1) -> tuple[OrderRequest, Co
         envelope=envelope,
         client_id=client_id(key, ClientIdRole.EMG, BookLetter.LIVE, scope.segment, 0),
         side=Side.SELL,
-        stp=template.stp,
+        stp=StpMode.EXPIRE_MAKER,
         resp_type=template.resp_type,
         order_type=OrderType.MARKET,
         quantity=Decimal(1),

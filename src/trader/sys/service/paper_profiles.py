@@ -326,11 +326,14 @@ def native_usdm_paper_profile(
     _LINKS(market, hub)
     _RISK_LINKS(market)
     controller = market._controller  # noqa: SLF001 -- Original fixed source/controller binding, not a supplied InstrumentSource.
+    repository = market._bundle.repository  # noqa: SLF001 -- SAME retained original public-source root.
     origin = inputs._origin  # noqa: SLF001 -- Closed original loan registry checked above.
     rest = hub._rest  # noqa: SLF001 -- Actual original metered producer, not a donated RTT window.
     if (
         not market._ready  # noqa: SLF001
         or controller._owner is not market  # noqa: SLF001
+        or controller._repository is not repository  # noqa: SLF001
+        or controller is not repository._market_controller  # noqa: SLF001
         or hub._clock is not origin.store.clock  # noqa: SLF001
         or type(rest) is not MeteredRest
         or rest is not market._bundle.metered_rest  # noqa: SLF001
@@ -354,6 +357,9 @@ def native_usdm_paper_profile(
         or spec.liquidation_fee is None
     ):
         raise PaperConfigurationUnavailable("PAPER_PROFILE_REQUIRED_FILTER_UNAVAILABLE")
+    if spec.market_min_qty <= 0 or spec.market_step <= 0 or spec.market_max_qty <= 0:
+        # A missing/disabled native MARKET filter is not a LOT_SIZE fallback.
+        raise PaperConfigurationUnavailable("PAPER_PROFILE_MARKET_FILTER_UNAVAILABLE")
     table = synthetic_paper_table(key, spec.family)
     if table is None:
         raise PaperConfigurationUnavailable("PAPER_PROFILE_SYNTHETIC_TABLE_UNAVAILABLE")
@@ -395,6 +401,9 @@ def native_usdm_paper_profile(
         quantity_step=spec.step,
         minimum_quantity=spec.min_qty,
         maximum_quantity=spec.max_qty,
+        market_quantity_step=spec.market_step,
+        market_minimum_quantity=spec.market_min_qty,
+        market_maximum_quantity=spec.market_max_qty,
         price_tick=spec.tick,
         minimum_notional=spec.min_notional,
         percent_price_down=spec.percent_price_down,

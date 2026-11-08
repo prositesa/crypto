@@ -21,7 +21,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.scripted import response
 from tests.unit.config.support import row
 from tests.unit.ctl.market_source_support import USD, NativeWorld, native_world
-from tests.unit.ctl.test_risk_instrument_source import _read, _serve
+from tests.unit.ctl.test_risk_instrument_source import _body, _read, _serve
 from tests.unit.marketdata.support import run_async
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_paper_runtime import (
@@ -32,7 +32,7 @@ from tests.unit.service.test_paper_runtime import (
 from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.adapters.paper.settings import PaperCapital
-from trader.config.keys import PAPER_FEE_MAKER_RATE
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.risk.paper_config import PaperConfigurationUnavailable
@@ -50,9 +50,12 @@ from trader.sys.service.paper_profiles import (
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.market_ports import MarketRestError
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.venue_core import VenueCore
+from trader_domain.venue_models import OrderRequest, RespType, StpMode
 from trader_domain.venues import InstrumentKey
 
 _KEY = InstrumentKey(USD, "BTCUSDT")
@@ -118,6 +121,9 @@ def test_original_core_load_selects_owned_profile_for_original_venue_core(tmp_pa
         assert profile.maker_fee == Decimal("0.0003")
         assert profile.quantity_step == spec.step
         assert profile.maximum_quantity == spec.max_qty
+        assert profile.market_quantity_step == spec.market_step
+        assert profile.market_minimum_quantity == spec.market_min_qty
+        assert profile.market_maximum_quantity == spec.market_max_qty
         assert profile.percent_price_down == spec.percent_price_down
         assert profile.liquidation_fee == spec.liquidation_fee
         assert profile.capabilities.scope.book is RiskBook.PAPER
@@ -168,9 +174,8 @@ def test_loan_refuses_real_changed_or_unavailable_core(tmp_path: Path, boundary:
                 loan.check_current(deadline_ns=_deadline(clock))
             loan.check_current(deadline_ns=_deadline(clock))
             return
-        with pytest.raises(
-            PaperConfigurationUnavailable, match=r"LIFETIME_CHANGED|GENERATION_UNAVAILABLE"
-        ):
+        expected = "LOAD_LIFETIME_CHANGED" if boundary == "closed" else "GENERATION_UNAVAILABLE"
+        with pytest.raises(PaperConfigurationUnavailable, match=expected):
             loan.check_current(deadline_ns=_deadline(clock))
 
 
@@ -225,7 +230,21 @@ def test_profiles_require_actual_bound_market_and_measured_latency(
             if boundary == "unsupported"
             else _KEY
         )
-        with pytest.raises((PaperConfigurationUnavailable, ValueError)):
+        errors = {
+            "foreign_clock": (PaperConfigurationUnavailable, "PAPER_PROFILE_FOREIGN_MARKET_OWNER"),
+            "unsupported": (
+                PaperConfigurationUnavailable,
+                "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED",
+            ),
+            "closed_listing": (
+                PaperConfigurationUnavailable,
+                "PAPER_PROFILE_FUNDED_USDM_FILTERS_UNAVAILABLE",
+            ),
+            "no_rtt": (ValueError, "measured REST RTT is missing or stale"),
+            "stale_rtt": (ValueError, "measured REST RTT is missing or stale"),
+        }
+        error_type, message = errors[boundary]
+        with pytest.raises(error_type, match=message):
             native_usdm_paper_profile(
                 loan, source, key, rtt_max_age_ns=NS_PER_S, deadline_ns=_deadline(world.clock)
             )
@@ -253,6 +272,107 @@ def test_replaced_constructor_and_original_core_method_refuse_before_callback(
         assert invoked == []
         loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(clock))
         loan.check_current(deadline_ns=_deadline(clock))
+
+
+def test_foreign_controller_owner_metadata_cannot_replace_actual_bound_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, foreign = native_world(), native_world()
+    _public_market(world)
+    _public_market(foreign)
+    with _core(tmp_path, world.clock) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        actual = world.source._controller
+        other = foreign.source._controller
+        assert actual is not other
+        with monkeypatch.context() as patch:
+            # Deliberately donate only matching metadata. The source/Hub Clock,
+            # fixed functions and meter stay genuine; no new root was issued.
+            patch.setattr(world.source, "_controller", other)
+            patch.setattr(other, "_owner", world.source)
+            with pytest.raises(PaperConfigurationUnavailable, match="FOREIGN_MARKET_OWNER"):
+                native_usdm_paper_profile(
+                    loan,
+                    world.source,
+                    _KEY,
+                    rtt_max_age_ns=NS_PER_S,
+                    deadline_ns=_deadline(world.clock),
+                )
+        assert world.source._controller is actual
+
+
+def test_actual_zero_market_minimum_filter_is_explicitly_unsupported(tmp_path: Path) -> None:
+    world = native_world()
+    document = _body(USD)
+    listing = next(row for row in document["symbols"] if row["symbol"] == _KEY.symbol)
+    filters = next(row for row in listing["filters"] if row["filterType"] == "MARKET_LOT_SIZE")
+    filters["minQty"] = "0"
+    world.http.on("/fapi/v1/exchangeInfo", response(document))
+    _read(world)
+    run_async(world.bundle.metered_rest.fetch_server_time())
+    with _core(tmp_path, world.clock) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        with pytest.raises(PaperConfigurationUnavailable, match="MARKET_FILTER_UNAVAILABLE"):
+            native_usdm_paper_profile(
+                loan,
+                world.source,
+                _KEY,
+                rtt_max_age_ns=NS_PER_S,
+                deadline_ns=_deadline(world.clock),
+            )
+
+
+def test_actual_profile_preserves_limit121_and_refuses_market121_before_new_order(
+    tmp_path: Path,
+) -> None:
+    world = native_world()
+    _public_market(world)
+    with _core(tmp_path, world.clock) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        profile = native_usdm_paper_profile(
+            loan, world.source, _KEY, rtt_max_age_ns=NS_PER_S, deadline_ns=_deadline(world.clock)
+        )
+        assert profile.maximum_quantity == Decimal(1000)
+        assert profile.market_maximum_quantity == Decimal(120)
+        assert profile.latency_ns == 1_000_000
+        quantity = Decimal(121)
+        engine = VenueCore(
+            profile,
+            world.clock,
+            wallet=Decimal(10000),
+            isolated_collateral=Decimal(1000),
+            leverage=1,
+        )
+
+        def request(serial: int, *, market: bool) -> OrderRequest:
+            dispatch = DispatchKey("ti_" + "0" * 25 + str(serial), DispatchPurpose.PRIMARY, 0, 0)
+            return OrderRequest(
+                scope=profile.capabilities.scope,
+                key=_KEY,
+                dispatch_key=dispatch,
+                envelope=None,
+                client_id=client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, _KEY.segment, 0),
+                side=Side.BUY,
+                stp=StpMode.NONE,
+                resp_type=RespType.RESULT,
+                order_type=OrderKind.MARKET if market else OrderKind.LIMIT,
+                quantity=quantity,
+                price=None if market else Decimal(100000),
+                tif=None if market else TimeInForce.GTC,
+                good_till_date_ms=None,
+                reduce_only=False,
+            )
+
+        # With no market frame, this witnesses quantity admission only. It
+        # neither claims a financial fill nor requires a fabricated book.
+        limit = engine.accept(request(1, market=False))
+        assert limit.request.quantity == quantity
+        assert limit.status is OrderStatus.NEW
+        assert limit.fills == ()
+        before = engine.export_state()
+        with pytest.raises(ValueError, match="quantity violates the explicit native filters"):
+            engine.accept(request(2, market=True))
+        assert engine.export_state() == before
 
 
 def test_cancelled_observer_does_not_cancel_actual_read_or_create_financial_effects(
@@ -332,6 +452,8 @@ def test_real_runtime_original_configuration_matches_loan_before_risk_starts(
     tmp_path: Path,
 ) -> None:
     settings, rows = _functional_native_configuration_settings(tmp_path / "settings")
+    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))
+    settings = build_settings(settings.bootstrap, rows)
     with _existing_financial_store(settings, configuration_rows=rows) as (
         store,
         configured,

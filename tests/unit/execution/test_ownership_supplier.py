@@ -45,7 +45,7 @@ from trader.sys.service.trade_wiring import OwnershipUnavailableError, StoreOccu
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.exec_machine import EvidenceSource, LocalAction, LocalEvidence, OrderState
 from trader_domain.guard_wire import GateOrigin, WriteRequest
 from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
@@ -1069,3 +1069,300 @@ def test_position_absence_native_sql_pair_is_closed_data_not_adoption(
             == projection
         )
         assert rig.financial.repository.financial_snapshot() == financial
+
+
+@pytest.mark.parametrize("scenario", ["partial", "full", "zero-new-fill", "terminal"])
+def test_actual_query_order_history_requires_its_native_producer_protocol(
+    tmp_path: Path, scenario: str
+) -> None:
+    """Original Query producer and financial commit, including its real two-fill batch."""
+    from tests.unit.execution import test_native_query_reconciliation as query_oms  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import db_state  # noqa: PLC0415
+
+    with query_oms.query_rig(tmp_path) as current:
+        qty = current.record.quantity
+        assert qty is not None
+        status = (
+            OrderStatus.FILLED
+            if scenario == "full"
+            else OrderStatus.CANCELED
+            if scenario == "terminal"
+            else OrderStatus.PARTIALLY_FILLED
+        )
+        prepared, fills = query_oms.prepare(
+            current, status, filled=qty if scenario == "full" else qty / 2
+        )
+        assert len(fills) == 2  # Each original fresh fill has its own audit/outbox.
+        query_oms.commit(current, prepared)
+        if scenario == "zero-new-fill":
+            later, _ = query_oms.prepare(
+                current, status, filled=qty / 2, existing_fills=fills, exchange_ms=3000
+            )
+            query_oms.commit(current, later)
+        runtime = current.risk.runtime
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_digest()
+        snapshot = runtime.intents.ownership_snapshot(RiskBook.LIVE, financial)
+        row = next(
+            order for order in snapshot.orders if order.client_id == current.record.client_id
+        )
+        assert row.cum_qty == (qty if scenario == "full" else qty / 2)
+        assert row.state == status.value
+        assert row.last_source == EvidenceSource.QUERY.value
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_digest() == financial
+        assert (
+            runtime.intents.ownership_snapshot(RiskBook.LIVE, financial).orders == snapshot.orders
+        )
+        if scenario == "zero-new-fill":
+
+            def exact_no_outbox(writer: WriterConnection) -> None:
+                sequences = writer.query(
+                    'SELECT audit_seq FROM "order" WHERE client_id=?',
+                    (current.record.client_id,),
+                )
+                assert len(sequences) == 1
+                assert (
+                    writer.query("SELECT seq FROM event_outbox WHERE audit_seq=?", sequences[0])
+                    == []
+                )
+
+            runtime.core_writer.call(exact_no_outbox, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "unknown-action",
+        "missing-context",
+        "extra-field",
+        "missing-field",
+        "wrong-key",
+        "before-hash",
+        "effect-hash",
+        "revision-gap",
+        "utc-regression",
+        "foreign-symbol",
+        "foreign-origin",
+        "changed-quantity",
+        "cum-regression",
+        "overfill",
+        "bound-order-id",
+        "foreign-actor",
+        "foreign-component",
+        "missing-note",
+    ],
+)
+def test_actual_query_order_history_refuses_audited_donated_successors(  # noqa: C901, PLR0915 -- Keep real audited defects and their exact original guard/site oracles together.
+    tmp_path: Path, damage: str
+) -> None:
+    """Malformed but genuinely appended audit DATA never becomes a Query successor."""
+    from tests.unit.execution import test_native_query_reconciliation as query_oms  # noqa: PLC0415
+
+    with query_oms.query_rig(tmp_path) as current:
+        qty = current.record.quantity
+        assert qty is not None
+        prepared, _ = query_oms.prepare(current, OrderStatus.PARTIALLY_FILLED, filled=qty / 2)
+        query_oms.commit(current, prepared)
+        runtime = current.risk.runtime
+        financial = current.risk.durable.repository.financial_digest()
+        observed = runtime.intents.ownership_snapshot(RiskBook.LIVE, financial)
+        old = next(row for row in observed.orders if row.client_id == current.record.client_id)
+        old_sequence = dict(observed.order_sequences)[old.client_id]
+
+        def write(writer: WriterConnection) -> None:
+            with writer.transaction():
+                values = {**vars(old), "revision": old.revision + 1, "ts_utc_ns": old.ts_utc_ns + 1}
+                changes: dict[str, object] = {
+                    "revision-gap": old.revision + 2,
+                    "utc-regression": old.ts_utc_ns - 1,
+                    "foreign-symbol": "ETHUSDT",
+                    "foreign-origin": "DONATED_ORIGIN",
+                    "changed-quantity": qty + 1,
+                    "cum-regression": old.cum_qty - qty / 4,
+                    "overfill": qty + 1,
+                    "bound-order-id": "DONATED_OPAQUE_ID",
+                }
+                field = {
+                    "revision-gap": "revision",
+                    "utc-regression": "ts_utc_ns",
+                    "foreign-symbol": "symbol",
+                    "foreign-origin": "origin",
+                    "changed-quantity": "qty",
+                    "cum-regression": "cum_qty",
+                    "overfill": "cum_qty",
+                    "bound-order-id": "order_id",
+                }.get(damage)
+                if field is not None:
+                    values[field] = changes[damage]
+                successor = OrderRow.model_validate(values, strict=True)
+                payload: dict[str, object] = {
+                    "table": "order",
+                    "key": [old.client_id],
+                    "after": plain_object(successor),
+                    "effect_hash": effect_hash(successor),
+                    "before_hash": effect_hash(old),
+                }
+                if damage == "extra-field":
+                    payload["donated"] = True
+                elif damage == "missing-field":
+                    del payload["before_hash"]
+                elif damage == "wrong-key":
+                    payload["key"] = ["DONATED_CLIENT"]
+                elif damage == "before-hash":
+                    payload["before_hash"] = "0" * 64
+                elif damage == "effect-hash":
+                    payload["effect_hash"] = "0" * 64
+                action = (
+                    "DONATED_QUERY_ACTION"
+                    if damage == "unknown-action"
+                    else "OMS_QUERY_ORDER_RECONCILED"
+                )
+                context = AuditContext(
+                    "DONATED_ACTOR" if damage == "foreign-actor" else old.origin,
+                    "donated.query" if damage == "foreign-component" else "execution.oms.query",
+                    old.book,
+                )
+                audit = AuditLog(writer, runtime.clock)
+                sequence = audit.append_pending(action, payload, context).sequence
+                actual = audit.payload(sequence)
+                previous = {old.client_id: (old, old_sequence, old_sequence)}
+                if damage == "missing-context":
+                    with pytest.raises(RepositoryConflictError) as caught:
+                        execution_repository._ownership_order_projection(
+                            actual, action, old.book, sequence, previous
+                        )
+                else:
+                    with pytest.raises(RepositoryConflictError) as caught:
+                        execution_repository._ownership_order_projection(
+                            actual, action, old.book, sequence, previous, writer=writer, audit=audit
+                        )
+                expected = {
+                    "unknown-action": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED",
+                    "missing-context": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "extra-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "missing-field": "OWNERSHIP_QUERY_NATIVE_CONTEXT_REQUIRED",
+                    "wrong-key": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "before-hash": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "effect-hash": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED",
+                    "revision-gap": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "utc-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-symbol": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-origin": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "changed-quantity": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "cum-regression": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "overfill": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "bound-order-id": "OWNERSHIP_QUERY_SUCCESSOR_CHANGED",
+                    "foreign-actor": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED",
+                    "foreign-component": "OWNERSHIP_QUERY_AUDIT_OWNER_CHANGED",
+                }
+                if damage != "missing-note":
+                    assert str(caught.value) == expected[damage]
+                if damage in {"foreign-actor", "foreign-component"}:
+                    query_code = execution_repository._ownership_query_projection.__code__
+                    context_codes = tuple(
+                        value
+                        for value in query_code.co_consts
+                        if isinstance(value, type(write.__code__)) and value.co_name == "context"
+                    )
+                    assert len(context_codes) == 1
+                    actual_context_sequences: list[int] = []
+                    trace = caught.value.__traceback__
+                    while trace is not None:
+                        if trace.tb_frame.f_code is context_codes[0]:
+                            at = trace.tb_frame.f_locals["at"]
+                            assert type(at) is int
+                            actual_context_sequences.append(at)
+                        trace = trace.tb_next
+                    # A later missing-note context has the same error label;
+                    # only this actual order-audit site proves the selected guard.
+                    assert actual_context_sequences == [sequence]
+                assert previous == {old.client_id: (old, old_sequence, old_sequence)}
+
+        runtime.core_writer.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert current.risk.durable.repository.financial_digest() == financial
+
+
+@pytest.mark.parametrize(
+    "damage", ["event-source", "missing-event", "outbox-kind", "missing-outbox", "outcome-outbox"]
+)
+def test_actual_query_order_history_refuses_broken_physical_causal_rows(  # noqa: PLR0915 -- Keep original protection, one media fault and restored-schema consumer oracle together.
+    tmp_path: Path, damage: str
+) -> None:
+    """Corrupt one physical row of an otherwise genuine original Query commit."""
+    import sqlite3  # noqa: PLC0415
+
+    from tests.unit.execution import test_native_query_reconciliation as query_oms  # noqa: PLC0415
+    from trader.store.audit_db import AuditIntegrityError  # noqa: PLC0415
+
+    with query_oms.query_rig(tmp_path) as current:
+        qty = current.record.quantity
+        assert qty is not None
+        status = (
+            OrderStatus.CANCELED if damage == "outcome-outbox" else OrderStatus.PARTIALLY_FILLED
+        )
+        prepared, _ = query_oms.prepare(current, status, filled=qty / 2)
+        query_oms.commit(current, prepared)
+        runtime = current.risk.runtime
+        financial = current.risk.durable.repository.financial_digest()
+
+        def corrupt(writer: WriterConnection) -> None:
+            with writer.transaction():
+                params: tuple[int | float | str | bytes | None, ...] = ()
+                if damage == "event-source":
+                    sql = "UPDATE order_event SET source=? WHERE source=?"
+                    params = (EvidenceSource.STREAM.value, EvidenceSource.QUERY.value)
+                    trigger = "order_event_no_update"
+                elif damage == "missing-event":
+                    sql = "DELETE FROM order_event WHERE source=?"
+                    params = (EvidenceSource.QUERY.value,)
+                    trigger = "order_event_no_delete"
+                else:
+                    action = (
+                        "OMS_QUERY_OUTCOME_RECORDED"
+                        if damage == "outcome-outbox"
+                        else "OMS_QUERY_FILL_RECORDED"
+                    )
+                    rows = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? ORDER BY seq LIMIT 1", (action,)
+                    )
+                    assert len(rows) == 1
+                    params = rows[0]
+                    if damage == "missing-outbox":
+                        sql = "DELETE FROM event_outbox WHERE audit_seq=?"
+                        trigger = "event_outbox_no_delete"
+                    else:
+                        sql = "UPDATE event_outbox SET kind='DONATED' WHERE audit_seq=?"
+                        trigger = "event_outbox_no_update"
+                schema = writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (trigger,)
+                )
+                assert len(schema) == 1
+                assert type(schema[0][0]) is str
+                definition = schema[0][0]
+                with pytest.raises(
+                    sqlite3.IntegrityError, match=r"append-only row|Phase5 rows cannot be deleted"
+                ):
+                    writer.execute(sql, params)
+                # Original E4/PAPER media-fault fixture pattern. Restore the
+                # exact original trigger before the real consumer is observed.
+                drop = {
+                    "order_event_no_update": "DROP TRIGGER order_event_no_update",
+                    "order_event_no_delete": "DROP TRIGGER order_event_no_delete",
+                    "event_outbox_no_update": "DROP TRIGGER event_outbox_no_update",
+                    "event_outbox_no_delete": "DROP TRIGGER event_outbox_no_delete",
+                }[trigger]
+                writer.execute(drop)
+                try:
+                    result = writer.execute(sql, params)
+                finally:
+                    writer.execute(definition)
+                assert result.rowcount >= 1
+                assert writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (trigger,)
+                ) == [(definition,)]
+
+        runtime.core_writer.call(corrupt, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        with pytest.raises((RepositoryConflictError, AuditIntegrityError)):
+            runtime.intents.ownership_snapshot(RiskBook.LIVE, financial)
+        assert current.risk.durable.repository.financial_digest() == financial

@@ -449,6 +449,23 @@ class OwnedPassCapture(AsyncLocalObservation, Protocol):
     def retire_pass(self) -> None: ...
 
 
+@runtime_checkable
+class OwnedPassPublication(OwnedPassCapture, Protocol):
+    """A native owner still authenticates the actual pass; this port grants nothing."""
+
+    async def publish_pass(
+        self,
+        verdicts: ReconVerdicts,
+        read: ReadSet,
+        algos: tuple[VenueAlgo, ...],
+        quarantines: tuple[Quarantine, ...],
+    ) -> None: ...
+
+    def projection_facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
+
+    def capture_clock_cut(self, utc_ns: int) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -730,6 +747,16 @@ class _Collected:
     """The forceOrders window of each segment (a LIQUIDATION closure's evidence, U7)."""
 
 
+@dataclass(frozen=True, slots=True)
+class _QuarantineProposal:
+    """Original pure step outputs; never a physical publication receipt."""
+
+    updated: tuple[Quarantine, ...]
+    quarantined: frozenset[InstrumentKey]
+    halted: bool
+    incidents: tuple[str, ...]
+
+
 class Recon:
     """The reconciliation runtime of one book on one venue (every listing segment)."""
 
@@ -779,6 +806,9 @@ class Recon:
         self._async_local = async_local
         self._async_reports = async_local if isinstance(async_local, AsyncReportSink) else None
         self._pass_capture = async_local if isinstance(async_local, OwnedPassCapture) else None
+        self._async_publication = (
+            async_local if isinstance(async_local, OwnedPassPublication) else None
+        )
         self._pass_task: asyncio.Task[object] | None = None
         self._position_receipt_read: ReadSet | None = None
         self._fill_receipt_read: ReadSet | None = None
@@ -1402,6 +1432,8 @@ class Recon:
         if as_of is None:
             self.incidents.append("RECON_CLOCK_UNUSABLE")
             return None
+        if self._async_publication is not None:
+            self._async_publication.capture_clock_cut(as_of)
         if collected.banned:
             return None
         if collected.accepted == 0 and collected.transport > 0:
@@ -1481,9 +1513,23 @@ class Recon:
         self._fill_receipt_read = read
         self._fill_receipts = tuple(collected.fill_results)
         self._hand_void(verdicts, report_id)
-        self._local.adopt(verdicts, read)
-        if collected.algo_rows:
-            self._local.adopt_algos(tuple(collected.algo_rows))
+        quarantine_effects: tuple[tuple[str, str], ...] = ()
+        if self._async_publication is None:
+            self._local.adopt(verdicts, read)
+            if collected.algo_rows:
+                self._local.adopt_algos(tuple(collected.algo_rows))
+        else:
+            proposals: list[_QuarantineProposal] = []
+            quarantine_effects = self._step_quarantines(
+                local, read, observed, None if full else targets, stage=proposals
+            )
+            proposal = proposals[0]
+            await self._async_publication.publish_pass(
+                verdicts, read, tuple(collected.algo_rows), proposal.updated
+            )
+            self._quarantine_halt = proposal.halted
+            self.incidents.extend(proposal.incidents)
+            self._quarantined = proposal.quarantined
         if full:
             # The history cursors move only once the read was judged and adopted (a pass thrown
             # away for a ban, an outage or an unusable clock keeps the old window).
@@ -1491,9 +1537,10 @@ class Recon:
                 self._cursor_ms[key] = max(self._cursor_ms.get(key, 0), cursor)
             for segment, cursor in collected.income_since.items():
                 self._income_since_ms[segment] = max(self._income_since_ms.get(segment, 0), cursor)
-        quarantine_effects = self._step_quarantines(
-            local, read, observed, None if full else targets
-        )
+        if self._async_publication is None:
+            quarantine_effects = self._step_quarantines(
+                local, read, observed, None if full else targets
+            )
         repairs: tuple[RepairOutcome, ...] = ()
         if execute and self._repairs is not None:
             repairs = await self._repairs.execute(verdicts, read, trigger=report_id)
@@ -1647,33 +1694,55 @@ class Recon:
         read: ReadSet,
         observed: int,
         covered: frozenset[InstrumentKey] | None,
+        *,
+        stage: list[_QuarantineProposal] | None = None,
     ) -> tuple[tuple[str, str], ...]:
         """L-I (RC-Q03/Q04/Q06): every quarantine this read covers is stepped by it (a QUICK
         covers only its instruments); a quarantine of an earlier boot restarts its whole window
         at the first FULL read of this boot."""
+        if stage is not None and (type(stage) is not list or stage):
+            raise ReconError("RECON_EMPTY_QUARANTINE_DATA_STAGE_REQUIRED")
         effects: list[tuple[str, str]] = []
         updated: list[Quarantine] = []
-        for q in local.quarantines:
-            if covered is not None and q.binding.key not in covered:
-                updated.append(q)
-                continue
-            if q.boot_id != self._boot:
-                updated.append(restart_quarantine(q, read) if read.full else q)
-                continue
-            if read.started_mono_ns < q.period_started_mono_ns or (
-                q.last_observed_mono_ns is not None
-                and read.observed_mono_ns <= q.last_observed_mono_ns
-            ):
-                updated.append(q)
-                continue
-            stepped, done = quarantine_step(q, read, observed, self._policy)
-            updated.append(stepped)
-            effects.extend((q.binding.client_id, effect.value) for effect in done)
-            if QuarantineEffect.HALT in done:
-                self._quarantine_halt = True
-                self.incidents.append(f"RECON_QUARANTINE_HALT:{q.binding.client_id}")
-            if QuarantineEffect.ADOPT_AND_VERIFY in done:
-                self.incidents.append(f"RECON_LATE_ORDER_ADOPTED:{q.binding.client_id}")
+        incidents = self.incidents if stage is None else []
+        halted = self._quarantine_halt
+        try:
+            for q in local.quarantines:
+                if covered is not None and q.binding.key not in covered:
+                    updated.append(q)
+                    continue
+                if q.boot_id != self._boot:
+                    updated.append(restart_quarantine(q, read) if read.full else q)
+                    continue
+                if read.started_mono_ns < q.period_started_mono_ns or (
+                    q.last_observed_mono_ns is not None
+                    and read.observed_mono_ns <= q.last_observed_mono_ns
+                ):
+                    updated.append(q)
+                    continue
+                stepped, done = quarantine_step(q, read, observed, self._policy)
+                updated.append(stepped)
+                effects.extend((q.binding.client_id, effect.value) for effect in done)
+                if QuarantineEffect.HALT in done:
+                    halted = True
+                    incidents.append(f"RECON_QUARANTINE_HALT:{q.binding.client_id}")
+                if QuarantineEffect.ADOPT_AND_VERIFY in done:
+                    incidents.append(f"RECON_LATE_ORDER_ADOPTED:{q.binding.client_id}")
+        finally:
+            if stage is None:
+                # Preserve legacy conservative halt effects even when a later
+                # pure step raises; native staging applies no memory effects.
+                self._quarantine_halt = halted
+        if stage is not None:
+            stage.append(
+                _QuarantineProposal(
+                    tuple(updated),
+                    frozenset(q.binding.key for q in updated if q.entry_hold),
+                    halted,
+                    tuple(incidents),
+                )
+            )
+            return tuple(effects)
         if tuple(updated) != local.quarantines:
             self._local.update_quarantines(tuple(updated))
         self._quarantined = frozenset(q.binding.key for q in updated if q.entry_hold)
@@ -1848,7 +1917,11 @@ class Recon:
     def _project(self, local: ReconLocalState, read: ReadSet, verdicts: ReconVerdicts) -> None:
         if self._account is None or self._projection is None or not read.full:
             return
-        facts = self._projection.facts(read)
+        facts = (
+            self._projection.facts(read)
+            if self._async_publication is None
+            else self._async_publication.projection_facts(read)
+        )
         if facts is None:
             self._account.forget(self._book, self._venue)
             return

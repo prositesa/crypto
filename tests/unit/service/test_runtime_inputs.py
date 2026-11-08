@@ -3,12 +3,15 @@
 The seed is a declared fixture, never account/slot/Guard or exchange authority.
 """
 
+from __future__ import annotations
+
 import asyncio
-from collections.abc import Iterator
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
+from threading import Event, Timer
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import TypeAdapter
@@ -34,31 +37,71 @@ from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.connection import WriterConnection
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import (
     NativeBinanceProjection,
+    NativeMarketPlans,
     RuntimeInputs,
     RuntimeInputsUnavailableError,
     _native_projection_segment,
+    _NativeDispatchReads,
     _origin_json,
 )
-from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.service.sbox_channel import (
+    NativeImageChannelProfile,
+    NativeImageRegistry,
+    NativeReadOpener,
+)
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Position, PositionSide
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
-from trader_domain.recon_model import ReadSet
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import ConfigKind, VenueBalance, VenuePosition, VenueResult
 from trader_domain.venues import InstrumentKey, VenueId
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from pathlib import Path
+
+    from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
+    from trader.store.connection import WriterConnection
+    from trader_domain.guard_wire import GateOutcome
+    from trader_domain.recon_model import ReadSet
+
+
+class _RealClockTimeData:
+    """Public unsigned server-time DATA; no socket, secret or native peer proof."""
+
+    def __init__(self, clock: SystemClock) -> None:
+        self._clock = clock
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        from trader.adapters.base.transport import HttpResponse  # noqa: PLC0415
+
+        del deadlines
+        assert request.path == "/fapi/v1/time"
+        assert request.query == ()
+        assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+        return HttpResponse(
+            status=200,
+            reason="OK",
+            http_version="HTTP/1.1",
+            headers=(("content-type", "application/json"),),
+            body=canonical_bytes({"serverTime": self._clock.now_utc_ns() // 1_000_000}),
+            elapsed_ms=0,
+            body_available_mono_ns=self._clock.monotonic_ns(),
+        )
+
+    async def aclose(self) -> None:
+        pass
 
 
 def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
@@ -110,6 +153,177 @@ def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
             == count
+        )
+    finally:
+        store.close()
+
+
+def test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held(  # noqa: PLR0915 -- Retain original real-owner construction, causal hold and unconditional resource retirement in one witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Causal original-source control; its measured result is not yet qualified."""
+    from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: PLC0415
+    from tests.unit.execution.test_reservations_handoff import HandoffSource  # noqa: PLC0415
+    from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
+    from tests.unit.service.test_binance_capabilities import _publish_data  # noqa: PLC0415
+    from trader.execution.intake import IntentIntake  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources  # noqa: PLC0415
+    from trader.sys.service.binance_capabilities import NativeBinanceCapabilities  # noqa: PLC0415
+
+    _publish_data(monkeypatch)  # Declared fixed-file DATA, not native Root/peer custody.
+    clock, world = SystemClock(), live_world()
+    model = native_world(bind=False)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        owner = store.core_writer
+        DurableRiskPublication(
+            owner,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=replace(clock_config(world), clock=clock),
+        )
+
+        def seed(writer: WriterConnection) -> int:
+            with writer.transaction():
+                audit = AuditLog(writer, clock)
+                for index in range(20_000):
+                    audit.append_pending(
+                        "PUBLIC_HOT_OWNER_FIXTURE", {"index": index}, AuditContext("test", "owner")
+                    )
+            return AuditLog(writer, clock).verify().sequence
+
+        audit_rows = owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert audit_rows >= 20_000
+        transport = _RealClockTimeData(clock)
+        bundle = restore_durable_binance_clock_bundle(
+            settings=model.bundle._settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(model.bundle._settings, clock),
+            store=store,
+        )
+        source = build_binance_market_source(bundle)
+        # The market connection/waiter are inert fixture DATA here. This control
+        # invokes the actual private-owner metadata path, no market/private I/O.
+        hub = MarketHub(
+            replace(
+                model.parts,
+                clock=clock,
+                rest=bundle.metered_rest,
+                clock_service=bundle.service,
+                source_writer=source.writer,
+            ),
+            model.config,
+        )
+        source.bind(hub)
+
+        async def scenario() -> None:  # noqa: PLR0915 -- One actual owner/held transaction/loop witness; no substituted guard or retirement.
+            assert (await bundle.service.refresh_round()).installed == 3
+            assert bundle.exchange_time.estimate().usable_for_signing
+            financial = bundle.financial
+            assert type(financial) is DurableRiskPublication
+            settings = settings_at(tmp_path / "configuration")
+            registry = NativeImageRegistry(settings, clock, venue=VenueId.BINANCE)
+            profile = NativeImageChannelProfile(settings, clock)
+            opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+            projection: NativeBinanceProjection | None = None
+            try:
+                limit = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                binding = await registry.load(deadline_ns=limit)
+                assert binding is not None
+                scope = venue_data.scope()
+                reader = BinanceReconReads(
+                    scope, reader=SboxGateReader(opener, clock), clock=clock, listing=LISTING
+                )
+                # The original projection constructor may probe its Writer;
+                # finish that real startup operation off-loop BEFORE the hold.
+                projection = await asyncio.to_thread(
+                    NativeBinanceProjection,
+                    settings,
+                    store,
+                    financial,
+                    book=RiskBook.LIVE,
+                    reads={ContractVenue.USD_M: reader},
+                )
+                capabilities = NativeBinanceCapabilities(
+                    settings, bundle, source, hub, scope=scope, registry=binding
+                )
+                risk = RiskEngine(
+                    bundle.repository,
+                    HandoffSource(world, bundle.repository),
+                    release_sha256=RELEASE,
+                )
+                plans = NativeMarketPlans(
+                    settings,
+                    bundle,
+                    source,
+                    hub,
+                    scope=scope,
+                    intake=IntentIntake(risk),
+                    capabilities=capabilities,
+                    guards=GuardSources(),
+                    terms=_terms(world.policy_of(world.intents[0])),
+                    projection=projection,
+                )
+                assert plans._private_dispatch_reader() is reader  # Valid whole original graph.
+                entered, release, watchdog_fired = Event(), Event(), Event()
+                heartbeat = asyncio.Event()
+
+                def hold(writer: WriterConnection) -> None:
+                    with bundle.repository._publication, writer.transaction():
+                        entered.set()
+                        if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            raise TimeoutError("held native Writer fixture was not released")
+
+                def emergency_release() -> None:
+                    watchdog_fired.set()
+                    release.set()
+
+                async def tick() -> None:
+                    await asyncio.sleep(0.001)
+                    heartbeat.set()
+
+                with ThreadPoolExecutor(max_workers=1) as caller:
+                    actual = caller.submit(owner.call, hold)
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    # This two-second watchdog is the blocking path's subject,
+                    # never a functional journal wait or renewed product budget.
+                    watchdog = Timer(2.0, emergency_release)
+                    watchdog.daemon = True
+                    pulse = asyncio.create_task(tick())
+                    watchdog.start()
+                    try:
+                        assert plans._private_dispatch_reader() is reader
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            await heartbeat.wait()
+                        assert not watchdog_fired.is_set(), "Core owner check waited on held Writer"
+                        assert not release.is_set()
+                        assert not actual.done()
+                    finally:
+                        release.set()
+                        watchdog.cancel()
+                        watchdog.join()
+                        await pulse
+                        await asyncio.to_thread(actual.result)
+            finally:
+                if projection is not None:
+                    projection.close()
+                await opener.close()
+                await profile.close()
+                await registry.close()
+            assert opener.release_ready
+            assert profile.release_ready
+            assert registry.release_ready
+
+        asyncio.run(scenario())
+        assert (
+            owner.call(
+                lambda writer: AuditLog(writer, clock).verify().sequence,
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == audit_rows
         )
     finally:
         store.close()
@@ -497,3 +711,273 @@ def test_failed_unseeded_book_refuses_aggregate_increase_without_mutating_native
         assert inputs.intake.latest(intent) is None
         assert inputs.non_flat() is None
         assert inputs.financial.repository.financial_snapshot() == before
+
+
+@asynccontextmanager
+async def _predispatch_projection_data(
+    monkeypatch: pytest.MonkeyPatch,
+    settings: object,
+    store: ExecutionStoreRuntime,
+    financial: DurableRiskPublication,
+    key: InstrumentKey,
+    *,
+    mode: str = "valid",
+    expire_at: int | None = None,
+) -> AsyncIterator[tuple[NativeBinanceProjection, list[tuple[str, dict[str, str], int]]]]:
+    """Declared gate.read DATA transport, not Root/peer/slot or exchange proof.
+
+    The original read method/parser/receipt and native owner graph execute. The
+    exchange transport alone supplies public bodies. No native peer guard is
+    changed or claimed to have run; actual installed custody stays unqualified.
+    """
+    from tests.unit.adapters.binance.test_recon_reads import (  # noqa: PLC0415
+        LISTING,
+        _position_facts_body,
+        sent,
+    )
+    from trader.adapters.base.sbox_verbs import GateReadRequest, read_request_body  # noqa: PLC0415
+    from trader.adapters.binance.recon_reads import TRADE_PAGE  # noqa: PLC0415
+    from trader.config.settings import Settings  # noqa: PLC0415
+
+    assert type(settings) is Settings
+    clock = store.clock
+    assert type(clock) is ManualClock
+    profile = NativeImageChannelProfile(settings, clock)
+    opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+    gate = SboxGateReader(opener, clock)
+    scope = venue_data.scope(key.segment)
+    reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+    projection = NativeBinanceProjection(
+        settings, store, financial, book=scope.book, reads={scope.segment: reader}
+    )
+    requests: list[tuple[str, dict[str, str], int]] = []
+
+    async def exchange(request: GateReadRequest, body: bytes, deadline_ns: int) -> GateOutcome:
+        assert body == read_request_body(request)
+        requests.append((request.read_id, dict(request.params), deadline_ns))
+        if request.read_id == "BN-UM-R-POSITION-RISK":
+            row = _position_facts_body(key.symbol)
+            # Explicit original-parser zero DATA, never a missing-row fallback.
+            row.update(positionAmt="0", entryPrice="0", unRealizedProfit="0", notional="0")
+            rows: object = [row]
+            if mode == "missing":
+                rows = []
+            elif mode == "duplicate":
+                rows = [row, dict(row)]
+            elif mode == "malformed":
+                rows = [row | {"positionAmt": "not-a-number"}]
+            elif mode == "foreign":
+                rows = [row | {"symbol": "ETHUSDT"}]
+            if mode == "expired-position":
+                clock.advance_ns(deadline_ns - clock.monotonic_ns())
+            elif expire_at is not None:
+                clock.advance_ns(expire_at - clock.monotonic_ns())
+            return sent(request.request_id, rows)
+        assert request.read_id == "BN-UM-R-USER-TRADES"
+        rows = [{"orderId": 77}] * TRADE_PAGE if mode == "fills-partial" else []
+        if mode == "expired-fills":
+            clock.advance_ns(deadline_ns - clock.monotonic_ns())
+        return sent(request.request_id, rows)
+
+    monkeypatch.setattr(gate, "_exchange", exchange)
+    try:
+        yield projection, requests
+    finally:
+        projection.close()
+        await opener.close()
+        await profile.close()
+    assert opener.release_ready
+    assert profile.release_ready
+
+
+@asynccontextmanager
+async def _predispatch_plans_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, mode: str = "valid"
+) -> AsyncIterator[tuple[NativeMarketPlans, list[tuple[str, dict[str, str], int]]]]:
+    """Actual native constructors; only read transport/business inputs are DATA."""
+    from tests.unit.execution.test_reservations_handoff import HandoffSource  # noqa: PLC0415
+    from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
+    from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    from trader.execution.intake import IntentIntake  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources  # noqa: PLC0415
+
+    _publish_data(monkeypatch)
+    native_path = tmp_path / "native"
+    native_path.mkdir(mode=0o700)
+    with native_machine_risk(
+        native_path, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as current:
+        async with _native_parts(tmp_path / "market", current) as (capabilities, _clock):
+            bundle = capabilities._bundle
+            assert type(bundle.financial) is DurableRiskPublication
+            registry = capabilities._registry.source
+            assert type(registry) is NativeImageRegistry
+            settings = registry._settings
+            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+            risk = RiskEngine(
+                bundle.repository,
+                HandoffSource(current.world, bundle.repository),
+                release_sha256=RELEASE,
+            )
+            async with _predispatch_projection_data(
+                monkeypatch, settings, current.runtime, bundle.financial, key, mode=mode
+            ) as (projection, requests):
+                plans = NativeMarketPlans(
+                    settings,
+                    bundle,
+                    capabilities._source,
+                    capabilities._hub,
+                    scope=capabilities._scope,
+                    intake=IntentIntake(risk),
+                    capabilities=capabilities,
+                    guards=GuardSources(),
+                    terms=_terms(current.world.policy_of(current.world.intents[0])),
+                    projection=projection,
+                )
+                yield plans, requests
+
+
+def test_predispatch_original_reader_windows_results_and_registry_are_exact_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from hashlib import sha256  # noqa: PLC0415
+
+    from trader_domain.venue_models import VenueFill  # noqa: PLC0415
+
+    async def scenario() -> None:
+        async with _predispatch_plans_data(tmp_path, monkeypatch) as (plans, requests):
+            task = asyncio.current_task()
+            assert task is not None
+            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+            deadline = plans._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            reader = plans._private_dispatch_reader()
+            other = await reader.positions(key, deadline_ns=deadline)
+            captured = await plans._capture_dispatch_reads(key, task, deadline)
+            assert captured is not None
+            plans._check_dispatch_reads(captured)
+            assert captured.owner is plans
+            assert captured.task is task
+            assert captured.reader is reader
+            assert plans._dispatch_reads[task].context is captured
+            assert captured.positions.snapshot is not None
+            assert captured.position is captured.positions.snapshot[0]
+            assert captured.positions.outcome.data_trustworthy
+            assert captured.fills.outcome.data_trustworthy
+            assert captured.fills.snapshot == ()
+            assert requests[-1][1]["startTime"] == str(captured.cursor)
+            assert requests[-1][1]["endTime"] == str(captured.until)
+            assert all(call[2] == deadline for call in requests)
+            assert (
+                captured.positions_sha
+                == sha256(
+                    TypeAdapter(VenueResult[tuple[VenuePosition, ...]]).dump_json(
+                        captured.positions, warnings="error"
+                    )
+                ).hexdigest()
+            )
+            assert (
+                captured.fills_sha
+                == sha256(
+                    TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(
+                        captured.fills, warnings="error"
+                    )
+                ).hexdigest()
+            )
+            # The new operation consumes only its own exact result. Another
+            # still-current original receipt remains available to its owner.
+            assert reader.position_facts(other) is not None
+            assert plans._projection is not None
+            assert not plans._projection._native_attempts
+            assert not plans._projection._issued
+            clone = replace(captured)
+            with pytest.raises(RuntimeInputsUnavailableError, match="REGISTERED_READ_CONTEXT"):
+                plans._check_dispatch_reads(clone)
+            old = captured.positions
+            object.__setattr__(captured, "positions", VenueResult(old.outcome, old.snapshot))
+            with pytest.raises(RuntimeInputsUnavailableError, match="REGISTERED_READ_CONTEXT"):
+                plans._check_dispatch_reads(captured)
+            object.__setattr__(captured, "positions", old)
+            cursor = captured.cursor
+            object.__setattr__(captured, "cursor", cursor + 1)
+            with pytest.raises(RuntimeInputsUnavailableError, match="REGISTERED_READ_CONTEXT"):
+                plans._check_dispatch_reads(captured)
+            object.__setattr__(captured, "cursor", cursor)
+            plans._check_dispatch_reads(captured)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["missing", "duplicate", "malformed", "foreign", "fills-partial"])
+def test_predispatch_missing_duplicate_foreign_or_partial_reads_never_issue_context(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    async def scenario() -> None:
+        async with _predispatch_plans_data(tmp_path, monkeypatch, mode=mode) as (plans, calls):
+            task = asyncio.current_task()
+            assert task is not None
+            deadline = plans._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            actual = await plans._capture_dispatch_reads(
+                InstrumentKey(ContractVenue.USD_M, "BTCUSDT"), task, deadline
+            )
+            assert actual is None
+            assert task not in plans._dispatch_reads
+            assert len(calls) == (2 if mode == "fills-partial" else 1)
+
+    asyncio.run(scenario())
+
+
+def test_predispatch_context_is_not_donated_to_foreign_or_completed_task(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _predispatch_plans_data(tmp_path, monkeypatch) as (plans, _calls):
+
+            async def owner() -> _NativeDispatchReads:
+                task = asyncio.current_task()
+                assert task is not None
+                deadline = plans._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                value = await plans._capture_dispatch_reads(
+                    InstrumentKey(ContractVenue.USD_M, "BTCUSDT"), task, deadline
+                )
+                assert value is not None
+                plans._check_dispatch_reads(value)
+                return value
+
+            task = asyncio.create_task(owner())
+            value = await task
+            assert task.done()
+            assert task not in plans._dispatch_reads
+            with pytest.raises(RuntimeInputsUnavailableError, match="REGISTERED_READ_CONTEXT"):
+                plans._check_dispatch_reads(value)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["expired-position", "expired-fills"])
+def test_predispatch_original_deadline_after_each_private_await_never_issues_context(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    async def scenario() -> None:
+        async with _predispatch_plans_data(tmp_path, monkeypatch, mode=mode) as (plans, calls):
+            task = asyncio.current_task()
+            assert task is not None
+            # Deterministic ManualClock deadline is this test's subject, not a
+            # functional Writer wait or a claim about real kernel I/O timing.
+            deadline = plans._clock.monotonic_ns() + 1_000
+            actual = await plans._capture_dispatch_reads(
+                InstrumentKey(ContractVenue.USD_M, "BTCUSDT"), task, deadline
+            )
+            assert actual is None
+            assert task not in plans._dispatch_reads
+            assert len(calls) == (1 if mode == "expired-position" else 2)
+            assert all(call[2] == deadline for call in calls)
+
+    asyncio.run(scenario())

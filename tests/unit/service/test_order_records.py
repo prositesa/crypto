@@ -80,6 +80,7 @@ if TYPE_CHECKING:
 
     from trader.config.settings import Settings
     from trader.execution.engine import PlanInputs
+    from trader.risk.prepared import PreparedEntry
     from trader.store.connection import WriterConnection
     from trader.sys.service.oms_runtime import OmsRuntime
     from trader_domain.clock import Clock
@@ -604,22 +605,27 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
     from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
     from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
     from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+    from tests.unit.service.test_runtime_inputs import _predispatch_projection_data  # noqa: PLC0415
     from trader.marketdata.state import SourceClass  # noqa: PLC0415
     from trader.risk.inputs import GuardSources, OwnedInstruments, read_guard  # noqa: PLC0415
     from trader.store.repos.native import intent_copy  # noqa: PLC0415
     from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+    from trader_domain.exec_journal import DispatchRecord  # noqa: PLC0415
     from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
     from trader_domain.risk_records import plain_object  # noqa: PLC0415
     from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    from trader_domain.venue_models import VenuePosition  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
 
     _publish_data(monkeypatch)  # DATA file seam, explicitly not Root source custody.
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
-    with native_machine_risk(directory, requested_leverage=1) as baseline:
+    with native_machine_risk(
+        directory, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as baseline:
         # Choose the original legal LIMIT/IOC input before evaluation/approval.
         # Actual Binance capability evidence does not establish GTD support.
         intent_data = plain_object(intent_copy(baseline.world.intents[0]))
@@ -734,120 +740,225 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                 assert type(registry_source) is NativeImageRegistry
                 settings = registry_source._settings
                 actual_intake = IntentIntake(actual.engine)
-                plans = NativeMarketPlans(
-                    settings,
-                    bundle,
-                    source,
-                    hub,
-                    scope=capabilities._scope,
-                    intake=actual_intake,
-                    capabilities=capabilities,
-                    guards=GuardSources(
-                        live_ceilings=guard_data,
-                        live_facts=guard_data,
-                        live_leverage=StaticLeverage(
-                            {policy.guard_leverage.key: policy.guard_leverage}
+                async with _predispatch_projection_data(
+                    monkeypatch, settings, actual.runtime, financial, key
+                ) as (projection, read_calls):
+                    plans = NativeMarketPlans(
+                        settings,
+                        bundle,
+                        source,
+                        hub,
+                        scope=capabilities._scope,
+                        intake=actual_intake,
+                        capabilities=capabilities,
+                        guards=GuardSources(
+                            live_ceilings=guard_data,
+                            live_facts=guard_data,
+                            live_leverage=StaticLeverage(
+                                {policy.guard_leverage.key: policy.guard_leverage}
+                            ),
                         ),
-                    ),
-                    terms=_terms(policy),
-                )
-                async with compose_records(
-                    settings, actual, plans=plans, intake=actual_intake
-                ) as current:
-                    assert current.engine._plans is plans
-                    assert current.records._financial is bundle.financial
-                    held = actual_intake.latest(intent)
-                    assert held is not None
-                    assert held.answer is not None
-                    approved = held.answer.approval
-                    assert approved is not None
-                    assert plans._held_result(approved) is held
-                    assert plans._instruments.instrument(key) == native_spec
-                    assert actual.world.inputs.instrument(key) is native_spec
-                    view = hub.view.symbol(intent.symbol)
-                    assert view is not None
-                    assert view.mark is not None
-                    assert view.top is not None
-                    assert view.record.venue is intent.venue
-                    now = plans._corrected.now_utc_ns()
-                    assert now is not None
-                    assert now < approved.valid_until_utc_ns
-                    assert clock.monotonic_ns() < DEADLINE
-                    assert view.mark_received_mono_ns is not None
-                    assert view.top_received_mono_ns is not None
-                    assert (
-                        0
-                        <= clock.monotonic_ns() - view.mark_received_mono_ns
-                        <= (hub._policy.max_age_mark_ms * 1_000_000)
+                        terms=_terms(policy),
+                        projection=projection,
                     )
-                    top_age = (
-                        hub._policy.max_age_book_top_throttled_ms
-                        if view.top_throttled
-                        else hub._policy.max_age_book_top_ms
-                    )
-                    assert (
-                        0 <= clock.monotonic_ns() - view.top_received_mono_ns <= top_age * 1_000_000
-                    )
-                    capabilities._check_graph()
-                    selection = read_guard(
-                        approved.book,
-                        live_ceilings=plans._guards.live_ceilings,
-                        live_facts=plans._guards.live_facts,
-                        live_leverage=plans._guards.live_leverage,
-                        virtual_guard=None,
-                    ).select(now_utc_ns=now, max_age_ns=plans._terms.max_guard_age_ns)
-                    assert selection.guard is not None
-                    assert selection.entry_cap_bps(approved.family) is not None
-                    assert plans._held_result(approved) is held
-                    report = await current.engine.submit(intent, deadline_ns=DEADLINE)
-                    assert report.intent_id == intent.intent_id
-                    encoded = await asyncio.to_thread(
-                        current.records._machine._plan_origin_owned, current.key
-                    )
-                    # Enum-only refusal context; never dump financial/authority values.
-                    latest = actual_intake.latest(intent)
-                    verdict = (
-                        None if latest is None or latest.answer is None else latest.answer.verdict
-                    )
-                    assert encoded is not None, (
-                        report.status.value,
-                        None if report.code is None else report.code.value,
-                        None if verdict is None else verdict.decision.value,
-                        ()
-                        if verdict is None
-                        else tuple(code.value for code in verdict.reason_codes),
-                    )
-                    payload = loads_strict(encoded)
-                    assert isinstance(payload, dict)
-                    assert payload["format"] == "trader.native-plan-origin.v1"
-                    facts = TypeAdapter(PlanFacts).validate_json(payload["facts_json"], strict=True)
-                    approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
-                    approved.verify()
-                    assert facts.reference_price == original_reference
-                    assert facts.dispatch_key == current.key
-                    assert approved.intent_id == intent.intent_id
-                    assert facts.capabilities.scope == capabilities._scope
-                    task = asyncio.current_task()
-                    assert task not in plans._planned
-                    assert task not in plans._origins
-                    clock.advance_ns(1)
-                    hub._store.apply_mark(
-                        mark_event(
-                            tick(
-                                symbol=intent.symbol,
-                                event_ms=event_ms + 1,
-                                mark=original_reference + 1,
+                    async with compose_records(
+                        settings, actual, plans=plans, intake=actual_intake
+                    ) as current:
+                        assert current.engine._plans is plans
+                        assert current.records._financial is bundle.financial
+                        held = actual_intake.latest(intent)
+                        assert held is not None
+                        assert held.answer is not None
+                        approved = held.answer.approval
+                        assert approved is not None
+                        assert plans._held_result(approved) is held
+                        assert plans._instruments.instrument(key) == native_spec
+                        assert actual.world.inputs.instrument(key) is native_spec
+                        view = hub.view.symbol(intent.symbol)
+                        assert view is not None
+                        assert view.mark is not None
+                        assert view.top is not None
+                        assert view.record.venue is intent.venue
+                        now = plans._corrected.now_utc_ns()
+                        assert now is not None
+                        assert now < approved.valid_until_utc_ns
+                        assert clock.monotonic_ns() < DEADLINE
+                        assert view.mark_received_mono_ns is not None
+                        assert view.top_received_mono_ns is not None
+                        assert (
+                            0
+                            <= clock.monotonic_ns() - view.mark_received_mono_ns
+                            <= (hub._policy.max_age_mark_ms * 1_000_000)
+                        )
+                        top_age = (
+                            hub._policy.max_age_book_top_throttled_ms
+                            if view.top_throttled
+                            else hub._policy.max_age_book_top_ms
+                        )
+                        assert (
+                            0
+                            <= clock.monotonic_ns() - view.top_received_mono_ns
+                            <= top_age * 1_000_000
+                        )
+                        capabilities._check_graph()
+                        selection = read_guard(
+                            approved.book,
+                            live_ceilings=plans._guards.live_ceilings,
+                            live_facts=plans._guards.live_facts,
+                            live_leverage=plans._guards.live_leverage,
+                            virtual_guard=None,
+                        ).select(now_utc_ns=now, max_age_ns=plans._terms.max_guard_age_ns)
+                        assert selection.guard is not None
+                        assert selection.entry_cap_bps(approved.family) is not None
+                        assert plans._held_result(approved) is held
+                        original_stage = current.records._machine._stage_plan_origin
+
+                        def stage(
+                            token: object,
+                            prepared: PreparedEntry,
+                            record: DispatchRecord,
+                            order: OrderRecord,
+                            origin: bytes,
+                            *,
+                            retained_read_context: object | None = None,
+                        ) -> machine_module._PlanOrigin:
+                            # Complete genuine native frame, changing ONLY the
+                            # registered opaque reference. A DTO/shell is no issuer.
+                            with pytest.raises(
+                                machine_module.OrderMachineError,
+                                match="NATIVE_READ_CONTEXT_REQUIRED",
+                            ):
+                                original_stage(
+                                    token,
+                                    prepared,
+                                    record,
+                                    order,
+                                    origin,
+                                    retained_read_context=object(),
+                                )
+                            assert current.records._machine._plan_origin is None
+                            return original_stage(
+                                token,
+                                prepared,
+                                record,
+                                order,
+                                origin,
+                                retained_read_context=retained_read_context,
                             )
-                        ),
-                        receipt_at(clock),
-                        connection="fstream/market",
-                    )
-                    assert (
-                        await asyncio.to_thread(
+
+                        monkeypatch.setattr(current.records._machine, "_stage_plan_origin", stage)
+                        report = await current.engine.submit(intent, deadline_ns=DEADLINE)
+                        assert report.intent_id == intent.intent_id
+                        encoded = await asyncio.to_thread(
                             current.records._machine._plan_origin_owned, current.key
                         )
-                        == encoded
-                    )
+                        # Enum-only refusal context; never dump financial/authority values.
+                        latest = actual_intake.latest(intent)
+                        verdict = (
+                            None
+                            if latest is None or latest.answer is None
+                            else latest.answer.verdict
+                        )
+                        assert encoded is not None, (
+                            report.status.value,
+                            None if report.code is None else report.code.value,
+                            None if verdict is None else verdict.decision.value,
+                            ()
+                            if verdict is None
+                            else tuple(code.value for code in verdict.reason_codes),
+                        )
+                        payload = loads_strict(encoded)
+                        assert isinstance(payload, dict)
+                        assert payload["format"] == "trader.native-plan-origin.v2"
+                        facts = TypeAdapter(PlanFacts).validate_json(
+                            payload["facts_json"], strict=True
+                        )
+                        approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
+                        approved.verify()
+                        assert facts.reference_price == original_reference
+                        assert facts.dispatch_key == current.key
+                        assert approved.intent_id == intent.intent_id
+                        assert facts.capabilities.scope == capabilities._scope
+                        read_context = loads_strict(payload["read_context_json"].encode("ascii"))
+                        assert isinstance(read_context, dict)
+                        assert set(payload) == {
+                            "format",
+                            "approval_json",
+                            "spec_json",
+                            "facts_json",
+                            "request_json",
+                            "record_json",
+                            "read_context_json",
+                        }
+                        assert set(read_context) == {
+                            "format",
+                            "dispatch_key",
+                            "request_sha256",
+                            "boot_id",
+                            "position_json",
+                            "fills_cursor",
+                            "fills_until_ms",
+                            "pre_fill_ids",
+                            "position_received_mono_ns",
+                            "fills_received_mono_ns",
+                            "position_result_sha256",
+                            "fills_result_sha256",
+                        }
+                        assert read_context["dispatch_key"] == key_text(current.key)
+                        assert read_context["fills_cursor"] == read_calls[-1][1]["startTime"]
+                        assert read_context["fills_until_ms"] == int(read_calls[-1][1]["endTime"])
+                        assert read_context["pre_fill_ids"] == []
+                        persisted = await asyncio.to_thread(
+                            current.records._machine.read, current.key
+                        )
+                        assert persisted.fills_cursor == read_context["fills_cursor"]
+                        assert persisted.pre_dispatch_position == TypeAdapter(
+                            VenuePosition
+                        ).validate_json(read_context["position_json"], strict=True)
+                        assert current.records._machine._plan_origin is None
+                        assert not plans._dispatch_reads
+                        # Exact legacy six-field codec stays readable; it does not
+                        # retrofill any historical None baseline or grant custody.
+                        legacy = {
+                            key: value
+                            for key, value in payload.items()
+                            if key != "read_context_json"
+                        }
+                        legacy["format"] = "trader.native-plan-origin.v1"
+                        record = DispatchRecord.from_body(
+                            loads_strict(payload["record_json"].encode("ascii"))
+                        )
+                        encoded_legacy = canonical_bytes(legacy)
+                        assert (
+                            machine_module._validated_plan_origin(
+                                encoded_legacy, record, approved
+                            ).encode("ascii")
+                            == encoded_legacy
+                        )
+                        legacy_document = loads_strict(encoded_legacy)
+                        assert isinstance(legacy_document, dict)
+                        assert legacy_document["format"] == "trader.native-plan-origin.v1"
+                        task = asyncio.current_task()
+                        assert task not in plans._planned
+                        assert task not in plans._origins
+                        clock.advance_ns(1)
+                        hub._store.apply_mark(
+                            mark_event(
+                                tick(
+                                    symbol=intent.symbol,
+                                    event_ms=event_ms + 1,
+                                    mark=original_reference + 1,
+                                )
+                            ),
+                            receipt_at(clock),
+                            connection="fstream/market",
+                        )
+                        assert (
+                            await asyncio.to_thread(
+                                current.records._machine._plan_origin_owned, current.key
+                            )
+                            == encoded
+                        )
 
         asyncio.run(run())
 

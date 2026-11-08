@@ -2124,8 +2124,18 @@ _DEFAULT_POLICY: Final = ReconPolicy()
 
 
 class _Comparison:
-    def __init__(self, local: ReconLocalState, read: ReadSet, policy: ReconPolicy) -> None:
+    def __init__(
+        self,
+        local: ReconLocalState,
+        read: ReadSet,
+        policy: ReconPolicy,
+        order_evidence: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] | None = None,
+        algo_evidence: list[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]]
+        | None = None,
+    ) -> None:
         self.local, self.read, self.policy = (local, read, policy)
+        self.order_evidence = order_evidence
+        self.algo_evidence = algo_evidence
         self.verdicts: list[ReconVerdict] = []
         self.actions: list[RepairAction] = []
         self.blocked: set[InstrumentKey] = set()
@@ -2317,19 +2327,19 @@ def _compare_order(c: _Comparison, v: _ReadView, old: OrderRecord) -> None:
     else:
         raise ValueError("RECON_ORDER_READ_SOURCE")
     result = VenueResult(accepted_outcome, row)
-    updated, effects = apply_evidence(
-        old,
-        OrderEvidence(
-            EvidenceSource.QUERY,
-            v.scope,
-            old.key,
-            old.family,
-            old.client_id,
-            c.read.observed_mono_ns,
-            result=result,
-        ),
+    evidence = OrderEvidence(
+        EvidenceSource.QUERY,
+        v.scope,
+        old.key,
+        old.family,
+        old.client_id,
+        c.read.observed_mono_ns,
+        result=result,
     )
+    updated, effects = apply_evidence(old, evidence)
     c.order_updates.append(updated)
+    if c.order_evidence is not None:
+        c.order_evidence.append((old, updated, evidence))
     incident = any(e.kind.value == "INCIDENT" for e in effects)
     same = old.state == updated.state and old.cumulative_quantity == updated.cumulative_quantity
     kind = ReconKind.MATCH if same else ReconKind.DRIFT if v.stable else ReconKind.PENDING
@@ -2377,18 +2387,18 @@ def _compare_algo(c: _Comparison, v: _ReadView, old_algo: AlgoRecord) -> None:
         raise ValueError("RECON_FAMILY")
     if v.packet.algos is None:
         raise ValueError("RECON_ALGO_READ_SOURCE")
-    updated_algo, _effects_algo = apply_algo_evidence(
-        old_algo,
-        AlgoEvidence(
-            EvidenceSource.QUERY,
-            v.scope,
-            actual_algo.key,
-            old_algo.family,
-            old_algo.request.client_id,
-            c.read.observed_mono_ns,
-            result=VenueResult(v.packet.algos.result.outcome, actual_algo),
-        ),
+    evidence = AlgoEvidence(
+        EvidenceSource.QUERY,
+        v.scope,
+        actual_algo.key,
+        old_algo.family,
+        old_algo.request.client_id,
+        c.read.observed_mono_ns,
+        result=VenueResult(v.packet.algos.result.outcome, actual_algo),
     )
+    updated_algo, _effects_algo = apply_algo_evidence(old_algo, evidence)
+    if c.algo_evidence is not None:
+        c.algo_evidence.append((old_algo, updated_algo, evidence, _effects_algo))
     c.algo_updates.append(updated_algo)
     kind = ReconKind.MATCH if old_algo.state == updated_algo.state else ReconKind.PENDING
     if actual_algo.status is AlgoStatus.UNKNOWN:
@@ -3136,9 +3146,19 @@ def _comparison_result(c: _Comparison) -> ReconVerdicts:
 
 
 def compare(
-    local: ReconLocalState, read: ReadSet, policy: ReconPolicy = _DEFAULT_POLICY
+    local: ReconLocalState,
+    read: ReadSet,
+    policy: ReconPolicy = _DEFAULT_POLICY,
+    *,
+    order_evidence: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] | None = None,
+    algo_evidence: list[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]]
+    | None = None,
 ) -> ReconVerdicts:
     """D1..D16 exchange-truth proposals; no persistence, Risk call or dispatch."""
+    if order_evidence is not None and (type(order_evidence) is not list or order_evidence):
+        raise ValueError("RECON_EMPTY_ORDER_EVIDENCE_DATA_SINK_REQUIRED")
+    if algo_evidence is not None and (type(algo_evidence) is not list or algo_evidence):
+        raise ValueError("RECON_EMPTY_ALGO_EVIDENCE_DATA_SINK_REQUIRED")
     if (
         type(local) is not ReconLocalState
         or type(read) is not ReadSet
@@ -3153,7 +3173,7 @@ def compare(
         or local.previous_reads[-1].observed_mono_ns >= read.started_mono_ns
     ):
         raise ValueError("RECON_READ_ORDER")
-    c = _Comparison(local, read, policy)
+    c = _Comparison(local, read, policy, order_evidence, algo_evidence)
     for listing in sorted(SEGMENTS_OF[local.venue_id], key=lambda segment: segment.value):
         scope = VenueScope(book=local.book, venue_id=local.venue_id, segment=listing)
         packet = read.segment(scope)

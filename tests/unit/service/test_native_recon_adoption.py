@@ -3,20 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from threading import Event
+from decimal import Decimal
+from threading import Event, get_ident
 from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution import test_native_query_reconciliation as query_oms
 from tests.unit.execution.test_engine import START_MONO
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
-from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
+from tests.unit.execution.test_oms_fills import FillRig, event_copy, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.execution.test_ownership_supplier import _absence_codec_data
+from tests.unit.recon import test_compare as query_cases
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_order_records import commit_created, compose_records
 from tests.unit.store.test_order_machine import db_state, machine_rig, native_machine_risk
@@ -29,12 +33,14 @@ from trader.config.keys import (
 )
 from trader.recon.recon import Recon, ReconKeys
 from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.repos.base import Repository, RepositoryConflictError
+from trader.store.repos.base import Repository, RepositoryConflictError, outbox_pending
 from trader.store.repos.models import PositionRow
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
+    NativeQueryFillReception,
     NativeReconInventory,
     NativeReconRepository,
+    _query_reception_digest,
     decode_local_state,
     encode_local_state,
 )
@@ -45,7 +51,8 @@ from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeRea
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.exchange_models import OrderStatus
+from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.exec_ids import Ownership
 from trader_domain.exec_machine import EvidenceSource, OrderState, TradeAction, TradeCommandEvidence
 from trader_domain.exec_publication import (
     PreparedReconPublication,
@@ -61,6 +68,8 @@ from trader_domain.recon_model import (
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
+from trader_domain.venue_models import VenueFill as NativeVenueFillData
+from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -898,6 +907,379 @@ def test_native_fill_observation_retains_original_receive_time_across_duplicate_
         assert repeated == observation
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once(  # noqa: PLR0915 -- One actual SQL reception/abort/restart trace.
+    tmp_path: Path, *, complete: bool
+) -> None:
+    """Actual native SQL/OMS, explicitly synthetic reads, not an actual Source lease.
+
+    The original Query SQL receiver commits actual fills and notes; this tests
+    their downstream lineage, not account restoration or a protection dispatch.
+    """
+    with query_oms.query_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        quantity = current.record.quantity
+        assert quantity is not None
+        status = OrderStatus.FILLED if complete else OrderStatus.PARTIALLY_FILLED
+        prepared, fills = query_oms.prepare(
+            current, status, filled=quantity if complete else quantity / 2
+        )
+        receptions = prepared._receptions
+        assert len(receptions) == 1
+        receipt = receptions[0]
+        repository._record_query_receptions_owned(
+            current.record.scope.book, current.record.scope.venue_id, receptions
+        )
+        query_oms.commit(current, prepared)
+        financial = current.risk.durable.repository.financial_snapshot()
+        assert type(runtime.clock) is ManualClock
+        runtime.clock.advance_ns(1_000_000_000)
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        observation = repository._fill_observation_owned(current.record.key, digest)
+        assert observation.first_evidence.source is EvidenceSource.QUERY
+        assert observation.first_evidence.event is None
+        assert observation.first_received_mono_ns == receipt.received_mono_ns
+        assert observation.first_received_mono_ns < observation.first_evidence.observed_mono_ns
+        assert observation.first_reception_boot_id == current.machine.boot_id
+        assert observation.first_received_mono_ns < runtime.clock.monotonic_ns()
+        assert {row.trade_id for row in observation.fills} == {row.trade_id for row in fills}
+        assert db_state(current) == before
+        events = runtime.outbox.read(after=0, limit=100)
+        assert observation.association_event_id in {
+            event.payload.get("query_event_id")
+            for event in events
+            if "query_event_id" in event.payload
+        }
+        state = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert state is not None
+        rig = FillRig(
+            runtime, runtime.journal, current.oms, current.record, observation.order, state.ledger
+        )
+        one = fills[0]
+        duplicate_evidence = fill_evidence(
+            rig,
+            delta=one.quantity,
+            trade_id=one.trade_id,
+            observed=observation.first_evidence.observed_mono_ns,
+        )
+        assert duplicate_evidence.event is not None
+        duplicate_evidence = replace(
+            duplicate_evidence,
+            event=event_copy(
+                duplicate_evidence.event,
+                last_price=one.price,
+                commission=one.commission,
+                commission_asset=one.commission_asset,
+                realized_pnl=one.realized_pnl,
+                order_trade_time_ms=one.event_time_ms,
+            ),
+        )
+        assert (
+            NativeOmsPublication(current.oms, current.risk.durable)
+            .fill(current.record.key, observation.order, duplicate_evidence)
+            .duplicate
+        )
+        assert repository._fill_observation_owned(current.record.key, digest) == observation
+        assert db_state(current) == before
+        actual_writer = runtime.core_writer
+
+        def associations_pending(writer: WriterConnection) -> tuple[tuple[str, object], ...]:
+            return tuple(
+                AuditLog(writer, runtime.clock).rows_with_prefix("execution.native.trade.")
+            )
+
+        def associations() -> tuple[tuple[str, object], ...]:
+            return tuple(
+                actual_writer.call(
+                    associations_pending,
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+
+        failure = RuntimeError("DECLARED_QUERY_ASSOCIATION_ABORT_DATA")
+        assert associations() == ()
+
+        def abort_after_actual_append() -> None:
+            assert get_ident() == actual_writer._owner
+            writer = actual_writer._writer
+            assert writer is not None
+            if associations_pending(writer):
+                raise failure
+
+        with pytest.raises(RuntimeError) as caught:
+            repository._associate_trade_owned(
+                current.record.key, digest, abort_check=abort_after_actual_append
+            )
+        assert caught.value is failure
+        assert associations() == ()
+        assert db_state(current) == before
+        identity = repository._associate_trade_owned(
+            current.record.key, digest, abort_check=lambda: None
+        )
+        rows = associations()
+        assert len(rows) == 1
+        assert isinstance(rows[0][1], dict)
+        assert rows[0][1]["association_event_id"] == observation.association_event_id
+        after = db_state(current)
+        runtime.clock.advance_ns(1_000_000_000)
+        restarted = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        assert restarted._fill_observation_owned(current.record.key, digest) == observation
+        assert (
+            restarted._associate_trade_owned(current.record.key, digest, abort_check=lambda: None)
+            == identity
+        )
+        assert associations() == rows
+        assert db_state(current) == after
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "missing-original",
+        "foreign-boot",
+        "restamped",
+        "digest",
+        "effects",
+        "cause",
+        "missing-outbox",
+        "two-outboxes",
+    ],
+)
+def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data(  # noqa: C901, PLR0915 -- Preserve one real media fault through exact trigger custody and both causal refusal boundaries.
+    tmp_path: Path, damage: str
+) -> None:
+    """Break one causal edge, keeping the real native audit chain valid.
+
+    This deliberately adversarial SQL writer is not a Source issuer. A complete
+    looking audited fill/outbox cannot donate its own original reception.
+    """
+    import sqlite3  # noqa: PLC0415
+
+    from trader.store.repos.base import load_row  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+
+    with query_oms.query_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        actual_writer = runtime.core_writer
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        quantity = current.record.quantity
+        assert quantity is not None
+        prepared, _fills = query_oms.prepare(
+            current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2
+        )
+        if damage != "missing-original":
+            repository._record_query_receptions_owned(
+                current.record.scope.book, current.record.scope.venue_id, prepared._receptions
+            )
+        query_oms.commit(current, prepared)
+        native_record = runtime.journal.record(current.record.key)
+        assert native_record is not None
+        assert native_record.key == current.record.key
+
+        def corrupt_one_causal_edge(writer: WriterConnection) -> None:
+            if damage == "missing-original":
+                return
+            with writer.transaction():
+                audit = AuditLog(writer, runtime.clock)
+                original = writer.query(
+                    "SELECT audit_seq,trade_id FROM fill ORDER BY trade_id LIMIT 1"
+                )
+                assert len(original) == 1
+                original_sequence, trade_id = original[0]
+                assert type(original_sequence) is int
+                assert type(trade_id) is str
+                payload = audit.payload(original_sequence)
+                reception = payload["reception"]
+                assert isinstance(reception, dict)
+                if damage == "foreign-boot":
+                    reception["boot_id"] = "FOREIGN_DECLARED_BOOT_DATA"
+                elif damage == "restamped":
+                    reception["received_mono_ns"] = prepared.prepared.data.read.observed_mono_ns
+                elif damage == "digest":
+                    reception["result_sha256"] = "f" * 64
+                elif damage == "effects":
+                    payload["effects"] = []
+                elif damage == "cause":
+                    payload["query_event_id"] = "0" * 64
+                context = AuditContext("SYSTEM", "test.causal-negative", current.record.scope.book)
+                sequence = audit.append_pending(
+                    "OMS_QUERY_FILL_RECORDED", payload, context
+                ).sequence
+                schema = writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='fill_no_update'"
+                )
+                assert len(schema) == 1
+                definition = schema[0][0]
+                assert type(definition) is str
+                with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
+                    writer.execute(
+                        "UPDATE fill SET audit_seq=? WHERE trade_id=?", (sequence, trade_id)
+                    )
+                writer.execute("DROP TRIGGER fill_no_update")
+                try:
+                    result = writer.execute(
+                        "UPDATE fill SET audit_seq=? WHERE trade_id=?", (sequence, trade_id)
+                    )
+                finally:
+                    writer.execute(definition)
+                assert result.rowcount == 1
+                assert writer.query(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='fill_no_update'"
+                ) == [(definition,)]
+                if damage != "missing-outbox":
+                    outbox_pending(
+                        writer, runtime.clock, context, "ORDER_PARTIAL_FILL", payload, sequence
+                    )
+                if damage == "two-outboxes":
+                    outbox_pending(
+                        writer, runtime.clock, context, "ORDER_FILLED", payload, sequence
+                    )
+                audit.verify()
+
+        actual_writer.call(corrupt_one_causal_edge, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        expected = {
+            "missing-original": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "foreign-boot": "RECON_QUERY_FILL_FOREIGN_BOOT",
+            "restamped": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "digest": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+            "effects": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+            "cause": "RECON_QUERY_FILL_EVENT_CHANGED",
+            "missing-outbox": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+            "two-outboxes": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+        }[damage]
+        with pytest.raises(RepositoryConflictError) as composed:
+            repository._fill_observation_owned(
+                current.record.key, current.risk.durable.repository._digest
+            )
+        # The real supplier may detect this media-fault audit-pointer before
+        # the downstream primitive. That safe refusal is not its causal proof.
+        allowed = {expected}
+        if damage != "missing-original":
+            allowed.add("OWNERSHIP_QUERY_FILL_CAUSE_CHANGED")
+        assert str(composed.value) in allowed
+
+        def original_primitive(writer: WriterConnection) -> None:
+            assert get_ident() == actual_writer._owner
+            assert writer is actual_writer._writer
+            repository._check()
+            with writer.transaction():
+                keys = writer.query(
+                    "SELECT venue_id,venue,symbol,trade_id FROM fill ORDER BY trade_id LIMIT 1"
+                )
+                assert len(keys) == 1
+                physical = load_row(writer, FillRow, keys[0], runtime.clock)
+                assert physical is not None
+                with pytest.raises(RepositoryConflictError) as causal:
+                    repository._query_fill_reception_pending(writer, native_record, physical)
+                assert str(causal.value) == expected
+
+        actual_writer.call(original_primitive, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_original_source_early_reception_survives_discard_before_later_query_commit(  # noqa: PLR0915 -- One original Source capture/physical flush/retirement then actual SQL consumer trace.
+    tmp_path: Path,
+) -> None:
+    """Original Source capture/flush and SQL consumer, with synthetic native read DATA.
+
+    A bound real Source admits its original reception on its original task, then
+    retires that observation without any financial publication. A later genuine
+    OMS SQL transaction carries its own exact later reception. Neither metadata
+    path grants an actual full Source pass, exchange read or LIVE permission.
+    """
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with query_oms.query_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        source.bind_recon(recon, account, settings=settings)
+        repository = source._native
+        quantity = current.record.quantity
+        assert quantity is not None
+        early_prepared, fills = query_oms.prepare(
+            current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2
+        )
+        packet = early_prepared.prepared.data.read.segments[0]
+        assert packet.fills is not None
+        result = packet.fills.result
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> int:
+            await source.start(settings)
+            task = asyncio.current_task()
+            assert task is not None
+            recon._pass_task = cast("asyncio.Task[object]", task)
+            try:
+                reader = next(iter(recon._reads.values()))
+                receipt = source.capture_fills(reader, result)
+                flush = source._reception_flush_task
+                assert flush is not None
+                await asyncio.shield(flush)
+                assert receipt in source._reception_recorded
+                assert source._reception_pending == []
+                # This original observation is discarded. No capture_pass,
+                # financial transaction or account adoption was performed.
+                registered = tuple(item for item in source._reception_recorded if item is receipt)
+                assert len(registered) == 1
+                received = registered[0].received_mono_ns
+                assert current.risk.durable.repository.financial_snapshot() == financial
+                return received
+            finally:
+                recon._pass_task = None
+                await source.quiesce()
+                await opener.close()
+                await profile.close()
+
+        early_received = asyncio.run(scenario())
+        # The actual native metadata outlives its Source observer/service.
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        later, _ = query_oms.prepare(
+            current,
+            OrderStatus.PARTIALLY_FILLED,
+            filled=quantity / 2,
+            existing_fills=fills,
+        )
+        later_receipt = later._receptions[0]
+        assert early_received < later_receipt.received_mono_ns
+        repository._record_query_receptions_owned(
+            current.record.scope.book, current.record.scope.venue_id, later._receptions
+        )
+        query_oms.commit(current, later)
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        observation = repository._fill_observation_owned(current.record.key, digest)
+        assert observation.first_received_mono_ns == early_received
+        assert observation.first_received_mono_ns < later_receipt.received_mono_ns
+        assert observation.first_reception_boot_id == current.machine.boot_id
+        assert observation.first_evidence == later.prepared.data.orders[0].evidence
+        assert db_state(current) == before
 
 
 def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity(
@@ -1747,3 +2129,689 @@ def test_native_projection_capture_refuses_missing_actual_projection_without_con
             assert db_state(current) == before
         finally:
             source.close()
+
+
+@pytest.mark.parametrize("operation", ["capture", "snapshot"])
+def test_native_guard_census_refuses_missing_consumed_owner_instead_of_empty_work(
+    tmp_path: Path, operation: str
+) -> None:
+    """An actual observation-only Store is not an empty native Guard census."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        try:
+            assert source.local_state().orders == (current.initial,)
+            if operation == "capture":
+                with pytest.raises(NativeReconHeldError, match="RECON_ACTUAL_GUARD_OWNER_REQUIRED"):
+                    source._capture_guard_binding()
+            else:
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_ACTUAL_GUARD_CENSUS_UNAVAILABLE"
+                ):
+                    source._guard_work()
+            assert source._guard_binding is None
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
+@pytest.mark.parametrize("method", ["_capture_guard_binding", "_guard_work"])
+def test_native_guard_census_rejects_replaced_owner_method_before_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        invoked: list[None] = []
+
+        def donated_empty_census() -> tuple[()]:
+            invoked.append(None)
+            return ()
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source, method, donated_empty_census)
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                    source.local_state()
+            assert invoked == []
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+        finally:
+            source.close()
+
+
+def _early_query_reception_data(current: MachineRig) -> NativeQueryFillReception:
+    """Explicit untrusted fill DATA; no successful read/pass/financial act is issued."""
+    quantity = current.record.quantity
+    assert type(quantity) is Decimal
+    fill = NativeVenueFillData(
+        scope=current.record.scope,
+        key=current.record.instrument,
+        trade_id="early-reception-DATA",
+        order_id="early-reception-order-DATA",
+        client_id=current.record.client_id,
+        side=Side.BUY,
+        quantity=quantity,
+        price=Decimal(82760),
+        commission=None,
+        commission_asset=None,
+        realized_pnl=None,
+        event_time_ms=current.risk.runtime.clock.now_utc_ns() // 1_000_000,
+        ownership=Ownership.OWN,
+    )
+    return NativeQueryFillReception(
+        current.record.scope,
+        current.machine.boot_id,
+        current.risk.runtime.clock.monotonic_ns(),
+        "1" * 64,
+        (fill,),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "future-time", "foreign-boot", "bool-time", "foreign-book", "partial"]
+)
+def test_native_early_query_metadata_keeps_original_time_without_later_pass_authority(
+    tmp_path: Path, fault: str
+) -> None:
+    """Native FULL metadata mechanics; DATA cannot create fills or an adopted account."""
+    with machine_rig(tmp_path) as current:
+        runtime, scope = current.risk.runtime, current.record.scope
+        owner = runtime.intents.owner
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        reception = _early_query_reception_data(current)
+        assert type(runtime.clock) is ManualClock
+        runtime.clock.advance_ns(1_000_000_000)
+        later_pass_start = runtime.clock.monotonic_ns()
+        assert reception.received_mono_ns < later_pass_start
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        if fault == "future-time":
+            reception = replace(reception, received_mono_ns=later_pass_start + 1)
+        elif fault == "foreign-boot":
+            reception = replace(reception, boot_id="foreign-boot-DATA")
+        elif fault == "bool-time":
+            reception = replace(reception, received_mono_ns=True)
+        elif fault == "foreign-book":
+            reception = replace(
+                reception,
+                scope=VenueScope(
+                    book=RiskBook.PAPER, venue_id=scope.venue_id, segment=scope.segment
+                ),
+            )
+        batch: tuple[NativeQueryFillReception, ...] = (reception,)
+        if fault == "partial":
+            batch = (reception, replace(reception, received_mono_ns=later_pass_start + 1))
+        if fault != "none":
+            with pytest.raises(
+                RepositoryConflictError, match="RECON_NATIVE_QUERY_RECEPTION_CHANGED"
+            ):
+                repository._record_query_receptions_owned(scope.book, scope.venue_id, batch)
+            assert db_state(current) == before
+        else:
+            digest = repository._record_query_receptions_owned(scope.book, scope.venue_id, batch)
+            assert digest == _query_reception_digest(batch)
+            rows = owner.call(
+                lambda writer: tuple(
+                    (action, body)
+                    for action, body in AuditLog(writer, runtime.clock).rows_with_prefix(
+                        "reconciliation.native."
+                    )
+                    if action == "reconciliation.native.query-fill"
+                )
+            )
+            assert len(rows) == 1
+            assert rows[0][1]["received_mono_ns"] == reception.received_mono_ns
+            assert rows[0][1]["received_mono_ns"] != later_pass_start
+            assert rows[0][1]["boot_id"] == current.machine.boot_id
+            with pytest.raises(RepositoryConflictError, match="RECON_NATIVE_FILL_HISTORY_REQUIRED"):
+                repository._fill_observation_owned(
+                    current.record.key, current.risk.durable.repository._digest
+                )
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_source_cancelled_quiesce_observer_does_not_claim_physical_close(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        writer = runtime.intents.owner
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        digest = current.risk.durable.repository._digest
+        entered, release, reading = Event(), Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        def read() -> str:
+            reading.set()
+            source._native._inventory_owned(source._book, source._venue, digest)
+            return "native-read-complete"
+
+        async def scenario() -> None:
+            await source.start(settings)
+            jobs = source._owned_jobs
+            assert type(jobs) is RetainedJob
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(writer.call, hold)
+                closing: asyncio.Task[None] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    jobs.start(
+                        read,
+                        deadline_ns=runtime.clock.monotonic_ns()
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    )
+                    assert await asyncio.to_thread(reading.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    closing = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert jobs._reaping is not None
+                    assert not closing.done()
+                    closing.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await closing
+                    assert not jobs.physical_reaped
+                    assert not source._closed
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_NATIVE_SOURCE_REAP_REQUIRED"
+                    ):
+                        source.close()
+                finally:
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    await source.quiesce()
+
+                def actual_retirement() -> tuple[bool, bool, bool]:
+                    # Re-read all mutable state after the physical await.
+                    return jobs.physical_reaped, source._closed, jobs.pending
+
+                assert actual_retirement() == (True, True, False)
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert writer.call(lambda handle: handle.query("SELECT 1")) == [(1,)]
+
+
+def test_native_quiesce_waits_for_pass_retirement_not_supervisor_lifetime(  # noqa: PLR0915 -- Retain actual pass cancellation, independent supervisor and physical pool retirement together.
+    tmp_path: Path,
+) -> None:
+    """Cancel an actual admitted pass while retaining its real supervising task."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        writer = runtime.intents.owner
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        entered, release = Event(), Event()
+        before = db_state(current)
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        async def scenario() -> None:
+            await source.start(settings)
+            pass_retired, supervisor_release = asyncio.Event(), asyncio.Event()
+
+            async def supervisor() -> None:
+                try:
+                    await recon.full("OWNED_PASS_RETIREMENT_CONTROL", execute=False)
+                except asyncio.CancelledError:
+                    pass_retired.set()
+                await supervisor_release.wait()
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(writer.call, hold)
+                task: asyncio.Task[None] | None = None
+                closing: asyncio.Task[None] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    task = asyncio.create_task(supervisor())
+                    await asyncio.sleep(0)
+                    assert recon._pass_task is task
+                    assert source._pass_observer is task
+                    retirement = source._pass_retirement
+                    assert retirement is not None
+                    assert not retirement.done()
+                    closing = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+                    task.cancel()
+                    await asyncio.wait_for(pass_retired.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert retirement.done()
+                    assert not task.done()
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    await closing
+                    assert not task.done()
+                    assert source._owned_jobs is not None
+                    assert source._owned_jobs.physical_reaped
+                    assert source._closed
+                finally:
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    if task is not None:
+                        if recon._pass_task is task:
+                            task.cancel()
+                        supervisor_release.set()
+                        await task
+                    await source.quiesce()
+                    await opener.close()
+                    await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+
+
+@pytest.mark.parametrize("copied_observation", [False, True])
+def test_native_query_evidence_data_binds_the_actual_read_and_audited_dispatch(
+    tmp_path: Path, *, copied_observation: bool
+) -> None:
+    """Native SQL association plus declared QUERY DATA, never full-pass authority."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        before = db_state(current)
+
+        async def scenario() -> None:
+            await source.start(settings)
+            try:
+                local = await source.read_local_state()
+                assert local.orders == (current.initial,)
+                observed = native(
+                    current.initial, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000
+                ).result
+                assert type(observed) is VenueResult
+                assert observed.snapshot is not None
+                at = 20_000_000_000  # Explicit public QUERY DATA time, not native freshness.
+                packet = query_cases.packet(
+                    at,
+                    current.record.scope,
+                    orders=query_cases.capture((observed.snapshot,), current.record.scope, at),
+                )
+                read = query_cases.read(
+                    at,
+                    book=source._book,
+                    venue_id=source._venue,
+                    boot_id=source._boot_id,
+                    full=False,
+                    segments=(packet,),
+                )
+                verdicts = compare(local, read, recon._policy)
+                physical = source._physical_local
+                assert physical is not None
+                if copied_observation:
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_ACTUAL_QUERY_PASS_REQUIRED"
+                    ):
+                        source._query_orders(local, read, verdicts, replace(physical))
+                else:
+                    changes = source._query_orders(local, read, verdicts, physical)
+                    assert len(changes) == 1
+                    assert changes[0].key == current.record.key
+                    assert changes[0].before == current.initial
+                    assert changes[0].after == verdicts.order_updates[0]
+                    assert changes[0].evidence.result is not None
+                    assert changes[0].evidence.result.snapshot == observed.snapshot
+                    assert source._captured_pass is None
+                    assert account._held == {}
+            finally:
+                await source.quiesce()
+                await opener.close()
+                await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+
+
+@pytest.mark.parametrize("abort", [False, True])
+def test_native_full_marker_and_checkpoint_are_one_atomic_metadata_act(
+    tmp_path: Path, *, abort: bool
+) -> None:
+    """Actual FULL primitive mechanics; DATA hashes grant no Source/adoption authority."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=runtime.journal_timeout_ms
+        )
+        state = ReconLocalState(
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+            orders=(current.initial,),
+        )
+        digest = current.risk.durable.repository._digest
+        pass_digest = hashlib.sha256(encode_local_state(state)).hexdigest()
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        failure = RuntimeError("DECLARED_METADATA_ROLLBACK")
+
+        def write(writer: WriterConnection) -> int:
+            with writer.transaction():
+                repository._checkpoint_pending(writer, state, None)
+                sequence = repository._publication_marker_pending(
+                    writer, state.book, pass_digest, digest, digest
+                )
+                if abort:
+                    raise failure
+            return sequence
+
+        if abort:
+            with pytest.raises(RuntimeError) as caught:
+                runtime.intents.owner.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            assert caught.value is failure
+            assert db_state(current) == before
+        else:
+            sequence = runtime.intents.owner.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            payload = runtime.intents.owner.call(
+                lambda writer: AuditLog(writer, runtime.clock).payload(sequence),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            assert payload == {
+                "format": "trader.native-reconciliation-publication.v1",
+                "native_pass_sha256": pass_digest,
+                "financial_before_sha256": digest,
+                "financial_after_sha256": digest,
+                "position_absence_effects": [],
+            }
+            # The original strict ownership/history reader accepts the exact
+            # empty-reference marker; it is no proof of a remote flat account.
+            inventory = repository.inventory(state.book, state.venue_id, digest)
+            assert inventory.fills == ()
+            assert (
+                repository.checkpoint(state.book, state.venue_id, expected_audit=inventory.audit)
+                == state
+            )
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_full_marker_refuses_without_its_own_active_transaction(tmp_path: Path) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=runtime.journal_timeout_ms
+        )
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        with pytest.raises(
+            RepositoryConflictError, match="RECON_NATIVE_PUBLICATION_TRANSACTION_REQUIRED"
+        ):
+            runtime.intents.owner.call(
+                lambda writer: repository._publication_marker_pending(
+                    writer, current.record.scope.book, digest, digest, digest
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        assert db_state(current) == before
+
+
+def test_native_financial_predecessor_distinguishes_clock_shell_from_real_full_winner(
+    tmp_path: Path,
+) -> None:
+    """Actual SystemClock/Store; original state transition is declared financial DATA."""
+    from tests.unit.risk.test_durable_metadata_frame import (  # noqa: PLC0415
+        native_case,
+        restored_data,
+    )
+    from trader.risk.memory_store import StateEventsCommitted  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+
+    with native_case(tmp_path) as current:
+        repository = current.publication.repository
+        machine = OrderMachineRepository(
+            current.runtime.intents.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            settle_window_ns=0,
+        )
+        current.publication._store.bind_order_machine(machine)
+        current.runtime.journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.publication,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        initial, digest = repository._capture_published()
+        try:
+            asyncio.run(repository.clock_source().probe_once())
+            frame = source._financial_frame(initial, digest)
+            assert frame is not initial
+            assert frame.clock is not initial.clock
+            before = source._owned_corrected_clock.now_utc_ns()
+            actual = source.corrected_utc_ns()
+            after = source._owned_corrected_clock.now_utc_ns()
+            assert before is not None
+            assert actual is not None
+            assert after is not None
+            assert before <= actual <= after
+            repository.clock_source().invalidate()
+            assert source._financial_frame(initial, digest).clock is not frame.clock
+            assert source.corrected_utc_ns() is None
+            assert repository.financial_digest() == digest
+            assert isinstance(
+                repository.commit_state_events(restored_data(current, current.publication)),
+                StateEventsCommitted,
+            )
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_NATIVE_FINANCIAL_PREDECESSOR_CHANGED"
+            ):
+                source._financial_frame(initial, digest)
+        finally:
+            source.close()
+
+
+@pytest.mark.parametrize("changed", ["equal-instance", "foreign-controller"])
+def test_native_corrected_clock_refuses_replaced_owned_producer(
+    tmp_path: Path, changed: str
+) -> None:
+    from trader.risk.inputs import RepositoryClock  # noqa: PLC0415
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir(mode=0o700)
+    second.mkdir(mode=0o700)
+    with machine_rig(first) as current, machine_rig(second) as foreign:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        original = source._corrected_clock
+        controller = source._clock_source._repository
+        try:
+            if changed == "equal-instance":
+                source._corrected_clock = RepositoryClock(current.risk.durable.repository)
+            else:
+                source._clock_source._repository = foreign.risk.durable.repository
+            with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                source.corrected_utc_ns()
+        finally:
+            source._corrected_clock = original
+            source._clock_source._repository = controller
+            source.close()
+        assert db_state(current) == before
+
+
+def test_native_corrected_timestamp_alone_cannot_issue_a_pass_clock_cut(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        before = db_state(current)
+
+        async def scenario() -> None:
+            try:
+                value = source.corrected_utc_ns()
+                assert value is not None
+                assert source._last_clock_sample is None
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_ORIGINAL_NATIVE_CLOCK_CUT_REQUIRED"
+                ):
+                    source.capture_clock_cut(value)
+                assert source._captured_clock_cut is None
+                assert account._held == {}
+            finally:
+                source.close()
+                await opener.close()
+                await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+
+
+@pytest.mark.parametrize("damage", ["malformed-matching-earlier", "foreign-boot-earlier"])
+def test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance(
+    tmp_path: Path, damage: str
+) -> None:
+    """Original native recorder/OMS with synthetic reads, never a Source pass grant.
+
+    An additional hostile audited note uses an earlier captured DATA point. It
+    cannot donate a boot or bypass closed validation of every matching note.
+    """
+    with query_oms.query_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        quantity = current.record.quantity
+        assert quantity is not None
+        early, fills = query_oms.prepare(current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2)
+        early_receipt = early._receptions[0]
+        # Discard these earlier read DATA without recording or applying them.
+        later, later_fills = query_oms.prepare(
+            current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2, existing_fills=fills
+        )
+        current_receipt = later._receptions[0]
+        assert later_fills == fills
+        assert early_receipt.received_mono_ns < current_receipt.received_mono_ns
+        repository._record_query_receptions_owned(
+            current.record.scope.book, current.record.scope.venue_id, later._receptions
+        )
+
+        def hostile_note(writer: WriterConnection) -> None:
+            with writer.transaction():
+                rows = writer.query(
+                    "SELECT seq FROM audit_log WHERE action=? ORDER BY seq LIMIT 1",
+                    ("reconciliation.native.query-fill",),
+                )
+                assert len(rows) == 1
+                sequence = rows[0][0]
+                assert type(sequence) is int
+                audit = AuditLog(writer, runtime.clock)
+                original = audit.payload(sequence)
+                expected_fill = canonical_bytes(
+                    loads_strict(TypeAdapter(NativeVenueFillData).dump_json(early_receipt.fills[0]))
+                ).decode("ascii")
+                assert original["fill_json"] == expected_fill
+                assert original["received_mono_ns"] == current_receipt.received_mono_ns
+                body = dict(original)
+                body["received_mono_ns"] = early_receipt.received_mono_ns
+                body["result_sha256"] = early_receipt.result_sha256
+                if damage == "malformed-matching-earlier":
+                    body["unexpected"] = True
+                else:
+                    body["boot_id"] = "FOREIGN_DECLARED_EARLIER_BOOT_DATA"
+                audit.append_pending(
+                    "reconciliation.native.query-fill",
+                    body,
+                    AuditContext("SYSTEM", "test.hostile-earlier-data", current.record.scope.book),
+                )
+
+        runtime.core_writer.call(hostile_note, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        query_oms.commit(current, later)
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        digest = current.risk.durable.repository._digest
+        if damage == "malformed-matching-earlier":
+            with pytest.raises(
+                RepositoryConflictError, match=r"^RECON_QUERY_FILL_RECEPTION_CHANGED$"
+            ):
+                repository._fill_observation_owned(current.record.key, digest)
+        else:
+            observation = repository._fill_observation_owned(current.record.key, digest)
+            assert observation.first_received_mono_ns == current_receipt.received_mono_ns
+            assert observation.first_reception_boot_id == current.machine.boot_id
+            assert observation.first_evidence == later.prepared.data.orders[0].evidence
+            causes = {
+                event.payload["query_event_id"]
+                for event in runtime.outbox.read(after=0, limit=100)
+                if "query_event_id" in event.payload
+            }
+            assert observation.association_event_id in causes
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial

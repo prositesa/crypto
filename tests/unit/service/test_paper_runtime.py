@@ -1892,6 +1892,19 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
         asyncio.run(scenario())
 
 
+def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) -> None:
+    """Actual default500 path; no profiling, budget change, or reduced lifecycle oracle."""
+    settings = settings_at(tmp_path / "settings")
+    journal = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+    assert journal.default.value == 500
+    assert settings.get(journal) == journal.default.value
+    assert EXEC_REPORT_WAIT_MS.default.value == 8000
+    assert settings.get(EXEC_REPORT_WAIT_MS) == EXEC_REPORT_WAIT_MS.default.value
+    test_native_configuration_full_activation_and_same_task_source_read(
+        tmp_path, _diagnostic_settings=settings
+    )
+
+
 def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> None:
     """Diagnostic overhead is explicit; this cannot qualify performance or acceptance."""
     assert sys.getprofile() is None

@@ -1,0 +1,332 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_system_query_receiver.py:1:79
+    |
+    - """Actual original Engine/SYSTEM inventory; no invented Source FULL authority.
+    -
+    - The positive below reaches the native census through the original V2 issuer.
+    - It does not install a Cover, issue a Source context or close a trade. A complete
+    - Source SYSTEM/FULL positive and its physical cancellation controls remain open.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - import asyncio
+    - from typing import TYPE_CHECKING
+    -
+    - import pytest
+    -
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from tests.unit.service.test_system_startup_recovery import (
+    -     _native_system_actors,
+    -     _real_clock_risk,
+    -     _system_settings,
+    - )
+    - from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+    - from trader.store.audit_db import AuditLog
+    - from trader.store.journal_db import DbJournal, system_orders_for
+    - from trader.store.repos.recon_runtime import NativeReconRepository
+    - from trader_domain.exec_journal import JournalConflictError
+    - from trader_domain.exec_machine import OrderState
+    - from trader_domain.risk_intent import RiskBook
+    - from trader_domain.venues import VenueId
+    -
+    - if TYPE_CHECKING:
+    -     from pathlib import Path
+    -
+    -     from trader.store.connection import WriterConnection
+    -
+    -
+    - def test_actual_v2_system_order_is_in_the_original_owned_writer_census(tmp_path: Path) -> None:
+    -     """Real Engine issuance and original TX1/TX2 precede the same-turn read."""
+    -     with _real_clock_risk(tmp_path / "risk") as risk:
+    -         settings = _system_settings(tmp_path / "settings")
+    -
+    -         async def scenario() -> None:
+    -             async with issued_system_actors(settings, risk) as (actors, record):
+    -                 journal = actors.engine._journal
+    -                 assert type(journal) is DbJournal
+    -                 snapshots = system_orders_for(journal)
+    -                 assert snapshots is not None
+    -                 journal.reserve(record)
+    -                 assert journal.claim_sent(record)
+    -                 repository = NativeReconRepository(
+    -                     risk.runtime.intents,
+    -                     snapshots.machine,
+    -                     timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                 )
+    -                 digest = risk.durable.repository._digest
+    -
+    -                 def physical(writer: WriterConnection) -> tuple[object, ...]:
+    -                     assert writer is journal.owner._writer
+    -                     assert journal.owner.audit_connection_is_owned(writer)
+    -                     audit = AuditLog(writer, journal.clock)
+    -                     audit.verify()
+    -                     return (
+    -                         audit.head(),
+    -                         tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+    -                         tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+    -                         tuple(writer.query("SELECT * FROM order_machine ORDER BY dk")),
+    -                     )
+    -
+    -                 before = await asyncio.to_thread(
+    -                     journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    -                 )
+    -                 census = await asyncio.to_thread(
+    -                     repository._local_census_owned,
+    -                     RiskBook.LIVE,
+    -                     VenueId.BINANCE,
+    -                     digest,
+    -                     system_journal=journal,
+    -                 )
+    -                 assert census.inventory.machines == ()
+    -                 assert len(census.inventory.orders) == 1
+    -                 assert len(census.inventory.system_orders) == 1
+    -                 retained, order = census.inventory.system_orders[0]
+    -                 assert retained.body() == record.body()
+    -                 assert order is census.inventory.orders[0]
+    -                 assert order.state is OrderState.SENT
+    -                 assert order.client_id == record.client_id
+    -                 assert order.scope == record.scope
+    -                 assert order.key == record.instrument
+    -                 assert order.quantity == record.quantity
+    -                 assert census.inventory.audit == before[0]
+    -                 # Default None retains the old PRIMARY-only observation ABI.
+    -                 old = await asyncio.to_thread(
+    -                     repository._local_census_owned, RiskBook.LIVE, VenueId.BINANCE, digest
+    -                 )
+    -                 assert old.inventory.orders == ()
+    -                 assert old.inventory.machines == ()
+    -                 assert old.inventory.system_orders == ()
+    -                 assert (
+    -                     await asyncio.to_thread(
+    -                         journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    -                     )
+    -                     == before
+    -                 )
+    -                 assert risk.durable.repository._digest == digest
+    -                 assert actors.owner._system_unobserved == {}
+    -
+    -         asyncio.run(scenario())
+    -
+    -
+    - def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(
+    -     tmp_path: Path,
+    - ) -> None:
+    -     """A real legacy row is held; direct DATA never borrows the Engine issuer."""
+    -     with _real_clock_risk(tmp_path / "risk") as risk:
+    -         settings = _system_settings(tmp_path / "settings")
+    -
+    -         async def scenario() -> None:
+    -             async with _native_system_actors(settings, risk) as actors:
+    -                 journal = actors.engine._journal
+    -                 assert type(journal) is DbJournal
+    -                 snapshots = system_orders_for(journal)
+    -                 assert snapshots is not None
+    -                 record = system_record(actors.engine)
+    -                 await asyncio.to_thread(journal.reserve, record)
+    -                 repository = NativeReconRepository(
+    -                     risk.runtime.intents,
+    -                     snapshots.machine,
+    -                     timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                 )
+    -                 digest = risk.durable.repository._digest
+    -
+    -                 def physical(writer: WriterConnection) -> tuple[object, ...]:
+    -                     assert writer is journal.owner._writer
+    -                     assert journal.owner.audit_connection_is_owned(writer)
+    -                     audit = AuditLog(writer, journal.clock)
+    -                     audit.verify()
+    -                     return (
+    -                         audit.head(),
+    -                         tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+    -                         tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+    -                     )
+    -
+    -                 before = await asyncio.to_thread(
+    -                     journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    -                 )
+    -                 with pytest.raises(
+    -                     JournalConflictError, match=r"^SYSTEM_ORDER_ORIGINAL_SNAPSHOT_MISSING$"
+    -                 ):
+    -                     await asyncio.to_thread(
+    -                         repository._local_census_owned,
+    -                         RiskBook.LIVE,
+    -                         VenueId.BINANCE,
+    -                         digest,
+    -                         system_journal=journal,
+    -                     )
+    -                 assert (
+    -                     await asyncio.to_thread(
+    -                         journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    -                     )
+    -                     == before
+    -                 )
+    -                 assert risk.durable.repository._digest == digest
+    -
+    -         asyncio.run(scenario())
+1   + """Actual original Engine/SYSTEM inventory; no invented Source FULL authority.
+2   +
+3   + The positive below reaches the native census through the original V2 issuer.
+4   + It does not install a Cover, issue a Source context or close a trade. A complete
+5   + Source SYSTEM/FULL positive and its physical cancellation controls remain open.
+6   + """
+7   +
+8   + from __future__ import annotations
+9   +
+10  + import asyncio
+11  + from typing import TYPE_CHECKING
+12  +
+13  + import pytest
+14  +
+15  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+16  + from tests.unit.service.test_system_startup_recovery import (
+17  +     _native_system_actors,
+18  +     _real_clock_risk,
+19  +     _system_settings,
+20  + )
+21  + from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+22  + from trader.store.audit_db import AuditLog
+23  + from trader.store.journal_db import DbJournal, system_orders_for
+24  + from trader.store.repos.recon_runtime import NativeReconRepository
+25  + from trader_domain.exec_journal import JournalConflictError
+26  + from trader_domain.exec_machine import OrderState
+27  + from trader_domain.risk_intent import RiskBook
+28  + from trader_domain.venues import VenueId
+29  +
+30  + if TYPE_CHECKING:
+31  +     from pathlib import Path
+32  +
+33  +     from trader.store.connection import WriterConnection
+34  +
+35  +
+36  + def test_actual_v2_system_order_is_in_the_original_owned_writer_census(tmp_path: Path) -> None:
+37  +     """Real Engine issuance and original TX1/TX2 precede the same-turn read."""
+38  +     with _real_clock_risk(tmp_path / "risk") as risk:
+39  +         settings = _system_settings(tmp_path / "settings")
+40  +
+41  +         async def scenario() -> None:
+42  +             async with issued_system_actors(settings, risk) as (actors, record):
+43  +                 journal = actors.engine._journal
+44  +                 assert type(journal) is DbJournal
+45  +                 snapshots = system_orders_for(journal)
+46  +                 assert snapshots is not None
+47  +                 journal.reserve(record)
+48  +                 assert journal.claim_sent(record)
+49  +                 repository = NativeReconRepository(
+50  +                     risk.runtime.intents,
+51  +                     snapshots.machine,
+52  +                     timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+53  +                 )
+54  +                 digest = risk.durable.repository._digest
+55  +
+56  +                 def physical(writer: WriterConnection) -> tuple[object, ...]:
+57  +                     assert writer is journal.owner._writer
+58  +                     assert journal.owner.audit_connection_is_owned(writer)
+59  +                     audit = AuditLog(writer, journal.clock)
+60  +                     audit.verify()
+61  +                     return (
+62  +                         audit.head(),
+63  +                         tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+64  +                         tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+65  +                         tuple(writer.query("SELECT * FROM order_machine ORDER BY dk")),
+66  +                     )
+67  +
+68  +                 before = await asyncio.to_thread(
+69  +                     journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+70  +                 )
+71  +                 census = await asyncio.to_thread(
+72  +                     repository._local_census_owned,
+73  +                     RiskBook.LIVE,
+74  +                     VenueId.BINANCE,
+75  +                     digest,
+76  +                     system_journal=journal,
+77  +                 )
+78  +                 assert census.inventory.machines == ()
+79  +                 assert len(census.inventory.orders) == 1
+80  +                 assert len(census.inventory.system_orders) == 1
+81  +                 retained, order = census.inventory.system_orders[0]
+82  +                 assert retained.body() == record.body()
+83  +                 assert order is census.inventory.orders[0]
+84  +                 assert order.state is OrderState.SENT
+85  +                 assert order.client_id == record.client_id
+86  +                 assert order.scope == record.scope
+87  +                 assert order.key == record.instrument
+88  +                 assert order.quantity == record.quantity
+89  +                 assert census.inventory.audit == before[0]
+90  +                 # Default None retains the old PRIMARY-only observation ABI.
+91  +                 old = await asyncio.to_thread(
+92  +                     repository._local_census_owned, RiskBook.LIVE, VenueId.BINANCE, digest
+93  +                 )
+94  +                 assert old.inventory.orders == ()
+95  +                 assert old.inventory.machines == ()
+96  +                 assert old.inventory.system_orders == ()
+97  +                 assert (
+98  +                     await asyncio.to_thread(
+99  +                         journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+100 +                     )
+101 +                     == before
+102 +                 )
+103 +                 assert risk.durable.repository._digest == digest
+104 +                 assert actors.owner._system_unobserved == {}
+105 +
+106 +         asyncio.run(scenario())
+107 +
+108 +
+109 + def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(
+110 +     tmp_path: Path,
+111 + ) -> None:
+112 +     """A real legacy row is held; direct DATA never borrows the Engine issuer."""
+113 +     with _real_clock_risk(tmp_path / "risk") as risk:
+114 +         settings = _system_settings(tmp_path / "settings")
+115 +
+116 +         async def scenario() -> None:
+117 +             async with _native_system_actors(settings, risk) as actors:
+118 +                 journal = actors.engine._journal
+119 +                 assert type(journal) is DbJournal
+120 +                 snapshots = system_orders_for(journal)
+121 +                 assert snapshots is not None
+122 +                 record = system_record(actors.engine)
+123 +                 await asyncio.to_thread(journal.reserve, record)
+124 +                 repository = NativeReconRepository(
+125 +                     risk.runtime.intents,
+126 +                     snapshots.machine,
+127 +                     timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+128 +                 )
+129 +                 digest = risk.durable.repository._digest
+130 +
+131 +                 def physical(writer: WriterConnection) -> tuple[object, ...]:
+132 +                     assert writer is journal.owner._writer
+133 +                     assert journal.owner.audit_connection_is_owned(writer)
+134 +                     audit = AuditLog(writer, journal.clock)
+135 +                     audit.verify()
+136 +                     return (
+137 +                         audit.head(),
+138 +                         tuple(writer.query('SELECT * FROM "order" ORDER BY client_id')),
+139 +                         tuple(writer.query("SELECT * FROM dispatch ORDER BY dk")),
+140 +                     )
+141 +
+142 +                 before = await asyncio.to_thread(
+143 +                     journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+144 +                 )
+145 +                 with pytest.raises(
+146 +                     JournalConflictError, match=r"^SYSTEM_ORDER_ORIGINAL_SNAPSHOT_MISSING$"
+147 +                 ):
+148 +                     await asyncio.to_thread(
+149 +                         repository._local_census_owned,
+150 +                         RiskBook.LIVE,
+151 +                         VenueId.BINANCE,
+152 +                         digest,
+153 +                         system_journal=journal,
+154 +                     )
+155 +                 assert (
+156 +                     await asyncio.to_thread(
+157 +                         journal.owner.call, physical, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+158 +                     )
+159 +                     == before
+160 +                 )
+161 +                 assert risk.durable.repository._digest == digest
+162 +
+163 +         asyncio.run(scenario())
+    |
+
+1 file would be reformatted, 2 files already formatted

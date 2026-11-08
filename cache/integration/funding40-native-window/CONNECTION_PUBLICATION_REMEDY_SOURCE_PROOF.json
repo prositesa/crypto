@@ -1,0 +1,24 @@
+{
+  "parent": "11a16d715f2cfd0f792cb79c035083458080e847",
+  "grade": "SOURCE_PROVEN_NATIVE_UNRUN",
+  "claim_sha256": "387a1fe532c95d4ff5362c3d40ced7eaad49fa7afda33b6e3202662cd6848a3a",
+  "whole_original_supervisor_inverse_exact": true,
+  "exact_delta": "Move same original connection begin after existing synchronous ingest/watch; NEW exception branch original same-scope begin/abort/end; original complete/abort/end/reply branch unchanged",
+  "all_other_module_AST_exact": true,
+  "all_existing_funding_product_tests_bytes_exact": true,
+  "new_actual_controls": 4,
+  "all_funding_cases": 44,
+  "statics": "Ruff format/check+strictmypy2 GREEN after newtestcompound4style assertions split automatically; no payload/mathchange",
+  "native": "All44 UNRUN onnewcandidate; oldwire failures preserved",
+  "affected_regressions": [
+    "tests/unit/marketdata/test_owned_source_values.py",
+    "tests/unit/marketdata/test_supervisor_core.py",
+    "tests/unit/marketdata/test_supervisor_lifecycle.py",
+    "tests/unit/marketdata/test_supervisor_reconnect.py",
+    "tests/unit/marketdata/test_supervisor_rotation.py",
+    "tests/unit/marketdata/test_supervisor_watchdog.py",
+    "tests/hardening"
+  ],
+  "source_sha256": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44",
+  "new_test_sha256": "b8b5612ac12bb46b867b6a0cfc7f9dca6bd1a107bbbd6096f72c1829aead3705"
+}

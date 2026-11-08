@@ -1,0 +1,122 @@
+{
+  "status": "PREPARED_LITERAL_SOURCE_VALIDATED_NOT_DISPATCHED",
+  "owner": "E11 same149; Root coordinates official router wrapper/detached source snapshot",
+  "source": "b4315687b9ec3ea944dd32f3407f995905d37422",
+  "doc_only_carrier": "072c183a49f5fa7a269406ba866a7bbbc4476ab0",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+  "requested_label": "ROOT-FLAT22-B431-ARM",
+  "leg": "A",
+  "pytest_args": [
+    "-x",
+    "tests/unit/sim/test_native_allocation.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/service/test_native_paper_financial_source.py",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+    "tests/unit/store/test_native_paper_flat_root.py"
+  ],
+  "case_count": 22,
+  "tests": [
+    {
+      "path": "tests/unit/sim/test_native_allocation.py",
+      "sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb",
+      "cases": 8,
+      "selectors": [
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_native_flat_has_no_selected_leverage_or_posted_cash",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_partial_fill_fee_once_residual_pending_then_cancel_has_no_cash_credit",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_completed_partial_then_reductions_release_principal_without_charging_twice",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_native_allocation_survives_original_capture_restore_without_a_new_ledger",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_forged_native_allocation_data_cannot_post_without_a_valid_selection",
+          "cases": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_native_flat_pool.py",
+      "sha256": "37e3564d8e86dfa7e6c4190ddbd0df8f869057f08fa118523a639ef5c8fdbbf0",
+      "cases": 5,
+      "selectors": [
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_two_native_flat_symbols_share_one_seed_and_no_selected_or_posted_capital",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_legacy_state_wire_omits_native_fields_and_native_genesis_cannot_use_it",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_original_cash_kernel_refuses_unfunded_new_margin_or_pending_fee_buffer",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00",
+      "cases": 4,
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_foreign_actual_system_clock_refuses_before_any_core_read_or_paper_open",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "sha256": "d188f9ccda4b9ffda9952fb08a239f0972b2d981c296de4727f711f10f4d8a97",
+      "cases": 1,
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_native_paper_flat_root.py",
+      "sha256": "c93f664af20b89bff6859859a8999de3fd0e1f0158ae14dffdce07c6f7ff90e6",
+      "cases": 4,
+      "selectors": [
+        {
+          "selector": "tests/unit/store/test_native_paper_flat_root.py::test_native_policy_rejects_unissued_source_before_held_writer_callback",
+          "cases": 4
+        }
+      ]
+    }
+  ],
+  "source_proof_sha256": "0b5567d4a54265582bcb9018460ca057cb8bf4ae025391527a4f449676356f7e",
+  "pregate_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-fresh-startup-preflight-v1\\native-flat-pool-v1\\PG_NATIVE_FLAT_B431_RECEIPT.json",
+  "pregate_receipt_sha256": "d0e33bcc10203e5869a5a3a8242ef3b2119d641ccb0b21f832eb6f0f9f15ed39",
+  "literal_selectors": "Original frozen AST functions/decorators validated; reserved request absent; no collection/import used",
+  "initial_target": "13 original native-flat arithmetic/DATA cases first, then 9 actual Core/Writer/retained custody refusal cases",
+  "not_covered": "Healthy original funding/Source/GR1 positive or native ENTRY/default/full gate; remain OPEN. Ignored extra5 draft not included.",
+  "dispatch": "Root official run_with_receipt/router-pytest only; author launches nothing and leaves tracked source/tests frozen"
+}

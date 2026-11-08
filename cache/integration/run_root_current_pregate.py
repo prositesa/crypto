@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-R=Path('C:/Users/NSDAA/CRYPTO');W=Path(sys.argv[1]);Q=Path(sys.argv[2]);expected=sys.argv[3];label=sys.argv[4];Q.mkdir(parents=True,exist_ok=True);tool=R/'_wf/claude-85437152/pregate.py'
+R=Path('C:/Users/NSDAA/CRYPTO');W=Path(sys.argv[1]).resolve();Q=Path(sys.argv[2]).resolve();expected=sys.argv[3];label=sys.argv[4];Q.mkdir(parents=True,exist_ok=True);tool=R/'_wf/claude-85437152/pregate.py'
 def git(*args):return subprocess.check_output(['git',*args],cwd=W)
 def identity():
     index=git('ls-files','-s');return {'utc':datetime.datetime.now(datetime.UTC).isoformat(),'head':git('rev-parse','HEAD').decode().strip(),'tree':git('rev-parse','HEAD^{tree}').decode().strip(),'status':git('status','--porcelain').decode('utf-8').splitlines(),'tracked_count':len(index.splitlines()),'index_sha256':hashlib.sha256(index).hexdigest(),'merge_base':git('merge-base','HEAD','origin/main').decode().strip(),'tool_sha256':hashlib.sha256(tool.read_bytes()).hexdigest(),'plans':{f:hashlib.sha256((R/f).read_bytes()).hexdigest() for f in ['.cache/p5-design/PLAN.md','.cache/brain-design/PLAN.md']}}

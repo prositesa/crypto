@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 355, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 193, in main
+    status = git(wt, "status", "--porcelain")
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 32, in git
+    r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True)
+  File "C:\Python314\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '.claude\\worktrees\\p5-native-paper-funding', 'status', '--porcelain']' returned non-zero exit status 128.

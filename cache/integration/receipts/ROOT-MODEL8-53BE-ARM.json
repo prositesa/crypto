@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-close-model8-53be",
+ "label": "ROOT-MODEL8-53BE-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-MODEL8-53BE-ARM",
+  "--",
+  "-x",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+  "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[chain]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[missing_row]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[ledger_donation]",
+  "tests/unit/execution/test_native_trade_close.py::test_unverified_close_data_keeps_original_cover_and_owned_lock[foreign_context]",
+  "tests/unit/execution/test_native_trade_close.py::test_foreign_task_cannot_borrow_original_model_parent_or_release_its_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_copied_wrapper_and_partial_model_successor_do_not_retire_original_lock",
+  "tests/unit/execution/test_native_trade_close.py::test_same_original_reducing_fills_are_staged_before_original_flat_reconcile"
+ ],
+ "before": {
+  "utc": "2026-11-08T09:05:23Z",
+  "head": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+  "tree": "160a428a741df6ed630c0d69d35a462ac2dcd9eb",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "e35a34194239b2ad6c0dba2e6d5cb1910cc8ff457b4bc2075b0bb31d0d37bc7e"
+ },
+ "after": {
+  "utc": "2026-11-08T09:06:43Z",
+  "head": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+  "tree": "160a428a741df6ed630c0d69d35a462ac2dcd9eb",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "e35a34194239b2ad6c0dba2e6d5cb1910cc8ff457b4bc2075b0bb31d0d37bc7e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-MODEL8-53BE-ARM: router pytest-B: strict checks passed; pytest-B {'passed': 8}; .cache/linux-gate/ROOT-MODEL8-53BE-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

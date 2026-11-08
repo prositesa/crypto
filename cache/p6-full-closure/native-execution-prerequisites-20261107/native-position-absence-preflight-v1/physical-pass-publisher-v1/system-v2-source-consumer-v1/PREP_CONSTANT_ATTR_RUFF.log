@@ -1,0 +1,20 @@
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+    --> src\trader\sys\service\recon_runtime.py:3307:13
+     |
+3305 |             "_system_query_inventory_pending"
+3306 |         ) is not _SYSTEM_QUERY_INVENTORY_ORIGINAL or not native_method_matches(
+3307 |             getattr(native, "_system_query_inventory_pending"),
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3308 |             native,
+3309 |             _SYSTEM_QUERY_INVENTORY_ORIGINAL,
+     |
+help: Replace `getattr` with attribute access
+     |
+3306 |         ) is not _SYSTEM_QUERY_INVENTORY_ORIGINAL or not native_method_matches(
+     -             getattr(native, "_system_query_inventory_pending"),
+3307 +             native._system_query_inventory_pending,
+3308 |             native,
+     |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,25 @@
+{
+  "head": "e05887609c060030bf3e1147958f02121e3ec8e4",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding",
+    "ROOT-FUNDING-FENCE-DIAG3-E058-ARM",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "ROOT-FUNDING-FENCE-DIAG3-E058-ARM",
+    "--",
+    "-x",
+    "tests/unit/service/test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates"
+  ],
+  "grade": "DIAGNOSTIC_ONE_ORIGINAL_FAILED_CASE_ONLY_NOT_ACCEPTANCE",
+  "static_reuse": "Actual0f2 default169GREEN; ALLproduct/package/tool/plans exact; only original connection/fence diagnostics and platformlesson doc, current1 Ruff/format/mypyGREEN and literal/markerpreflight",
+  "original_scope": "Sameactualwire/setup/waits/rates/assertions, failurecontext enrichedwithactual public connection metadata only; no newsource/guard behavior",
+  "other_cases": "39UNRUN, notinvoked"
+}

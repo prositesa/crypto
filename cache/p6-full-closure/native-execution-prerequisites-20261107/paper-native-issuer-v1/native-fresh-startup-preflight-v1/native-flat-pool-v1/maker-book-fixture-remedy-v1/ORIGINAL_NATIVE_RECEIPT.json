@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-flat22-b431",
+ "label": "ROOT-FLAT22-B431-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FLAT22-B431-ARM",
+  "--",
+  "-x",
+  "tests/unit/sim/test_native_allocation.py",
+  "tests/unit/paper/test_native_flat_pool.py",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/store/test_native_paper_flat_root.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T09:11:10Z",
+  "head": "b4315687b9ec3ea944dd32f3407f995905d37422",
+  "tree": "91b42deb991d9f2d09ebf1f45e20287db0286672",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "286aaa69c54f4f1963bd637fee67f0e7ea709afba6643ea8e89a0bc089e0350e"
+ },
+ "after": {
+  "utc": "2026-11-08T09:12:41Z",
+  "head": "b4315687b9ec3ea944dd32f3407f995905d37422",
+  "tree": "91b42deb991d9f2d09ebf1f45e20287db0286672",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "286aaa69c54f4f1963bd637fee67f0e7ea709afba6643ea8e89a0bc089e0350e"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/sim/test_native_allocation.py::test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal",
+  "RED ROOT-FLAT22-B431-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 3}; .cache/linux-gate/ROOT-FLAT22-B431-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,17 @@
+{
+  "source": "e05887609c060030bf3e1147958f02121e3ec8e4",
+  "native_failure_receipt_sha256": "1d39b6c6042e8cb39fd3897f8905176758f090f7417b60dd371e70eb824fc5bb",
+  "raw_sha256": "ecf48052683eb1d04132c075fcbf2c00ddb1839f66a5e407c0083fe3b66bc678",
+  "observed": "fstream/market actualLIVEgeneration1 yet actualprivateCONNECTION(name) CLOSED/SOURCE_REPLACED/sequence645; publicconnectionOPENseq45; clock8usable",
+  "literal_cause": "Original _LinkRunner._read CONNECTION expectedroot begins before synchronous ingest; actual nestedINSTRUMENT publishes newRoot; parent remains oldRoot, strictCAS fails, abortclosesconnection. Recon independentreadonly agrees literal sourcechain.",
+  "owner": "Root01a187fc SAME PR162; P5 actual public market/funding producer prerequisite, no P6 rewrite",
+  "leased_files": [
+    "src/trader/marketdata/supervisor.py::_LinkRunner._read only",
+    "tests/unit/service/test_paper_funding.py",
+    "newtests/unit/marketdata/test_connection_publication_order.py",
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+  ],
+  "allowed": "Begin original CONNECTION publication only after actual synchronous ingest+watch succeeds; complete actualsameframe/currentconnection. On ingest/watch error retain original begin/abort/end closedcustody. No await added, no CAS/Rootrebase/copiedfacts/guardrelaxation/clockmathchange.",
+  "proof_required": "AllotheroldmoduleASTexact, originalfunction inverse for narrowly moved source operation, originalFULLwire healthy first +realerror closure and original supervisor/ownedsource affected regressions. No oldGREEN replaywithout affectedcause."
+}

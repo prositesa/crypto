@@ -1,0 +1,26 @@
+{
+  "bounded_scope": "MODEL only; not Source/private-reader/FULL/venue authority or phase acceptance",
+  "fixed8": {
+    "label": "ROOT-MODEL8-53BE-ARM",
+    "head": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-MODEL8-53BE-ARM.json",
+    "receipt_sha256": "031010723f7103a3b9a634ac4b5e75d34823fedbb03552bba0dc16f8f2456810",
+    "passed": 8,
+    "result_lines": [
+      "GREEN ROOT-MODEL8-53BE-ARM: router pytest-B: strict checks passed; pytest-B {'passed': 8}; .cache/linux-gate/ROOT-MODEL8-53BE-ARM/run-0001"
+    ]
+  },
+  "retained_original2": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-CLOSE-MODEL10-6e-ARM.json",
+    "sha256": "b8ccb350e8b61fec4ad97aa0ce3340237ce98bc8710066d0f82c25f7b8ea2daa",
+    "result_lines": [
+      "  - new pytest failed in leg B: tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover[group]",
+      "RED ROOT-CLOSE-MODEL10-6e-ARM: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 2}; .cache/linux-gate/ROOT-CLOSE-MODEL10-6e-ARM/run-0001"
+    ],
+    "scope": "neutral+single only; group failed before subject and remaining7 unexecuted; no new pass10 claim"
+  },
+  "distinct_model_total": 10,
+  "source_system_native24": "UNRUN; descriptor remedy source WIP; restart O2 OPEN"
+}

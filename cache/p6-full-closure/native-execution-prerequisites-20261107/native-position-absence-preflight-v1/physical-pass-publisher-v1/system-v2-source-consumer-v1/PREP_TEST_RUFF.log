@@ -1,0 +1,10 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_native_system_query_receiver.py:105:101
+    |
+105 | def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(tmp_path: Path) -> None:
+    |                                                                                                     ^
+106 |     """A real legacy row is held; direct DATA never borrows the Engine issuer."""
+107 |     with _real_clock_risk(tmp_path / "risk") as risk:
+    |
+
+Found 1 error.

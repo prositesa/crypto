@@ -1,0 +1,31 @@
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-paper-funding\tests\unit\service\test_paper_funding.py::test_actual_wire_pair_and_unrelated_updates
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-paper-funding
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collected 0 items / 1 error
+
+=================================== ERRORS ====================================
+__________ ERROR collecting tests/unit/service/test_paper_funding.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\p5-native-paper-funding\tests\unit\service\test_paper_funding.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\service\test_paper_funding.py:19: in <module>
+    from tests.unit.binance_read.rig import loopback_rig
+tests\unit\binance_read\rig.py:28: in <module>
+    from trader.admin.ctl.clock_service import BinanceClockBundle
+src\trader\admin\ctl\clock_service.py:46: in <module>
+    from trader.store.repos.risk_publication import RiskPublicationRepository
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/service/test_paper_funding.py
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 2.48s ===============================

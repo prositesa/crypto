@@ -1,0 +1,24 @@
+{
+  "status": "TEST_ONLY_FIXTURE_REMEDY_SOURCE_STATIC_ONLY_NATIVE_AFTER_UNRUN",
+  "base": "072c183a49f5fa7a269406ba866a7bbbc4476ab0",
+  "original_native_source": "b4315687b9ec3ea944dd32f3407f995905d37422",
+  "original_native": "3PASS/1FAIL/18UNRUN; cleanARM original payload retained",
+  "old_test_sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb",
+  "new_test_sha256": "dbd0b7e231c1af98deeb67bdd874bdb8a50ffd2e0641d06def26bb99380836fe",
+  "cause_sha256": "b9f9d75be0034a8255544dfba7fdcc1ed019edd35ee9fa0d2a4f168ce5281b22",
+  "whole_test_inverse": "EXACT after removing ONLY added bids98/qty100 keyword from exact failed frame call",
+  "product": "ENTIRE src tree byteexact b431 (git diff empty)",
+  "old_passes": "Original first3 cases/source/helpers/oracles unchanged, no replay",
+  "statics": "Ruff check/format --check/mypy exact changed wholemodule GREEN1, explicit MYPYPATH",
+  "next19_args": [
+    "-x",
+    "tests/unit/sim/test_native_allocation.py::test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal",
+    "tests/unit/sim/test_native_allocation.py::test_native_allocation_survives_original_capture_restore_without_a_new_ledger",
+    "tests/unit/sim/test_native_allocation.py::test_forged_native_allocation_data_cannot_post_without_a_valid_selection",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/service/test_native_paper_financial_source.py",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+    "tests/unit/store/test_native_paper_flat_root.py"
+  ],
+  "scope": "Failed rebate1 +18unrun only; no extra5draft, no source/healthyGR1/phase upgrade"
+}

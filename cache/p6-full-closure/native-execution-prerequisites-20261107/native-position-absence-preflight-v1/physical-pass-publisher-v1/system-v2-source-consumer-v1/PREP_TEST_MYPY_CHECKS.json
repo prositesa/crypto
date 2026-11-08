@@ -1,0 +1,26 @@
+{
+  "grade": "SOURCE_WIP_STATIC_ONLY_NATIVE_UNRUN",
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "name": "mypy",
+      "exit": 1,
+      "sha256": "79a3c1c76ebf7f84ab1cf406884b8e1869dcb4d6f35e6893ac26a2ba387d4637"
+    }
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "153e7a19f18e344b97f260b8034ef570d42b597eb3ca82c8bb380679cf964f29",
+    "src/trader/store/repos/recon_runtime.py": "10880985571f4015c35077795a0c41bc84732303d56671191be12f4ec7796211",
+    "tests/unit/service/test_native_system_query_receiver.py": "2a042400325971bdc7895506d22fc4cbbb8d57be7c588ddcec1cd82ebae6a644"
+  },
+  "earlier_preparation": "First two-file check Ruff12 and mypy5 were source preparation/format/local-variable reuse only; new test name linewrap prep preserved separately. No native/product failure inferred."
+}

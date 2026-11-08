@@ -1,0 +1,16 @@
+{
+  "grade": "SOURCE_WIP_STATIC_ONLY_NATIVE_UNRUN",
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 1,
+      "sha256": "5399f7c2b65d6ffb445efb0236c9c431d349bdbda5c4278832b77e6cb602be38"
+    }
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "b1f237571f02906cf41d94bccbfaf5fd0124e552068fc3f709b2ee46047255d3",
+    "src/trader/store/repos/recon_runtime.py": "10880985571f4015c35077795a0c41bc84732303d56671191be12f4ec7796211",
+    "tests/unit/service/test_native_system_query_receiver.py": "c1af4f6d6a0445f3de768713936356143ac3389e533f6fcea4f7848170e122a8"
+  },
+  "earlier_preparation": "First two-file check Ruff12 and mypy5 were source-preparation/format/local-variable reuse only, no native/product failure. Corrected before these meaningful current checks."
+}

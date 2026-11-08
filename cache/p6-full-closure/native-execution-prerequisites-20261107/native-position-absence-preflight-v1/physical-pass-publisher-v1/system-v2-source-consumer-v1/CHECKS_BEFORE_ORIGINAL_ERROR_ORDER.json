@@ -1,0 +1,31 @@
+{
+  "grade": "SOURCE_WIP_STATIC_ONLY_NATIVE_UNRUN",
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    {
+      "name": "imports",
+      "exit": 0,
+      "sha256": "af0cc358c0936c81b032be4a5f0945a76e5b2ac1bb31e8f1bc3976384f33897f"
+    }
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "153e7a19f18e344b97f260b8034ef570d42b597eb3ca82c8bb380679cf964f29",
+    "src/trader/store/repos/recon_runtime.py": "10880985571f4015c35077795a0c41bc84732303d56671191be12f4ec7796211",
+    "tests/unit/service/test_native_system_query_receiver.py": "3b91e2d4ab7d7149fda0828f0509ff30c2b277ab8bdaa71ed113b832b8f31316"
+  },
+  "earlier_preparation": "First source static Ruff12/mypy5 were source preparation/format/local-name reuse only; test wrap and heterogeneous-empty-tuple prep preserved separately. No native/product failure inferred."
+}

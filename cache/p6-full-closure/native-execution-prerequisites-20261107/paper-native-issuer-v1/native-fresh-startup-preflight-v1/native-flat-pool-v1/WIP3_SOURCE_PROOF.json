@@ -1,0 +1,248 @@
+{
+  "utc": "2026-11-08T08:54:29.783516+00:00",
+  "base": "7403be415c545797adbf71063901e4ee6bdb9306",
+  "status": "WIP3_SOURCE_STATIC_ONLY_NOT_READY_NOT_NATIVE",
+  "source_inverse": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "8b7b89693dc3ae48b759e00d2dcf0186bc67f0eb1a83d6abc13c8cf9fd64ad90",
+      "after_sha256": "ff2e06cd9781a55bcc5bede9f2bd4452ce1a2c9c520e8568550690107bace46c",
+      "old_methods_exact": 78,
+      "changed_original_nodes": [
+        "PaperVenue._genesis"
+      ],
+      "new_nodes": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "before_sha256": "dc7681336c01f4f9dc316167bab15892300e40794b1681ed42ea784a40c93197",
+      "after_sha256": "f360d0ac7d0cdf4a94d906b38daa9876352ff6fc52a378a2413f42b7ffa04687",
+      "old_methods_exact": 56,
+      "changed_original_nodes": [
+        "PaperRepository.__init__",
+        "PaperRepository.commit"
+      ],
+      "new_nodes": [
+        "_make_native_flat_declaration_factory",
+        "_native_flat_ports_canonical",
+        "_native_flat_source_ports"
+      ]
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "before_sha256": "3c84814658cbb61d674b573679ca2850f4300b3abe924f5431d984aa5784e3bf",
+      "after_sha256": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031",
+      "old_methods_exact": 28,
+      "changed_original_nodes": [],
+      "new_nodes": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "before_sha256": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028",
+      "after_sha256": "b3f76fe684e4afdbe5fb469959722780d5b15509bc6a3bdf4bdd4e02eaab1863",
+      "old_methods_exact": 17,
+      "changed_original_nodes": [
+        "NativePaperRuntime._retire",
+        "NativePaperRuntime.start"
+      ],
+      "new_nodes": []
+    }
+  ],
+  "old_tests_byte_exact": 12,
+  "old_nodes_exact": 270,
+  "old_profile_exception": "Original nodes exact; whole profile module exact accepted78 including new mixed-codec causal case, Root native31 qualifies that addition",
+  "profile31_exact_source": [
+    "src/trader/sys/service/paper_configuration.py",
+    "src/trader/sys/service/paper_profiles.py",
+    "tests/unit/service/test_paper_profiles.py"
+  ],
+  "profile31_receipt": "Root actual ARM31PASS clean8b50759; original490cRED1/29UNRUN historical",
+  "new_cases": [
+    {
+      "path": "tests/unit/sim/test_native_allocation.py",
+      "sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb",
+      "cases": 8,
+      "selectors": [
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_native_flat_has_no_selected_leverage_or_posted_cash",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_partial_fill_fee_once_residual_pending_then_cancel_has_no_cash_credit",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_completed_partial_then_reductions_release_principal_without_charging_twice",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_native_allocation_survives_original_capture_restore_without_a_new_ledger",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/sim/test_native_allocation.py::test_forged_native_allocation_data_cannot_post_without_a_valid_selection",
+          "cases": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_native_flat_pool.py",
+      "sha256": "37e3564d8e86dfa7e6c4190ddbd0df8f869057f08fa118523a639ef5c8fdbbf0",
+      "cases": 5,
+      "selectors": [
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_two_native_flat_symbols_share_one_seed_and_no_selected_or_posted_capital",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_legacy_state_wire_omits_native_fields_and_native_genesis_cannot_use_it",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_original_cash_kernel_refuses_unfunded_new_margin_or_pending_fee_buffer",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00",
+      "cases": 4,
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_foreign_actual_system_clock_refuses_before_any_core_read_or_paper_open",
+          "cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "sha256": "d188f9ccda4b9ffda9952fb08a239f0972b2d981c296de4727f711f10f4d8a97",
+      "cases": 1,
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_native_paper_flat_root.py",
+      "sha256": "c93f664af20b89bff6859859a8999de3fd0e1f0158ae14dffdce07c6f7ff90e6",
+      "cases": 4,
+      "selectors": [
+        {
+          "selector": "tests/unit/store/test_native_paper_flat_root.py::test_native_policy_rejects_unissued_source_before_held_writer_callback",
+          "cases": 4
+        }
+      ]
+    }
+  ],
+  "new_total": 22,
+  "new_native": "ALL22_UNRUN",
+  "statics": [
+    {
+      "label": "ruff",
+      "exit_code": 0
+    },
+    {
+      "label": "format",
+      "exit_code": 0
+    },
+    {
+      "label": "mypy",
+      "exit_code": 0
+    }
+  ],
+  "metadata_diagnostic": {
+    "scope": "EXACT_AST_METADATA_ONLY_NO_TARGET_IMPORT_NO_SQL_NO_NATIVE",
+    "source_sha256": "f360d0ac7d0cdf4a94d906b38daa9876352ff6fc52a378a2413f42b7ffa04687",
+    "gate_ast_sha256": "49e8a065bbaf16dbabbc98ede1afa44bdf912308c78b240ee16c8f79ec0229a0",
+    "original_cause_sha256": "ee7a948c301ca85b1fb540226b2870c25cf21b0255b20954302528a2b4e82bca",
+    "donated_callbacks": [],
+    "refusal": "PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED"
+  },
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "ff2e06cd9781a55bcc5bede9f2bd4452ce1a2c9c520e8568550690107bace46c"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "f360d0ac7d0cdf4a94d906b38daa9876352ff6fc52a378a2413f42b7ffa04687"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "b3f76fe684e4afdbe5fb469959722780d5b15509bc6a3bdf4bdd4e02eaab1863"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "01230da2b1f0119fc05fc30e7df2319291366c457f3cb13bc7f69647dfd40565"
+    },
+    {
+      "path": "tests/unit/sim/test_native_allocation.py",
+      "sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb"
+    },
+    {
+      "path": "tests/unit/paper/test_native_flat_pool.py",
+      "sha256": "37e3564d8e86dfa7e6c4190ddbd0df8f869057f08fa118523a639ef5c8fdbbf0"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "sha256": "d188f9ccda4b9ffda9952fb08a239f0972b2d981c296de4727f711f10f4d8a97"
+    },
+    {
+      "path": "tests/unit/store/test_native_paper_flat_root.py",
+      "sha256": "c93f664af20b89bff6859859a8999de3fd0e1f0158ae14dffdce07c6f7ff90e6"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "ac22515b06549e41e3a207320361a21d8f656b8e058b3e218c04e6989130bdfb"
+    }
+  ],
+  "lease": "ROOT_NATIVE_FLAT_SOURCE_LEASE.json aa7cfd221ca18dbf08423b80443807caf2888470339fccfaee1b07b3428f6f85 +helper extension14a5 +Root exact generation alias release",
+  "safety": [
+    "actual closed completed Source registry; finite canonical original capsule; no caller type/callback registration",
+    "same actual once-open Store/Paper/config/profile/Core generation/SystemClock",
+    "actual funding cut BEFORE original Runtime-owned Venue GENESIS transition",
+    "actual original Source Task -> same Writer read witness -> unchanged FULL/accounting -> post check outside FULL",
+    "same existing retained worker waits SAME runtime loop coroutine; observer cancellation never cancels physical work",
+    "legacy original math/booking/financial paths preserved; no CoreWriter wait inside Paper FULL"
+  ],
+  "open": [
+    "Root funding genuine fullwire clock positive is ACTUAL RED, owner measuring cause; no invented samples or healthy Source fixture",
+    "healthy fresh Source/GR1 positive and actual current/cancel/close/foreign-source/FULL controls must be authored on genuine facts",
+    "ENTRY/native actor-reservation-current conversion and final nativePaperClock composition remain Root owned HELD",
+    "new22 focused native/default PG/affected architecture/H1-H5 input qualification/integrated source review/whole gates/main merge/deploy/whole5/6"
+  ],
+  "preparation_failures": [
+    "initial Ruff style/unused/regex errors and mypy annotation/refinement errors retained in logs; no native launched or acceptance inferred",
+    "guarded apply_patch anchor mismatches wrote nothing and were corrected from exact current source",
+    "initial freeze stopped on known profile codec78 test addition relative490; corrected proof to qualify original nodes+accepted78 whole bytes, no source edit or false byte-exact13 claim"
+  ],
+  "sync": "normal6459 LOCK_HELD; no override/duplicate; shared inbox once NOTHING NEW, never ACK/seed"
+}

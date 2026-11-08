@@ -1,0 +1,18 @@
+{
+  "status": "MEASURED_NATIVE_FIXTURE_SETUP_CAUSE_NOT_PRODUCT_REBATE_FAILURE",
+  "native_source": "b4315687b9ec3ea944dd32f3407f995905d37422",
+  "receipt_sha256": "5d0500d62e8c444ce4c3509cb9f50a6f4ae527030ed4bb4106c88d149c3558a6",
+  "summary_sha256": "473110e05d16b17b315cb1f6943ba57e423d6a12462136658544b7bc78edad99",
+  "native": "3PASS/1FAIL/18UNRUN aarch64/Py3.14.8",
+  "actual_original_validator": "trader_domain.venue_core.MarketFrame.__post_init__ line106",
+  "core_sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+  "old_test_sha256": "3d0526c6e43b38e2c0d052e82b9054d263e93ec775013ee528ef3b7e994295fb",
+  "cause": "Second frame sets asks99 but retains genuine helper default bids99: locked book rejected before engine.observe or maker fill.",
+  "data_only_exact_predicate": {
+    "99/99_rejected": true,
+    "98/99_rejected": false,
+    "limitation": "No target import/execution, no native positive inferred"
+  },
+  "remedy": "ONLY second frame bids becomes98/quantity100. Keep original ask99/quantity1, maker request100, original commission/wallet/principal/duplicate assertions. No product changes.",
+  "next": "failed1+unrun18 ONLY on qualified frozen successor; preserve original3passed, no replay; extra5ignored draft excluded"
+}

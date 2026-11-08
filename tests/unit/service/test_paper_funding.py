@@ -216,6 +216,10 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                     assert type(source) is BinanceMarketSource
                     owner = NativePaperFunding(source, (BTC,))
                     try:
+                        # Install actual owned samples before market publications
+                        # compete with the original whole-root probe CAS.
+                        calibrated = await source._bundle.service.calibrate_adapter()
+                        assert calibrated.usable_for_signing
                         await runtime.hub.start()
                         runtime.hub.watch((BTC.symbol,))
                         deadline = clock.monotonic_ns() + int(exchange_peer.JOIN_S * NS_PER_S)
@@ -292,5 +296,32 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                             owner.validate(copy.copy(cut), max_age_ns=3 * NS_PER_S)
                     finally:
                         owner.close()
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("target", ["read", "transport"])
+def test_replaced_descriptor_is_refused_before_its_getter_runs(
+    monkeypatch: pytest.MonkeyPatch,
+    target: str,
+) -> None:
+    async def scenario() -> None:
+        async with actual_public_owner() as (_source, owner):
+            kind, name = {
+                "read": (ReadClient, "get_observed"),
+                "transport": (Httpx2Transport, "_collect"),
+            }[target]
+            callbacks: list[object] = []
+
+            def donated(instance: object) -> None:
+                callbacks.append(instance)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(kind, name, property(donated))
+                with pytest.raises(
+                    PaperFundingUnavailableError, match="PAPER_FUNDING_ORIGINAL_METHOD_CHANGED"
+                ):
+                    owner.capture(max_age_ns=NS_PER_S)
+                assert callbacks == []
 
     run_async(scenario())

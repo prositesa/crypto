@@ -78,9 +78,9 @@ def _methods(owner: object, kind: type, methods: tuple[tuple[str, object], ...])
     if type(owner) is not kind:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_KIND_REQUIRED")
     for name, original in methods:
-        actual = getattr(owner, name)
         if vars(kind).get(name) is not original:
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")
+        actual = getattr(owner, name)
         if type(original) is staticmethod:
             if actual is not original.__func__:
                 raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")

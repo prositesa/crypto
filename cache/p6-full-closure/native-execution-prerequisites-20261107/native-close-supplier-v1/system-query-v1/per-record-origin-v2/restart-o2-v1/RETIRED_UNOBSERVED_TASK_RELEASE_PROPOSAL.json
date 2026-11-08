@@ -1,0 +1,36 @@
+{
+  "scope": "READONLY source-anchored proposal; no cleanup implementation or native proof",
+  "source_checkpoint": "617f3c451",
+  "actual_retention": {
+    "path": "src/trader/sys/service/oms_runtime.py",
+    "producer": "_system_primitive stores the actual _NativeSystemCall in _system_unobserved on original observer failure; the call strongly retains its actual Task",
+    "consumers": "check_available and _capture_system_call refuse while that metadata remains; no current source clears this map",
+    "existing_reap": "_reap first joins actual _users lease futures, then every original owned RetainedJob/FinancialOwner, then awaits defining _SYSTEM_ORIGIN_REAP; clearing logical _system_origins currently does not release _system_unobserved"
+  },
+  "physical_witnesses": {
+    "src/trader/sys/service/retained_job.py::_reap": "finally awaits actual existing executor.shutdown(wait=True,cancel_futures=False), then sets its original _pool_reaped; observer exit alone is insufficient",
+    "src/trader/store/repos/system_orders.py::reap_origins": "actual defining Writer.run barrier checks same original owner/connection/thread and FULL, all captured effect work.done, then removes only captured physical entries; retained recovery reads require actual worker finished and are removed only after that same Writer barrier",
+    "src/trader/sys/service/oms_runtime.py::physical_reaped": "original closed owner AND all actual original pools/settlement reaped AND exact original snapshot identity AND no actual effect work/recovery reads"
+  },
+  "proposed_exact_nodes": [
+    "src/trader/sys/service/oms_runtime.py::AsyncOmsRuntime._reap",
+    "src/trader/sys/service/oms_runtime.py EOF defining original physical_reaped descriptor capture"
+  ],
+  "closed_call_order": [
+    "Keep original immediate closed withdrawal and actual user-future join unchanged. After those original user leases end, capture exact tuples (engine, actual call, actual call.task) from the original _system_unobserved map; no new calls may enter this closed owner.",
+    "Run every original pool/settlement reap unchanged, preserving every BaseException in original failures. Any failure keeps all captured unobserved metadata; no best-effort deletion.",
+    "Await the original defining _SYSTEM_ORIGIN_REAP on the exact original snapshot owner. ONLY its normal successful return is a barrier witness; no caller boolean, timeout, None DTO or task.done is a substitute.",
+    "In that successful-return branch, require failures empty, actual _users empty, same original snapshot identity, and original defining physical_reaped property slot unchanged BEFORE reading it. Call its captured original fget against this real owner, not a replaceable favourable property.",
+    "Remove ONLY each captured map entry whose engine/call/Task identities are still exact and whose original call.owner/engine/writer/Clock associations still match this closed actual owner/native Writer. Changed or new entries stay held. Do not clear or mutate rows, snapshots, failures, H1/financial state or any send/recovery guard.",
+    "Then retain original native.close and final failure propagation order. This releases completed observation references at ended lifetime only; it does not make the runtime available or erase durable UNKNOWN/SENT state. Original _closed remains true."
+  ],
+  "important_task_distinction": "Do not require the caller Task.done: a real initiating service Task may catch observer cancellation and close this component while the Task itself continues. The original owned lease future must have ended, and exact physical jobs/barrier must be reaped. Releasing one private completed-call reference is not cancelling or claiming death of its caller Task.",
+  "required_causal_controls": [
+    "Extend actual held-read observer-cancel control: while actual Writer return is held, assert exact _system_unobserved call.task and retained read/job are present; no Source/lifecycle availability or physical_reaped.",
+    "After releasing the original actual callback and successful original pool/Writer barrier, assert captured unobserved entry absent, actual read/effect registries empty, closed runtime still refuses new system use, original dispatch/audit unchanged for read-only cancellation.",
+    "Keep closed Runtime alive, drop ONLY test-owned strong references to actual child Task/read tuple/receipt, drain original done callbacks, then actual weakref+GC checkpoint proves no Runtime-held caller Task leak. No synthetic Task or fake pool/ack.",
+    "A real held/cancelled cleanup observer retains same _cleaning Task/metadata until original physical retirement. Changed original property descriptor must not execute a favourable getter or permit metadata release. Unknown/failed barrier keeps exact call/Task debt."
+  ],
+  "preserved_boundaries": "No clear-debt API, no broad catch relaxation, no current permission, no financial/replay/root/row changes, no new pool, no renewed horizon, no live-path metadata clearing, no Source156 or Store execution.py edits",
+  "native": "UNRUN; resources held by Claude; Root disposition required before this additional original lifecycle node is changed"
+}

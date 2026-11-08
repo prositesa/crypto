@@ -1,0 +1,372 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\store\repos\recon_runtime.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | from dataclasses import dataclass, replace
+10 | | from decimal import Decimal
+11 | | from hashlib import sha256
+12 | | from types import MethodType, ModuleType
+13 | | from typing import TYPE_CHECKING
+14 | |
+15 | | from pydantic import TypeAdapter
+16 | |
+17 | | from trader.store.repos import execution as _system_query_protocol
+18 | | from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+19 | | from trader.store.connection import WriterConnection
+20 | | from trader.store.journal_db import DbJournal, key_text, system_orders_for
+21 | | from trader.store.migrate import require_full
+22 | | from trader.store.repos.base import RepositoryConflictError, effect_hash, load_row
+23 | | from trader.store.repos.events import read_events
+24 | | from trader.store.repos.execution import (
+25 | |     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_CODE,
+26 | |     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_GLOBALS,
+27 | |     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL,
+28 | |     _NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE,
+29 | |     IntentRepository,
+30 | |     OwnershipSnapshot,
+31 | |     PositionAbsenceProof,
+32 | |     position_absence_proof,
+33 | | )
+34 | | from trader.store.repos.models import (
+35 | |     MAX_SQL_INT,
+36 | |     DispatchRow,
+37 | |     FillRow,
+38 | |     GuardJobRow,
+39 | |     OrderEventRow,
+40 | |     OrderMachineRow,
+41 | |     OrderRow,
+42 | |     PositionRow,
+43 | |     QuarantineRow,
+44 | |     TradeIntentRow,
+45 | | )
+46 | | from trader.store.repos.order_machine import OrderMachineRepository, decode_order
+47 | | from trader.store.repos.reconciliation import ReconciliationRepository
+48 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+49 | | from trader_domain.exchange_models import OrderKind
+50 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+51 | | from trader_domain.exec_journal import DispatchRecord, note_payload
+52 | | from trader_domain.exec_machine import (
+53 | |     AlgoEffect,
+54 | |     AlgoEngineEvidence,
+55 | |     AlgoEvidence,
+56 | |     AlgoRecord,
+57 | |     EvidenceSource,
+58 | |     OrderEvidence,
+59 | |     TradeAction,
+60 | |     TradeCommandEvidence,
+61 | |     TradeEffectKind,
+62 | |     TradeFillEvidence,
+63 | |     TradeReconcileEvidence,
+64 | |     TradeRecord,
+65 | |     TradeState,
+66 | |     trade_step,
+67 | | )
+68 | | from trader_domain.recon_model import ReadSet, ReconLocalState, ReconVerdicts, ReportIdentity
+69 | | from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
+70 | | from trader_domain.risk_records import JsonObject, content_hash, plain, plain_object
+71 | | from trader_domain.user_events import OrderEvent
+72 | | from trader_domain.venue_models import VenueFill, VenueOrder, VenueScope
+73 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+74 |
+75 |   _SHA256_HEX_LENGTH = 64
+   |
+help: Organize imports
+   |
+16 |
+   - from trader.store.repos import execution as _system_query_protocol
+17 | from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+18 | from trader.store.connection import WriterConnection
+19 | from trader.store.journal_db import DbJournal, key_text, system_orders_for
+20 | from trader.store.migrate import require_full
+21 + from trader.store.repos import execution as _system_query_protocol
+22 | from trader.store.repos.base import RepositoryConflictError, effect_hash, load_row
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+    --> src\trader\store\repos\recon_runtime.py:1915:48
+     |
+1913 |         return key
+1914 |
+1915 |     def _trade_fill_close_references_pending(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Derive actual fresh same-Writer references…
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1916 |         self,
+1917 |         writer: WriterConnection,
+     |
+help: Remove unused `noqa` directive
+     |
+1914 |
+     -     def _trade_fill_close_references_pending(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Derive actual fresh same-Writer references after original OMS effects, without a cloned query grammar.
+1915 +     def _trade_fill_close_references_pending(  # noqa: C901, PLR0912, PLR0915 -- Derive actual fresh same-Writer references after original OMS effects, without a cloned query grammar.
+1916 |         self,
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2036:101
+     |
+2034 |             physical_fill = load_row(writer, FillRow, fill_key, self._clock)
+2035 |             fill_links = writer.query(
+2036 |                 "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? AND symbol=? AND trade_id=?",
+     |                                                                                                     ^^
+2037 |                 fill_key,
+2038 |             )
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)
+    --> src\trader\store\repos\recon_runtime.py:3795:43
+     |
+3795 | def _native_trade_fill_close_data_bytes(  # noqa: C901, PLR0912, PLR0915 -- One closed B2 image/read/reference codec; the live reduc…
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3796 |     data: NativeTradeFillCloseData,
+3797 | ) -> bytes:
+     |
+help: Remove unused `noqa` directive
+     |
+3794 |
+     - def _native_trade_fill_close_data_bytes(  # noqa: C901, PLR0912, PLR0915 -- One closed B2 image/read/reference codec; the live reducer runs only in the original supplier.
+3795 + def _native_trade_fill_close_data_bytes(  # noqa: C901, PLR0912 -- One closed B2 image/read/reference codec; the live reducer runs only in the original supplier.
+3796 |     data: NativeTradeFillCloseData,
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4065:101
+     |
+4063 |             or physical.trade_ref != data.before.trade_id
+4064 |             or writer.query(
+4065 |                 "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? AND symbol=? AND trade_id=?",
+     |                                                                                                     ^^
+4066 |                 reference.fill_key,
+4067 |             )
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0912`, `PLR0915`)
+    --> src\trader\store\repos\recon_runtime.py:4443:45
+     |
+4443 | def _native_trade_fill_close_rows_pending(  # noqa: C901, PLR0912, PLR0915 -- Actual B2 audit/cover/outbox/reference and original hi…
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4444 |     writer: WriterConnection, audit: AuditLog, sequence: int, payload: JsonObject
+4445 | ) -> NativeTradeClosePending:
+     |
+help: Remove unused `noqa` directive
+     |
+4442 |
+     - def _native_trade_fill_close_rows_pending(  # noqa: C901, PLR0912, PLR0915 -- Actual B2 audit/cover/outbox/reference and original historical reducer checks share one closed row.
+4443 + def _native_trade_fill_close_rows_pending(  # noqa: C901 -- Actual B2 audit/cover/outbox/reference and original historical reducer checks share one closed row.
+4444 |     writer: WriterConnection, audit: AuditLog, sequence: int, payload: JsonObject
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\sys\service\recon_runtime.py:8:1
+    |
+  7 |   # ruff: noqa: SLF001 -- Fixed native owner/clock/lifecycle bindings, never caller authority.
+  8 | / from __future__ import annotations
+  9 | |
+ 10 | | import asyncio
+ 11 | | from concurrent.futures import ThreadPoolExecutor
+ 12 | | from dataclasses import dataclass, replace
+ 13 | | from decimal import Decimal
+ 14 | | from functools import partial
+ 15 | | from hashlib import sha256
+ 16 | | from threading import Lock, RLock, get_ident
+ 17 | | from typing import TYPE_CHECKING
+ 18 | | from weakref import WeakSet
+ 19 | |
+ 20 | | from pydantic import TypeAdapter
+ 21 | |
+ 22 | | from trader.adapters.base.sbox_verbs import SboxGateReader
+ 23 | | from trader.adapters.binance.recon_reads import BinanceReconReads
+ 24 | | from trader.config.keys import REGISTERED_KEYS
+ 25 | | from trader.config.settings import Settings
+ 26 | | from trader.execution.engine import ExecEngine
+ 27 | | from trader.execution.guard import Guard, GuardBatchCoordinator, GuardWorkSnapshot
+ 28 | | from trader.execution.oms import OMS, NativeReconPreparation
+ 29 | | from trader.execution.protection import (
+ 30 | |     _NATIVE_RECON_CLOSE_ORIGINAL_METHODS,
+ 31 | |     Cover,
+ 32 | |     ProtectionDesk,
+ 33 | |     TradeBinding,
+ 34 | |     _NativeAlgoTargetSteps,
+ 35 | |     _NativeReconAbsencePreparation,
+ 36 | |     _NativeReconAlgoChainPreparation,
+ 37 | |     _NativeReconAlgoGroupPreparation,
+ 38 | |     _NativeReconAlgoPreparation,
+ 39 | |     _NativeReconClosePreparation,
+ 40 | |     _NativeReconHeldCover,
+ 41 | |     system_envelope,
+ 42 | | )
+ 43 | | from trader.recon.recon import Recon, ReconKeys, _scoped_local
+ 44 | | from trader.recon.repairs import RepairExecutor
+ 45 | | from trader.risk.durable_repository import (
+ 46 | |     DurableRiskRepository,
+ 47 | |     _issue_native_recon_store,
+ 48 | |     native_method_matches,
+ 49 | | )
+ 50 | | from trader.risk.durable_state import body_digest
+ 51 | | from trader.risk.inputs import RepositoryClock
+ 52 | | from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
+ 53 | | from trader.risk.virtual_account import _owned_reading
+ 54 | | from trader.store.journal_db import DbJournal
+ 55 | | from trader.store.repos.execution import IntentRepository, PositionAbsenceProof
+ 56 | | from trader.store.repos.models import PositionRow
+ 57 | | from trader.store.repos.models import OrderRow
+ 58 | | from trader.store.repos.order_machine import OrderMachineRepository
+ 59 | | from trader.store.repos.recon_positions import NativeReportedPositions
+ 60 | | from trader.store.repos.recon_runtime import (
+ 61 | |     _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL,
+ 62 | |     _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS,
+ 63 | |     _SYSTEM_QUERY_INVENTORY_ORIGINAL,
+ 64 | |     NativeAlgoChainCheckpoint,
+ 65 | |     NativeAlgoCheckpoint,
+ 66 | |     NativeAlgoChildStep,
+ 67 | |     NativeAlgoGroupCheckpoint,
+ 68 | |     NativeAlgoPending,
+ 69 | |     NativeAlgoSourceRead,
+ 70 | |     NativeAlgoTargetChain,
+ 71 | |     NativeLocalCensus,
+ 72 | |     NativePositionAbsenceData,
+ 73 | |     NativeProtectionImage,
+ 74 | |     NativeProtectionSnapshot,
+ 75 | |     NativeQueryFillReception,
+ 76 | |     NativeReconInventory,
+ 77 | |     NativeReconRepository,
+ 78 | |     NativeTradeCloseData,
+ 79 | |     NativeTradeClosePending,
+ 80 | |     NativeTradeCloseSourceRead,
+ 81 | |     NativeTradeFillCloseData,
+ 82 | |     _native_trade_close_data_bytes,
+ 83 | |     _query_reception_digest,
+ 84 | |     encode_local_state,
+ 85 | | )
+ 86 | | from trader.store.repos.reconciliation import ReconciliationRepository
+ 87 | | from trader.store.runtime import ExecutionStoreRuntime
+ 88 | | from trader.store.writer_thread import WriterThread
+ 89 | | from trader.sys.service.entry_admission import NativeEntryAdmission, _NativeStartupFence
+ 90 | | from trader.sys.service.financial_owner import FinancialOwner
+ 91 | | from trader.sys.service.guard_group import GuardGroup
+ 92 | | from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
+ 93 | | from trader.sys.service.order_records import NativeOrderRecords
+ 94 | | from trader.sys.service.retained_job import RetainedJob
+ 95 | | from trader.sys.service.risk_wiring import DurableRiskPublication
+ 96 | | from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+ 97 | | from trader.sys.service.system_query import (
+ 98 | |     _NATIVE_SYSTEM_QUERY_ORIGINAL_METHODS,
+ 99 | |     _NATIVE_SYSTEM_QUERY_SNAPSHOTS,
+100 | |     NativeSystemQuery,
+101 | | )
+102 | | from trader.sys.venues.registry import RetainedAccountReader, VenueBundle, VenueRegistry
+103 | | from trader.sys.venues.start import ReconStartLane, VenueStart
+104 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+105 | | from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+106 | | from trader_domain.exchange_models import MarginType, OrderKind, Side
+107 | | from trader_domain.exec_ids import DispatchPurpose, Ownership
+108 | | from trader_domain.exec_journal import DispatchRecord
+109 | | from trader_domain.exec_machine import (
+110 | |     AlgoEffect,
+111 | |     AlgoEngineEvidence,
+112 | |     AlgoEvidence,
+113 | |     AlgoRecord,
+114 | |     AlgoState,
+115 | |     EvidenceSource,
+116 | |     OrderState,
+117 | |     PendingOp,
+118 | |     ProtectionEvidence,
+119 | |     ReadObservation,
+120 | |     TradeAction,
+121 | |     TradeCommandEvidence,
+122 | |     TradeFillEvidence,
+123 | |     TradeReconcileEvidence,
+124 | |     TradeRecord,
+125 | |     TradeState,
+126 | |     apply_algo_evidence,
+127 | |     trade_step,
+128 | | )
+129 | | from trader_domain.exec_plan import PlanFacts
+130 | | from trader_domain.exec_publication import PreparedReconPublication, ReconOrderData, _recon_bytes
+131 | | from trader_domain.recon_model import (
+132 | |     AccountProjection,
+133 | |     AccountProjectionFacts,
+134 | |     CapturedRead,
+135 | |     ClientBinding,
+136 | |     Quarantine,
+137 | |     ReadSet,
+138 | |     ReconLocalState,
+139 | |     ReconPolicy,
+140 | |     ReconVerdicts,
+141 | |     ReportIdentity,
+142 | |     build_account_state,
+143 | |     compare,
+144 | | )
+145 | | from trader_domain.risk_codes import RiskCode
+146 | | from trader_domain.risk_inputs import InstrumentRiskSpec
+147 | | from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
+148 | | from trader_domain.risk_replay import decode_decision_context
+149 | | from trader_domain.risk_verdict import ApprovedOrderIntent
+150 | | from trader_domain.venue_models import (
+151 | |     OrderRequest,
+152 | |     VenueAlgo,
+153 | |     VenueFill,
+154 | |     VenueOrder,
+155 | |     VenuePosition,
+156 | |     VenueResult,
+157 | |     VenueScope,
+158 | | )
+159 | | from trader_domain.venues import InstrumentKey, VenueId
+    | |_______________________________________________________^
+160 |
+161 |   if TYPE_CHECKING:
+    |
+help: Organize imports
+   |
+55 | from trader.store.repos.execution import IntentRepository, PositionAbsenceProof
+   - from trader.store.repos.models import PositionRow
+   - from trader.store.repos.models import OrderRow
+56 + from trader.store.repos.models import OrderRow, PositionRow
+57 | from trader.store.repos.order_machine import OrderMachineRepository
+   |
+
+complex-structure: `_capture_native_close_contexts` is too complex (13 > 12)
+    --> src\trader\sys\service\recon_runtime.py:2719:9
+     |
+2717 |         self._validate_native_system_query_captures(self._captured_pass)
+2718 |
+2719 |     def _capture_native_close_contexts(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2720 |         self,
+2721 |         observation: _NativeLocalObservation,
+     |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+    --> src\trader\sys\service\recon_runtime.py:2719:9
+     |
+2717 |         self._validate_native_system_query_captures(self._captured_pass)
+2718 |
+2719 |     def _capture_native_close_contexts(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2720 |         self,
+2721 |         observation: _NativeLocalObservation,
+     |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+unused-noqa: [*] Unused `noqa` directive (unused: `C901`, `PLR0913`, `PLR0915`)
+    --> src\trader\sys\service\recon_runtime.py:2879:46
+     |
+2877 |         return tuple(issued)
+2878 |
+2879 |     def _capture_native_system_trade_fills(  # noqa: C901, PLR0913, PLR0915 -- Actual current selected SYSTEM step, native beforeima…
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2880 |         self,
+2881 |         observation: _NativeLocalObservation,
+     |
+help: Remove unused `noqa` directive
+     |
+2878 |
+     -     def _capture_native_system_trade_fills(  # noqa: C901, PLR0913, PLR0915 -- Actual current selected SYSTEM step, native beforeimage and original private reception in one issuer.
+2879 +     def _capture_native_system_trade_fills(
+2880 |         self,
+     |
+
+Found 10 errors.
+[*] 6 fixable with the `--fix` option.

@@ -1,0 +1,25 @@
+{
+  "utc": "2026-11-08T10:48:01.638328+00:00",
+  "base": "90e0971a77003573e198b62c915b1ba32602a72a",
+  "owner": "E11/e11_takeover/win-naji SAME149",
+  "lease": "Root measured-cause release: ONLY original genuine risk fetch before Hub.start; actual metered RTT after read; no source/product/guard edits",
+  "actual": {
+    "current": null,
+    "historical": null,
+    "returned": {
+      "margin_asset": "USDT",
+      "quote_asset": "USDT",
+      "status_raw": "TRADING"
+    },
+    "returned_skipped_btc": false,
+    "risk_listing_fence": {
+      "cause": "RISK_LISTING_REFRESH",
+      "closed": true,
+      "sequence": 10
+    }
+  },
+  "cause": "Native parser returned valid BTC but no original owned row installed; private RISK_LISTING refresh fence remained closed during active Hub. Original complete can return STALE under strict original-root CAS, and read caller still returns parsed row.",
+  "binding_preflight_sha256": "118c55019be467a72ee35addeae2f2eba5f00979cb796591890e9469d157848e",
+  "retained": "All guards/CAS/deadlines/row fields/as_of timestamps/oracles and existing22/profile31 actual passes unchanged.",
+  "next": "Test-only actual initial read order; statics/inverse/currentPG then official ONE after Claude router release. HealthyGR1 remains OPEN."
+}

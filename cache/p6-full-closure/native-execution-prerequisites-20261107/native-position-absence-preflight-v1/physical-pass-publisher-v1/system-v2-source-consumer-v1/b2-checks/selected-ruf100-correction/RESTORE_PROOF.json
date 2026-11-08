@@ -1,0 +1,67 @@
+[
+  {
+    "path": "src/trader/store/repos/recon_runtime.py",
+    "restored_comments": 23,
+    "unresolved": [],
+    "failed_preparation_sha256": "8e9a984e575910bb551653b1222a8458ca2878c209bcf656cd2e258b99b4419d",
+    "whole_current_product_ast_exact_during_comment_restore": true
+  },
+  {
+    "path": "src/trader/sys/service/recon_runtime.py",
+    "restored_comments": 60,
+    "unresolved": [
+      {
+        "old_line": 1293,
+        "scope": [
+          "NativeLocalStateSource",
+          "checkpoint_protection"
+        ],
+        "code": "                raise TimeoutError(\"RECON_CHECKPOINT_DEADLINE_EXPIRED\")",
+        "comment": "# noqa: TRY301 -- All uncertain observer exits retain the same sticky debt.",
+        "matches": 2
+      },
+      {
+        "old_line": 1495,
+        "scope": [
+          "NativeLocalStateSource",
+          "quiesce"
+        ],
+        "code": "                except BaseException as error:",
+        "comment": "# noqa: BLE001 -- Preserve this failure while independently retiring the pool, then rethrow.",
+        "matches": 2
+      },
+      {
+        "old_line": 1514,
+        "scope": [
+          "NativeLocalStateSource",
+          "quiesce"
+        ],
+        "code": "                except BaseException as error:",
+        "comment": "# noqa: BLE001 -- Preserve original failure until every independent retirement was attempted.",
+        "matches": 2
+      },
+      {
+        "old_line": 4661,
+        "scope": [
+          "NativeLocalStateSource",
+          "_complete_native_algo_publication"
+        ],
+        "code": "                        raise NativeReconHeldError(\"RECON_ALGO_PREPARATION_TYPE_REQUIRED\")",
+        "comment": "# noqa: TRY301 -- A foreign stage cannot start partial installation.",
+        "matches": 4
+      },
+      {
+        "old_line": 4676,
+        "scope": [
+          "NativeLocalStateSource",
+          "_complete_native_algo_publication"
+        ],
+        "code": "                        raise NativeReconHeldError(\"RECON_ALGO_PREPARATION_TYPE_REQUIRED\")",
+        "comment": "# noqa: TRY301 -- A foreign preparation cannot mint an installed image.",
+        "matches": 4
+      }
+    ],
+    "failed_preparation_sha256": "e54e12824d88e63df050abde9b085abfdae78d2cd6495ff0365611e433074ea0",
+    "whole_current_product_ast_exact_during_comment_restore": true
+  }
+]

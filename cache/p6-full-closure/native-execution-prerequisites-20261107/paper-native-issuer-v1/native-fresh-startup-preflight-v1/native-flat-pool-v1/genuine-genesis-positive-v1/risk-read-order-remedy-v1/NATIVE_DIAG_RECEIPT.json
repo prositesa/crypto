@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-genesisdiag1-90e",
+ "label": "ROOT-GENESIS1-DIAG90E-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GENESIS1-DIAG90E-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:40:14Z",
+  "head": "90e0971a77003573e198b62c915b1ba32602a72a",
+  "tree": "128ea3ba2649888f82bf25900d353e7f64245806",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a8e926e28d981aba2ad693ff8b787b1f9de5165e807f5d1e209317cf220aadda"
+ },
+ "after": {
+  "utc": "2026-11-08T10:41:51Z",
+  "head": "90e0971a77003573e198b62c915b1ba32602a72a",
+  "tree": "128ea3ba2649888f82bf25900d353e7f64245806",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a8e926e28d981aba2ad693ff8b787b1f9de5165e807f5d1e209317cf220aadda"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "RED ROOT-GENESIS1-DIAG90E-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-GENESIS1-DIAG90E-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,23 @@
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\recon_runtime.py:2718:9
+     |
+2716 |         self._validate_native_system_query_captures(self._captured_pass)
+2717 |
+2718 |     def _capture_native_close_contexts(  # noqa: C901, PLR0913 -- Preserve original nil-fill path beside actual current SYSTEM recep…
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2719 |         self,
+2720 |         observation: _NativeLocalObservation,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\recon_runtime.py:2885:9
+     |
+2883 |         return tuple(issued)
+2884 |
+2885 |     def _capture_native_system_trade_fills(  # noqa: C901 -- Actual selected SYSTEM step, original reception and native beforeimage …
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2886 |         self,
+2887 |         observation: _NativeLocalObservation,
+     |
+
+Found 2 errors.

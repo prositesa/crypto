@@ -1,0 +1,18 @@
+{
+  "status": "MEASURED_TEST_INITIAL_READ_ORDER_REMEDY_SOURCE_STATIC_ONLY_NATIVE1_UNRUN",
+  "base": "90e0971a77003573e198b62c915b1ba32602a72a",
+  "claim": "7631895c9a3804df924c39933350d383149fca78",
+  "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "test_sha256": "33231d3929c235eeeaf1f35b1c82c9079baa1bc92962b557b516a89fa331639c",
+  "measured_original": "Actual ARM3.14.8 90e cleanRED1/0PASS: parserreturned BTC USDT/USDT/TRADING, notskipped; current+historical NULL, private RISK_LISTING fence CLOSED/RISK_LISTING_REFRESH/seq10. No GR1/Riskinit occurred.",
+  "cause": "Original read succeeds as DATA but original publication can return STALE when competing Hub publication replaces its captured wholeRoot; no owned row available under original current filter guard.",
+  "remedy": "Move EXACT SAME actual fetch_instrument_risk assignment before Hub.start, after original real calibration. Keep actual meteredRest.fetch_server_time in original position after Hub.start/watch, thus after riskread. Original Source binding already complete before actual runtimeyield.",
+  "inverse": "WHOLE module AST EXACT90e after moving ONLY that one original assignment back to its previous position. Comments only additionally changed. All original assertions/arguments/operational bodies/exception observer/cleanup byte-equivalent AST.",
+  "product": "ALLsrc byteexact90e/ba5. No filter/default/CAS/Source/clock/fee/math guard edits; original parsed as_of and HOST_UTC_UNMAPPED remain; actual current private closures still checked.",
+  "checks": "Ruff/check+format/mypy wholemodule1 GREEN; literal selector/reservedparam AST verified without target import/native",
+  "retained": "Original ba5RED and90e diagnosticRED preserved; original22distinctARM/profile31 passes retained/not replayed",
+  "lesson": "Existing initial whole-root probe/producer prerequisite and fixture-upstream rules apply. Parsed read success alone is not owned native publication; no new defect class/AGENTS number introduced.",
+  "open": "Actual post-ordering GENESIS1 UNRUN. Required foreignRuntime lifetime/currentness/cancel/source integratedreview/defaultproduction caller same order/financial ENTRY/fullphase remainOPEN. Root alone native/resource dispatch after Claude release.",
+  "diagnostic_receipt_sha256": "3b0f3bbeaec0a6f95b874f25083e4338e1455f9235fe7ee1d4c3758c190ca00d",
+  "diagnostic_raw_sha256": "310631271e6c00989ce223051ca03bd6eaa5fc469415ec7f374a0a48805e08be"
+}

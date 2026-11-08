@@ -1,0 +1,23 @@
+{
+  "scope": "SOURCE AST semantic input qualification only; no native/physical proof",
+  "original_physical_property_direct_inputs": [
+    "_acks",
+    "_claims",
+    "_closed",
+    "_original_system_snapshots",
+    "_reads",
+    "_settlement",
+    "_startup",
+    "_system_snapshots"
+  ],
+  "intervening_original_logical_field_writes": [
+    "_read_call",
+    "_system_call"
+  ],
+  "intervening_original_logical_maps_cleared": [
+    "_system_origins"
+  ],
+  "overlap": false,
+  "intervening_await": false,
+  "reason": "Computing defining original physical truth before original logical map clear cannot be changed by those disjoint synchronous field writes. Original native close/retire body/order retained; changed descriptor is explicit integrity failure."
+}

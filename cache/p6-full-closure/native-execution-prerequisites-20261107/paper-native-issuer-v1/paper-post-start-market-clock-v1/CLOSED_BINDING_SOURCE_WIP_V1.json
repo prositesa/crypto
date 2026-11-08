@@ -1,0 +1,85 @@
+{
+  "base": "a5e74db7b2002c55ec6dcc3fe19dcc03123b48d8",
+  "grade": "SOURCE_WIP_STATICS6_AND_IMPORT32_GREEN_NATIVE_ALL_UNRUN",
+  "original_function_inverses": {
+    "src/trader/sys/service/paper_clock.py": {
+      "only_changed_original_nodes": [
+        "NativePaperClockBundle.__init__",
+        "NativePaperClockBundle._check_runtime_methods",
+        "NativePaperClockBundle.require_current_metadata"
+      ],
+      "all_other_original_function_methods_exact": true,
+      "new_nodes": [
+        "_require_original_clock_class",
+        "native_paper_market_bundle_values",
+        "native_paper_market_owned_reader"
+      ],
+      "sha256": "5974ea5fcde963453524957281a0756d0b79a99c8d3d91b09b6d2c84c3d65a58"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "only_changed_original_nodes": [
+        "BinanceMarketSource.__init__",
+        "_native_bundle_values",
+        "_native_graph",
+        "_nq_root_context",
+        "build_binance_market_source"
+      ],
+      "all_other_original_function_methods_exact": true,
+      "new_nodes": [
+        "_nq_paper_bundle_current",
+        "_nq_paper_repository_original"
+      ],
+      "sha256": "f99424d98448506a5f301d1624d1391d8b4473296612d7ed999f8992e4fab33d"
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "only_changed_original_nodes": [
+        "NativePaperFunding.__init__",
+        "_check"
+      ],
+      "all_other_original_function_methods_exact": true,
+      "new_nodes": [
+        "_bundle_reader"
+      ],
+      "sha256": "1bb654adb31cd020bfdc610f7b8b2d23aa06ebbc3b0516f6b6130eebf7e21dfe"
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "only_changed_original_nodes": [],
+      "all_other_original_function_methods_exact": true,
+      "new_nodes": [
+        "BinanceMarketWiring.paper_runtime"
+      ],
+      "sha256": "c5982425a234037f60cb891088e36ff7db1970188ce5902e92ca7f2eb2c23640"
+    }
+  },
+  "old_clock_test16_bytes_exact": true,
+  "new_controls10": [
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_original_paper_market_borrows_same_clock_root_and_http_lifetime",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_closed_original_clock_cannot_reinitialize_its_market_lifetime",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_donated_clock_service_is_refused_before_its_original_property",
+      "cases": 1
+    }
+  ],
+  "new_binding_file_sha256": "9acde2c86dc0600af9b0d71e8fcb13c8c1a6c8e5be72d6bee21e9b51f8d614c1",
+  "actual_import32": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\paper-post-start-market-clock-v1\\CLOSED_BINDING_IMPORT_CHECKS_V1.json",
+  "prior_import_cycle_failure": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\paper-post-start-market-clock-v1\\FIRST_WIP_IMPORT_CHECKS.json",
+  "cyclic_prototype": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\paper-post-start-market-clock-v1\\cyclic-prototype-v1",
+  "authority": "ExistingclosedStorecapsuleprecedent: no Sysimport inAdmin/no classcallbackfactory args; exactcanonicalcompletedSys declaration identity/functionglobals/code/ctor/registry andcurrentweakinstance issuance checked before consumer calls. Annotationsonly structuralprotocol neverauthority.",
+  "clock": "Originalmeasurement/Root/history/loan/interruptalgorithms unchanged; completedconstructor23objectorigin fence +once-lifetimetombstone andclassslot-beforebinding. ActualHubreuse borrowsHTTP/Runtime/Store, ownsstream/hubonly.",
+  "tests_missing": "Capsuleearly/repeat/fake/foreignexport controls +genuineHTTPX2/WS/NativePAPER pairedpositive/continuousrefresh stilltoauthor. New10andaffectedold16allnativeUNRUN; old16from92 remainboundedhistorical, no requalificationclaim.",
+  "remaining": "CurrentdefaultPG/fullaffected/native/review/realENTRY/default/release/deploy/whole5/6OPEN"
+}

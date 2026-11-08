@@ -1,0 +1,114 @@
+{
+  "grade": "PROPOSED_EXACT_API_NO_PRODUCT_EDIT_NATIVE_UNRUN",
+  "base": "92b09edc6c2c15617a0c8f2e8e0d396aa0bdaef5",
+  "execution_eof_only": {
+    "function": "_validate_native_system_query_projection_pending",
+    "signature": "(writer: WriterConnection, audit: AuditLog, payload: JsonObject, row: OrderRow, sequence: int, prior: tuple[OrderRow, int, int]) -> None",
+    "payload_exact_keys": [
+      "table",
+      "key",
+      "after",
+      "effect_hash",
+      "before_hash"
+    ],
+    "prior": "Actual original captured before OrderRow, ownership.order_sequences entry, ownership.order_economic_sequences entry. The new Store receiver also checks the real original prior audit after-image/effect and native snapshot; DATA tuple shape alone is insufficient.",
+    "behavior": "Defining-module EOF freezes the finite original SYS helper/codec references in one immutable tuple. Each function entry retains (name, original FunctionType object, original __code__ object, original __globals__ dictionary identity). The adapter checks current defining globals/function/code/global identities against all these originals BEFORE invoking anything, then calls ONLY the frozen original _ownership_system_query_projection with these exact arguments. No grammar or reducer clone, no cache/transaction/pool/schema change, no returned native authority.",
+    "frozen_helpers": [
+      "_ownership_system_context",
+      "_ownership_system_outbox",
+      "_ownership_system_row_matches",
+      "_ownership_system_successor",
+      "_ownership_system_dispatch",
+      "_ownership_system_snapshot",
+      "_ownership_system_note",
+      "_ownership_system_fills",
+      "_ownership_system_dispatch_outcome",
+      "_ownership_system_query_projection",
+      "_ownership_system_not_sent_projection"
+    ],
+    "frozen_codecs": [
+      "_SYSTEM_OWNERSHIP_EVIDENCE",
+      "_SYSTEM_OWNERSHIP_FILL",
+      "_SYSTEM_OWNERSHIP_EFFECTS",
+      "_SYSTEM_OWNERSHIP_FORMATS (identity plus closed items)"
+    ],
+    "export": "_NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL plus its original code/global identity are captured in the defining module after definition. Store checks the defining module slot/function/code/global identities before calling this original function. The immutable capsule itself is retained by exact identity. No first-use capture/callback argument/ready boolean."
+  },
+  "source_issued_fill_context": {
+    "type": "_NativeSystemTradeFill (private frozen identity context; no caller construction authority)",
+    "fields": {
+      "source": "NativeLocalStateSource",
+      "task": "actual asyncio.Task",
+      "system_context": "actual _NativeSystemQueryContext in the captured pass",
+      "fill": "actual VenueFill member of its captured complete private packet",
+      "reception": "actual NativeQueryFillReception retained from original reader/result",
+      "before_row": "actual OrderRow from the original physical inventory",
+      "before_sequence": "actual captured original order sequence",
+      "before_economic_sequence": "actual captured original economic sequence"
+    },
+    "scope": "FRESH selected SYSTEM reducing fills only, with actual DispatchRecord/trade/Scope/family/opposite side/opaque order/CID/all-selected evidence joins; no new authority from this record.",
+    "ledger_quantity": "Explicit-flat B2 carries zero as a DATA expectation. Original supplier MUST apply real fill evidence once, require moved.open_quantity==0 and exact ledger equality, then run original reconcile once. Source never computes/assigns reduced_quantity or replays the live reducer.",
+    "fill_observation_time": "Minimum of the actual selected current-pass receipt timestamps, never event time or sampled now. This is a current observation, not a claimed first historical reception. Original TradeRecord first-fill/deadline/old fill identity fields remain under the original reducer."
+  },
+  "store_reference": {
+    "type": "NativeTradeFillReference (closed DATA only)",
+    "fields": {
+      "dispatch_key": "DispatchKey",
+      "fill_key": "tuple[str,str,str,str] (venue_id,segment,symbol,trade_id)",
+      "prior": "OrderRow",
+      "prior_sequence": "int",
+      "prior_economic_sequence": "int",
+      "event_sequence": "int",
+      "fill_sequence": "int",
+      "query_sequence": "int",
+      "reception_sequence": "int"
+    },
+    "derivation": "The actual Store receiver derives every sequence/key from real rows in the original Writer/FULL after the unchanged original OMS writes. Source never supplies authoritative audit sequences. All ints are strict non-bool SQL Count bounds.",
+    "derived_adjacent_joins": "Original validator authenticates QUERY snapshot at query_sequence+1, retained effects at +2, actual finite DISPATCH_EVIDENCE\u2192fresh fill*\u2192order sequence, every original paired outbox and CONDITIONAL dispatch outcome. No universal pair or invented terminal outcome.",
+    "source_note": "reception_sequence must name the original SYSTEM/reconciliation.query-reception action reconciliation.native.query-fill, exact eight-key reception payload matching the actual fill effect and current captured packet. It is legitimately recorded before the financial FULL; it is not asserted to be a write in that FULL.",
+    "fresh_interval": "Actual current QUERY event/fill/order/effects must occur after the captured native inventory audit head, before the close source metadata/A/B, and share the exact first subsequent native FULL marker with close source/B and financial roots. The earlier reception note is authenticated separately."
+  },
+  "store_b2": {
+    "type": "NativeTradeFillCloseData",
+    "fields": {
+      "previous": "NativeProtectionSnapshot",
+      "image": "NativeProtectionImage",
+      "before": "TradeRecord",
+      "after": "TradeRecord",
+      "fills": "TradeFillEvidence",
+      "evidence": "TradeReconcileEvidence",
+      "effects": "tuple[TradeEffectKind,...]",
+      "source": "NativeTradeCloseSourceRead",
+      "parent_algo_key": "str|None",
+      "references": "tuple[NativeTradeFillReference,...]"
+    },
+    "outer_action": "execution.native.trade_close.pending",
+    "outer_exact_keys": [
+      "format",
+      "data_json",
+      "source_audit_sequence",
+      "cover_audit_sequence",
+      "key"
+    ],
+    "format": "trader.native-trade-close-pending.v2",
+    "outbox": "PROTECTION_TRADE_CLOSE_PENDING retains the identical closed B2 payload and original effect debt",
+    "source_record": "Existing trader.native-trade-close-source.v1 unchanged (its original publication_json contains the actual read and selected query data).",
+    "codec": "Explicit closed fields/original TypeAdapter strict codecs/canonical Decimal lexemes; no generic asdict, new v1 field, custom serializer or reducer copy.",
+    "historical_reader": "Original nil-fill v1 branch byte/AST exact. New v2 branch authenticates actual original query protocol via the EOF adapter, physical fill/prior row/source receipt/ref/outbox and first-FULL joins, then independently replays original trade_step(before,fills) and trade_step(moved,evidence) for exact after/effects/image equality. This is historical causal validation, not a second live selected reduction.",
+    "installation": "Same real sorted Cover lock, original required held parent, independent Source completion Task, actual physical COMMIT receipt then ONE composed final-B install and ONE retirement. Parent ALGO effects remain debt; neutral lock never becomes an absence fact."
+  },
+  "genuine_closing_state": "Original Desk.emergency/_send_close/_record_close must produce and durably checkpoint CLOSING/UNKNOWN. Direct Engine submission plus an invented state is forbidden. A future test must use a truthful original post-TX2 observation-loss boundary that lets original dispatch/Desk handle uncertainty; no fake signed result/SystemReport or known-NOT_SENT relabel.",
+  "separate_historical_debt": "An old terminal SYSTEM fill from a PRIOR native FULL with no current selected step is NOT admitted by this fresh adapter. It stays explicitly held until a separate original prior-FULL/financial/read causal join is qualified. B2 fresh completion does not close that debt or default/whole Source/phase acceptance.",
+  "preserved": [
+    "schema",
+    "Domain/OMS/Protection algorithms",
+    "FULL5",
+    "B1",
+    "single/group/chain ALGO",
+    "STREAM unknown boot",
+    "RuntimeInputs",
+    "SafeBox"
+  ],
+  "native_status": "New healthy Source one queued/UNRUN; no author launch while Claude holds. Existing passed scopes are not replayed.",
+  "source_preparation_correction": "Original proposal ORDER anchor did not exist. Exact original source declares EVIDENCE/EFFECTS/FILL/FORMATS. Corrected before first product edit; old df51 packet retained. No new codec/capability or native failure."
+}

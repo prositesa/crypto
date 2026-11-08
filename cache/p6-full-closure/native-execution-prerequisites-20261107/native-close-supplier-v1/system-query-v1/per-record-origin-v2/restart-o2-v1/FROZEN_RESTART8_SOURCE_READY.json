@@ -1,0 +1,39 @@
+{
+  "head": "2b86241c37c6e2f934fb6c51f6fc3d15a0c748d9",
+  "clean": true,
+  "scope": "SOURCE/static only; actual original Engine producer failure unresolved, new8 native UNRUN, Claude resources HOLD",
+  "source_sha256": {
+    "src/trader/store/repos/system_orders.py": "be529bc360b0d2992a1b6f127566e27b24bd348dd79044d882f25b6f7af70f32",
+    "src/trader/store/journal_db.py": "92592a1d1f5f276cefb7c52b6371ccb2a2d57ae45c0d24d8b364a67cc1d24072",
+    "src/trader/sys/service/oms_runtime.py": "024555dae1e680bcd4a046f9ed5af2f6854cd4f1122a81716d25e1cad882ca9a",
+    "tests/unit/service/test_native_system_query.py": "e0cd696cb6b144529e1bf42a2d21687987efa7679ce6a5bf78c1963ac4445cd6"
+  },
+  "pg": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\restart-o2-v1\\PREGATE_2B862_RETIRED.log",
+    "sha256": "f57a5c2ea511a9d93fcf0e56b6a674e76a9e6795f02a1d7beed600a1d61bf8ba",
+    "exit_code": 0,
+    "affected_paths": 159
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_changed_original_reap_property_never_executes_getter_or_drops_actual_task",
+      "literal_cases": 1
+    }
+  ],
+  "literal_case_count": 8,
+  "review_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\restart-o2-v1\\RETIRED_TASK_SOURCE_PROOF.json",
+  "normal_physical_truth_order_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\restart-o2-v1\\REAP_PHYSICAL_TRUTH_ORDER_PROOF.json",
+  "native": "UNRUN/no dispatch by owner; not factory/phase acceptance"
+}

@@ -1,0 +1,9 @@
+base origin/main merge-base 3283c6056, HEAD 13c476a68, 479 changed files (459 .py)
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/rules/exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/test_exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  src\trader\sys\service\paper_financial_source.py:502: error: Argument 3 to "PaperMarket" has incompatible type "object"; expected "OwnedExchangeTime"  [arg-type]
+  src\trader\sys\service\paper_financial_source.py:503: error: Item "NativePaperMarketBundle" of "BinanceClockBundle | DurableBinanceClockBundle | NativePaperMarketBundle" has no attribute "_window"  [union-attr]
+  Found 2 errors in 1 file (checked 459 source files)

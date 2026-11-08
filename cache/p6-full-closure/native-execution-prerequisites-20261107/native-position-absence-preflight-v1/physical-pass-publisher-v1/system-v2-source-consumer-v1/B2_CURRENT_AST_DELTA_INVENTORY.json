@@ -1,0 +1,29 @@
+{
+  "src/trader/store/repos/execution.py": {
+    "old_function_count": 32,
+    "changed_old_functions": [],
+    "sha256": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33"
+  },
+  "src/trader/store/repos/recon_runtime.py": {
+    "old_function_count": 67,
+    "changed_old_functions": [
+      "_native_trade_close_pending_rows"
+    ],
+    "sha256": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7"
+  },
+  "src/trader/sys/service/recon_runtime.py": {
+    "old_function_count": 96,
+    "changed_old_functions": [
+      "NativeLocalStateSource.capture_pass",
+      "NativeLocalStateSource._capture_native_close_contexts",
+      "NativeLocalStateSource._validate_native_close_captures",
+      "NativeLocalStateSource._validate_native_close_context",
+      "NativeLocalStateSource._validate_native_close_commit",
+      "NativeLocalStateSource._prepare_native_close_data",
+      "NativeLocalStateSource._check_native_system_query",
+      "NativeLocalStateSource._publish_full_owned",
+      "NativeLocalStateSource._prepare_native_algo_batch"
+    ],
+    "sha256": "f5f90b9eeec4c101ba7bf73f669634b874f8fd8fcb48282851364ebc3506429d"
+  }
+}

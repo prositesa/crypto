@@ -1,0 +1,143 @@
+complex-structure: `_trade_fill_close_references_pending` is too complex (24 > 12)
+    --> src\trader\store\repos\recon_runtime.py:1915:9
+     |
+1913 |         return key
+1914 |
+1915 |     def _trade_fill_close_references_pending(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1916 |         self,
+1917 |         writer: WriterConnection,
+     |
+
+too-many-branches: Too many branches (23 > 12)
+    --> src\trader\store\repos\recon_runtime.py:1915:9
+     |
+1913 |         return key
+1914 |
+1915 |     def _trade_fill_close_references_pending(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1916 |         self,
+1917 |         writer: WriterConnection,
+     |
+
+too-many-statements: Too many statements (88 > 50)
+    --> src\trader\store\repos\recon_runtime.py:1915:9
+     |
+1913 |         return key
+1914 |
+1915 |     def _trade_fill_close_references_pending(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1916 |         self,
+1917 |         writer: WriterConnection,
+     |
+
+import-outside-top-level: `import` should be at the top-level of a file
+    --> src\trader\store\repos\recon_runtime.py:2170:9
+     |
+2168 |         if sequence != cover_sequence + 1:
+2169 |             raise RepositoryConflictError("RECON_FILL_CLOSE_ADJACENT_COVER_REQUIRED")
+2170 |         from trader.store.repos.base import outbox_pending
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2171 |
+2172 |         outbox_pending(
+     |
+
+complex-structure: `_native_trade_fill_close_data_bytes` is too complex (18 > 12)
+    --> src\trader\store\repos\recon_runtime.py:3796:5
+     |
+3796 | def _native_trade_fill_close_data_bytes(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3797 |     data: NativeTradeFillCloseData,
+3798 | ) -> bytes:
+     |
+
+too-many-branches: Too many branches (17 > 12)
+    --> src\trader\store\repos\recon_runtime.py:3796:5
+     |
+3796 | def _native_trade_fill_close_data_bytes(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3797 |     data: NativeTradeFillCloseData,
+3798 | ) -> bytes:
+     |
+
+complex-structure: `_native_trade_fill_close_reference_binding` is too complex (17 > 12)
+    --> src\trader\store\repos\recon_runtime.py:4025:5
+     |
+4025 | def _native_trade_fill_close_reference_binding(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4026 |     writer: WriterConnection,
+4027 |     audit: AuditLog,
+     |
+
+too-many-branches: Too many branches (16 > 12)
+    --> src\trader\store\repos\recon_runtime.py:4025:5
+     |
+4025 | def _native_trade_fill_close_reference_binding(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4026 |     writer: WriterConnection,
+4027 |     audit: AuditLog,
+     |
+
+too-many-statements: Too many statements (52 > 50)
+    --> src\trader\store\repos\recon_runtime.py:4025:5
+     |
+4025 | def _native_trade_fill_close_reference_binding(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4026 |     writer: WriterConnection,
+4027 |     audit: AuditLog,
+     |
+
+complex-structure: `_native_trade_fill_close_rows_pending` is too complex (13 > 12)
+    --> src\trader\store\repos\recon_runtime.py:4445:5
+     |
+4445 | def _native_trade_fill_close_rows_pending(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4446 |     writer: WriterConnection, audit: AuditLog, sequence: int, payload: JsonObject
+4447 | ) -> NativeTradeClosePending:
+     |
+
+private-member-access: Private member accessed: `_trade_fill_close_references_pending`
+    --> src\trader\store\repos\recon_runtime.py:4577:5
+     |
+4576 | _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS = (
+4577 |     NativeReconRepository._trade_fill_close_references_pending,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4578 |     NativeReconRepository._trade_fill_close_checkpoint_pending,
+4579 | )
+     |
+
+private-member-access: Private member accessed: `_trade_fill_close_checkpoint_pending`
+    --> src\trader\store\repos\recon_runtime.py:4578:5
+     |
+4576 | _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS = (
+4577 |     NativeReconRepository._trade_fill_close_references_pending,
+4578 |     NativeReconRepository._trade_fill_close_checkpoint_pending,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4579 | )
+4580 | _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL = _native_trade_fill_close_data_bytes
+     |
+
+complex-structure: `_capture_native_close_contexts` is too complex (13 > 12)
+    --> src\trader\sys\service\recon_runtime.py:2718:9
+     |
+2716 |         self._validate_native_system_query_captures(self._captured_pass)
+2717 |
+2718 |     def _capture_native_close_contexts(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2719 |         self,
+2720 |         observation: _NativeLocalObservation,
+     |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+    --> src\trader\sys\service\recon_runtime.py:2718:9
+     |
+2716 |         self._validate_native_system_query_captures(self._captured_pass)
+2717 |
+2718 |     def _capture_native_close_contexts(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2719 |         self,
+2720 |         observation: _NativeLocalObservation,
+     |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+Found 14 errors.

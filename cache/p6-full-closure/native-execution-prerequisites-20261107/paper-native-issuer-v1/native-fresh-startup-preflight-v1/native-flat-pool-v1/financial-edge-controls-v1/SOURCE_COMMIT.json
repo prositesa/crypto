@@ -1,0 +1,24 @@
+{
+  "head": "9b3c2fa4ab9f7b42fb6fa22b12d449e2551fade5",
+  "test_sha256": "4b76ded7849b5ccdf0529571bb899e44c3585b6f45e683449caf70ce7d7be9dd",
+  "source_proof_sha256": "77da4e4865c25722a25775841fb5bf91d3c398552e9d9bde78e58025d7dc774f",
+  "selectors": [
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_debit_is_once_and_preserves_executed_principal",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_computed_liquidation_releases_principal_and_retains_exact_costs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_bankruptcy_preserves_debt_and_real_gap_flag",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_record_failure_restores_allocation_before_same_id_retry",
+      "cases": 1
+    }
+  ],
+  "status": "CLEAN_FROZEN_STATIC_ONLY_NEW5_NATIVE_UNRUN"
+}

@@ -1,0 +1,37 @@
+{
+  "status": "TESTONLY_ADDITIONAL_FINANCIAL_EDGE5_SOURCE_STATIC_ONLY_NATIVE_UNRUN",
+  "base": "932c6c6545c452ddb660ea239b7642511db15a7c",
+  "claim": "235cade5b086b53208a850878581125375df1434",
+  "test_sha256": "4b76ded7849b5ccdf0529571bb899e44c3585b6f45e683449caf70ce7d7be9dd",
+  "selectors": [
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_debit_is_once_and_preserves_executed_principal",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_computed_liquidation_releases_principal_and_retains_exact_costs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_bankruptcy_preserves_debt_and_real_gap_flag",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/sim/test_native_allocation.py::test_native_funding_record_failure_restores_allocation_before_same_id_retry",
+      "cases": 1
+    }
+  ],
+  "inverse": "WHOLE original module ASTexact after removing ONLY4newfunctionnodes+Fractionimport. All original6 testfunctions/8 passed cases plus helper/import/assertion nodes exact. New4nodes exact ignored prepared draft AST; bankruptcy parameter gives5cases.",
+  "product": "ALLsrc byteexact201/932c; genuineGENESISwholemodule byteexact201, its separate exactnative1 remainsqueued/unrun.",
+  "causal_coverage": [
+    "Actual original VenueCore.funding applies one debit to native wallet/collateral while original executed principal remains unchanged; duplicate event refuses with complete export_state unchanged.",
+    "Actual original computed liquidation boundary independently equals1010/11; actual closing fee boundary/80, original wallet equals initial plus realizedPnl minus both fees, principal fully released, negative flat debt retained.",
+    "Actual original funding bankruptcy at mark100 retains exact -192.35 debt/wallet9797.7005, principal0 and selected10; original gap replay flag bothFalse/True and original capture/restore exact.",
+    "Actual original outer funding_transaction caller failure after liquidation restores entire original/native export state including allocation and once-ID; same ID retry then applies exactly once."
+  ],
+  "qualification": "Explicit synthetic profile/book DATA +original ManualClock. No native physical Source/funding history/clock/actor/authority, no performance or ENTRY claim. Actual target execution stillUNRUN.",
+  "statics": "Ruff/check+format/mypy changedwholemodule1GREEN; literalselectors/paramname ASTpreflight, no target imports or native",
+  "preparation": "One HF claim anchor capitalization assertion stopped before HF/source write; reread exact lowercase prior anchor then claimed/committed before test edits. Initial proof wrongly counted8 testfunctions instead of actual6 functions/8 parameterized cases; corrected to literal AST function+case count before commit. Draft formatting only normalized; no newproduct or guard change.",
+  "retained": "Existing22distinct nativeARM andprofile31 bounded proofs unchanged/notreplayed. Original ba5/90e REDs remain. New5notcountedPASS.",
+  "next": "CurrentdefaultPG/sourcefreeze; Rootintegrated review and officialONLYnew5 afterresource release; firstgenuineGR1 remains priority; lifetime/current/cancel/default/wholeacceptance OPEN"
+}

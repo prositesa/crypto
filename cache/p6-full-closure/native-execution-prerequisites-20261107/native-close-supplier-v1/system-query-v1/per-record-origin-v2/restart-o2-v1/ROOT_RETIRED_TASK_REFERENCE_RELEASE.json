@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-08T11:19:14.481685+00:00",
+  "grade": "NARROW_SOURCE_RELEASE_NOT_NATIVE_ACCEPTANCE",
+  "owner": "uid_peer_causal_repair / SAME134 / Root01a187fc reviewer",
+  "proposal_sha256": "e08d4fa69757f51eb118ca8dff8cad0fe615e4141d3998e98c22aa3de104fd8a",
+  "nodes": [
+    "AsyncOmsRuntime._reap",
+    "EOF captured original physical_reaped property slot/fget"
+  ],
+  "constraints": [
+    "original user-future and actual original pools end first; success original sameWriter barrier; no failures and exact current original snapshot+physical accounting",
+    "class slot identity before getter; original captured fget only, no donated callback or boolean",
+    "remove ONLY captured exact engine/call/Task/Writer/Clock entries after successful physical retirement",
+    "no Task.done prerequisite for initiating service Task after its actual lease ends",
+    "changed/new/failed/unknown remainheld; _closed remains true, no newavailability/SENT/UNKNOWN/financial/row/recoverysemantic changes",
+    "original native.close and failure propagation order retained; existingallother AST inverse",
+    "actual heldWriter/cancel/getter0/weakrefGC controls mandatory; no native whileClaudeholds"
+  ]
+}

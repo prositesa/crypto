@@ -1,0 +1,86 @@
+{
+  "scope": "SOURCE WIP; original Engine baseline native refusal OPEN; restart native5 UNRUN including real held read cancellation and descriptor swap",
+  "base": "7efc2df4d",
+  "files": {
+    "src/trader/store/repos/system_orders.py": {
+      "sha256": "fc0e5f3b1ca8806c7faa1e10cfa44a763ca09f3c6a364b47603b667576ae0023",
+      "changed_existing_nodes": [
+        "SystemOrderSnapshots.__init__",
+        "SystemOrderSnapshots._append",
+        "SystemOrderSnapshots._identity",
+        "SystemOrderSnapshots.current_pending",
+        "SystemOrderSnapshots.reap_origins",
+        "SystemOrderSnapshots.retain_origin"
+      ],
+      "new_nodes": [
+        "SystemOrderSnapshots._recovery_read_identity",
+        "SystemOrderSnapshots.begin_recovery_call",
+        "SystemOrderSnapshots.capture_recovery_read",
+        "SystemOrderSnapshots.finish_recovery_call",
+        "SystemOrderSnapshots.observe_recovery_read",
+        "SystemOrderSnapshots.observe_recovery_read.discarded",
+        "SystemOrderSnapshots.record_recovery_read",
+        "SystemOrderSnapshots.recovery_reads"
+      ],
+      "removed_nodes": []
+    },
+    "src/trader/store/journal_db.py": {
+      "sha256": "92592a1d1f5f276cefb7c52b6371ccb2a2d57ae45c0d24d8b364a67cc1d24072",
+      "changed_existing_nodes": [
+        "DbJournal._io",
+        "DbJournal.never_sent",
+        "DbJournal.record",
+        "DbJournal.record.read"
+      ],
+      "new_nodes": [],
+      "removed_nodes": []
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "sha256": "6f29b2ff7e547092cd3209e36c359255c1f1001dc9b7642cb65ea2a1c710ee2f",
+      "changed_existing_nodes": [
+        "AsyncOmsRuntime._run_system_call",
+        "AsyncOmsRuntime._system_primitive",
+        "AsyncOmsRuntime.check_local_idle",
+        "AsyncOmsRuntime.physical_reaped",
+        "AsyncOmsRuntime.system_never_sent",
+        "AsyncOmsRuntime.system_record"
+      ],
+      "new_nodes": [],
+      "removed_nodes": []
+    },
+    "tests/unit/service/test_native_system_query.py": {
+      "sha256": "064e8ab907b532b5774c83f84553b7c4bdf23ba05eb35f571ec9f75bb1f79441",
+      "changed_existing_nodes": [],
+      "new_nodes": [
+        "test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+        "test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2.create",
+        "test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2.hostile",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch.create",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch.resume",
+        "test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch.resume.inspect",
+        "test_original_recovery_read_retains_physical_result_without_late_permission",
+        "test_original_recovery_read_retains_physical_result_without_late_permission.create",
+        "test_original_recovery_read_retains_physical_result_without_late_permission.held",
+        "test_original_recovery_read_retains_physical_result_without_late_permission.held.forbidden",
+        "test_original_recovery_read_retains_physical_result_without_late_permission.held.observe",
+        "test_original_recovery_read_retains_physical_result_without_late_permission.held.physical_return"
+      ],
+      "removed_nodes": []
+    }
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission",
+      "cases": 2
+    }
+  ]
+}

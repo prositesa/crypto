@@ -1,0 +1,41 @@
+{
+  "grade": "TEST_SOURCE_WIP_NATIVE_UNRUN_EXPECTED_GC_FAILURE_NOT_REMEDIED",
+  "utc": "2026-11-08T11:08:31.534134+00:00",
+  "base": "db696d7df09c31ef10d0d06dbaa36b1bb5169d9c",
+  "product_exact": [
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/admin/ctl/market_real_wiring.py",
+    "src/trader/sys/service/paper_funding.py"
+  ],
+  "tests": {
+    "file": "tests/unit/service/test_native_paper_market_clock.py",
+    "sha256": "3c28b325812933116748855a898df460aafd2975905dcca8d3627dc62a68cd77",
+    "nodes": [
+      "test_original_paper_market_borrows_same_clock_root_and_http_lifetime",
+      "test_only_original_completed_clock_instance_can_bind_market_metadata",
+      "test_closed_original_clock_cannot_reinitialize_its_market_lifetime",
+      "test_actual_clock_owner_refuses_property_before_the_getter",
+      "test_donated_clock_service_is_refused_before_its_original_property",
+      "test_original_clock_declaration_cannot_be_reissued",
+      "test_clock_declaration_requires_the_completed_defining_module",
+      "test_copied_or_replaced_clock_metadata_cannot_run_a_donated_operation",
+      "test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+      "test_retired_original_clock_registry_does_not_keep_its_owner_alive"
+    ],
+    "cases": 20,
+    "new_capsule": 8,
+    "new_wire": 1,
+    "new_gc_measurement": 1,
+    "previous_unrun": 10
+  },
+  "static": "Ruff/format/mypy1 GREEN",
+  "debts": [
+    "new20 and old16 affected native UNRUN",
+    "E11 original global weakkey value roots owner cycle finding needs native GC measurement before remedy",
+    "genuine PAPER wire + active clock refresh UNRUN",
+    "current default PG/unified gate/integrated review/merge/ENTRY/full phases OPEN"
+  ],
+  "oracle_correction": "previous never-run bundle class replacement first fails closed canonical metadata fence; original class guard remains secondary, exact current expected error now asserted"
+}

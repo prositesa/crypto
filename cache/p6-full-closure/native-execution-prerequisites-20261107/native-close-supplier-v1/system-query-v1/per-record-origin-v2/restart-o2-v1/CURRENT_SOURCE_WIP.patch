@@ -1,0 +1,107 @@
+diff --git a/src/trader/store/repos/system_orders.py b/src/trader/store/repos/system_orders.py
+index fbc289a83..946440858 100644
+--- a/src/trader/store/repos/system_orders.py
++++ b/src/trader/store/repos/system_orders.py
+@@ -124,7 +124,8 @@ class _SystemRecoveryReadReceipt:
+     work: _SystemRecoveryRead
+     writer: WriterConnection
+     record: DispatchRecord | None
+-    baseline: OrderRecord | None
++    record_body: str | None
++    baseline_json: str | None
+ 
+ 
+ @dataclass(slots=True, eq=False)
+@@ -439,7 +440,13 @@ class SystemOrderSnapshots:
+         ):
+             self.current_pending(writer, record, recovery_read=work)
+             baseline = self._recovery_baselines[work]
+-        self._recovery_receipts[work] = _SystemRecoveryReadReceipt(work, writer, record, baseline)
++        self._recovery_receipts[work] = _SystemRecoveryReadReceipt(
++            work,
++            writer,
++            record,
++            None if record is None else canonical_json(record.body()),
++            None if baseline is None else order_json(baseline),
++        )
+ 
+     def observe_recovery_read(
+         self, work: _SystemRecoveryRead, record: DispatchRecord | None
+@@ -456,9 +463,14 @@ class SystemOrderSnapshots:
+             or receipt.work is not work
+             or receipt.writer is not self.owner._writer
+             or receipt.record is not record
++            or receipt.record_body != (None if record is None else canonical_json(record.body()))
+         ):
+             raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_OBSERVED_READ_REQUIRED")
+-        if record is not None and receipt.baseline is not None:
++        if (
++            record is not None
++            and receipt.baseline_json is not None
++            and receipt.record_body is not None
++        ):
+             identity = id(record)
+ 
+             def discarded(dead: ReferenceType[DispatchRecord]) -> None:
+@@ -473,8 +485,8 @@ class SystemOrderSnapshots:
+                 ref(task),
+                 ref(emitter),
+                 ref(self.owner),
+-                canonical_json(record.body()),
+-                copy_order(receipt.baseline),
++                receipt.record_body,
++                decode_order(receipt.baseline_json),
+             )
+             with self._origin_lock:
+                 self._issued[identity] = entry
+diff --git a/tests/unit/service/test_native_system_query.py b/tests/unit/service/test_native_system_query.py
+index b08497de0..0d5d6218d 100644
+--- a/tests/unit/service/test_native_system_query.py
++++ b/tests/unit/service/test_native_system_query.py
+@@ -740,7 +740,7 @@ def test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2(
+         asyncio.run(hostile())
+ 
+ 
+-@pytest.mark.parametrize("boundary", ["cancel", "swap", "identity"])
++@pytest.mark.parametrize("boundary", ["cancel", "swap", "identity", "mutation"])
+ def test_original_recovery_read_retains_physical_result_without_late_permission(  # noqa: PLR0915 -- Both original Store lifetimes, held read, adversarial boundary and unconditional retirement form one control.
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
+ ) -> None:
+@@ -800,6 +800,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
+                 assert available
+                 tool = available[0]
+                 task: asyncio.Task[DispatchRecord | None] | None = None
++                mutated: DispatchRecord | None = None
+                 method_name = (
+                     "_recovery_read_identity" if boundary == "identity" else "observe_recovery_read"
+                 )
+@@ -824,6 +825,20 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
+                             await task
+                         assert read in snapshots._recovery_reads
+                         assert not owner._reads.physical_reaped
++                    elif boundary == "mutation":
++                        returned = snapshots._recovery_receipts[read].record
++                        assert returned is not None
++                        assert returned.safety_exit
++                        mutated = returned
++                        object.__setattr__(returned, "safety_exit", False)
++                        release.set()
++                        with pytest.raises(
++                            JournalConflictError,
++                            match="SYSTEM_RECOVERY_ORIGINAL_OBSERVED_READ_REQUIRED",
++                        ):
++                            await task
++                        assert read in snapshots._recovery_reads
++                        assert owner._system_origins.get(engine) is None
+                     else:
+                         monkeypatch.setattr(SystemOrderSnapshots, method_name, property(forbidden))
+                         release.set()
+@@ -835,6 +850,8 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
+                     assert snapshots._issued == {}
+                 finally:
+                     release.set()
++                    if mutated is not None:
++                        object.__setattr__(mutated, "safety_exit", True)
+                     monkeypatch.setattr(SystemOrderSnapshots, method_name, original_method)
+                     if task is not None and not task.done():
+                         task.cancel()

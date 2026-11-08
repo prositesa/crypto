@@ -1,0 +1,12 @@
+{
+  "status": "EXACT_NATIVE_CAUSAL_PREPARATION_PROPOSAL_UNRUN_NO_SOURCE_EDIT",
+  "source": "db696d7df09c31ef10d0d06dbaa36b1bb5169d9c",
+  "finding": "PAPER-CLOCK-ISSUANCE-RETENTION-01",
+  "path": "_ISSUED globalWeakKeyDictionary -> strong23tuple -> _reader/_service -> _bundle -> originalkey. close/quiesce does not popmap.",
+  "fixture": "Use original parts(tmp_path) + original NativePaperRuntime/_started + actual NativePaperClockBundle, same declared-financial DATA fixture. No fake Store/capsule/source. Count no new market authority.",
+  "construction_scope": "A nested synchronous owner_scope creates the entire with parts context; nested async scenario starts actualRuntime, constructs genuine bundle, verifies actualmetadata+release baseline, returns ONLY weakref.ref(bundle) and weakref.ref(runtime). finally await bundle.quiesce and runtime.close with physical_reaped/release_ready checked before scope returns. asyncio.run returns, parts context/real Writer exits, THEN owner_scope returns only weakrefs.",
+  "why_scope": "parts/native._client time-source, provider sync, service/reader and localruntime themselves retain bundle. Assert GC only OUTSIDE all these real locals/context/loop scopes; no closure/frame/local retaining owners. Do not inspect gc.get_referrers or traceback locals.",
+  "oracle": "After successful physicalretirement, perform bounded gc.collect twice, assert bundleweak() is None and runtimeweak() is None. On original db696 expected realfailure; preserve raw nativeRED and unmodified product before remedy. No _ISSUED clearing/removing roots to make it pass.",
+  "limits": "Declared transport fixture/real nativeStore custody, nothealthyHTTPX2/PAPERwire/freshGR1; GC alone is notphysicalretirement. Originalsuccessful quiesce/runtimeclose is required before GC.",
+  "remedy_direction_after_measurement_only": "Bundle-owned immutable weakrefable private witness containing all23 originalrefs; global WeakKeyDictionary value weakref(witness), identity-pin actualwitness/fields via originaldescriptor; preservecompletedmembership/tombstone/activephysicalstrongcustody, no id-only check."
+}

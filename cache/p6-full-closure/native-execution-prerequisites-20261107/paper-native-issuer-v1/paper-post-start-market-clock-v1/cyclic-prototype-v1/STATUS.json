@@ -1,0 +1,12 @@
+{
+  "grade": "UNQUALIFIED_IMPORT_CONTRACT_RED_31KEPT1BROKEN_NO_NATIVE",
+  "files": {
+    "src/trader/sys/service/paper_clock.py": "e83d8c4c5560d37785dcddfb08e447d2cb313d27e19224d8f80f6f6eadea3e77",
+    "src/trader/admin/ctl/market_source.py": "1db333c39719526c28fa0b86f49f2264805c6fe65989175f5da07aece846341e",
+    "src/trader/sys/service/paper_funding.py": "ae16a774f46e4e2eae794ba12ace94d104592e9860f125c45202f338d4ea491d",
+    "src/trader/admin/ctl/market_real_wiring.py": "d819c2a93b877879d3a6e385d7f3653e609bc542016b13fec0535c591ac01049",
+    "tests/unit/service/test_native_paper_market_clock.py": "e868c838e508bbe8db1f9e2f197d781278b7d63367714949316f414f3a2d6521"
+  },
+  "actual_import_checks": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\paper-post-start-market-clock-v1\\FIRST_WIP_IMPORT_CHECKS.json",
+  "cause": "AdminSource+AdminWiring directSysClockimports create siblingpackagecycle evenmodulegraphacyclic. RuntimeclockRootalgorithm unchanged; donotrelaxcontract."
+}

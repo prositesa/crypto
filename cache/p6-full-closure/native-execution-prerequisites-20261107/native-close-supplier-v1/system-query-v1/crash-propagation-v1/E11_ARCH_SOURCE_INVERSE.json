@@ -1,0 +1,62 @@
+{
+  "source": "2b86241c37c6e2f934fb6c51f6fc3d15a0c748d9",
+  "same_E1": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "baseline": "9001d16bfc4ae07d746d953287ab5089975f64e6",
+  "source_file_compatibility": {
+    "src/trader/execution/engine.py": {
+      "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e",
+      "byteexact_E1": true,
+      "baseline": "9001d16bfc4ae07d746d953287ab5089975f64e6",
+      "changed_only": [
+        "_schedule"
+      ],
+      "all_other_function_nodes_exact": true,
+      "whole_module_body_inverse": true,
+      "old_function_count": 86
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f",
+      "byteexact_E1": true,
+      "baseline": "9001d16bfc4ae07d746d953287ab5089975f64e6",
+      "changed_only": [
+        "_checkpoint",
+        "_checkpoint_adjustment",
+        "_prepare_native_recon_absence",
+        "_prepare_native_recon_algo",
+        "_prepare_native_recon_algo_chain",
+        "_prepare_native_recon_algo_group"
+      ],
+      "all_other_function_nodes_exact": true,
+      "whole_module_body_inverse": true,
+      "old_function_count": 109
+    }
+  },
+  "engine_inverse": "WHOLE_schedule AST EXACTbase after replacing ONLY cleanup tuple with originalBaseException; no otheralgorithm change",
+  "protection": "Only6declaredbodychanges; no broadBaseException catches in changednodes; lockawait staysBEFOREtry, localcompletedfalse/finallyretirement replacesrethrowhandler, originalowner/Task/image/registration checks retained",
+  "test_sha256": "75dfa7ba9197416ce6982c4a2d91734d84a6ea90c8e265a3dadf58617dd9909c",
+  "test_byteexact_E1": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_checkpoint_retains_every_failure_without_catching_process_crashes",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_real_cancelled_lock_waiter_never_releases_another_original_holder",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_native_preparation_releases_actual_acquired_lock_on_every_crash",
+      "cases": 16
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_missing_adjustment_owner_keeps_sticky_checkpoint_debt",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_engine_twap_cleanup_preserves_ordinary_failure_but_not_process_crash",
+      "cases": 10
+    }
+  ],
+  "count": 38,
+  "no_execution": "gitobjects/AST/source only; no targetimports/native/scanwaiver or source mutation"
+}

@@ -1,0 +1,12 @@
+complex-structure: `_capture_native_system_trade_fills` is too complex (13 > 12)
+    --> src\trader\sys\service\recon_runtime.py:2878:9
+     |
+2876 |         return tuple(issued)
+2877 |
+2878 |     def _capture_native_system_trade_fills(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2879 |         self,
+2880 |         observation: _NativeLocalObservation,
+     |
+
+Found 1 error.

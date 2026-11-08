@@ -1,0 +1,16 @@
+{
+  "scope": "SOURCE WIP/nativeUNRUN; no physical/phase acceptance",
+  "base": "72cfbcd9c",
+  "whole_module_inverse": "only _reap +EOF original property/fget captures",
+  "runtime_sha256": "024555dae1e680bcd4a046f9ed5af2f6854cd4f1122a81716d25e1cad882ca9a",
+  "test_sha256": "e0cd696cb6b144529e1bf42a2d21687987efa7679ce6a5bf78c1963ac4445cd6",
+  "old_test_nodes_exact_except": [
+    "test_original_recovery_read_retains_physical_result_without_late_permission"
+  ],
+  "new_tests": [
+    "test_changed_original_reap_property_never_executes_getter_or_drops_actual_task"
+  ],
+  "restart_native_cases": 8,
+  "rule": "closed original user lease +all physical pool joins +normal original Writer barrier +same captured actual owner/call/Task/Writer/Clock +original property identity, no failures, then exact completed-reference release only. Changed descriptor appends original integrity failure after joins; getter0, no close/retire or debt release. Test cleanup only restores source then invokes captured original reaper; failed original _cleaning error retained.",
+  "new_controls": "actual cancel holds call.task before physical retirement; actual Weakref/GC after original successful reap with Runtime alive; actual held SQL/cancel/changed favourable property getter0 retains exact task+native owner until original source restored and real reaper finishes"
+}

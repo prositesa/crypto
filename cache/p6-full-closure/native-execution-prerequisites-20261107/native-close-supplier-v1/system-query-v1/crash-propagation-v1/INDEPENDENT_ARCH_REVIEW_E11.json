@@ -1,0 +1,45 @@
+{
+  "verdict": "CLOSED0_INDEPENDENT_SOURCE_ONLY_NATIVE_ALL_UNRUN",
+  "head": "2b86241c37c6e2f934fb6c51f6fc3d15a0c748d9",
+  "source_byteexact_E1": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "baseline": "9001d16bfc4ae07d746d953287ab5089975f64e6",
+  "reviewer": "E11/e11_takeover/win-naji",
+  "utc": "2026-11-08T12:05:23.093591+00:00",
+  "claim_sha256": "8121eda872462ac2a7abd3bbb00017f89bcf5847967b13fc5cb2d75a004b4d43",
+  "source_inverse_sha256": "9d6ce1eb64e66379aaec3b82892ba37d4b5e821d9ff656584080d50a18a1c68c",
+  "author_source_proof_sha256": "c4b3103bc038b4151141c8d710559aca24e39e24e557754c09a4d5dcfe68066c",
+  "scope": "ONE integrated exact7originalnodes+whole5testfunctions/38MODELcases. Two2b8 productfiles+newtest byteexactE1 independentlyverified. Unrelated2b8 OMS/source changes are not reviewed or accepted.",
+  "findings": [],
+  "dispositions": [
+    {
+      "node": "ExecEngine._schedule",
+      "result": "Original ordinary runfailure/cancellation continues actual reservation.end_async. Ordinary cleanupException orCancelledError remains recorded on SAME originalerror via note+explicitcause; originalobject rethrows. SystemExit/KeyboardInterrupt from cleanup bypass catch/reach caller with originalcontext, and originalouterfinally still removes transient reservationmap. Original initialprocessdeath doesnotinventEND (restart owns debt); allotherbody/nonnative/end/schedule/report math unchanged."
+    },
+    {
+      "nodes": [
+        "_checkpoint",
+        "_checkpoint_adjustment"
+      ],
+      "result": "Local completedFalse/finally marks persistent uncertain checkpoint debt whenever original await/validation doesnotcomplete normally, including ordinary/cancel/process exceptions. No catch/suppression/newreturn. Successfuloriginalowner returns setcompletedTrue. Missingadjustmentport retains same sticky debt, no automaticretry or fabricateddurablewrite. Original memory/noowner return and earlierstickyrefusal exact."
+    },
+    {
+      "nodes": [
+        "_prepare_native_recon_absence",
+        "_prepare_native_recon_algo",
+        "_prepare_native_recon_algo_group",
+        "_prepare_native_recon_algo_chain"
+      ],
+      "result": "Original await lock.acquire remainsoutside cleanuptry, so cancelled waiter cannot release anotherholder. Only after actualacquire does localfailure-retirement finally release this lock. Original owner/currentTask/selectedrecords/stagedcopies/images/registration predicates stayunchanged; successfulprepared registration sets completedTrue and retains original lock for genuine later physical Source retirement. AllBase exceptions from original preparation propagate automatically; no fake receipt/afterimage/effect."
+    }
+  ],
+  "test_qualification": [
+    "10checkpoint MODELcases cover bothoriginalmethods xsuccess/ordinary/cancel/SystemExit/KeyboardInterrupt; sameerrorobject, onceowner call, stickylaterrefusal/no extra callback and originalcoverimage unchanged.",
+    "Actual asyncio.Lock waiter cancelled after fixed original acquire CodeObject PY_START readiness while original otherholder ownslock; sameholder remainslocked, no nativepreparedregistration, unconditional observer/worker/lock cleanup.",
+    "16preparation cases run genuine original SIM close/algo/group/chain helper then fixed original pureimage CodeObject raises eachordinary/cancel/processerror while actualtrade lockheld and before registration. Sameerror, invokedonce, allregistries empty, original lockreacquirable, monitoring callbacks/masks ownID released. Helper/setup source reviewed: no earlier image callback is treated as target.",
+    "Missingadjustmentowner explicitoriginal protocolrefusal setsstickydebt withcompletecover unchanged.",
+    "10original Engine cleanup MODELcases use original SliceReservation/LedgerSlices with no-send RunFailure and controlled asyncEND. Exact erroridentity/cause/note/processcontext, oneEND, transientmapremoved, failedcleanuporiginal riskledger unchanged. They do not claim real FULL/recovery completion."
+  ],
+  "qualification_limits": "These38 target-hardware executions remainALLUNRUN and fixturesareexplicitSIM/MODEL, notactualStore/Source/financialreceipt/signing/ENTRY/restore authority. Mypy/static/current sourceproof and no broadscanner findings are notnativePASS or fullgate. No originalspec/lock/ledger/math/schema/scanner waiver introduced.",
+  "next": "Rootauthoritative resource turn: changedARCH1 +new38 +changedparent4 +originalschedule1 =44 scopedcases; originalSYS diagnostic1 separate. Actual currentinput gates/H1-H5/fullintegration/native/verifiedmerge/deploy/whole5/6 remainOPEN. Review reuses sourceE1 only; no gate/merge approval.",
+  "no_mutation": "Ignored reviewevidence only; no tracked/HF/AGENTS/main edits, native/import/test execution or inboxACK byreviewer."
+}

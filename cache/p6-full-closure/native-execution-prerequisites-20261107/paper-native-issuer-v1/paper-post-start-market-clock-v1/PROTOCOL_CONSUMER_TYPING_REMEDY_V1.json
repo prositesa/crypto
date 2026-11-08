@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-08T11:13:25.447346+00:00",
+  "grade": "SOURCE_TYPING_REMEDY_ONLY_NATIVE21_UNRUN",
+  "prior_pg": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\paper-post-start-market-clock-v1\\PG_CLOSED_PAPER_13C_RECEIPT.json",
+    "sha256": "650b477bbf5d066eed4331a774b03f91f2bb3597a65a39e409d9f344c8f47f0f",
+    "exit": 1,
+    "errors": [
+      "FinancialSource PaperMarket arg3 object vs OwnedExchangeTime",
+      "NativePaperMarketBundle missing _window"
+    ]
+  },
+  "remedy": "Protocol annotations only: original retained reader fulfills OwnedExchangeTime; actual shared RestRttWindow declared. No runtime body/authority change.",
+  "unchanged_sources": [
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/admin/ctl/market_real_wiring.py",
+    "src/trader/sys/service/paper_funding.py"
+  ],
+  "static": "Ruff/format/mypy3 GREEN",
+  "tests": {
+    "cases": 21,
+    "new_mro_case": "actual original retained service __bases__ inserted subclass property sideeffect0 required; expected to fail before product remedy, actualnativeUNRUN",
+    "gc": "actual retired original object weakref/gc control UNRUN; source strong value cycle finding notyetmeasured"
+  },
+  "full_pg": "NEXT",
+  "phase": "OPEN"
+}

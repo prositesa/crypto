@@ -1,0 +1,82 @@
+{
+  "head": "db696d7df09c31ef10d0d06dbaa36b1bb5169d9c",
+  "base": "a5e74db7b2002c55ec6dcc3fe19dcc03123b48d8",
+  "manifest": {
+    "src/trader/sys/service/paper_clock.py": {
+      "sha256": "5974ea5fcde963453524957281a0756d0b79a99c8d3d91b09b6d2c84c3d65a58",
+      "snapshot": "E11_DB696_SOURCE0.py"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "f99424d98448506a5f301d1624d1391d8b4473296612d7ed999f8992e4fab33d",
+      "snapshot": "E11_DB696_SOURCE1.py"
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "sha256": "1bb654adb31cd020bfdc610f7b8b2d23aa06ebbc3b0516f6b6130eebf7e21dfe",
+      "snapshot": "E11_DB696_SOURCE2.py"
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "c5982425a234037f60cb891088e36ff7db1970188ce5902e92ca7f2eb2c23640",
+      "snapshot": "E11_DB696_SOURCE3.py"
+    },
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "sha256": "9acde2c86dc0600af9b0d71e8fcb13c8c1a6c8e5be72d6bee21e9b51f8d614c1",
+      "snapshot": "E11_DB696_SOURCE4.py"
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "sha256": "4603cd54df1f2f2b72cdd0269e5a00fd275ecef9a85a51774d65468b881370cc",
+      "snapshot": "E11_DB696_SOURCE5.py"
+    }
+  },
+  "independent_inverses": {
+    "src/trader/sys/service/paper_clock.py": {
+      "old_function_count": 35,
+      "exact_old_function_count": 32,
+      "only_changed_original": [
+        "NativePaperClockBundle.__init__",
+        "NativePaperClockBundle._check_runtime_methods",
+        "NativePaperClockBundle.require_current_metadata"
+      ],
+      "new_nodes": [
+        "_require_original_clock_class",
+        "native_paper_market_bundle_values",
+        "native_paper_market_owned_reader"
+      ]
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old_function_count": 115,
+      "exact_old_function_count": 110,
+      "only_changed_original": [
+        "BinanceMarketSource.__init__",
+        "_native_bundle_values",
+        "_native_graph",
+        "_nq_root_context",
+        "build_binance_market_source"
+      ],
+      "new_nodes": [
+        "_nq_paper_bundle_current",
+        "_nq_paper_repository_original"
+      ]
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "old_function_count": 13,
+      "exact_old_function_count": 11,
+      "only_changed_original": [
+        "NativePaperFunding.__init__",
+        "_check"
+      ],
+      "new_nodes": [
+        "_bundle_reader"
+      ]
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "old_function_count": 15,
+      "exact_old_function_count": 15,
+      "only_changed_original": [],
+      "new_nodes": [
+        "BinanceMarketWiring.paper_runtime"
+      ]
+    }
+  },
+  "old_clock16_test_bytes_exact": true,
+  "no_execution": "All gitblob/AST/source reads; no targetimport/native/productmethods invoked"
+}

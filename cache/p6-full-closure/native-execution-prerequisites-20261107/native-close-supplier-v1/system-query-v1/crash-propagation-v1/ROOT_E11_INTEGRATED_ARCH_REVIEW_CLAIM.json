@@ -1,0 +1,36 @@
+{
+  "utc": "2026-11-08T11:55:10.745044+00:00",
+  "owner": "e11_takeover independent SOURCEreview / UID134 author / Rootcoordinator",
+  "head": "2b86241c37c6e2f934fb6c51f6fc3d15a0c748d9",
+  "scope": "ONE integrated review actual seven original crash/cancellation paths and new38nativeMODELcontrols; pure source/statically qualified, no native/edit",
+  "source_files": {
+    "src/trader/execution/engine.py": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e",
+    "src/trader/execution/protection.py": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f",
+    "tests/unit/execution/test_native_crash_propagation.py": "75dfa7ba9197416ce6982c4a2d91734d84a6ea90c8e265a3dadf58617dd9909c"
+  },
+  "nodes": {
+    "src/trader/execution/engine.py": {
+      "changed_nodes": [
+        "_schedule"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e"
+    },
+    "src/trader/execution/protection.py": {
+      "changed_nodes": [
+        "_checkpoint",
+        "_checkpoint_adjustment",
+        "_prepare_native_recon_absence",
+        "_prepare_native_recon_algo",
+        "_prepare_native_recon_algo_chain",
+        "_prepare_native_recon_algo_group"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f"
+    }
+  },
+  "native_scope": "Separately run failedARCH1+new38+changedparent4+originalschedule1 =44; originalSYS diagnostic1 is separate and mustnot mask44",
+  "inherited_e1_source_identity": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "packet_sha256": "c7c0928be7983f3e4e3f4aee868b2ab9d9cf5612d87f5795543374018bfdffb0",
+  "limits": "No financial/lock/schema/ASTscan waiver; current sourceonlystatics scan0, all38actualnativeUNRUN, originalRootARCHfailure preserved; reviewonly no native/gate permission"
+}

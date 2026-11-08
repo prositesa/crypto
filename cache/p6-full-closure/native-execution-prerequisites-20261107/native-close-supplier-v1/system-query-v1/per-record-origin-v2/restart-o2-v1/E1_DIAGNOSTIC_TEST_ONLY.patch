@@ -1,0 +1,98 @@
+--- a/tests/unit/service/test_native_system_query.py
++++ b/tests/unit/service/test_native_system_query.py
+@@ -3,6 +3,8 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import json
++import sys
+ from dataclasses import replace
+ from threading import Event
+ from typing import TYPE_CHECKING, cast
+@@ -38,6 +40,7 @@
+ )
+ from trader.sys.service.recon_runtime import NativeLocalStateSource
+ from trader.sys.service.system_query import NativeSystemQuery
++from trader_domain import binance_write
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.exec_journal import DispatchRecord, JournalConflictError
+ from trader_domain.exec_machine import OrderState
+@@ -45,6 +48,7 @@
+ 
+ if TYPE_CHECKING:
+     from pathlib import Path
++    from types import CodeType
+ 
+     from trader.store.connection import WriterConnection
+ 
+@@ -601,3 +605,70 @@
+                     assert journal.system_orders() is original
+ 
+         asyncio.run(scenario())
++
++
++def test_original_native_system_record_failure_phase_diagnostic(tmp_path: Path) -> None:
++    """Observer overhead/exception metadata only; original complete positive stays intact."""
++    functions = (
++        ExecEngine._submit_system,
++        ExecEngine._system_record,
++        binance_write.build_write_request,
++        binance_write._native,
++        binance_write.request_kind,
++        binance_write._params,
++        binance_write._new_params,
++        binance_write._stp,
++        binance_write._gate_shape,
++        binance_write._order_params,
++        binance_write._number,
++    )
++    codes = {id(function.__code__): function.__code__ for function in functions}
++    observed: list[tuple[str, str, int, str]] = []
++    overflow_unknown = False
++
++    def record(event: str, code: CodeType, offset: int, error: BaseException) -> None:
++        nonlocal overflow_unknown
++        if codes.get(id(code)) is not code:
++            return
++        if len(observed) >= 32:
++            overflow_unknown = True
++            return
++        observed.append((event, code.co_name, offset, type(error).__name__))
++
++    def raised(code: CodeType, offset: int, error: BaseException) -> None:
++        record("RAISE", code, offset, error)
++
++    def handled(code: CodeType, offset: int, error: BaseException) -> None:
++        record("EXCEPTION_HANDLED", code, offset, error)
++
++    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
++    assert available
++    tool = available[0]
++    sys.monitoring.use_tool_id(tool, "original-system-failure-phase")
++    try:
++        sys.monitoring.register_callback(tool, sys.monitoring.events.RAISE, raised)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.EXCEPTION_HANDLED, handled)
++        # CPython exposes these exception events globally, not as local events.
++        # Filtering precedes every observation; no unrelated code DATA is retained.
++        sys.monitoring.set_events(
++            tool, sys.monitoring.events.RAISE | sys.monitoring.events.EXCEPTION_HANDLED
++        )
++        test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(tmp_path)
++    finally:
++        sys.monitoring.set_events(tool, 0)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.RAISE, None)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.EXCEPTION_HANDLED, None)
++        sys.monitoring.free_tool_id(tool)
++        assert sys.monitoring.get_tool(tool) is None
++        assert all(codes[id(function.__code__)] is function.__code__ for function in functions)
++        print(  # noqa: T201 -- Explicit bounded diagnostic must survive the original assertion failure.
++            "SYSTEM_FAILURE_PHASE_DIAGNOSTIC",
++            json.dumps(
++                {
++                    "events": observed,
++                    "overflow_unknown": overflow_unknown,
++                    "owned_tool_retired": True,
++                    "observer_overhead": "diagnostic only; no performance/native acceptance",
++                }
++            ),
++        )

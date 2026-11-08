@@ -1,0 +1,81 @@
+{
+  "grade": "BEFORE_FIRST_PRODUCT_EDIT_ACTUAL_AST_SYMBOLS_ONLY",
+  "api_sha256": "cea5acc9a6e132d6dc2ace37bd6f22fe4cd9ca6781d78b43b8b27022b9e530ce",
+  "source_sha256": "1d33d5977c56194bf80ec0637b5776421c711fdec5f3d711e5db5fe3a1dda598",
+  "helpers": {
+    "_ownership_system_context": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, at: int, component: str, action: str | None=None",
+      "line": 852,
+      "ast_sha256": "645023efae99c54c227b7e0bfc95ef07093826eaa0213312e40dd2716bffbbec"
+    },
+    "_ownership_system_outbox": {
+      "signature": "writer: WriterConnection, row: OrderRow, at: int, body: JsonObject, kind: str",
+      "line": 873,
+      "ast_sha256": "b973f3bfa7e3d2dfb3f0440ba3a40c00bdf61d6d3ec12b224749954202fa58b5"
+    },
+    "_ownership_system_row_matches": {
+      "signature": "row: OrderRow, order: OrderRecord, record: DispatchRecord",
+      "line": 895,
+      "ast_sha256": "de716c5be774f878315633db1325ad1494432b3ad2d70200ca76ce2883e6e067"
+    },
+    "_ownership_system_successor": {
+      "signature": "writer: WriterConnection | None, audit: Audit | None, payload: JsonObject, row: OrderRow, sequence: int, prior: tuple[OrderRow, int, int] | None, *, not_sent: bool",
+      "line": 923,
+      "ast_sha256": "f4d2f51a82ccd6247a12f5ca4f38f028db65d93808cda02d29bd122a565ef2e2"
+    },
+    "_ownership_system_dispatch": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, encoded: object",
+      "line": 994,
+      "ast_sha256": "b9dc5a9ac243a601e516f51e1572b92cc748a72e8ac8c6393a069939f2b18fc4"
+    },
+    "_ownership_system_snapshot": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, at: int, stage: str",
+      "line": 1098,
+      "ast_sha256": "28c06951007662a6ff72648f916cb12f086d392cf54423fb2170f9b6320f0576"
+    },
+    "_ownership_system_note": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, old: OrderRow, at: int, snapshot_data: _SystemOwnershipSnapshot",
+      "line": 1184,
+      "ast_sha256": "32798a2ac27079dca6866ee6fa44c45537b2cb0c2593190335a3e5f88406a5a2"
+    },
+    "_ownership_system_fills": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, payload: JsonObject, event: OrderEventRow, fills: list[tuple[int, JsonObject]], snapshot: _SystemOwnershipSnapshot",
+      "line": 1249,
+      "ast_sha256": "01959ff1b6384bbc11ac01ece94652a29512657c4655837c52fbfb1a36f1e165"
+    },
+    "_ownership_system_dispatch_outcome": {
+      "signature": "writer: WriterConnection, audit: Audit, row: OrderRow, record: DispatchRecord, *, note_sequence: int, following: int, evidence: OrderEvidence",
+      "line": 1386,
+      "ast_sha256": "9e9ca7d9fd51b3d3ee6132bc4ec884f435b86cefe31faced56448b5066e19111"
+    },
+    "_ownership_system_query_projection": {
+      "signature": "writer: WriterConnection | None, audit: Audit | None, payload: JsonObject, row: OrderRow, sequence: int, prior: tuple[OrderRow, int, int] | None",
+      "line": 1430,
+      "ast_sha256": "2dbaf353b370c70a5818f7a26e43bb5387ff42dc19b4ec751fa1d421eb7b189a"
+    },
+    "_ownership_system_not_sent_projection": {
+      "signature": "writer: WriterConnection | None, audit: Audit | None, payload: JsonObject, row: OrderRow, sequence: int, prior: tuple[OrderRow, int, int] | None",
+      "line": 1516,
+      "ast_sha256": "ef3ab6fe7d51d319ae18767b02b3a9b258366612e842a6a23a2c5f7500462775"
+    }
+  },
+  "codecs": {
+    "_SYSTEM_OWNERSHIP_EVIDENCE": {
+      "line": 831,
+      "definition": "_SYSTEM_OWNERSHIP_EVIDENCE: TypeAdapter[LocalEvidence | OrderEvidence] = TypeAdapter(\n    LocalEvidence | OrderEvidence\n)"
+    },
+    "_SYSTEM_OWNERSHIP_FILL": {
+      "line": 835,
+      "definition": "_SYSTEM_OWNERSHIP_FILL = TypeAdapter(VenueFill)"
+    },
+    "_SYSTEM_OWNERSHIP_EFFECTS": {
+      "line": 834,
+      "definition": "_SYSTEM_OWNERSHIP_EFFECTS = TypeAdapter(tuple[OrderEffect, ...])"
+    },
+    "_SYSTEM_OWNERSHIP_FORMATS": {
+      "line": 837,
+      "definition": "_SYSTEM_OWNERSHIP_FORMATS = {\n    \"SYSTEM_ORDER_SNAPSHOT\": \"trader.native-system-order.v1\",\n    \"SYSTEM_ORDER_SNAPSHOT_V2\": \"trader.native-system-order.v2\",\n}"
+    }
+  },
+  "correction": "ORDER nonexistent proposal symbol replaced with actual EVIDENCE before code; original df51 retained, Root ACK/no native failure."
+}

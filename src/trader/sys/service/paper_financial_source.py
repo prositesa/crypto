@@ -207,6 +207,7 @@ class _RuntimeBinding:
     paper: weakref.ReferenceType[PaperRepository]
     configuration: NativePaperConfiguration
     financial: PaperFinancialRepository
+    financial_policy: PaperFinancialPolicy
     loop: asyncio.AbstractEventLoop
     task: weakref.ReferenceType[asyncio.Task[object]] | None = None
     cut: NativePaperFundingCut | None = None
@@ -479,6 +480,7 @@ class NativePaperFinancialSource:
                 weakref.ref(paper),
                 configuration,
                 paper.financial,
+                paper.financial.policy,
                 runtime._loop,
             )
         )
@@ -1118,6 +1120,7 @@ def _bound(source: NativePaperFinancialSource) -> tuple[_SourceOrigin, _RuntimeB
         or runtime._settings is not origin.settings
         or paper.financial is not binding.financial
         or binding.financial.source is not source
+        or binding.financial.policy is not binding.financial_policy
         or encode_financial(binding.financial.policy) != origin.policy_bytes
         or paper._financial_scopes != tuple(row.scope for row in origin.settings_by_scope)
     ):
@@ -1259,7 +1262,16 @@ def _require_source_policy(
     source: NativePaperFinancialSource, policy: PaperFinancialPolicy
 ) -> None:
     origin = _CHECK_SOURCE(source)
-    if policy is not origin.policy or encode_financial(policy) != origin.policy_bytes:
+    if policy is origin.policy:
+        if encode_financial(policy) != origin.policy_bytes:
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED")
+        return
+    current, binding = _bound(source)
+    if (
+        current is not origin
+        or policy is not binding.financial_policy
+        or encode_financial(policy) != origin.policy_bytes
+    ):
         raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED")
 
 

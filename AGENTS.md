@@ -628,7 +628,16 @@ they stay where Claude Code keeps them and on claude.ai.
   Qualify unchanged downstream consumers with the actual annotation and original object, not an
   author-only focused mypy pass; fix the contract annotation without inventing runtime authority.
 
-- A weak-key lifetime registry must not keep a retired owner alive through strong value back-references.\n  Retain the exact active graph through failed/canceled physical work; replace it only after the\n  ORIGINAL successful drain with a non-rooting closed tombstone, preserving closed/reinit refusals.\n- Closed owner checks include original MRO/base identities and a closed instance-field census\n  before binding methods: a class-only function check does not reject inherited or instance shadows.\n- Consumers import original defining-module callable references, captured before any consumer import.\n  Public export replacement must not become a new trusted callback; fence the original code/globals.\n  Name captured callable exports as functions so lint does not mistake them for aliased constants.\n\n- Agent dispatch: send_message communicates only with an already running agent. For an actionable
+- A weak-key lifetime registry must not keep a retired owner alive through strong value back-references.
+  Retain the exact active graph through failed/canceled physical work; replace it only after the
+  ORIGINAL successful drain with a non-rooting closed tombstone, preserving closed/reinit refusals.
+- Closed owner checks include original MRO/base identities and a closed instance-field census
+  before binding methods: a class-only function check does not reject inherited or instance shadows.
+- Consumers import original defining-module callable references, captured before any consumer import.
+  Public export replacement must not become a new trusted callback; fence the original code/globals.
+  Name captured callable exports as functions so lint does not mistake them for aliased constants.
+
+- Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.

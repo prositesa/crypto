@@ -398,6 +398,9 @@ they stay where Claude Code keeps them and on claude.ai.
   that composed refusal with a finite source-qualified error set and separately prove the original
   owned primitive's exact causal error using actual physical inputs. Never weaken the supplier,
   reset its cache, substitute an audit/row or count an unrelated earlier refusal as downstream proof.
+  Trace properties as real operations: a native owner getter may itself issue a bounded Writer
+  call. Capture the genuine port before entering its callback, then use that same captured owner
+  and connection for identity checks instead of invoking the public getter from its own Writer.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

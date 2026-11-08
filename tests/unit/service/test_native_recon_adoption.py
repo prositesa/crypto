@@ -1069,6 +1069,7 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
 
     with query_oms.query_rig(tmp_path) as current:
         runtime = current.risk.runtime
+        actual_writer = runtime.core_writer
         repository = NativeReconRepository(
             runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
         )
@@ -1146,9 +1147,7 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
                     )
                 audit.verify()
 
-        runtime.core_writer.call(
-            corrupt_one_causal_edge, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
-        )
+        actual_writer.call(corrupt_one_causal_edge, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         before = db_state(current)
         financial = current.risk.durable.repository.financial_snapshot()
         expected = {
@@ -1173,8 +1172,8 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
         assert str(composed.value) in allowed
 
         def original_primitive(writer: WriterConnection) -> None:
-            assert get_ident() == runtime.core_writer._owner
-            assert writer is runtime.core_writer._writer
+            assert get_ident() == actual_writer._owner
+            assert writer is actual_writer._writer
             repository._check()
             with writer.transaction():
                 keys = writer.query(
@@ -1187,7 +1186,7 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
                     repository._query_fill_reception_pending(writer, native_record, physical)
                 assert str(causal.value) == expected
 
-        runtime.core_writer.call(original_primitive, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        actual_writer.call(original_primitive, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         assert db_state(current) == before
         assert current.risk.durable.repository.financial_snapshot() == financial
 

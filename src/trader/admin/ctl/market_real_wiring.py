@@ -70,6 +70,7 @@ from trader.marketdata.health import RestPoolHealth
 from trader.marketdata.history import HistorySettings
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.marketdata.settings import MarketSettings
+from trader.sys.service.paper_clock import NativePaperClockBundle, native_paper_market_bundle_values
 from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.market_models import StreamHost
 from trader_domain.market_quality import QualityPolicy
@@ -264,6 +265,68 @@ class BinanceMarketWiring:
     def market_settings(self) -> MarketConfig:
         """The numbers of the market group, as handed in."""
         return self._config
+
+    @asynccontextmanager
+    async def paper_runtime(self, bundle: NativePaperClockBundle) -> AsyncIterator[MarketRuntime]:
+        """Bind the real hub to the started PAPER owner; borrow its HTTP/clock lifetime.
+
+        This context owns only its hub and stream transport. Its caller retains
+        the original bundle, native runtime, Store and HTTP transport through
+        their actual physical retirement.
+        """
+        values = native_paper_market_bundle_values(bundle)
+        if values["_settings"] != self._read:
+            raise ValueError("PAPER_MARKET_ORIGINAL_READ_SETTINGS_REQUIRED")
+        clock = values["_clock"]
+        config = self._config
+        streams = create_stream_transport(
+            StreamSettings(
+                allowed_origins=frozenset(self._stream_origins.values()),
+                allow_plaintext_loopback=self._allow_plaintext_loopback,
+                compression=config.settings.compression,
+            ),
+            clock,
+            PatternScrubber(),
+        )
+        try:
+            pool = values["_budgets"][HostKind.FUTURES]
+            source = build_binance_market_source(bundle)
+            waiter = AsyncioWaiter(clock)
+            hub = MarketHub(
+                HubParts(
+                    transport=streams,
+                    catalog=BinanceStreamCatalog(),
+                    decoder=BinanceStreamDecoder(),
+                    rest=bundle.metered_rest,
+                    clock_service=bundle.service,
+                    source_writer=source.writer,
+                    clock=clock,
+                    waiter=waiter,
+                    jitter=SystemJitter(),
+                    rate_sink=BudgetRateSink(pool),
+                    rest_pool=rest_pool_probe(pool, clock),
+                ),
+                HubConfig(
+                    settings=config.settings,
+                    policy=config.policy,
+                    origins=self._stream_origins,
+                    history=config.history,
+                ),
+            )
+            source.bind(hub)
+            try:
+                yield MarketRuntime(
+                    hub=hub,
+                    rest=bundle.market,
+                    clock=clock,
+                    waiter=waiter,
+                    policy=config.policy,
+                    exchange_time=bundle.exchange_time,
+                )
+            finally:
+                await hub.stop()
+        finally:
+            await streams.aclose()
 
     @asynccontextmanager
     async def runtime(

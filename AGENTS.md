@@ -508,6 +508,8 @@ they stay where Claude Code keeps them and on claude.ai.
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  Shared Writer helpers report original-code exceptions only; successful progress belongs to the
+  enclosing owned operation's phase boundaries, so unrelated successful reads cannot exhaust the cap.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep

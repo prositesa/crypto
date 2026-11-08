@@ -618,6 +618,13 @@ they stay where Claude Code keeps them and on claude.ai.
   Resolve an existing helper by its exact
   absolute path before dispatch; a nonexistent helper path is a preparation error, not its result.
 
+- Native fault controls must trace the original publisher exception contract before choosing a
+  raises oracle. Authenticate the exact injected cause and the same sole retained cleanup failure;
+  do not clear, filter or swallow additional retirement errors. Physical completion and freed
+  locks do not erase an unobserved pass: retain its original lease/COMMIT/installed-task identity
+  and prove the existing sticky availability refusal. Match a nested edit with its owning
+  function context; identical helper names or comments are not unique anchors.
+
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

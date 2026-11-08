@@ -31,6 +31,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.exec_journal import JournalConflictError
 from trader_domain.exec_machine import OrderState
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_ports import AuditWriteError
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -1203,7 +1204,10 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
     from trader.store.repos.base import load_row  # noqa: PLC0415
     from trader.store.repos.models import FillRow  # noqa: PLC0415
     from trader.store.repos.recon_runtime import NativeTradeFillCloseData  # noqa: PLC0415
-    from trader.sys.service.recon_runtime import NativeLocalStateSource  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import (  # noqa: PLC0415
+        NativeLocalStateSource,
+        NativeReconHeldError,
+    )
     from trader.sys.venues.start import VenueStart  # noqa: PLC0415
     from trader_domain.exchange_models import OrderKind, Side  # noqa: PLC0415
     from trader_domain.exec_machine import TradeState  # noqa: PLC0415
@@ -1231,13 +1235,16 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
         fills: list[dict[str, object]] = []
         signed_quantity = [record.quantity if record.side is Side.BUY else -record.quantity]
 
-        async def scenario() -> None:  # noqa: C901, PLR0915 -- All real owners and every admitted physical job retire here.
+        async def scenario() -> None:  # noqa: C901, PLR0912, PLR0915 -- All real owners and every admitted physical job retire here.
             owner = world.factory.create(world.settings, store)
             signed_tool: int | None = None
             fault_tool: int | None = None
             fault_code: CodeType | None = None
             committed, release = Event(), Event()
             unknown_sends: list[CodeType] = []
+            rollback_failure: AuditWriteError | None = None
+            cancelled_lease: object | None = None
+            cancelled_completion: asyncio.Task[str] | None = None
             try:
                 await owner.start()
                 world.factory.bind(owner)
@@ -1481,10 +1488,11 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                     sys.monitoring.use_tool_id(fault_tool, "source-b2-physical-control")
                 if b2_fault == "write-rollback":
                     fault_code = NativeReconRepository._trade_fill_close_checkpoint_pending.__code__
+                    rollback_fault = RuntimeError("declared B2 physical rollback")
 
                     def fail_original_write(actual_code: CodeType, _offset: int) -> None:
                         assert actual_code is fault_code
-                        raise RuntimeError("declared B2 physical rollback")
+                        raise rollback_fault
 
                     assert fault_tool is not None
                     sys.monitoring.register_callback(
@@ -1493,8 +1501,12 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                     sys.monitoring.set_local_events(
                         fault_tool, fault_code, sys.monitoring.events.PY_START
                     )
-                    with pytest.raises(RuntimeError, match=r"^declared B2 physical rollback$"):
+                    with pytest.raises(
+                        AuditWriteError, match=r"^native FULL reconciliation Store did not commit$"
+                    ) as write_failure:
                         await recon.full("SYSTEM_SOURCE_B2_ABORT", boot=True, execute=False)
+                    assert write_failure.value.__cause__ is rollback_fault
+                    rollback_failure = write_failure.value
                     assert (
                         await asyncio.to_thread(
                             writer_owner.call,
@@ -1542,11 +1554,14 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                         )
                         != before_rows
                     )
+                    cancelled_lease = source._physical_pass
+                    assert cancelled_lease is not None
                     observer.cancel()
                     with pytest.raises(asyncio.CancelledError):
                         await observer
                     completion = source._algo_completion
                     assert completion is not None
+                    cancelled_completion = completion
                     release.set()
                     await asyncio.shield(completion)
                 else:
@@ -1574,7 +1589,33 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                 assert completed[0].data.after == cover.trade
                 assert completed[0].data.references
                 assert completed[0].data.fills.fills[0].client_id == system.client_id
-                assert source._physical_pass is None
+                if b2_fault == "postcommit-cancel":
+                    lease = source._physical_pass
+                    assert lease is not None
+                    assert lease is cancelled_lease
+                    receipt, finalized, installed = lease.receipt, lease.finalized, lease.installed
+                    assert receipt is not None
+                    assert receipt.physical is lease
+                    assert receipt.writer is writer_owner
+                    assert finalized is not None
+                    assert finalized.committed is receipt
+                    assert finalized.financial_sha256 == receipt.after
+                    assert finalized.financial_sha256 == inputs.financial.repository._digest
+                    assert installed is not None
+                    assert installed.finalized is finalized
+                    assert cancelled_completion is not None
+                    assert installed.task is cancelled_completion
+                    assert source._algo_completion is cancelled_completion
+                    assert cancelled_completion.done()
+                    assert not cancelled_completion.cancelled()
+                    assert cancelled_completion.exception() is None
+                    assert source._observation_failed
+                    with pytest.raises(
+                        NativeReconHeldError, match=r"^RECON_NATIVE_READ_UNCONFIRMED$"
+                    ):
+                        source._check()
+                else:
+                    assert source._physical_pass is None
                 assert source._captured_pass is None
                 assert source._owned_jobs is not None
                 assert not source._owned_jobs.uncollected
@@ -1684,7 +1725,18 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                     sys.monitoring.free_tool_id(fault_tool)
                 inputs.revoke()
                 try:
-                    await inputs.quiesce()
+                    if rollback_failure is None:
+                        await inputs.quiesce()
+                    else:
+                        with pytest.raises(
+                            ExceptionGroup, match=r"^NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED"
+                        ) as retirement:
+                            await inputs.quiesce()
+                        assert retirement.value.message == (
+                            "NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED"
+                        )
+                        assert len(retirement.value.exceptions) == 1
+                        assert retirement.value.exceptions[0] is rollback_failure
                 finally:
                     await owner.reap()
                     await world.opener.close()

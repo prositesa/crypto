@@ -9,8 +9,9 @@ import asyncio
 import copy
 import gc
 import weakref
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -24,43 +25,61 @@ from tests.unit.service.test_paper_runtime import (
     _UnavailablePreview,
 )
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+from trader.config.settings import Settings
+from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_prepared import NativePaperPreparedEntry
+from trader.store.repos.paper import PaperRepository
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.risk_intent import RiskBook, TradeIntent
 
 
-@asynccontextmanager
-async def _native_case(
-    directory: Path,
-) -> AsyncIterator[tuple[NativePaperRuntime, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
+@dataclass(frozen=True, slots=True)
+class _FinancialCase:
+    settings: Settings
+    paper: PaperRepository
+    clock: OwnedClockConfig
+
+
+@pytest.fixture
+def financial_case(tmp_path: Path) -> Iterator[_FinancialCase]:
+    """Original blocking Writer setup/retirement stays outside asyncio.run."""
     settings = _functional_paper_runtime_settings(
-        directory / "settings",
+        tmp_path / "settings",
         (
             next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
             EXEC_REPORT_WAIT_MS,
         ),
     )
-    with _financial(directory) as (paper, configured_clock):
-        runtime = NativePaperRuntime(settings, paper, configured_clock)
-        try:
-            repository = await _started(runtime)
-            yield (
-                runtime,
-                repository,
-                RiskEngine(repository, _UnavailablePreview()),
-                on_book(entry_case(), RiskBook.PAPER)[0],
-            )
-        finally:
-            await runtime.close()
-        assert _physical_reaped(runtime)
+    with _financial(tmp_path) as (paper, configured_clock):
+        yield _FinancialCase(settings, paper, configured_clock)
 
 
-def test_paper_preparation_requires_actual_retained_committed_receipt(tmp_path: Path) -> None:
+@asynccontextmanager
+async def _native_case(
+    case: _FinancialCase,
+) -> AsyncIterator[tuple[NativePaperRuntime, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
+    runtime = NativePaperRuntime(case.settings, case.paper, case.clock)
+    try:
+        repository = await _started(runtime)
+        yield (
+            runtime,
+            repository,
+            RiskEngine(repository, _UnavailablePreview()),
+            on_book(entry_case(), RiskBook.PAPER)[0],
+        )
+    finally:
+        await runtime.close()
+    assert _physical_reaped(runtime)
+
+
+def test_paper_preparation_requires_actual_retained_committed_receipt(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, repository, engine, intent):
+        async with _native_case(financial_case) as (_, repository, engine, intent):
             before = repository._capture_root()
             with pytest.raises(InvalidCommit, match="RETAINED_COMMITTED_RECEIPT_REQUIRED"):
                 async with engine.prepare_paper_entry(intent):
@@ -72,10 +91,10 @@ def test_paper_preparation_requires_actual_retained_committed_receipt(tmp_path: 
 
 
 def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
-    tmp_path: Path,
+    financial_case: _FinancialCase,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, repository, engine, intent):
+        async with _native_case(financial_case) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             receipt = repository.lookup(EvaluationRequest(intent))
             assert receipt is not None
@@ -96,9 +115,11 @@ def test_paper_preparation_retains_actual_audited_refusal_without_new_publicatio
     asyncio.run(scenario())
 
 
-def test_paper_prepared_historical_data_is_distinct_from_current_root(tmp_path: Path) -> None:
+def test_paper_prepared_historical_data_is_distinct_from_current_root(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, repository, engine, intent):
+        async with _native_case(financial_case) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
                 before = repository._capture_root()
@@ -112,9 +133,11 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(tmp_path: 
     asyncio.run(scenario())
 
 
-def test_paper_prepared_foreign_task_and_copied_shell_have_no_lease(tmp_path: Path) -> None:
+def test_paper_prepared_foreign_task_and_copied_shell_have_no_lease(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, _, engine, intent):
+        async with _native_case(financial_case) as (_, _, engine, intent):
             answer = await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
 
@@ -140,9 +163,11 @@ def test_paper_prepared_public_constructor_and_raw_shell_cannot_issue() -> None:
         _ = shell.intent
 
 
-def test_paper_preparation_runtime_storage_descriptor_refused_before_getter(tmp_path: Path) -> None:
+def test_paper_preparation_runtime_storage_descriptor_refused_before_getter(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, _, engine, intent):
+        async with _native_case(financial_case) as (_, _, engine, intent):
             await engine.evaluate(intent)
             calls = 0
 
@@ -165,9 +190,11 @@ def test_paper_preparation_runtime_storage_descriptor_refused_before_getter(tmp_
     asyncio.run(scenario())
 
 
-def test_paper_prepared_closed_runtime_withdraws_retained_lease(tmp_path: Path) -> None:
+def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (runtime, _, engine, intent):
+        async with _native_case(financial_case) as (runtime, _, engine, intent):
             await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
                 await runtime.close()
@@ -180,9 +207,11 @@ def test_paper_prepared_closed_runtime_withdraws_retained_lease(tmp_path: Path) 
     asyncio.run(scenario())
 
 
-def test_paper_prepared_observer_cancellation_retires_exact_lease(tmp_path: Path) -> None:
+def test_paper_prepared_observer_cancellation_retires_exact_lease(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (_, _, engine, intent):
+        async with _native_case(financial_case) as (_, _, engine, intent):
             await engine.evaluate(intent)
             entered = asyncio.Event()
             observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
@@ -212,9 +241,11 @@ def test_paper_prepared_observer_cancellation_retires_exact_lease(tmp_path: Path
     asyncio.run(scenario())
 
 
-def test_paper_preparation_settings_identity_swap_is_not_a_new_horizon(tmp_path: Path) -> None:
+def test_paper_preparation_settings_identity_swap_is_not_a_new_horizon(
+    financial_case: _FinancialCase,
+) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (runtime, _, engine, intent):
+        async with _native_case(financial_case) as (runtime, _, engine, intent):
             await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
                 original = runtime._settings
@@ -232,11 +263,11 @@ def test_paper_preparation_settings_identity_swap_is_not_a_new_horizon(tmp_path:
 
 @pytest.mark.parametrize("cancel_observer", [False, True], ids=["settings-changed", "cancel"])
 def test_paper_preparation_held_original_admission_does_not_donate_a_lease(
-    tmp_path: Path,
+    financial_case: _FinancialCase,
     cancel_observer: bool,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(tmp_path) as (runtime, repository, engine, intent):
+        async with _native_case(financial_case) as (runtime, repository, engine, intent):
             await engine.evaluate(intent)
             before = repository._capture_root()
             lock = repository._admissions[RiskBook.PAPER]

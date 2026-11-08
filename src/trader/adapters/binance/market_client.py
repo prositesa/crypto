@@ -901,4 +901,7 @@ _USDM_FUNDING_NATIVE_METHODS = (
         "fetch_usdm_funding_history_observed",
         BinanceMarketClient.fetch_usdm_funding_history_observed,
     ),
+    ("_get_observed", BinanceMarketClient._get_observed),  # noqa: SLF001
+    ("_local", BinanceMarketClient._local),  # noqa: SLF001
+    ("_whole", BinanceMarketClient._whole),  # noqa: SLF001
 )

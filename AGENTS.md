@@ -413,6 +413,14 @@ they stay where Claude Code keeps them and on claude.ai.
   than requiring the later guard's exception. Retain same-Writer mutation counts, audit head
   and physical-row invariance; read-only FULL checks are not SQL mutations or authority.
   Write intentional anchored pytest error patterns as raw strings before running Ruff.
+  Before inserting cleanup into a finally block, retain and compare its complete original
+  if/elif retirement branches; a partial anchor must not attach an old branch to a new loop.
+  Never combine a narrowed Ruff selection with RUF100 autofix: unrelated existing suppressions
+  would be deleted as unused. Keep full-rule validation and preserve original scoped directives.
+  Runtime type identity checks require runtime imports, and a tuple populated later needs its
+  complete element annotation rather than an inferred permanently empty tuple.
+  A missing native closure producer is not repaired by a legacy CLOSED row, Cover status or
+  a new reduced-equals-filled policy. Retain the original reducer and genuine producer custody.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

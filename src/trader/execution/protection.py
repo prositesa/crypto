@@ -651,6 +651,25 @@ class _NativeReconAlgoCheckpointOwner(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class _NativeReconPositionAbsenceOwner(Protocol):
+    def _validate_native_absence_commit(
+        self, desk: "ProtectionDesk", prepared: "_NativeReconAbsencePreparation", receipt: object
+    ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeReconAbsencePreparation:
+    """One real unchanged Cover lock, never an absence or COMMIT capability."""
+
+    desk: "ProtectionDesk"
+    owner: ProtectionCheckpointOwner
+    task: asyncio.Task[object]
+    lock: asyncio.Lock
+    cover: Cover
+    before_image: bytes
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class _NativeReconAlgoPreparation:
     """Private staged DATA; only its actual Source can authenticate a COMMIT."""
@@ -779,8 +798,91 @@ class ProtectionDesk:
             str,
             _NativeReconAlgoPreparation
             | _NativeReconAlgoGroupPreparation
-            | _NativeReconAlgoChainPreparation,
+            | _NativeReconAlgoChainPreparation
+            | _NativeReconAbsencePreparation,
         ] = {}
+
+    async def _prepare_native_recon_absence(
+        self, owner: ProtectionCheckpointOwner, cover: Cover
+    ) -> _NativeReconAbsencePreparation:
+        """Hold the actual complete Cover through Source's physical FULL task.
+
+        Source validates the genuine read and closed native obligations. This
+        method retains only the same original lock/image and creates no effect.
+        """
+        task = asyncio.current_task()
+        identity = cover.trade.trade_id
+        if (
+            task is None
+            or owner is not self._checkpoint_owner
+            or not isinstance(owner, _NativeReconPositionAbsenceOwner)
+            or self._covers.get(identity) is not cover
+            or identity in self._native_recon_prepared
+            or self._checkpoint_failed
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_OWNER_REQUIRED")
+        lock = self._lock(identity)
+        await lock.acquire()
+        try:
+            if (
+                owner is not self._checkpoint_owner
+                or self._covers.get(identity) is not cover
+                or identity in self._native_recon_prepared
+                or self._checkpoint_failed
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_CHANGED")  # noqa: TRY301 -- Retire the actual acquired lock on failed preparation.
+            prepared = _NativeReconAbsencePreparation(
+                self, owner, task, lock, cover, _native_recon_cover_image(cover)
+            )
+            self._native_recon_prepared[identity] = prepared
+        except BaseException:
+            lock.release()
+            raise
+        return prepared
+
+    def _check_native_recon_absence(self, prepared: _NativeReconAbsencePreparation) -> None:
+        if type(prepared) is not _NativeReconAbsencePreparation:
+            raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARATION_CHANGED")
+        identity = prepared.cover.trade.trade_id
+        if (
+            prepared.desk is not self
+            or prepared.owner is not self._checkpoint_owner
+            or prepared.task is not asyncio.current_task()
+            or self._native_recon_prepared.get(identity) is not prepared
+            or self._covers.get(identity) is not prepared.cover
+            or self._locks.get(identity) is not prepared.lock
+            or not prepared.lock.locked()
+            or _native_recon_cover_image(prepared.cover) != prepared.before_image
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARATION_CHANGED")
+
+    def _abort_native_recon_absence(self, prepared: _NativeReconAbsencePreparation) -> None:
+        """Original completion task releases only its uncommitted preparation."""
+        self._check_native_recon_absence(prepared)
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
+
+    def _retire_native_recon_absence(
+        self, prepared: _NativeReconAbsencePreparation, receipt: object
+    ) -> None:
+        """Only the genuine Source authenticates actual post-COMMIT retirement."""
+        if (
+            type(prepared) is not _NativeReconAbsencePreparation
+            or prepared.desk is not self
+            or prepared.owner is not self._checkpoint_owner
+            or prepared.task is not asyncio.current_task()
+            or self._native_recon_prepared.get(prepared.cover.trade.trade_id) is not prepared
+            or self._covers.get(prepared.cover.trade.trade_id) is not prepared.cover
+            or self._locks.get(prepared.cover.trade.trade_id) is not prepared.lock
+            or not prepared.lock.locked()
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ABSENCE_RETIREMENT_OWNER_REQUIRED")
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconPositionAbsenceOwner):
+            raise ProtectionError("PROTECTION_NATIVE_ABSENCE_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_absence_commit(self, prepared, receipt)  # noqa: SLF001 -- Actual Source owns the same FULL/physical completion receipt.
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
 
     def _restore_native_recon_cover(
         self, owner: ProtectionCheckpointOwner, cover: Cover, receipt: object

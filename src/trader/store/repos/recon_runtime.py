@@ -15,18 +15,26 @@ from typing import TYPE_CHECKING
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import key_text
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, effect_hash, load_row
 from trader.store.repos.events import read_events
-from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
+from trader.store.repos.execution import (
+    IntentRepository,
+    OwnershipSnapshot,
+    PositionAbsenceProof,
+    position_absence_proof,
+)
 from trader.store.repos.models import (
+    MAX_SQL_INT,
     DispatchRow,
     FillRow,
     GuardJobRow,
     OrderEventRow,
     OrderMachineRow,
     OrderRow,
+    PositionRow,
     QuarantineRow,
     TradeIntentRow,
 )
@@ -49,7 +57,7 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.recon_model import ReadSet, ReconLocalState, ReconVerdicts, ReportIdentity
 from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
-from trader_domain.risk_records import content_hash, plain, plain_object
+from trader_domain.risk_records import JsonObject, content_hash, plain, plain_object
 from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import VenueFill, VenueOrder, VenueScope
 from trader_domain.venues import VenueId
@@ -57,11 +65,12 @@ from trader_domain.venues import VenueId
 _SHA256_HEX_LENGTH = 64
 _NATIVE_REPORT_RECORD = ReconciliationRepository.record
 _NATIVE_ALGO_PREFIX = "execution.native.algo."
+_NATIVE_POSITION_ABSENCE_PENDING = IntentRepository.position_absence_pending
+_NATIVE_POSITION_KEY_LENGTH = 4
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
     from trader_domain.exec_machine import OrderRecord
@@ -268,6 +277,21 @@ class NativeQueryFillReception:
     fills: tuple[VenueFill, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class NativePositionAbsenceData:
+    """Derived mirror DATA; only the actual Source owns absence admission."""
+
+    before: PositionRow
+    native_pass_sha256: str
+    read_sha256: str
+    financial_before_sha256: str
+    financial_after_sha256: str
+    boot_id: str
+    started_mono_ns: int
+    observed_mono_ns: int
+    as_of_utc_ns: int
+
+
 def _query_reception_digest(receptions: tuple[NativeQueryFillReception, ...]) -> str:
     """Integrity of admitted metadata DATA, never read/adoption authority."""
     encoded = TypeAdapter(tuple[NativeQueryFillReception, ...]).dump_json(receptions)
@@ -305,6 +329,132 @@ class NativeReconRepository:
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
 
+    def _position_absence_proofs_pending(
+        self,
+        writer: WriterConnection,
+        book: RiskBook,
+        venue_id: VenueId,
+        proposals: tuple[NativePositionAbsenceData, ...],
+    ) -> tuple[PositionAbsenceProof, ...]:
+        """Validate all actual predecessor rows before the first derived effect.
+
+        This typed primitive has no pass/read/adoption authority. The Source
+        retains that authority, the transaction and the final paired marker.
+        No proposed audit sequence is accepted: read it from this original Writer.
+        """
+        self._check()
+        operation = self._intents.position_absence_pending
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or book is not RiskBook.LIVE
+            or type(venue_id) is not VenueId
+            or type(proposals) is not tuple
+            or type(operation) is not MethodType
+            or operation.__self__ is not self._intents
+            or operation.__func__ is not _NATIVE_POSITION_ABSENCE_PENDING
+        ):
+            raise RepositoryConflictError("RECON_ABSENCE_NATIVE_TRANSACTION_REQUIRED")
+        require_full(writer)
+        proofs: list[PositionAbsenceProof] = []
+        keys: set[tuple[str, str, str, str]] = set()
+        for proposal in proposals:
+            if type(proposal) is not NativePositionAbsenceData:
+                raise RepositoryConflictError("RECON_ABSENCE_DATA_REQUIRED")
+            before = proposal.before
+            if (
+                type(before) is not PositionRow
+                or before.book is not book
+                or before.venue_id is not venue_id
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_PRIOR_SCOPE_CHANGED")
+            key = (book.value, venue_id.value, before.venue.value, before.symbol)
+            if key in keys or load_row(writer, PositionRow, key, self._clock) != before:
+                raise RepositoryConflictError("RECON_ABSENCE_PRIOR_ROW_CHANGED")
+            keys.add(key)
+            rows = writer.query(
+                'SELECT audit_seq FROM "position" '
+                "WHERE book=? AND venue_id=? AND venue=? AND symbol=?",
+                key,
+            )
+            if len(rows) != 1 or len(rows[0]) != 1:
+                raise RepositoryConflictError("RECON_ABSENCE_PRIOR_AUDIT_CHANGED")
+            sequence = rows[0][0]
+            if type(sequence) is not int or not 0 < sequence <= MAX_SQL_INT:
+                raise RepositoryConflictError("RECON_ABSENCE_PRIOR_AUDIT_CHANGED")
+            projection = PositionRow.model_validate(
+                {
+                    **vars(before),
+                    "signed_qty": Decimal(0),
+                    "entry_price": None,
+                    "mark_price": None,
+                    "liquidation_price": None,
+                    "leverage": None,
+                    "margin_type": "UNKNOWN",
+                    "unrealized_pnl": None,
+                    "update_time_ms": None,
+                    "owned_trade_id": None,
+                    "revision": before.revision + 1,
+                    "ts_utc_ns": proposal.as_of_utc_ns,
+                },
+                strict=True,
+            )
+            proof = PositionAbsenceProof(
+                before,
+                sequence,
+                projection,
+                proposal.native_pass_sha256,
+                proposal.read_sha256,
+                proposal.financial_before_sha256,
+                proposal.financial_after_sha256,
+                proposal.boot_id,
+                proposal.started_mono_ns,
+                proposal.observed_mono_ns,
+                proposal.as_of_utc_ns,
+            )
+            proof.body()  # Original closed row/hash/cut codec, before any mutation.
+            proofs.append(proof)
+        return tuple(proofs)
+
+    def _position_absences_pending(
+        self, writer: WriterConnection, proofs: tuple[PositionAbsenceProof, ...]
+    ) -> tuple[JsonObject, ...]:
+        """Apply the original closed DATA after whole-batch prevalidation."""
+        self._check()
+        operation = self._intents.position_absence_pending
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(proofs) is not tuple
+            or type(operation) is not MethodType
+            or operation.__self__ is not self._intents
+            or operation.__func__ is not _NATIVE_POSITION_ABSENCE_PENDING
+        ):
+            raise RepositoryConflictError("RECON_ABSENCE_NATIVE_TRANSACTION_REQUIRED")
+        require_full(writer)
+        keys: set[tuple[str, str, str, str]] = set()
+        for proof in proofs:
+            if type(proof) is not PositionAbsenceProof:
+                raise RepositoryConflictError("RECON_ABSENCE_DATA_REQUIRED")
+            proof.body()
+            before = proof.before
+            key = before.book.value, before.venue_id.value, before.venue.value, before.symbol
+            if (
+                key in keys
+                or load_row(writer, PositionRow, key, self._clock) != before
+                or writer.query(
+                    'SELECT audit_seq FROM "position" '
+                    "WHERE book=? AND venue_id=? AND venue=? AND symbol=?",
+                    key,
+                )
+                != [(proof.before_audit_sequence,)]
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_PRIOR_ROW_CHANGED")
+            keys.add(key)
+        return tuple(operation(writer, proof) for proof in proofs)
+
     def _publication_marker_pending(
         self,
         writer: WriterConnection,
@@ -312,17 +462,20 @@ class NativeReconRepository:
         native_pass_sha256: str,
         financial_before: str,
         financial_after: str,
+        *,
+        position_absence_effects: tuple[JsonObject, ...] = (),
     ) -> int:
         """Append the closed marker, not an exchange/read or adoption capability.
 
         The Source owns the actual pass and physical FULL transaction. This
-        initial marker cannot cite an absence effect or grant capacity.
+        references describe actual derived row effects and never grant capacity.
         """
         self._check()
         if (
             not self._owner.audit_connection_is_owned(writer)
             or not writer.transaction_active
             or type(book) is not RiskBook
+            or type(position_absence_effects) is not tuple
             or any(
                 type(value) is not str
                 or len(value) != _SHA256_HEX_LENGTH
@@ -332,6 +485,83 @@ class NativeReconRepository:
         ):
             raise RepositoryConflictError("RECON_NATIVE_PUBLICATION_TRANSACTION_REQUIRED")
         require_full(writer)
+        audit = AuditLog(writer, self._clock)
+        keys: set[tuple[str, str, str, str]] = set()
+        for reference in position_absence_effects:
+            if type(reference) is not dict or set(reference) != {
+                "position_key",
+                "proof_audit_sequence",
+                "effect_audit_sequence",
+                "proof_sha256",
+                "before_hash",
+                "projection_hash",
+            }:
+                raise RepositoryConflictError("RECON_ABSENCE_MARKER_REFERENCE_CHANGED")
+            key = reference["position_key"]
+            proof_sequence = reference["proof_audit_sequence"]
+            effect_sequence = reference["effect_audit_sequence"]
+            if (
+                type(key) is not list
+                or len(key) != _NATIVE_POSITION_KEY_LENGTH
+                or type(proof_sequence) is not int
+                or type(effect_sequence) is not int
+                or not 0 < proof_sequence < effect_sequence <= MAX_SQL_INT
+                or effect_sequence != proof_sequence + 1
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_MARKER_REFERENCE_CHANGED")
+            key_book, key_venue, key_segment, key_symbol = key
+            if (
+                type(key_book) is not str
+                or type(key_venue) is not str
+                or type(key_segment) is not str
+                or type(key_symbol) is not str
+                or key_book != book.value
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_MARKER_SCOPE_CHANGED")
+            actual_key = key_book, key_venue, key_segment, key_symbol
+            row = load_row(writer, PositionRow, actual_key, self._clock)
+            if (
+                actual_key in keys
+                or row is None
+                or writer.query(
+                    'SELECT audit_seq FROM "position" '
+                    "WHERE book=? AND venue_id=? AND venue=? AND symbol=?",
+                    actual_key,
+                )
+                != [(effect_sequence,)]
+                or writer.query(
+                    "SELECT action,book,actor,component FROM audit_log "
+                    "WHERE seq IN (?,?) ORDER BY seq",
+                    (proof_sequence, effect_sequence),
+                )
+                != [
+                    (
+                        "reconciliation.native.position_absence",
+                        book.value,
+                        "SYSTEM",
+                        "reconciliation.native.position_absence",
+                    ),
+                    (
+                        "POSITION_ABSENT",
+                        book.value,
+                        "SYSTEM",
+                        "reconciliation.native.position_absence",
+                    ),
+                ]
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_MARKER_PHYSICAL_PAIR_CHANGED")
+            keys.add(actual_key)
+            payload = audit.payload(proof_sequence)
+            proof = position_absence_proof(payload, row)
+            if (
+                proof.native_pass_sha256 != native_pass_sha256
+                or proof.financial_before_sha256 != financial_before
+                or proof.financial_after_sha256 != financial_after
+                or reference["proof_sha256"] != content_hash(payload)
+                or reference["before_hash"] != effect_hash(proof.before)
+                or reference["projection_hash"] != effect_hash(row)
+            ):
+                raise RepositoryConflictError("RECON_ABSENCE_MARKER_CAUSE_CHANGED")
         return (
             AuditLog(writer, self._clock)
             .append_pending(
@@ -341,7 +571,7 @@ class NativeReconRepository:
                     "native_pass_sha256": native_pass_sha256,
                     "financial_before_sha256": financial_before,
                     "financial_after_sha256": financial_after,
-                    "position_absence_effects": [],
+                    "position_absence_effects": list(position_absence_effects),
                 },
                 AuditContext("SYSTEM", "reconciliation.native.publication", book),
             )

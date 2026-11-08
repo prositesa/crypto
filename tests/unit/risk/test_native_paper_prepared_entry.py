@@ -16,52 +16,67 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row as configuration_row
 from tests.unit.risk.engine_support import entry_case, on_book
+from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_paper_runtime import (
-    _financial,
-    _functional_paper_runtime_settings,
+    _existing_financial_store,
     _physical_reaped,
     _started,
     _UnavailablePreview,
 )
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
-from trader.config.settings import Settings
+from trader.config.settings import Settings, build_settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import NativePaperRiskRepository, _issue_native_paper_publisher
 from trader.risk.paper_prepared import NativePaperPreparedEntry
-from trader.store.repos.paper import PaperRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.risk_intent import RiskBook, TradeIntent
 
 
 @dataclass(frozen=True, slots=True)
 class _FinancialCase:
     settings: Settings
-    paper: PaperRepository
+    store: ExecutionStoreRuntime
     clock: OwnedClockConfig
+    policy: PaperFinancialPolicy
+    source: PaperFinancialSource
 
 
 @pytest.fixture
 def financial_case(tmp_path: Path) -> Iterator[_FinancialCase]:
     """Original blocking Writer setup/retirement stays outside asyncio.run."""
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
+    keys = (
+        next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+        EXEC_REPORT_WAIT_MS,
     )
-    with _financial(tmp_path) as (paper, configured_clock):
-        yield _FinancialCase(settings, paper, configured_clock)
+    rows = tuple(configuration_row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)) for key in keys)
+    settings = build_settings(settings_at(tmp_path / "settings").bootstrap, rows)
+    with _existing_financial_store(settings, configuration_rows=rows) as (
+        store,
+        configured_clock,
+        policy,
+        source,
+    ):
+        yield _FinancialCase(settings, store, configured_clock, policy, source)
 
 
 @asynccontextmanager
 async def _native_case(
     case: _FinancialCase,
 ) -> AsyncIterator[tuple[NativePaperRuntime, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
-    runtime = NativePaperRuntime(case.settings, case.paper, case.clock)
+    runtime = NativePaperRuntime(
+        case.settings,
+        case.store,
+        case.clock,
+        financial_policy=case.policy,
+        financial_source=case.source,
+    )
     try:
         repository = await _started(runtime)
         yield (
@@ -371,5 +386,72 @@ def test_paper_preparation_keeps_original_engine_repository_identity(
                 finally:
                     engine._repository = repository
             assert repository._capture_root() is before
+
+    asyncio.run(scenario())
+
+
+def test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin(
+    financial_case: _FinancialCase,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(financial_case) as (runtime, repository, engine, intent):
+            await engine.evaluate(intent)
+            before = repository._capture_root()
+            counterfeit = copy.copy(runtime)
+            assert type(counterfeit) is NativePaperRuntime
+            assert counterfeit._startup_result is repository
+            assert counterfeit._store_paper_origin is runtime._store_paper_origin
+            assert counterfeit._job is runtime._job
+            original = repository._original_publisher
+            assert original is not None
+            replacement = _issue_native_paper_publisher(
+                counterfeit._publish,
+                counterfeit._capture,
+                counterfeit._retire,
+                repository,
+                repository._store,
+                configuration=counterfeit._publish_configuration,
+            )
+            repository._publisher = replacement
+            repository._original_publisher = replacement
+            try:
+                with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
+                    async with engine.prepare_paper_entry(intent):
+                        pytest.fail("copied Runtime minted a Store-backed preparation")
+            finally:
+                repository._publisher = original
+                repository._original_publisher = original
+            assert repository._capture_root() is before
+            assert runtime.require_configuration_store() is financial_case.store
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert prepared.answer.approval is None
+
+    asyncio.run(scenario())
+
+
+def test_paper_preparation_runtime_method_shadow_is_refused_before_callback(
+    financial_case: _FinancialCase,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(financial_case) as (runtime, _, engine, intent):
+            await engine.evaluate(intent)
+            calls = 0
+
+            def donated() -> object:
+                nonlocal calls
+                calls += 1
+                raise AssertionError("donated Runtime instance callback executed")
+
+            storage = vars(runtime)
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert "require_started_repository" not in storage
+                storage["require_started_repository"] = donated
+                try:
+                    with pytest.raises(InvalidCommit, match="RUNTIME_METHOD_SHADOW_REFUSED"):
+                        _ = prepared.answer
+                    assert calls == 0
+                finally:
+                    del storage["require_started_repository"]
+                prepared.check_current()
 
     asyncio.run(scenario())

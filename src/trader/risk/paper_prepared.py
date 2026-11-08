@@ -2,7 +2,8 @@
 
 The canonical runtime completion captures storage and original functions before
 any consumer can bind them. No Sys import, donor callback or mutable declaration
-can install a producer here.
+can install a producer here. New preparation requires the original Store-backed
+Runtime origin; the legacy direct-Paper Runtime API is unchanged.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import asyncio
 import sys
 import weakref
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from threading import get_ident
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
 from typing import TYPE_CHECKING, cast
@@ -27,6 +28,7 @@ from trader.risk.memory_store import (
     _spec,
 )
 from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
+from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
 from trader.risk.prepared import _fingerprint
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
@@ -112,6 +114,8 @@ class _RuntimeMetadata:
     key: object
     declaration: object
     started: FunctionType
+    store: FunctionType
+    store_origin: FunctionType
 
     def check(self) -> None:
         module = _module("trader.sys.service.paper_runtime")
@@ -121,6 +125,7 @@ class _RuntimeMetadata:
             or vars(module).get("_NATIVE_PAPER_PREPARATION_METADATA") is not self
             or vars(module).get("NativePaperRuntime") is not self.runtime.cls
             or vars(module).get("_NATIVE_FLAT_RUNTIME_DECLARATION") is not self.declaration
+            or vars(module).get("_REQUIRE_STORE_ORIGIN") is not self.store_origin
             or vars(settings).get("Settings") is not self.settings.cls
         ):
             raise InvalidCommit("PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED")
@@ -142,6 +147,8 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
     if type(declaration) is not tuple or declaration[0] is not cls:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_DECLARATION_REQUIRED")
     storage, started = vars(cls).get("__dict__"), vars(cls).get("require_started_repository")
+    store = vars(cls).get("require_configuration_store")
+    store_origin = namespace.get("_REQUIRE_STORE_ORIGIN")
     get = vars(settings).get("get")
     values, versions = vars(settings).get("values"), vars(settings).get("versions")
     keys = namespace.get("PHASE_5_JOURNAL_KEYS")
@@ -150,6 +157,10 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
         or storage.__objclass__ is not cls
         or type(started) is not FunctionType
         or started.__globals__ is not namespace
+        or type(store) is not FunctionType
+        or store.__globals__ is not namespace
+        or type(store_origin) is not FunctionType
+        or store_origin.__globals__ is not namespace
         or type(get) is not FunctionType
         or get.__globals__ is not vars(_module("trader.config.settings"))
         or type(values) is not MemberDescriptorType
@@ -160,8 +171,16 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
     candidates = [key for key in keys if key.name == "exec.journal.db_timeout_ms"]
     if len(candidates) != 1:
         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_REQUIRED")
+    surface = _surface(cls)
+    surface = replace(
+        surface,
+        functions=(
+            *surface.functions,
+            (store_origin, store_origin.__code__, store_origin.__globals__),
+        ),
+    )
     return _RuntimeMetadata(
-        _surface(cls),
+        surface,
         _surface(settings),
         storage,
         get,
@@ -170,7 +189,34 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
         candidates[0],
         declaration,
         started,
+        store,
+        store_origin,
     )
+
+
+def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, object]:
+    metadata.check()
+    if type(runtime) is not metadata.runtime.cls:
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RUNTIME_REQUIRED")
+    storage: object = metadata.storage.__get__(runtime, metadata.runtime.cls)
+    if type(storage) is not dict:
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+    # Original methods may bind other original self methods internally. Reject
+    # instance shadows BEFORE invoking even the captured outer method.
+    for name, original in metadata.runtime.slots:
+        if name in storage and isinstance(
+            original,
+            (
+                FunctionType,
+                property,
+                classmethod,
+                staticmethod,
+                GetSetDescriptorType,
+                MemberDescriptorType,
+            ),
+        ):
+            raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METHOD_SHADOW_REFUSED")
+    return storage
 
 
 def _make_runtime_declaration() -> tuple[
@@ -237,6 +283,7 @@ class _Capture:
     writer: object
     clock: Clock
     configuration: object
+    configuration_owner: NativePaperConfigurationOwner
     controller: object
     root: object
     intent: TradeIntent
@@ -249,7 +296,7 @@ class _Capture:
     def check(self, *, current: bool = False) -> None:
         self.engine_metadata.check(self.engine)
         self.metadata.check()
-        raw: object = self.metadata.storage.__get__(self.runtime, self.metadata.runtime.cls)
+        raw: object = _runtime_storage(self.metadata, self.runtime)
         if raw is not self.storage or any(
             self.storage.get(name, _ABSENT) is not value for name, value in self.pins
         ):
@@ -273,6 +320,13 @@ class _Capture:
         ):
             raise InvalidCommit("PAPER_PREPARATION_LEASE_CHANGED")
         self.metadata.started(self.runtime)
+        if self.metadata.store(self.runtime) is not self.storage.get("_store"):
+            raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
+        if (
+            _configuration_association(self.metadata, self.storage, repository, self.runtime)
+            is not self.configuration_owner
+        ):
+            raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_OWNER_CHANGED")
         _PUBLISHER_SURFACE.check()
         _PUBLISHER_CHECK(self.publisher, repository)
         repository._store.check_metadata()
@@ -332,6 +386,39 @@ class NativePaperPreparedEntry:
         _prepared_capture(self).check(current=True)
 
 
+def _configuration_association(
+    metadata: _RuntimeMetadata,
+    storage: dict[str, object],
+    repository: NativePaperRiskRepository,
+    runtime: object,
+) -> NativePaperConfigurationOwner:
+    """Existing original configured-source metadata only; never Core I/O/ACTIVE."""
+    configured = repository._paper_configurations.get(RiskBook.PAPER)
+    source = storage.get("_configuration_load")
+    if (
+        type(configured) is not NativePaperConfigurationOwner
+        or configured._closed
+        or configured._repository is not repository
+        or configured._source is not source
+        or configured._epoch is not repository._configuration
+    ):
+        raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_ASSOCIATION_REQUIRED")
+    capsule = _native_configuration_source(source)
+    original_runtime = cast("Callable[[object], object]", capsule["runtime"])(source)
+    original_repository = cast("Callable[[object], object]", capsule["repository"])(source)
+    historical = cast("Callable[[object], object]", capsule["historical_settings"])(source)
+    if (
+        original_runtime is not runtime
+        or original_repository is not repository
+        or type(historical) is not metadata.settings.cls
+        or metadata.values.__get__(historical, type(historical)) != storage.get("_values")
+        or metadata.versions.__get__(historical, type(historical)) != storage.get("_versions")
+        or metadata.get(historical, metadata.key) != storage.get("_read_wait")
+    ):
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CONFIGURATION_SETTINGS_REQUIRED")
+    return configured
+
+
 def _runtime_capture(
     repository: NativePaperRiskRepository,
 ) -> tuple[
@@ -342,6 +429,7 @@ def _runtime_capture(
     int,
     tuple[tuple[str, object], ...],
     NativePaperPublisher,
+    NativePaperConfigurationOwner,
 ]:
     publisher = repository._original_publisher
     if type(publisher) is not NativePaperPublisher or repository._publisher is not publisher:
@@ -353,12 +441,7 @@ def _runtime_capture(
     )
     if type(runtime_metadata) is not _RuntimeMetadata:
         raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
-    runtime_metadata.check()
-    if type(runtime) is not runtime_metadata.runtime.cls:
-        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_RUNTIME_REQUIRED")
-    storage: object = runtime_metadata.storage.__get__(runtime, runtime_metadata.runtime.cls)
-    if type(storage) is not dict:
-        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+    storage = _runtime_storage(runtime_metadata, runtime)
     if storage.get("_loop") is not asyncio.get_running_loop():
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")
     settings = storage.get("_settings")
@@ -374,11 +457,14 @@ def _runtime_capture(
     if type(wait) is not int or wait <= 0 or storage.get("_read_wait") != wait:
         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_CHANGED")
     runtime_metadata.started(runtime)
+    if runtime_metadata.store(runtime) is not storage.get("_store"):
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_REQUIRED")
     _PUBLISHER_CHECK(publisher, repository)
     clock = cast("Clock", repository._store._clock)
     pins = tuple(
         (name, storage.get(name, _ABSENT))
         for name in (
+            "_configuration_load",
             "_loop",
             "_settings",
             "_values",
@@ -392,7 +478,8 @@ def _runtime_capture(
             "_store_paper_origin",
         )
     )
-    return runtime, runtime_metadata, storage, clock, wait, pins, publisher
+    configured = _configuration_association(runtime_metadata, storage, repository, runtime)
+    return runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured
 
 
 @asynccontextmanager
@@ -409,7 +496,9 @@ async def _prepare_native_paper_entry(
     original = _model(TradeIntent, intent)
     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
-    runtime, runtime_metadata, storage, clock, wait, pins, publisher = _runtime_capture(repository)
+    runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured = _runtime_capture(
+        repository
+    )
     deadline = clock.monotonic_ns() + wait * 1_000_000
     backend, writer = repository._store, repository._store._writer
     configuration, controller = repository._configuration, repository._clock_controller
@@ -420,7 +509,9 @@ async def _prepare_native_paper_entry(
         async with repository.admission(RiskBook.PAPER):
             metadata.check(engine)
             runtime_metadata.check()
-            runtime_metadata.started(runtime)
+            # The original Store witness itself requires the SAME observed startup.
+            if runtime_metadata.store(runtime) is not storage.get("_store"):
+                raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
             if (
                 engine._repository is not repository
                 or repository._store is not backend
@@ -428,6 +519,8 @@ async def _prepare_native_paper_entry(
                 or repository._original_publisher is not publisher
                 or repository._configuration is not configuration
                 or repository._clock_controller is not controller
+                or _configuration_association(runtime_metadata, storage, repository, runtime)
+                is not configured
             ):
                 raise InvalidCommit("PAPER_PREPARATION_OWNER_CHANGED_DURING_ADMISSION")
             known = repository.lookup(EvaluationRequest(original))
@@ -456,6 +549,7 @@ async def _prepare_native_paper_entry(
                 writer,
                 clock,
                 configuration,
+                configured,
                 controller,
                 root,
                 original,

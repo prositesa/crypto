@@ -551,6 +551,9 @@ they stay where Claude Code keeps them and on claude.ai.
   Qualify paired fixture scope against the real Runtime/AuditContext book before insertion:
   before row, projection, proof.before and final physical lookup must use that same explicit book.
   A shared codec fixture's default book is DATA and cannot supply another runtime's scope.
+  When an originally flat fixture becomes nonzero, qualify its same-read symbol margin/leverage
+  and wallet fields together against the captured PRIMARY command. Derive declared configuration
+  from the original closed wire; never zero economic fields or relax a guard to hide a contradiction.
   A derived projection uses its original captured corrected-clock cut; a fresh raw-host sample
   belongs to a different clock domain and cannot veto it. Preserve original Source authorization,
   closed proof equality and physical CAS, and enforce strict SQL Count type/range before effects;

@@ -548,6 +548,11 @@ they stay where Claude Code keeps them and on claude.ai.
   awaits; a missing result, error or cancelled operation is never an empty successful recovery.
   Cancellation controls must name the exact post-await owner refusal and retain the actual native
   job through physical retirement; a broad exception type alone does not prove that causal fence.
+  (65) Preserve distinct order-type filters from the actual listing. A MARKET quantity rule
+  must not replace the original general LOT rules or clamp a valid LIMIT order. Extend the
+  explicit profile with complete native facts, retain old wire bytes when those new facts are
+  absent, and reject unsupported/partial observations instead of inventing a step or bound.
+  Qualify the producer and its actual matching consumer; host-only logic is not native acceptance.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -416,6 +416,8 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
 
   Extend an existing verified replay prefix after its own confirmed FULL append only with the SAME captured trust object, Writer, original fingerprint and unchanged external data_version. Lost/replaced trust or external commits require the original full replay; always retain new-row audit/outbox/configuration/completeness verification.
 
+  A SQLite Connection context manager commits or rolls back but does not close the connection. Test-owned raw adversarial connections require explicit finally/closing retirement and an immediate real-close witness, so a later test cannot inherit their ResourceWarning.
+
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

@@ -10,7 +10,7 @@ import sys
 import threading
 import weakref
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -2063,8 +2063,10 @@ def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(
                     def foreign_append() -> None:
                         # Hostile raw SQLite bypasses the advisory product WriterLock.
                         # Actual FULL has exited; no guarded method/receipt is replaced.
-                        with sqlite3.connect(
-                            path, autocommit=True, timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        with closing(
+                            sqlite3.connect(
+                                path, autocommit=True, timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                            )
                         ) as connection:
                             appended = connection.execute(
                                 "INSERT INTO event_outbox "
@@ -2078,6 +2080,8 @@ def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(
                             )
                             assert appended.rowcount == 1
                             appended.close()
+                        with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+                            connection.execute("SELECT 1")
 
                     await asyncio.to_thread(foreign_append)
                     release.set()

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditLog, now
-from trader.store.journal_db import DbJournal, key_text
+from trader.store.journal_db import DbJournal, key_text, system_orders_for
 from trader.store.migrate import require_full
 from trader.store.repos.base import (
     effect_hash,
@@ -22,7 +22,7 @@ from trader.store.repos.base import (
     replace_pending,
 )
 from trader.store.repos.events import read_events
-from trader.store.repos.models import FillRow, OrderEventRow, OrderRow
+from trader.store.repos.models import DispatchRow, FillRow, OrderEventRow, OrderRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import NativeQueryFillReception
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
@@ -31,7 +31,7 @@ from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
-from trader_domain.exec_journal import note_payload
+from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EffectKind,
     EvidenceSource,
@@ -185,6 +185,16 @@ class _QueryPlan:
     effects: tuple[OrderEffect, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class _SystemQueryPlan:
+    change: ReconOrderData
+    previous: OrderRow
+    record: DispatchRecord
+    fills: tuple[_QueryFill, ...]
+    known_fills: tuple[FillRow, ...]
+    effects: tuple[OrderEffect, ...]
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class NativeReconPreparation:
     """Native read preparation; only the Source's real pass lease grants adoption.
@@ -197,7 +207,7 @@ class NativeReconPreparation:
     _writer: WriterThread
     _clock: object
     _prepared: PreparedReconPublication
-    _plans: tuple[_QueryPlan, ...]
+    _plans: tuple[_QueryPlan | _SystemQueryPlan, ...]
     _receptions: tuple[NativeQueryFillReception, ...]
     _digest: str
     _seal: object
@@ -206,7 +216,7 @@ class NativeReconPreparation:
         self,
         oms: OMS,
         prepared: PreparedReconPublication,
-        plans: tuple[_QueryPlan, ...],
+        plans: tuple[_QueryPlan | _SystemQueryPlan, ...],
         receptions: tuple[NativeQueryFillReception, ...],
         *,
         seal: object,
@@ -947,7 +957,7 @@ class OMS:
 
         def inspect(
             writer: WriterConnection,
-        ) -> tuple[ReconPublicationData, tuple[_QueryPlan, ...]]:
+        ) -> tuple[ReconPublicationData, tuple[_QueryPlan | _SystemQueryPlan, ...]]:
             return self._query_data_pending(
                 writer, financial_before, local, read, policy, verdicts, orders, receptions
             )
@@ -977,7 +987,7 @@ class OMS:
         verdicts: ReconVerdicts,
         orders: tuple[ReconOrderData, ...],
         receptions: tuple[NativeQueryFillReception, ...],
-    ) -> tuple[ReconPublicationData, tuple[_QueryPlan, ...]]:
+    ) -> tuple[ReconPublicationData, tuple[_QueryPlan | _SystemQueryPlan, ...]]:
         self._query_writer(writer)
         if (
             type(local) is not ReconLocalState
@@ -1003,12 +1013,17 @@ class OMS:
             raise OmsConflictError("OMS_QUERY_FINANCIAL_PARENT_CHANGED")
         ledger = current.head.ledger
         captured = _query_captured_fills(read, receptions)
-        plans: list[_QueryPlan] = []
+        plans: list[_QueryPlan | _SystemQueryPlan] = []
         events: list[ReconLifecycleData] = []
         matched: set[tuple[object, ...]] = set()
         for change in orders:
+            if change.key.purpose is not DispatchPurpose.PRIMARY:
+                system = self._system_query_data_pending(writer, local, read, change, captured)
+                plans.append(system)
+                matched.update(_query_fill_key(item.fill) for item in system.fills)
+                continue
             if (
-                change.key.purpose is not DispatchPurpose.PRIMARY
+                change.key.purpose is not DispatchPurpose.PRIMARY  # type: ignore[redundant-expr]  # Retain original PRIMARY guard.
                 or change.before not in local.orders
                 or change.evidence.observed_mono_ns != read.observed_mono_ns
                 or machine.current_pending(writer, change.key) != change.before
@@ -1080,6 +1095,64 @@ class OMS:
         )
         return data, tuple(plans)
 
+    def _system_query_data_pending(
+        self,
+        writer: WriterConnection,
+        local: ReconLocalState,
+        read: ReadSet,
+        change: ReconOrderData,
+        captured: tuple[_QueryFill, ...],
+    ) -> _SystemQueryPlan:
+        self._query_writer(writer)
+        snapshots = system_orders_for(self._journal)
+        dispatch = load_row(writer, DispatchRow, (key_text(change.key),), self._owner.clock)
+        if snapshots is None or dispatch is None:
+            raise OmsConflictError("OMS_SYSTEM_ORIGINAL_SNAPSHOT_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(dispatch.record_json.encode("ascii")))
+        if (
+            record.key != change.key
+            or record.tx2_boot_id != read.boot_id
+            or change.before not in local.orders
+            or change.evidence.observed_mono_ns != read.observed_mono_ns
+            or snapshots.current_pending(writer, record) != change.before
+        ):
+            raise OmsConflictError("OMS_SYSTEM_NATIVE_PREDECESSOR_CHANGED")
+        result = change.evidence.result
+        observed = None if result is None else result.snapshot
+        if observed is not None and (
+            type(observed) is not VenueOrder
+            or observed.side is not record.side
+            or observed.quantity != record.quantity
+            or observed.reduce_only is not True
+        ):
+            raise OmsConflictError("OMS_SYSTEM_QUERY_REDUCING_ORDER_CHANGED")
+        previous = self._current(writer, change.key, change.before)
+        if not _matches(previous, change.before, change.key) or previous.reservation_id is not None:
+            raise OmsConflictError("OMS_SYSTEM_ORDER_IDENTITY_CHANGED")
+        known = _query_known_fills(writer, self._owner, previous)
+        if sum((Fraction(row.qty) for row in known), Fraction(0)) != Fraction(
+            change.before.cumulative_quantity
+        ):
+            raise OmsConflictError("OMS_SYSTEM_FILL_HISTORY_REQUIRED")
+        updated, effects = apply_evidence(change.before, change.evidence)
+        if updated != change.after:
+            raise OmsConflictError("OMS_SYSTEM_NATIVE_TRANSITION_CHANGED")
+        fills: list[_QueryFill] = []
+        for seen in captured:
+            if seen.fill.client_id != change.before.client_id:
+                continue
+            proposed = _system_query_fill_row(seen.fill, record, change, 0)
+            existing = _existing_fill(writer, self._owner, previous, seen.fill.trade_id)
+            if existing is not None and not _same_fill(existing, proposed):
+                raise OmsConflictError("OMS_SYSTEM_FILL_ID_CONFLICT")
+            fills.append(_QueryFill(seen.fill, seen.reception, existing))
+        fresh = tuple(row for row in fills if row.existing is None)
+        delta = Fraction(updated.cumulative_quantity) - Fraction(change.before.cumulative_quantity)
+        if delta != sum((Fraction(row.fill.quantity) for row in fresh), Fraction(0)):
+            raise OmsConflictError("OMS_SYSTEM_UNIQUE_NATIVE_FILLS_REQUIRED")
+        # No entry reservation is created, borrowed, filled or released here.
+        return _SystemQueryPlan(change, previous, record, tuple(fills), known, effects)
+
     def _query_writer(self, writer: WriterConnection) -> None:
         if (
             type(self) is not OMS
@@ -1131,9 +1204,93 @@ class OMS:
         # Every original native anchor was validated above, before any ledger
         # effect. The same single Writer cannot interleave another callback.
         for plan in plans:
-            self._query_order_pending(writer, plan)
+            if isinstance(plan, _SystemQueryPlan):
+                self._system_query_order_pending(writer, plan)
+            else:
+                self._query_order_pending(writer, plan)
         if data.ledger_after != data.ledger_before:
             keep_pending(writer, self._owner, data.ledger_after, data.ledger_before.revision)
+
+    def _system_query_order_pending(self, writer: WriterConnection, plan: _SystemQueryPlan) -> None:
+        change, previous = plan.change, plan.previous
+        snapshots = system_orders_for(self._journal)
+        if snapshots is None:
+            raise OmsConflictError("OMS_SYSTEM_ORIGINAL_SNAPSHOT_REQUIRED")
+        duplicate = self._journal.note_pending(writer, change.key, change.evidence)
+        fresh = tuple(item for item in plan.fills if item.existing is None)
+        if duplicate:
+            if fresh or not _matches(previous, change.after, change.key):
+                raise OmsConflictError("OMS_SYSTEM_DUPLICATE_STATE_CHANGED")
+            return
+        row = _query_order_row(previous, change, now(self._owner.clock))
+        context = AuditContext(previous.origin, "execution.oms.system_query", previous.book)
+        for item in fresh:
+            fill_row = _system_query_fill_row(
+                item.fill, plan.record, change, now(self._owner.clock)
+            )
+            payload = {
+                **_fill_payload(fill_row),
+                "dispatch_key": key_text(change.key),
+                "effects": _effects_data(plan.effects),
+                "order": _state_payload(row, previous),
+                "query_event_id": _query_cause(change),
+                "query_evidence_json": note_payload(change.key, change.evidence).decode("ascii"),
+                "reception": _query_reception_payload(item.reception, item.fill),
+            }
+            sequence = (
+                AuditLog(writer, self._owner.clock)
+                .append_pending("OMS_SYSTEM_QUERY_FILL_RECORDED", payload, context)
+                .sequence
+            )
+            insert_pending(writer, fill_row, sequence)
+            outbox_pending(
+                writer,
+                self._owner.clock,
+                context,
+                "ORDER_FILLED" if change.after.state is OrderState.FILLED else "ORDER_PARTIAL_FILL",
+                payload,
+                sequence,
+            )
+        replace_pending(
+            writer, row, previous, self._owner.clock, context, "OMS_SYSTEM_QUERY_ORDER_RECONCILED"
+        )
+        if (
+            snapshots.query_pending(writer, plan.record, change.before, change.evidence)
+            != change.after
+        ):
+            raise OmsConflictError("OMS_SYSTEM_QUERY_SNAPSHOT_CHANGED")
+        # Retain every original reducer effect, including UNKNOWN/ADOPT/VERIFY,
+        # for the actual Source/Cover consumer. No synthetic PROTECT_FILL pair.
+        payload = {
+            "dispatch_key": key_text(change.key),
+            "cause_event_id": _query_cause(change),
+            "effects": _effects_data(plan.effects),
+            "order": _state_payload(row, previous),
+        }
+        sequence = (
+            AuditLog(writer, self._owner.clock)
+            .append_pending("OMS_SYSTEM_QUERY_EFFECTS", payload, context)
+            .sequence
+        )
+        outbox_pending(
+            writer, self._owner.clock, context, "SYSTEM_ORDER_EFFECTS", payload, sequence
+        )
+        if change.after.state is OrderState.FILLED:
+            self._journal.close_pending(
+                writer,
+                change.key,
+                state="OUTCOME",
+                outcome_class=None,
+                exchange_id=change.after.order_id,
+            )
+        elif change.after.state in {
+            OrderState.CANCELED,
+            OrderState.REJECTED,
+            OrderState.EXPIRED,
+            OrderState.UNKNOWN,
+        }:
+            kind = _order_outcome_kind(change.after, plan.effects)
+            _close_dispatch(self._journal, writer, change.key, change.evidence, change.after, kind)
 
     def _query_order_pending(self, writer: WriterConnection, plan: _QueryPlan) -> None:
         change, previous = plan.change, plan.previous
@@ -1405,7 +1562,7 @@ def _query_recorded_reception(payload: Mapping[str, object], query: OrderEvidenc
 
 def _query_preparation_hash(
     data: ReconPublicationData,
-    plans: tuple[_QueryPlan, ...],
+    plans: tuple[_QueryPlan | _SystemQueryPlan, ...],
     receptions: tuple[NativeQueryFillReception, ...],
 ) -> str:
     return content_hash(
@@ -1419,7 +1576,9 @@ def _query_preparation_hash(
                 )
             ),
             "plans": loads_strict(
-                TypeAdapter(tuple[_QueryPlan, ...]).dump_json(plans, warnings="error")
+                TypeAdapter(tuple[_QueryPlan | _SystemQueryPlan, ...]).dump_json(
+                    plans, warnings="error"
+                )
             ),
         }
     )
@@ -1501,6 +1660,42 @@ def _query_known_fills(
             raise OmsConflictError("OMS_QUERY_NATIVE_FILL_HISTORY_CHANGED")
         rows.append(row)
     return tuple(rows)
+
+
+def _system_query_fill_row(
+    fill: VenueFill, record: DispatchRecord, change: ReconOrderData, timestamp: int
+) -> FillRow:
+    if (
+        type(fill) is not VenueFill
+        or fill.scope != record.scope
+        or fill.key != record.instrument
+        or fill.client_id != record.client_id
+        or fill.order_id != change.after.order_id
+        or fill.side is not record.side
+        or fill.ownership is not Ownership.OWN
+        or record.trade_id is None
+        or not record.reduce_only
+    ):
+        raise OmsConflictError("OMS_SYSTEM_FILL_NATIVE_IDENTITY_CHANGED")
+    return FillRow(
+        book=record.scope.book,
+        venue_id=record.scope.venue_id,
+        venue=record.instrument.segment,
+        symbol=record.instrument.symbol,
+        trade_id=fill.trade_id,
+        order_id=fill.order_id,
+        client_id=fill.client_id,
+        trade_ref=record.trade_id,
+        side=fill.side.value,
+        qty=fill.quantity,
+        price=fill.price,
+        commission=fill.commission,
+        commission_asset=fill.commission_asset,
+        realized_pnl=fill.realized_pnl,
+        event_time_ms=fill.event_time_ms,
+        ownership=Ownership.OWN.value,
+        ts_utc_ns=timestamp,
+    )
 
 
 def _query_fill_row(

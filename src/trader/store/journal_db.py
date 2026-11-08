@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sqlite3
 from decimal import Decimal
+from types import MethodType
 from typing import TYPE_CHECKING
 
 from trader.store.audit_db import AuditContext, now
@@ -30,6 +31,7 @@ from trader.store.repos.order_machine import (
     peek_machine,
     registered_machine,
 )
+from trader.store.repos.system_orders import _SYSTEM_ORDER_METADATA_CHECK, SystemOrderSnapshots
 from trader.store.writer_thread import WriterClosedError
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -88,6 +90,39 @@ class DbJournal:
         self.owner, self.clock, self.timeout_ms = owner, owner.clock, timeout_ms
         self._machine: OrderMachineRepository | None = peek_machine(owner)
         self._original_machine: OrderMachineRepository | None = self._machine
+        self._system_orders: SystemOrderSnapshots | None = None
+        self._original_system_orders: SystemOrderSnapshots | None = None
+
+    def bind_system_orders(self, snapshots: SystemOrderSnapshots) -> None:
+        """Bind once to this journal's already registered native reader metadata."""
+        if (
+            type(snapshots) is not SystemOrderSnapshots
+            or snapshots.owner is not self.owner
+            or snapshots.clock is not self.clock
+            or snapshots.machine is not self._machine_owner()
+            or self._system_orders is not self._original_system_orders
+            or (self._system_orders is not None and self._system_orders is not snapshots)
+        ):
+            raise JournalConflictError("DB_SYSTEM_SNAPSHOT_BINDING_REFUSED")
+        _SYSTEM_ORDER_METADATA_CHECK(snapshots)
+        self._system_orders = self._original_system_orders = snapshots
+
+    def system_orders(self) -> SystemOrderSnapshots | None:
+        """Actual captured supplier; absence never means an empty SYSTEM inventory."""
+        snapshots = self._system_orders
+        if snapshots is not self._original_system_orders or (
+            snapshots is not None
+            and (
+                type(snapshots) is not SystemOrderSnapshots
+                or snapshots.owner is not self.owner
+                or snapshots.clock is not self.clock
+                or snapshots.machine is not self._machine_owner()
+            )
+        ):
+            raise JournalConflictError("DB_SYSTEM_SNAPSHOT_OWNER_CHANGED")
+        if snapshots is not None:
+            _SYSTEM_ORDER_METADATA_CHECK(snapshots)
+        return snapshots
 
     def bind_order_machine(self, machine: OrderMachineRepository) -> None:
         """Bind one actual PRIMARY snapshot owner for this journal's lifetime."""
@@ -242,6 +277,9 @@ class DbJournal:
                 "ORDER_CREATED", order_payload, context
             )
             insert_pending(writer, order, order_audit.sequence)
+        snapshots = system_orders_for(self)
+        if snapshots is not None:
+            snapshots.create_pending(writer, checked)
 
     def initial_order(self, record: DispatchRecord) -> OrderRow:
         if (
@@ -390,6 +428,9 @@ class DbJournal:
                 )
                 if result.rowcount != 1:
                     raise JournalConflictError("DB_ORDER_CAS_LOST")
+        snapshots = system_orders_for(self)
+        if snapshots is not None:
+            snapshots.claim_pending(writer, _record(old))
 
     def close_pending(
         self,
@@ -430,6 +471,9 @@ class DbJournal:
         )
         action = "DISPATCH_NOT_SENT" if state == "NOT_SENT" else "DISPATCH_OUTCOME"
         self._replace_pending(writer, row, old, action, announce=False)
+        snapshots = system_orders_for(self)
+        if snapshots is not None and state == "NOT_SENT":
+            snapshots.never_sent_pending(writer, _record(old))
 
     def never_sent(self, key: DispatchKey) -> None:
         """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
@@ -630,3 +674,28 @@ class DbJournal:
             return tuple(result)
 
         return self._io(read)
+
+
+_SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS = (
+    ("bind_system_orders", DbJournal.bind_system_orders),
+    ("system_orders", DbJournal.system_orders),
+    ("reserve_pending", DbJournal.reserve_pending),
+    ("mark_sent_pending", DbJournal.mark_sent_pending),
+    ("close_pending", DbJournal.close_pending),
+)
+_SYSTEM_ORDER_GETTER = DbJournal.system_orders
+
+
+def system_orders_for(journal: DbJournal) -> SystemOrderSnapshots | None:
+    """Check defining originals before invoking any native snapshot supplier."""
+    if type(journal) is not DbJournal:
+        raise JournalConflictError("DB_ACTUAL_SYSTEM_JOURNAL_REQUIRED")
+    for name, original in _SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS:
+        bound = getattr(journal, name)
+        if (
+            type(bound) is not MethodType
+            or bound.__self__ is not journal
+            or bound.__func__ is not original
+        ):
+            raise JournalConflictError("DB_ORIGINAL_SYSTEM_SNAPSHOT_OPERATION_CHANGED")
+    return _SYSTEM_ORDER_GETTER(journal)

@@ -24,9 +24,14 @@ from trader.risk.durable_repository import (
     NativeFinancialStore,
     native_method_matches,
 )
-from trader.store.journal_db import DbJournal
+from trader.store.journal_db import (
+    _SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS,
+    DbJournal,
+    system_orders_for,
+)
 from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.repos.system_orders import SystemOrderSnapshots
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.entry_admission import NativeEntryAdmission
@@ -604,6 +609,11 @@ class AsyncOmsRuntime:
             _SYSTEM_CHECK_METHODS(self)
             if engine._system is not native._journal or engine._journal is not native._journal:
                 raise ValueError("ASYNC_OMS_NATIVE_SYSTEM_LEDGER_REQUIRED")
+            snapshots = system_orders_for(database)
+            if snapshots is None:
+                database.bind_system_orders(SystemOrderSnapshots(engine._orders._machine))
+            elif snapshots.machine is not engine._orders._machine:
+                raise ValueError("ASYNC_OMS_SHARED_SYSTEM_SNAPSHOTS_REQUIRED")
             engine.bind_async_settlement(self, system_recovery=self)
         else:
             engine.bind_async_settlement(self)
@@ -1193,6 +1203,7 @@ _SYSTEM_JOURNAL_METHODS = (
     ("record", _SYSTEM_JOURNAL_RECORD),
     ("dispatch_state", _SYSTEM_JOURNAL_STATE),
     ("never_sent", _SYSTEM_JOURNAL_NEVER_SENT),
+    *_SYSTEM_ORDER_JOURNAL_ORIGINAL_METHODS,
 )
 _SYSTEM_CHECK_METHODS = AsyncOmsRuntime._check_system_methods
 _SYSTEM_CHECK_PORTS = AsyncOmsRuntime._check_system_ports

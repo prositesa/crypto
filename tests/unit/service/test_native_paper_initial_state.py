@@ -20,21 +20,28 @@ from types import CodeType
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
 from tests.unit.service.test_native_paper_financial_source import actual_core
-from tests.unit.service.test_native_paper_fresh_bootstrap import BTC, FUNCTIONAL_NS
-from tests.unit.service.test_paper_runtime import _started
+from tests.unit.service.test_native_paper_fresh_bootstrap import (
+    BTC,
+    FUNCTIONAL_NS,
+    _gate_original_history,
+    _quiesce_peer_at_original_bootstrap,
+    _start_with_original_peer_drain,
+)
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.config.settings import Settings
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.paper import PaperRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_financial_source import (
     _CHECK_SOURCE,
@@ -60,46 +67,17 @@ class InitialCase:
     close_error: BaseException | None = None
 
 
-@asynccontextmanager
-async def actual_initial_case(  # noqa: PLR0915 -- One genuine wire/Core/once-open/clock cleanup scope.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> AsyncIterator[InitialCase]:
+type InitialInputs = tuple[
+    LoopbackRig, exchange_peer.LoopbackStreams, Settings, ExecutionStoreRuntime
+]
+
+
+@pytest.fixture
+def initial_inputs(tmp_path: Path) -> Iterator[InitialInputs]:
+    # SAME original SystemClock/Core/Store constructors run outside asyncio.
+    # The actual backend guard stays intact; no fixture supplies an owner flag.
     with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
-        exchange_peer.serve_rest(rig)
         assert type(rig.clock) is SystemClock
-        anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
-        interval = exchange_peer.HOUR_MS  # Explicit synthetic peer period.
-        rig.futures.respond(
-            "/fapi/v1/fundingRate",
-            [
-                {
-                    "symbol": "BTCUSDT",
-                    "fundingTime": anchor - interval,
-                    "fundingRate": "0.0003000",
-                    "rateType": "Regular",
-                },
-                {
-                    "symbol": "BTCUSDT",
-                    "fundingTime": anchor,
-                    "fundingRate": "-0.0002500",
-                    "rateType": "Regular",
-                },
-            ],
-        )
-        original_frame = exchange_peer.synthetic_frame
-        emitting = [True]
-
-        def period_frame(name: str, now_ms: int, counter: int) -> str | None:
-            raw = original_frame(name, now_ms, counter)
-            if raw is None or name != "!markPrice@arr@1s":
-                return raw
-            if not emitting[0]:
-                return None
-            document = json.loads(raw)
-            for mark in document["data"]:
-                mark["T"], mark["r"] = anchor + interval, "0.00010000"
-            return json.dumps(document)
-
         with actual_core(tmp_path, rig.clock) as (settings, store, _core):
             store.open_paper(
                 paper_database_settings(
@@ -107,94 +85,161 @@ async def actual_initial_case(  # noqa: PLR0915 -- One genuine wire/Core/once-op
                     busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
                 )
             )
-            with monkeypatch.context() as patch:
-                patch.setattr(exchange_peer, "synthetic_frame", period_frame)
-                wiring = BinanceMarketWiring(
-                    production_market_config(),
-                    rig.settings(),
-                    stream_origins=streams.origins,
-                    allow_plaintext_loopback=True,
-                )
-                async with wiring.runtime(rig.clock) as public:
-                    source = public.hub._store._source_operations._sink
-                    assert type(source) is BinanceMarketSource
-                    warm = NativePaperFunding(source, (BTC,))
-                    runtime = None
-                    financial = None
-                    native_clock = None
-                    case = None
+            yield rig, streams, settings, store
+
+
+@asynccontextmanager
+async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-error identity and unconditional physical cleanup in one genuine lifecycle.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[InitialCase]:
+    rig, streams, settings, store = initial_inputs
+    exchange_peer.serve_rest(rig)
+    assert type(rig.clock) is SystemClock
+    anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
+    interval = exchange_peer.HOUR_MS  # Explicit synthetic peer period.
+    rig.futures.respond(
+        "/fapi/v1/fundingRate",
+        [
+            {
+                "symbol": "BTCUSDT",
+                "fundingTime": anchor - interval,
+                "fundingRate": "0.0003000",
+                "rateType": "Regular",
+            },
+            {
+                "symbol": "BTCUSDT",
+                "fundingTime": anchor,
+                "fundingRate": "-0.0002500",
+                "rateType": "Regular",
+            },
+        ],
+    )
+    bootstrap_entered, response_gate = threading.Event(), threading.Event()
+    response_gate.set()
+    rig.futures.route(
+        "/fapi/v1/fundingRate",
+        _gate_original_history(
+            rig.futures.routes["/fapi/v1/fundingRate"], bootstrap_entered, response_gate
+        ),
+    )
+    original_frame = exchange_peer.synthetic_frame
+    emitting = [True]
+
+    def period_frame(name: str, now_ms: int, counter: int) -> str | None:
+        raw = original_frame(name, now_ms, counter)
+        if raw is None or name != "!markPrice@arr@1s":
+            return raw
+        if not emitting[0]:
+            return None
+        document = json.loads(raw)
+        for mark in document["data"]:
+            mark["T"], mark["r"] = anchor + interval, "0.00010000"
+        return json.dumps(document)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(exchange_peer, "synthetic_frame", period_frame)
+        wiring = BinanceMarketWiring(
+            production_market_config(),
+            rig.settings(),
+            stream_origins=streams.origins,
+            allow_plaintext_loopback=True,
+        )
+        async with wiring.runtime(rig.clock) as public:
+            source = public.hub._store._source_operations._sink
+            assert type(source) is BinanceMarketSource
+            warm = NativePaperFunding(source, (BTC,))
+            runtime = None
+            financial = None
+            native_clock = None
+            case = None
+            try:
+                assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
+                # Measured genuine initial ordering: strict Root CAS intact.
+                await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+                await public.hub.start()
+                public.hub.watch((BTC.symbol,))
+                await source._bundle.metered_rest.fetch_server_time()
+                deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
+                last = None
+                while rig.clock.monotonic_ns() < deadline:
                     try:
-                        assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
-                        # Measured genuine initial ordering: strict Root CAS intact.
-                        await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
-                        await public.hub.start()
-                        public.hub.watch((BTC.symbol,))
-                        await source._bundle.metered_rest.fetch_server_time()
-                        deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
-                        last = None
-                        while rig.clock.monotonic_ns() < deadline:
-                            try:
-                                await warm.refresh(
-                                    BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S
-                                )
-                            except PaperFundingUnavailableError as failure:
-                                last = failure
-                                await asyncio.sleep(0.02)
-                            else:
-                                break
-                        else:
-                            raise AssertionError(f"actual original funding unavailable: {last}")
-                        financial = await asyncio.to_thread(
-                            load_native_flat_financial_source,
-                            settings,
-                            store,
-                            source,
-                            (BTC,),
-                            deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
-                        )
-                        emitting[0] = False
-                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
-                        parts = BinanceNativeClockParts(
-                            settings=source._bundle._settings,
-                            transport=source._bundle._transport,
-                            clock=rig.clock,
-                            budgets=source._bundle._budgets,
-                        )
-                        runtime = NativePaperRuntime(
-                            settings,
-                            store,
-                            parts.clock_config,
-                            financial_policy=financial.policy,
-                            financial_source=financial,
-                        )
-                        owner = await _started(runtime)
-                        assert type(owner) is NativePaperRiskRepository
-                        paper = runtime._paper
-                        assert type(paper) is PaperRepository
-                        native_clock = NativePaperClockBundle(parts=parts, runtime=runtime)
-                        calibrated = await native_clock.service.calibrate_adapter()
-                        assert calibrated.usable_for_signing
-                        assert RepositoryClock(owner).now_utc_ns() is not None
-                        case = InitialCase(runtime, owner, paper, financial, native_clock)
-                        yield case
-                    finally:
-                        emitting[0] = True
+                        await warm.refresh(BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+                    except PaperFundingUnavailableError as failure:
+                        last = failure
+                        await asyncio.sleep(0.02)
+                    else:
+                        break
+                else:
+                    raise AssertionError(f"actual original funding unavailable: {last}")
+                financial = await asyncio.to_thread(
+                    load_native_flat_financial_source,
+                    settings,
+                    store,
+                    source,
+                    (BTC,),
+                    deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                )
+                # Measured G1: startup preparation consumes mark age.
+                # Quiesce its real peer/receiver before the original cut.
+                parts = BinanceNativeClockParts(
+                    settings=source._bundle._settings,
+                    transport=source._bundle._transport,
+                    clock=rig.clock,
+                    budgets=source._bundle._budgets,
+                )
+                runtime = NativePaperRuntime(
+                    settings,
+                    store,
+                    parts.clock_config,
+                    financial_policy=financial.policy,
+                    financial_source=financial,
+                )
+                with _quiesce_peer_at_original_bootstrap(
+                    emitting, bootstrap_entered, response_gate
+                ) as (cuts, entered):
+                    owner = await _start_with_original_peer_drain(
+                        runtime, entered, response_gate, source
+                    )
+                assert len(cuts) == 1
+                assert type(owner) is NativePaperRiskRepository
+                paper = runtime._paper
+                assert type(paper) is PaperRepository
+                genesis = await paper.native_flat_history()
+                assert len(genesis.latest) == 1
+                saved = genesis.latest[0]
+                assert saved is not None
+                assert saved.transition.operation == "GENESIS"
+                assert saved.transition.utc_ns == cuts[0].utc_ns
+                native_clock = NativePaperClockBundle(parts=parts, runtime=runtime)
+                calibrated = await native_clock.service.calibrate_adapter()
+                assert calibrated.usable_for_signing
+                assert RepositoryClock(owner).now_utc_ns() is not None
+                case = InitialCase(runtime, owner, paper, financial, native_clock)
+                yield case
+            finally:
+                emitting[0] = True
+                try:
+                    try:
                         if native_clock is not None:
                             await native_clock.quiesce()
+                    finally:
                         if runtime is not None:
-                            if case is None or case.close_error is None:
-                                await runtime.close()
-                            else:
-                                error = case.close_error
-                                with pytest.raises(
-                                    type(error), match="^" + re.escape(str(error)) + "$"
-                                ) as caught:
+                            try:
+                                if case is None or case.close_error is None:
                                     await runtime.close()
-                                assert caught.value is error
-                            assert runtime._job.physical_reaped
+                                else:
+                                    error = case.close_error
+                                    with pytest.raises(
+                                        type(error), match="^" + re.escape(str(error)) + "$"
+                                    ) as caught:
+                                        await runtime.close()
+                                    assert caught.value is error
+                            finally:
+                                assert runtime._job.physical_reaped
                         elif financial is not None:
                             financial.close()
-                        warm.close()
+                finally:
+                    warm.close()
 
 
 async def physical_census(
@@ -257,10 +302,10 @@ async def wait_entered(entered: asyncio.Event) -> None:
 
 
 def test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with actual_initial_case(tmp_path, monkeypatch) as case:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
             before = await case.paper.native_flat_history()
             snapshot = case.owner.read(RiskBook.PAPER)
             assert snapshot is not None
@@ -296,10 +341,10 @@ def test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper(
 
 
 def test_actual_missing_actor_never_donates_reconciled_or_publishes_state(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with actual_initial_case(tmp_path, monkeypatch) as case:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
             binding = _CHECK_SOURCE(case.financial).bound[0]
             actors = tuple(binding.venues)
             before = await physical_census(case)
@@ -325,10 +370,10 @@ def test_actual_missing_actor_never_donates_reconciled_or_publishes_state(
 
 
 def test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with actual_initial_case(tmp_path, monkeypatch) as case:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
             before = await physical_census(case)
             with hold_original_publish() as (entered, release):
                 operation = asyncio.create_task(case.runtime.restore_initial_risk())
@@ -355,10 +400,10 @@ def test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continu
 
 
 def test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with actual_initial_case(tmp_path, monkeypatch) as case:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
             before = await physical_census(case)
             with hold_original_publish() as (entered, release):
                 operation = asyncio.create_task(case.runtime.restore_initial_risk())

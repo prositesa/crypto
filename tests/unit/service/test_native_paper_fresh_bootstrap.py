@@ -296,13 +296,15 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                         try:
                             calibrated = await source._bundle.service.calibrate_adapter()
                             assert calibrated.usable_for_signing
-                            await public.hub.start()
-                            public.hub.watch((BTC.symbol,))
-                            # These distinct original prerequisites are not created
-                            # by normal hub listing or clock calibration alone.
+                            # Complete the genuine initial filter read before
+                            # competing Hub producers; original CAS stays strict.
                             returned_listing = await source._bundle.market.fetch_instrument_risk(
                                 ContractVenue.USD_M
                             )
+                            await public.hub.start()
+                            public.hub.watch((BTC.symbol,))
+                            # The genuine measured RTT remains separate from both
+                            # initial filter reading and clock calibration.
                             await source._bundle.metered_rest.fetch_server_time()
                             deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
                             last: PaperFundingUnavailableError | None = None

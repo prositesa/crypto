@@ -16,6 +16,8 @@ Subcommands (host side):
   lint-imports, lock.py verify) and the FULL pytest suite in leg A (``PYTHONUTF8=0 LC_ALL=C``:
   strict ASCII) and in leg B (``PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC``: the router's environment).
   Each container snapshots the read-only tree into /work and installs it offline first.
+  With ``--serial``, the SAME tools and full legs run one at a time, in tools/A/B order;
+  the jobs, timeouts and strict verdict are unchanged. Parallel remains the default.
 * ``pytest [--leg A|B] [-- args]``, ``tool NAME``  one leg or one tool, without a verdict.
 * ``run -- CMD``  one command in the runner image WITH network and without any secret (for the
   public market checks of Phase 3).
@@ -1727,6 +1729,17 @@ def _run_parallel(
     return outcomes
 
 
+
+def _run_serial(
+    jobs: Mapping[str, tuple[ContainerSpec, int]], run_dir: Path
+) -> dict[str, ContainerOutcome | InfraError]:
+    """Retain every original job/outcome, joining one complete job before the next."""
+    outcomes: dict[str, ContainerOutcome | InfraError] = {}
+    for job, spec_timeout in jobs.items():
+        outcomes.update(_run_parallel({job: spec_timeout}, run_dir))
+    return outcomes
+
+
 def _infra_problems(outcomes: Mapping[str, ContainerOutcome | InfraError]) -> list[str]:
     problems: list[str] = []
     for job, outcome in sorted(outcomes.items()):
@@ -1759,14 +1772,14 @@ def skip_policy(allowed: Mapping[str, frozenset[str]]) -> dict[str, Any]:
     return {"mode": "strict", "allowed_nonwindows_skips": approved}
 
 
-def gate_main(label: str) -> int:
+def gate_main(label: str, *, serial: bool = False) -> int:
     """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
     tag = ensure_image("amd64")
     run_dir = new_run_directory(label)
     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
     jobs = {"tools": (tools_spec(tag, label), TOOLS_TIMEOUT_S)}
     jobs |= {f"pytest-{leg}": (leg_spec(tag, label, leg), PYTEST_TIMEOUT_S) for leg in LEGS}
-    outcomes = _run_parallel(jobs, run_dir)
+    outcomes = (_run_serial if serial else _run_parallel)(jobs, run_dir)
     summary: dict[str, Any] = {
         "label": label,
         "run": run_dir.name,
@@ -1774,6 +1787,8 @@ def gate_main(label: str) -> int:
         "image": {"tag": tag, "id": _image_id(tag)},
         "locks": {name: _sha256_of(ROOT / name) for name in IMAGE_LOCKS},
         "policy": skip_policy(ALLOWED_NONWINDOWS_SKIPS),
+        "schedule": "serial" if serial else "parallel",
+        "job_order": list(jobs),
     }
     infra = _infra_problems(outcomes)
     results = {
@@ -5522,6 +5537,9 @@ def _parser() -> argparse.ArgumentParser:
         "gate", help="GATE(label): strict tools and both complete pytest legs"
     )
     gate.add_argument("--label", required=True)
+    gate.add_argument(
+        "--serial", action="store_true", help="run tools and both FULL pytest legs sequentially"
+    )
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")
     pytest_parser.add_argument("--label", default="adhoc")
@@ -5589,7 +5607,7 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
     label = validate_label(args.label)
     if args.command == "gate":
-        return gate_main(label)
+        return gate_main(label, serial=True) if args.serial else gate_main(label)
     job = _router_job_of(args)
     if job is not None:
         return router_main(label, job)

@@ -10,6 +10,8 @@ from __future__ import annotations
 import asyncio
 import copy
 import gc
+import importlib.util
+import sys
 import weakref
 from typing import TYPE_CHECKING, cast
 
@@ -19,6 +21,7 @@ from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from trader.execution.intake import IntentIntake
 from trader.risk.memory_store import InvalidCommit
 from trader.store.repos.base import RepositoryError
+from trader.sys.service import paper_plans as plans_module
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -31,6 +34,8 @@ from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from types import ModuleType
+
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.execution.engine import ExecEngine
     from trader.risk.engine import RiskEngine
@@ -261,5 +266,80 @@ def test_paper_plans_failed_original_constructor_cannot_retry_or_retain_shell(
             gc.collect()
             assert reference() is None
             assert runtime.require_started_repository() is repository
+
+    asyncio.run(scenario())
+
+
+_FIRST_IMPORT_NAME = "trader.sys.service._paper_plans_first_import_control"
+_FIRST_IMPORT_ABSENT = object()
+
+
+def _construct_isolated_original_source(values: dict[str, object]) -> None:
+    # Execute this exact product file under a temporary test-only module name.
+    # Existing Runtime/Store/source defining modules and their origin registries
+    # stay original. No donor method is installed in the product being loaded.
+    spec = importlib.util.spec_from_file_location(_FIRST_IMPORT_NAME, plans_module.__file__)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("FIRST_IMPORT_TEST_SOURCE_REQUIRED")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.modules.get(_FIRST_IMPORT_NAME, _FIRST_IMPORT_ABSENT)
+    sys.modules[_FIRST_IMPORT_NAME] = module
+    try:
+        spec.loader.exec_module(module)
+        kind = cast("type[NativePaperPlans]", vars(module)["NativePaperPlans"])
+        kind(
+            runtime=cast("NativePaperRuntime", values["runtime"]),
+            financial=cast("NativePaperFinancialSource", values["financial"]),
+            clock_bundle=cast("NativePaperClockBundle", values["clock_bundle"]),
+            market=cast("BinanceMarketSource", values["market"]),
+            intake=cast("IntentIntake", values["intake"]),
+            scope=cast("VenueScope", values["scope"]),
+        )
+    finally:
+        if previous is _FIRST_IMPORT_ABSENT:
+            del sys.modules[_FIRST_IMPORT_NAME]
+        else:
+            sys.modules[_FIRST_IMPORT_NAME] = cast("ModuleType", previous)
+
+
+def test_paper_plans_defining_runtime_metadata_refuses_preimport_getter_donor(
+    native_financial_case: prepared_cases._FinancialCase,
+) -> None:
+    async def scenario() -> None:
+        async with prepared_cases._native_case(native_financial_case) as (
+            runtime,
+            repository,
+            engine,
+            _,
+        ):
+            before = repository._capture_root()
+            calls: list[str] = []
+            original = vars(NativePaperRuntime)["require_configuration_store"]
+            previous = sys.modules.get(_FIRST_IMPORT_NAME, _FIRST_IMPORT_ABSENT)
+            values = _unissued_inputs(runtime, engine, native_financial_case.source)
+
+            def donor(_owner: object) -> object:
+                calls.append("preimport-runtime")
+                raise AssertionError("preimport Runtime donor executed")
+
+            type.__setattr__(NativePaperRuntime, "require_configuration_store", donor)
+            try:
+                with pytest.raises(
+                    InvalidCommit, match=r"^PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED$"
+                ):
+                    _construct_isolated_original_source(values)
+                assert calls == []
+                assert repository._capture_root() is before
+                assert sys.modules.get(_FIRST_IMPORT_NAME, _FIRST_IMPORT_ABSENT) is previous
+            finally:
+                type.__setattr__(NativePaperRuntime, "require_configuration_store", original)
+            # The SAME actual observed Runtime remains lawful after restoration;
+            # the original declared financial fixture still cannot mint a plan.
+            assert runtime.require_started_repository() is repository
+            with pytest.raises(RuntimeError, match=r"^PAPER_PLAN_FINANCIAL_SOURCE_REQUIRED$"):
+                _construct_isolated_original_source(values)
+            assert calls == []
+            assert repository._capture_root() is before
+            assert sys.modules.get(_FIRST_IMPORT_NAME, _FIRST_IMPORT_ABSENT) is previous
 
     asyncio.run(scenario())

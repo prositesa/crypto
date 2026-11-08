@@ -647,6 +647,10 @@ COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/relea
 Retained preparation metadata lesson (P5 PAPER): a defining-module completion must
 pin original storage descriptors, relevant field/callable slots and MRO before
 binding metadata methods. A mutable raw tuple or caller callback is not issuance.
+A later consumer snapshot cannot establish defining originals: authenticate the
+existing completed defining capsule before its fields/getters, and reuse its
+captured storage/functions. Exercise a replacement made BEFORE first import as
+well as one made afterward; restoring originals must retain truthful cleanup.
 Do not reject unrelated interpreter caches (for example __slotnames__) as product
 changes. Capture the registered original observation horizon once before awaiting
 admission; immutable retained DATA and current pre-effect root validation are

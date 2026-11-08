@@ -26,15 +26,22 @@ from trader.config.keys import (
     EXEC_ENTRY_RESTING_ALLOWED,
     PROTECT_VERIFY_DEADLINE_MS,
 )
-from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntakeResult, IntentIntake
 from trader.marketdata.session import MarketHub
-from trader.risk.engine import RiskEngine
+from trader.risk.engine import _NATIVE_PAPER_ENTRY_PREPARATION, RiskEngine
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
+from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
-from trader.risk.paper_prepared import _Surface, _surface
+from trader.risk.paper_prepared import (
+    _ENGINE_METADATA_CHECK,
+    _EngineMetadata,
+    _runtime_storage,
+    _RuntimeMetadata,
+    _Surface,
+    _surface,
+)
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL
 from trader.sys.service.paper_financial_source import (
     _NATIVE_FLAT_SOURCE_PORTS,
@@ -42,7 +49,10 @@ from trader.sys.service.paper_financial_source import (
     _RuntimeBinding,
     _SourceOrigin,
 )
-from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader.sys.service.paper_runtime import (
+    _NATIVE_PAPER_PREPARATION_METADATA,
+    NativePaperRuntime,
+)
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -62,6 +72,8 @@ from trader_domain.venues import VenueId
 if TYPE_CHECKING:
     from decimal import Decimal
 
+    from trader.config.settings import Settings
+    from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader_domain.paper_config import NativePaperConfigView
     from trader_domain.venue_profile import VenueProfile
@@ -71,23 +83,28 @@ class NativePaperPlanUnavailableError(RuntimeError):
     """An actual owned input changed or has not been produced."""
 
 
-_SETTINGS = _surface(Settings)
+# Authenticate the defining completion BEFORE reading its callable/storage fields.
+# A consumer-import snapshot must never bless an earlier Runtime replacement.
+if type(_NATIVE_PAPER_PREPARATION_METADATA) is not _RuntimeMetadata:
+    raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
+_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+_RUNTIME_METADATA = _NATIVE_PAPER_PREPARATION_METADATA
+_SETTINGS = _RUNTIME_METADATA.settings
 _CLOCK = _surface(SystemClock)
 _INSTRUMENTS = _surface(OwnedInstruments)
 _CORRECTED = _surface(RepositoryClock)
-_GET = Settings.get
+_GET = _RUNTIME_METADATA.get
 _MONO = SystemClock.monotonic_ns
-_RUNTIME = _surface(NativePaperRuntime)
+_RUNTIME = _RUNTIME_METADATA.runtime
 _REPOSITORY = _surface(NativePaperRiskRepository)
 _MARKET = _surface(BinanceMarketSource)
 _HUB = _surface(MarketHub)
 _INTAKE = _surface(IntentIntake)
-_RISK = _surface(RiskEngine)
 _ENGINE = _surface(ExecEngine)
 _VENUE = _surface(PaperVenue)
 _CONFIGURATION = _surface(NativePaperConfigurationOwner)
-_RUNTIME_STORE = NativePaperRuntime.require_configuration_store
-_RUNTIME_REPOSITORY = NativePaperRuntime.require_started_repository
+_RUNTIME_STORE = _RUNTIME_METADATA.store
+_RUNTIME_REPOSITORY = _RUNTIME_METADATA.started
 _INTAKE_LATEST = IntentIntake.latest
 _REPOSITORY_ROOT = NativePaperRiskRepository._capture_root
 _REPOSITORY_MARKET = NativePaperRiskRepository.market_source
@@ -202,9 +219,9 @@ class NativePaperPlans:
             or scope.segment is not ContractVenue.USD_M
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
-        _original(runtime, _RUNTIME)
-        store = _RUNTIME_STORE(runtime)
-        repository = _RUNTIME_REPOSITORY(runtime)
+        _runtime_storage(_RUNTIME_METADATA, runtime)
+        store = cast("ExecutionStoreRuntime", _RUNTIME_STORE(runtime))
+        repository = cast("NativePaperRiskRepository", _RUNTIME_REPOSITORY(runtime))
         _original(repository, _REPOSITORY)
         # The existing defining Store issuer authenticates its declaration before
         # any tuple member/callback. A copied exact tuple is not an issued source.
@@ -243,7 +260,7 @@ class NativePaperPlans:
         _original(hub, _HUB)
         _original(intake, _INTAKE)
         risk = cast("RiskEngine", intake._risk_gate)
-        _original(risk, _RISK)
+        _check_risk(risk)
         if (
             values["_runtime"] is not runtime
             or values["_repository"] is not repository
@@ -416,13 +433,14 @@ def _venue_inputs(binding: _RuntimeBinding, venue: PaperVenue) -> bool:
 def _check_owners(owner: _Owners) -> None:
     if asyncio.get_running_loop() is not owner.loop:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_LOOP_REQUIRED")
+    _runtime_storage(_RUNTIME_METADATA, owner.runtime)
+    _check_risk(owner.risk)
     for value, surface in (
         (owner.runtime, _RUNTIME),
         (owner.repository, _REPOSITORY),
         (owner.market, _MARKET),
         (owner.hub, _HUB),
         (owner.intake, _INTAKE),
-        (owner.risk, _RISK),
         (owner.venue, _VENUE),
     ):
         _original(value, surface)
@@ -478,6 +496,14 @@ def _check_owners(owner: _Owners) -> None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_OWNERS_CHANGED")
     _MARKET_LINKS(owner.market, owner.hub)
     _MARKET_RISK_LINKS(owner.market)
+
+
+def _check_risk(engine: RiskEngine) -> None:
+    metadata = _NATIVE_PAPER_ENTRY_PREPARATION
+    if type(metadata) is not _EngineMetadata:
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+    _ENGINE_METADATA_CHECK(metadata, engine)
+    _original(engine, metadata.surface)
 
 
 def _held(owner: _Owners, approved: ApprovedOrderIntent) -> IntakeResult | None:

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.dispatch import DispatchClaimHeldError, DispatchClaimPendingError, send_window
-from trader.execution.engine import ExecEngine, OrderRecords
+from trader.execution.engine import _SYSTEM_PURPOSES, ExecEngine, OrderRecords
 from trader.execution.oms import OMS, FillTransition, OrderOutcomeTransition, OrderTransition
 from trader.risk.durable_repository import (
     DurableRiskRepository,
@@ -34,7 +34,7 @@ from trader.sys.service.financial_owner import FinancialOwner
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     EvidenceSource,
@@ -51,7 +51,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
-    from trader_domain.exec_ids import DispatchKey
+    from trader_domain.clock import Clock
     from trader_domain.exec_machine import OrderEvidence
 
 
@@ -177,6 +177,47 @@ class _ClaimRefusal(Enum):
     CELL_HELD = "CELL_HELD"
 
 
+class _SystemOperation(Enum):
+    KEYS = "KEYS"
+    RECORD = "RECORD"
+    STATE = "STATE"
+    NEVER_SENT = "NEVER_SENT"
+
+
+type _SystemValue = tuple[DispatchKey, ...] | DispatchRecord | str | None
+
+
+@dataclass(slots=True, eq=False)
+class _NativeSystemCall:
+    owner: AsyncOmsRuntime
+    task: asyncio.Task[object]
+    engine: ExecEngine
+    records: object
+    journal: DbJournal
+    writer: WriterThread
+    clock: Clock
+    scope: VenueScope
+    operation: _SystemOperation
+    key: DispatchKey | None
+    record: DispatchRecord | None
+    deadline_ns: int
+    thread_id: int | None = None
+    result: _NativeSystemResult | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeSystemResult:
+    operation: _SystemOperation
+    call: _NativeSystemCall
+    value: _SystemValue
+
+
+@dataclass(frozen=True, slots=True)
+class _SystemRecordOrigin:
+    call: _NativeSystemCall
+    record: DispatchRecord
+
+
 class AsyncOmsRuntime:
     """Owned asynchronous native settlement; no approval, sender, or retry producer.
 
@@ -212,9 +253,15 @@ class AsyncOmsRuntime:
         self._startup = RetainedJob[OmsRuntime](self._clock, wait_ms=wait)
         self._acks = RetainedJob[OrderTransition](self._clock, wait_ms=wait)
         self._claims = RetainedJob[bool | _ClaimRefusal](self._clock, wait_ms=wait)
-        self._reads = RetainedJob[OrderRecord | None](self._clock, wait_ms=wait)
+        self._reads = RetainedJob[OrderRecord | _NativeSystemResult | None](
+            self._clock, wait_ms=wait
+        )
         self._orders: OrderRecords | None = None
         self._read_call: _NativeRead | None = None
+        self._system_call: _NativeSystemCall | None = None
+        # At most one origin per genuine registered actor; no scan-sized cache.
+        self._system_origins: dict[ExecEngine, _SystemRecordOrigin] = {}
+        self._system_unobserved: dict[ExecEngine, _NativeSystemCall] = {}
         self._loop_thread = get_ident()
         self._engine: ExecEngine | None = None
         self._engine_ports: tuple[object, ...] = ()
@@ -328,6 +375,7 @@ class AsyncOmsRuntime:
             or self._claims.last_error is not None
             or self._reads.uncollected
             or self._reads.last_error is not None
+            or self._system_unobserved
             or self._acks.uncollected
             or settlement.uncollected
             or self._acks.last_error is not None
@@ -430,6 +478,8 @@ class AsyncOmsRuntime:
 
     def enter_system(self, engine: ExecEngine) -> None:
         # Resource ownership only: no new report-budget/busy gate on risk reduction.
+        if engine._system_recovery is not None:
+            _SYSTEM_CHECK_PORTS(self, engine)
         self._enter(engine)
 
     def leave(self, engine: ExecEngine) -> None:
@@ -445,6 +495,14 @@ class AsyncOmsRuntime:
         if depth == 1:
             del self._users[task]
             future.set_result(None)
+            origin = self._system_origins.get(engine)
+            call = self._system_call
+            if (
+                origin is not None
+                and origin.call.task is task
+                and not (call is not None and call.task is task and self._reads.uncollected)
+            ):
+                self._system_origins.pop(engine, None)
         else:
             self._users[task] = future, depth - 1, actor
 
@@ -488,6 +546,10 @@ class AsyncOmsRuntime:
             engine._timing,
             engine._boot_id,
             engine._machine_port,
+            engine._settlement,
+            engine._system,
+            engine._system_recovery,
+            engine._system_recovery_calls,
         )
 
     def seal_engines(self) -> None:
@@ -497,7 +559,7 @@ class AsyncOmsRuntime:
             raise ValueError("ASYNC_OMS_COMPLETE_NATIVE_ACTORS_REQUIRED")
         self._registration_closed = True
 
-    def bind_engine(self, engine: ExecEngine) -> None:
+    def bind_engine(self, engine: ExecEngine) -> None:  # noqa: C901, PLR0912 -- Keep the complete actual pre-use native actor and explicitly bound SYSTEM port together.
         if self._registration_closed:
             raise ValueError("ASYNC_OMS_NATIVE_ENGINE_REGISTRATION_CLOSED")
         native = self.native_composition()
@@ -538,7 +600,13 @@ class AsyncOmsRuntime:
                 engine._orders.register_runtime_actor(native, engine, self)
         elif self._orders is not None:
             raise ValueError("ASYNC_OMS_SHARED_NATIVE_RECORDS_REQUIRED")
-        engine.bind_async_settlement(self)
+        if type(engine._orders) is NativeOrderRecords and engine._system is not None:
+            _SYSTEM_CHECK_METHODS(self)
+            if engine._system is not native._journal or engine._journal is not native._journal:
+                raise ValueError("ASYNC_OMS_NATIVE_SYSTEM_LEDGER_REQUIRED")
+            engine.bind_async_settlement(self, system_recovery=self)
+        else:
+            engine.bind_async_settlement(self)
         self._orders = engine._orders
         if self._engine is None:
             self._engine = engine
@@ -580,10 +648,243 @@ class AsyncOmsRuntime:
             self._reads.start(lambda: self._read_order(key), deadline_ns=deadline)
             result = await self._reads.collect(deadline_ns=deadline)
             self._sample()
+            if result is not None and type(result) is not OrderRecord:
+                raise RuntimeError("ASYNC_OMS_PRIMARY_READ_RESULT_CHANGED")
             return result
         finally:
             if not self._reads.uncollected:
                 self._read_call = None
+
+    def _check_system_methods(self) -> None:
+        if self._ports is not _SYSTEM_PORTS:
+            raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_PORT_CAPTURE_CHANGED")
+        for name, original in _SYSTEM_RUNTIME_METHODS:
+            if not native_method_matches(getattr(self, name), self, original):
+                raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_OPERATION_CHANGED")
+
+    def _check_system_ports(self, engine: ExecEngine) -> None:
+        """Short original metadata only; the native verifier belongs to the worker."""
+        _SYSTEM_CHECK_METHODS(self)
+        self._sample()
+        native = self._native
+        captured = self._engine_actors.get(engine)
+        calls = engine._system_recovery_calls
+        if (
+            type(engine) is not ExecEngine
+            or type(native) is not OmsRuntime
+            or native._closed
+            or captured is None
+            or any(a is not b for a, b in zip(self._ports(engine), captured, strict=True))
+            or engine._settlement is not self
+            or engine._system_recovery is not self
+            or calls is None
+            or engine._journal is not native._journal
+            or engine._system is not native._journal
+            or type(native._journal) is not DbJournal
+            or native._journal.owner is not native._writer
+            or native._journal.clock is not self._clock
+            or native._writer is not self._store._core
+            or native._writer.clock is not self._clock
+            or native._store is not self._store
+            or native._financial is not self._financial
+        ):
+            raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_PORT_REQUIRED")
+        for operation, original in zip(calls, _SYSTEM_PRIMITIVES, strict=True):
+            if not native_method_matches(operation, self, original):
+                raise ValueError("ASYNC_OMS_CAPTURED_SYSTEM_OPERATION_CHANGED")
+        for name, original in _SYSTEM_JOURNAL_METHODS:
+            if not native_method_matches(getattr(native._journal, name), native._journal, original):
+                raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_JOURNAL_CHANGED")
+
+    def _capture_system_call(
+        self,
+        operation: _SystemOperation,
+        engine: ExecEngine,
+        key: DispatchKey | None,
+        record: DispatchRecord | None,
+    ) -> _NativeSystemCall:
+        from trader.sys.service.order_records import (  # noqa: PLC0415 -- Actual original machine capability, not a structural port.
+            _SYSTEM_RECORDS_ACTOR,
+            NativeOrderRecords,
+        )
+
+        _SYSTEM_CHECK_PORTS(self, engine)
+        task, records, native = asyncio.current_task(), self._orders, self._native
+        if (
+            task is None
+            or task not in self._users
+            or self._users[task][2] is not engine
+            or type(records) is not NativeOrderRecords
+            or native is None
+            or not self._registration_closed
+            or engine._submitted
+            or self._system_call is not None
+            or self._read_call is not None
+            or self._reads.uncollected
+            or self._reads.last_error is not None
+            or self._reads._closed
+            or engine in self._system_unobserved
+            or type(operation) is not _SystemOperation
+        ):
+            raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_TASK_REQUIRED")
+        if not native_method_matches(records.check_system_actor, records, _SYSTEM_RECORDS_ACTOR):
+            raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_GUARD_CHANGED")
+        scope = _SYSTEM_RECORDS_ACTOR(records, engine, task)
+        if operation is _SystemOperation.KEYS:
+            if key is not None or record is not None:
+                raise ValueError("ASYNC_OMS_SYSTEM_KEY_SCAN_CHANGED")
+            self._system_origins.pop(engine, None)
+        elif type(key) is not DispatchKey or key.purpose not in _SYSTEM_PURPOSES:
+            raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+        if operation in {_SystemOperation.STATE, _SystemOperation.NEVER_SENT}:
+            origin = self._system_origins.get(engine)
+            if (
+                origin is None
+                or type(record) is not DispatchRecord
+                or origin.record is not record
+                or origin.call.task is not task
+                or origin.call.engine is not engine
+                or origin.call.journal is not native._journal
+                or record.key != key
+                or record.scope != scope
+            ):
+                raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_REQUIRED")
+        elif record is not None:
+            raise ValueError("ASYNC_OMS_SYSTEM_RECORD_INPUT_CHANGED")
+        return _NativeSystemCall(
+            self,
+            task,
+            engine,
+            records,
+            native._journal,
+            native._writer,
+            self._clock,
+            scope,
+            operation,
+            key,
+            record,
+            self._deadline(),
+        )
+
+    def _run_system_call(self, call: _NativeSystemCall) -> _NativeSystemResult:
+        from trader.sys.service.order_records import (  # noqa: PLC0415 -- Same actual native reader/pool registration as PRIMARY.
+            _SYSTEM_RECORDS_WORKER,
+            NativeOrderRecords,
+        )
+
+        self._sample()
+        native, records = self._native, self._orders
+        thread = get_ident()
+        if (
+            type(call) is not _NativeSystemCall
+            or self._system_call is not call
+            or call.owner is not self
+            or call.thread_id is not None
+            or thread == self._loop_thread
+            or native is None
+            or type(records) is not NativeOrderRecords
+            or call.records is not records
+            or call.journal is not native._journal
+            or call.writer is not native._writer
+            or call.clock is not self._clock
+        ):
+            raise ValueError("ASYNC_OMS_ACTUAL_SYSTEM_WORKER_REQUIRED")
+        call.thread_id = thread
+        try:
+            _SYSTEM_CHECK_PORTS(self, call.engine)
+            if not native_method_matches(
+                records._check_system_worker, records, _SYSTEM_RECORDS_WORKER
+            ):
+                raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_RECORD_GUARD_CHANGED")
+            _SYSTEM_RECORDS_WORKER(records, call)
+            native._check()  # Original verifier/Writer observation ONLY off the Core loop.
+            value: _SystemValue
+            if call.operation is _SystemOperation.KEYS:
+                value = _SYSTEM_JOURNAL_KEYS(call.journal)
+            elif call.operation is _SystemOperation.RECORD:
+                if call.key is None:
+                    raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+                value = _SYSTEM_JOURNAL_RECORD(call.journal, call.key)
+            elif call.operation is _SystemOperation.STATE:
+                if call.key is None:
+                    raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+                value = _SYSTEM_JOURNAL_STATE(call.journal, call.key)
+            elif call.operation is _SystemOperation.NEVER_SENT:
+                if call.key is None:
+                    raise ValueError("ASYNC_OMS_SYSTEM_KEY_REQUIRED")
+                _SYSTEM_JOURNAL_NEVER_SENT(call.journal, call.key)
+                value = None
+            else:
+                raise ValueError("ASYNC_OMS_SYSTEM_OPERATION_REQUIRED")
+            # The result exists ONLY after the real original method returned.
+            result = _NativeSystemResult(call.operation, call, value)
+            call.result = result
+            return result
+        finally:
+            call.thread_id = None
+
+    async def _system_primitive(
+        self,
+        operation: _SystemOperation,
+        engine: ExecEngine,
+        *,
+        key: DispatchKey | None = None,
+        record: DispatchRecord | None = None,
+    ) -> _NativeSystemResult:
+        call = _SYSTEM_CAPTURE(self, operation, engine, key, record)
+        self._system_call = call
+        try:
+            self._reads.start(lambda: _SYSTEM_RUN(self, call), deadline_ns=call.deadline_ns)
+            result = await self._reads.collect(deadline_ns=call.deadline_ns)
+            if (
+                type(result) is not _NativeSystemResult
+                or result is not call.result
+                or result.call is not call
+                or result.operation is not operation
+            ):
+                raise RuntimeError("ASYNC_OMS_SYSTEM_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- None/missing observation is never successful physical O2.
+            self._sample()
+        except BaseException:
+            self._system_unobserved[engine] = call
+            raise
+        else:
+            return result
+        finally:
+            if not self._reads.uncollected:
+                self._system_call = None
+
+    async def system_load_keys(self, engine: ExecEngine) -> tuple[DispatchKey, ...]:
+        result = await _SYSTEM_PRIMITIVE(self, _SystemOperation.KEYS, engine)
+        value = result.value
+        if type(value) is not tuple or any(type(key) is not DispatchKey for key in value):
+            raise ValueError("ASYNC_OMS_SYSTEM_KEYS_RESULT_CHANGED")
+        return value
+
+    async def system_record(self, engine: ExecEngine, key: DispatchKey) -> DispatchRecord | None:
+        result = await _SYSTEM_PRIMITIVE(self, _SystemOperation.RECORD, engine, key=key)
+        value = result.value
+        if value is not None and (type(value) is not DispatchRecord or value.key != key):
+            raise ValueError("ASYNC_OMS_SYSTEM_RECORD_RESULT_CHANGED")
+        if value is None:
+            self._system_origins.pop(engine, None)
+        else:
+            self._system_origins[engine] = _SystemRecordOrigin(result.call, value)
+        return value
+
+    async def system_dispatch_state(self, engine: ExecEngine, record: DispatchRecord) -> str | None:
+        result = await _SYSTEM_PRIMITIVE(
+            self, _SystemOperation.STATE, engine, key=record.key, record=record
+        )
+        if result.value is not None and type(result.value) is not str:
+            raise ValueError("ASYNC_OMS_SYSTEM_STATE_RESULT_CHANGED")
+        return result.value
+
+    async def system_never_sent(self, engine: ExecEngine, record: DispatchRecord) -> None:
+        result = await _SYSTEM_PRIMITIVE(
+            self, _SystemOperation.NEVER_SENT, engine, key=record.key, record=record
+        )
+        if result.value is not None:
+            raise ValueError("ASYNC_OMS_SYSTEM_NEVER_SENT_RESULT_CHANGED")
 
     def _claim_native(self, record: DispatchRecord, engine: ExecEngine) -> bool | _ClaimRefusal:
         self._sample()
@@ -778,6 +1079,8 @@ class AsyncOmsRuntime:
                 failures.append(error)
         if self._reads.physical_reaped:
             self._read_call = None
+            self._system_call = None
+            self._system_origins.clear()
         if self._native is not None and self.physical_reaped:
             from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Actual physical cleanup, not observer cancellation.
 
@@ -877,3 +1180,42 @@ class ExecutionFactory:
         if type(inputs) is not ExecutionInputs:
             raise RuntimeError("NATIVE_EXECUTION_INPUT_PRODUCER_UNAVAILABLE")
         inputs.bind(runtime)
+
+
+# Original fixed producer references: no late class lookup may issue an empty
+# recovery scan or select an arbitrary journal callback.
+_SYSTEM_JOURNAL_KEYS = DbJournal.load_keys
+_SYSTEM_JOURNAL_RECORD = DbJournal.record
+_SYSTEM_JOURNAL_STATE = DbJournal.dispatch_state
+_SYSTEM_JOURNAL_NEVER_SENT = DbJournal.never_sent
+_SYSTEM_JOURNAL_METHODS = (
+    ("load_keys", _SYSTEM_JOURNAL_KEYS),
+    ("record", _SYSTEM_JOURNAL_RECORD),
+    ("dispatch_state", _SYSTEM_JOURNAL_STATE),
+    ("never_sent", _SYSTEM_JOURNAL_NEVER_SENT),
+)
+_SYSTEM_CHECK_METHODS = AsyncOmsRuntime._check_system_methods
+_SYSTEM_CHECK_PORTS = AsyncOmsRuntime._check_system_ports
+_SYSTEM_CAPTURE = AsyncOmsRuntime._capture_system_call
+_SYSTEM_RUN = AsyncOmsRuntime._run_system_call
+_SYSTEM_PRIMITIVE = AsyncOmsRuntime._system_primitive
+_SYSTEM_PORTS = AsyncOmsRuntime._ports
+_SYSTEM_PRIMITIVES = (
+    AsyncOmsRuntime.system_load_keys,
+    AsyncOmsRuntime.system_record,
+    AsyncOmsRuntime.system_dispatch_state,
+    AsyncOmsRuntime.system_never_sent,
+)
+_SYSTEM_RUNTIME_METHODS = (
+    ("_check_system_methods", _SYSTEM_CHECK_METHODS),
+    ("_check_system_ports", _SYSTEM_CHECK_PORTS),
+    ("_capture_system_call", _SYSTEM_CAPTURE),
+    ("_run_system_call", _SYSTEM_RUN),
+    ("_system_primitive", _SYSTEM_PRIMITIVE),
+    ("system_load_keys", _SYSTEM_PRIMITIVES[0]),
+    ("system_record", _SYSTEM_PRIMITIVES[1]),
+    ("system_dispatch_state", _SYSTEM_PRIMITIVES[2]),
+    ("system_never_sent", _SYSTEM_PRIMITIVES[3]),
+    ("_enter", AsyncOmsRuntime._enter),
+    ("enter_system", AsyncOmsRuntime.enter_system),
+)

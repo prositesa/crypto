@@ -45,7 +45,7 @@ from trader.sys.service.trade_wiring import OwnershipUnavailableError, StoreOccu
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.exec_machine import EvidenceSource, LocalAction, LocalEvidence, OrderState
 from trader_domain.guard_wire import GateOrigin, WriteRequest
 from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
@@ -1108,7 +1108,7 @@ def test_actual_query_order_history_requires_its_native_producer_protocol(
         )
         assert row.cum_qty == (qty if scenario == "full" else qty / 2)
         assert row.state == status.value
-        assert row.last_source == "QUERY"
+        assert row.last_source == EvidenceSource.QUERY.value
         assert db_state(current) == before
         assert current.risk.durable.repository.financial_digest() == financial
         assert (
@@ -1270,10 +1270,12 @@ def test_actual_query_order_history_refuses_broken_physical_causal_rows(  # noqa
             with writer.transaction():
                 params: tuple[int | float | str | bytes | None, ...] = ()
                 if damage == "event-source":
-                    sql = "UPDATE order_event SET source='STREAM' WHERE source='QUERY'"
+                    sql = "UPDATE order_event SET source=? WHERE source=?"
+                    params = (EvidenceSource.STREAM.value, EvidenceSource.QUERY.value)
                     trigger = "order_event_no_update"
                 elif damage == "missing-event":
-                    sql = "DELETE FROM order_event WHERE source='QUERY'"
+                    sql = "DELETE FROM order_event WHERE source=?"
+                    params = (EvidenceSource.QUERY.value,)
                     trigger = "order_event_no_delete"
                 else:
                     action = (

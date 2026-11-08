@@ -378,6 +378,9 @@ they stay where Claude Code keeps them and on claude.ai.
   scalar quantities and effect lists. Serialize each actual dataclass effect through its original
   closed field expression; preserving an object wrapper or traversing an unsupported dataclass is
   not a valid shape correction.
+  Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
+  a display/member name can differ from its persisted value and make a healthy assertion fail or a
+  corruption fixture select zero rows. Qualify every such new predicate before native execution.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

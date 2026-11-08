@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.execution.e12_support import TRADE_ID, filled_rig
+from tests.unit.sim import frame
 from trader.execution.protection import (
     CloseRole,
     ProtectionError,
@@ -28,9 +29,11 @@ from trader.execution.protection import (
     _NativeReconAlgoPreparation,
 )
 from trader_domain.exec_machine import (
+    AlgoEngineEvidence,
     AlgoEvidence,
     EvidenceSource,
     ProtectionReadState,
+    TradeCommandEvidence,
     TradeEffectKind,
     TradeFillEvidence,
     TradeReconcileEvidence,
@@ -47,9 +50,12 @@ if TYPE_CHECKING:
     from trader.execution.protection import (
         Cover,
         ProtectionDesk,
+        _NativeAlgoParentStep,
+        _NativeAlgoTargetSteps,
         _NativeReconClosePreparation,
         _NativeReconHeldCover,
     )
+    from trader_domain.exec_machine import TradeRecord
 
 
 class _ModelCloseOwner:
@@ -66,6 +72,19 @@ class _ModelCloseOwner:
 
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         assert desk.cover(trade_id).trade.trade_id == trade_id
+
+    async def checkpoint_adjustment(
+        self,
+        desk: ProtectionDesk,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> None:
+        assert desk.cover(before.trade_id).trade is before
+        assert trade_step(before, evidence)[0] == moved
+        assert deadline_ns > desk._clock.monotonic_ns()
 
     def _validate_native_absence_commit(self, *_args: object) -> None:
         raise AssertionError("a neutral lock must not validate absence")
@@ -105,12 +124,80 @@ class _ModelCloseOwner:
         self.commit_calls += 1
 
 
+async def _chain_lineage(rig: E12Rig, cover: Cover) -> _NativeAlgoTargetSteps:
+    """Original Sim stop creates a real child against explicitly thin MODEL liquidity."""
+    before = cover.algo
+    assert before is not None
+    quantity = cover.trade.open_quantity / Decimal(2)
+    assert 0 < quantity < cover.trade.open_quantity
+    rig.advance_ms(10)
+    rig.sequence += 1
+    rig.venue.observe(
+        before.key,
+        frame(
+            sequence=rig.sequence,
+            now=rig.clock.now_utc_ns(),
+            mark="81500.00",
+            bids=(("81499.00", str(quantity)),),
+            asks=(("81501.00", "10"),),
+        ),
+    )
+    deadline = rig.clock.monotonic_ns() + 1_000_000
+    result = await rig.venue.algo_by_client_id(before.key, before.client_id, deadline_ns=deadline)
+    observed = AlgoEvidence(
+        EvidenceSource.QUERY,
+        before.scope,
+        before.key,
+        before.family,
+        before.client_id,
+        rig.clock.monotonic_ns(),
+        result=result,
+    )
+    after, effects = apply_algo_evidence(before, observed)
+    assert after.child_order_id is not None
+    history = await rig.venue.orders_since(before.key, 0, until_ms=None, deadline_ns=deadline)
+    assert history.snapshot is not None
+    rows = tuple(row for row in history.snapshot if row.order_id == after.child_order_id)
+    assert len(rows) == 1
+    assert 0 < rows[0].executed_quantity < cover.trade.open_quantity
+    child = AlgoEngineEvidence(
+        EvidenceSource.QUERY,
+        after.scope,
+        after.key,
+        after.family,
+        after.client_id,
+        rig.clock.monotonic_ns(),
+        result=VenueResult(history.outcome, rows[0], native_code=history.native_code),
+    )
+    final, child_effects = apply_algo_evidence(after, child)
+    # A fresh real frame supplies the remaining emergency-close liquidity.
+    rig.mark("82760.00")
+    return (before, after, observed, effects), ((after, final, child, child_effects),)
+
+
 async def _original_close(
-    rig: E12Rig, *, apply_fills: bool = True
-) -> tuple[_ModelCloseOwner, Cover, TradeReconcileEvidence]:
+    rig: E12Rig, *, apply_fills: bool = True, kind: str = "neutral"
+) -> tuple[_ModelCloseOwner, Cover, TradeReconcileEvidence, _NativeAlgoTargetSteps | None]:
     owner = _ModelCloseOwner()
     rig.desk._bind_native_checkpoint(owner)
     await rig.desk.protect(rig.binding, rig.fills)
+    chain = None
+    if kind == "group":
+        assert rig.facade is not None
+        rig.facade.noop.add("cancel_algo")
+        cover = rig.desk.cover(TRADE_ID)
+        moved = await rig.desk.move_stop(
+            TRADE_ID,
+            cover.trade.stop.trigger_price + Decimal(5),
+            mark=Decimal("82760.00"),
+            coexistence=True,
+        )
+        assert moved.applied
+        assert cover.algo is not None
+        assert len(cover.retired) == 1
+        rig.facade.noop.remove("cancel_algo")
+    elif kind == "chain":
+        chain = await _chain_lineage(rig, rig.desk.cover(TRADE_ID))
     await rig.desk.emergency(TRADE_ID, CloseRole.EMERGENCY)
     cover = rig.desk.cover(TRADE_ID)
     # The original simulated safety close really executed and the Guard became
@@ -141,14 +228,14 @@ async def _original_close(
         cover.trade.key, identity, deadline_ns=rig.clock.monotonic_ns() + 1_000_000
     )
     assert closing.snapshot is not None
-    return owner, cover, TradeReconcileEvidence(protection, None, closing.snapshot)
+    return owner, cover, TradeReconcileEvidence(protection, None, closing.snapshot), chain
 
 
 @asynccontextmanager
 async def _held(  # noqa: PLR0912 -- One context owns preparation and every original concrete abort.
     rig: E12Rig, kind: str = "neutral", *, apply_fills: bool = True
 ) -> AsyncIterator[tuple[_ModelCloseOwner, Cover, _NativeReconHeldCover, TradeReconcileEvidence]]:
-    owner, cover, evidence = await _original_close(rig, apply_fills=apply_fills)
+    owner, cover, evidence, chain = await _original_close(rig, apply_fills=apply_fills, kind=kind)
     parent: _NativeReconHeldCover
     if kind == "neutral":
         parent = await rig.desk._prepare_native_recon_absence(owner, cover)
@@ -173,12 +260,26 @@ async def _held(  # noqa: PLR0912 -- One context owns preparation and every orig
         if kind == "single":
             parent = await rig.desk._prepare_native_recon_algo(owner, cover, selected)
         elif kind == "group":
-            parent = await rig.desk._prepare_native_recon_algo_group(owner, cover, (selected,))
+            assert len(cover.retired) == 1
+            retired = cover.retired[0]
+            retired_result = await rig.venue.algo_by_client_id(
+                retired.key, retired.client_id, deadline_ns=rig.clock.monotonic_ns() + 1_000_000
+            )
+            retired_evidence = replace(observed, client_id=retired.client_id, result=retired_result)
+            retired_after, retired_effects = apply_algo_evidence(retired, retired_evidence)
+            retired_step: _NativeAlgoParentStep = (
+                retired,
+                retired_after,
+                retired_evidence,
+                retired_effects,
+            )
+            parent = await rig.desk._prepare_native_recon_algo_group(
+                owner, cover, (selected, retired_step)
+            )
         else:
             assert kind == "chain"
-            parent = await rig.desk._prepare_native_recon_algo_chain(
-                owner, cover, ((selected, ()),)
-            )
+            assert chain is not None
+            parent = await rig.desk._prepare_native_recon_algo_chain(owner, cover, (chain,))
     owner.parent, owner.evidence = parent, evidence
     try:
         yield owner, cover, parent, evidence
@@ -204,7 +305,7 @@ async def _held(  # noqa: PLR0912 -- One context owns preparation and every orig
 
 @pytest.mark.parametrize("kind", ["neutral", "single", "group", "chain"])
 def test_original_close_fsm_composes_model_data_without_reacquiring_cover(kind: str) -> None:
-    rig = filled_rig()
+    rig = filled_rig(facade=kind == "group")
 
     async def scenario() -> None:
         async with _held(rig, kind) as (owner, cover, parent, evidence):

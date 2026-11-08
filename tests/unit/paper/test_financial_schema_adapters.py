@@ -11,7 +11,8 @@ from types import MappingProxyType
 from typing import Annotated, get_args, get_origin
 
 import pytest
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic_core import core_schema
 
 from tests.unit.risk.test_ceilings import _ceiling, _steps
 from tests.unit.sim import profile as sim_profile
@@ -276,6 +277,36 @@ def test_incomplete_declared_metadata_uses_original_fresh_refusal() -> None:
         assert _outcome(lambda: financial._codec_data(policy)) == expected
     finally:
         object.__setattr__(constraint, "min_length", original)
+
+
+@pytest.mark.parametrize("descriptor", ["classmethod", "staticmethod"])
+def test_changed_dependent_model_schema_hook_uses_original_fresh_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+    descriptor: str,
+) -> None:
+    policy = _policy()
+    kind = financial.PaperPoolGenesis
+    names = ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
+    original = tuple(vars(kind)[name] for name in names)
+
+    def integer_schema(_cls: type, _source: object, _handler: object) -> core_schema.CoreSchema:
+        return core_schema.int_schema()
+
+    def static_integer_schema(_source: object, _handler: object) -> core_schema.CoreSchema:
+        return core_schema.int_schema()
+
+    replacement: object = (
+        classmethod(integer_schema)
+        if descriptor == "classmethod"
+        else staticmethod(static_integer_schema)
+    )
+    monkeypatch.setattr(kind, "__get_pydantic_core_schema__", replacement)
+    assert all(vars(kind)[name] is value for name, value in zip(names, original, strict=True))
+    expected = _outcome(lambda: _before_data(policy))
+    assert not isinstance(expected, bytes)
+    assert expected[0] is ValidationError
+    assert "Input should be a valid integer" in expected[1]
+    assert _outcome(lambda: financial._codec_data(policy)) == expected
 
 
 def test_unknown_mutable_annotation_is_not_registered_or_retained() -> None:

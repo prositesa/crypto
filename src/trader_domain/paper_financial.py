@@ -2272,7 +2272,7 @@ def _codec_class_definition(kind: type) -> object | None:
     if issubclass(kind, BaseModel):
         # A fresh TypeAdapter of a model uses these current compiled objects.
         # A model_rebuild keeps class identity but replaces these declarations.
-        return tuple(
+        compiled = tuple(
             _CodecIdentity(namespace.get(name))
             for name in (
                 "__pydantic_core_schema__",
@@ -2280,6 +2280,26 @@ def _codec_class_definition(kind: type) -> object | None:
                 "__pydantic_serializer__",
             )
         )
+        # A fresh OUTER adapter may call a newly declared model schema hook
+        # even when the model's three precompiled objects keep their identities.
+        model_hooks = []
+        for base in kind.__mro__:
+            slot = vars(base).get("__get_pydantic_core_schema__")
+            function = slot
+            if type(slot) in (classmethod, staticmethod) and isinstance(
+                slot, (classmethod, staticmethod)
+            ):
+                function = slot.__func__
+            code = function.__code__ if type(function) is FunctionType else None
+            model_hooks.append(
+                (
+                    _CodecIdentity(base),
+                    _CodecIdentity(slot),
+                    _CodecIdentity(function),
+                    _CodecIdentity(code),
+                )
+            )
+        return compiled, tuple(model_hooks)
     if kind is Fraction:
         return _codec_metadata_layout(kind)
     if issubclass(kind, Enum):

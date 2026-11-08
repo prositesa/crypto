@@ -115,7 +115,7 @@ def _original_decode(
         ):
             raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
         rows.append((cast("str", row["action"]), cast("dict[str, object]", row["payload"])))
-        previous = cast("str", row["hash"])
+        previous = row["hash"]
     if (
         head["seq"] != len(rows)
         or head["head"] != previous
@@ -183,20 +183,18 @@ def _same(anchor: bytes, data: bytes) -> tuple[object, ...]:
 def test_decode_serialises_each_stored_row_once(monkeypatch: pytest.MonkeyPatch) -> None:
     anchor, data = _journal([{} for _ in range(64)], capacity=65536)
     counts = {"bytes": 0, "sha": 0}
-    real_bytes, real_sha = codec.canonical_bytes, getattr(codec, "canonical_sha256", None)
 
     def counted_bytes(value: object) -> bytes:
         counts["bytes"] += 1
-        return real_bytes(value)
+        return canonical_bytes(value)
 
     def counted_sha(value: object) -> str:
         counts["sha"] += 1
-        assert real_sha is not None
-        return real_sha(value)
+        return canonical_sha256(value)
 
+    # The codec's own module names: the decode resolves them at call time.
     monkeypatch.setattr(codec, "canonical_bytes", counted_bytes)
-    if real_sha is not None:
-        monkeypatch.setattr(codec, "canonical_sha256", counted_sha)
+    monkeypatch.setattr(codec, "canonical_sha256", counted_sha)
     head, rows = decode(anchor, data, device=_DEVICE, inode=_INODE, capacity=len(data), now=_NOW)
     assert len(rows) == 64
     assert head["seq"] == 64

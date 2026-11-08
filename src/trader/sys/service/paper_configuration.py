@@ -13,7 +13,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from trader.admin.ctl.virtual_account import _NativePaperConfiguration
+from trader.admin.ctl.virtual_account import _NativePaperConfiguration, _seed_config
 from trader.config.rows import ConfigRow
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditHead, AuditLog
@@ -30,6 +30,7 @@ from trader_domain.paper_config import (
     paper_fee_selection_record,
 )
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import plain_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -38,6 +39,7 @@ if TYPE_CHECKING:
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+    from trader_domain.virtual_account import VirtualAccountConfig
 
 
 _STARTUP_CALL = ExecutionStoreRuntime.startup_call
@@ -48,6 +50,21 @@ _OPENED_STORE = NativePaperRuntime.require_opened_configuration_store
 _STARTED = NativePaperRuntime.require_started_repository
 _CURRENT_METADATA = NativePaperRuntime.require_current_metadata
 _SOURCE_SEAL = object()
+_PROFILE_SEED = _seed_config
+
+
+@dataclass(frozen=True, slots=True)
+class PaperBootstrapProfileData:
+    """Original Core-load DATA for comparison before Risk exists; no activation."""
+
+    store: ExecutionStoreRuntime
+    generation: ConfigurationGeneration
+    audit_head: AuditHead
+    rows: tuple[bytes, ...]
+    settings_values: bytes
+    settings_versions: bytes
+    publication_inputs: tuple[bytes, bytes]
+    seed_inputs: VirtualAccountConfig
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True)
@@ -165,6 +182,59 @@ class NativePaperConfiguration:
     def fee_selection(self) -> PaperFeeSelection:
         self.check_capture()
         return copy_paper_fee_selection(self._origin.selection)
+
+    def bootstrap_profile_data(self, *, deadline_ns: int) -> PaperBootstrapProfileData:
+        """Compare the genuine loaded configuration before GR1/Risk initialization.
+
+        This off-loop read does not call or replace the started-gated accessors.
+        Only the original completed constructor and still-current Core load can
+        answer; the returned record is DATA, not a financial or startup receipt.
+        """
+        _CHECK_CONFIGURATION(self)
+        origin = self._origin
+        if (
+            self._closed
+            or NativePaperRuntime.require_current_metadata is not _CURRENT_METADATA
+            or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
+            or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
+            or _NativePaperConfiguration.__init__ is not _LOAD_COMPILER
+            or _seed_config is not _PROFILE_SEED
+            or _OPENED_STORE(origin.runtime) is not origin.store
+            or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Original actual load, never a donated source.
+            or origin.compiled.settings is not origin.settings
+            or origin.compiled.stage != "LOADED"
+            or origin.compiled.bundle is not None
+            or origin.compiled.account is not None
+            or origin.compiled.genesis is not None
+            or origin.compiled.alive is not True
+        ):
+            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_LIFETIME_CHANGED")
+        _CURRENT_METADATA(origin.runtime)
+        observed = _OBSERVE(origin.store, origin.generation, deadline_ns=deadline_ns)
+        if observed is None or observed != origin.generation:
+            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_GENERATION_CHANGED")
+        if (
+            canonical_bytes(paper_fee_selection_record(origin.compiled.selection))
+            != origin.publication_inputs[0]
+            or canonical_bytes(native_paper_risk_selection_record(origin.compiled.risk_selection))
+            != origin.publication_inputs[1]
+        ):
+            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_SELECTION_CHANGED")
+        result = PaperBootstrapProfileData(
+            origin.store,
+            origin.generation,
+            origin.audit_head,
+            origin.rows,
+            canonical_bytes(plain_object(dict(origin.settings.values))),
+            canonical_bytes(dict(origin.settings.versions)),
+            origin.publication_inputs,
+            _PROFILE_SEED(origin.settings, origin.compiled.rows, RiskBook.PAPER),
+        )
+        _CHECK_CONFIGURATION(self)
+        _CURRENT_METADATA(origin.runtime)
+        if self._closed or origin.store.clock.monotonic_ns() >= deadline_ns:  # type: ignore[redundant-expr]  # Concurrent local withdrawal during the original observation.
+            raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_OBSERVATION_EXPIRED")
+        return result
 
     def risk_selection(self) -> PaperRiskSelection:
         self.check_capture()

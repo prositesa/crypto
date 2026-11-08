@@ -20,6 +20,8 @@ from trader_domain.paper_config import (
     PaperRiskSelection,
     native_paper_configuration_bytes,
     native_paper_configuration_from_bytes,
+    native_paper_risk_selection_from_record,
+    native_paper_risk_selection_record,
     same_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
@@ -295,6 +297,35 @@ def test_native_activation_roundtrip_retains_original_default_origins_without_vi
         decoded.clock_snapshot.policy.degraded_fraction.hex()
         == original.clock_snapshot.policy.degraded_fraction.hex()
     )
+
+
+def test_native_risk_codec_preserves_decimal_representation_not_only_value() -> None:
+    original = _activation_data().risk_selection
+    record = native_paper_risk_selection_record(original)
+    assert same_paper_risk_selection(native_paper_risk_selection_from_record(record), original)
+    values = record["values"]
+    assert isinstance(values, dict)
+    selected = next(
+        origin
+        for origin in original.origins
+        if type(origin.default_value) is Decimal
+        and origin.default_value.as_tuple() != origin.default_value.normalize().as_tuple()
+        and values[origin.key] == str(origin.default_value)
+    )
+    exact = selected.default_value
+    assert isinstance(exact, Decimal)
+    assert values[selected.key] == str(exact)
+    origins = record["origins"]
+    assert isinstance(origins, list)
+    persisted = next(row for row in origins if isinstance(row, dict) and row["key"] == selected.key)
+    assert isinstance(persisted, dict)
+    assert persisted["default_value"] == str(exact)
+    normalized = str(exact.normalize())
+    assert Decimal(normalized) == exact
+    assert Decimal(normalized).as_tuple() != exact.as_tuple()
+    values[selected.key] = normalized
+    decoded = native_paper_risk_selection_from_record(record)
+    assert not same_paper_risk_selection(decoded, original)
 
 
 @pytest.mark.parametrize(

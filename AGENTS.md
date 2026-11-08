@@ -412,3 +412,4 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
   explicit; separate production-default deadline failures from those functional results.
   Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.
   Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
+  When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.

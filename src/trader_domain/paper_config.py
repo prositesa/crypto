@@ -594,9 +594,12 @@ def native_paper_risk_selection_record(original: PaperRiskSelection) -> JsonObje
         **_risk_method_values(selected.method),
         **_risk_control_values(selected.controls),
     }
+    values = {key: str(value) if type(value) is Decimal else value for key, value in values.items()}
     origins = []
     for origin in selected.origins:
         record = {field.name: getattr(origin, field.name) for field in fields(PaperRiskKeyOrigin)}
+        if type(origin.default_value) is Decimal:
+            record["default_value"] = str(origin.default_value)
         record["history"] = [
             loads_strict(TypeAdapter(PaperRiskRowOrigin).dump_json(row, warnings="error"))
             for row in origin.history

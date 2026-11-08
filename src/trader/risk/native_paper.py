@@ -764,6 +764,15 @@ class NativePaperMachineSnapshot:
                 raise InvalidCommit("native PAPER machine order binding changed")
 
 
+def _read_machine_checkpoint(work: NativePaperWork, digest: str) -> NativePaperMachineSnapshot:
+    # Called only after actual backend return-registry authentication, with no await.
+    _journal_data_originals()
+    machine = work._machine_snapshot  # noqa: SLF001 -- Original actual-return registry attests this exact checkpoint.
+    if type(machine) is not NativePaperMachineSnapshot or machine.risk_digest != digest:
+        raise InvalidCommit("native PAPER read machine checkpoint changed")
+    return machine
+
+
 @dataclass(frozen=True, slots=True)
 class PaperJournalCalculation:
     """Original E2/lifecycle DATA; applied does not establish a native FULL."""
@@ -776,6 +785,47 @@ class PaperJournalCalculation:
     order: OrderRecord
     evidence: LocalEvidence
     applied: bool
+
+
+_JOURNAL_DATA_ORIGINALS = tuple(
+    (
+        kind.__name__,
+        kind,
+        kind.__mro__,
+        tuple(vars(kind).items()),
+        tuple(
+            (value, value.__code__, value.__globals__)
+            for value in vars(kind).values()
+            if type(value) is FunctionType
+        ),
+    )
+    for kind in (NativePaperMachineSnapshot, PaperJournalCalculation)
+)
+
+
+def _journal_data_originals() -> None:
+    # Fixed defining DATA classes, no registration and no issuance from this fence.
+    for name, kind, mro, slots, functions in _JOURNAL_DATA_ORIGINALS:
+        if globals().get(name) is not kind or kind.__mro__ != mro:
+            raise InvalidCommit("native PAPER original journal DATA class required")
+        actual = dict(vars(kind))
+        expected = dict(slots)
+        # copyreg may add precisely its truthful slot-name cache to a slots class.
+        cache = actual.pop("__slotnames__", None) if "__slotnames__" not in expected else None
+        if cache is not None and (type(cache) is not list or cache != list(kind.__slots__)):
+            raise InvalidCommit("native PAPER journal slot cache changed")
+        if set(actual) != set(expected) or any(actual[key] is not value for key, value in slots):
+            raise InvalidCommit("native PAPER original journal DATA layout required")
+        if any(
+            function.__code__ is not code or function.__globals__ is not namespace
+            for function, code, namespace in functions
+        ):
+            raise InvalidCommit("native PAPER original journal DATA code required")
+
+
+def native_paper_machine_snapshot_type() -> type[NativePaperMachineSnapshot]:
+    _journal_data_originals()
+    return NativePaperMachineSnapshot
 
 
 def _paper_terminal_event(
@@ -820,6 +870,7 @@ def prepare_native_paper_journal(
     parent: str,
 ) -> PaperJournalCalculation:
     """Derive one original TX2 or O2 transition; no invocation/commit permission."""
+    _journal_data_originals()
     book = _paper_root_book(base)
     if (
         type(machine) is not NativePaperMachineSnapshot
@@ -887,6 +938,7 @@ class NativePaperRestoreData:
     risk_snapshot: bytes
     source: NativePaperSourceV2
     risk_digest: str
+    machine: NativePaperMachineSnapshot | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -895,6 +947,11 @@ class NativePaperRestoreData:
             or not _digest_text(self.risk_digest)
         ):
             raise InvalidCommit("native PAPER restore requires exact original model DATA")
+        if self.machine is not None and (
+            type(self.machine) is not NativePaperMachineSnapshot
+            or self.machine.risk_digest != self.risk_digest
+        ):
+            raise InvalidCommit("native PAPER restore machine coordinates differ")
         restored = decode_paper_root(self.risk_snapshot)
         book = restored.financial.books[0]
         if (
@@ -1497,6 +1554,7 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER restrictive READ horizon required")
         self._read_deadline_ns = read_deadline_ns
+        self._machine_snapshot: NativePaperMachineSnapshot | None = None
         self._expiry = expiry
         if initial_state is not None and (expiry is not None or unit is not None):
             raise InvalidCommit("native PAPER state work cannot alias another operation")
@@ -1736,6 +1794,7 @@ class NativePaperRiskRepository:
             None,
         )
         self._store, self._digest, self._source = store, capture.risk_digest, capture.source
+        self._machine_snapshot = capture.machine
         self._publication = Lock()
         self._admissions = {RiskBook.PAPER: AdmissionLock()}
         self._paper_configurations: MappingProxyType[
@@ -1833,6 +1892,16 @@ class NativePaperRiskRepository:
             _cash_views(value),
         )
 
+    def machine_snapshot(self) -> NativePaperMachineSnapshot:
+        """Current installed replay DATA; never query a Writer on the Core loop."""
+        self._capture_root()
+        self._store.check_metadata()
+        _journal_data_originals()
+        value = self._machine_snapshot
+        if type(value) is not NativePaperMachineSnapshot or value.risk_digest != self._digest:
+            raise InvalidCommit("native PAPER complete machine checkpoint unavailable")
+        return value
+
     def lookup(self, request: DecisionRequest) -> DecisionReceipt | None:
         _, key, content = _request(request)
         value = MemoryRiskRepository._find(self._capture_root(), key, content)  # noqa: SLF001 -- Original identity.
@@ -1877,6 +1946,7 @@ class NativePaperRiskRepository:
         ):
             raise InvalidCommit("native PAPER actual physical accounting receipt changed")
         receipt.capture.backend.verify_physical(work, receipt)
+        machine = _read_machine_checkpoint(work, receipt.digest)
         after, before = receipt.calculation.after, receipt.capture.before
         with self._publication:
             latest = self._root
@@ -1898,6 +1968,7 @@ class NativePaperRiskRepository:
                 latest.market,
             )
             self._root, self._digest = installed, receipt.digest
+            self._machine_snapshot = machine
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
     def _retire_accounted_work(self) -> None:
@@ -2163,12 +2234,14 @@ class NativePaperRiskRepository:
             source = await publisher._capture(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
             backend._returned(work, source)  # noqa: SLF001 -- Original registered work/physical Store proof.
+            machine = _read_machine_checkpoint(work, self._digest)
             work.check(caller=True)
             publisher.check(self)
             self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             configured = self._paper_configurations.get(RiskBook.PAPER)
             if type(configured) is NativePaperConfigurationOwner:
                 configured.observe_native_read(work, source)
+            self._machine_snapshot = machine
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
             del self._works[work]

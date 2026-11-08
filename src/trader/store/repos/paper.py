@@ -46,6 +46,7 @@ from trader.risk.memory_store import PreparedDecision
 from trader.risk.native_paper import (
     NativePaperBackend,
     NativePaperCalculation,
+    NativePaperMachineSnapshot,
     NativePaperOperationResult,
     NativePaperPhysicalCommit,
     NativePaperRestoreData,
@@ -61,6 +62,7 @@ from trader.risk.native_paper import (
     _make_native_paper_issuer,
     decode_paper_root,
     encode_native_paper_genesis,
+    native_paper_machine_snapshot_type,
     prepare_native_paper_decision,
     prepare_native_paper_entry,
     prepare_native_paper_expiry,
@@ -121,7 +123,7 @@ from trader_domain.paper_ports import (
     encode_transition,
 )
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_inputs import NativePaperSource
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.venue_models import VenueOrder, VenueScope
@@ -136,7 +138,6 @@ if TYPE_CHECKING:
         PaperFinancialPolicy,
         PaperFinancialSource,
     )
-    from trader_domain.risk_inputs import NativePaperSourceV2
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
@@ -524,6 +525,10 @@ class PaperRepository:
         ] = {}
         self._configuration_current: set[NativePaperConfigurationWork] = set()
         self._configuration_read_scopes: dict[NativePaperWork, _NativeConfigurationObservation] = {}
+        self._native_machine_returns: dict[NativePaperWork, NativePaperMachineSnapshot] = {}
+        self._native_machine_commits: dict[
+            NativePaperWork, tuple[NativePaperPhysicalCommit, NativePaperMachineSnapshot]
+        ] = {}
         self._native_returns: dict[
             NativePaperWork, NativePaperCalculation | NativePaperSourceV2
         ] = {}
@@ -724,6 +729,8 @@ class PaperRepository:
             or receipt.capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
             or receipt.writer is not receipt.capture.backend._writer  # noqa: SLF001 -- Original issued work/Store receipt custody.
             or receipt.capture.registry.get(work) is not receipt.capture
+            or self._native_machine_commits.get(work, (None, None))[0] is not receipt
+            or self._native_machine_commits.get(work, (None, None))[1] is not work._machine_snapshot  # noqa: SLF001 -- Actual registered FULL checkpoint identity.
             or receipt.calculation.step is None
             or receipt.digest != sha256(receipt.calculation.step).hexdigest()
         ):
@@ -737,6 +744,25 @@ class PaperRepository:
             raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_READ_REQUIRED")
         self._verify_native_return(work, result)
         return self._configuration_read_scopes.get(work)
+
+    def _capture_machine_pending(
+        self,
+        writer: WriterConnection,
+        digest: str,
+    ) -> NativePaperMachineSnapshot:
+        """One actual verified machine census in the same original Writer turn."""
+        self._home(writer)
+        journal, publication = self._risk, self._risk_publication
+        if journal is None or publication is None or journal.current_digest(writer) != digest:
+            raise RepositoryConflictError("PAPER_NATIVE_MACHINE_CAPTURE_NOT_CURRENT")
+        machine = publication.machine
+        return native_paper_machine_snapshot_type()(
+            publication.event_id,
+            digest,
+            machine.dispatches,
+            machine.orders,
+            machine.dispatch_states,
+        )
 
     def _verify_native_return(
         self,
@@ -761,6 +787,10 @@ class PaperRepository:
             or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
+        if type(result) is NativePaperSourceV2:
+            checkpoint = self._native_machine_returns.get(work)
+            if checkpoint is None or work._machine_snapshot is not checkpoint:  # noqa: SLF001 -- Actual native return registry, not a supplied field alone.
+                raise RepositoryError("PAPER_NATIVE_ACTUAL_MACHINE_RETURN_REQUIRED")
         if (
             isinstance(
                 result,
@@ -808,6 +838,8 @@ class PaperRepository:
                 raise RepositoryError("PAPER_NATIVE_COMPLETED_RETURN_REQUIRED_BEFORE_RETIREMENT")
             self._verify_native_return(work, result)
             del self._native_returns[work]
+        self._native_machine_commits.pop(work, None)
+        self._native_machine_returns.pop(work, None)
         self._configuration_read_scopes.pop(work, None)
 
     def _verify_configuration_commit(
@@ -1142,12 +1174,22 @@ class PaperRepository:
                     sequences = journal.append_records_pending(writer, value)
                     value = value.model_copy(update={"risk_audit_sequences": sequences})
                     publication_id = journal.publish_pending(writer, value, cut)
+                    machine_after = journal.preview_machine(value)
+                    checkpoint = native_paper_machine_snapshot_type()(
+                        publication_id,
+                        sha256(raw).hexdigest(),
+                        machine_after.dispatches,
+                        machine_after.orders,
+                        machine_after.dispatch_states,
+                    )
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
                     work, captured, calculated, owner, publication_id
                 )
                 self._native_commits[work] = receipt
+                self._native_machine_commits[work] = receipt, checkpoint
+                work._machine_snapshot = checkpoint  # noqa: SLF001 -- Actual prepared checkpoint is authenticated by the FULL registry.
                 work._physical_commit = receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 self._trust = None
@@ -1214,6 +1256,10 @@ class PaperRepository:
                 self._trust = None
                 raise RepositoryConflictError("PAPER_NATIVE_SOURCE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.
+            checkpoint = self._capture_machine_pending(writer, journal.current_digest(writer))
+            self._native_machine_returns[work] = checkpoint
+            work._machine_snapshot = checkpoint  # noqa: SLF001 -- Actual same-turn returned checkpoint, independently attested by return registry.
+
             return result
 
         result = self.owner.call(read)
@@ -1735,7 +1781,8 @@ class PaperRepository:
             if self._fingerprint(writer) != before:
                 self._trust = None
                 raise AuditIntegrityError("PAPER_NATIVE_RESTORE_CAPTURE_CHANGED")
-            return NativePaperRestoreData(risk, source, digest)
+            machine = self._capture_machine_pending(writer, digest)
+            return NativePaperRestoreData(risk, source, digest, machine)
 
         return self.owner.call(restore)
 

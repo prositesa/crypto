@@ -760,6 +760,11 @@ class PaperRiskRepository:
             writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
         )
 
+    def preview_machine(self, value: PaperRiskEvent) -> _PaperMachineState:
+        """Original pre-FULL replay calculation; DATA, never a commit witness."""
+        before = _PaperMachineState() if self._publication is None else self._publication.machine
+        return _next_machine(value, before)
+
     def _check_journal_binding(self, value: PaperRiskEvent) -> None:
         if (
             value.operation != "JOURNAL"

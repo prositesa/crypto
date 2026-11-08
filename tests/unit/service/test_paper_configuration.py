@@ -324,6 +324,7 @@ def test_native_risk_codec_preserves_decimal_representation_not_only_value() -> 
     assert Decimal(normalized) == exact
     assert Decimal(normalized).as_tuple() != exact.as_tuple()
     values[selected.key] = normalized
+    persisted["default_value"] = normalized
     decoded = native_paper_risk_selection_from_record(record)
     assert not same_paper_risk_selection(decoded, original)
 

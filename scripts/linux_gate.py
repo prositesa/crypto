@@ -1729,7 +1729,6 @@ def _run_parallel(
     return outcomes
 
 
-
 def _run_serial(
     jobs: Mapping[str, tuple[ContainerSpec, int]], run_dir: Path
 ) -> dict[str, ContainerOutcome | InfraError]:

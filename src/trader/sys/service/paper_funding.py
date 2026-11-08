@@ -15,7 +15,7 @@ import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
 from types import MethodType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.transport.httpx2_transport import (
     _PAPER_FUNDING_TRANSPORT_METHODS,
@@ -38,6 +38,11 @@ from trader.admin.ctl.market_source import (
     _PAPER_FUNDING_ROOT_CONTEXT,
     _PAPER_PROFILE_CHECK_RISK_CLIENT,
     BinanceMarketSource,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    NativePaperMarketBundle,
+    is_native_paper_market_bundle,
+    native_paper_market_owned_reader,
 )
 from trader.marketdata.state import MarketStateStore
 from trader.risk.market_source import _market_blocked
@@ -109,7 +114,7 @@ class _History:
 @dataclass(frozen=True, slots=True)
 class _Origin:
     source: BinanceMarketSource
-    bundle: BinanceClockBundle | DurableBinanceClockBundle
+    bundle: BinanceClockBundle | DurableBinanceClockBundle | NativePaperMarketBundle
     hub: MarketHub
     clock: SystemClock
     client: BinanceMarketClient
@@ -144,6 +149,19 @@ _CONSTRUCTED: weakref.WeakSet[NativePaperFunding] = weakref.WeakSet()
 _ISSUED: weakref.WeakKeyDictionary[NativePaperFundingCut, _Issued] = weakref.WeakKeyDictionary()
 
 
+def _bundle_reader(
+    bundle: BinanceClockBundle | DurableBinanceClockBundle | NativePaperMarketBundle,
+) -> _OwnedExchangeTime:
+    if is_native_paper_market_bundle(bundle):
+        try:
+            return native_paper_market_owned_reader(bundle)
+        except RuntimeError as exc:
+            raise PaperFundingUnavailableError(
+                "PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED"
+            ) from exc
+    return cast("BinanceClockBundle | DurableBinanceClockBundle", bundle)._reader
+
+
 def _check(origin: _Origin) -> None:
     source, bundle, hub = origin.source, origin.bundle, origin.hub
     if (
@@ -154,7 +172,7 @@ def _check(origin: _Origin) -> None:
         or bundle._raw_client is not origin.raw
         or bundle._market is not origin.client
         or bundle._transport is not origin.transport
-        or bundle._reader is not origin.reader
+        or _bundle_reader(bundle) is not origin.reader
         or origin.transport._clock is not origin.clock
         or origin.transport._closed
         or origin.reader._clock is not origin.clock
@@ -322,10 +340,13 @@ class NativePaperFunding:
             raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
         bundle, hub = source._bundle, _HUB(source)
         if (
-            type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle)
+            (
+                type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle)
+                and not is_native_paper_market_bundle(bundle)
+            )
             or type(bundle._clock) is not SystemClock
             or type(bundle._transport) is not Httpx2Transport
-            or type(bundle._reader) is not _OwnedExchangeTime
+            or type(_bundle_reader(bundle)) is not _OwnedExchangeTime
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED")
         context = _PAPER_FUNDING_ROOT_CONTEXT(source, source._risk_operations)
@@ -339,7 +360,7 @@ class NativePaperFunding:
             bundle._market,
             bundle._raw_client,
             bundle._transport,
-            bundle._reader,
+            _bundle_reader(bundle),
             context[2],
             keys,
         )

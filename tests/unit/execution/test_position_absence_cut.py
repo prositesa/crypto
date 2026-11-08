@@ -34,11 +34,12 @@ def _publish_original_absence(rig: OwnershipRig, captured: int) -> PositionRow:
     repository = Repository(owner, AuditContext("SYSTEM", "test.absence-cut-data", RiskBook.LIVE))
     data = _absence_codec_data()
     before = PositionRow.model_validate(
-        {**vars(data.before), "ts_utc_ns": rig.clock.now_utc_ns()}, strict=True
+        {**vars(data.before), "book": RiskBook.LIVE, "ts_utc_ns": rig.clock.now_utc_ns()},
+        strict=True,
     )
     repository.insert(before, event_kind=None)
     projection = PositionRow.model_validate(
-        {**vars(data.projection), "ts_utc_ns": captured}, strict=True
+        {**vars(data.projection), "book": RiskBook.LIVE, "ts_utc_ns": captured}, strict=True
     )
 
     def write(writer: WriterConnection) -> None:
@@ -113,10 +114,15 @@ def test_original_absence_consumer_refuses_bypassed_count_before_any_effect(
         owner = rig.runtime.intents.owner
         repo = Repository(owner, AuditContext("SYSTEM", "test.absence-count-data", RiskBook.LIVE))
         data = _absence_codec_data()
-        repo.insert(data.before, event_kind=None)
+        before = PositionRow.model_validate(
+            {**vars(data.before), "book": RiskBook.LIVE}, strict=True
+        )
+        repo.insert(before, event_kind=None)
         # Keep the original proof's exact-int cut for the bool equality edge;
         # malformed projection fields deliberately bypass the normal row codec.
-        projection = data.projection.model_copy(deep=True)
+        projection = PositionRow.model_validate(
+            {**vars(data.projection), "book": RiskBook.LIVE}, strict=True
+        )
         object.__setattr__(projection, "ts_utc_ns", malformed)
         captured = 1 if type(malformed) is bool else malformed
 
@@ -126,6 +132,7 @@ def test_original_absence_consumer_refuses_bypassed_count_before_any_effect(
                 assert type(sequence) is int
                 proof = replace(
                     data,
+                    before=before,
                     before_audit_sequence=sequence,
                     projection=projection,
                     as_of_utc_ns=captured,
@@ -139,12 +146,12 @@ def test_original_absence_consumer_refuses_bypassed_count_before_any_effect(
         assert (
             repo.get(
                 PositionRow,
-                data.before.book.value,
-                data.before.venue_id.value,
-                data.before.venue.value,
-                data.before.symbol,
+                before.book.value,
+                before.venue_id.value,
+                before.venue.value,
+                before.symbol,
             )
-            == data.before
+            == before
         )
 
 

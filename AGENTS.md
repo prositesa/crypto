@@ -401,6 +401,9 @@ they stay where Claude Code keeps them and on claude.ai.
   Trace properties as real operations: a native owner getter may itself issue a bounded Writer
   call. Capture the genuine port before entering its callback, then use that same captured owner
   and connection for identity checks instead of invoking the public getter from its own Writer.
+  Qualify paired fixture scope against the real Runtime/AuditContext book before insertion:
+  before row, projection, proof.before and final physical lookup must use that same explicit book.
+  A shared codec fixture's default book is DATA and cannot supply another runtime's scope.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

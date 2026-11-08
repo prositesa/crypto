@@ -168,8 +168,11 @@ def test_legacy_model_bound_version_and_public_callrun_stay_closed(
     assert dataclasses.replace(supplied, model="") == absent
     paths = helper.RunPaths(tmp_path, tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd")
     assert owner.render(supplied, paths) == owner.render(absent, paths)
-    with pytest.raises(helper.HeldError, match="genuine STATUS operation context unavailable"):
-        owner.resolve(_version(kind="STATUS", model="sonnet"))
+    # STATUS has its own closed model-free grammar and still needs a v2 owner.
+    with pytest.raises(helper.HelperError, match="missing or unknown policy field"):
+        owner.resolve(_version(kind="STATUS", model="sonnet", timeout_ms=5000))
+    with pytest.raises(helper.HeldError, match="version2"):
+        owner.resolve(_version(kind="STATUS", timeout_ms=5000))
     # Public six-field CallRun does not inherit the private IMAGE omission.
     public: dict[str, object] = {
         "call_id": "fixture-call",

@@ -1195,12 +1195,19 @@ def test_account_is_checked_twice_before_spawn(
     monkeypatch.setattr(helper, "_finish_stage", lambda **_kwargs: None)
     original = helper._account_refusal
 
-    def checked(home_path: Path, rows: tuple[helper.AccountEntry, ...], uid: int) -> str | None:
+    def checked(
+        home_path: Path,
+        rows: tuple[helper.AccountEntry, ...],
+        uid: int,
+        *,
+        custody: helper.HomeCustody | None = None,
+    ) -> str | None:
         events.append("account")
         assert uid == 1101
         # Unit-only order fixture: actual temporary metadata belongs to pytest uid1000.
         # The separate root-native custody control uses genuine uid1101 without this seam.
-        return original(home_path, rows, os.geteuid())
+        assert custody is None  # Original legacy DATA Launch has no native HOME lease.
+        return original(home_path, rows, os.geteuid(), custody=custody)
 
     monkeypatch.setattr(helper, "_account_refusal", checked)
 
@@ -1251,10 +1258,17 @@ def test_account_mutation_during_sweep_refuses_before_render_or_stage(
 
     original = helper._account_refusal
 
-    def checked(home_path: Path, rows: tuple[helper.AccountEntry, ...], uid: int) -> str | None:
+    def checked(
+        home_path: Path,
+        rows: tuple[helper.AccountEntry, ...],
+        uid: int,
+        *,
+        custody: helper.HomeCustody | None = None,
+    ) -> str | None:
         assert uid == 1101
         events.append("account")
-        return original(home_path, rows, os.geteuid())
+        assert custody is None  # Original legacy DATA Launch has no native HOME lease.
+        return original(home_path, rows, os.geteuid(), custody=custody)
 
     def sweep(_uid: int, _clock: helper.ClockPort) -> None:
         events.append("sweep")

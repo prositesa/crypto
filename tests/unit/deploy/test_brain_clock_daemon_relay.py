@@ -48,11 +48,11 @@ _OP_SECONDS = 5
 _NATIVE_SECONDS = 45
 _PINS = {
     "brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
-    "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
-    "brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "brain_clock_probe.py": "bb56970b3adaaffae9bdf24d67bccc84cd2984644b32c1494a265e823c6ac060",
+    "brain_root_policy.py": "fececfdcae4bc53a19c09a69158420c88e0a73942d2f9b2d4be93bfe8ac82e62",
     "brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
     "brain_startup_coordinator.py": (
-        "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+        "d911d5cceb44b3628ad9866683ecb379b65604926c37b94b4335639d60803240"
     ),
 }
 _KERNEL_SHA = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"

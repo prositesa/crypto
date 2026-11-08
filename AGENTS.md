@@ -546,6 +546,8 @@ they stay where Claude Code keeps them and on claude.ai.
   every original actor recovery before Source or venue startup, and retain the one startup task
   through observer cancellation. Recheck the sealed actor set, owners and original methods after
   awaits; a missing result, error or cancelled operation is never an empty successful recovery.
+  Cancellation controls must name the exact post-await owner refusal and retain the actual native
+  job through physical retirement; a broad exception type alone does not prove that causal fence.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

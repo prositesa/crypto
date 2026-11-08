@@ -424,7 +424,9 @@ def test_paper_runtime_replaced_original_financial_owner_refuses_source_without_
             financial = paper.financial
             try:
                 paper.financial = None
-                with pytest.raises(InvalidCommit, match="backend lifetime changed"):
+                with pytest.raises(
+                    InvalidCommit, match="native PAPER original constructor owner changed"
+                ):
                     await owner.capture_source_async(snapshot.stamp)
                 assert not runtime._job.uncollected
             finally:

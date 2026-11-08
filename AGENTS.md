@@ -637,6 +637,14 @@ they stay where Claude Code keeps them and on claude.ai.
   Public export replacement must not become a new trusted callback; fence the original code/globals.
   Name captured callable exports as functions so lint does not mistake them for aliased constants.
 
+- Recheck a closed original class and the same physical graph after every awaited drain, before
+  binding cleanup methods or reading fields, and again before issuing a retirement marker.
+  A check performed only before an await does not fence replacements made while it is suspended.
+
+- Write LF-tracked Python source on Windows with an explicit newline when editing text,
+  then apply the configured formatter before its check; preserve a formatting refusal and
+  stop dependent commit/push steps until corrected.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

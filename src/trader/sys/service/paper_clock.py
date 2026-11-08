@@ -632,6 +632,7 @@ class NativePaperClockBundle:
         original = _ISSUED.get(self)
 
         def graph_current() -> bool:
+            _require_original_clock_class()
             raw = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
             return (
                 type(original) is tuple
@@ -655,6 +656,8 @@ class NativePaperClockBundle:
             await asyncio.gather(
                 *(asyncio.shield(task) for task in retained), return_exceptions=True
             )
+        if not graph_current():
+            raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
         self._retire_completed()
         if self._loans:
             raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")

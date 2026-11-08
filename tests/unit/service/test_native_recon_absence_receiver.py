@@ -8,7 +8,7 @@ healthy default factory, exchange permission or whole-phase acceptance.
 from __future__ import annotations
 
 import asyncio
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, NoReturn
 
@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
+    from tests.unit.risk.test_engine_evaluate import World
     from trader.adapters.base.sbox_verbs import GateReadRequest
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
@@ -112,15 +113,30 @@ class _Receiver:
     requests: list[str]
 
 
+@dataclass(frozen=True)
+class _ReceiverStoreData:
+    """Test DATA only; the contained actual Store still proves every owner itself."""
+
+    runtime: ExecutionStoreRuntime
+    world: World
+
+
 @contextmanager
 def _receiver(  # noqa: C901, PLR0915 -- The actual native graph shares one synchronous fixture lifetime.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    preopened: tuple[ExecutionStoreRuntime, World] | None = None,
 ) -> Iterator[_Receiver]:
     """Enter the original asyncio.run fixture synchronously, before the loop."""
     settings = _system_settings(tmp_path / "configuration")
     directory = tmp_path / "native"
-    directory.mkdir(mode=0o700)
-    with handoff_rig(directory) as current:
+    if preopened is None:
+        directory.mkdir(mode=0o700)
+    opened = (
+        handoff_rig(directory) if preopened is None else nullcontext(_ReceiverStoreData(*preopened))
+    )
+    with opened as current:
         clock = current.runtime.clock
         assert type(clock) is ManualClock
         data = make_world(clock=clock, book=RiskBook.LIVE)

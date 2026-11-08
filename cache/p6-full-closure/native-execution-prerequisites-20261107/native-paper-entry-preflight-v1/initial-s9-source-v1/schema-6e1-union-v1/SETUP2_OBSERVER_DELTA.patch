@@ -1,0 +1,254 @@
+diff --git a/tests/unit/service/test_native_paper_initial_state.py b/tests/unit/service/test_native_paper_initial_state.py
+index 300487ab8..6b7994d1b 100644
+--- a/tests/unit/service/test_native_paper_initial_state.py
++++ b/tests/unit/service/test_native_paper_initial_state.py
+@@ -15,7 +15,8 @@ from collections.abc import AsyncIterator, Iterator
+ from contextlib import asynccontextmanager, contextmanager
+ from dataclasses import dataclass
+ from pathlib import Path
+-from types import CodeType
++from time import perf_counter_ns
++from types import CodeType, FrameType
+ 
+ import pytest
+ 
+@@ -23,6 +24,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+ from tests.unit.marketdata.support import run_async
++from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
+ from tests.unit.service.test_native_paper_financial_source import actual_core
+ from tests.unit.service.test_native_paper_fresh_bootstrap import (
+     BTC,
+@@ -31,10 +33,12 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
+     _quiesce_peer_at_original_bootstrap,
+     _start_with_original_peer_drain,
+ )
++from trader.adapters.binance.market_client import BinanceMarketClient
+ from trader.admin.ctl.clock_service import BinanceNativeClockParts
+ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+ from trader.admin.ctl.market_source import BinanceMarketSource
+ from trader.config.settings import Settings
++from trader.risk.clock_source import ClockSourceView
+ from trader.risk.inputs import RepositoryClock
+ from trader.risk.memory_store import InvalidCommit
+ from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
+@@ -42,6 +46,7 @@ from trader.store.audit_db import AuditLog
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service import paper_funding as original_funding
+ from trader.sys.service.paper_clock import NativePaperClockBundle
+ from trader.sys.service.paper_financial_source import (
+     _CHECK_SOURCE,
+@@ -51,11 +56,18 @@ from trader.sys.service.paper_financial_source import (
+ )
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+-from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    OffsetBracketObservation,
++    OffsetEstimate,
++    SystemClock,
++)
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.paper_financial import PaperFinancialPolicy, encode_financial
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_state import StateStatus
++from trader_domain.venues import VenueId
+ 
+ 
+ @dataclass
+@@ -73,6 +85,174 @@ type InitialInputs = tuple[
+ ]
+ 
+ 
++def _stored_point_flags(frame: FrameType) -> dict[str, object]:
++    """Only immutable locals of the actual failed original frame; no recapture."""
++    held = frame.f_locals.get("held")
++    projected = frame.f_locals.get("projected")
++    before, after = frame.f_locals.get("before"), frame.f_locals.get("after")
++    if (
++        type(held) is not ClockSourceView
++        or type(projected) is not OffsetBracketObservation
++        or type(before) is not OffsetEstimate
++        or type(after) is not OffsetEstimate
++    ):
++        return {"grade": "UNKNOWN", "reason": "missing exact immutable stored locals"}
++    return {
++        "source_is_binance": held.source is VenueId.BINANCE,
++        "selection_stable": projected.selection_stable,
++        "usable_membership_stable": projected.usable_membership_stable,
++        "state_reasons_stable": projected.state_reasons_stable,
++        "before_usable": before.usable_for_signing,
++        "after_usable": after.usable_for_signing,
++        "before_offset_present": before.offset_ns is not None,
++        "offsets_equal": before.offset_ns == after.offset_ns,
++        "before_sample_age_ns": before.sample_age_ns,
++        "after_sample_age_ns": after.sample_age_ns,
++    }
++
++
++@contextmanager
++def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- Keep bounded fixed-code observations, exact-error rethrow and tool retirement together.
++    """Failure-only timings/guard facts; no production function is replaced."""
++    gate = next(
++        value
++        for value in original_bootstrap._gate_original_history.__code__.co_consts
++        if type(value) is CodeType and value.co_name == "reply"
++    )
++    codes = {
++        NativePaperFinancialSource.bootstrap.__code__: "BOOTSTRAP",
++        NativePaperFunding.refresh.__code__: "FUNDING_REFRESH",
++        NativePaperFunding.capture.__code__: "FUNDING_CAPTURE",
++        NativePaperFunding.validate.__code__: "FUNDING_VALIDATE",
++        original_funding._point.__code__: "OWNED_POINT",
++        BinanceMarketClient.fetch_usdm_funding_history_observed.__code__: "HISTORY_IO",
++        original_bootstrap._drain_original_peer.__code__: "DRAIN",
++        original_bootstrap._actual_native_mark.__code__: "MARK_READ",
++        gate: "FAKE_HISTORY_GATE",
++    }
++    assert len(codes) == 9
++    point_code = original_funding._point.__code__
++    clause_lines = tuple(range(218, 228))  # Exact frozen original _point guard.
++    monitor = sys.monitoring
++    before_tools = tuple(monitor.get_tool(i) for i in range(6))
++    tool = next(i for i in range(6) if before_tools[i] is None)
++    start_ns = perf_counter_ns()
++    events: list[tuple[str, str, int, int]] = []
++    point_calls: dict[int, tuple[int, int, list[int], bool]] = {}
++    calls, overflow = 0, False
++
++    def record(code: CodeType, phase: str) -> None:
++        nonlocal overflow
++        if len(events) >= 256:
++            overflow = True
++            return
++        events.append((codes[code], phase, threading.get_ident(), perf_counter_ns() - start_ns))
++
++    def entered(code: CodeType, _offset: int) -> None:
++        nonlocal calls, overflow
++        record(code, "START")
++        if code is point_code:
++            calls += 1
++            if calls > 32:
++                overflow = True
++                return
++            frame = sys._getframe(1)
++            assert frame.f_code is code
++            point_calls[id(frame)] = (threading.get_ident(), calls, [], False)
++
++    def returned(code: CodeType, _offset: int, _value: object) -> None:
++        record(code, "RETURN")
++        if code is point_code:
++            frame = sys._getframe(1)
++            assert frame.f_code is code
++            row = point_calls.get(id(frame))
++            if row is not None:
++                point_calls[id(frame)] = (*row[:3], True)
++
++    def line_seen(code: CodeType, line: int) -> None:
++        nonlocal overflow
++        assert code is point_code
++        if line not in clause_lines:
++            return
++        frame = sys._getframe(1)
++        assert frame.f_code is code
++        row = point_calls.get(id(frame))
++        if row is None or row[0] != threading.get_ident() or len(row[2]) >= 10:
++            overflow = True
++            return
++        row[2].append(line)
++
++    monitor.use_tool_id(tool, "initial-s9-bounded-setup-failure")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        assert monitor.register_callback(tool, monitor.events.LINE, line_seen) is None
++        for code in codes:
++            mask = monitor.events.PY_START | monitor.events.PY_RETURN
++            if code is point_code:
++                mask |= monitor.events.LINE
++            monitor.set_local_events(tool, code, mask)
++        try:
++            yield
++        except BaseException as error:
++            caught_ns = perf_counter_ns() - start_ns
++            point: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact failed point"}
++            tb = error.__traceback__
++            while tb is not None:
++                frame = tb.tb_frame
++                if (
++                    frame.f_code is point_code
++                    and tb.tb_lineno == 229
++                    and type(error) is PaperFundingUnavailableError
++                    and error.args == ("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",)
++                ):
++                    row = point_calls.get(id(frame))
++                    if (
++                        not overflow
++                        and row is not None
++                        and not row[3]
++                        and row[2]
++                        and tuple(row[2]) == clause_lines[: len(row[2])]
++                    ):
++                        point = {
++                            "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
++                            "thread": row[0],
++                            "call": row[1],
++                            "clause_line": row[2][-1],
++                            "clause_index": len(row[2]) - 1,
++                            "stored": _stored_point_flags(frame),
++                        }
++                tb = tb.tb_next
++            BaseException.add_note(
++                error,
++                "INITIAL-SETUP-DIAGNOSTIC "
++                + json.dumps(
++                    {
++                        "grade": "UNKNOWN" if overflow else "BOUNDED_DIAGNOSTIC_ONLY",
++                        "python": sys.version.split()[0],
++                        "overflow": overflow,
++                        "catch_ns": caught_ns,
++                        "events": events,
++                        "point": point,
++                        "limits": (
++                            "observer overhead; absent RETURN start-to-catch is UPPER_BOUND, "
++                            "not exact unwind; no guard recapture/performance acceptance"
++                        ),
++                    },
++                    separators=(",", ":"),
++                ),
++            )
++            raise
++    finally:
++        for code in codes:
++            monitor.set_local_events(tool, code, 0)
++        for event in (monitor.events.PY_START, monitor.events.PY_RETURN, monitor.events.LINE):
++            monitor.register_callback(tool, event, None)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
++
++
+ @pytest.fixture
+ def initial_inputs(tmp_path: Path) -> Iterator[InitialInputs]:
+     # SAME original SystemClock/Core/Store constructors run outside asyncio.
+@@ -195,9 +375,12 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
+                     financial_policy=financial.policy,
+                     financial_source=financial,
+                 )
+-                with _quiesce_peer_at_original_bootstrap(
+-                    emitting, bootstrap_entered, response_gate
+-                ) as (cuts, entered):
++                with (
++                    _quiesce_peer_at_original_bootstrap(
++                        emitting, bootstrap_entered, response_gate
++                    ) as (cuts, entered),
++                    observe_original_setup_failure(),
++                ):
+                     owner = await _start_with_original_peer_drain(
+                         runtime, entered, response_gate, source
+                     )

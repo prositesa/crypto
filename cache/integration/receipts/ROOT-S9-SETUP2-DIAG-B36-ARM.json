@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-SETUP2-DIAG-B36-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-SETUP2-DIAG-B36-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]"
+ ],
+ "before": {
+  "utc": "2026-11-08T20:21:14Z",
+  "head": "b36a17b220947ec3daaf71d161c0017d4573e07b",
+  "tree": "ada5ac9ec92110eb9c887937df44b4698b102719",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "4ed901bc6e362b8cdc4e25569a2c211909590bc3120e81fff95b42eb14e226ca"
+ },
+ "after": {
+  "utc": "2026-11-08T20:23:43Z",
+  "head": "b36a17b220947ec3daaf71d161c0017d4573e07b",
+  "tree": "ada5ac9ec92110eb9c887937df44b4698b102719",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "4ed901bc6e362b8cdc4e25569a2c211909590bc3120e81fff95b42eb14e226ca"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-S9-SETUP2-DIAG-B36-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 2}; .cache/linux-gate/ROOT-S9-SETUP2-DIAG-B36-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

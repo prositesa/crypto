@@ -1,0 +1,103 @@
+{
+  "grade": "ONE_INTEGRATED_ENTRY_SOURCE_REVIEW_OPEN1_FIXED_DELTA_PENDING",
+  "target": "eb077f25f4bed01aeb1f636cd75e44d8ab20e293",
+  "base": "b11698bea",
+  "ready_sha256": "183b3390908e2499228c56fb4eb5c972ca61147fb22fa64f28682cdde7cd4f9b",
+  "independent_inverse_sha256": "6317382e780b2bfddf6b903ed0b064e4be4e8b07e58e5760c1a48322f5d8fa3f",
+  "findings": [
+    {
+      "id": "ENTRY-NESTED-DESCRIPTOR-ORDER-01",
+      "severity": "HIGH_SOURCE_BOUNDARY",
+      "grade": "SOURCE_ONLY_NO_NATIVE_OR_RUNTIME_EXPLOIT_CLAIM",
+      "summary": "New nested metadata/loan/stage/owner class descriptors or constructors are read/called before their defining class surfaces are authenticated. One bounded root cause, not actor/clock API scope.",
+      "sites": [
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_EntryPlanOriginals",
+          "line": 663
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_EntryPlanMetadata",
+          "line": 668
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_complete_paper_entry_plan_metadata",
+          "line": 716
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_EntryPlanData",
+          "line": 747
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_EntryLoan",
+          "line": 772
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_claim_native_paper_entry",
+          "line": 788
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "node": "_check_native_paper_entry",
+          "line": 840
+        },
+        {
+          "path": "src/trader/sys/service/paper_plans.py",
+          "node": "_NativePaperEntryStage",
+          "line": 725
+        },
+        {
+          "path": "src/trader/sys/service/paper_plans.py",
+          "node": "_take_native_paper_entry_stage",
+          "line": 742
+        },
+        {
+          "path": "src/trader/sys/service/paper_plans.py",
+          "node": "_check_native_paper_entry_stage",
+          "line": 778
+        },
+        {
+          "path": "src/trader/sys/service/paper_entry_publication.py",
+          "node": "_PublicationOwner",
+          "line": 52
+        },
+        {
+          "path": "src/trader/sys/service/paper_entry_publication.py",
+          "node": "NativePaperEntryPublication",
+          "line": 66
+        }
+      ],
+      "concrete_source_trace": [
+        "_EntryPlanMetadata.check authenticates the same registered originals OBJECT, then reads self.originals.values without checking the _EntryPlanOriginals CLASS layout. _ENTRY_PLAN_METADATA_SURFACE guards Metadata, not OriginalRefs. Replacing values with a property executes its getter; returning an empty tuple skips the free-function code/global audit while the same original function objects/names remain.",
+        "_EntryPlanData has no own surface before construction in _check_native_paper_entry_stage or data.repository/root/task/approval/record reads and equality in claim/check. Existing Loan/Stage surfaces do not fence this nested class.",
+        "_PublicationOwner has no own surface before its owned constructor call or owner.runtime/risk/plans/repository/loop field reads inside commit_async. The public receiver surface guards the receiver class only.",
+        "Existing Metadata/Loan/Stage surfaces are checked eventually, but the owned _EntryPlanMetadata/_EntryLoan/_NativePaperEntryStage constructors are called before those checks. A class constructor replacement executes before the later refusal."
+      ],
+      "bounded_threat": "Actual class slot/descriptor/function replacement in these NEW closed ENTRY holder types only. No arbitrary module-global/registry mutation, old shared foundations, pure calculation constructors or claimed actor-positive expansion.",
+      "author_disposition": "UID confirmed OriginalRefs/Data gap without refutation; PublicationOwner and existing-but-late constructor sites routed to Root/UID as same root cause. Root authorized bounded defining-surface-before-construction/read/equality repair; immutable fixed delta pending.",
+      "remedy": "Reuse/capture defining surfaces for all six new internal holder classes at their defining completion. Check before owned constructor calls and every relevant field/equality/values read, preserve original registry/object/function/code/origin joins. Add zero-donor-getter/constructor controls; no math/ledger/actor authority changes."
+    }
+  ],
+  "other_reviewed_source_only": [
+    "223 original functions independently compared to base; only the declared11 changed, other212 original ASTs exact. Full6source additions/joins and2whole test files read; prior closed plans defining-runtime remedy reused.",
+    "Retained ENTRY calculation calls original _request/_find/_transition/_lifecycle_unit without another decision valuation or RISK_RECORD. Event binding takes original reservationSpec.trade_ref; dispatch metadata book/key/client/hash remains strict. Existing-trade H1 test is DATA-only, not a genuine approved ADD.",
+    "Current same-Writer SourceV2 risk revision/head/ledger/economic predecessor joins retained. Store original active configuration checks, 18-key ENTRY codec, original E2 CREATED construction/final origin and FULL transaction/physical registry reused. No standalone shape or returned calculation grants native accounting.",
+    "Prepared/plan/forwarded/Runtime horizons use immutable minima; currentness/caller Task/Clock/Root/Writer/config/backend identity checked before and after relevant awaits/work. Original read-horizon API and pre-plan sameTask observation remain explicit gaps.",
+    "PostCOMMIT accounting uses original actual physical receipt/Writer registry before fallible current observation; successful returns are once consumed and actual worker retirement finishes loan; lost observers retain failure/debt. No phase/actor availability accepted.",
+    "Seven pure kernel cases and four real-owner refusal controls are qualified only as source/oracles: all11 actual native stillUNRUN in this candidate. No test imports, probes, native/Docker or UID tracked edits by reviewer."
+  ],
+  "declared_OPEN_not_new_findings": [
+    "concrete PAPER admission/actual actor/machine/journal TX2/O2/default",
+    "source read horizon API lacks existing deadline keyword; real actor needs additive same-horizon port",
+    "plans.inputs runs before admission and needs current sameTask config/source observation; no fake ACTIVE view",
+    "genuine approved retained ADD lacks native position trade_ref source; DATA original H1 control is not approved ADD",
+    "ordinary coherent current149 S9/current155 dependencies before operational positive",
+    "official Root native11 and meaningful affected controls/review/full gates/verifiedmerge"
+  ],
+  "closure": "Do not close this SAME integrated batch until immutable corrected descriptor delta/source identity+currentPG are verified. No separate per-slice review or rerun of previously qualified parts."
+}

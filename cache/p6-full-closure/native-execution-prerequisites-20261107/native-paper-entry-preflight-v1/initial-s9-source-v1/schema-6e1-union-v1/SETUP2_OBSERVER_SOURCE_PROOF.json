@@ -1,0 +1,130 @@
+{
+  "grade": "SOURCE_PREPARATION_ONLY_NATIVE_UNRUN",
+  "base": "34b179ab033a3c03034e22abc4eb323248decb77",
+  "claim": "439c17156881395509e2af9ba12372ea66fc4d71",
+  "test_sha256": "d766cc11238385730ae8860ce546bcefa4f2d5733b53105e830146a25915c368",
+  "patch_sha256": "c6f774e818c9e8700917944110ba1a0d00d22d97ef7b6cc9070b9ac2a199b858",
+  "whole_module_AST_inverse": "EXACT removing2newhelpers/imports + unwrappingONEwith around unchanged original start await",
+  "old_named_nodes_exact": [
+    "InitialCase",
+    "initial_inputs",
+    "physical_census",
+    "hold_original_publish",
+    "wait_entered",
+    "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+    "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues",
+    "test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+  ],
+  "all_old_test_function_nodes_exact": [
+    "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues",
+    "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+  ],
+  "changed_old_node": "actual_initial_case only ONE diagnosticwith; all original calls/arguments unchanged",
+  "product_changes": [],
+  "fresh_bootstrap_peer_schedule_budget_source": "BYTE_EXACT34b",
+  "fixed9_original_nodes_AST": {
+    "BOOTSTRAP": {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "class": "NativePaperFinancialSource",
+      "function": "bootstrap",
+      "line": 488,
+      "ast_sha256": "4db326f9692553e551d3429527dd1aa10f99b918c6df57f4ef89b46b3a13b48d"
+    },
+    "FUNDING_REFRESH": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "refresh",
+      "line": 381,
+      "ast_sha256": "15b1b3604d2ab0c7d5f70a9b43e56d5f6084cc8c974147b3e5b0caa78263aa84"
+    },
+    "FUNDING_CAPTURE": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "capture",
+      "line": 433,
+      "ast_sha256": "f2f2d817b0f953b910ce6790ff2746c390b86133d40bceddb501d5ddf2e2c2ea"
+    },
+    "FUNDING_VALIDATE": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "validate",
+      "line": 461,
+      "ast_sha256": "fcd2bc9e35ef77c6b569d548da50f584111546601aba3eb81892bf01492b2d92"
+    },
+    "OWNED_POINT": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": null,
+      "function": "_point",
+      "line": 204,
+      "ast_sha256": "385c46cc729a5c8506d9f49950fdde77ccbfd9a31b03076e37fb53a810b809fa"
+    },
+    "HISTORY_IO": {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "class": "BinanceMarketClient",
+      "function": "fetch_usdm_funding_history_observed",
+      "line": 683,
+      "ast_sha256": "781eec906713445adce1e693cdc426063d667affb568f6e40934ca192fe2e41b"
+    },
+    "DRAIN": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "class": null,
+      "function": "_drain_original_peer",
+      "line": 652,
+      "ast_sha256": "fef58db1c2cb37c77945bece5c0b6d643f59213170ac4e48290f1e26633b8f21"
+    },
+    "MARK_READ": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "class": null,
+      "function": "_actual_native_mark",
+      "line": 636,
+      "ast_sha256": "a5e28e472935c55123855e108678759723e6ce845104152dd4e6eb61cc5e0bb3"
+    },
+    "FAKE_HISTORY_GATE": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "function": "_gate_original_history.reply",
+      "line": 674,
+      "ast_sha256": "a399193b6d5e3eadeeffb55a458f5c50a0be8a981fef0678bdad52be054b6e22"
+    }
+  },
+  "original_guard_clause_lines": [
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227
+  ],
+  "selectors": [
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]"
+  ],
+  "reserved_parametrize_request": "ABSENT",
+  "static": {
+    "ruff_check": "GREEN",
+    "ruff_format": "GREEN",
+    "mypy_strict1": "GREEN/taskMYPYPATH"
+  },
+  "preparation_failures": [
+    "inline stdlib shell SyntaxError beforeexecution; fixedfile then invalidLOCAL_PY_UNWIND ValueError beforetarget; no product imports/native",
+    "initial newhelper lint complexity20/longline; explicit boundedobserver rationale+splitliteral, statics nowGREEN",
+    "Initial inverse recognized nestedwith only, ruff combined samewithitems; normalized ONLY added contextitem thenwhole inverse exact; no dependent readiness beforeproof"
+  ],
+  "probe_proofs": {
+    "LINE": "ffe78078670af641844fcced03d2222663dbf44f3a859f7ef264812ae652c5b1",
+    "traceback": "a289bb42d418b2c2b530c83a4334d35373710a1daec43b08f310f970292e43f4",
+    "local_frame": "bfcb381975f49c7d116e7c03e1acbf6d6dace2f998cf323a681922a4b2fdf646"
+  },
+  "limits": "HOST3.14.6 stdlib metadata only; native3.14.8 actualguard events pending; diagnostics overhead not performance; missing/ambiguous/overflow UNKNOWN; originalerrorbare-raise, no product/guard/capture/schedule/deadline changes",
+  "reused": "actualFIRST1+remaining4PASS source bodies/inputs unchanged; DO NOT replay; total5distinct bounded, not wholeS9/phase"
+}

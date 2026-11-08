@@ -302,3 +302,28 @@ def test_paper_preparation_held_original_admission_does_not_donate_a_lease(
                 assert prepared.answer.approval is None
 
     asyncio.run(scenario())
+
+
+def test_paper_prepared_keeps_original_publisher_identity_across_lease(
+    financial_case: _FinancialCase,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(financial_case) as (_, repository, engine, intent):
+            answer = await engine.evaluate(intent)
+            publisher = repository._original_publisher
+            assert publisher is not None
+            async with engine.prepare_paper_entry(intent) as prepared:
+                replacement = copy.copy(publisher)
+                assert replacement is not publisher
+                repository._publisher = replacement
+                repository._original_publisher = replacement
+                try:
+                    with pytest.raises(InvalidCommit, match="LEASE_CHANGED"):
+                        _ = prepared.answer
+                finally:
+                    repository._publisher = publisher
+                    repository._original_publisher = publisher
+                assert prepared.answer == answer
+                prepared.check_current()
+
+    asyncio.run(scenario())

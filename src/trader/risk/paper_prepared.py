@@ -231,6 +231,7 @@ class _Capture:
     storage: dict[str, object]
     pins: tuple[tuple[str, object], ...]
     backend: object
+    publisher: NativePaperPublisher
     writer: object
     clock: Clock
     configuration: object
@@ -256,6 +257,8 @@ class _Capture:
             or get_ident() != self.thread
             or repository._closed
             or repository._store is not self.backend
+            or repository._publisher is not self.publisher
+            or repository._original_publisher is not self.publisher
             or repository._store._writer is not self.writer
             or repository._store._clock is not self.clock
             or repository._configuration is not self.configuration
@@ -266,6 +269,8 @@ class _Capture:
         ):
             raise InvalidCommit("PAPER_PREPARATION_LEASE_CHANGED")
         self.metadata.started(self.runtime)
+        _PUBLISHER_SURFACE.check()
+        _PUBLISHER_CHECK(self.publisher, repository)
         repository._store.check_metadata()
         if _fingerprint(self.known) != self.fingerprint or self.known.request.intent != self.intent:
             raise InvalidCommit("PAPER_PREPARATION_RETAINED_RECEIPT_CHANGED")
@@ -325,11 +330,20 @@ class NativePaperPreparedEntry:
 
 def _runtime_capture(
     repository: NativePaperRiskRepository,
-) -> tuple[object, _RuntimeMetadata, dict[str, object], Clock, int, tuple[tuple[str, object], ...]]:
+) -> tuple[
+    object,
+    _RuntimeMetadata,
+    dict[str, object],
+    Clock,
+    int,
+    tuple[tuple[str, object], ...],
+    NativePaperPublisher,
+]:
     publisher = repository._original_publisher
     if type(publisher) is not NativePaperPublisher or repository._publisher is not publisher:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_PUBLISHER_REQUIRED")
-    runtime = publisher._source
+    _PUBLISHER_SURFACE.check()
+    runtime: object = _PUBLISHER_SOURCE.__get__(publisher, NativePaperPublisher)
     runtime_metadata = vars(_module("trader.sys.service.paper_runtime")).get(
         "_NATIVE_PAPER_PREPARATION_METADATA"
     )
@@ -354,7 +368,7 @@ def _runtime_capture(
     if type(wait) is not int or wait <= 0 or storage.get("_read_wait") != wait:
         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_CHANGED")
     runtime_metadata.started(runtime)
-    publisher.check(repository)
+    _PUBLISHER_CHECK(publisher, repository)
     clock = cast("Clock", repository._store._clock)
     pins = tuple(
         (name, storage.get(name, _ABSENT))
@@ -371,7 +385,7 @@ def _runtime_capture(
             "_store_paper_origin",
         )
     )
-    return runtime, runtime_metadata, storage, clock, wait, pins
+    return runtime, runtime_metadata, storage, clock, wait, pins, publisher
 
 
 @asynccontextmanager
@@ -388,7 +402,7 @@ async def _prepare_native_paper_entry(
     original = _model(TradeIntent, intent)
     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
-    runtime, runtime_metadata, storage, clock, wait, pins = _runtime_capture(repository)
+    runtime, runtime_metadata, storage, clock, wait, pins, publisher = _runtime_capture(repository)
     deadline = clock.monotonic_ns() + wait * 1_000_000
     backend, writer = repository._store, repository._store._writer
     configuration, controller = repository._configuration, repository._clock_controller
@@ -402,6 +416,8 @@ async def _prepare_native_paper_entry(
             runtime_metadata.started(runtime)
             if (
                 repository._store is not backend
+                or repository._publisher is not publisher
+                or repository._original_publisher is not publisher
                 or repository._configuration is not configuration
                 or repository._clock_controller is not controller
             ):
@@ -426,6 +442,7 @@ async def _prepare_native_paper_entry(
                 storage,
                 pins,
                 backend,
+                publisher,
                 writer,
                 clock,
                 configuration,
@@ -456,3 +473,7 @@ async def _prepare_native_paper_entry(
 
 _PREPARED_SURFACE = _surface(NativePaperPreparedEntry)
 _prepared_capture = NativePaperPreparedEntry._capture
+
+_PUBLISHER_SURFACE = _surface(NativePaperPublisher)
+_PUBLISHER_CHECK = NativePaperPublisher.check
+_PUBLISHER_SOURCE = cast("MemberDescriptorType", vars(NativePaperPublisher)["_source"])

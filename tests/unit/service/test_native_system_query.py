@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 from dataclasses import replace
 from threading import Event
 from typing import TYPE_CHECKING, cast
@@ -27,6 +28,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal, check_system_journal_originals
 from trader.store.repos.system_orders import (
     _SYSTEM_ORDER_METADATA_CHECK,
+    _SYSTEM_RECOVERY_RECORD,
     SystemDispatchEmitter,
     SystemOrderSnapshots,
     _OriginStage,
@@ -47,6 +49,7 @@ from trader_domain.guard_wire import GateOrigin
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from types import CodeType
 
     from trader.store.connection import WriterConnection
 
@@ -732,3 +735,110 @@ def test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2(
                     owner.leave(engine)
 
         asyncio.run(hostile())
+
+
+@pytest.mark.parametrize("boundary", ["cancel", "swap"])
+def test_original_recovery_read_retains_physical_result_without_late_permission(  # noqa: PLR0915 -- Both original Store lifetimes, held read, adversarial boundary and unconditional retirement form one control.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    directory = tmp_path / "risk"
+    settings = _system_settings(tmp_path / "settings")
+    originals: list[DispatchRecord] = []
+    with system_risk(directory) as risk:
+
+        async def create() -> None:
+            async with issued_system_actors(settings, risk, 573) as (_actors, record):
+                originals.append(record)
+
+        asyncio.run(create())
+    assert len(originals) == 1
+    with _real_clock_risk(directory) as reopened:
+
+        async def held() -> None:  # noqa: PLR0915 -- One real paused Writer result, original observer boundary and unconditional same-owner reap.
+            async with _native_system_actors(settings, reopened) as actors:
+                owner, engine = actors.owner, actors.engine
+                journal = engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                started, release = Event(), Event()
+                code = _SYSTEM_RECOVERY_RECORD.__code__
+                getter_calls: list[object] = []
+
+                def physical_return(actual: CodeType, _offset: int, _value: object) -> None:
+                    assert actual is code
+                    started.set()
+                    assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+                def forbidden(_self: object) -> object:
+                    getter_calls.append(_self)
+                    raise AssertionError("changed recovery descriptor must never run")
+
+                async def observe() -> DispatchRecord | None:
+                    owner.enter_system(engine)
+                    try:
+                        return await owner.system_record(engine, originals[0].key)
+                    finally:
+                        owner.leave(engine)
+
+                available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+                assert available
+                tool = available[0]
+                task: asyncio.Task[DispatchRecord | None] | None = None
+                original_method = SystemOrderSnapshots.__dict__["observe_recovery_read"]
+                sys.monitoring.use_tool_id(tool, "actual-recovery-read-return")
+                try:
+                    sys.monitoring.register_callback(
+                        tool, sys.monitoring.events.PY_RETURN, physical_return
+                    )
+                    sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+                    task = asyncio.create_task(observe())
+                    assert await asyncio.to_thread(started.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    reads = tuple(snapshots._recovery_reads)
+                    assert len(reads) == 1
+                    read = reads[0]
+                    assert read.task is task
+                    assert read in snapshots._recovery_receipts
+                    assert snapshots._issued == {}
+                    if boundary == "cancel":
+                        task.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await task
+                        assert read in snapshots._recovery_reads
+                        assert not owner._reads.physical_reaped
+                    else:
+                        monkeypatch.setattr(
+                            SystemOrderSnapshots, "observe_recovery_read", property(forbidden)
+                        )
+                        release.set()
+                        with pytest.raises(
+                            JournalConflictError, match="SYSTEM_ORDER_ORIGINAL_METHOD_CHANGED"
+                        ):
+                            await task
+                        assert getter_calls == []
+                    assert snapshots._issued == {}
+                finally:
+                    release.set()
+                    monkeypatch.setattr(
+                        SystemOrderSnapshots, "observe_recovery_read", original_method
+                    )
+                    if task is not None and not task.done():
+                        task.cancel()
+                        await asyncio.gather(task, return_exceptions=True)
+                    try:
+                        await owner.reap()
+                    finally:
+                        sys.monitoring.set_local_events(tool, code, 0)
+                        sys.monitoring.register_callback(
+                            tool, sys.monitoring.events.PY_RETURN, None
+                        )
+                        sys.monitoring.free_tool_id(tool)
+                assert sys.monitoring.get_tool(tool) is None
+                assert owner.physical_reaped
+                assert snapshots._recovery_reads == {}
+                assert snapshots._issued == {}
+                assert (
+                    await asyncio.to_thread(journal.dispatch_state, originals[0].key) == "CREATED"
+                )
+
+        asyncio.run(held())

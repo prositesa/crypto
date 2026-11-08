@@ -46,6 +46,7 @@ from trader.store.repos.system_orders import (
     _SYSTEM_RECOVERY_CAPTURE,
     _SYSTEM_RECOVERY_FINISH,
     _SYSTEM_RECOVERY_OBSERVE,
+    _SYSTEM_RECOVERY_READS,
     SystemOrderSnapshots,
     _OriginStage,
     _SystemPhysicalOrigin,
@@ -477,8 +478,9 @@ class AsyncOmsRuntime:
             raise RuntimeError("ASYNC_OMS_LOCAL_RECOVERY_HELD")
         if self._financial_owner().repository._entry_leases:
             raise RuntimeError("ASYNC_OMS_LOCAL_ENTRY_LEASE_HELD")
-        if self._system_snapshots is not None and _SYSTEM_ORIGIN_PHYSICAL_WORK(
-            self._system_snapshots
+        if self._system_snapshots is not None and (
+            _SYSTEM_ORIGIN_PHYSICAL_WORK(self._system_snapshots)
+            or _SYSTEM_RECOVERY_READS(self._system_snapshots)
         ):
             raise RuntimeError("ASYNC_OMS_LOCAL_SYSTEM_WRITER_WORK_HELD")
 
@@ -1207,7 +1209,10 @@ class AsyncOmsRuntime:
             and self._system_snapshots is self._original_system_snapshots
             and (
                 self._system_snapshots is None
-                or not _SYSTEM_ORIGIN_PHYSICAL_WORK(self._system_snapshots)
+                or (
+                    not _SYSTEM_ORIGIN_PHYSICAL_WORK(self._system_snapshots)
+                    and not _SYSTEM_RECOVERY_READS(self._system_snapshots)
+                )
             )
         )
 

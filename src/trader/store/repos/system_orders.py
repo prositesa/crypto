@@ -625,6 +625,10 @@ class SystemOrderSnapshots:
         with self._origin_lock:
             return tuple(self._physical.values())
 
+    def recovery_reads(self) -> tuple[_SystemRecoveryRead, ...]:
+        """Actual retained read invocations, never a readiness certificate."""
+        return tuple(self._recovery_reads)
+
     def retire_observed(self, work: _SystemPhysicalOrigin) -> None:
         # Called ONLY after the original synchronous Writer.call returned.
         # The original Task could not resume here before that actual Future.
@@ -1160,6 +1164,7 @@ _SYSTEM_ORDER_ORIGINAL_METHODS = (
     ("start_origin", SystemOrderSnapshots.start_origin),
     ("finish_origin", SystemOrderSnapshots.finish_origin),
     ("physical_work", SystemOrderSnapshots.physical_work),
+    ("recovery_reads", SystemOrderSnapshots.recovery_reads),
     ("retire_observed", SystemOrderSnapshots.retire_observed),
     ("reject_unqueued", SystemOrderSnapshots.reject_unqueued),
     ("reap_origins", SystemOrderSnapshots.reap_origins),
@@ -1181,6 +1186,7 @@ _SYSTEM_RECOVERY_BEGIN = SystemOrderSnapshots.begin_recovery_call
 _SYSTEM_RECOVERY_FINISH = SystemOrderSnapshots.finish_recovery_call
 _SYSTEM_RECOVERY_RECORD = SystemOrderSnapshots.record_recovery_read
 _SYSTEM_RECOVERY_OBSERVE = SystemOrderSnapshots.observe_recovery_read
+_SYSTEM_RECOVERY_READS = SystemOrderSnapshots.recovery_reads
 _SYSTEM_EMITTER_ENGINE = SystemDispatchEmitter.__dict__["engine"]
 _SYSTEM_EMITTER_RUNTIME = SystemDispatchEmitter.__dict__["runtime"]
 _SYSTEM_EMITTER_ORIGINAL_METHODS = (

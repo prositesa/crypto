@@ -529,6 +529,13 @@ they stay where Claude Code keeps them and on claude.ai.
   Before formatting or checking a new test addition, verify that the complete original module
   prefix is unchanged and the whole new node is at the true module end; preserve displaced
   assertions and preparation-failure bytes before correcting a partial patch anchor.
+  If an upstream supplier rejects damaged physical lineage before the intended primitive, retain
+  that composed refusal with a finite source-qualified error set and separately prove the original
+  owned primitive's exact causal error using actual physical inputs. Never weaken the supplier,
+  reset its cache, substitute an audit/row or count an unrelated earlier refusal as downstream proof.
+  Trace properties as real operations: a native owner getter may itself issue a bounded Writer
+  call. Capture the genuine port before entering its callback, then use that same captured owner
+  and connection for identity checks instead of invoking the public getter from its own Writer.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

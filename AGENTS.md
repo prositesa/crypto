@@ -483,6 +483,9 @@ they stay where Claude Code keeps them and on claude.ai.
   variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
   variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
   explicit; separate production-default deadline failures from those functional results.
+  Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.
+  Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
+  When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
   (59) A native binding fence compares each bound operation with the original function captured from
   its defining module before caller construction. Comparing it with the current class attribute lets
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
@@ -513,6 +516,19 @@ they stay where Claude Code keeps them and on claude.ai.
   Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
   a display/member name can differ from its persisted value and make a healthy assertion fail or a
   corruption fixture select zero rows. Qualify every such new predicate before native execution.
+  A negative must prove its intended guard, not pass through a later unrelated refusal. Assert the
+  original guard-specific error; if that error occurs at multiple sites, prove the actual original
+  code object and fixed causal sequence in the exception. Keep genuine positive and physical joins.
+  A callback already on the original Writer reads that same captured connection directly; never
+  submit a bounded synchronous wait to its own Writer. Preserve the off-thread functional wait,
+  actual append-before-abort observation, rollback, restart and idempotence oracles.
+  Authenticate the current committed QUERY effect's exact original receipt independently from its
+  earliest historical reception. A valid older same-boot, same-fill Source note is not a conflict:
+  validate every matching original note, retain the minimum original time only, and keep the current
+  OMS evidence/event/cause and physical effect joins. Foreign boots never donate a reception point.
+  Before formatting or checking a new test addition, verify that the complete original module
+  prefix is unchanged and the whole new node is at the true module end; preserve displaced
+  assertions and preparation-failure bytes before correcting a partial patch anchor.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

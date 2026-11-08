@@ -175,7 +175,7 @@ class SystemDispatchEmitter:
 
     def check_binding(self) -> None:
         snapshots = self.snapshots
-        snapshots.check_metadata()
+        _SYSTEM_ORDER_METADATA_CHECK(snapshots)
         engine = cast("_OriginEngine", self.engine)
         if (
             snapshots._emitters.get(id(self.engine)) is not self
@@ -190,7 +190,7 @@ class SystemDispatchEmitter:
             raise JournalConflictError("SYSTEM_ORIGIN_BOUND_ACTOR_CHANGED")
 
     def _issue_original_record(self, record: DispatchRecord) -> None:
-        self.check_binding()
+        _SYSTEM_EMITTER_BINDING_CHECK(self)
         if not self.snapshots.eligible(record):
             return  # Original ALGO/setting/cancel paths remain separate.
         task = asyncio.current_task()
@@ -230,7 +230,7 @@ class SystemDispatchEmitter:
             owner._issued[key] = entry
 
     def current_owner_task(self) -> asyncio.Task[object]:
-        self.check_binding()
+        _SYSTEM_EMITTER_BINDING_CHECK(self)
         task = asyncio.current_task()
         runtime = cast("_OriginRuntime", self.runtime)
         user = None if task is None else runtime._users.get(task)
@@ -287,12 +287,12 @@ class SystemOrderSnapshots:
         self, engine: object, runtime: object, scope: VenueScope, *, token: object
     ) -> SystemDispatchEmitter:
         """Called by the original concrete service binder, never a callback registry."""
-        self.check_metadata()
+        _SYSTEM_ORDER_METADATA_CHECK(self)
         if token is not self._token or self._journal is None or type(scope) is not VenueScope:
             raise JournalConflictError("SYSTEM_ORIGIN_ACTUAL_READER_BINDING_REQUIRED")
         if id(engine) in self._emitters:
             raise JournalConflictError("SYSTEM_ORIGIN_ENGINE_ALREADY_BOUND")
-        if SystemDispatchEmitter.__init__ is not _SYSTEM_ORIGIN_EMITTER_CONSTRUCTOR:
+        if SystemDispatchEmitter.__dict__.get("__init__") is not _SYSTEM_ORIGIN_EMITTER_CONSTRUCTOR:
             raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CONSTRUCTOR_REQUIRED")
         emitter = SystemDispatchEmitter(self, engine, runtime, scope, seal=_EMITTER_SEAL)
         self._emitters[id(engine)] = emitter
@@ -309,7 +309,7 @@ class SystemOrderSnapshots:
         if entry is None or entry.record() is not record:
             return None  # Original direct public Journal DATA remains legal.
         emitter = entry.emitter()
-        task = None if emitter is None else emitter.current_owner_task()
+        task = None if emitter is None else _SYSTEM_EMITTER_OWNER_TASK(emitter)
         if (
             task is None
             or entry.task() is not task
@@ -363,7 +363,7 @@ class SystemOrderSnapshots:
             runtime = None if emitter is None else emitter._runtime()
             if runtime is None or task not in cast("_OriginRuntime", runtime)._users:
                 return None  # A plain key is still the original legacy DATA API.
-        return None if not records else self.retain_origin(records[0], _OriginStage.O2)
+        return None if not records else _SYSTEM_ORIGIN_RETAIN(self, records[0], _OriginStage.O2)
 
     def check_origin(
         self, work: _SystemPhysicalOrigin, record: DispatchRecord, stage: _OriginStage
@@ -394,8 +394,8 @@ class SystemOrderSnapshots:
             raise JournalConflictError("SYSTEM_ORIGIN_PHYSICAL_RECORD_CHANGED")
 
     def start_origin(self, writer: WriterConnection, work: _SystemPhysicalOrigin) -> None:
-        self.check(writer)
-        self.check_origin(work, work.record, work.stage)
+        _SYSTEM_ORDER_CHECK(self, writer)
+        _SYSTEM_ORIGIN_CHECK(self, work, work.record, work.stage)
         work.started.set()
 
     def finish_origin(
@@ -411,7 +411,7 @@ class SystemOrderSnapshots:
             raise JournalConflictError("SYSTEM_ORIGIN_TRANSACTION_NOT_RETIRED")
         receipt = self._receipts.get(work)
         if receipt is None:
-            self.check_origin(work, work.record, work.stage)
+            _SYSTEM_ORIGIN_CHECK(self, work, work.record, work.stage)
         else:
             if (
                 receipt.work is not work
@@ -471,7 +471,7 @@ class SystemOrderSnapshots:
         """Only the original call's pre-submission/typed WriterClosed branch."""
         if asyncio.current_task() is not work.task or work.started.is_set():
             raise JournalConflictError("SYSTEM_ORIGIN_QUEUED_OUTCOME_STILL_HELD")
-        self.check_origin(work, work.record, work.stage)
+        _SYSTEM_ORIGIN_CHECK(self, work, work.record, work.stage)
         with self._origin_lock:
             key = id(work.record), work.stage
             if self._physical.get(key) is not work:
@@ -501,7 +501,9 @@ class SystemOrderSnapshots:
 
         # Original Writer.run completes only after its own queue/retirement
         # finally. This also proves all preceding original callbacks retired.
-        run = owner.run
+        if WriterThread.__dict__.get("run") is not _SYSTEM_ORIGIN_WRITER_RUN:
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_REAPER_REQUIRED")
+        run = object.__getattribute__(owner, "run")
         if type(run) is not MethodType or run.__func__ is not _SYSTEM_ORIGIN_WRITER_RUN:
             raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_REAPER_REQUIRED")
         await run(barrier)
@@ -533,7 +535,11 @@ class SystemOrderSnapshots:
         if self._journal is not None:
             check_system_journal_originals(self._journal)
         for name, original in _SYSTEM_ORDER_ORIGINAL_METHODS:
-            bound = getattr(self, name)
+            bound = (
+                object.__getattribute__(self, name)
+                if SystemOrderSnapshots.__dict__.get(name) is original
+                else None
+            )
             if (
                 type(bound) is not MethodType
                 or bound.__self__ is not self
@@ -541,8 +547,18 @@ class SystemOrderSnapshots:
             ):
                 raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_METHOD_CHANGED")
         for static_name, static_original in _SYSTEM_ORDER_ORIGINAL_STATIC_METHODS:
-            if getattr(self, static_name) is not static_original:
+            slot = SystemOrderSnapshots.__dict__.get(static_name)
+            if (
+                type(slot) is not staticmethod
+                or slot.__func__ is not static_original
+                or object.__getattribute__(self, static_name) is not static_original
+            ):
                 raise JournalConflictError("SYSTEM_ORDER_ORIGINAL_KIND_CHANGED")
+        if (
+            SystemDispatchEmitter.__dict__.get("engine") is not _SYSTEM_EMITTER_ENGINE
+            or SystemDispatchEmitter.__dict__.get("runtime") is not _SYSTEM_EMITTER_RUNTIME
+        ):
+            raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED")
         for emitter in self._emitters.values():
             if (
                 type(emitter) is not SystemDispatchEmitter
@@ -551,7 +567,11 @@ class SystemOrderSnapshots:
             ):
                 raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED")
             for name, emitter_original in _SYSTEM_EMITTER_ORIGINAL_METHODS:
-                bound = getattr(emitter, name)
+                bound = (
+                    object.__getattribute__(emitter, name)
+                    if SystemDispatchEmitter.__dict__.get(name) is emitter_original
+                    else None
+                )
                 if (
                     type(bound) is not MethodType
                     or bound.__self__ is not emitter
@@ -560,7 +580,7 @@ class SystemOrderSnapshots:
                     raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED")
 
     def check(self, writer: WriterConnection) -> None:
-        self.check_metadata()
+        _SYSTEM_ORDER_METADATA_CHECK(self)
         if get_ident() != self.owner._owner or self.owner._writer is not writer:
             raise JournalConflictError("SYSTEM_ORDER_ACTUAL_WRITER_REQUIRED")
         require_full(writer)
@@ -873,6 +893,9 @@ class SystemOrderSnapshots:
 
 
 _SYSTEM_ORDER_METADATA_CHECK = SystemOrderSnapshots.check_metadata
+_SYSTEM_ORDER_CHECK = SystemOrderSnapshots.check
+_SYSTEM_EMITTER_BINDING_CHECK = SystemDispatchEmitter.check_binding
+_SYSTEM_EMITTER_OWNER_TASK = SystemDispatchEmitter.current_owner_task
 _SYSTEM_ORDER_ORIGINAL_STATIC_METHODS = (
     ("eligible", SystemOrderSnapshots.eligible),
     ("_claimed", SystemOrderSnapshots._claimed),
@@ -906,6 +929,11 @@ _SYSTEM_ORIGIN_PHYSICAL_WORK = SystemOrderSnapshots.physical_work
 _SYSTEM_ORIGIN_WRITER_RUN = WriterThread.run
 _SYSTEM_ORIGIN_OBSERVE_RETURN = SystemOrderSnapshots._observe_returned
 _SYSTEM_ORIGIN_REAP = SystemOrderSnapshots.reap_origins
+_SYSTEM_ORIGIN_START = SystemOrderSnapshots.start_origin
+_SYSTEM_ORIGIN_FINISH = SystemOrderSnapshots.finish_origin
+_SYSTEM_ORIGIN_CHECK = SystemOrderSnapshots.check_origin
+_SYSTEM_ORIGIN_REJECT = SystemOrderSnapshots.reject_unqueued
+_SYSTEM_ORIGIN_RETIRE_OBSERVED = SystemOrderSnapshots.retire_observed
 _SYSTEM_ORIGIN_RETAIN = SystemOrderSnapshots.retain_origin
 _SYSTEM_ORIGIN_RETAIN_O2 = SystemOrderSnapshots.retain_o2
 _SYSTEM_EMITTER_ENGINE = SystemDispatchEmitter.__dict__["engine"]
@@ -923,6 +951,6 @@ _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR = SystemOrderSnapshots.__init__
 
 def new_system_order_snapshots(machine: OrderMachineRepository) -> SystemOrderSnapshots:
     """Fixed native construction, not a supplied factory/type registration."""
-    if SystemOrderSnapshots.__init__ is not _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR:
+    if SystemOrderSnapshots.__dict__.get("__init__") is not _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR:
         raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_SNAPSHOT_CONSTRUCTOR_REQUIRED")
     return SystemOrderSnapshots(machine)

@@ -20,10 +20,22 @@ from tests.unit.store.test_system_order_snapshots import (
     system_record,
     system_request,
 )
+from trader.execution.engine import ExecEngine, ExecEngineError, _check_system_origin_engine
 from trader.store.audit_db import AuditLog
-from trader.store.journal_db import DbJournal
-from trader.store.repos.system_orders import SystemOrderSnapshots, _OriginStage
+from trader.store.journal_db import DbJournal, check_system_journal_originals
+from trader.store.repos.system_orders import (
+    _SYSTEM_ORDER_METADATA_CHECK,
+    SystemDispatchEmitter,
+    SystemOrderSnapshots,
+    _OriginStage,
+)
+from trader.store.writer_thread import WriterThread
 from trader.sys.service import recon_runtime as defining
+from trader.sys.service.oms_runtime import (
+    _SYSTEM_CHECK_METHODS,
+    _SYSTEM_CHECK_PORTS,
+    AsyncOmsRuntime,
+)
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.system_query import NativeSystemQuery
 from trader_domain.canonical_json import loads_strict
@@ -35,7 +47,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.store.connection import WriterConnection
-    from trader.sys.service.oms_runtime import AsyncOmsRuntime
 
 
 def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
@@ -347,6 +358,147 @@ def test_engine_issued_physical_system_work_survives_same_task_observer_cancella
                     journal.owner.call, lambda writer: snapshots.current_pending(writer, record)
                 )
                 assert current.state is OrderState.SENT
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("slot", ["journal", "snapshot", "static", "emitter", "engine"])
+def test_actual_system_method_census_refuses_property_before_getter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
+) -> None:
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with _native_system_actors(settings, risk) as actors:
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                invoked: list[object] = []
+
+                def getter(owner: object) -> object:
+                    invoked.append(owner)
+                    return None
+
+                before = await asyncio.to_thread(
+                    journal.owner.call,
+                    lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"),
+                )
+                with monkeypatch.context() as changed:
+                    if slot == "journal":
+                        changed.setattr(DbJournal, "system_orders", property(getter))
+                        with pytest.raises(
+                            JournalConflictError,
+                            match="DB_ORIGINAL_SYSTEM_SNAPSHOT_OPERATION_CHANGED",
+                        ):
+                            check_system_journal_originals(journal)
+                    elif slot == "engine":
+                        changed.setattr(ExecEngine, "_system_record", property(getter))
+                        with pytest.raises(
+                            ExecEngineError, match="EXEC_ORIGINAL_SYSTEM_PRODUCER_CHANGED"
+                        ):
+                            _check_system_origin_engine(actors.engine)
+                    else:
+                        if slot == "snapshot":
+                            changed.setattr(SystemOrderSnapshots, "claim_pending", property(getter))
+                            error = "SYSTEM_ORDER_ORIGINAL_METHOD_CHANGED"
+                        elif slot == "static":
+                            changed.setattr(SystemOrderSnapshots, "eligible", property(getter))
+                            error = "SYSTEM_ORDER_ORIGINAL_KIND_CHANGED"
+                        else:
+                            assert slot == "emitter"
+                            changed.setattr(
+                                SystemDispatchEmitter, "check_binding", property(getter)
+                            )
+                            error = "SYSTEM_ORIGIN_ORIGINAL_EMITTER_CHANGED"
+                        with pytest.raises(JournalConflictError, match=error):
+                            _SYSTEM_ORDER_METADATA_CHECK(snapshots)
+                assert invoked == []
+                assert snapshots.physical_work() == ()
+                assert (
+                    await asyncio.to_thread(
+                        journal.owner.call,
+                        lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"),
+                    )
+                    == before
+                )
+
+        asyncio.run(scenario())
+
+
+def test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with issued_system_actors(settings, risk) as (actors, record):
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                snapshots = journal.system_orders()
+                assert type(snapshots) is SystemOrderSnapshots
+                invoked: list[object] = []
+
+                def getter(owner: object) -> object:
+                    invoked.append(owner)
+                    return None
+
+                with monkeypatch.context() as changed:
+                    changed.setattr(WriterThread, "call", property(getter))
+                    with pytest.raises(
+                        JournalConflictError, match="DB_ORIGINAL_SYSTEM_WRITER_CHANGED"
+                    ):
+                        journal.claim_sent(record)
+                assert invoked == []
+                assert snapshots.physical_work() == ()
+                assert await asyncio.to_thread(journal.dispatch_state, record.key) == "CREATED"
+                current = await asyncio.to_thread(
+                    journal.owner.call, lambda writer: snapshots.current_pending(writer, record)
+                )
+                assert current.state is OrderState.CREATED
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("slot", ["runtime", "runtime_ports", "runtime_journal"])
+def test_actual_recovery_method_census_refuses_property_before_getter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
+) -> None:
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with _native_system_actors(settings, risk) as actors:
+                invoked: list[object] = []
+
+                def getter(owner: object) -> object:
+                    invoked.append(owner)
+                    return None
+
+                with monkeypatch.context() as changed:
+                    if slot == "runtime":
+                        changed.setattr(AsyncOmsRuntime, "system_record", property(getter))
+                        with pytest.raises(
+                            ValueError, match="ASYNC_OMS_ORIGINAL_SYSTEM_OPERATION_CHANGED"
+                        ):
+                            _SYSTEM_CHECK_METHODS(actors.owner)
+                    elif slot == "runtime_ports":
+                        changed.setattr(AsyncOmsRuntime, "_ports", property(getter))
+                        with pytest.raises(
+                            ValueError, match="ASYNC_OMS_ORIGINAL_SYSTEM_PORT_CAPTURE_CHANGED"
+                        ):
+                            _SYSTEM_CHECK_METHODS(actors.owner)
+                    else:
+                        assert slot == "runtime_journal"
+                        changed.setattr(DbJournal, "record", property(getter))
+                        with pytest.raises(
+                            ValueError, match="ASYNC_OMS_ORIGINAL_SYSTEM_JOURNAL_CHANGED"
+                        ):
+                            _SYSTEM_CHECK_PORTS(actors.owner, actors.engine)
+                assert invoked == []
+                assert actors.owner._users == {}
 
         asyncio.run(scenario())
 

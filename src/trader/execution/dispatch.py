@@ -12,7 +12,7 @@ from typing import Protocol
 
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
-from trader_domain.exec_ids import DispatchKey
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
@@ -289,6 +289,7 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     claim_record = (
         original_record
         if record.origin is GateOrigin.SYSTEM
+        and record.key.purpose is not DispatchPurpose.PRIMARY
         and record.kind is JournalOrderKind.ORDER
         and record.reduce_only
         and record.quantity is not None

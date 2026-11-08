@@ -641,7 +641,9 @@ class AsyncOmsRuntime:
                 raise ValueError("ASYNC_OMS_SHARED_SYSTEM_SNAPSHOTS_REQUIRED")
             engine.bind_async_settlement(self, system_recovery=self)
             for name, original in _SYSTEM_ORIGIN_ENGINE_METHODS:
-                if not native_method_matches(getattr(engine, name), engine, original):
+                if ExecEngine.__dict__.get(name) is not original or not native_method_matches(
+                    object.__getattribute__(engine, name), engine, original
+                ):
                     raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_ENGINE_REQUIRED")
             engine._bind_native_system_origin(
                 snapshots.bind_engine(
@@ -699,10 +701,17 @@ class AsyncOmsRuntime:
                 self._read_call = None
 
     def _check_system_methods(self) -> None:
-        if self._ports is not _SYSTEM_PORTS:
+        slot = AsyncOmsRuntime.__dict__.get("_ports")
+        if (
+            type(slot) is not staticmethod
+            or slot.__func__ is not _SYSTEM_PORTS
+            or object.__getattribute__(self, "_ports") is not _SYSTEM_PORTS
+        ):
             raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_PORT_CAPTURE_CHANGED")
         for name, original in _SYSTEM_RUNTIME_METHODS:
-            if not native_method_matches(getattr(self, name), self, original):
+            if AsyncOmsRuntime.__dict__.get(name) is not original or not native_method_matches(
+                object.__getattribute__(self, name), self, original
+            ):
                 raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_OPERATION_CHANGED")
 
     def _check_system_ports(self, engine: ExecEngine) -> None:
@@ -736,7 +745,9 @@ class AsyncOmsRuntime:
             if not native_method_matches(operation, self, original):
                 raise ValueError("ASYNC_OMS_CAPTURED_SYSTEM_OPERATION_CHANGED")
         for name, original in _SYSTEM_JOURNAL_METHODS:
-            if not native_method_matches(getattr(native._journal, name), native._journal, original):
+            if DbJournal.__dict__.get(name) is not original or not native_method_matches(
+                object.__getattribute__(native._journal, name), native._journal, original
+            ):
                 raise ValueError("ASYNC_OMS_ORIGINAL_SYSTEM_JOURNAL_CHANGED")
 
     def _capture_system_call(

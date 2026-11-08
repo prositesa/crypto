@@ -570,6 +570,8 @@ they stay where Claude Code keeps them and on claude.ai.
   Preserve wrong-tree output as UNQUALIFIED. Compare each producer's raw bytes under its own
   original codec before comparing typed values across codecs; canonical Decimal text and original
   Pydantic Decimal lexemes can differ. Exclude ClassVar declarations when counting model fields.
+  A deny-only fixture still supplies every original constructor scope. Use raising restore traps
+  for scopes that must never be reached; never erase durable scopes or fabricate a healthy result.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

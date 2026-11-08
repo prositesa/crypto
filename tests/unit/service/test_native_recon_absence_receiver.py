@@ -88,6 +88,14 @@ class _UnusedRepairLookup:
         raise AssertionError("no repair lookup may donate an intent")
 
 
+class _DenyScopedVenueRestore:
+    """Complete the real LIVE constructor census; never donate a restore result."""
+
+    async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> NoReturn:
+        del reconciled, corrected_now_ns
+        raise AssertionError("deny-only startup must not reach the scoped venue restore")
+
+
 @dataclass
 class _Receiver:
     settings: Settings
@@ -253,7 +261,10 @@ def _receiver(  # noqa: C901, PLR0915 -- The actual native graph shares one sync
             hub,
             registry=registry,
             staged_finishers={VenueId.BINANCE: finish},
-            startup_ports=_deny_start_ports(clock, frozenset({VenueId.BINANCE})),
+            startup_ports=replace(
+                _deny_start_ports(clock, frozenset({VenueId.BINANCE})),
+                venue_restores={(RiskBook.LIVE, VenueId.BINANCE): _DenyScopedVenueRestore()},
+            ),
         )
         risk = HandoffRig(current.runtime, inputs.financial, inputs.risk, current.world)
 

@@ -149,6 +149,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Never combine selected lint rules with `RUF100` autofix on existing files. Judge unused
+  `noqa` only under the complete project configuration. Preserve the full pre-tool bytes;
+  restore original suppressions without discarding unrelated source hunks. The measured
+  Source B2 preparation failure and comment-only restoration proof are retained under
+  `system-v2-source-consumer-v1/b2-checks/selected-ruf100-correction/` in the canonical cache.
+
 - HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair, terminal
   check result, review disposition or merge, update the existing `docs/HANDOFF.md` current Now,
   corresponding work-board row and current summary in the SAME commit as the work/result it describes;

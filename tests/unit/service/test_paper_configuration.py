@@ -1,6 +1,8 @@
 """Native activation codecs use declared DATA; no DATA record activates an owner."""
 
+import json
 from dataclasses import replace
+from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
@@ -15,6 +17,7 @@ from trader_domain.paper_config import (
     NativePaperConfigActivation,
     NativePaperConfigOrigins,
     PaperConfigFinalTime,
+    PaperRiskSelection,
     native_paper_configuration_bytes,
     native_paper_configuration_from_bytes,
     same_paper_risk_selection,
@@ -68,6 +71,208 @@ def _activation_data() -> NativePaperConfigActivation:
     )
 
 
+def _risk_selection_leafdiff(  # noqa: C901 -- Finite fixed-field diagnostic whitelist, not a generic object/authority walker.
+    original: PaperRiskSelection, decoded: PaperRiskSelection
+) -> str:
+    """Bounded failed-assertion metadata for fixed declared fields, never authority or payload."""
+    differences: list[dict[str, object]] = []
+    total = 0
+
+    def note(path: str, left: object, right: object) -> None:
+        nonlocal total
+        detail: dict[str, object] | None = None
+        if isinstance(left, Decimal) and isinstance(right, Decimal):
+            if left.as_tuple() != right.as_tuple():
+                detail = {
+                    "kind": "decimal_tuple",
+                    "original": tuple(left.as_tuple()),
+                    "decoded": tuple(right.as_tuple()),
+                    "equal_value": left == right,
+                }
+        elif isinstance(left, float) and isinstance(right, float):
+            if left.hex() != right.hex():
+                detail = {"kind": "float_hex", "original": left.hex(), "decoded": right.hex()}
+        elif type(left) is not type(right) or left != right:
+            detail = {
+                "kind": "other_type_or_value",
+                "original_type": type(left).__name__,
+                "decoded_type": type(right).__name__,
+            }
+        if detail is not None:
+            total += 1
+            if len(differences) < 32:
+                differences.append({"path": path, **detail})
+
+    for field in (
+        "status",
+        "max_risk_per_trade_fraction",
+        "initial_risk_fraction",
+        "probe_risk_fraction",
+        "kelly_fraction",
+        "vol_multiplier_floor",
+        "max_position_notional_fraction",
+        "max_underlying_notional_fraction",
+        "max_gross_exposure_fraction",
+        "max_net_exposure_fraction",
+        "max_coin_collateral_fraction",
+        "max_open_risk_fraction",
+        "max_cluster_risk_fraction",
+        "max_sector_risk_fraction",
+        "allowed_families",
+        "max_open_positions",
+        "max_portfolio_cvar_fraction",
+        "max_stress_loss_fraction",
+        "max_position_stress_fraction",
+        "max_margin_fraction",
+        "max_leverage",
+        "min_liq_buffer_ratio",
+        "min_liq_sigma_multiple",
+        "min_liq_distance_fraction",
+        "allowed_margin_types",
+        "daily_loss_fraction",
+        "max_drawdown_fraction",
+        "drawdown_breach_action",
+        "loss_velocity_fraction",
+        "loss_velocity_window_s",
+        "max_consecutive_losses",
+        "data_outage_trip_s",
+        "data_outage_trip_episodes",
+        "ai_invalid_trip_count",
+        "ai_malformed_trip_count",
+        "engine_fault_trip_count",
+        "min_time_to_delivery_s",
+        "tradfi_closed_session_entries",
+        "tradfi_pre_close_cutoff_s",
+        "controlled_live_capital_fraction",
+        "min_quote_volume_24h",
+        "max_notional_share_of_volume_24h",
+        "max_notional_share_of_depth",
+        "new_listing_cooldown_hours",
+    ):
+        note(
+            "configured_limits." + field,
+            getattr(original.configured_limits, field),
+            getattr(decoded.configured_limits, field),
+        )
+    note(
+        "configured_limits.families.length",
+        len(original.configured_limits.families),
+        len(decoded.configured_limits.families),
+    )
+    for index, (left, right) in enumerate(
+        zip(original.configured_limits.families, decoded.configured_limits.families, strict=False)
+    ):
+        for field in ("family", "max_risk_fraction", "max_leverage", "max_spread_bps"):
+            note(
+                "configured_limits.families[" + str(index) + "]." + field,
+                getattr(left, field),
+                getattr(right, field),
+            )
+    for field in (
+        "stats_timeframe",
+        "vol_half_life_bars",
+        "vol_reference_days",
+        "min_1h_bars",
+        "max_zero_range_share",
+        "sigma_floor_crypto",
+        "sigma_floor_tradfi",
+        "corr_1h_bars",
+        "corr_1h_min_bars",
+        "corr_1d_bars",
+        "corr_1d_min_bars",
+        "cluster_rho",
+        "cvar_alpha",
+        "cvar_max_days",
+        "cvar_min_days",
+        "lambda_d",
+        "cvar_tail_multiplier",
+        "stress_floor_crypto",
+        "stress_floor_equity",
+        "stress_floor_commodity",
+        "stress_floor_fx",
+        "stress_floor_premarket",
+        "slippage_k",
+        "funding_intervals",
+        "stop_min_atr_multiple",
+        "stop_min_cost_multiple",
+        "kelly_n_min",
+        "kelly_confidence",
+        "kelly_step_up_fraction",
+        "kelly_step_up_period_s",
+        "kelly_recent_trades",
+        "martingale_window_s",
+        "verdict_max_age_ms",
+        "brake_drawdown_start",
+        "brake_drawdown_floor",
+        "brake_day_multiplier",
+        "brake_day_trigger_share",
+        "brake_streak_losses",
+        "brake_streak_multiplier",
+        "brake_resume_multiplier",
+        "brake_resume_trades",
+        "brake_session_multiplier",
+        "brake_session_window_s",
+        "trip_ai_window_s",
+        "trip_engine_window_s",
+        "ewma_lambda",
+    ):
+        note("method." + field, getattr(original.method, field), getattr(decoded.method, field))
+    for field in (
+        "facts_max_age_ns",
+        "authority_margin_ns",
+        "fence_margin",
+        "depth_snapshot_max_age_ns",
+        "instrument_max_age_ns",
+        "account_max_age_ns",
+        "execution_verdict_max_age_ns",
+        "intent_ttl_ns",
+    ):
+        note(
+            "controls." + field, getattr(original.controls, field), getattr(decoded.controls, field)
+        )
+    note("book", original.book, decoded.book)
+    note("source_kind", original.source_kind, decoded.source_kind)
+    note("origins.length", len(original.origins), len(decoded.origins))
+    for index, (origin_left, origin_right) in enumerate(
+        zip(original.origins, decoded.origins, strict=False)
+    ):
+        for field in (
+            "key",
+            "key_class",
+            "type_name",
+            "default_kind",
+            "registry_source",
+            "selected_version",
+            "source",
+            "selected_history_index",
+        ):
+            note(
+                "origins[" + str(index) + "]." + field,
+                getattr(origin_left, field),
+                getattr(origin_right, field),
+            )
+        note(
+            "origins[" + str(index) + "].history.length",
+            len(origin_left.history),
+            len(origin_right.history),
+        )
+        note(
+            "origins[" + str(index) + "].default_value",
+            origin_left.default_value,
+            origin_right.default_value,
+        )
+    return json.dumps(
+        {
+            "format": "trader.test-only.risk-selection-leafdiff.v1",
+            "differences": differences,
+            "total": total,
+            "overflow_unknown": total > 32,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
 def test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis() -> (
     None
 ):
@@ -76,7 +281,9 @@ def test_native_activation_roundtrip_retains_original_default_origins_without_vi
     decoded = native_paper_configuration_from_bytes(raw)
     assert native_paper_configuration_bytes(decoded) == raw
     assert decoded.selection == original.selection
-    assert same_paper_risk_selection(decoded.risk_selection, original.risk_selection)
+    assert same_paper_risk_selection(decoded.risk_selection, original.risk_selection), (
+        _risk_selection_leafdiff(original.risk_selection, decoded.risk_selection)
+    )
     assert decoded.selection.maker_origin.selected_version == 0
     assert decoded.selection.taker_origin.history == ()
     assert decoded.origins == original.origins

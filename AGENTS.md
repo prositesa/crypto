@@ -561,6 +561,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Missing composition code is implementation debt, not a new user decision. Never require a new
   manual setup or real deposit for PAPER when existing policy already delegates its configuration;
   preserve approved limits, actual market facts and separate LIVE authorization.
+  (67) Path and descriptor stat APIs can expose different timestamp semantics on Windows.
+  Bind the opened regular file to its path with dev/inode/mode/size/mtime, and compare ctime
+  only before/after on the same retained descriptor. Measure the same-inode mismatch before
+  changing a snapshot fence; retain replacement/symlink controls and native qualification.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

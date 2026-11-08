@@ -1,0 +1,290 @@
+# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
+"""Offline Claude bundle controls; synthetic bytes never qualify a native release."""
+
+import hashlib
+import json
+import os
+import struct
+import tarfile
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from scripts.deploy import build_claude_bundle as builder
+
+
+def _elf() -> bytes:
+    content = bytearray(128)
+    content[:7] = b"\x7fELF\x02\x01\x01"
+    struct.pack_into("<HHI", content, 16, 3, 183, 1)
+    struct.pack_into("<H", content, 52, 64)
+    return bytes(content)
+
+
+def _inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    content = _elf()
+    digest = hashlib.sha256(content).hexdigest()
+    monkeypatch.setattr(builder, "APPROVED_BYTES", len(content))
+    monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+    manifest = tmp_path / "vendor.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "version": "2.1.292",
+                "platforms": {
+                    "linux-arm64": {"binary": "claude", "checksum": digest, "size": len(content)}
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    artifact = tmp_path / "claude"
+    artifact.write_bytes(content)
+    return manifest, artifact
+
+
+def _read_manifest(bundle: Path) -> dict[str, object]:
+    with tarfile.open(bundle, mode="r:gz") as archive:
+        names = archive.getnames()
+        assert names == ["artifact/claude_linux_arm64", "manifest.json"]
+        for member in archive.getmembers():
+            assert member.isreg()
+            assert (member.uid, member.gid, member.mtime, member.mode) == (0, 0, 0, 0o644)
+            assert member.uname == member.gname == ""
+        stream = archive.extractfile("manifest.json")
+        assert stream is not None
+        data = json.loads(stream.read())
+    assert type(data) is dict
+    return data
+
+
+def test_approved_pin_is_fixed() -> None:
+    assert builder.APPROVED_VERSION == "2.1.292"
+    assert builder.APPROVED_BYTES == 250_798_072
+    assert (
+        builder.APPROVED_SHA256
+        == "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
+    )
+
+
+def test_candidate_installed_tree_matches_image_algorithm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "candidate.tar.gz"
+    report = builder.build_bundle(manifest, artifact, output)
+    data = _read_manifest(output)
+    rows = [
+        ["bin", "dir", 493, 0, None],
+        ["bin/claude", "file", 365, len(_elf()), hashlib.sha256(_elf()).hexdigest()],
+    ]
+    # Exact IMAGE brain_root_policy.tree_sha256 shape: no trailing LF, integer modes,
+    # directory row included, root omitted. This is candidate DATA, never Root custody.
+    canonical = json.dumps(
+        ["brain.cli.tree.v1", rows], ensure_ascii=True, separators=(",", ":")
+    ).encode("ascii")
+    digest = hashlib.sha256(canonical).hexdigest()
+    assert data["installed_tree_format"] == report["installed_tree_format"] == "brain.cli.tree.v1"
+    assert data["candidate_installed_tree_inventory"] == rows
+    assert (
+        data["candidate_installed_tree_sha256"]
+        == report["candidate_installed_tree_sha256"]
+        == digest
+    )
+    assert data["installed_tree_measured"] is report["installed_tree_measured"] is False
+    assert data["tree_sha256"] != digest
+
+
+def test_two_builds_bind_original_bytes_and_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    first, second = tmp_path / "first.tar.gz", tmp_path / "second.tar.gz"
+    one = builder.build_bundle(manifest, artifact, first)
+    two = builder.build_bundle(manifest, artifact, second)
+    assert one == two
+    assert first.read_bytes() == second.read_bytes()
+    assert first.read_bytes()[4:8] == b"\0\0\0\0"
+    result = _read_manifest(first)
+    row = {
+        "path": "bin/claude",
+        "bytes": len(_elf()),
+        "mode": "0755",
+        "sha256": hashlib.sha256(_elf()).hexdigest(),
+    }
+    tree = (
+        json.dumps(
+            {"format": "trader.cli-tree.v1", "files": [row]},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("ascii")
+    assert result["tree_inventory"] == [row]
+    assert result["tree_sha256"] == hashlib.sha256(tree).hexdigest() == one["tree_sha256"]
+    assert result["artifact_format"] == "raw-elf"
+    assert result["artifact_bytes"] == len(_elf())
+    assert result["vendor_sha256"] == hashlib.sha256(_elf()).hexdigest()
+    assert result["source_manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+    assert result["signature_verified"] is result["executed"] is result["installed"] is False
+    assert one["bundle_sha256"] == hashlib.sha256(first.read_bytes()).hexdigest()
+    with tarfile.open(first, mode="r:gz") as archive:
+        stream = archive.extractfile("artifact/claude_linux_arm64")
+        assert stream is not None
+        assert stream.read() == artifact.read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("mutation", "reason"),
+    [
+        (lambda data: data.update(version="2.1.293"), "MANIFEST_VERSION"),
+        (lambda data: data.update(platforms=[]), "MANIFEST_PLATFORM"),
+        (lambda data: data.update(platforms={}), "MANIFEST_PLATFORM"),
+        (lambda data: data["platforms"]["linux-arm64"].update(binary="../claude"), "MANIFEST_PIN"),
+        (lambda data: data["platforms"]["linux-arm64"].update(checksum="0" * 64), "MANIFEST_PIN"),
+        (lambda data: data["platforms"]["linux-arm64"].update(size=True), "MANIFEST_PIN"),
+        (lambda data: data["platforms"]["linux-arm64"].update(size=129), "MANIFEST_PIN"),
+    ],
+)
+def test_vendor_metadata_cannot_select_another_pin(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: Callable[[dict[str, object]], None],
+    reason: str,
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    mutation(data)
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(builder.QualificationError, match=reason):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+    assert not (tmp_path / "out.tar.gz").exists()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"version":"2.1.292","version":"2.1.292"}',
+        b'{"version":NaN}',
+        b'{"version":Infinity}',
+        b'{"unused":' + b"1" * 5000 + b"}",
+        b"[" * 2000 + b"]" * 2000,
+        b"\xff",
+        b"{} trailing",
+    ],
+)
+def test_malformed_manifest_is_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    manifest.write_bytes(raw)
+    with pytest.raises(builder.QualificationError, match="MANIFEST_"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+@pytest.mark.parametrize("which", ["manifest", "artifact"])
+def test_nonregular_and_oversized_inputs_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    selected = manifest if which == "manifest" else artifact
+    selected.unlink()
+    selected.mkdir()
+    with pytest.raises(builder.QualificationError, match="INPUT_NOT_REGULAR"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+    selected.rmdir()
+    maximum = builder.MAX_MANIFEST_BYTES if which == "manifest" else builder.APPROVED_BYTES
+    selected.write_bytes(b"x" * (maximum + 1))
+    with pytest.raises(builder.QualificationError, match="INPUT_SIZE"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+def test_changed_artifact_is_not_authenticated_by_original_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    altered = bytearray(artifact.read_bytes())
+    altered[-1] = 1
+    artifact.write_bytes(altered)
+    with pytest.raises(builder.QualificationError, match="ARTIFACT_PIN"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+@pytest.mark.parametrize("which", ["manifest", "artifact"])
+def test_symlink_inputs_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    selected = manifest if which == "manifest" else artifact
+    original = selected.with_suffix(".original")
+    selected.rename(original)
+    selected.symlink_to(original)
+    with pytest.raises(builder.QualificationError, match="INPUT_NOT_REGULAR"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+def test_input_replacement_between_path_check_and_open_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    replacement = tmp_path / "replacement"
+    replacement.write_bytes(artifact.read_bytes())
+    original_open = os.open
+
+    def replace_before_open(path: Path, flags: int) -> int:
+        if path == artifact:
+            Path(replacement).replace(artifact)
+        return original_open(path, flags)
+
+    monkeypatch.setattr(os, "open", replace_before_open)
+    with pytest.raises(builder.QualificationError, match="INPUT_CHANGED"):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+@pytest.mark.parametrize(
+    ("offset", "replacement", "reason"),
+    [
+        (0, b"BAD!", "ELF_HEADER"),
+        (4, b"\x01", "ELF_HEADER"),
+        (5, b"\x02", "ELF_HEADER"),
+        (16, b"\x01\0", "ELF_TARGET"),
+        (18, b"\x3e\0", "ELF_TARGET"),
+        (20, b"\x02\0\0\0", "ELF_TARGET"),
+        (52, b"\x20\0", "ELF_TARGET"),
+    ],
+)
+def test_header_controls_even_for_matching_supplied_pin(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    offset: int,
+    replacement: bytes,
+    reason: str,
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    content = bytearray(artifact.read_bytes())
+    content[offset : offset + len(replacement)] = replacement
+    artifact.write_bytes(content)
+    digest = hashlib.sha256(content).hexdigest()
+    monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["platforms"]["linux-arm64"]["checksum"] = digest
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(builder.QualificationError, match=reason):
+        builder.build_bundle(manifest, artifact, tmp_path / "out.tar.gz")
+
+
+def test_no_overwrite_and_main_has_data_free_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "out.tar.gz"
+    args = ["--manifest", str(manifest), "--artifact", str(artifact), "--output", str(output)]
+    assert builder.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    before = output.read_bytes()
+    assert builder.main(args) == 1
+    assert output.read_bytes() == before
+    assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+    manifest.write_text('{"secret-marker":NaN}', encoding="utf-8")
+    assert builder.main(args) == 1
+    assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "MANIFEST_JSON"}

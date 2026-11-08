@@ -112,3 +112,50 @@ This is not a B10 tree pin, root-custody proof, sign-in or runtime acceptance.
   and memory, and the existing formal user acceptance requirement.
 
 The report will be updated with actual results and exact source identities as these close.
+
+
+## Current Codex B10 official CLI bundle producer, 2026-11-08
+
+P78-CODEX-CONTINUATION-20261108 starts phases7/8 without assigning work to Claude,
+preserving actual runtime dependencies and every acceptance gate. This bounded new goal
+adds only `scripts/deploy/build_claude_bundle.py` and its own test module, plus the required
+HANDOFF/report and measured Windows snapshot lesson67. It does not change any production
+provider pin, IMAGE/Root installer, execution path or account.
+
+The offline command accepts a supplied official manifest and native binary; its independent
+approved constants require version2.1.292,250798072bytes and SHA256
+24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0.
+Manifest claims cannot change those pins. Bounded no-follow regular-file snapshots bind
+path/descriptor identity, fixed vendor bytes and static ELF64/little-endian/AArch64 headers.
+Invalid/duplicate/huge JSON refuses with fixed data-free diagnostics. Tar/gzip metadata are
+fixed and output is exclusively created; interrupted output remains a failed artifact.
+
+Envelope `trader.cli-bundle.v1` honestly identifies a raw-ELF artifact and vendor SHA256,
+not an agy archive or verified signature. `trader.cli-tree.v1` logical inventory is separate
+from the unmeasured installed-tree candidate. The latter matches actual consumed
+`ff528ede3c033f7fc7953ddf6813228613dc63f1:deploy/router/brain_root_policy.py::tree_sha256`
+(module SHA2564c8e9922): bin0755/bin/claude0555, sorted rows, integer modes,
+compact ASCII `["brain.cli.tree.v1", rows]` with no LF. `installed_tree_measured=false`,
+`signature_verified=false`, `installed=false`, `executed=false` remain explicit.
+
+Actual approved vendor manifest2093bytes/SHA25664f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1
+and the pinned native binary were downloaded as data into canonical continuation cache.
+No binary/account/credential/production file was executed or read; the large artifact stays
+local under existing sync filters. Actual two-build proof is NEXT, not yet a passing claim.
+
+Source SHA256d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db;
+test SHA256895659c059107a251b52d6ad41ec8544cb5411c690083bb291ad0ea0565159e3.
+Final Ruff/format/mypy2 are GREEN with before/after hashes in host-final-static.json.
+Initial HOST10PASS19FAIL is preserved. A measured Windows API discrepancy exposed birthtime
+through lstat ctime and last-change time through fstat ctime on the SAME stable inode.
+The narrow correction retains dev/inode/mode/size/mtime across APIs and ctime before/after
+on the same FD. Failed17+new2+one actually affected positive now HOST20PASS0.43s;
+nine prior unchanged passes are reused. Symlink2 remain WinError1314 at host fixture setup,
+unexecuted on native Linux; no skipped pass or fresh31-case GREEN is claimed.
+
+ONE independent integrated source/test/consumer review is CLOSED0; canonical
+`CODEX_INTEGRATED_REVIEW.json`, SHA256670de5749367ea80ef07b5ade7f99898c4f4a9f01f9b15bfd42cb7a780c0281f.
+Evidence: `.cache/p7-claude-provider/continuation-20261108/`.
+Clean current pregate, affected native Linux/ARM scope (including symlink2), full gates,
+integrated train/verified merge/actual protected installation/activation/B12/release/formal
+phase exit all remain OPEN. The original foundation above is reused, not replayed.

@@ -1,7 +1,7 @@
 # Phase 8: Gemini provider — acceptance report
 
 Status: **OPEN**. Owner: ROOT Codex01a187fc / win-naji (user, 2026-10-30).
-Independent work continues while Claude owns Phase5 and Kimi Code owns Phase6.
+Codex p78-20261108 continues phases7/8 under the user mandate of2026-11-08, without assigning work to Claude; actual shared runtime prerequisites remain.
 This report distinguishes the retained provider foundation from complete runtime acceptance.
 
 ## Retained foundation
@@ -172,3 +172,32 @@ under existing sync filters; no filter override.
 This is bounded builder qualification only. Installer, activation, actual IMAGE/Root/runner/P6
 integration, full changed-input B10/P8 gates, integrated independent review, verified merge and
 release/deployment remain OPEN. No LIVE, paid call, sign-in, RouterOS or phase acceptance.
+
+
+## Current Codex continuation and independent review, 2026-11-08
+
+Decision P78-CODEX-CONTINUATION-20261108 starts both phases now, preserving their actual
+dependencies and every acceptance requirement. Original PR143 source `8aacb18fc` and all
+retained bytes/evidence were inspected before takeover; no Kimi source was overwritten.
+
+ONE independent integrated source/test/dependency review on that original source is
+**CLOSED0**. Report: `.cache/phase8-kimi-assignment-20261106/cli-bundle/CODEX_INTEGRATED_REVIEW_20261108.json`,
+SHA256 `8729b71b55270bdd07f6a6c2e082d7fe364dbd03f970948190db885b16c199f0`.
+Both original actual bundles remain62,403,262bytes/SHA256f21b5944, and the reviewer independently
+reconstructed canonical tree SHA2561fc73adc without a new build or test replay.
+
+**P8-BUNDLE-E01 remains OPEN:** original native A/B summaries report187PASS each, but both
+record `head=unknown`. No original receipt binding all1640 executed source files/archive/image
+was found with those runs; host.json binds only three source files. Those original successes
+remain historical evidence with that limit and cannot carry an exact-head merge ACK.
+This narrows the qualification statement above; no passing result is fabricated or erased.
+Current-main dependency integration also changes actual architecture/test/config inputs.
+The next native affected run therefore has a concrete source-identity/dependency concern;
+it must carry a clean before/after receipt after the current Docker/ARM owners release resources.
+No routine qualified GREEN is replayed merely for documentation.
+
+Ordinary current-main integration preserves the PR143 builder/test/package marker and PR53
+qualifier/test bytes. HANDOFF uses the current main state plus this review; all original
+conflict sides are retained in canonical cache, and Kimi's user-decision section is preserved.
+Current pregate/affected native checks, integrated train/full gates, verified merge and all
+runtime/installation/activation/B12/release/phase-exit requirements remain OPEN.

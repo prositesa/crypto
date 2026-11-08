@@ -8,6 +8,7 @@ L1..L5 ledger-only policy tests retire with that feature at L7; report, diagnost
 infrastructure oracles remain, with explicit strict negative controls.
 """
 
+import ast
 import itertools
 import json
 import os
@@ -69,6 +70,11 @@ from tests.conftest import PROJECT_ROOT
 from tests.unit.scaffold.test_layout import GENERATED_DIRECTORIES
 
 NESTED_TIMEOUT_S = 300
+# The one approved skip of the Docker gate (si-design PLAN 4.4; readme-answers 2026-10-29 "Tests on
+# the router itself, never emulated", 2026-10-31 "SafeBox gate latency target p99 raised to 5 ms").
+ROUTER_ONLY = gate.ROUTER_ONLY_REASON
+LATENCY_FILE = "tests/safebox/gate/test_si5c_system.py"
+LATENCY = f"{LATENCY_FILE}::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
 FP_A = "a" * 64
 FP_B = "b" * 64
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -183,7 +189,7 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
         "/opt/venv/bin/python",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
-        "--lifetime=7230",
+        "--lifetime=21630",  # PYTEST_TIMEOUT_S 21600 + FIXTURE_GRACE_S 30
         "--",
     )
     original = spec.command[5:]
@@ -413,9 +419,9 @@ def _green_observed() -> Observed:
     )
 
 
-def test_a_clean_run_is_strict_green_with_no_allowed_skips() -> None:
+def test_a_clean_run_is_strict_green_and_only_the_router_only_skip_is_allowed() -> None:
     assert compare(_green_observed()) == ([], [])
-    assert not gate.ALLOWED_NONWINDOWS_SKIPS
+    assert dict(gate.ALLOWED_NONWINDOWS_SKIPS) == {ROUTER_ONLY: frozenset({LATENCY})}
 
 
 def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
@@ -737,7 +743,103 @@ def test_the_plugin_reports_a_real_nested_session(tmp_path: Path) -> None:
     assert any("No module named 'no_such_module_xyz'" in line for line in lines["test_broken.py"])
     assert all(HEX64.fullmatch(f["fingerprint"]) for f in document["failures"])
     assert document["skips"] == {"planted reason": 1}
+    assert document["skip_ids"] == {"planted reason": ["test_planted.py::test_skip"]}
     assert document["exit_status"] == 1
+
+
+def test_the_recorder_names_the_tests_each_skip_reason_skipped() -> None:
+    recorder = PytestRecorder()
+    skipped = {"when": "setup", "outcome": "skipped"}
+    recorder.test_report(_report(**skipped, nodeid="t.py::b", longrepr=("t.py", 1, "Skipped: why")))
+    recorder.test_report(_report(**skipped, nodeid="t.py::a", longrepr=("t.py", 2, "why")))
+    recorder.collect_report(
+        _report(outcome="skipped", nodeid="tests/m.py", longrepr=("m.py", 1, "Skipped: module"))
+    )
+    document = recorder.document(0, 0)
+    assert document["skips"] == {"module": 1, "why": 2}
+    assert document["skip_ids"] == {"module": ["tests/m.py"], "why": ["t.py::a", "t.py::b"]}
+
+
+ROUTER_ONLY_PLANTED = """
+import os
+
+import pytest
+from scripts.linux_gate import ROUTER_ONLY_REASON, on_router_target
+
+
+@pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)
+def test_router_only():
+    pass
+"""
+
+
+def _off_router() -> dict[str, str]:
+    """This process's environment without the router run's marker (a router run's scaffold leg
+    has it), as a laptop Docker leg's."""
+    environment = {k: v for k, v in os.environ.items() if k != gate.ROUTER_TARGET_VARIABLE}
+    return {**environment, "PYTHONUTF8": "1"}
+
+
+def _nested_report(
+    report: Path, options: list[str], environment: Mapping[str, str]
+) -> tuple[int, dict[str, Any]]:
+    """A nested pytest with the gate's plugin, as a leg runs it; its exit code and report."""
+    done = subprocess.run(
+        [
+            sys.executable, "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report",
+            str(report), "-q", "-p", "no:cacheprovider", *options,
+        ],
+        capture_output=True, text=True, encoding="utf-8", check=False, cwd=PROJECT_ROOT,
+        env=dict(environment), timeout=NESTED_TIMEOUT_S,
+    )  # fmt: skip
+    assert report.is_file(), done.stdout + done.stderr
+    return done.returncode, json.loads(report.read_text(encoding="utf-8"))
+
+
+def test_a_router_only_test_skips_off_the_router_and_runs_only_with_the_exact_marker(
+    tmp_path: Path,
+) -> None:
+    """The mark as test_si5c_system.py builds it, in a real nested session: skipped with the one
+    reason without the marker or with another value, run with the router run's exact marker; and
+    the Docker gate approves that reason for ROUTER_ONLY_TESTS only, never for this planted test."""
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    (tmp_path / "test_planted_router.py").write_text(ROUTER_ONLY_PLANTED, encoding="utf-8")
+    planted = "test_planted_router.py::test_router_only"
+    options = ["-c", str(tmp_path / "pytest.ini"), "--rootdir", str(tmp_path),
+               "-p", "no:hypothesispytest", str(tmp_path)]  # fmt: skip
+    off = _off_router()
+    variable = gate.ROUTER_TARGET_VARIABLE
+    cases = [
+        (off, {"skipped": 1}, {ROUTER_ONLY: [planted]}),
+        ({**off, variable: "trader-vps"}, {"skipped": 1}, {ROUTER_ONLY: [planted]}),
+        ({**off, variable: "trader-test"}, {"passed": 1}, {}),
+    ]
+    for number, (environment, outcomes, skip_ids) in enumerate(cases):
+        code, document = _nested_report(tmp_path / f"r{number}.json", options, environment)
+        assert (code, document["outcomes"], document["skip_ids"]) == (0, outcomes, skip_ids)
+    observed = _skipping({"A": [planted]})
+    assert compare(observed)[0] == [f"skip {ROUTER_ONLY!r} in leg A: not approved for {planted}"]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="test_si5c_system.py imports Linux modules")
+def test_off_the_router_the_latency_acceptance_skips_with_the_one_approved_reason(
+    tmp_path: Path,
+) -> None:
+    """The real test, collected as the full gate collects it (pyproject.toml, the tree's root):
+    off the router it skips with exactly the approved reason and node id, which the Docker gate
+    approves and a router run refuses."""
+    options = ["-c", str(PROJECT_ROOT / "pyproject.toml"), "--rootdir", str(PROJECT_ROOT), LATENCY]
+    code, document = _nested_report(tmp_path / "report.json", options, _off_router())
+    assert (code, document["outcomes"]) == (0, {"skipped": 1})
+    assert document["skips"] == {ROUTER_ONLY: 1}
+    assert document["skip_ids"] == {ROUTER_ONLY: [LATENCY]}
+    full = {**document, "outcomes": {"passed": PASSED_FLOOR, "skipped": 1}}
+    observed = observe({f"pytest-{leg}": {"steps": {f"pytest-{leg}": {"exit": 0, "report": full}}}
+                        for leg in gate.LEGS})  # fmt: skip
+    assert gate._skip_findings(observed) == []
+    assert gate._skip_findings(observed, gate.ROUTER_ALLOWED_SKIPS) == [
+        f"skip {ROUTER_ONLY!r} in leg {leg}: 1 unapproved skips" for leg in gate.LEGS
+    ]
 
 
 # --- the host side, without Docker --------------------------------------------------------------
@@ -790,7 +892,8 @@ def test_the_gate_is_green_only_for_clean_complete_results(
     summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
     assert summary["verdict"] == "GREEN"
     assert summary["counts"]["pytest-A"] == {"passed": PASSED_FLOOR}
-    assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": []}
+    assert summary["policy"] == {"mode": "strict",
+                                 "allowed_nonwindows_skips": {ROUTER_ONLY: [LATENCY]}}  # fmt: skip
     observed = json.loads((run_dir / "observed-results.json").read_text("utf-8"))
     assert observed["pytest"] == observed["mypy"] == []
     assert observed["skips"] == {"A": {}, "B": {}}
@@ -949,6 +1052,102 @@ def test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent()
     assert compare(observed)[0] == ["pytest-A: expected-failure skips have no approved reason"]
 
 
+# --- the router-target-only acceptance (si-design PLAN 4.4) -------------------------------------
+def _skipping(
+    ids: Mapping[str, list[str]], *, reason: str = ROUTER_ONLY, count: int | None = None
+) -> Observed:
+    """A clean run whose legs skipped the tests ``ids`` with ``reason`` (``count`` skips; by
+    default one per named test)."""
+    observed = _green_observed()
+    for leg, named in ids.items():
+        skipped = len(named) if count is None else count
+        observed.skips[leg] = Counter({reason: skipped})
+        observed.skip_ids[leg] = {reason: list(named)}
+        outcomes = {"passed": PASSED_FLOOR, "skipped": skipped}
+        observed.reports[leg] = {**PASSING_REPORT, "outcomes": outcomes}
+    return observed
+
+
+def test_the_docker_gate_approves_the_router_only_skip_of_the_latency_acceptance_alone() -> None:
+    assert {LATENCY} == gate.ROUTER_ONLY_TESTS
+    assert compare(_skipping({"A": [LATENCY], "B": [LATENCY]})) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("ids", "count", "finding"),
+    [
+        (["tests/t.py::test_x"], None, "not approved for tests/t.py::test_x"),
+        ([LATENCY, f"{LATENCY_FILE}::test_peer"], None,
+         f"not approved for {LATENCY_FILE}::test_peer"),
+        ([f"{LATENCY}[1]"], None, f"not approved for {LATENCY}[1]"),
+        ([LATENCY.removeprefix("tests/safebox/")], None,
+         f"not approved for {LATENCY.removeprefix('tests/safebox/')}"),
+        ([], 1, "1 skips name 0 distinct tests"),
+        ([LATENCY, LATENCY], None, "2 skips name 1 distinct tests"),
+        ([LATENCY], 2, "2 skips name 1 distinct tests"),
+    ],
+)  # fmt: skip
+def test_the_router_only_reason_approves_no_other_test_and_no_unnamed_skip(
+    ids: list[str], count: int | None, finding: str
+) -> None:
+    assert compare(_skipping({"B": ids}, count=count))[0] == [
+        f"skip {ROUTER_ONLY!r} in leg B: {finding}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "reason", ["Linux sockets, uids and /proc", f"{ROUTER_ONLY} ", ROUTER_ONLY.upper(), "skipped"]
+)
+def test_the_latency_acceptance_may_skip_only_with_the_one_exact_reason(reason: str) -> None:
+    assert compare(_skipping({"A": [LATENCY]}, reason=reason))[0] == [
+        f"skip {reason!r} in leg A: 1 unapproved skips"
+    ]
+
+
+def test_a_report_that_names_no_skipped_test_cannot_use_the_router_only_reason() -> None:
+    results = _strict_results()
+    report = results["pytest-A"]["steps"]["pytest-A"]["report"]
+    report |= {"outcomes": {"passed": PASSED_FLOOR, "skipped": 1}, "skips": {ROUTER_ONLY: 1}}
+    unnamed = [f"skip {ROUTER_ONLY!r} in leg A: 1 skips name 0 distinct tests"]
+    assert compare(observe(results))[0] == unnamed
+    report["skip_ids"] = {ROUTER_ONLY: LATENCY}  # not a list of node ids
+    assert compare(observe(results))[0] == unnamed
+    report["skip_ids"] = {ROUTER_ONLY: [LATENCY]}
+    observed = observe(results)
+    assert compare(observed) == ([], [])
+    assert observed_results(observed, {})["skip_ids"] == {"A": {ROUTER_ONLY: [LATENCY]}, "B": {}}
+
+
+def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
+    """The source side of the allowset: outside the gate's own tests, only test_si5c_system.py
+    uses the router-only names, its ROUTER_ONLY is the skip of ``on_router_target`` with the one
+    approved reason, and it marks exactly ``ROUTER_ONLY_TESTS``."""
+    users: set[str] = set()
+    marked: set[str] = set()
+    built: list[str] = []
+    names = ("ROUTER_ONLY", "on_router_target", gate.ROUTER_TARGET_VARIABLE)
+    for path in sorted((PROJECT_ROOT / "tests").rglob("*.py")):
+        relative = path.relative_to(PROJECT_ROOT).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if relative.startswith("tests/unit/scaffold/") or not any(n in text for n in names):
+            continue
+        users.add(relative)
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and any(
+                ast.unparse(decorator) == "ROUTER_ONLY" for decorator in node.decorator_list
+            ):
+                marked.add(f"{relative}::{node.name}")
+            elif isinstance(node, ast.Assign) and [ast.unparse(t) for t in node.targets] == [
+                "ROUTER_ONLY"
+            ]:
+                built.append(ast.unparse(node.value))
+    assert users == {LATENCY_FILE}
+    assert marked == gate.ROUTER_ONLY_TESTS
+    assert built == [
+        "pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)"
+    ]
+
+
 @pytest.mark.parametrize(
     "report", [None, [], {}, {"exit_status": 0}, {"exit_status": 0, "outcomes": {"passed": 0}}]
 )
@@ -1039,9 +1238,19 @@ def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
         "tests/safebox/sign/test_wsauth.py",
         "tests/safebox/vault/test_atomic_batch.py",
         "tests/safebox/vault/test_intake.py",
+        "tests/unit/execution/test_journal_sink_contract.py",
+        "tests/unit/execution/test_ejournal.py",
+        "tests/unit/execution/test_ej_replay.py",
+        "tests/unit/store/test_e4_journal.py",
+        "tests/unit/store/test_risk_publication.py",
+        "tests/unit/execution/test_native_tx1.py",
+        "tests/unit/execution/test_native_oms_outcome.py",
+        "tests/unit/execution/test_dispatch_runtime.py",
+        "tests/unit/transport/test_sbox_client.py",
+        "tests/unit/adapters/binance/test_trade_face.py",
     )
     assert expected == ARM64_SPOT_TESTS
-    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 47
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 57
     for name in expected:
         assert (PROJECT_ROOT / name).is_file(), name
 

@@ -19,7 +19,10 @@ from hypothesis import strategies as st
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
+from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
+from tests.unit.config.test_recon_keys import EXPECTED as RECON_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
+from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
 from trader.config.keys import decimal_key
@@ -72,6 +75,8 @@ _BOOL_KEYS: Final = (
     "setup.complete",
     "trigger.session_filter.enabled",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
+    "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
+    "exec.manual.symbol_lock",  # P5 E11: HUMAN boolean switch
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
     "phase.live_requires",
@@ -141,6 +146,26 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.min_days",  # Phase 3 candle history (task T14)
     "intel.history.weight_per_min",
     "intel.history.concurrency",
+    "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
+    "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
+    "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
+    "exec.intent.max_revisions",
+    "exec.settle_window_ms",
+    "exec.indeterminate.recheck_ms",
+    "exec.indeterminate.max_wait_s",
+    "exec.retry.entry_attempts",
+    "exec.retry.reduce_only_attempts",
+    "exec.fault.unknown_trip_count",
+    "exec.fault.unknown_trip_window_s",
+    "exec.gate.read_timeout_ms",
+    "exec.gate.write_timeout_ms",
+    "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
+    "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
+    "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
+    "exec.ejournal.spare_files",  # P5 E5: EXECUTION EX-15 (a count)
+    "exec.ejournal.retain_days",  # P5 E5: EXECUTION EX-18 (days)
+    "stream.user.keepalive_s",  # P5 E9, L-G (seconds)
+    "stream.user.silence_s",  # P5 E9, L-F (seconds)
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",
@@ -155,6 +180,7 @@ _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX
     "runtime.harness.identity",
     "runtime.harness.root",
     "book.watch_symbols",  # comma separated symbols (Phase 3, task T12)
+    "exec.entry.remainder_policy",  # P5 E2: EXECUTION EX-32, a fixed literal of two values
 )
 _LIST_KEYS: Final = (  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
     "trigger.session_filter.windows_utc",
@@ -192,11 +218,15 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **dict.fromkeys(_FLOAT_KEYS, float),
         **dict.fromkeys(_STR_KEYS, str),
         **dict.fromkeys(_LIST_KEYS, tuple),
+        "exec.retry.backoff_ms": tuple,  # E11 integer array, not a _LIST_KEYS string array
         **_ENUM_KEYS,
         **_PHASE_4_TYPES,
         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
         **{name: type(value) for name, value in AGGREGATE_DEFAULTS.items()},  # task MV14
         **{name: type(value) for name, value in KR1_DEFAULTS.items()},  # task KR1
+        **{name: type(value) for name, value in PHASE_5_PROTECTION_DEFAULTS.items()},  # P5 E12
+        **{name: type(value) for name, value in PHASE_5_TOOL_DEFAULTS.items()},  # P5 E14
+        **{name: type(value) for name, value in RECON_DEFAULTS.items()},  # P5 E13
     }
 )
 

@@ -488,6 +488,135 @@
 "exec.risk.max_verdict_age_ms" = 5000
 # exec.intent.ttl_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT
 "exec.intent.ttl_s" = 60
+# exec.entry.resting_allowed: class H, AI reach NEVER; EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book
+"exec.entry.resting_allowed" = true
+# exec.entry.gtd_s: class H, AI reach NEVER; EXECUTION EX-34; P5 E2: goodTillDate must exceed now plus 600 seconds
+"exec.entry.gtd_s" = 900
+# exec.entry.gtx_ttl_s: class H, AI reach NEVER; P5 E2, C-12/C-13: GTX stays GTX; guard cancels by id after this positive TTL
+"exec.entry.gtx_ttl_s" = 900
+# exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
+"exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
+# exec.report_wait_ms: class H, AI reach NEVER; EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback
+"exec.report_wait_ms" = 8000
+# exec.intent.max_revisions: class H, AI reach NEVER; GL 2.11; P5 E11: proposed default, to be calibrated by evidence
+"exec.intent.max_revisions" = 3
+# exec.settle_window_ms: class H, AI reach NEVER; EXECUTION section 13 BX-CFG-04; P5 E11: proposed default, to be calibrated by evidence
+"exec.settle_window_ms" = 5000
+# exec.indeterminate.recheck_ms: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.recheck_ms" = 1000
+# exec.indeterminate.max_wait_s: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.max_wait_s" = 60
+# exec.retry.entry_attempts: class H, AI reach NEVER; P5 E11/N3: entries never retry automatically; a new entry is a new decision
+"exec.retry.entry_attempts" = 0
+# exec.retry.reduce_only_attempts: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.reduce_only_attempts" = 3
+# exec.retry.backoff_ms: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.backoff_ms" = [200, 400, 800]
+# exec.fault.unknown_trip_count: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_count" = 3
+# exec.fault.unknown_trip_window_s: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_window_s" = 3600
+# exec.manual.symbol_lock: class H, AI reach NEVER; P5 E11: HUMAN rows only, AI reach NEVER
+"exec.manual.symbol_lock" = true
+# exec.gate.read_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.read_timeout_ms" = 6000
+# exec.gate.write_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.write_timeout_ms" = 6000
+# exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
+"exec.journal.db_timeout_ms" = 500
+# exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing
+"exec.journal.db_retry_s" = 30
+# exec.ejournal.prealloc_mb: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: actual preallocated bytes
+"exec.ejournal.prealloc_mb" = 16
+# exec.ejournal.spare_files: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: spare files
+"exec.ejournal.spare_files" = 1
+# exec.ejournal.retain_days: class H, AI reach NEVER; EXECUTION EX-18; P5 E5: archive retention
+"exec.ejournal.retain_days" = 90
+
+# protect.verify_deadline_ms: class H, AI reach NEVER; EXECUTION 9.2, C-02; P5 E12: verified within this of the first fill, else closed
+"protect.verify_deadline_ms" = 5000
+# protect.working_type: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.working_type" = "MARK_PRICE"
+# protect.price_protect: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.price_protect" = false
+# protect.trigger_stall_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: a TRIGGERING stall this long escalates to the close
+"protect.trigger_stall_ms" = 3000
+# protect.backstop.enabled: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the local backstop supplements the exchange-side stop
+"protect.backstop.enabled" = true
+# protect.backstop.breach_hold_s: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the mark beyond the trigger this long with no progress
+"protect.backstop.breach_hold_s" = 5
+# protect.replace.max_gap_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the verification window of a protection move
+"protect.replace.max_gap_ms" = 2000
+
+# exec.stop.loosen_policy: class H, AI reach NEVER; EXECUTION EX-50; P5 E12: a looser stop is refused or needs the full Risk chain
+"exec.stop.loosen_policy" = "REFUSE"
+# exec.tp.kind: class H, AI reach NEVER; EXECUTION 5.1; P5 E12: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo
+"exec.tp.kind" = "REDUCE_ONLY_LIMIT"
+# exec.close.method_default: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal close; every safety close is a reduce-only MARKET
+"exec.close.method_default" = "MARKET"
+# exec.close.limit_ttl_s: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal LIMIT close falls back to MARKET after this TTL
+"exec.close.limit_ttl_s" = 30
+
+# protect.liq.reduce_fraction: class H, AI reach NEVER; RISK H5-07; P5 E12 (new): the reduce-only share of a LIQ_REDUCE job
+"protect.liq.reduce_fraction" = "0.5"
+
+# recon.poll_s.coinm_algo: class H, AI reach NEVER; BX-CFG-11; P5 E12 (new): COIN-M protection is polled, not trusted to the stream
+"recon.poll_s.coinm_algo" = 10
+
+# exec.twap.books: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The books whose capped IOC entries may be sliced; never LIVE
+"exec.twap.books" = ["SIMULATION", "PAPER"]
+# exec.twap.depth_fraction_trigger: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. An entry is sliced when its quantity exceeds this share of the visible depth inside its slippage cap; each slice takes at most this share
+"exec.twap.depth_fraction_trigger" = "0.10"
+# exec.twap.max_slices: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The most slices of one entry
+"exec.twap.max_slices" = 10
+# exec.twap.interval_s: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. Seconds between two slices
+"exec.twap.interval_s" = 10
+
+# stream.user.keepalive_s: class H, AI reach NEVER; P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes
+"stream.user.keepalive_s" = 1500
+# stream.user.silence_s: class H, AI reach NEVER; P5 E9, L-F: no relayed message at all for this long is a stream gap
+"stream.user.silence_s" = 200
+
+# recon.max_resolve_s: class H, AI reach NEVER; PLAN 7.2 L-B: unresolved this long, the venue HALTS; P5 E13 (proposed default)
+"recon.max_resolve_s" = 120
+# recon.stable_reads_required: class H, AI reach NEVER; PLAN 7.3: agreeing reads that release a freeze; P5 E13 (proposed default)
+"recon.stable_reads_required" = 2
+# recon.flat_reads: class H, AI reach NEVER; PLAN 7.7: flat reads before leftover protection is cancelled; P5 E13 (proposed default)
+"recon.flat_reads" = 2
+# recon.absent.quarantine_s: class H, AI reach NEVER; N8, Q01: an ABSENT entry holds its symbol this long; P5 E13 (proposed default)
+"recon.absent.quarantine_s" = 60
+# recon.absent.recheck_s: class H, AI reach NEVER; PLAN 7.2 L-I: the quarantine recheck period; P5 E13 (proposed default)
+"recon.absent.recheck_s" = 10
+# recon.periodic_full_s: class H, AI reach NEVER; PLAN 7.2 L-E: the periodic FULL run; P5 E13 (proposed default)
+"recon.periodic_full_s" = 900
+# recon.poll_s.positions: class H, AI reach NEVER; PLAN 7.2 L-D: positions light poll; P5 E13 (proposed default)
+"recon.poll_s.positions" = 30
+# recon.poll_s.working_orders: class H, AI reach NEVER; PLAN 7.2 L-D: working orders light poll; P5 E13 (proposed default)
+"recon.poll_s.working_orders" = 30
+# recon.poll_s.algo_orders: class H, AI reach NEVER; PLAN 7.2 L-D: algo orders light poll; P5 E13 (proposed default)
+"recon.poll_s.algo_orders" = 30
+# recon.poll_s.balance: class H, AI reach NEVER; PLAN 7.2 L-D: balance light poll; P5 E13 (proposed default)
+"recon.poll_s.balance" = 60
+# recon.poll_s.symbol_config: class H, AI reach NEVER; PLAN 7.2 L-D: symbolConfig poll; P5 E13 (proposed default)
+"recon.poll_s.symbol_config" = 600
+# recon.poll_s.mode_flags: class H, AI reach NEVER; PLAN 7.2 L-D: account mode flags poll; P5 E13 (proposed default)
+"recon.poll_s.mode_flags" = 900
+# recon.poll_s.api_trading_status: class H, AI reach NEVER; PLAN 7.2 L-D: apiTradingStatus poll; P5 E13 (proposed default)
+"recon.poll_s.api_trading_status" = 300
+# recon.net.recover_hold_s: class H, AI reach NEVER; PLAN 7.2 L-F, M66: hold after a gap or outage; P5 E13 (proposed default)
+"recon.net.recover_hold_s" = 30
+# recon.tol.qty_steps: class H, AI reach NEVER; PLAN 7.5 D2: position tolerance in steps; P5 E13 (proposed default)
+"recon.tol.qty_steps" = 0
+# recon.tol.price_ticks: class H, AI reach NEVER; PLAN 7.5: price tolerance in ticks; P5 E13 (proposed default)
+"recon.tol.price_ticks" = 1
+# recon.tol.balance_fraction: class H, AI reach NEVER; PLAN 7.5 D5: of equity; P5 E13 (proposed default)
+"recon.tol.balance_fraction" = "0.0005"
+# recon.tol.balance_min_units: class H, AI reach NEVER; PLAN 7.5 D5: the balance tolerance floor in units; P5 E13 (proposed default)
+"recon.tol.balance_min_units" = "0.01"
+# recon.tol.liq_price_fraction: class H, AI reach NEVER; PLAN 7.5 D4: liquidation price; P5 E13 (proposed default)
+"recon.tol.liq_price_fraction" = "0.005"
+# recon.unfiltered_reads_above_symbols: class H, AI reach NEVER; PLAN E13: beyond this many held symbols one unfiltered read (weight 40) is cheaper; P5 E13 (proposed default)
+"recon.unfiltered_reads_above_symbols" = 8
 
 # map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
 "map.max_price_dev" = "0.02"

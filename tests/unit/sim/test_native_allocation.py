@@ -105,7 +105,9 @@ def test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal
     resting = engine.accept(order(engine.profile, price="100"))
     assert not resting.fills
     clock.advance_ns(1)
-    engine.observe(frame(sequence=2, now=clock.now_utc_ns(), asks=(("99", "1"),)))
+    engine.observe(
+        frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "100"),), asks=(("99", "1"),))
+    )
     assert engine.fills[0].commission == D("-0.01")
     assert engine.wallet == D("10000.01")
     assert engine.collateral == 10

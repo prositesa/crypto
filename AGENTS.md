@@ -446,6 +446,7 @@ they stay where Claude Code keeps them and on claude.ai.
   retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
   When a composite DATA fixture changes book or scope, rebuild its paired scoped facts through the
   original closed validators too. A new LIVE label on synthetic facts never promotes them to native evidence.
+  When changing one side of a market fixture, validate the paired book spread too. A downstream fee/fill test must reach that original operation through a valid uncrossed book; preserve the invalid historical payload and every money/duplicate oracle rather than weakening the original book validator.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.

@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from threading import Event, Timer
+from types import MethodType
 from typing import TYPE_CHECKING, NoReturn
 
 import pytest
@@ -106,7 +107,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
-    from trader.sys.service.oms_runtime import OmsRuntime
+    from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
     from trader.sys.venues.registry import VenueFinished, VenueParts, VenueRegistry
     from trader_domain.guard_wire import GateOutcome
     from trader_domain.recon_model import ReadSet
@@ -1297,5 +1298,324 @@ def test_actual_all_actor_system_scan_precedes_deny_only_venue_start(  # noqa: C
                     await owner.reap()
                     assert owner.physical_reaped
                     assert owner.disposal_ready
+
+        asyncio.run(scenario())
+
+
+def _causal_system_factory(
+    settings: Settings,
+    inputs: RuntimeInputs,
+    risk: HandoffRig,
+    engines: list[ExecEngine],
+    retained: list[NativeOrderRecords],
+) -> ExecutionFactory:
+    """Same original native constructors as the already-qualified ordering cases."""
+    boot = read_boot_id()
+
+    def open_inputs(config: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
+        assert config is settings
+        assert store is inputs.store
+        governor = RateGovernor(
+            {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, store.clock, WeightBudget
+        )
+        faces = tuple(
+            compose_trade_face(
+                VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=segment),
+                store.clock,
+                gate=SignedVenueClient(store.clock, profile_source=None, live_lock=None),
+                registry=RegistryInput(
+                    RegistryData(RegistryBinding(row_for(segment, WriteOperation.ORDER_NEW), PIN)),
+                    PIN,
+                ),
+                contexts=StoreDispatchContexts(store.journal, boot_id=boot, bounds=BOUNDS),
+                governor=governor,
+            )
+            for segment in (ContractVenue.USD_M, ContractVenue.COIN_M)
+        )
+        records = NativeOrderRecords(config, store, inputs.financial, faces[0], boot_id=boot)
+        retained.append(records)
+
+        def build(native: OmsRuntime) -> tuple[ExecEngine, ...]:
+            actors = tuple(
+                ExecEngine(
+                    clock=store.clock,
+                    journal=native._journal,
+                    writes=face,
+                    rows=WRITE_TABLE,
+                    admission=inputs._admission,
+                    plans=NativePlans(risk),
+                    uncertainty=Uncertainty(),
+                    orders=records,
+                    oms=native._oms,
+                    outcomes=native._publication,
+                    occupancy=Vacant(),
+                    intake=inputs.intake,
+                    timing=TIMING,
+                    boot_id=boot,
+                    system=native._journal,
+                )
+                for face in faces
+            )
+            engines.extend(actors)
+            return actors
+
+        return ExecutionInputs(inputs.financial, build)
+
+    return ExecutionFactory(open_inputs)
+
+
+@asynccontextmanager
+async def _causal_system_owner(
+    settings: Settings, inputs: RuntimeInputs, risk: HandoffRig, engines: list[ExecEngine]
+) -> AsyncIterator[AsyncOmsRuntime]:
+    retained: list[NativeOrderRecords] = []
+    factory = _causal_system_factory(settings, inputs, risk, engines, retained)
+    owner = factory.create(settings, inputs.store)
+    try:
+        await owner.start()
+        factory.bind(owner)
+        assert len(engines) == 2
+        assert len(retained) == 1
+        assert owner._registration_closed
+        assert tuple(owner._engine_actors) == tuple(engines)
+        assert owner._orders is retained[0]
+        native = owner._native
+        assert native is not None
+        assert await asyncio.to_thread(native._journal.load_keys) == ()
+        yield owner
+    finally:
+        inputs.revoke()
+        try:
+            await inputs.quiesce()
+        finally:
+            await owner.reap()
+            assert owner.physical_reaped
+            assert owner.disposal_ready
+
+
+@contextmanager
+def _causal_start_effects() -> Iterator[list[str]]:
+    """Only actual original Source/VenueStart entry events, no replacement methods."""
+    originals = NativeLocalStateSource.start, VenueStart.run
+    codes = tuple(function.__code__ for function in originals)
+    events: list[str] = []
+    monitor = sys.monitoring
+    untouched = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index in range(6) if untouched[index] is None)
+
+    def started(code: CodeType, _offset: int) -> None:
+        assert len(events) < 32
+        assert code in codes
+        events.append("source" if code is codes[0] else "venue")
+
+    monitor.use_tool_id(tool, "e17-causal-start-barrier")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield events
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        assert monitor.get_events(tool) == 0
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == untouched
+        assert originals == (NativeLocalStateSource.start, VenueStart.run)
+
+
+@asynccontextmanager
+async def _causal_held_writer(
+    owner: AsyncOmsRuntime, inputs: RuntimeInputs
+) -> AsyncIterator[Event]:
+    native = owner._native
+    assert native is not None
+    entered, release = Event(), Event()
+
+    def hold(_writer: WriterConnection) -> None:
+        entered.set()
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+    with ThreadPoolExecutor(max_workers=1) as holder:
+        actual = holder.submit(
+            native._writer.call, hold, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        try:
+            assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            yield release
+        finally:
+            inputs.revoke()  # Restrict before a failed assertion can release late work.
+            release.set()
+            await asyncio.to_thread(actual.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+
+async def _causal_wait_actual_system_read(owner: AsyncOmsRuntime) -> None:
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+        while (  # noqa: ASYNC110 -- Original retained worker observation, bounded real tick without replacing its callback.
+            owner._system_call is None or owner._system_call.thread_id is None
+        ):
+            await asyncio.sleep(0.001)
+    assert owner._system_call is not None
+    assert owner._system_call.operation.name == "KEYS"
+    assert owner._system_call.result is None
+    assert owner._reads.pending
+    assert owner._reads._native is not None
+    assert not owner._reads._native.done()
+
+
+def test_actual_system_startup_cancelled_observer_revoke_retains_physical_read(
+    tmp_path: Path,
+) -> None:
+    with _system_consumer_world(tmp_path, "finalized_failed") as (
+        settings,
+        inputs,
+        risk,
+        _registry,
+    ):
+        engines: list[ExecEngine] = []
+
+        async def scenario() -> None:
+            async with _causal_system_owner(settings, inputs, risk, engines) as owner:
+                with _causal_start_effects() as events:
+                    async with _causal_held_writer(owner, inputs) as release:
+                        observer = asyncio.create_task(inputs.start_execution(owner))
+                        await _causal_wait_actual_system_read(owner)
+                        actual = inputs._starting
+                        call, job = owner._system_call, owner._reads._native
+                        assert actual is not None
+                        assert call is not None
+                        assert job is not None
+                        assert call.task is actual
+                        assert owner._users[actual][2] is engines[0]
+                        observer.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await observer
+                        assert inputs._starting is actual
+                        assert not actual.done()
+                        assert not actual.cancelled()
+                        assert owner._reads._native is job
+                        assert owner._reads.uncollected
+                        assert owner._system_call is call
+                        assert events == []
+                        inputs.revoke()
+                        retirement = asyncio.create_task(inputs.quiesce())
+                        await asyncio.sleep(0.001)
+                        assert not retirement.done()
+                        assert inputs._starting is actual
+                        assert not actual.done()
+                        assert not owner.physical_reaped
+                        assert not inputs.store._closed
+                        assert events == []
+                        release.set()
+                        await retirement
+                        assert actual.done()
+                        assert not actual.cancelled()
+                        assert isinstance(actual.exception(), RuntimeInputsUnavailableError)
+                        assert events == []
+                    assert owner._users == {}
+                    assert not owner._reads.uncollected
+                assert not any(engine._submitted for engine in engines)  # type: ignore[unreachable]  # Async context cleanup changes the observed owner.
+            assert owner.physical_reaped
+            assert owner.disposal_ready
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("swap", ["instance_resume", "class_resume", "startup_owner"])
+def test_actual_system_startup_rechecks_original_method_and_startup_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, swap: str
+) -> None:
+    with _system_consumer_world(tmp_path, "finalized_failed") as (settings, inputs, risk, registry):
+        engines: list[ExecEngine] = []
+        donated_calls: list[ExecEngine] = []
+
+        async def donated(engine: ExecEngine) -> NoReturn:
+            donated_calls.append(engine)
+            raise AssertionError("foreign recovery method must never execute")
+
+        async def scenario() -> None:
+            async with _causal_system_owner(settings, inputs, risk, engines) as owner:
+                original_startup = inputs._startup
+                assert type(original_startup) is VenueStart
+                replacement: VenueStart | None = None
+                with _causal_start_effects() as events:
+                    async with _causal_held_writer(owner, inputs) as release:
+                        observer = asyncio.create_task(inputs.start_execution(owner))
+                        await _causal_wait_actual_system_read(owner)
+                        actual = inputs._starting
+                        assert actual is not None
+                        assert owner._system_call is not None
+                        assert owner._system_call.task is actual
+                        with monkeypatch.context() as changed:
+                            if swap == "instance_resume":
+                                changed.setattr(
+                                    engines[1], "resume_system", MethodType(donated, engines[1])
+                                )
+                                reason = "NATIVE_ORIGINAL_SYSTEM_RECOVERY_REQUIRED"
+                            elif swap == "class_resume":
+                                changed.setattr(ExecEngine, "_resume_system", donated)
+                                reason = "NATIVE_ORIGINAL_SYSTEM_RECOVERY_REQUIRED"
+                            else:
+                                assert isinstance(risk.runtime.clock, ManualClock)
+                                replacement = VenueStart(
+                                    registry,
+                                    _deny_start_ports(
+                                        risk.runtime.clock, frozenset(registry.venues)
+                                    ),
+                                )
+                                changed.setattr(inputs, "_startup", replacement)
+                                reason = "NATIVE_SYSTEM_STARTUP_OWNER_CHANGED"
+                            release.set()
+                            with pytest.raises(RuntimeInputsUnavailableError, match=reason):
+                                await observer
+                            assert inputs._starting is actual
+                            assert actual.done()
+                            assert not actual.cancelled()
+                            assert events == []
+                            assert donated_calls == []
+                            assert owner._users == {}
+                            assert not owner._reads.uncollected
+                    if replacement is not None:
+                        await replacement.close()
+                    assert events == []
+                assert not any(engine._submitted for engine in engines)
+            assert owner.physical_reaped
+            assert owner.disposal_ready
+
+        asyncio.run(scenario())
+
+
+def test_actual_system_startup_missing_secondary_actor_uses_original_records_census(
+    tmp_path: Path,
+) -> None:
+    with _system_consumer_world(tmp_path, "finalized_failed") as (
+        settings,
+        inputs,
+        risk,
+        _registry,
+    ):
+        engines: list[ExecEngine] = []
+
+        async def scenario() -> None:
+            async with _causal_system_owner(settings, inputs, risk, engines) as owner:
+                captured = owner._engine_actors.pop(engines[1])
+                job = owner._reads._native
+                try:
+                    with _causal_start_effects() as events:
+                        with pytest.raises(
+                            ValueError, match="ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_CHANGED"
+                        ):
+                            await inputs.start_execution(owner)
+                        assert events == []
+                    assert owner._reads._native is job
+                    assert not owner._reads.uncollected
+                    assert owner._system_call is None
+                    assert owner._users == {}
+                    assert not any(engine._submitted for engine in engines)
+                finally:
+                    owner._engine_actors[engines[1]] = captured
+            assert owner.physical_reaped
+            assert owner.disposal_ready
 
         asyncio.run(scenario())

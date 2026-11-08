@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_native_oms_outcome import (
     classified_evidence,
     native_fill_rig,
@@ -257,7 +258,8 @@ def test_restart_replays_every_step_into_the_same_graph_digest_and_answers(
         assert stored.sha256 == digest
         current.runtime.close()
         later = ExecutionStoreRuntime(
-            ManualClock(current.world.inputs.now_utc_ns), journal_timeout_ms=500
+            ManualClock(current.world.inputs.now_utc_ns),
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
         try:
             later.open_writer(

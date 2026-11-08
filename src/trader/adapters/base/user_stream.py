@@ -118,7 +118,9 @@ _CAUSES: Final = MappingProxyType(
     {LinkEnd.DISCONNECTED: StreamStateCause.DISCONNECTED, LinkEnd.SILENCE: StreamStateCause.SILENCE}
 )
 
-type _Accepted = tuple[UserEvent, bytes | None]
+type _Lifetime = tuple[object | None, int, int]  # subscription identity, enqueue revision, epoch
+type _Delivery = tuple[UserEvent, _Lifetime]
+type _Accepted = tuple[UserEvent, bytes | None, _Lifetime]
 
 
 class RelayedUserStream:
@@ -145,6 +147,7 @@ class RelayedUserStream:
         self._fills: dict[bytes, None] = {}
         self._closed = False
         self._subscription: HubSubscription | None = None
+        self._delivery: _Lifetime | None = None
         self._counts = dict.fromkeys(
             ("frames", "duplicates", "other_segment", "ignored", "refused", "gaps"), 0
         )
@@ -186,6 +189,37 @@ class RelayedUserStream:
     def closed(self) -> bool:
         return self._closed
 
+    @property
+    def delivery_token(self) -> object | None:
+        """Opaque delivery lifetime metadata, never permission or exchange authority."""
+        return self._delivery
+
+    def delivery_current(self, token: object | None) -> bool:
+        sub, held = self._subscription, self._delivery
+        return (
+            token is not None
+            and token is held
+            and held is not None
+            and sub is not None
+            and not self._closed
+            and not self._hub.closed
+            and not sub.closed
+            and held == (sub.lifetime, sub.revision, self._epoch)
+        )
+
+    def _tag(self, event: UserEvent) -> _Delivery:
+        sub = self._subscription
+        token = (
+            (None, 0, self._epoch)
+            if sub is None
+            else (sub.lifetime, sub.dequeued_revision, self._epoch)
+        )
+        return event, token
+
+    def _deliver(self, tagged: _Delivery) -> UserEvent:
+        event, self._delivery = tagged
+        return event
+
     def _state(self, *, connected: bool, cause: StreamStateCause) -> StreamState:
         return StreamState(
             kind="STREAM_STATE",
@@ -207,7 +241,7 @@ class RelayedUserStream:
         dropped buffer was never delivered, so its fill identities are forgotten."""
         self._epoch += 1
         self._held = True
-        self._forget(identity for _, identity in self._buffer)
+        self._forget(identity for _, identity, _ in self._buffer)
         self._buffer.clear()
 
     def _duplicate(self, text: str) -> bool:
@@ -221,7 +255,7 @@ class RelayedUserStream:
         return False
 
     def _remember(self, accepted: Iterable[_Accepted]) -> None:
-        for _, identity in accepted:
+        for _, identity, _ in accepted:
             if identity is not None:
                 self._fills[identity] = None
         while len(self._fills) > DEDUPE_WINDOW:
@@ -232,11 +266,11 @@ class RelayedUserStream:
             if identity is not None:
                 self._fills.pop(identity, None)
 
-    def _drain(self) -> list[UserEvent]:
+    def _drain(self) -> list[_Delivery]:
         """The released buffer, in arrival order (nothing while held)."""
         if self._held or not self._buffer:
             return []
-        items = [event for event, _ in self._buffer]
+        items = [(event, token) for event, _, token in self._buffer]
         self._buffer.clear()
         return items
 
@@ -254,29 +288,32 @@ class RelayedUserStream:
         self._hub.start()
         try:
             while not self._closed:
-                for event in self._drain():
-                    yield event
+                for tagged in self._drain():
+                    yield self._deliver(tagged)
                 got = await subscription.get()
                 if got is None:
                     continue  # a release or a close: drain at the top, or end
-                for event in self._on_item(got):
-                    yield event
+                for tagged in self._on_item(got):
+                    yield self._deliver(tagged)
         finally:
             self._subscription = None
             subscription.close()
 
-    def _on_signal(self, signal: HubSignal) -> tuple[UserEvent, ...]:
+    def _on_signal(self, signal: HubSignal) -> tuple[_Delivery, ...]:
         """The connection opened (a new epoch buffers) or was lost (the venue goes STALE)."""
         released = self._drain()
         if signal.opened:
             self._new_epoch()
-            return (*released, self._state(connected=True, cause=StreamStateCause.OPENED))
+            return (
+                *released,
+                self._tag(self._state(connected=True, cause=StreamStateCause.OPENED)),
+            )
         self._counts["gaps"] += 1
         self._held = True
         cause = _CAUSES.get(signal.end or LinkEnd.DISCONNECTED, StreamStateCause.DISCONNECTED)
-        return (*released, self._state(connected=False, cause=cause))
+        return (*released, self._tag(self._state(connected=False, cause=cause)))
 
-    def _on_item(self, item: StreamItem | HubSignal) -> tuple[UserEvent, ...]:
+    def _on_item(self, item: StreamItem | HubSignal) -> tuple[_Delivery, ...]:
         """What one hub item delivers now. A released buffer always goes first: an item taken
         from the queue before the wake that ``release`` queued must not overtake it."""
         if isinstance(item, HubSignal):
@@ -294,9 +331,9 @@ class RelayedUserStream:
         if self._held or not accepted:
             self._buffer.extend(accepted if self._held else ())
             return ()
-        return (*self._drain(), *(event for event, _ in accepted))
+        return (*self._drain(), *((event, token) for event, _, token in accepted))
 
-    def _inline_gap(self) -> tuple[UserEvent, ...]:
+    def _inline_gap(self) -> tuple[_Delivery, ...]:
         """A relay GAP (sbox's session ended, the key expired or rotated, or the stream is live
         again: sbox gaps once more after the venue acknowledged every resubscribe, so the last
         FULL run starts with the stream buffering) or a frame that cannot be used: the
@@ -306,7 +343,11 @@ class RelayedUserStream:
         self._counts["gaps"] += 1
         lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
         self._new_epoch()
-        return (*released, lost, self._state(connected=True, cause=StreamStateCause.OPENED))
+        return (
+            *released,
+            self._tag(lost),
+            self._tag(self._state(connected=True, cause=StreamStateCause.OPENED)),
+        )
 
     def _fresh(self, events: tuple[UserEvent, ...]) -> list[_Accepted]:
         """The events of one frame without a fill already accepted (STREAM_DUP)."""
@@ -319,7 +360,8 @@ class RelayedUserStream:
                 continue
             if identity is not None:
                 taken.add(identity)
-            fresh.append((event, identity))
+            _, token = self._tag(event)
+            fresh.append((event, identity, token))
         return fresh
 
     def _frame(self, text: str) -> tuple[bool, list[_Accepted]]:

@@ -85,6 +85,8 @@ READ_ONLY_PATHS = {
 REFUSED_ENDPOINT_NAMES = frozenset(
     {
         "batchorders",
+        "batch-orders",
+        "batchorder",
         "allopenorders",
         "algoopenorders",
         "countdowncancelall",

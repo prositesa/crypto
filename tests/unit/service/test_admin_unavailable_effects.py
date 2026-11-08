@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_admin_api import CORE_KEY, M1_KEY, Ports
 from tests.unit.service.test_admin_wire import REASON, REQUESTS
 from tests.unit.service.test_admin_wiring import owner as owner  # noqa: PLC0414 -- Reuse actual Store/WriterThread fixture, no new factory.
@@ -97,7 +98,7 @@ class Inputs:
             resumer=self.effects,
             limits=self.effects,
             recon=self.effects,
-            audit=StoreControlAudit(owner, timeout_ms=2_000),
+            audit=StoreControlAudit(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
             safebox_keys=ceiling_bound_limit_keys(),
             mono_ns=self.mono_ns,
             run_id=self.run_id,

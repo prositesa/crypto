@@ -14,6 +14,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_dispatch import BOUNDS, ContextRig, context_rig
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_tx1 import dispatch_data, publication
@@ -217,7 +218,7 @@ def test_two_actual_journal_facades_and_twenty_callers_handoff_only_once(tmp_pat
     with context_rig(tmp_path) as original:
         current = ready(original)
         current.journal.reserve(current.record)
-        other = DbJournal(current.journal.owner, timeout_ms=500)
+        other = DbJournal(current.journal.owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         ports = ObservedWrites(current)
 
         async def run() -> list[DispatchObservation]:
@@ -518,7 +519,9 @@ def test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2(tmp_path: Pa
             asyncio.run(handoff(current, ports))
         assert stored(current).state == "SENT"
         current.runtime.close()
-        later = ExecutionStoreRuntime(ManualClock(0, 0), journal_timeout_ms=500)
+        later = ExecutionStoreRuntime(
+            ManualClock(0, 0), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
         try:
             later.open_writer(
                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

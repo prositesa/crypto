@@ -87,10 +87,11 @@ def test_desk_keys_are_built_from_the_settings_snapshot() -> None:
         valid_bootstrap(),
         [
             row(PROTECT_VERIFY_DEADLINE_MS, "4000", actor=HUMAN),
+            row(default_registry().resolve("exec.settle_window_ms"), "4000", actor=HUMAN),
             row(PROTECT_REPLACE_MAX_GAP_MS, "1500", actor=HUMAN),
         ],
     )
-    keys = ProtectionKeys.from_settings(settings, settle_window_ms=5000, handoff_ms=1000)
+    keys = ProtectionKeys.from_settings(settings, settle_window_ms=4000, handoff_ms=1000)
     assert keys.verify_deadline_ms == 4000
     assert keys.replace_max_gap_ms == 1500
     assert keys.trigger_stall_ms == 3000

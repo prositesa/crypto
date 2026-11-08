@@ -11,16 +11,34 @@ The order of one gate.write, each step refusing before the next one runs:
    id with no guard role and equal the row's client-id parameter (the journal key);
 2. the guard: until SI6 lands, ``RiskIncreasingRefused`` refuses every request it cannot prove
    risk-reducing from the request alone (GUARD.LIVE_OFF, a race kind: no LIVE consent exists);
-3. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
-   instrument) and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
-   placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE;
-4. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
+3. a placement's client id is used once (G1, HSI2 "a replayed client id"; 4.4 no automatic
+   retry): a PLACE whose client id the journal holds in any state but NOT_SENT, or that another
+   gate.write is placing at this moment, is GUARD.ALLOWLIST (H1-D1). Only NOT_SENT (nothing
+   left: write.status NEVER_SENT) may be placed again under the same id, plus G14 (6)'s one
+   plan-defined case: inside one gate.replace_stop, new_stop is placed once more after the
+   venue refused that very placement with its pinned two-stops refusal (the bridge's step (iii)
+   or the cancel-first placement; ``handle_move(again_after=...)``, a gate.write never carries
+   it). The gate proves that case itself: the answer must be the two-stops refusal by SI6's
+   pinned data (the U8 code, Kraken's KR24 D4 status; the ``TwoStopsRefusal`` seam), the
+   journal's last row of the id exactly that 4xx answer, and the key not admitted again before
+   (once: a later identical refusal of the re-placement admits nothing more);
+4. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
+   instrument), checked and held as one ``RateBook.reserve`` so racing writes cannot both pass
+   (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
+   placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE.
+   G18 is likewise checked and held as one ``WeightBook.reserve`` (the weight-free requests are
+   held without a check), so racing writes cannot both pass the last IP-weight share of a lane;
+5. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
    of a risk-reducing request, journal state WAITING_CLOCK);
-5. the journal row, written with write(2) before anything is signed (a journal failure closes
+6. the journal row, written with write(2) before anything is signed (a journal failure closes
    the connection with no reply: Core's delivery stays UNKNOWN and nothing left);
-6. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
+7. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
    until then ``NoDispatcher`` answers KEY_MISSING), with the corrected clock as the sign basis.
-A refusal at steps 1-4 sends zero bytes and writes no journal row.
+A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's and G18's reservations
+are held outside every window until the send, then count from it (``RateBook.commit``,
+``WeightBook.commit``); both are released when nothing is sent (NOT_READY, the clock hold's
+timeout, VIEW_STALE, a journal abort). Only the per-id claim and the RateBook and WeightBook
+decisions take a lock; no lock is held across the journal write or the network send.
 """
 
 import socket
@@ -44,8 +62,10 @@ from trader_safebox.gate.weight import (
     Bucket,
     Drawer,
     RateBook,
+    Reservation,
     WeightBook,
     WeightEvent,
+    WeightReservation,
     cancel_terminal,
     g13_pool,
 )
@@ -195,6 +215,14 @@ class NoView:
         return None
 
 
+class TwoStopsRefusal(Protocol):
+    """SI6's pinned two-stops refusal (4.5 G14 (6), QR2-08: Binance's U8 code; Kraken's KR24 D4
+    status, none until U-KR-30 pins it) as data: the one venue answer after which a
+    gate.replace_stop places its new_stop once more. The guard shell is composed as it."""
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool: ...
+
+
 class Guard(Protocol):
     def decide(
         self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
@@ -244,6 +272,16 @@ def _reduce_only(request: wire.WriteRequest) -> bool:
 _ENTRY_RETRY_MS: Final = 1_000
 _HTTP_OK: Final = range(200, 300)
 _HTTP_CLIENT_ERROR: Final = range(400, 500)
+
+
+def _refusal_ended(outcome: wire.GateOutcome) -> bool:
+    """Whether a re-placement's answer left a journal row no later ``again_after`` can match:
+    SENT with a 2xx or 5xx status, or a FAULT (its FAULT row, or NOT_SENT after CONNECT). A 4xx
+    answer, or a REFUSED or NOT_READY that may have written no row, can leave the key's last row
+    a refusal: the key then stays in ``GateWrite._placed_again``."""
+    if outcome.outcome is GateOutcomeKind.FAULT:
+        return True
+    return outcome.sent is not None and outcome.sent.status not in _HTTP_CLIENT_ERROR
 
 
 def _placed(outcome: wire.GateOutcome) -> bool | None:
@@ -335,6 +373,14 @@ class _Planned:
         return self.action is WriteAction.CANCEL
 
 
+@dataclass(frozen=True, slots=True)
+class _Held:
+    """What one admitted gate.write holds until it is sent (commit) or not (release)."""
+
+    rate: Reservation
+    weight: WeightReservation
+
+
 def _action(row_id: str | None) -> WriteAction:
     if row_id in CANCEL_ROWS:
         return WriteAction.CANCEL
@@ -359,7 +405,10 @@ class GateWrite:
         events: Events,
         clock: Clock,
         entries: SignedEntries | None = None,
+        two_stops: TwoStopsRefusal | None = None,
     ) -> None:
+        """``two_stops`` is SI6's pinned two-stops refusal (sbx composes the guard shell); without
+        it no client id is ever placed again (G14 (6)'s re-placement needs the shell's bridge)."""
         self._journal = journal
         self._clocks = clocks
         self._weights = weights
@@ -370,6 +419,68 @@ class GateWrite:
         self._events = events
         self._clock = clock
         self._entries = entries
+        self._two_stops = two_stops
+        self._placing: set[str] = set()
+        """The client ids a gate.write is placing now (claimed before the journal is read)."""
+        self._placed_again: set[WriteKey] = set()
+        """The keys whose one G14 (6) re-placement was admitted while their last journal row may
+        still read as that refusal (``_refusal_ended``): a second ``again_after`` is a replay."""
+        self._placing_lock = threading.Lock()
+
+    def _claim(self, client_id: str) -> bool:
+        """Claim ``client_id`` for one placement; False while another gate.write holds it."""
+        with self._placing_lock:
+            if client_id in self._placing:
+                return False
+            self._placing.add(client_id)
+            return True
+
+    def _unclaim(self, client_id: str) -> None:
+        with self._placing_lock:
+            self._placing.discard(client_id)
+
+    def _placed_before(self, request: wire.WriteRequest, client_id: str) -> bool:
+        """Whether the journal holds a placement of ``client_id`` in any state but NOT_SENT."""
+        try:
+            return self._journal.placement_used(client_id)
+        except (JournalError, OSError):
+            self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
+            raise GateWriteAbortedError("journal unreadable") from None
+
+    def _refused_before(
+        self, request: wire.WriteRequest, key: WriteKey, again_after: wire.GateOutcome | None
+    ) -> bool:
+        """G14 (6): whether this is new_stop's one placement again inside a gate.replace_stop.
+
+        ``again_after`` must be the venue's refusal (a 4xx SENT answer) of this same request
+        that SI6's pinned data reads as the two-stops refusal (``TwoStopsRefusal``; any other
+        error, -2021 say, goes to the gfl close and is never placed again), the journal's last
+        row of ``key`` exactly that answer, with no other key of the client id standing in any
+        state but NOT_SENT, and ``key`` not admitted again before (once). The caller holds the
+        client id's claim. Anything unproven is False: a replay."""
+        if again_after is None or self._two_stops is None:
+            return False
+        sent = again_after.sent
+        if (
+            again_after.outcome is not GateOutcomeKind.SENT
+            or sent is None
+            or again_after.request_id != request.request_id
+            or sent.status not in _HTTP_CLIENT_ERROR
+            or not self._two_stops.two_stops_refused(request.venue, again_after)
+        ):
+            return False
+        with self._placing_lock:
+            if key in self._placed_again:
+                return False
+        try:
+            refused_now = self._journal.placement_refused(key, status=sent.status, body=sent.body)
+        except (JournalError, OSError):
+            self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
+            return False
+        if refused_now:
+            with self._placing_lock:
+                self._placed_again.add(key)
+        return refused_now
 
     def _now_ms(self) -> int:
         return self._clock.monotonic_ns() // _NS_PER_MS
@@ -464,7 +575,8 @@ class GateWrite:
 
     def _limits(
         self, request: wire.WriteRequest, plan: _Planned, now_ms: int
-    ) -> tuple[GuardCode | None, int | None]:
+    ) -> _Held | tuple[GuardCode, int | None]:
+        """G13 then G18: both reservations, or the refusal (which holds no reservation)."""
         facts = self._view.order(plan.key) if plan.cancel else None
         algo = plan.canonical.row_id in ALGO_CANCEL_ROWS
         if plan.cancel:
@@ -474,37 +586,41 @@ class GateWrite:
                 return GuardCode.CANCEL_UNKNOWN, None
             if terminal and not self._journal.outcome_unknown(plan.key):
                 return GuardCode.CANCEL_TERMINAL, None
-            code, retry = self._rates.check_cancel_rate(
-                request.venue, plan.key.client_id, now_ms=now_ms
-            )
-            if code is not None:
-                return code, retry
-        row_id = plan.canonical.row_id or ""
-        code, retry = self._rates.check(
-            row_id,
+        reserved = self._rates.reserve(
+            plan.canonical.row_id or "",
             plan.g13_cost,
             drawer=Drawer.CORE,
             risk_increasing=plan.effect is not GateEffect.RISK_REDUCING,
             now_ms=now_ms,
             pool=plan.g13_pool,
+            cancel_of=(request.venue, plan.key.client_id) if plan.cancel else None,
         )
-        if code is not None:
-            return code, retry
-        if plan.weight_free:
-            return None, None  # G18: bounded only by G13's reduce-only share, never refused
+        if not isinstance(reserved, Reservation):
+            return reserved
         open_entry_cancel = (
             plan.cancel
             and facts is not None
             and facts.risk_increasing_entry
             and facts.state in OPEN_STATES
         )
-        return self._weights.check(
-            request.venue,
-            plan.lane,
-            plan.canonical.weight,
-            now_ms=now_ms,
-            open_entry_cancel=open_entry_cancel,
-        )
+        admitted = False
+        try:
+            weighed = self._weights.reserve(
+                request.venue,
+                plan.lane,
+                plan.canonical.weight,
+                now_ms=now_ms,
+                open_entry_cancel=open_entry_cancel,
+                # Weight-free: bounded only by G13's reduce-only share, costed, never refused.
+                refusable=not plan.weight_free,
+            )
+            admitted = isinstance(weighed, WeightReservation)
+        finally:
+            if not admitted:
+                self._rates.release(reserved)  # refused by G18: G13 holds nothing for it
+        if not isinstance(weighed, WeightReservation):
+            return weighed
+        return _Held(reserved, weighed)
 
     def _write(self, request: wire.WriteRequest, plan: _Planned, state: WriteState) -> None:
         try:
@@ -542,27 +658,74 @@ class GateWrite:
         return self._handle(request, role, None)
 
     def handle_move(
-        self, request: wire.WriteRequest, *, role: str, effect: GateEffect
+        self,
+        request: wire.WriteRequest,
+        *,
+        role: str,
+        effect: GateEffect,
+        again_after: wire.GateOutcome | None = None,
     ) -> wire.GateOutcome:
         """One step (the new stop, or the old stop's cancel) of a gate.replace_stop the guard
         has already decided as a whole (G14 (6)): the same order without a second guard call,
-        costed on the BACKSTOP lane of G18. Only gate/verbs.py ReplaceStop calls it."""
-        return self._handle(request, role, effect)
+        costed on the BACKSTOP lane of G18. Only gate/verbs.py ReplaceStop calls it.
+
+        ``again_after`` is the venue's answer to this same new_stop's placement earlier in the
+        move, which SI6's bridge found to be the pinned two-stops refusal: G14 (6) then places
+        new_stop once more (the bridge's step (iii), or the cancel-first placement). Its client
+        id is admitted again only when the gate's own ``TwoStopsRefusal`` reads that answer as
+        the pinned refusal, while the journal's last row of it is that very refusal (4xx:
+        nothing of it stands), and once per key; every other state stays refused as a replay."""
+        return self._handle(request, role, effect, again_after)
 
     def _handle(
-        self, request: wire.WriteRequest, role: str, moved: GateEffect | None
+        self,
+        request: wire.WriteRequest,
+        role: str,
+        moved: GateEffect | None,
+        again_after: wire.GateOutcome | None = None,
     ) -> wire.GateOutcome:
         planned = self._plan(request, role, moved=moved)
         if isinstance(planned, GuardCode):
             return refused(request.request_id, planned)
         plan = planned
+        if plan.action is not WriteAction.PLACE:
+            return self._limited(request, plan)
+        client_id = plan.key.client_id
+        if not self._claim(client_id):
+            return refused(request.request_id, GuardCode.ALLOWLIST)
+        try:
+            if not self._placed_before(request, client_id):
+                return self._limited(request, plan)
+            if not self._refused_before(request, plan.key, again_after):
+                return refused(request.request_id, GuardCode.ALLOWLIST)
+            outcome = self._limited(request, plan)
+            if _refusal_ended(outcome):
+                with self._placing_lock:
+                    self._placed_again.discard(plan.key)
+            return outcome
+        finally:
+            self._unclaim(client_id)
+
+    def _limited(self, request: wire.WriteRequest, plan: _Planned) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        code, retry = self._limits(request, plan, now_ms)
-        if code is not None:
+        held = self._limits(request, plan, now_ms)
+        if not isinstance(held, _Held):
+            code, retry = held
             if code is GuardCode.RATE:
                 self._event(venue, self._rates.note_core_refusal(venue, now_ms=now_ms))
             return refused(request.request_id, code, retry)
+        try:
+            return self._admitted(request, plan, held)
+        finally:
+            # No-ops once the request was sent (committed).
+            self._rates.release(held.rate)
+            self._weights.release(held.weight)
+
+    def _admitted(
+        self, request: wire.WriteRequest, plan: _Planned, held: _Held
+    ) -> wire.GateOutcome:
+        venue = request.venue
         if not self._dispatcher.ready(venue):
             return not_ready(request.request_id, NotReadyReason.KEY_MISSING)
         basis = self._journaled_basis(request, plan)
@@ -576,7 +739,7 @@ class GateWrite:
                 # The guard cannot book the entry's PENDING term: nothing is signed.
                 self._close(request, plan, WriteState.NOT_SENT)
                 return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)
-        outcome = self._send(request, plan, basis)
+        outcome = self._send(request, plan, basis, held)
         if entries is not None:
             entries.entry_answered(request, placed=_placed(outcome))
         return outcome
@@ -602,20 +765,14 @@ class GateWrite:
             self._close(request, plan, WriteState.NOT_SENT)
             return None
 
-    def _send(self, request: wire.WriteRequest, plan: _Planned, basis: int) -> wire.GateOutcome:
+    def _send(
+        self, request: wire.WriteRequest, plan: _Planned, basis: int, held: _Held
+    ) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        self._rates.charge(
-            plan.canonical.row_id or "",
-            plan.g13_cost,
-            drawer=Drawer.CORE,
-            now_ms=now_ms,
-            cancel_of=(venue, plan.key.client_id) if plan.cancel else None,
-            pool=plan.g13_pool,
-        )
-        self._event(
-            venue, self._weights.charge(venue, plan.lane, plan.canonical.weight, now_ms=now_ms)
-        )
+        # G13 and G18 count from the send, as a charge.
+        self._rates.commit(held.rate, now_ms=now_ms)
+        self._event(venue, self._weights.commit(held.weight, now_ms=now_ms))
         result = self._dispatcher.send(
             venue,
             plan.canonical,

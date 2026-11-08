@@ -11,7 +11,8 @@ ALIVE_NAME: Final = "core.alive"
 MAX_ALIVE_BYTES: Final = 16 * 1024
 _READ_CHUNK: Final = 4096
 _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-_READ_FLAGS: Final = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+_READ_FLAGS: Final = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+"""O_NONBLOCK: a FIFO in place of the record must be refused, never waited on."""
 _FILE_MODE: Final = 0o600
 
 

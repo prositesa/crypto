@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
@@ -30,11 +31,14 @@ from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
+    AdminRequest,
+    LiveStatusRequest,
     LiveStopRequest,
     OrdersListRequest,
     ReadReply,
     RefusalCode,
     RefusedReply,
+    RiskStatusRequest,
 )
 from trader_domain.clock import ManualClock
 from trader_domain.health_wire import CoreHealth
@@ -44,7 +48,9 @@ from trader_domain.risk_intent import RiskBook
 @pytest.fixture
 def runtime(tmp_path: Path) -> Iterator[ExecutionStoreRuntime]:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         store.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
@@ -66,7 +72,9 @@ def sequence(store: ExecutionStoreRuntime) -> int:
 
 def test_core_writer_getter_returns_only_the_same_open_native_owner(tmp_path: Path) -> None:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         with pytest.raises(WriterClosedError, match="NOT_OPEN"):
             _ = store.core_writer
@@ -94,7 +102,9 @@ def test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_sto
     tmp_path: Path,
 ) -> None:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     factory = composition.AdminServerFactory(store)
     path = Path(settings.bootstrap.paths.run_dir) / "a.sock"
     try:
@@ -266,7 +276,7 @@ def test_real_service_lifetime_closes_composed_server_before_same_store_on_every
     assert "vault.close" in events
     with pytest.raises(WriterClosedError):
         _ = store.core_writer
-    reopened = ExecutionStoreRuntime(store.clock, journal_timeout_ms=777)
+    reopened = ExecutionStoreRuntime(store.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         reopened.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
@@ -287,3 +297,47 @@ def test_uncomposed_live_stop_is_unavailable_before_audit(runtime: ExecutionStor
         v=1, request_id="stop", verb="refused", code=RefusalCode.UNAVAILABLE
     )
     assert sequence(runtime) == before
+
+
+@pytest.mark.parametrize(
+    "request_",
+    [
+        LiveStatusRequest(v=1, request_id="l", verb="live.status"),
+        RiskStatusRequest(v=1, request_id="r", verb="risk.status"),
+    ],
+)
+def test_composition_never_invents_authority_or_financial_state(
+    runtime: ExecutionStoreRuntime,
+    request_: AdminRequest,
+) -> None:
+    """Ported from PR83 f194f8482: without their actual owners both reads stay UNAVAILABLE."""
+    before = sequence(runtime)
+    reply = asyncio.run(composition.compose_admin(runtime).handle(0, request_))
+    assert reply == RefusedReply(
+        v=1, request_id=request_.request_id, verb="refused", code=RefusalCode.UNAVAILABLE
+    )
+    assert sequence(runtime) == before
+
+
+def test_composed_native_publication_serves_risk_status_on_the_same_store(
+    tmp_path: Path,
+) -> None:
+    from tests.unit.execution.test_reservations_handoff import handoff_rig  # noqa: PLC0415
+
+    with handoff_rig(tmp_path) as rig:
+        expected = rig.durable.repository.read(RiskBook.LIVE)
+        assert expected is not None
+        seen: list[str] = []
+        api = composition.compose_admin(rig.runtime, publication=rig.durable, integrity=seen.append)
+        before = sequence(rig.runtime)
+        reply = asyncio.run(
+            api.handle(1002, RiskStatusRequest(v=1, request_id="risk", verb="risk.status"))
+        )
+        assert isinstance(reply, ReadReply)
+        assert [dict(row)["scope"] for row in reply.rows] == [
+            state.scope.kind.value for state in expected.states
+        ]
+        assert sequence(rig.runtime) == before
+        assert seen == []
+        with pytest.raises(ValueError, match="ADMIN_NATIVE_RISK_OWNER_REQUIRED"):
+            composition.compose_admin(rig.runtime, publication=object())  # type: ignore[arg-type]

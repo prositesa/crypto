@@ -44,7 +44,10 @@ def test_unsigned_usdm_body_binding_exact_window_original_budget_and_no_utc() ->
     assert (value.body_available_mono_ns, value.page_accepted_mono_ns) == (10, 100)
     assert value.page.rows[0].funding_rate.as_tuple() == Decimal("-0.0002500").as_tuple()
     assert instance.budgets[HostKind.FUTURES].snapshot().own_in_window == 1
-    assert instance.budgets[HostKind.COIN_M].snapshot().own_in_window == 0
+    # The original composition deliberately shares this exact IP weight pool.
+    assert instance.budgets[HostKind.COIN_M] is instance.budgets[HostKind.FUTURES]
+    assert instance.budgets[HostKind.COIN_M].snapshot().own_in_window == 1
+    assert instance.budgets[HostKind.SPOT].snapshot().own_in_window == 0
 
 
 def test_shared_request_quota_refuses_before_io_and_opens_exactly_at_relief() -> None:

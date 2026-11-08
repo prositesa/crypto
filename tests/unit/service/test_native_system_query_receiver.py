@@ -41,9 +41,11 @@ if TYPE_CHECKING:
     from tests.unit.risk.test_engine_evaluate import World
     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
     from trader.adapters.base.sbox_verbs import GateReadRequest
+    from trader.execution.protection import Cover, ProtectionDesk
     from trader.store.audit_db import AuditHead
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.recon_runtime import NativeLocalStateSource
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.guard_wire import GateOutcome
 
@@ -854,6 +856,163 @@ def test_direct_system_data_without_original_snapshot_is_not_an_empty_census(
         asyncio.run(scenario())
 
 
+@contextmanager
+def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One bounded observer retains the original Task/Writer/lock evidence without changing any product operation.
+    source: NativeLocalStateSource, desk: ProtectionDesk, cover: Cover
+) -> Iterator[None]:
+    import json  # noqa: PLC0415
+    from threading import Lock  # noqa: PLC0415
+    from types import CodeType  # noqa: PLC0415
+
+    from trader.execution.oms import OMS  # noqa: PLC0415
+    from trader.execution.protection import ProtectionDesk  # noqa: PLC0415
+    from trader.store.writer_thread import WriterThread  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import NativeLocalStateSource  # noqa: PLC0415
+    from trader.sys.service.retained_job import RetainedJob  # noqa: PLC0415
+
+    original_write = tuple(
+        child
+        for child in NativeLocalStateSource._publish_full_owned.__code__.co_consts
+        if isinstance(child, CodeType) and child.co_name == "write"
+    )
+    assert len(original_write) == 1
+    aliases = {
+        operation.__code__: label
+        for operation, label in (
+            (NativeLocalStateSource._prepare_native_algo_batch, "SOURCE_PREPARE"),
+            (NativeLocalStateSource._complete_native_algo_publication, "SOURCE_COMPLETE"),
+            (NativeLocalStateSource._commit_full_owned, "SOURCE_COMMIT"),
+            (NativeLocalStateSource._publish_full_owned, "SOURCE_PUBLISH"),
+            (NativeLocalStateSource._prepare_native_close_data, "SOURCE_CLOSE_DATA"),
+            (NativeLocalStateSource._collect_native_full_physical, "SOURCE_COLLECT"),
+            (ProtectionDesk._prepare_native_recon_absence, "COVER_LOCK_PREPARE"),
+            (ProtectionDesk._prepare_native_recon_close, "COVER_CLOSE_PREPARE"),
+            (RetainedJob._run, "RETAINED_WORKER"),
+            (RetainedJob._collect, "RETAINED_COLLECT"),
+            (WriterThread.call, "WRITER_CALL"),
+            (WriterThread._work, "WRITER_WORK"),
+            (NativeReconRepository._trade_fill_close_references_pending, "STORE_B2_REFS"),
+            (NativeReconRepository._trade_fill_close_checkpoint_pending, "STORE_B2_WRITE"),
+            (OMS.prepare_reconciliation, "OMS_PREPARE"),
+        )
+    }
+    aliases[original_write[0]] = "SOURCE_WRITE"
+    assert len(aliases) == 16
+    trace: list[tuple[str, str, int, str]] = []
+    trace_lock = Lock()
+    overflow = False
+    snapshot: dict[str, object] = {}
+
+    def record(code: CodeType, event: str, location: int, detail: str = "") -> None:
+        nonlocal overflow
+        if code not in aliases:
+            return
+        with trace_lock:
+            if len(trace) < 1024:
+                trace.append((aliases[code], event, location, detail))
+            else:
+                overflow = True
+
+    def entered(code: CodeType, offset: int) -> None:
+        record(code, "START_OR_RESUME", offset)
+
+    def line(code: CodeType, number: int) -> None:
+        record(code, "LINE", number)
+
+    def yielded(code: CodeType, offset: int, _value: object) -> None:
+        record(code, "YIELD", offset)
+
+    def returned(code: CodeType, offset: int, value: object) -> None:
+        record(code, "RETURN", offset, "NONE" if value is None else "VALUE")
+
+    def unwound(code: CodeType, offset: int, failure: BaseException) -> None:
+        # PY_UNWIND is global-only in 3.14; filter before inspecting its type.
+        if code in aliases:
+            record(code, "UNWIND", offset, type(failure).__name__)
+
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    sys.monitoring.use_tool_id(tool, "source-b2-publication-diagnostic")
+    callbacks = (
+        (sys.monitoring.events.PY_START, entered),
+        (sys.monitoring.events.PY_RESUME, entered),
+        (sys.monitoring.events.LINE, line),
+        (sys.monitoring.events.PY_YIELD, yielded),
+        (sys.monitoring.events.PY_RETURN, returned),
+        (sys.monitoring.events.PY_UNWIND, unwound),
+    )
+    local_events = (
+        sys.monitoring.events.PY_START
+        | sys.monitoring.events.PY_RESUME
+        | sys.monitoring.events.LINE
+        | sys.monitoring.events.PY_YIELD
+        | sys.monitoring.events.PY_RETURN
+    )
+    try:
+        for event, callback in callbacks:
+            sys.monitoring.register_callback(tool, event, callback)
+        for code in aliases:
+            sys.monitoring.set_local_events(tool, code, local_events)
+        sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
+        try:
+            yield
+        except BaseException as observed:
+            snapshot["observer_error_type"] = type(observed).__name__
+            raise
+        finally:
+            completion, jobs, lease = (
+                source._algo_completion,
+                source._owned_jobs,
+                source._physical_pass,
+            )
+            snapshot["completion_present"] = completion is not None
+            if completion is not None:
+                snapshot["completion_done"] = completion.done()
+                snapshot["completion_cancelled"] = completion.cancelled()
+                snapshot["completion_fixed_stack"] = tuple(
+                    (aliases[frame.f_code], frame.f_lineno)
+                    for frame in completion.get_stack(limit=8)
+                    if frame.f_code in aliases
+                )
+                if completion.done() and not completion.cancelled():
+                    failure = completion.exception()
+                    snapshot["completion_error_type"] = (
+                        None if failure is None else type(failure).__name__
+                    )
+            if jobs is not None:
+                worker, bridge = jobs._native, jobs._bridge
+                snapshot["worker_present"] = worker is not None
+                if worker is not None:
+                    snapshot["worker_done"] = worker.done()
+                    snapshot["worker_running"] = worker.running()
+                    if worker.done() and not worker.cancelled():
+                        failure = worker.exception()
+                        snapshot["worker_error_type"] = (
+                            None if failure is None else type(failure).__name__
+                        )
+                snapshot["bridge_done"] = None if bridge is None else bridge.done()
+                snapshot["retained_last_error"] = jobs.last_error
+            snapshot["source_job_lock"] = (
+                None if source._job_lock is None else source._job_lock.locked()
+            )
+            snapshot["cover_lock"] = desk._locks[cover.trade.trade_id].locked()
+            snapshot["lease_present"] = lease is not None
+            if lease is not None:
+                snapshot["lease_receipt"] = lease.receipt is not None
+                snapshot["lease_finalized"] = lease.finalized is not None
+                snapshot["lease_installed"] = lease.installed is not None
+    finally:
+        sys.monitoring.set_events(tool, 0)
+        for code in aliases:
+            sys.monitoring.set_local_events(tool, code, 0)
+        for event, _callback in callbacks:
+            sys.monitoring.register_callback(tool, event, None)
+        sys.monitoring.free_tool_id(tool)
+        snapshot.update(events=trace, overflow=overflow, retired=True)
+        print("SOURCE_B2_PUBLICATION_DIAG " + json.dumps(snapshot, sort_keys=True))  # noqa: T201 -- Fixed bounded causal evidence only, no payloads or frame locals.
+
+
 @pytest.mark.parametrize("b2_fault", ["none", "write-rollback", "postcommit-cancel"])
 def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, PLR0915 -- Keep actual historical producer, Source passes, private facts and physical custody in one lifetime.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, b2_fault: str
@@ -1222,9 +1381,10 @@ def test_actual_source_system_trade_fill_close_physical_custody(  # noqa: C901, 
                     await asyncio.shield(completion)
                 else:
                     assert b2_fault == "none"
-                    third = await recon.full(
-                        "SYSTEM_SOURCE_B2_ACTUAL_FULL", boot=True, execute=False
-                    )
+                    with _native_close_publication_diagnostic(source, desk, cover):
+                        third = await recon.full(
+                            "SYSTEM_SOURCE_B2_ACTUAL_FULL", boot=True, execute=False
+                        )
                     assert third is not None
                 assert cover.trade.state is TradeState.CLOSED
                 assert cover.trade.reduced_quantity == quantity

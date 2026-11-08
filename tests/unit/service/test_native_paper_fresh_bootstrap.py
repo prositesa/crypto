@@ -11,8 +11,10 @@ import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from types import CodeType
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -39,6 +41,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
+from trader.sys.service import paper_funding as owned_funding
 from trader.sys.service.paper_financial_source import load_native_flat_financial_source
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -50,6 +53,9 @@ from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from trader_domain.market_models import SymbolSnapshot
 
 
 def test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1(
@@ -221,6 +227,84 @@ def _note_risk_listing_refusal(
         raise
 
 
+@contextmanager
+def _note_original_funding_pair_failure() -> Iterator[None]:
+    """Failure ONLY: fixed original code frame, twelve booleans and time scalars.
+
+    No generic locals/argument dump, payload, source Root, credential or guard
+    replacement. The actual exception and every original invocation survive.
+    """
+    original = owned_funding._forecast
+    code = original.__code__
+    try:
+        yield
+    except PaperFundingUnavailableError as error:
+        if str(error) == "PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE":
+            diagnostic: dict[str, object] = {
+                "matched_original_frame": False,
+                "original_code_sha256": sha256(code.co_code).hexdigest(),
+            }
+            trace = error.__traceback__
+            while trace is not None:
+                if trace.tb_frame.f_code is code:
+                    # Read ONLY these original public-data locals from the exact
+                    # failing frame; never serialize their objects or mappings.
+                    fields = trace.tb_frame.f_locals
+                    point = cast("owned_funding._Point", fields["point"])
+                    key = cast("InstrumentKey", fields["key"])
+                    snapshot = cast("SymbolSnapshot", fields["snapshot"])
+                    history = cast("owned_funding._History", fields["history"])
+                    age = cast("int", fields["max_age_ns"])
+                    mark, received = snapshot.mark, snapshot.mark_received_mono_ns
+                    observation = history.observation
+                    assert mark is not None
+                    assert received is not None
+                    rows = observation.page.rows
+                    diagnostic["matched_original_frame"] = True
+                    diagnostic["row_count"] = len(rows)
+                    if len(rows) == 2:
+                        conditions = {
+                            "row_count": len(rows) == owned_funding._HISTORY_ROWS,
+                            "ordered_settlements": rows[0].funding_time_ms
+                            < rows[1].funding_time_ms,
+                            "regular_types": all(
+                                row.rate_type in (None, "Regular") for row in rows
+                            ),
+                            "same_next_funding": history.next_funding_ms == mark.next_funding_ms,
+                            "same_observed_period": mark.next_funding_ms - rows[1].funding_time_ms
+                            == rows[1].funding_time_ms - rows[0].funding_time_ms,
+                            "mark_in_period": rows[1].funding_time_ms
+                            <= mark.event_ms
+                            < mark.next_funding_ms,
+                            "next_is_future": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
+                            "monotonic_fresh": 0 <= point.mono_ns - received <= age,
+                            "utc_fresh": 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= age,
+                            "observed_page_order": observation.body_available_mono_ns
+                            <= observation.page_accepted_mono_ns
+                            <= point.mono_ns,
+                            "same_symbol": observation.page.request.symbol == key.symbol,
+                            "same_venue": observation.page.request.venue is key.segment,
+                        }
+                        diagnostic["conditions"] = conditions
+                        diagnostic["false_conditions"] = [
+                            name for name, good in conditions.items() if not good
+                        ]
+                        diagnostic["monotonic_age_ns"] = point.mono_ns - received
+                        diagnostic["utc_age_ns"] = point.utc_ns - mark.event_ms * NS_PER_MS
+                        diagnostic["maximum_age_ns"] = age
+                    del fields, point, key, snapshot, history, mark, observation, rows
+                    break
+                trace = trace.tb_next
+            del trace
+            error.add_note(
+                "GENESIS-FUNDING-PAIR-DIAGNOSTIC " + json.dumps(diagnostic, sort_keys=True)
+            )
+        raise
+    finally:
+        assert owned_funding._forecast is original
+        assert original.__code__ is code
+
+
 def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -346,7 +430,10 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                                 financial_policy=financial.policy,
                                 financial_source=financial,
                             )
-                            with original_gr1_order() as events:
+                            with (
+                                original_gr1_order() as events,
+                                _note_original_funding_pair_failure(),
+                            ):
                                 owner = await _started(runtime)
                                 assert await runtime.start() is owner
                             assert type(owner) is NativePaperRiskRepository
@@ -397,12 +484,18 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             assert len(events) == 2
                         finally:
                             emitting[0] = True
-                            if runtime is not None:
-                                await runtime.close()
-                                assert runtime._job.physical_reaped
-                            elif financial is not None:
-                                financial.close()
-                            warm.close()
-                            assert not paper_writer.closed  # Store remains the actual owner.
+                            try:
+                                if runtime is not None:
+                                    try:
+                                        await runtime.close()
+                                    finally:
+                                        assert runtime._job.physical_reaped
+                                elif financial is not None:
+                                    financial.close()
+                            finally:
+                                # Original close can rethrow the actual startup
+                                # error; the separately owned warm source still closes.
+                                warm.close()
+                                assert not paper_writer.closed  # Store remains the actual owner.
 
             run_async(scenario())

@@ -565,11 +565,11 @@ def _recon_schema_definition(value: object, depth: int = 0) -> object | None:  #
             if any(item is None for item in args)
             else (_ReconSchemaIdentity(value), _ReconSchemaIdentity(get_origin(value)), args)
         )
-    for metadata_kind, layout in _RECON_SCHEMA_METADATA_ORIGINALS:
+    for metadata_kind, _layout in _RECON_SCHEMA_METADATA_ORIGINALS:
         if kind is not metadata_kind:
             continue
-        if _recon_schema_metadata_layout(kind) != layout:
-            return None
+        # The complete metadata class layouts are checked before all of these
+        # field getters and again before returning the fixed adapter.
         if is_dataclass(value) and not isinstance(value, type):
             metadata = tuple(
                 (
@@ -762,6 +762,13 @@ def _recon_schema_entry() -> tuple[
     )
 
 
+def _recon_schema_metadata_intact() -> bool:
+    return all(
+        _recon_schema_metadata_layout(kind) == original
+        for kind, original in _RECON_SCHEMA_METADATA_ORIGINALS
+    )
+
+
 def _recon_schema_adapter() -> TypeAdapter[ReconPublicationData]:
     try:
         if (
@@ -774,10 +781,12 @@ def _recon_schema_adapter() -> TypeAdapter[ReconPublicationData]:
             )
             == _RECON_SCHEMA_ADAPTER_LAYOUT
             and _RECON_SCHEMA_DECLARATIONS is not None
+            and _recon_schema_metadata_intact()
             and all(
                 _recon_schema_class_definition(kind) == before
                 for kind, before in _RECON_SCHEMA_DECLARATIONS
             )
+            and _recon_schema_metadata_intact()
         ):
             return _RECON_SCHEMA_ADAPTER
     except (AttributeError, TypeError, ValueError, RecursionError):
@@ -800,8 +809,10 @@ _RECON_SCHEMA_FACTORY_LAYOUT = _recon_schema_metadata_layout(TypeAdapter)
 _RECON_SCHEMA_ADAPTER_LAYOUT = tuple(
     (name, _ReconSchemaIdentity(value)) for name, value in vars(_RECON_SCHEMA_ADAPTER).items()
 )
-_RECON_SCHEMA_CLASS_DEFINITIONS = tuple(
-    (kind, _recon_schema_class_definition(kind)) for kind in _RECON_SCHEMA_DEPENDENCIES
+_RECON_SCHEMA_CLASS_DEFINITIONS = (
+    tuple((kind, _recon_schema_class_definition(kind)) for kind in _RECON_SCHEMA_DEPENDENCIES)
+    if _recon_schema_metadata_intact()
+    else tuple((kind, None) for kind in _RECON_SCHEMA_DEPENDENCIES)
 )
 _RECON_SCHEMA_DECLARATIONS = (
     _RECON_SCHEMA_CLASS_DEFINITIONS

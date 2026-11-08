@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import ConfigDict, TypeAdapter, ValidationError
+from pydantic.fields import FieldInfo
 
 from trader_domain import exec_publication as publication
 from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, compare
@@ -294,4 +295,40 @@ def test_changed_factory_uses_original_fresh_constructor_path() -> None:
         assert calls == [1, 1]
     finally:
         TypeAdapter.__init__ = original  # type: ignore[method-assign]
+    assert publication._recon_schema_adapter() is publication._RECON_SCHEMA_ADAPTER
+
+
+def test_metadata_layout_drift_after_last_declaration_forces_fresh_compilation() -> None:
+    original_code = publication._recon_schema_class_definition.__code__
+    name = "_recon_schema_test_late_layout"
+    assert name not in vars(FieldInfo)
+    returns = 0
+    mutated = False
+
+    def returned(code: CodeType, _offset: int, _value: object) -> None:
+        nonlocal returns, mutated
+        assert code is original_code
+        returns += 1
+        if returns == len(publication._RECON_SCHEMA_DEPENDENCIES):
+            # Actual original declarations have all been checked. Drift must
+            # still be detected before returning the stored compiled adapter.
+            setattr(FieldInfo, name, object())
+            mutated = True
+
+    tool = next(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    sys.monitoring.use_tool_id(tool, "recon-late-declaration-layout-drift")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        sys.monitoring.set_local_events(tool, original_code, sys.monitoring.events.PY_RETURN)
+        adapter = publication._recon_schema_adapter()
+        assert mutated
+        assert returns == len(publication._RECON_SCHEMA_DEPENDENCIES)
+        assert adapter is not publication._RECON_SCHEMA_ADAPTER
+        assert publication._recon_schema_adapter() is not publication._RECON_SCHEMA_ADAPTER
+    finally:
+        sys.monitoring.set_local_events(tool, original_code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+        if mutated:
+            delattr(FieldInfo, name)
     assert publication._recon_schema_adapter() is publication._RECON_SCHEMA_ADAPTER

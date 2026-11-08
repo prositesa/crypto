@@ -610,7 +610,12 @@ they stay where Claude Code keeps them and on claude.ai.
   objects, MRO schema-hook slot/function/code, factory and adapter state remain original; changed
   or unknown metadata uses the original fresh compiler without registration. Keep every original
   value validation, byte/hash/owner check and deadline per call. Host construction/metadata tests
-  do not prove native runtime timing or phase acceptance. Resolve an existing helper by its exact
+  do not prove native runtime timing or phase acceptance. Measure the declaration guard against
+  the original compiler too: inspect each known metadata layout once before and once after the
+  full declaration walk, rather than rebuilding its whole namespace for every field. Retain
+  every field check and a late-drift refusal control. Use script files for nested shell quoting,
+  stop dependent commands on nonzero, and retain exact newline bytes when restoring a receipt.
+  Resolve an existing helper by its exact
   absolute path before dispatch; a nonexistent helper path is a preparation error, not its result.
 
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان

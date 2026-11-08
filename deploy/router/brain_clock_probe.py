@@ -308,8 +308,8 @@ class _PeerView:
             os.stat(str(self.pid), dir_fd=self.root, follow_symlinks=False),
             os.stat("ns", dir_fd=self.process, follow_symlinks=False),
         )
-        identities = tuple(self.guard._clock_identity(info) for info in held)
-        _require(condition=identities == tuple(self.guard._clock_identity(info) for info in paths))
+        identities = _peer_stat_identities(self.guard, held)
+        _require(condition=identities == _peer_stat_identities(self.guard, paths))
         status = self.guard._clock_data(self.process, "status", _CAP, self.native)
         _credentials(status, self.pid, self.uid, self.gid)
         ticks = _start_ticks(

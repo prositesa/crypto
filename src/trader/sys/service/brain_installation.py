@@ -704,6 +704,17 @@ def _clock_feature_domain(
     return _clock_ns_value(current, "time")
 
 
+def _clock_proc_identities(
+    infos: tuple[os.stat_result, os.stat_result, os.stat_result],
+) -> tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]]:
+    # proc-root nlink is its fixed entries plus the KERNEL-WIDE process count: any
+    # process birth or exit on this kernel (any container) changes it. Its stable
+    # structural identity still fences the held FD against the path; /proc/<pid>
+    # and its ns directory keep their link counts (brain_clock_probe projection).
+    proc, process, namespaces = infos
+    return _clock_identity(proc)[:5], _clock_identity(process), _clock_identity(namespaces)
+
+
 def _clock_context(
     descriptors: tuple[int, int, int],
     pid: int,
@@ -711,7 +722,7 @@ def _clock_context(
 ) -> tuple[object, ...]:
     root, process, namespaces = descriptors
     fs_type, _open_at = native
-    identities = tuple(_clock_identity(_clock_proc_fd(fd, fs_type)) for fd in descriptors)
+    identities = _clock_proc_identities(tuple(_clock_proc_fd(fd, fs_type) for fd in descriptors))
     if any(not stat.S_ISDIR(os.fstat(fd).st_mode) for fd in descriptors):
         raise _ClockDomainError
     paths = (
@@ -719,7 +730,7 @@ def _clock_context(
         os.stat(str(pid), dir_fd=root, follow_symlinks=False),
         os.stat("ns", dir_fd=process, follow_symlinks=False),
     )
-    if tuple(_clock_identity(info) for info in paths) != identities:
+    if _clock_proc_identities(paths) != identities:
         raise _ClockDomainError
     if _clock_link(root, "self", native) != str(pid) or os.getpid() != pid:
         raise _ClockDomainError

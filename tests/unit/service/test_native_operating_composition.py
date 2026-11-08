@@ -1,6 +1,8 @@
 """Real restored Store/Hub/Clock consumers; no operating-health or ENTRY grant."""
 
 import asyncio
+import importlib.util
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -20,8 +22,11 @@ from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
+from trader.risk import inputs as risk_input_module
 from trader.risk.inputs import OperatingReader, RepositoryClock, RiskCollector
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import operating_reader as operating_module
+from trader.sys.service import runtime_inputs as runtime_input_module
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
     restore_durable_binance_clock_bundle,
@@ -133,6 +138,112 @@ def test_runtime_refuses_a_donated_reader_before_its_fact_getters(tmp_path: Path
             )
         assert called == []
         assert case.bundle.repository.financial_snapshot() == before
+
+
+def _forbidden_code(self: object) -> None:
+    del self
+    raise AssertionError("donated code must never execute")
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "instance_operating",
+        "instance_quality",
+        "instance_clock",
+        "class_operating",
+        "class_quality",
+        "class_hub_property",
+        "class_owned_property",
+        "class_clock",
+        "reader_code",
+        "clock_code",
+    ],
+)
+def test_native_reader_rejects_donated_methods_before_getters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
+) -> None:
+    called: list[str] = []
+
+    def donor(*_args: object, **_kwargs: object) -> None:
+        called.append(part)
+        pytest.fail("donated reader/clock/property must never execute")
+
+    with _actual_case(tmp_path) as case:
+        reader = NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
+        targets = {
+            "instance_operating": (reader, "operating", donor),
+            "instance_quality": (reader, "global_quality", donor),
+            "instance_clock": (reader._owned, "now_utc_ns", donor),
+            "class_operating": (NativeOperatingReader, "operating", donor),
+            "class_quality": (NativeOperatingReader, "global_quality", donor),
+            "class_hub_property": (NativeOperatingReader, "hub", property(donor)),
+            "class_owned_property": (NativeOperatingReader, "_owned", property(donor)),
+            "class_clock": (RepositoryClock, "now_utc_ns", donor),
+            "reader_code": (NativeOperatingReader.operating, "__code__", _forbidden_code.__code__),
+            "clock_code": (RepositoryClock.now_utc_ns, "__code__", _forbidden_code.__code__),
+        }
+        before = case.bundle.repository.financial_snapshot()
+        with monkeypatch.context() as patch:
+            target, name, value = targets[part]
+            patch.setattr(target, name, value, raising=False)
+            with pytest.raises(ValueError, match="NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED"):
+                RuntimeInputs(
+                    case.settings,
+                    case.store,
+                    case.bundle,
+                    case.source,
+                    case.hub,
+                    operating=reader,
+                )
+            assert called == []
+        assert case.bundle.repository.financial_snapshot() == before
+
+
+@pytest.mark.parametrize("part", ["reader", "clock"])
+def test_original_definition_is_checked_even_before_first_consumer_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
+) -> None:
+    called: list[str] = []
+
+    class Donated:
+        @property
+        def hub(self) -> object:
+            called.append(part)
+            pytest.fail("a replacement class is not a defining original")
+
+    with _actual_case(tmp_path) as case:
+        reader = NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
+        target, name = (
+            (operating_module, "NativeOperatingReader")
+            if part == "reader"
+            else (risk_input_module, "RepositoryClock")
+        )
+        alias = "_native_operating_consumer_probe"
+        assert alias not in sys.modules
+        with monkeypatch.context() as patch:
+            patch.setattr(target, name, Donated)
+            spec = importlib.util.spec_from_file_location(alias, runtime_input_module.__file__)
+            assert spec is not None
+            assert spec.loader is not None
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[alias] = module
+            try:
+                spec.loader.exec_module(module)
+                with pytest.raises(
+                    ValueError, match="NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED"
+                ):
+                    module.RuntimeInputs(
+                        case.settings,
+                        case.store,
+                        case.bundle,
+                        case.source,
+                        case.hub,
+                        operating=reader,
+                    )
+                assert called == []
+            finally:
+                del sys.modules[alias]
 
 
 @pytest.mark.parametrize("part", ["hub", "clock", "repository", "owned_repository", "owned_clock"])

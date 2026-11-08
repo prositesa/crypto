@@ -2173,3 +2173,16 @@ class RepositoryClock:
 # Original operations frozen at defining-module completion for native PAPER profile DATA.
 # No constructor, read, dispatch or authority is created by these references.
 _PAPER_PROFILE_INSTRUMENT = OwnedInstruments.instrument
+
+# Original decision-clock metadata, not a new clock or a permission producer.
+_NATIVE_REPOSITORY_CLOCK_CLASS = RepositoryClock
+_NATIVE_REPOSITORY_CLOCK_LAYOUT = tuple(
+    (base, tuple(vars(base).items())) for base in RepositoryClock.__mro__
+)
+_NATIVE_REPOSITORY_CLOCK_METHODS = tuple(
+    (name, method, method.__code__, method.__globals__)
+    for name, method in (
+        ("__init__", RepositoryClock.__init__),
+        ("now_utc_ns", RepositoryClock.now_utc_ns),
+    )
+)

@@ -57,6 +57,7 @@ from trader.store.repos.models import PositionRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
+    _SYSTEM_QUERY_INVENTORY_ORIGINAL,
     NativeAlgoChainCheckpoint,
     NativeAlgoCheckpoint,
     NativeAlgoChildStep,
@@ -89,11 +90,16 @@ from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.service.system_query import (
+    _NATIVE_SYSTEM_QUERY_ORIGINAL_METHODS,
+    _NATIVE_SYSTEM_QUERY_SNAPSHOTS,
+    NativeSystemQuery,
+)
 from trader.sys.venues.registry import RetainedAccountReader, VenueBundle, VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
-from trader_domain.exchange_models import MarginType, Side
+from trader_domain.exchange_models import MarginType, OrderKind, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
@@ -171,6 +177,7 @@ if TYPE_CHECKING:
 _NATIVE_REPORTED_POSITIONS_PENDING = NativeReportedPositions.pending
 
 _NATIVE_RECON_STORE_OPERATIONS = (
+    _SYSTEM_QUERY_INVENTORY_ORIGINAL,
     NativeReconRepository._check,
     NativeReconRepository._record_report_owned,
     NativeReconRepository._record_query_receptions_owned,
@@ -334,6 +341,26 @@ class _NativeLocalObservation:
     retained_account: object
 
 
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativeSystemQueryContext:
+    """Issued original Source custody; neither a record nor this DATA is a grant."""
+
+    source: NativeLocalStateSource
+    adapter: NativeSystemQuery
+    observation: _NativeLocalObservation
+    task: asyncio.Task[object]
+    local: ReconLocalState
+    read: ReadSet
+    verdicts: ReconVerdicts
+    selected: tuple[tuple[OrderRecord, OrderRecord, OrderEvidence], ...]
+    step: tuple[OrderRecord, OrderRecord, OrderEvidence]
+    record: DispatchRecord
+    desk: ProtectionDesk
+    cover: Cover
+    cover_image: bytes
+    clock_cut: _NativeClockCut
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class _NativeGuardBinding:
     """Actual consumed owners; metadata alone grants no restoration."""
@@ -375,6 +402,7 @@ class _NativeCapturedPass:
     chains: tuple[_NativeCapturedAlgoChain, ...] = ()
     absences: tuple[_NativePositionAbsence, ...] = ()
     closes: tuple[_NativeCloseContext, ...] = ()
+    system_queries: tuple[_NativeSystemQueryContext, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -571,6 +599,7 @@ class NativeLocalStateSource:
             ...,
         ] = ()
         self._execution: AsyncOmsRuntime | None = None
+        self._system_query: NativeSystemQuery | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
         self._jobs: RetainedJob[str | ReconLocalState] | None = None
@@ -597,6 +626,7 @@ class NativeLocalStateSource:
         self._issued_algo_children: WeakSet[_NativeCapturedAlgoChild] = WeakSet()
         self._issued_position_absences: WeakSet[_NativePositionAbsence] = WeakSet()
         self._issued_close_contexts: WeakSet[_NativeCloseContext] = WeakSet()
+        self._issued_system_queries: WeakSet[_NativeSystemQueryContext] = WeakSet()
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -667,7 +697,15 @@ class NativeLocalStateSource:
             if not native_method_matches(getattr(native, original.__name__), native, original):
                 raise NativeReconHeldError("RECON_NATIVE_REPOSITORY_OPERATION_CHANGED")
 
-    def _check(self) -> None:
+    def _check(self) -> None:  # noqa: C901, PLR0912 -- Preserve the original complete custody checks plus the additive frozen SYSTEM census.
+        for system_original in _SOURCE_SYSTEM_QUERY_OPERATIONS:
+            if vars(NativeLocalStateSource).get(
+                system_original.__name__
+            ) is not system_original or not native_method_matches(
+                getattr(self, system_original.__name__), self, system_original
+            ):
+                raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_SOURCE_OPERATION_CHANGED")
+        self._check_native_system_query()
         self._check_desks()
         if self._closed:
             raise NativeReconHeldError("RECON_NATIVE_SOURCE_CLOSED")
@@ -1027,6 +1065,7 @@ class NativeLocalStateSource:
         self._owned_desks = tuple(self._desks.items())
         self._desks_frozen = True
         if self._execution is not None:
+            self._system_query = NativeSystemQuery(self, self._execution)
             try:
                 self._guard_binding = self._capture_guard_binding()
             except NativeReconHeldError as error:
@@ -1620,7 +1659,12 @@ class NativeLocalStateSource:
         """Retain the actual native census and original plan/fill lineage off-loop."""
         self._check_first_cover_deadline(deadline)
         root, digest = self._repository._capture_published()
-        census = self._native._local_census_owned(self._book, self._venue, digest)
+        census = self._native._local_census_owned(
+            self._book,
+            self._venue,
+            digest,
+            system_journal=None if self._system_query is None else self._system_query._journal,
+        )
         associations = dict(census.associations)
         items: list[_NativeRestoredCover] = []
         unknown: list[NativeProtectionSnapshot] = []
@@ -1728,7 +1772,12 @@ class NativeLocalStateSource:
         self._financial_frame(root, digest)
         # A second actual census refuses an intervening Writer mutation during
         # original decision/fill verification; no database lock spans that I/O.
-        current_census = self._native._local_census_owned(self._book, self._venue, digest)
+        current_census = self._native._local_census_owned(
+            self._book,
+            self._venue,
+            digest,
+            system_journal=None if self._system_query is None else self._system_query._journal,
+        )
         observed = replace(
             current_census.inventory.ownership,
             observed_monotonic_ns=census.inventory.ownership.observed_monotonic_ns,
@@ -2320,7 +2369,7 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_ORIGINAL_NATIVE_CLOCK_CUT_REQUIRED")
         self._captured_clock_cut = sample
 
-    def _read_local_state(self, *, owned: bool) -> ReconLocalState:  # noqa: PLR0915 -- Preserve the original complete native read and consume actual bound cover projections.
+    def _read_local_state(self, *, owned: bool) -> ReconLocalState:  # noqa: C901, PLR0912, PLR0915 -- Keep the original complete census and add actual SYSTEM trade joins without moving old guards.
         self._check()  # Refuse sticky observer debt before waiting on its worker lock.
         with self._lock, self._repository._publication:
             self._check()
@@ -2332,7 +2381,12 @@ class NativeLocalStateSource:
             cover_algos: tuple[AlgoRecord, ...] = ()
             if owned:
                 census = self._native._local_census_owned(
-                    self._book, self._venue, self._repository._digest
+                    self._book,
+                    self._venue,
+                    self._repository._digest,
+                    system_journal=None
+                    if self._system_query is None
+                    else self._system_query._journal,
                 )
                 inventory, checkpoint = census.inventory, census.checkpoint
                 covers = census.covers
@@ -2354,6 +2408,10 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_FINANCIAL_PREDECESSOR_CHANGED")
             retained_checkpoint = checkpoint
             ownership = inventory.ownership
+            system_clients = set()
+            for record, order in inventory.system_orders:
+                self._native_system_order_cover(record, order)
+                system_clients.add(order.client_id)
             trades = tuple(row for row in ownership.trades if row.venue_id is self._venue)
             conditional = tuple(
                 row
@@ -2372,6 +2430,7 @@ class NativeLocalStateSource:
                         not in {
                             client for trade in cover_trades for client in trade.entry_client_ids
                         }
+                        and order.client_id not in system_clients
                         for order in inventory.orders
                     )
                 ):
@@ -2403,7 +2462,9 @@ class NativeLocalStateSource:
                 client for trade in checkpoint.trades for client in trade.entry_client_ids
             }
             if any(
-                order.cumulative_quantity > 0 and order.client_id not in covered_clients
+                order.cumulative_quantity > 0
+                and order.client_id not in covered_clients
+                and order.client_id not in system_clients
                 for order in inventory.orders
             ):
                 raise NativeReconHeldError("RECON_FILLED_TRADE_HISTORY_REQUIRED")
@@ -2544,8 +2605,14 @@ class NativeLocalStateSource:
         algo_evidence: list[
             tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
         ] = []
+        system_contexts: list[_NativeSystemQueryContext] = []
         orders = self._query_orders(
-            state, read, compared, observation.physical, algo_evidence=algo_evidence
+            state,
+            read,
+            compared,
+            observation.physical,
+            algo_evidence=algo_evidence,
+            system_contexts=system_contexts,
         )
         if tuple(item[1] for item in algo_evidence) != verdicts.algo_updates:
             raise NativeReconHeldError("RECON_ORIGINAL_ALGO_COMPARISON_CHANGED")
@@ -2609,7 +2676,9 @@ class NativeLocalStateSource:
             child_chains,
             absences,
             closes,
+            tuple(system_contexts),
         )
+        self._validate_native_system_query_captures(self._captured_pass)
 
     def _capture_native_close_contexts(
         self,
@@ -3230,6 +3299,188 @@ class NativeLocalStateSource:
             chains.append(_NativeCapturedAlgoChain(parent, child))
         return tuple(chains)
 
+    def _check_native_system_query(self) -> NativeSystemQuery | None:
+        """Authenticate original metadata before invoking any borrowed supplier."""
+        adapter = self._system_query
+        if adapter is not None and type(adapter) is not NativeSystemQuery:
+            raise NativeReconHeldError("RECON_SYSTEM_ACTUAL_ADAPTER_REQUIRED")
+        for name, original in _NATIVE_SYSTEM_QUERY_ORIGINAL_METHODS:
+            if vars(NativeSystemQuery).get(name) is not original:
+                raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_ADAPTER_CHANGED")
+            if adapter is not None and not native_method_matches(
+                getattr(adapter, name), adapter, original
+            ):
+                raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_ADAPTER_CHANGED")
+        descriptor = vars(NativeSystemQuery).get("snapshots")
+        if (
+            type(descriptor) is not property
+            or descriptor.fget is not _NATIVE_SYSTEM_QUERY_SNAPSHOTS
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_ADAPTER_CHANGED")
+        if adapter is None:
+            if self._jobs is not None and self._execution is not None:
+                raise NativeReconHeldError("RECON_SYSTEM_ACTUAL_ADAPTER_REQUIRED")
+            return None
+        if adapter._source is not self or adapter._execution is not self._execution:
+            raise NativeReconHeldError("RECON_SYSTEM_ACTUAL_ADAPTER_REQUIRED")
+        adapter._check()
+        return adapter
+
+    def _native_system_order_cover(
+        self, record: DispatchRecord, order: OrderRecord
+    ) -> tuple[ProtectionDesk, Cover]:
+        """Match a genuine reducing snapshot to its actual original trade owner."""
+        desk = self._desks.get(record.scope)
+        if (
+            desk is None
+            or record.key.purpose is DispatchPurpose.PRIMARY
+            or record.kind is not OrderKind.ORDER
+            or record.origin.value != "SYSTEM"
+            or not record.reduce_only
+            or record.quantity is None
+            or record.quantity <= 0
+            or record.side not in {Side.BUY, Side.SELL}
+            or record.trade_id is None
+            or record.tx2_boot_id != self._boot_id
+            or (record.scope.book, record.scope.venue_id) != (self._book, self._venue)
+            or (order.scope, order.key, order.family, order.client_id, order.quantity)
+            != (record.scope, record.instrument, record.family, record.client_id, record.quantity)
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_REDUCING_ORDER_REQUIRED")
+        self._check_desk(bound=True, desk=desk)
+        matches = tuple(cover for cover in desk.covers() if cover.trade.trade_id == record.trade_id)
+        if len(matches) != 1:
+            raise NativeReconHeldError("RECON_SYSTEM_UNIQUE_ORIGINAL_COVER_REQUIRED")
+        cover = matches[0]
+        trade = cover.trade
+        if (
+            (trade.scope, trade.key, trade.family)
+            != (record.scope, record.instrument, record.family)
+            or cover.binding.intent_id != record.key.intent_id
+            or record.side is trade.entry_side
+            or record.client_id in trade.entry_client_ids
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_TRADE_BINDING_CHANGED")
+        return desk, cover
+
+    def _validate_native_system_query_context(
+        self,
+        adapter: NativeSystemQuery,
+        context: object,
+        record: DispatchRecord,
+        selected: tuple[OrderRecord, OrderRecord, OrderEvidence],
+    ) -> None:
+        """Validate issued capture or physical custody without a worker Task fiction."""
+        self._check()
+        self._check_recon()
+        if (
+            type(context) is not _NativeSystemQueryContext
+            or context not in self._issued_system_queries
+            or context.source is not self
+            or context.adapter is not adapter
+            or adapter is not self._system_query
+            or record is not context.record
+            or selected is not context.step
+            or not any(step is selected for step in context.selected)
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+        observation, read = context.observation, context.read
+        physical = observation.physical
+        before, _after, _evidence = selected
+        if (
+            physical.source is not self
+            or context.task is not observation.task
+            or context.clock_cut.source is not self
+            or context.clock_cut.task is not context.task
+            or context.clock_cut.utc_ns != read.as_of_utc_ns
+            or (read.book, read.venue_id, read.boot_id) != (self._book, self._venue, self._boot_id)
+            or not any(
+                actual is record and original == before
+                for actual, original in physical.inventory.system_orders
+            )
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_LOCAL_CAUSE_CHANGED")
+        desk, cover = self._native_system_order_cover(record, before)
+        if (
+            desk is not context.desk
+            or cover is not context.cover
+            or _cover_bytes(cover) != context.cover_image
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_COVER_CHANGED")
+        lease = self._physical_pass
+        captured = (
+            lease.captured
+            if lease is not None and any(item is context for item in lease.captured.system_queries)
+            else self._captured_pass
+        )
+        if captured is None:
+            # Only the real capture loop can enter this phase. No worker calls
+            # current_task(), and a context cannot be minted from an equal DTO.
+            execution = self._execution
+            if execution is None or get_ident() != execution._loop_thread:
+                raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_CAPTURE_TASK_REQUIRED")
+            recon, task = self._recon, asyncio.current_task()
+            if (
+                task is not context.task
+                or recon is None
+                or recon._pass_task is not task
+                or recon._pass_capture is not self
+                or recon._position_receipt_read is not read
+                or recon._fill_receipt_read is not read
+                or self._physical_local is not physical
+                or self._local_observation is not observation
+                or self._captured_clock_cut is not context.clock_cut
+            ):
+                raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_CAPTURE_TASK_REQUIRED")
+        elif (
+            captured.observation is not observation
+            or captured.local is not context.local
+            or captured.read is not read
+            or captured.verdicts != context.verdicts
+            or captured.clock_cut is not context.clock_cut
+            or not any(item is context for item in captured.system_queries)
+            or tuple((item.before, item.after, item.evidence) for item in captured.orders)
+            != context.selected
+        ):
+            raise NativeReconHeldError("RECON_SYSTEM_CAPTURED_PASS_CHANGED")
+        self._financial_frame(physical.root, physical.financial_sha256)
+
+    def _validate_native_system_query_captures(self, captured: _NativeCapturedPass) -> None:
+        """All original selected SYSTEM steps remain joined before the first effect."""
+        expected = tuple(
+            item for item in captured.orders if item.key.purpose is not DispatchPurpose.PRIMARY
+        )
+        if len(expected) != len(captured.system_queries):
+            raise NativeReconHeldError("RECON_SYSTEM_COMPLETE_SELECTED_SET_REQUIRED")
+        for item, context in zip(expected, captured.system_queries, strict=True):
+            if (
+                item.key != context.record.key
+                or (item.before, item.after, item.evidence) != context.step
+            ):
+                raise NativeReconHeldError("RECON_SYSTEM_COMPLETE_SELECTED_SET_REQUIRED")
+            context.adapter.validate(context, context.record, context.step)
+            lease = self._physical_pass
+            if lease is not None and lease.captured is captured:
+                held = tuple(
+                    parent
+                    for parent in (*lease.algos, *lease.absence_guards)
+                    if parent.cover is context.cover and parent.desk is context.desk
+                )
+                if len(held) != 1:
+                    raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_HELD_COVER_REQUIRED")
+                parent = held[0]
+                identity = context.cover.trade.trade_id
+                if (
+                    parent.owner is not self
+                    or parent.task is not self._algo_completion
+                    or context.desk._native_recon_prepared.get(identity) is not parent
+                    or context.desk._covers.get(identity) is not context.cover
+                    or context.desk._locks.get(identity) is not parent.lock
+                    or not parent.lock.locked()
+                    or parent.before_image != context.cover_image
+                ):
+                    raise NativeReconHeldError("RECON_SYSTEM_ORIGINAL_HELD_COVER_CHANGED")
+
     def _query_orders(
         self,
         local: ReconLocalState,
@@ -3239,6 +3490,7 @@ class NativeLocalStateSource:
         *,
         algo_evidence: list[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]]
         | None = None,
+        system_contexts: list[_NativeSystemQueryContext] | None = None,
     ) -> tuple[ReconOrderData, ...]:
         """Bind the original selected evidence DATA to the already audited dispatch."""
         recon = self._recon
@@ -3261,7 +3513,9 @@ class NativeLocalStateSource:
             for row in physical.inventory.ownership.dispatches
         )
         updates: list[ReconOrderData] = []
-        for before, after, evidence in selected:
+        selected_tuple = tuple(selected)
+        for step in selected_tuple:
+            before, after, evidence = step
             if before not in physical.inventory.orders:
                 raise NativeReconHeldError("RECON_ORIGINAL_QUERY_ORDER_REQUIRED")
             candidates = tuple(
@@ -3274,8 +3528,46 @@ class NativeLocalStateSource:
             if len(candidates) != 1:
                 raise NativeReconHeldError("RECON_ORIGINAL_QUERY_DISPATCH_REQUIRED")
             record = candidates[0]
-            if record.key.purpose is not DispatchPurpose.PRIMARY or read.book is not RiskBook.LIVE:
+            if read.book is not RiskBook.LIVE:
                 raise NativeReconHeldError("RECON_NATIVE_QUERY_PURPOSE_PRODUCER_REQUIRED")
+            if record.key.purpose is not DispatchPurpose.PRIMARY:
+                adapter = self._check_native_system_query()
+                observation, clock_cut = self._local_observation, self._captured_clock_cut
+                originals = tuple(
+                    actual
+                    for actual, original in physical.inventory.system_orders
+                    if actual.body() == record.body() and original == before
+                )
+                if (
+                    adapter is None
+                    or observation is None
+                    or observation.physical is not physical
+                    or clock_cut is None
+                    or system_contexts is None
+                    or len(originals) != 1
+                ):
+                    raise NativeReconHeldError("RECON_SYSTEM_ACTUAL_CONTEXT_PRODUCER_REQUIRED")
+                record = originals[0]
+                desk, cover = self._native_system_order_cover(record, before)
+                context = _NativeSystemQueryContext(
+                    self,
+                    adapter,
+                    observation,
+                    observation.task,
+                    local,
+                    read,
+                    verdicts,
+                    selected_tuple,
+                    step,
+                    record,
+                    desk,
+                    cover,
+                    _cover_bytes(cover),
+                    clock_cut,
+                )
+                self._issued_system_queries.add(context)
+                adapter.validate(context, record, step)
+                system_contexts.append(context)
             updates.append(ReconOrderData(record.key, before, after, evidence))
         return tuple(updates)
 
@@ -3686,6 +3978,7 @@ class NativeLocalStateSource:
         self._check_recon()
         captured = value.captured
         physical = captured.observation.physical
+        self._validate_native_system_query_captures(captured)
         self._validate_native_position_absences(captured)
         self._check_native_close_preparations(value)
         self._financial_frame(physical.root, physical.financial_sha256)
@@ -3807,7 +4100,12 @@ class NativeLocalStateSource:
             self._validate_full_pass(lease, prepared)
             # These original census readers own read transactions. Run them in
             # this SAME Writer turn before BEGIN, never nested inside the FULL.
-            census = self._native._local_census_owned(self._book, self._venue, before)
+            census = self._native._local_census_owned(
+                self._book,
+                self._venue,
+                before,
+                system_journal=None if self._system_query is None else self._system_query._journal,
+            )
             current = census.inventory
             old = physical.inventory
             observed = replace(
@@ -4153,6 +4451,15 @@ class NativeLocalStateSource:
                 routes[identity] = context.desk, context.cover, []
             elif route[0] is not context.desk or route[1] is not context.cover:
                 raise NativeReconHeldError("RECON_CLOSE_UNIQUE_ORIGINAL_COVER_REQUIRED")
+        for system_context in lease.captured.system_queries:
+            identity = system_context.cover.trade.scope, system_context.cover.trade.trade_id
+            route = routes.get(identity)
+            if route is None:
+                # This original preparation is neutral lock/image custody.
+                # No absence fact, proof or row is derived from its name.
+                routes[identity] = system_context.desk, system_context.cover, []
+            elif route[0] is not system_context.desk or route[1] is not system_context.cover:
+                raise NativeReconHeldError("RECON_SYSTEM_UNIQUE_ORIGINAL_COVER_REQUIRED")
         prepared: list[
             _NativeReconAlgoPreparation
             | _NativeReconAlgoGroupPreparation
@@ -4221,6 +4528,7 @@ class NativeLocalStateSource:
             self._check_native_algo_selections(lease)
             self._validate_native_algo_children(lease)
             self._validate_native_position_absences(lease.captured)
+            self._validate_native_system_query_captures(lease.captured)
         except BaseException as failure:
             for close in reversed(closes):
                 close.desk._abort_native_recon_close(close)
@@ -5089,4 +5397,16 @@ _SOURCE_ORIGINAL_CHECK_CLOSE_PREPARATIONS = NativeLocalStateSource._check_native
 
 _SOURCE_ORIGINAL_REQUIRE_CLOSED_COVER_PROOF = (
     NativeLocalStateSource._require_native_closed_cover_proof
+)
+
+
+# Defining original Source issuer, required by the concrete SYSTEM adapter.
+_SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT = (
+    NativeLocalStateSource._validate_native_system_query_context
+)
+_SOURCE_SYSTEM_QUERY_OPERATIONS = (
+    NativeLocalStateSource._check_native_system_query,
+    NativeLocalStateSource._native_system_order_cover,
+    _SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT,
+    NativeLocalStateSource._validate_native_system_query_captures,
 )

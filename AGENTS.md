@@ -559,6 +559,12 @@ they stay where Claude Code keeps them and on claude.ai.
   Trace each native fixture transport response through its original parser container shape and
   verify the actual callback keyword before dispatch. A similar request name is not the same ABI;
   static/fixture preparation refusals are not product failures or native execution evidence.
+  A live selected transition runs once: prepare/write codecs validate exact bytes, types and
+  images; independent historical replay verifies the original reducer math. Trace each validator's
+  actual thread and preparation state: loop-Task checks cannot run on Writer or consume a
+  preparation not yet issued. A real COMMIT receipt cannot depend on later fallible SQL reads.
+  Import original method references from their defining module's captured tuple; capturing a
+  current class attribute at the consumer's first import is too late after class replacement.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

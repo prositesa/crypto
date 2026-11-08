@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_ownership_supplier import _absence_codec_data, ownership_rig
@@ -138,8 +139,29 @@ def test_original_absence_consumer_refuses_bypassed_count_before_any_effect(
                     as_of_utc_ns=captured,
                 )
                 head = AuditLog(writer, rig.clock).head()
-                with pytest.raises(RepositoryConflictError, match="OWNERSHIP_POSITION_ABSENCE_"):
-                    rig.intents.position_absence_pending(writer, proof)
+                changes = writer.query("SELECT total_changes()")
+                if malformed < 0:
+                    with pytest.raises(
+                        RepositoryConflictError,
+                        match=r"^OWNERSHIP_POSITION_ABSENCE_DATA_CHANGED$",
+                    ):
+                        rig.intents.position_absence_pending(writer, proof)
+                else:
+                    # Original proof hashing revalidates the strict row before
+                    # the primitive can reach its SQL effect or captured-cut guard.
+                    with pytest.raises(ValidationError) as refused:
+                        rig.intents.position_absence_pending(writer, proof)
+                    assert refused.value.title == "PositionRow"
+                    errors = refused.value.errors(include_url=False)
+                    code = "int_type" if type(malformed) is bool else "less_than_equal"
+                    assert [(error["loc"], error["type"]) for error in errors] == [
+                        (("ts_utc_ns",), code)
+                    ]
+                    assert type(errors[0]["input"]) is type(malformed)
+                    assert errors[0]["input"] == malformed
+                    if type(malformed) is not bool:
+                        assert errors[0]["ctx"] == {"le": MAX_SQL_INT}
+                assert writer.query("SELECT total_changes()") == changes
                 assert AuditLog(writer, rig.clock).head() == head
 
         owner.call(refuse, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

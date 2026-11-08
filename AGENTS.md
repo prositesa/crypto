@@ -408,6 +408,11 @@ they stay where Claude Code keeps them and on claude.ai.
   belongs to a different clock domain and cannot veto it. Preserve original Source authorization,
   closed proof equality and physical CAS, and enforce strict SQL Count type/range before effects;
   accepting a bounded DATA timestamp never grants pass, readiness or financial authority.
+  When the original closed row codec rejects malformed DATA before a later primitive guard,
+  assert that codec's exact model, field, error kind and input (including bound context), rather
+  than requiring the later guard's exception. Retain same-Writer mutation counts, audit head
+  and physical-row invariance; read-only FULL checks are not SQL mutations or authority.
+  Write intentional anchored pytest error patterns as raw strings before running Ruff.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

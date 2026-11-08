@@ -7,12 +7,22 @@ live.status and risk.status are served only from an actual AuthorityState and th
 native DurableRiskPublication of this same Store, when their owners pass them in.
 """
 
+import inspect
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
-from trader.admin.api.api import AdminApi, AdminPorts
+from trader.admin.api.api import (
+    AdminApi,
+    AdminApiError,
+    AdminPorts,
+    LimitsWriter,
+    ReconResolver,
+    RiskResumer,
+)
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState
 from trader.sys.service.admin_reads import IntegrityObserver, StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
@@ -22,16 +32,67 @@ from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.health_wire import CoreHealth
 
 
+def _async_method(port: object, name: str) -> bool:
+    return inspect.iscoroutinefunction(getattr(port, name, None))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AdminControls:
+    """The actual owners of the E17 effect verbs, passed in by their composition root.
+
+    Carrying them grants nothing: AdminApi keeps the peer matrix, the safe-box moves
+    (EDIT_ON_SAFE_BOX_PAGE), audit-first and EFFECT_BUDGET_NS. A None field keeps its verbs
+    UNAVAILABLE with no audit row. Nothing here builds a desk, resumer, limits writer,
+    reconciliation resolver or run id.
+    """
+
+    desk: ControlDesk | None = None
+    resumer: RiskResumer | None = None
+    limits: LimitsWriter | None = None
+    recon: ReconResolver | None = None
+    run_id: Callable[[], str] | None = None
+
+    def __post_init__(self) -> None:
+        if self.desk is not None and type(self.desk) is not ControlDesk:
+            raise AdminApiError("ADMIN_CONTROL_DESK_EXACT_REQUIRED")
+        if self.resumer is not None and not _async_method(self.resumer, "resume_human"):
+            raise AdminApiError("ADMIN_CONTROL_RESUMER_PORT_REQUIRED")
+        if self.limits is not None and not _async_method(self.limits, "set_limit"):
+            raise AdminApiError("ADMIN_CONTROL_LIMITS_PORT_REQUIRED")
+        if self.recon is not None and (
+            not callable(getattr(self.recon, "resolve", None))
+            or _async_method(self.recon, "resolve")
+        ):
+            # AdminApi calls recon.resolve synchronously.
+            raise AdminApiError("ADMIN_CONTROL_RECON_PORT_REQUIRED")
+        if self.run_id is not None and not callable(self.run_id):
+            raise AdminApiError("ADMIN_CONTROL_RUN_ID_CALLABLE_REQUIRED")
+
+
 def compose_admin(
     store: ExecutionStoreRuntime,
     *,
     authority: AuthorityState | None = None,
     publication: DurableRiskPublication | None = None,
     integrity: IntegrityObserver | None = None,
+    controls: AdminControls | None = None,
 ) -> AdminApi:
-    """Compose only after open_writer; no LVA/run id or effect port is fabricated."""
+    """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+
+    ``controls`` carries the actual effect owners; a desk must void the SAME AuthorityState
+    that live.status reads, so it needs ``authority`` and must have been built on it.
+    """
     if type(store) is not ExecutionStoreRuntime:
         raise ValueError("Admin composition needs the actual execution Store runtime")
+    if controls is not None and type(controls) is not AdminControls:
+        raise ValueError("Admin composition needs exact AdminControls")
+    if (
+        controls is not None
+        and controls.desk is not None
+        # Identity read of the desk's own AuthorityState; nothing is changed.
+        and (authority is None or controls.desk.authority is not authority)
+    ):
+        raise AdminApiError("ADMIN_DESK_AUTHORITY_MISMATCH")
     owner = store.core_writer
     risk = None if publication is None else NativeRiskReads(store, publication)
     return AdminApi(
@@ -44,11 +105,11 @@ def compose_admin(
                 integrity=integrity,
             ),
             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
-            desk=None,
-            resumer=None,
-            limits=None,
-            recon=None,
-            run_id=None,
+            desk=None if controls is None else controls.desk,
+            resumer=None if controls is None else controls.resumer,
+            limits=None if controls is None else controls.limits,
+            recon=None if controls is None else controls.recon,
+            run_id=None if controls is None else controls.run_id,
             safebox_keys=ceiling_bound_limit_keys(),
             mono_ns=store.clock.monotonic_ns,
         )

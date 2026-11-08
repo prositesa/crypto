@@ -14,7 +14,7 @@ from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.guard_wire import WriteRequest, decode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.venue_models import (
@@ -270,6 +270,7 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     """
     if type(record) is not DispatchRecord:
         raise DispatchBindingError("DISPATCH_NATIVE_DATA_REQUIRED")
+    original_record = record
     record = DispatchRecord.from_body(record.body())
     command = _bind(operation, row, proposed, record, writes, boot_id)
     started = _now(clock)
@@ -282,10 +283,22 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     deadline = min(deadline_ns, latest_sign)
     if started >= cutoff or deadline <= started:
         return _not_sent(record)
+    # This DATA shape selects a reference, never permission. The real journal
+    # authenticates its original Engine-issued identity/body before physical
+    # TX2; a direct or copied DATA record still cannot mint a native snapshot.
+    claim_record = (
+        original_record
+        if record.origin is GateOrigin.SYSTEM
+        and record.kind is JournalOrderKind.ORDER
+        and record.reduce_only
+        and record.quantity is not None
+        and record.quantity > 0
+        else record
+    )
     claimed = (
-        journal.claim_sent(record)
+        journal.claim_sent(claim_record)
         if claim_owner is None
-        else await claim_owner.claim_sent_async(record, deadline_ns=cutoff)
+        else await claim_owner.claim_sent_async(claim_record, deadline_ns=cutoff)
     )
     if type(claimed) is not bool:
         raise DispatchBindingError("DISPATCH_NATIVE_CLAIM_REFUSED")

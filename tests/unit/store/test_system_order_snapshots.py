@@ -7,6 +7,8 @@ exchange send or account/financial permission. No snapshot is retrofitted.
 from __future__ import annotations
 
 import asyncio
+import sys
+from contextlib import asynccontextmanager
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -31,8 +33,13 @@ from trader_domain.guard_wire import GateOrigin
 from trader_domain.venue_models import OrderRequest, OrderType
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
     from pathlib import Path
+    from types import CodeType
 
+    from tests.unit.execution.test_reservations_handoff import HandoffRig
+    from tests.unit.service.test_system_startup_recovery import _SystemActors
+    from trader.config.settings import Settings
     from trader.execution.engine import ExecEngine
     from trader.store.connection import WriterConnection
     from trader_domain.contract_family import ContractFamily
@@ -86,6 +93,70 @@ def system_record(engine: ExecEngine, index: int = 1) -> DispatchRecord:
     return record
 
 
+class _BeforeSystemHandoffError(Exception):
+    """Explicit test stop after genuine Engine TX1, before any adapter invocation."""
+
+
+@asynccontextmanager
+async def issued_system_actors(
+    settings: Settings, risk: HandoffRig, index: int = 1
+) -> AsyncIterator[tuple[_SystemActors, DispatchRecord]]:
+    """Observe original Engine issuance; never synthesize a receipt or register DATA."""
+    async with _native_system_actors(settings, risk) as actors:
+        engine = actors.engine
+        journal = engine._journal
+        assert type(journal) is DbJournal
+        snapshots = journal.system_orders()
+        assert type(snapshots) is SystemOrderSnapshots
+        request, family = system_request(engine, index)
+        code = type(engine)._system_handoff.__code__
+        task = asyncio.current_task()
+        assert task is not None
+        captured: list[DispatchRecord] = []
+
+        def stop(actual_code: CodeType, _offset: int) -> None:
+            assert actual_code is code
+            for entry in snapshots._issued.values():
+                record = entry.record()
+                if entry.task() is task and record is not None:
+                    captured.append(record)
+            assert len(captured) == 1
+            raise _BeforeSystemHandoffError
+
+        available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+        assert available
+        tool = available[0]
+        sys.monitoring.use_tool_id(tool, "system-origin-tx1-fixture")
+        try:
+            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, stop)
+            sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+            with pytest.raises(_BeforeSystemHandoffError):
+                await engine.submit_system(
+                    request,
+                    family=family,
+                    envelope=request.envelope,
+                    origin=GateOrigin.SYSTEM,
+                    trade_id="system-trade-" + str(index),
+                    safety_exit=True,
+                    deadline_ns=engine._clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+        finally:
+            sys.monitoring.set_local_events(tool, code, 0)
+            sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+            sys.monitoring.free_tool_id(tool)
+        assert sys.monitoring.get_tool(tool) is None
+        assert len(captured) == 1
+        assert actors.owner._users == {}
+        # Original service lifetime registration, same initiating Task/actor.
+        # The snapshot authority was issued only by the original Engine above.
+        actors.owner.enter_system(engine)
+        try:
+            yield actors, captured[0]
+        finally:
+            actors.owner.leave(engine)
+
+
 def test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation(
     tmp_path: Path,
 ) -> None:
@@ -93,20 +164,19 @@ def test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation(
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
-            async with _native_system_actors(settings, risk) as actors:
+            async with issued_system_actors(settings, risk) as (actors, record):
                 journal = actors.engine._journal
                 assert type(journal) is DbJournal
                 snapshots = journal.system_orders()
                 assert type(snapshots) is SystemOrderSnapshots
                 assert snapshots.machine is actors.records._machine
-                record = system_record(actors.engine)
-                await asyncio.to_thread(journal.reserve, record)
+                journal.reserve(record)
                 baseline = await asyncio.to_thread(
                     journal.owner.call, lambda writer: snapshots.current_pending(writer, record)
                 )
                 assert baseline.state is OrderState.CREATED
                 assert baseline.sent_mono_ns is baseline.sent_exchange_ms is None
-                assert await asyncio.to_thread(journal.claim_sent, record)
+                assert journal.claim_sent(record)
 
                 def inspect(writer: WriterConnection) -> None:
                     current = snapshots.current_pending(writer, record)
@@ -132,12 +202,11 @@ def test_system_original_o2_replays_without_claim_or_entry_release(tmp_path: Pat
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
-            async with _native_system_actors(settings, risk) as actors:
+            async with issued_system_actors(settings, risk, 2) as (actors, record):
                 journal = actors.engine._journal
                 assert type(journal) is DbJournal
-                record = system_record(actors.engine, 2)
-                await asyncio.to_thread(journal.reserve, record)
-                await asyncio.to_thread(journal.never_sent, record.key)
+                journal.reserve(record)
+                journal.never_sent(record.key)
                 snapshots = journal.system_orders()
                 assert snapshots is not None
                 current = await asyncio.to_thread(
@@ -146,7 +215,7 @@ def test_system_original_o2_replays_without_claim_or_entry_release(tmp_path: Pat
                 assert current.state is OrderState.REJECTED
                 assert current.sent_mono_ns is current.sent_exchange_ms is None
                 assert await asyncio.to_thread(journal.dispatch_state, record.key) == "NOT_SENT"
-                await asyncio.to_thread(journal.never_sent, record.key)
+                journal.never_sent(record.key)
 
         asyncio.run(scenario())
 

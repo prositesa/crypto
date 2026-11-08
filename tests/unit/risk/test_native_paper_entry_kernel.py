@@ -7,7 +7,12 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.unit.execution.test_journal_model import make_record
-from tests.unit.risk.test_paper_native_issuer import _native_decision_calculation_data
+from tests.unit.risk.support import TRADE_ID
+from tests.unit.risk.test_paper_native_issuer import (
+    _native_decision_calculation_data,
+    _paper_dispatch_record,
+)
+from tests.unit.risk.test_reservations import _reserved, _spec
 from trader.risk.memory_store import (
     Committed,
     DecisionReceipt,
@@ -178,3 +183,32 @@ def test_retained_entry_refuses_detached_dispatch_event_data(changed: str) -> No
         event = replace(event, event_id="e" * 64)
     with pytest.raises(InvalidCommit, match="dispatch/event binding changed"):
         prepare_native_paper_entry(before, known, record, event, source, parent=parent)
+
+
+def test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id() -> None:
+    # DATA only: exercise the unchanged original H1 callee, not an approved ADD
+    # or installed native ENTRY. Native position trade_ref ownership remains OPEN.
+    record = _paper_dispatch_record()
+    assert record.trade_id is None
+    assert record.client_id is not None
+    spec = _spec(trade_ref=TRADE_ID)
+    assert spec.original.book is record.scope.book
+    assert spec.original.key == record.instrument
+    ledger = _reserved(spec)
+    event = ReservationEvent(
+        ReservationEventKind.DISPATCH,
+        content_hash({"dispatch": record.body(), "reservation": spec.original.reservation_id}),
+        OrderBinding(record.scope.book, record.instrument, TRADE_ID, record.client_id),
+        None,
+        record.request_hash,
+    )
+    transition = _transition(ledger, _lifecycle(Dispatch(spec.original.reservation_id, event)))
+    assert transition.changed
+    assert not transition.duplicate
+    assert not transition.faults
+    assert transition.ledger.items[0].binding == event.binding
+    assert transition.ledger.items[0].spec.original.trade_ref == TRADE_ID
+    foreign = replace(event, binding=replace(event.binding, trade_ref=None))
+    with pytest.raises(InvalidCommit, match="lifecycle"):
+        _transition(ledger, _lifecycle(Dispatch(spec.original.reservation_id, foreign)))
+    assert ledger.items[0].binding is None

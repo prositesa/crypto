@@ -687,3 +687,9 @@ Store-issued FULL receipt independently of a canceled/expired observer. Retire
 only the same physically completed work; retain uncertain debt and never mint
 an operational actor from a structural DATA interface. Weak completion registry
 values must not strongly root their own keys through captured function globals.
+
+Original PRIMARY dispatch metadata may deliberately have trade_id=None while its
+H1 reservation/event retains an existing trade_ref. Validate record book/key/
+client/request/event hashes, and let the unchanged original H1 transition check
+trade_ref against the original reservation spec. Never invent record trade_id as
+an extra authority join or manufacture an approved ADD context to test that join.

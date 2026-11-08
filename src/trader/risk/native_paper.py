@@ -480,13 +480,8 @@ def prepare_native_paper_entry(
         raise InvalidCommit("native PAPER approved entry requires its exact dispatch fact")
     approval.verify()
     if (
-        (
-            event.binding.book,
-            event.binding.key,
-            event.binding.trade_ref,
-            event.binding.client_order_id,
-        )
-        != (record.scope.book, record.instrument, record.trade_id, record.client_id)
+        (event.binding.book, event.binding.key, event.binding.client_order_id)
+        != (record.scope.book, record.instrument, record.client_id)
         or event.evidence_sha256 != record.request_hash
         or event.event_id
         != content_hash({"dispatch": record.body(), "reservation": approval.reservation_id})

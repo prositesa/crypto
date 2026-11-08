@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
-from types import CodeType
+from types import CodeType, FunctionType
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -32,6 +32,7 @@ from tests.unit.service.test_native_paper_financial_source import (
 )
 from tests.unit.service.test_paper_runtime import _started
 from tests.unit.store.test_native_paper_flat_root import TrapSource
+from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
@@ -43,6 +44,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
+from trader.sys.service import paper_financial_source as owned_financial
 from trader.sys.service import paper_funding as owned_funding
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
@@ -50,7 +52,7 @@ from trader.sys.service.paper_financial_source import (
 )
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_source import _SourceFamily
 from trader_domain.paper_config import PaperConfigAvailability
@@ -311,6 +313,142 @@ def _note_original_funding_pair_failure() -> Iterator[None]:
         assert original.__code__ is code
 
 
+def _bootstrap_stage_originals() -> tuple[
+    dict[str, Callable[..., object]], dict[str, CodeType], dict[CodeType, str]
+]:
+    funding = dict(owned_funding._OWNER_METHODS)
+    functions: dict[str, Callable[..., object]] = {
+        "BOOTSTRAP": NativePaperFinancialSource.bootstrap,
+        "CORE_GENERATION": owned_financial._core_generation,
+        "HISTORY": PaperRepository.native_flat_history,
+        "REFRESH": funding["refresh"],
+        "CAPTURE": funding["capture"],
+        "VALIDATE": funding["validate"],
+        "GENESIS": PaperVenue._genesis,
+        "ENROLL": NativePaperFinancialSource.enroll,
+        "PREPARE_COMMIT": NativePaperFinancialSource.prepare_commit,
+        "BEFORE_FULL": NativePaperFinancialSource.before_full,
+        "AFTER_FULL": NativePaperFinancialSource.after_full,
+        "FINANCIAL_CAPTURE": NativePaperFinancialSource.capture,
+        "LATEST": NativePaperFinancialSource.latest,
+        "INSTALL": NativePaperFinancialSource.install,
+        "COMMIT": PaperRepository.commit,
+        "COMMIT_PENDING": PaperRepository._commit_pending,
+        "SYNC": PaperRepository._sync,
+        "DRAIN": _drain_original_peer,
+        "MARK_READ": _actual_native_mark,
+    }
+    codes = {name: cast("FunctionType", fn).__code__ for name, fn in functions.items()}
+    codes["DATA_HTTP_GATE"] = next(
+        value
+        for value in _gate_original_history.__code__.co_consts
+        if isinstance(value, CodeType) and value.co_name == "reply"
+    )
+    labels = {code: name for name, code in codes.items()}
+    assert len(labels) == len(codes)
+    return functions, codes, labels
+
+
+def _stage_return_scalars(name: str, value: object) -> dict[str, int]:
+    if name == "CAPTURE" and type(value) is owned_funding.NativePaperFundingCut:
+        return {"cut_mono_ns": value.mono_ns, "cut_utc_ns": value.utc_ns}
+    if name == "MARK_READ":
+        assert type(value) is tuple
+        assert len(value) == 2
+        assert type(value[1]) is int
+        return {"received_mono_ns": value[1]}
+    return {}
+
+
+@contextmanager
+def _note_original_bootstrap_stages(
+    clock: Clock, capsys: pytest.CaptureFixture[str]
+) -> Iterator[None]:
+    """Fixed-code timing only: no arguments, frame locals, replacements or new waits."""
+    functions, codes, labels = _bootstrap_stage_originals()
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    origin, loop_thread = clock.monotonic_ns(), threading.get_ident()
+    rows: list[dict[str, str | int]] = []
+    overflow = False
+    bootstrap_task: asyncio.Task[object] | None = None
+
+    def record(code: CodeType, kind: str) -> dict[str, str | int] | None:
+        nonlocal overflow
+        if len(rows) == 256:
+            overflow = True
+            return None
+        role = "worker"
+        if threading.get_ident() == loop_thread:
+            role = (
+                "bootstrap-task" if asyncio.current_task() is bootstrap_task else "other-loop-task"
+            )
+        row: dict[str, str | int] = {
+            "stage": labels[code],
+            "event": kind,
+            "elapsed_ns": clock.monotonic_ns() - origin,
+            "role": role,
+        }
+        rows.append(row)
+        return row
+
+    def entered(code: CodeType, _offset: int) -> None:
+        nonlocal bootstrap_task
+        if code is codes["BOOTSTRAP"]:
+            bootstrap_task = asyncio.current_task()
+            assert bootstrap_task is not None
+        record(code, "start")
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        row = record(code, "return")
+        if row is not None:
+            row.update(_stage_return_scalars(labels[code], value))
+
+    monitor.use_tool_id(tool, "original-bootstrap-fixed-stage-timing")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        for code in labels:
+            monitor.set_local_events(
+                tool,
+                code,
+                monitor.events.PY_START | monitor.events.PY_RETURN,
+            )
+        yield
+    finally:
+        for code in labels:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+        assert all(
+            cast("FunctionType", fn).__code__ is codes[name] for name, fn in functions.items()
+        )
+        document = {
+            "grade": "UNKNOWN_OVERFLOW" if overflow else "BOUNDED_TIMING_DIAGNOSTIC_ONLY",
+            "cap": 256,
+            "clock_origin_mono_ns": origin,
+            "observer_end_elapsed_ns": clock.monotonic_ns() - origin,
+            "probe_changes_schedule": False,
+            "observer_overhead": (
+                "fixed-code callbacks and clock reads; inclusive diagnostic, "
+                "not unprofiled performance"
+            ),
+            "original_code_sha256": {
+                name: sha256(code.co_code).hexdigest() for name, code in codes.items()
+            },
+            "events": rows,
+        }
+        # Preserve metrics even if the original case passes; no native/Gate grade is inferred.
+        with capsys.disabled():
+            print(  # noqa: T201 -- Required bounded scalar diagnostic in the official native raw log.
+                "GENESIS-STAGE-DIAGNOSTIC " + json.dumps(document, sort_keys=True), flush=True
+            )
+
+
 @contextmanager
 def _quiesce_peer_at_original_bootstrap(
     emitting: list[bool], started: threading.Event, response_gate: threading.Event
@@ -437,6 +575,7 @@ async def _start_with_original_peer_drain(
 def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
         exchange_peer.serve_rest(rig)
@@ -568,6 +707,7 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             )
                             with (
                                 original_gr1_order() as events,
+                                _note_original_bootstrap_stages(rig.clock, capsys),
                                 _note_original_funding_pair_failure(),
                                 _quiesce_peer_at_original_bootstrap(
                                     emitting, bootstrap_entered, response_gate

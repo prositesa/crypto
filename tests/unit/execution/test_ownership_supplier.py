@@ -1445,3 +1445,93 @@ def test_system_history_actions_require_original_writer_context(
                 assert actors.owner._system_unobserved == {}
 
         asyncio.run(scenario())
+
+
+def test_original_v2_system_query_has_complete_ownership_projection(tmp_path: Path) -> None:  # noqa: PLR0915 -- Keep genuine issuer, FULL, ownership projection and financial oracles in the same native lifetime.
+    """Actual original V2 QUERY/FULL, then the unchanged public ownership reader.
+
+    The selected query/fill inputs are declared DATA. The actual original
+    Engine issues the SYSTEM record, and original OMS/Writer/financial methods
+    publish it. This is native SQL consumer evidence, never a Source context,
+    Cover, native venue report, factory or LIVE permission.
+    """
+    from tests.unit.execution.test_system_query_publication import (  # noqa: PLC0415
+        SystemSqlReceiver,
+        prepare_system,
+    )
+    from tests.unit.service.test_system_startup_recovery import (  # noqa: PLC0415
+        _real_clock_risk,
+        _system_settings,
+    )
+    from tests.unit.store.test_system_order_snapshots import issued_system_actors  # noqa: PLC0415
+    from trader.store.journal_db import DbJournal  # noqa: PLC0415
+    from trader.store.repos.models import FillRow  # noqa: PLC0415
+
+    with _real_clock_risk(tmp_path / "risk") as risk:
+        settings = _system_settings(tmp_path / "settings")
+
+        async def scenario() -> None:
+            async with issued_system_actors(settings, risk) as (actors, record):
+                journal = actors.engine._journal
+                assert type(journal) is DbJournal
+                journal.reserve(record)
+                assert journal.claim_sent(record)
+                oms = actors.owner.native_composition()._oms
+                prepared, fill = await asyncio.to_thread(prepare_system, oms, record)
+                data = prepared.prepared.data
+                assert data.lifecycle == ()
+                assert data.ledger_before == data.ledger_after
+                before = risk.durable.repository.financial_snapshot()
+                receiver = SystemSqlReceiver(risk, oms, prepared)
+                await asyncio.to_thread(
+                    risk.durable.repository.commit_reconciliation,
+                    prepared.prepared,
+                    receiver.binding,
+                )
+                financial = risk.durable.repository._digest
+                actual = await asyncio.to_thread(
+                    risk.runtime.intents.ownership_snapshot, RiskBook.LIVE, financial
+                )
+                rows = tuple(row for row in actual.orders if row.client_id == record.client_id)
+                assert len(rows) == 1
+                row = rows[0]
+                assert row.state == OrderState.PARTIALLY_FILLED.value
+                assert row.cum_qty == fill.quantity
+                assert row.reduce_only
+                assert row.origin == GateOrigin.SYSTEM.value
+                assert row.reservation_id is None
+                assert record.side is not None
+                assert row.side == record.side.value
+                assert actual.publication.sha256 == financial
+                assert dict(actual.order_sequences)[row.client_id] > 0
+                assert risk.durable.repository.financial_snapshot() == before
+
+                def inspect(writer: WriterConnection) -> None:
+                    assert writer is journal.owner._writer
+                    assert journal.owner.audit_connection_is_owned(writer)
+                    audit = AuditLog(writer, journal.clock)
+                    audit.verify()
+                    stored = load_row(
+                        writer,
+                        FillRow,
+                        (
+                            fill.scope.venue_id.value,
+                            fill.key.segment.value,
+                            fill.key.symbol,
+                            fill.trade_id,
+                        ),
+                        journal.clock,
+                    )
+                    assert stored is not None
+                    assert stored.trade_ref == record.trade_id
+                    assert stored.side == row.side
+                    assert stored.qty == fill.quantity
+                    assert stored.realized_pnl == fill.realized_pnl
+                    assert stored.commission == fill.commission
+                    assert stored.commission_asset == fill.commission_asset
+
+                await asyncio.to_thread(
+                    journal.owner.call, inspect, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+
+        asyncio.run(scenario())

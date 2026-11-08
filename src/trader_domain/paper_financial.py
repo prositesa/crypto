@@ -50,6 +50,7 @@ from trader_domain.paper_cash import (
     PaperCashScalarUnavailableError as _CashScalarUnavailableError,
 )
 from trader_domain.paper_money import paper_decimal_text
+from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis, pristine_native_allocation
 from trader_domain.paper_ports import (
     PaperEngineRecord,
     PaperState,
@@ -158,7 +159,9 @@ class PaperFinancialPolicy(_Frozen):
     version: Literal[1]
     policy_id: Text
     pools: tuple[PaperPoolGenesis, ...] = Field(min_length=1)
-    instruments: tuple[PaperInstrumentGenesis, ...] = Field(min_length=1)
+    instruments: tuple[PaperInstrumentGenesis | NativeFlatInstrumentGenesis, ...] = Field(
+        min_length=1
+    )
     ceilings: CeilingView
     steps: PaperSteps
 
@@ -171,6 +174,9 @@ class PaperFinancialPolicy(_Frozen):
         if len(pool_keys) != len(self.pools) or len(keys) != len(self.instruments):
             raise FinancialError("PAPER_FINANCIAL_DUPLICATE_GENESIS")
         used = set()
+        native = [type(row) is NativeFlatInstrumentGenesis for row in self.instruments]
+        if any(native) and not all(native):
+            raise FinancialError("PAPER_NATIVE_FLAT_POLICY_CANNOT_MIX_FUNDED_ENGINES")
         for row in self.instruments:
             scope, profile = row.profile.capabilities.scope, row.profile
             if scope.book is not RiskBook.PAPER:
@@ -610,7 +616,11 @@ class _CutClock:
         return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(microseconds=self.now // 1000)
 
 
-def _core(record: PaperEngineRecord, genesis: PaperInstrumentGenesis, now: int) -> VenueCore:
+def _core(
+    record: PaperEngineRecord,
+    genesis: PaperInstrumentGenesis | NativeFlatInstrumentGenesis,
+    now: int,
+) -> VenueCore:
     snapshot = CoreSnapshot(
         record.profile,
         record.wallet,
@@ -627,6 +637,7 @@ def _core(record: PaperEngineRecord, genesis: PaperInstrumentGenesis, now: int) 
         record.funding_ids,
         record.serial,
         record.last_time_ns,
+        record.native_allocation,
     )
     clock: Clock = _CutClock(now)
     return VenueCore.restore_snapshot(
@@ -719,6 +730,18 @@ def _engines(
             genesis = declared.get(record.profile.key)
             if genesis is None:
                 raise FinancialError("PAPER_FINANCIAL_UNDECLARED_ENGINE")
+            if (type(genesis) is NativeFlatInstrumentGenesis) != (
+                record.native_allocation is not None
+            ):
+                raise FinancialError("PAPER_NATIVE_ALLOCATION_VARIANT_CHANGED")
+            if record.native_allocation is not None and (
+                record.native_allocation.selected_leverage is None
+                and any(
+                    row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+                    for row in record.orders
+                )
+            ):
+                raise FinancialError("PAPER_NATIVE_PENDING_REQUIRES_SELECTED_LEVERAGE")
             values = {
                 name: getattr(record.profile, name) for name in type(record.profile).model_fields
             }
@@ -1676,6 +1699,66 @@ def _venue_account(
     )
 
 
+def _native_pool_preflight(
+    policy: PaperFinancialPolicy,
+    previous: PaperFinancialCut | None,
+    transition: PaperTransition,
+    cores: dict[InstrumentKey, VenueCore],
+    ledgers: tuple[PaperPoolLedger, ...],
+) -> None:
+    """Refuse unfunded NEW native risk; never hide an incurred loss or funding.
+
+    The existing kernel remains the single cash calculation. Pending fees are
+    an admission buffer, not a second charge in that ledger. Reductions, market
+    observations and existing physical costs still reach their original cut.
+    """
+    if not all(
+        type(row) is NativeFlatInstrumentGenesis for row in policy.instruments
+    ) or transition.operation not in {"SUBMIT_ORDER", "SUBMIT_ALGO", "AMEND_ORDER"}:
+        return
+    old = (
+        {}
+        if previous is None
+        else {row.profile.key: row for state in previous.states for row in state.engines}
+    )
+    admission = False
+    for key, core in cores.items():
+        prior = old.get(key)
+        prior_orders = {} if prior is None else {row.order_id: row for row in prior.orders}
+        for row in core.orders.values():
+            earlier = prior_orders.get(row.order_id)
+            if (
+                not row.request.reduce_only
+                and row.status is not OrderStatus.REJECTED
+                and (row.fills or row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+                and (earlier is None or earlier.request != row.request)
+            ):
+                admission = True
+    if not admission:
+        return
+    for pool, ledger in zip(policy.pools, ledgers, strict=True):
+        fees: list[Fraction] = []
+        for core in cores.values():
+            if not _pool_for_core(pool, core):
+                continue
+            for row in core.orders.values():
+                if row.request.reduce_only or row.status not in {
+                    OrderStatus.NEW,
+                    OrderStatus.PARTIALLY_FILLED,
+                }:
+                    continue
+                remaining = _exact(Fraction(row.request.quantity) - Fraction(row.executed_quantity))
+                low, high = _pending_prices(core, row)
+                fees.append(
+                    Fraction(
+                        max(core.margin_value(remaining, low), core.margin_value(remaining, high))
+                    )
+                    * Fraction(max(Decimal(0), core.profile.maker_fee, core.profile.taker_fee))
+                )
+        if ledger.available_cash_terms.fraction() < sum(fees, Fraction(0)):
+            raise FinancialError("PAPER_NATIVE_NEW_ALLOCATION_AND_FEES_NOT_FUNDED")
+
+
 def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) -> None:
     if transition.operation != "GENESIS":
         return
@@ -1690,6 +1773,9 @@ def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) ->
         raise FinancialError("PAPER_FINANCIAL_GENESIS_CANNOT_IMPORT_EXECUTION_HISTORY")
     for row in transition.state.engines:
         original = declared[row.profile.key]
+        expected_native = (
+            pristine_native_allocation() if type(original) is NativeFlatInstrumentGenesis else None
+        )
         if (
             row.wallet != original.initial_wallet
             or row.collateral != original.isolated_collateral
@@ -1704,6 +1790,7 @@ def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) ->
             or row.funding_ids
             or row.budget
             or row.serial != 0
+            or row.native_allocation != expected_native
         ):
             raise FinancialError("PAPER_FINANCIAL_GENESIS_MUST_BE_ORIGINAL_FLAT_NATIVE_BASE")
 
@@ -1810,6 +1897,7 @@ def derive_financial(
     root = sha256(encode_transition(transition)).hexdigest()
     genesis = inputs.utc_ns if previous is None else previous.genesis_utc_ns
     ledgers = _ledger(policy, cores, inputs, root, genesis)
+    _native_pool_preflight(policy, previous, transition, cores, ledgers)
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     venues = tuple(
         _venue_account(v, policy, inputs, cores, ledgers, previous, (root, genesis))

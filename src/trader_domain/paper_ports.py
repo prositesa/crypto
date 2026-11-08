@@ -21,6 +21,7 @@ from trader_domain.contract_family import QuantityUnit
 from trader_domain.exchange_models import Side, WorkingType
 from trader_domain.exec_ids import DispatchKey, Ownership
 from trader_domain.paper_money import paper_decimal_text
+from trader_domain.paper_native_flat import NativePaperAllocation, absent_native_allocation
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.user_events import UserEvent
@@ -113,6 +114,9 @@ class PaperEngineRecord(_Facts):
     book_update_id: StrictInt | None
     mark_event_ms: StrictInt | None
     contract_event_ms: StrictInt | None
+    native_allocation: NativePaperAllocation | None = Field(
+        default=None, exclude_if=absent_native_allocation
+    )
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -138,6 +142,7 @@ class PaperEngineRecord(_Facts):
             self.funding_ids,
             self.serial,
             self.last_time_ns,
+            self.native_allocation,
         )
         return self
 

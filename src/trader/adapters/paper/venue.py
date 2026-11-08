@@ -32,6 +32,7 @@ from trader_domain.outcomes import (
     classify_read_outcome,
     classify_write_outcome,
 )
+from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.paper_ports import (
     PaperDelivery,
     PaperEngineRecord,
@@ -240,6 +241,7 @@ class PaperVenue:
                     wallet=capital[profile.key].wallet,
                     isolated_collateral=capital[profile.key].isolated_collateral,
                     leverage=capital[profile.key].leverage,
+                    native_flat_pool=type(capital[profile.key]) is NativeFlatCapital,
                 ),
                 book_update_id=None,
                 mark_event_ms=None,
@@ -386,6 +388,23 @@ class PaperVenue:
             price_match_raw=None,
         )
 
+    def _pool_event_wallet(self, core: VenueCore, cores: dict[InstrumentKey, VenueCore]) -> Decimal:
+        if core.native_allocation is None:
+            return _total(
+                c.wallet
+                for c in cores.values()
+                if c.profile.margin_asset == core.profile.margin_asset
+            )
+        capital = {row.key: row for row in self.settings.capital}
+        selected = [
+            c for c in cores.values() if c.profile.margin_asset == core.profile.margin_asset
+        ]
+        references = {capital[c.profile.key].wallet for c in selected}
+        if len(references) != 1 or any(c.native_allocation is None for c in selected):
+            raise ValueError("native pool event requires one genuine common accounting reference")
+        base = next(iter(references))
+        return _total([base, _total(c.wallet - base for c in selected)])
+
     def _account_event(
         self,
         core: VenueCore,
@@ -402,11 +421,7 @@ class PaperVenue:
             balances=(
                 AccountBalanceUpdate(
                     asset=core.profile.margin_asset,
-                    wallet_balance=_total(
-                        c.wallet
-                        for c in cores.values()
-                        if c.profile.margin_asset == core.profile.margin_asset
-                    ),
+                    wallet_balance=self._pool_event_wallet(core, cores),
                     cross_wallet_balance=None,
                     balance_change=change,
                 ),
@@ -1004,7 +1019,10 @@ class PaperVenue:
                 raise ValueError("leverage changes require a flat unencumbered explicit target")
             if request.leverage > core.profile.brackets.tiers[0].max_leverage:
                 raise ValueError("leverage exceeds configured bracket")
-            core.leverage = request.leverage
+            if core.native_allocation is None:
+                core.leverage = request.leverage
+            else:
+                core.select_native_leverage(request.leverage)
         elif request.margin_type is not MarginType.ISOLATED or request.leverage is not None:
             raise ValueError("only explicit implemented isolated model accepted")
         return self._config(ConfigKind.SYMBOL_CONFIG, core)
@@ -1038,7 +1056,11 @@ class PaperVenue:
             scope=self.scope,
             kind=kind,
             key=None if core is None else core.profile.key,
-            leverage=core.leverage
+            leverage=(
+                core.leverage
+                if core.native_allocation is None
+                else core.native_allocation.selected_leverage
+            )
             if core is not None and kind is ConfigKind.SYMBOL_CONFIG
             else None,
             margin_type=MarginType.ISOLATED if kind is ConfigKind.SYMBOL_CONFIG else None,

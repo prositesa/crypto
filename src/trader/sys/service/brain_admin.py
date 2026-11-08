@@ -1061,7 +1061,6 @@ class BrainAdmin:
             operations = self._account_operations
             if operations is None:
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-            runtime.revoke_account_controls(provider, account)
             pending = operations.prepare(native, entry)
             operations.publish(pending.operation_id)
         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:

@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 from contextlib import contextmanager
 from dataclasses import FrozenInstanceError, dataclass
 from typing import TYPE_CHECKING
@@ -27,7 +28,7 @@ from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service.test_brain_account_context import IdentityData
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Reuse actual-file DATA ownership profile; old fixture stays unchanged.
 from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
     BrainRuntime,
@@ -38,11 +39,20 @@ from trader.agent.brain.runtime import (
 )
 from trader.config.keys import PROVIDER_ENABLED_KEYS
 from trader.config.settings import build_settings
+from trader.sys.service import brain as brain_owner_source
 from trader.sys.service import brain_account_context as context
+from trader.sys.service import brain_account_operation as operation_source
+from trader.sys.service import brain_admin as admin_source
 from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord
+from trader_domain.brain_records import (
+    AccountOperationRecordV1,
+    AdminVerb,
+    BrainAdminRecord,
+    ProviderBookState,
+    ProviderStateRecord,
+)
 from trader_domain.brain_wire import (
     AccountStatusCheckV1,
     LinkVerb,
@@ -55,6 +65,9 @@ from trader_domain.clock import NS_PER_S, ManualClock
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+    from types import FrameType
+
+    from _typeshed import TraceFunction
 
 
 @pytest.fixture
@@ -891,3 +904,194 @@ def test_pending_intent_rechecks_real_file_and_current_domain_without_adoption(
         assert snapshot(value.path) == changed
         assert value.runtime._reports == {}
         assert value.runtime._canaries == set()
+
+
+def test_signout_retains_human_intent_before_actual_pending_status_retirement(
+    status_files: Path, tmp_path: Path
+) -> None:
+    """Real journal/files and original publication DATA, without terminal CLI proof."""
+    with rig(tmp_path, status_files, physical=True) as value:
+        value.verify()
+        assert value.runtime.pending_status(value.current, value.sid) is not None
+        reply = value.controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account))
+        native = published_operation(value.controller, reply)
+        owner = value.controller._account_operations
+        assert type(owner) is operation_source.AccountOperationOwner
+        pending = owner._pending[native.operation_id]
+        entries = value.journal.replay()
+        publication = next(
+            entry for entry in entries if entry.record_hash == native.publication_record_hash
+        )
+        human_index, intent_index = entries.index(pending.admin), entries.index(pending.intent)
+        publication_index = entries.index(publication)
+        assert intent_index == human_index + 1
+        state_entries = [
+            entry
+            for entry in entries[intent_index + 1 : publication_index]
+            if type(entry.record) is ProviderStateRecord
+            and entry.record.provider_id is P
+            and entry.record.account_id == value.account
+            and entry.record.state is ProviderBookState.SIGN_IN_NEEDED
+        ]
+        assert len(state_entries) == 1
+        assert not pending.revoked
+        assert pending.completion is None
+        assert pending.session is value.current
+        assert owner.current(native, "a" * 32).stage == "PUBLISHED"
+        sent = [
+            (session, frame)
+            for session, frame in value.runtime._outbox
+            if frame.verb is LinkVerb.SIGNOUT
+        ]
+        assert len(sent) == 1
+        assert sent[0][0] is value.current
+        assert sent[0][1].body is native
+        assert not value.path.exists()
+        assert not (value.root / "login" / f"{P.value}.json").exists()
+        assert value.sid not in value.runtime._status_pending
+        assert value.runtime._signins[value.sid].state is SignInState.CANCELLED
+        assert value.runtime.available
+
+
+def test_signout_status_unlink_failure_retains_unknown_without_run(
+    status_files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual cleanup uncertainty remains durable DATA, never operation completion."""
+    with rig(tmp_path, status_files, physical=True) as value:
+        value.verify()
+        original = snapshot(value.path)
+        status_intent = value.runtime.pending_status(value.current, value.sid)
+        assert status_intent is not None
+        before = value.journal.replay()
+
+        def fail_remove(_directories: object, _candidate: object) -> None:
+            raise OSError("synthetic owned status unlink failure")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(context, "_remove_status", fail_remove)
+            reply = value.controller.handle(
+                action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account)
+            )
+        assert type(reply) is aw.AdminRefusedV2
+        assert reply.code == "RUNNER_UNAVAILABLE"
+        appended = value.journal.replay()[len(before) :]
+        human = appended[0]
+        assert type(human.record) is BrainAdminRecord
+        assert human.record.actor == "HUMAN"
+        assert human.record.verb is AdminVerb.ACCOUNT_SIGNOUT
+        records = [entry for entry in appended if type(entry.record) is AccountOperationRecordV1]
+        assert len(records) == 2
+        intent, unknown = records
+        assert type(intent.record) is AccountOperationRecordV1
+        assert type(unknown.record) is AccountOperationRecordV1
+        assert [intent.record.stage, unknown.record.stage] == ["INTENT", "UNKNOWN"]
+        assert (
+            intent.record.admin_record_hash == unknown.record.admin_record_hash == human.record_hash
+        )
+        assert unknown.record.previous_operation_record_hash == intent.record_hash
+        assert intent.record.request is unknown.record.request is None
+        assert intent.record.result is unknown.record.result is None
+        owner = value.controller._account_operations
+        assert type(owner) is operation_source.AccountOperationOwner
+        assert owner._pending == {}
+        assert owner.contexts.read_operation_current(P, value.account) is None
+        assert not any(frame.verb is LinkVerb.SIGNOUT for _session, frame in value.runtime._outbox)
+        assert snapshot(value.path) == original
+        assert value.runtime._status_pending[value.sid][1] is status_intent
+        assert not (value.root / "login" / f"{P.value}.json").exists()
+        assert not value.runtime.available
+        with pytest.raises(RuntimeRefusedError, match="STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"):
+            value.runtime.check_context_retirement()
+
+
+def test_diagnostic_actual_signout_pending_refusal_origin(
+    status_files: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Observe the unchanged original public case; no producer/guard/receipt substitution."""
+    code_map = {
+        BrainAdmin.handle.__code__: "admin.handle",
+        BrainAdmin._action.__code__: "admin.action",
+        admin_source.SettingsFile.check.__code__: "settings.check",
+        operation_source.AccountOperationOwner.preflight.__code__: "operation.preflight",
+        operation_source.AccountOperationOwner.prepare.__code__: "operation.prepare",
+        operation_source.AccountOperationOwner.publish.__code__: "operation.publish",
+        operation_source._need.__code__: "operation.need",
+        BrainRuntime.revoke_account_controls.__code__: "runtime.revoke",
+        BrainRuntime._finish_signin.__code__: "runtime.finish_signin",
+        BrainRuntime._set_state.__code__: "runtime.set_state",
+        BrainRuntime.check_context_retirement.__code__: "runtime.context_retirement",
+        brain_owner_source._InstallationOwner.check.__code__: "installation.check",
+        context.AccountContextPublisher.read_operation_current.__code__: "context.current",
+    }
+    exception_classes = {
+        RuntimeRefusedError: "RuntimeRefusedError",
+        admin_source.SettingsRefusedError: "SettingsRefusedError",
+        JournalBrokenError: "JournalBrokenError",
+        FileNotFoundError: "FileNotFoundError",
+        PermissionError: "PermissionError",
+        OSError: "OSError",
+        ValueError: "ValueError",
+        TypeError: "TypeError",
+    }
+    events: list[dict[str, object]] = []
+    overflow = False
+    previous = sys.gettrace()
+    if previous is not None:
+        raise RuntimeError("DIAGNOSTIC_TRACE_ALREADY_ACTIVE")
+
+    def observe(frame: FrameType, event: str, interpreter_event: object) -> TraceFunction | None:
+        nonlocal overflow
+        label = code_map.get(frame.f_code)
+        if label is None:
+            return None
+        frame.f_trace_lines = False
+        frame.f_trace_opcodes = False
+        if label == "operation.need" and event != "exception":
+            # Retain this frame's exception callback without logging hot successes.
+            return observe
+        if event in {"call", "return", "exception"}:
+            if len(events) >= 512:
+                overflow = True
+            else:
+                row: dict[str, object] = {"phase": label, "event": event, "line": frame.f_lineno}
+                if event == "exception":
+                    # Only the interpreter's exception CLASS is observed. Never
+                    # inspect its instance/arguments/message or any frame locals.
+                    row["exception_class"] = (
+                        exception_classes.get(interpreter_event[0], "OTHER")
+                        if type(interpreter_event) is tuple and len(interpreter_event) == 3
+                        else "UNKNOWN"
+                    )
+                events.append(row)
+        return observe
+
+    try:
+        sys.settrace(observe)
+        test_actual_lifecycle_retires_only_its_pending_status_intent(
+            status_files, tmp_path, "signout"
+        )
+    finally:
+        sys.settrace(previous)
+        with capsys.disabled():
+            print(  # noqa: T201 -- Fixed source labels/error classes only; preserve the original failure.
+                "ACCOUNT-SIGNOUT-PHASE-OBSERVATION "
+                + json.dumps(
+                    {
+                        "format": "brain.account-signout.phase-observer.v1",
+                        "diagnostic_only": True,
+                        "phase_accepted": False,
+                        "overflow_unknown": overflow,
+                        "fixed_code_map": {
+                            label: {
+                                "first_line": code.co_firstlineno,
+                                "bytecode_sha256": hashlib.sha256(code.co_code).hexdigest(),
+                            }
+                            for code, label in code_map.items()
+                        },
+                        "events": events,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )

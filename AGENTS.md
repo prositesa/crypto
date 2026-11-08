@@ -444,6 +444,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (47) A test isolating a downstream policy supplies newly mandatory upstream metadata explicitly and
   proves the intended subject is reached. Synthetic role/account fixture input stays DATA, with its own
   retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
+  When a composite DATA fixture changes book or scope, rebuild its paired scoped facts through the
+  original closed validators too. A new LIVE label on synthetic facts never promotes them to native evidence.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
@@ -461,9 +463,66 @@ they stay where Claude Code keeps them and on claude.ai.
   frozen, sha256-pinned copy of that base's input, never against a source path that later work keeps changing.
   (53) A test that pins a whole table imports it in any form, including `from package import module`; the
   affected-test graph (pregate) resolves every import form, so a changed table file always selects its pins.
+  (54) A 64-hex literal beside a path is not always that file's sha256 (exec_static pins an AST digest). Judge a
+  pin as stale only when its merge-base form equalled the file's merge-base sha256; leave other digests to their
+  own test. Keep a positive control: a real whole-file pin must still go RED after the file changes.
+  (55) A PR body or HANDOFF line copies the gate's verdict word and every count from its receipt: RED with
+  "N passed, M failed" and the failed ids, never the pass count alone. Re-read the receipt before writing.
   (50) Track secret-free IMAGE defaults as explicit example/template source, not under the private
   runtime-config basename. Keep the installed runtime path and bytes unchanged when fixing snapshot
   omission; preserve original secret filters and historical source-report schemas instead of allowlisting.
+  (56) Native SYSTEM recovery journal operations use the existing retained worker and original registered
+  actor, scope and journal. Freeze original bound primitive functions at genuine binding and revalidate
+  their custody before use. A missing/None observation, timeout or cancellation never proves physical
+  never-sent completion: retain the actual operation and unobserved outcome until real callback retirement.
+  (57) When replay joins two durable facts to one physical FULL, compare their exact authenticated
+  subsequent marker sequences. Equal pass hashes and financial roots can recur across distinct
+  transactions; they never prove one interval. Keep an actual same-FULL positive beside the separate-FULL
+  causal refusal, with every original audit, owner and outbox check unchanged.
+  (58) Optional enrichment cannot revoke independently authenticated primary DATA. Native operation
+  variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
+  variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
+  explicit; separate production-default deadline failures from those functional results.
+  (59) A native binding fence compares each bound operation with the original function captured from
+  its defining module before caller construction. Comparing it with the current class attribute lets
+  class replacement change both sides. Freeze every operand in that same closed binding census, preserve
+  the existing owner and check order, and test the healthy binding plus each affected replacement without
+  executing the donated callback.
+  (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
+  frequently called assertion helper, collect its exceptions only and retain the trace callback so
+  later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
+  guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
+  that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  (61) When durable admission requires the HUMAN record to be the current journal tip, validate
+  and retain its INTENT before local cleanup can append state. Retire previous operations before
+  registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+  exact HUMAN/INTENT lineage and UNKNOWN handling on real cleanup failure; never relax the tip
+  check or infer physical completion from publication.
+  (62) When a real producer adds an audited action, integrate its consumer with the complete original
+  causal protocol, not an action-name allowlist. Trace the actual closed payloads, predecessor and
+  immutable fields, genuine Writer/audit owner, physical rows and conditional outboxes. Qualify multiple
+  fresh fills, a zero-new-fill nonterminal update and terminal outcomes with the original producer;
+  preserve existing action calls and reject missing or donated context before granting authority.
+  Media-fault fixtures first prove the original append-only trigger refuses the mutation; use the
+  existing test-only corruption pattern and restore its exact captured definition before observing
+  the consumer. A trigger/setup refusal is not evidence that the intended consumer rejected damage.
+  Read the original producer's value codec before comparing payloads: object-only wrappers reject
+  scalar quantities and effect lists. Serialize each actual dataclass effect through its original
+  closed field expression; preserving an object wrapper or traversing an unsupported dataclass is
+  not a valid shape correction.
+  Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
+  a display/member name can differ from its persisted value and make a healthy assertion fail or a
+  corruption fixture select zero rows. Qualify every such new predicate before native execution.
+
+  Retained measured fixture lessons from the reviewed dependency (formerly branch15-17):
+  Concurrency fixture observations must not call a getter taking the lock deliberately held by the barrier.
+  Observe actual nonblocking metadata or the real RAM fields under their short RAM-only lock, then retain the final
+  public-getter oracles after physical completion. A blocked observation is a fixture contract fault, not source proof.
+  A native fixture includes its constructor's durable rows, such as SQLITE_STARTUP_GRADE. Capture the actual
+  pre-operation head and assert the exact new rows and delta; never assume a fresh database starts at audit zero
+  or repair an oracle by changing an unexplained absolute count.
+  Read the called helper's exact input grammar before executing a new fixture. An exact action or row ID is
+  not automatically a valid query prefix; use the actual owned exact-row API and never relax product validation.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

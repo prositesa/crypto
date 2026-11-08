@@ -9,7 +9,7 @@ import pytest
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.discussion_builders import PACK_REF
 from tests.unit.brain.pack_builders import CYCLE
-from tests.unit.brain.test_budget import P, enabled, policy
+from tests.unit.brain.test_budget import P, policy
 from tests.unit.brain.test_runtime import TREE, Channel, hello
 from tests.unit.brain.test_wire import call_request
 from tests.unit.service import brain_status_fixture as status_data
@@ -198,8 +198,9 @@ def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = BrainRuntime(
                 journal,
                 clock,
@@ -248,8 +249,9 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = BrainRuntime(
                 journal,
                 clock,

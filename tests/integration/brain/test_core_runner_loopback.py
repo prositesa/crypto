@@ -142,8 +142,8 @@ async def core(tmp_path: Path, *, status_root: Path | None = None) -> AsyncItera
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
         # Synthetic HUMAN history and release pin of the unit owners; no provider exists.
-        enabled(journal, clock)
         if status_root is None:
+            enabled(journal, clock)
             activation(journal, clock)
         runtime = owner(journal, clock)
         async with AsyncExitStack() as entered:

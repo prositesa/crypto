@@ -883,12 +883,33 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
                 )
                 assert type(reply) is aw.AdminStateV2
                 assert reply.state == "APPLIED"
+                assert P not in runtime.settings.enabled
+                assert (P, account) not in runtime._status_completed
+                assert reply.settings_sha256 == files.current_digest
+                after_disable = journal.replay()
+                disabled = [
+                    entry.record
+                    for entry in after_disable
+                    if type(entry.record) is BrainAdminRecord
+                    and entry.record.verb is AdminVerb.PROVIDER_DISABLE
+                ]
+                assert len(disabled) == 1
+                assert disabled[0].actor == "HUMAN"
+                assert disabled[0].provider_id is P
+                assert disabled[0].before_sha256 != disabled[0].after_sha256
+                assert disabled[0].after_sha256 == files.current_digest
+                before_refusal = runtime.budget.view(P)
                 refused = runtime.submit(probe(clock, 1, account))
-                with pytest.raises(RuntimeRefusedError, match="DISABLED"):
+                # Real disable retires STATUS; this current guard precedes the
+                # downstream disabled-state guard. No STATUS proof is restored.
+                with pytest.raises(RuntimeRefusedError) as raised:
                     async with asyncio.timeout(2):
                         await refused
+                assert raised.value.code == "SIGNED_IN_CONTEXT_REQUIRED"
                 assert channel.sent.empty()
                 assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P) == before_refusal
+                assert journal.replay() == after_disable
                 assert not runtime._canaries
             finally:
                 await runtime.close()

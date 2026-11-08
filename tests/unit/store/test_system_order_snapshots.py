@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -33,7 +33,7 @@ from trader_domain.guard_wire import GateOrigin
 from trader_domain.venue_models import OrderRequest, OrderType
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Iterator
     from pathlib import Path
     from types import CodeType
 
@@ -91,6 +91,14 @@ def system_record(engine: ExecEngine, index: int = 1) -> DispatchRecord:
     )
     assert record is not None
     return record
+
+
+@contextmanager
+def system_risk(directory: Path) -> Iterator[HandoffRig]:
+    """Explicit fixture path preparation; the original Store constructor is unchanged."""
+    directory.mkdir(mode=0o700)
+    with _real_clock_risk(directory) as risk:
+        yield risk
 
 
 class _BeforeSystemHandoffError(Exception):
@@ -160,7 +168,7 @@ async def issued_system_actors(
 def test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation(
     tmp_path: Path,
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -198,7 +206,7 @@ def test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation(
 
 
 def test_system_original_o2_replays_without_claim_or_entry_release(tmp_path: Path) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -221,7 +229,7 @@ def test_system_original_o2_replays_without_claim_or_entry_release(tmp_path: Pat
 
 
 def test_system_legacy_dispatch_without_original_snapshot_stays_held(tmp_path: Path) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:

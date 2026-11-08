@@ -18,10 +18,9 @@ from pydantic import TypeAdapter
 from tests.unit.execution import oms_normal_inputs
 from tests.unit.recon import test_compare as query_cases
 from tests.unit.service.test_system_startup_recovery import (
-    _real_clock_risk,
     _system_settings,
 )
-from tests.unit.store.test_system_order_snapshots import issued_system_actors
+from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_risk
 from trader.execution.oms import OMS, NativeReconPreparation, OmsConflictError
 from trader.risk.durable_repository import _issue_native_recon_store
 from trader.store.journal_db import DbJournal
@@ -169,7 +168,7 @@ class SystemSqlReceiver:
 def test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full(
     tmp_path: Path, fail: bool
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -240,7 +239,7 @@ def test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full(
 def test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect(
     tmp_path: Path, defect: str
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:

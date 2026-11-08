@@ -12,13 +12,13 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_system_startup_recovery import (
     _native_system_actors,
-    _real_clock_risk,
     _system_settings,
 )
 from tests.unit.store.test_system_order_snapshots import (
     issued_system_actors,
     system_record,
     system_request,
+    system_risk,
 )
 from trader.execution.engine import ExecEngine, ExecEngineError, _check_system_origin_engine
 from trader.store.audit_db import AuditLog
@@ -53,7 +53,7 @@ def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
     tmp_path: Path,
 ) -> None:
     """Closed keyless face grants no send; original Engine/journal really claim the record."""
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -108,7 +108,7 @@ def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
 def test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -158,7 +158,7 @@ def test_actual_system_journal_rejects_replaced_snapshot_operation_without_effec
 def test_direct_system_record_data_cannot_issue_native_engine_snapshot(
     tmp_path: Path, *, copied: bool
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -193,7 +193,7 @@ def test_direct_system_record_data_cannot_issue_native_engine_snapshot(
 def test_original_system_engine_refuses_another_real_actor_emitter_before_tx1(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -238,7 +238,7 @@ def test_original_system_engine_refuses_another_real_actor_emitter_before_tx1(
 def test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task(
     tmp_path: Path,
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -275,7 +275,7 @@ def test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task(
 
 
 def test_copy_of_actual_engine_record_does_not_advance_native_snapshot(tmp_path: Path) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -311,7 +311,7 @@ def test_engine_issued_physical_system_work_survives_same_task_observer_cancella
     tmp_path: Path,
 ) -> None:
     """Actual Writer/FULL loan, no adapter bytes or caller-created receipt."""
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -366,7 +366,7 @@ def test_engine_issued_physical_system_work_survives_same_task_observer_cancella
 def test_actual_system_method_census_refuses_property_before_getter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -430,7 +430,7 @@ def test_actual_system_method_census_refuses_property_before_getter(
 def test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -466,7 +466,7 @@ def test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue(
 def test_actual_recovery_method_census_refuses_property_before_getter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -504,7 +504,7 @@ def test_actual_recovery_method_census_refuses_property_before_getter(
 
 
 def test_native_system_query_has_no_source_shaped_fallback(tmp_path: Path) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -526,7 +526,7 @@ def test_native_system_query_has_no_source_shaped_fallback(tmp_path: Path) -> No
 def test_actual_native_source_requires_its_defining_original_system_context_issuer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    with system_risk(tmp_path / "risk") as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -562,8 +562,8 @@ def test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_in
     tmp_path: Path,
 ) -> None:
     with (
-        _real_clock_risk(tmp_path / "first") as first,
-        _real_clock_risk(tmp_path / "second") as second,
+        system_risk(tmp_path / "first") as first,
+        system_risk(tmp_path / "second") as second,
     ):
         first_settings = _system_settings(tmp_path / "first-settings")
         second_settings = _system_settings(tmp_path / "second-settings")

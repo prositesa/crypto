@@ -3,12 +3,14 @@
 from decimal import Decimal
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.paper import Intents, order, profile
 from tests.unit.paper.test_financial_root import FinancialInputs, second_profile
 from tests.unit.risk.test_ceilings import _ceiling, _steps
 from tests.unit.sim import NOW, frame
 from trader.adapters.paper.state import capture_engine
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.paper_financial import (
     FinancialError,
@@ -27,6 +29,7 @@ from trader_domain.paper_ports import (
     encode_state,
     native_facts,
 )
+from trader_domain.risk_records import plain_object
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import VenueId
@@ -155,18 +158,32 @@ def test_legacy_state_wire_omits_native_fields_and_native_genesis_cannot_use_it(
 def test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes() -> None:
     first = profile()
     native = flat_policy((first, second_profile(first)))
-    values = {name: getattr(native, name) for name in type(native).model_fields}
-    values["instruments"] = (
-        native.instruments[0],
-        PaperInstrumentGenesis(
-            profile=native.instruments[1].profile,
-            initial_wallet=D(10000),
-            isolated_collateral=D(20),
-            leverage=10,
-        ),
+    original = encode_financial(native)
+    values = plain_object(loads_strict(original))
+    roundtripped = PaperFinancialPolicy.model_validate_json(canonical_bytes(values), strict=True)
+    assert roundtripped == native
+    assert encode_financial(roundtripped) == original
+    legacy = PaperInstrumentGenesis(
+        profile=native.instruments[1].profile,
+        initial_wallet=D(10000),
+        isolated_collateral=D(20),
+        leverage=10,
     )
-    with pytest.raises(FinancialError, match="CANNOT_MIX_FUNDED"):
-        PaperFinancialPolicy.model_validate(values, strict=True)
+    instruments = values["instruments"]
+    assert isinstance(instruments, list)
+    assert len(instruments) == 2
+    instruments[1] = plain_object(
+        loads_strict(legacy.model_dump_json(warnings="error").encode("utf-8"))
+    )
+    with pytest.raises(ValidationError) as failure:
+        PaperFinancialPolicy.model_validate_json(canonical_bytes(values), strict=True)
+    errors = failure.value.errors(include_url=False, include_input=False)
+    assert len(errors) == 1
+    assert errors[0]["loc"] == ()
+    assert errors[0]["type"] == "value_error"
+    cause = errors[0]["ctx"]["error"]
+    assert type(cause) is FinancialError
+    assert str(cause) == "PAPER_NATIVE_FLAT_POLICY_CANNOT_MIX_FUNDED_ENGINES"
 
 
 @pytest.mark.parametrize("filled", [False, True])

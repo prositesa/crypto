@@ -570,6 +570,10 @@ they stay where Claude Code keeps them and on claude.ai.
   checks each contained PR and its row (gh state MERGED, head an ancestor of main, no remaining step in the row or
   in a newer Now line) and rewrites a partly covered row to state only what remains. A train merger does this for
   every contained PR, not only its own row. A merged PR alone never makes a row finished.
+  (69) A receipt run's worktree is frozen until its terminal: no commit, edit, checkout or mutation probe in it
+  while the run is active, because the receipt proves source identity only when head, tree and index match
+  before and after. Make follow-up commits and probes in another worktree, then rerun only the changed scope on
+  the new head. A run whose identity is unproven is UNQUALIFIED even when every test passed.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -136,3 +136,10 @@ class NativeConfigurationRepository:
             return ConfigurationCapture(
                 self.owner, self.clock, head, before, schema, tuple(documents)
             )
+
+
+# Original operations frozen at defining-module completion for native PAPER profile DATA.
+# No constructor, read, dispatch or authority is created by these references.
+_PAPER_PROFILE_REPOSITORY_INIT = NativeConfigurationRepository.__init__
+_PAPER_PROFILE_CAPTURE = NativeConfigurationRepository.capture
+_PAPER_PROFILE_CAPTURE_ROWS = NativeConfigurationRepository._capture  # noqa: SLF001 -- Defining-module original.

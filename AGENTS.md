@@ -494,6 +494,7 @@ they stay where Claude Code keeps them and on claude.ai.
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  Consumer import is not the defining boundary: import a reference already frozen by the defining module. A replacement made before the first consumer import must not authenticate itself on both sides. Inventory every newly consumed closed call, reuse existing original censuses, and freeze only missing originals at their defining completion; test actual owners, no donated callback, and healthy access after restoration.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
@@ -557,6 +558,11 @@ they stay where Claude Code keeps them and on claude.ai.
   explicit profile with complete native facts, retain old wire bytes when those new facts are
   absent, and reject unsupported/partial observations instead of inventing a step or bound.
   Qualify the producer and its actual matching consumer; host-only logic is not native acceptance.
+  (66) Before asking for a product decision or reporting a user-dependent blocker, qualify the
+  existing answers, precedence and delegated defaults against the original producer contract.
+  Missing composition code is implementation debt, not a new user decision. Never require a new
+  manual setup or real deposit for PAPER when existing policy already delegates its configuration;
+  preserve approved limits, actual market facts and separate LIVE authorization.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

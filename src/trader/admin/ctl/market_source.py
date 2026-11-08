@@ -2712,3 +2712,8 @@ def _nq_checked_lease(
 
 
 _NQ_LEASE = _nq_checked_lease
+
+
+# Original operations frozen at defining-module completion for native PAPER profile DATA.
+# No constructor, read, dispatch or authority is created by these references.
+_PAPER_PROFILE_CHECK_RISK_CLIENT = BinanceMarketSource._check_risk_client  # noqa: SLF001 -- Defining-module original.

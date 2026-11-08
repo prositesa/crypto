@@ -440,3 +440,10 @@ class ExecutionStoreRuntime:
                         self._paper = self._core = None
                         self._store = None
                         self._generation = None
+
+
+# Original operations frozen at defining-module completion for native PAPER profile DATA.
+# No constructor, read, dispatch or authority is created by these references.
+_PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
+_PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
+_PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration

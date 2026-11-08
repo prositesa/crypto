@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from decimal import Context, Decimal, localcontext
-from types import MappingProxyType
+from types import CodeType, FunctionType, MappingProxyType
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary, WeakSet
 
@@ -42,6 +42,9 @@ from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
+    _NATIVE_REPOSITORY_CLOCK_CLASS,
+    _NATIVE_REPOSITORY_CLOCK_LAYOUT,
+    _NATIVE_REPOSITORY_CLOCK_METHODS,
     GuardSources,
     OperatingReader,
     OwnedInstruments,
@@ -58,6 +61,12 @@ from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
+from trader.sys.service.operating_reader import (
+    _NATIVE_OPERATING_CLASS,
+    _NATIVE_OPERATING_LAYOUT,
+    _NATIVE_OPERATING_METHODS,
+    NativeOperatingReader,
+)
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
@@ -141,6 +150,73 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
+
+
+def _check_operating_definition(
+    current: type,
+    original: type,
+    layout: tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
+    methods: tuple[tuple[str, object, CodeType, dict[str, object]], ...],
+) -> frozenset[str]:
+    if current is not original:
+        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+    mro = type.__getattribute__(original, "__mro__")
+    if len(mro) != len(layout) or any(a is not b[0] for a, b in zip(mro, layout, strict=True)):
+        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+    names: set[str] = set()
+    for base, members in layout:
+        namespace = vars(base)
+        if len(namespace) != len(members) or any(
+            namespace.get(name) is not value for name, value in members
+        ):
+            raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+        names.update(namespace)
+    if any(
+        type(method) is not FunctionType
+        or method.__code__ is not code
+        or method.__globals__ is not globals_
+        for _, method, code, globals_ in methods
+    ):
+        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+    return frozenset(names)
+
+
+def _check_native_operating_reader(
+    reader: OperatingReader | None, hub: MarketHub, clock: Clock, repository: object
+) -> None:
+    if reader is None:
+        return
+    reader_names = _check_operating_definition(
+        NativeOperatingReader,
+        _NATIVE_OPERATING_CLASS,
+        _NATIVE_OPERATING_LAYOUT,
+        _NATIVE_OPERATING_METHODS,
+    )
+    clock_names = _check_operating_definition(
+        RepositoryClock,
+        _NATIVE_REPOSITORY_CLOCK_CLASS,
+        _NATIVE_REPOSITORY_CLOCK_LAYOUT,
+        _NATIVE_REPOSITORY_CLOCK_METHODS,
+    )
+    if type(reader) is not _NATIVE_OPERATING_CLASS:
+        raise TypeError("NATIVE_OPERATING_READER_REQUIRED")
+    namespace = object.__getattribute__(reader, "__dict__")
+    if type(namespace) is not dict or reader_names.intersection(namespace):
+        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+    owned = namespace.get("_owned")
+    if type(owned) is not _NATIVE_REPOSITORY_CLOCK_CLASS:
+        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
+    owned_namespace = object.__getattribute__(owned, "__dict__")
+    if type(owned_namespace) is not dict or clock_names.intersection(owned_namespace):
+        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+    if (
+        namespace.get("hub") is not hub
+        or namespace.get("clock") is not clock
+        or namespace.get("repository") is not repository
+        or owned_namespace.get("_repository") is not repository
+        or owned_namespace.get("_clock") is not clock
+    ):
+        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1025,6 +1101,7 @@ class RuntimeInputs:
         financial = bundle.financial
         if type(financial) is not DurableRiskPublication:
             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
+        _check_native_operating_reader(operating, hub, store.clock, financial.repository)
         self.financial, self.registry = financial, registry
         if configuration is not None and (
             type(configuration) is not NativeRuntimeConfiguration

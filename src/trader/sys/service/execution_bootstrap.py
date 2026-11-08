@@ -56,6 +56,7 @@ from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
+from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import (
@@ -463,6 +464,7 @@ class ProductionExecutionBootstrap:
             hub,
             configuration=config,
             registry_metadata=self._registry_inputs,
+            operating=NativeOperatingReader(hub, self._clock, financial.repository),
         )
         if self._closed:
             inputs.revoke()

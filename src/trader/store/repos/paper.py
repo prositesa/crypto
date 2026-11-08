@@ -97,11 +97,12 @@ from trader.store.repos.paper_risk import (
     PaperRiskRepository,
 )
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_machine import EvidenceSource
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
+from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import (
     PaperFillFacts,
     PaperOrderFacts,
@@ -307,6 +308,42 @@ class _Known:
     cut: PaperFinancialCut | None = None
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativeFlatHistory:
+    """Original startup read DATA. Copies never carry its actual read witness."""
+
+    scopes: tuple[VenueScope, ...]
+    latest: tuple[PaperSaved | None, ...]
+    financial: PaperFinancialCut | None
+    risk: NativePaperSourceV2 | None
+    fingerprint: tuple[int, int]
+
+
+def _native_flat_history_bytes(snapshot: _NativeFlatHistory) -> bytes:
+    return canonical_bytes(
+        {
+            "scopes": tuple(_scope(scope) for scope in snapshot.scopes),
+            "latest": tuple(
+                None
+                if row is None
+                else {
+                    "event_id": row.event_id,
+                    "sequence": row.sequence,
+                    "audit_sequence": row.audit_sequence,
+                    "revision": row.revision,
+                    "transition": sha256(encode_transition(row.transition)).hexdigest(),
+                }
+                for row in snapshot.latest
+            ),
+            "financial": None
+            if snapshot.financial is None
+            else sha256(encode_financial(snapshot.financial)).hexdigest(),
+            "risk": None if snapshot.risk is None else snapshot.risk.model_dump_json(),
+            "fingerprint": snapshot.fingerprint,
+        }
+    )
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -359,6 +396,78 @@ class PaperRepository:
         self._native_returns: dict[
             NativePaperWork, NativePaperCalculation | NativePaperSourceV2
         ] = {}
+        self._native_flat_reads: weakref.WeakKeyDictionary[
+            _NativeFlatHistory, tuple[weakref.ReferenceType[WriterConnection], bytes]
+        ] = weakref.WeakKeyDictionary()
+
+    async def native_flat_history(self) -> _NativeFlatHistory:
+        """ONE actual same-Writer startup census, without blocking the caller loop."""
+        owner, financial = self.owner, self.financial
+        if (
+            type(self) is not PaperRepository
+            or type(owner) is not WriterThread
+            or type(financial) is not PaperFinancialRepository
+            or financial.owner is not owner
+            or not all(
+                type(row) is NativeFlatInstrumentGenesis for row in financial.policy.instruments
+            )
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_ORIGINAL_OWNER_REQUIRED")
+
+        def read(writer: WriterConnection) -> _NativeFlatHistory:
+            if (
+                writer.transaction_active
+                or not owner.audit_connection_is_owned(writer)
+                or self.owner is not owner
+                or self.financial is not financial
+            ):
+                raise RepositoryError("PAPER_NATIVE_FLAT_COMMITTED_READER_REQUIRED")
+            # This is the SAME original journal binding that initialization
+            # uses; binding DATA early makes an existing risk history visible.
+            if self._risk is None:
+                self.bind_native_risk(PaperRiskRepository(owner))
+            self._sync(writer, self._financial_scopes)
+            if set(self._chains) - self._financial_keys:
+                raise RepositoryConflictError("PAPER_NATIVE_FLAT_UNDECLARED_HISTORY")
+            fingerprint = self._fingerprint(writer)
+            latest = tuple(
+                None if (chain := self._chains.get(_scope(scope))) is None else chain.latest
+                for scope in self._financial_scopes
+            )
+            risk = None
+            if self._risk_publication is not None:
+                if self._risk is None or self._financial_cut is None:
+                    raise RepositoryError("PAPER_NATIVE_FLAT_RISK_HISTORY_INCOMPLETE")
+                risk = self._risk.capture_source(writer, self._financial_cut)
+            if self._fingerprint(writer) != fingerprint:
+                raise RepositoryConflictError("PAPER_NATIVE_FLAT_READ_CHANGED")
+            snapshot = _NativeFlatHistory(
+                self._financial_scopes, latest, self._financial_cut, risk, fingerprint
+            )
+            self._native_flat_reads[snapshot] = (
+                weakref.ref(writer),
+                _native_flat_history_bytes(snapshot),
+            )
+            return snapshot
+
+        return await owner.run(read)
+
+    def _check_native_flat_history(
+        self, snapshot: _NativeFlatHistory, writer: WriterConnection
+    ) -> None:
+        """Authenticate the actual read AND recheck its physical predecessor."""
+        issued = (
+            self._native_flat_reads.get(snapshot) if type(snapshot) is _NativeFlatHistory else None
+        )
+        if (
+            issued is None
+            or issued[0]() is not writer
+            or not self.owner.audit_connection_is_owned(writer)
+            or snapshot.scopes != self._financial_scopes
+            or issued[1] != _native_flat_history_bytes(snapshot)
+            or self._fingerprint(writer) != snapshot.fingerprint
+        ):
+            raise RepositoryConflictError("PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED")
 
     def native_binding(self) -> NativePaperBackend:
         """Issue only the original repository methods over this same paper.db owner."""
@@ -1743,3 +1852,7 @@ class PaperRepository:
 
 # One actual loaded Store declaration; no runtime caller registration.
 _NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
+
+# Defining-module originals for the finite new startup read/physical predicate.
+_NATIVE_FLAT_HISTORY = PaperRepository.native_flat_history
+_NATIVE_FLAT_CHECK_HISTORY = PaperRepository._check_native_flat_history  # noqa: SLF001

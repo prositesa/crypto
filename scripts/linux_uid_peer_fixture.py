@@ -4,7 +4,9 @@ Only the bootstrap runs as root. The unchanged inner command runs with real,
  effective and saved uid/gid1000 and no supplementary groups. A root broker owns
 one fixed socket in a fresh private scratch directory. It can spawn only fixed
 public test UIDs, sending bounded bytes to abstract si5-peer-<hex> endpoints.
-There is no command, executable, filesystem target or environment API.
+There is no command, executable, arbitrary filesystem target or environment API.
+One additional test-only endpoint is /tmp/si5-peer-fs-<32hex>/root.sock, independently
+checked under held native directory/socket FDs; only UID0/1000 may use this variant.
 
 The inner command is one of two fixed forms (``validate_command``): a Docker leg of
 scripts/linux_gate.py, or the inner run of one part of a router job in the TEST-ONLY
@@ -71,11 +73,24 @@ TEST_UID = 1000
 MIN_BROKER_SECONDS = 30
 STDIO_MAX_FD = 2
 MAX_CHILD_SECONDS = 30
-MAX_BROKER_SECONDS = 11100
+# The longest gate budget (linux_gate PYTEST_TIMEOUT_S / ARM64_TIMEOUT_S, 6 h since 2026-11-07) plus
+# the fixture grace, with the same 300 s margin the 3 h budget had (10800 + 300).
+MAX_BROKER_SECONDS = 21900
 MAX_SEND_BYTES = 2 * (65536 + 4)
 MAX_CONTROL_BYTES = 196608
 _CONTROL_TIMEOUT_S = 5
 _TARGET = re.compile(r"\x00si5-peer-[0-9a-f]{32}")
+_FILESYSTEM_TARGET = (
+    re.compile(  # S108: fixed native-verified test root, never a caller-selected path.
+        r"/tmp/(?P<parent>si5-peer-fs-[0-9a-f]{32})/root\.sock"  # noqa: S108
+    )
+)
+FILESYSTEM_ROOT = Path("/tmp")  # noqa: S108 - Root ACK fixed 1777/0:0 directory, verified by FD.
+_FILESYSTEM_UIDS = frozenset({0, TEST_UID})
+_FILESYSTEM_PARENT_MODE = 0o700
+_FILESYSTEM_SOCKET_MODE = 0o700
+_FILESYSTEM_ROOT_MODE = 0o1777
+_FILESYSTEM_KEEP_FDS = 4
 _CREDENTIALS = struct.Struct("3i")
 _DOCKER_HEAD = ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
 # scripts/linux_gate.py router_child_argv: the cached venv of the run and the part's own tree.
@@ -137,7 +152,10 @@ def validate_plan(value: Mapping[str, object]) -> SenderPlan:
     address = value["address"]
     _require(uid in UIDS and type(address) is str)
     address = cast("str", address)
-    _require(_TARGET.fullmatch(address) is not None)
+    _require(
+        _TARGET.fullmatch(address) is not None
+        or (_FILESYSTEM_TARGET.fullmatch(address) is not None and uid in _FILESYSTEM_UIDS)
+    )
     before = _integer(value["before_ms"], MAX_DELAY_MS)
     finish = value["finish_write"]
     _require(type(finish) is bool)
@@ -152,6 +170,132 @@ def validate_plan(value: Mapping[str, object]) -> SenderPlan:
     _require(before + sum(delay for delay, _ in later) <= MAX_TOTAL_DELAY_MS)
     _require(len(data) + sum(len(part) for _, part in later) <= MAX_SEND_BYTES)
     return SenderPlan(uid, address, data, tuple(later), before, cast("bool", finish))
+
+
+@dataclass(frozen=True, slots=True)
+class _FilesystemTarget:
+    root: int
+    parent: int
+    endpoint: int
+    parent_name: str
+    requester_pid: int
+    root_identity: tuple[int, ...]
+    parent_identity: tuple[int, ...]
+    endpoint_identity: tuple[int, ...]
+
+
+def _filesystem_identity(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _filesystem_root(fd: int) -> tuple[int, ...]:
+    info = os.fstat(fd)
+    _require(
+        stat.S_ISDIR(info.st_mode)
+        and info.st_uid == 0
+        and info.st_gid == 0
+        and stat.S_IMODE(info.st_mode) == _FILESYSTEM_ROOT_MODE
+    )
+    return _filesystem_identity(info)
+
+
+def _filesystem_parent(fd: int) -> tuple[int, ...]:
+    info = os.fstat(fd)
+    _require(
+        stat.S_ISDIR(info.st_mode)
+        and info.st_uid == TEST_UID
+        and info.st_gid == TEST_UID
+        and stat.S_IMODE(info.st_mode) == _FILESYSTEM_PARENT_MODE
+    )
+    return _filesystem_identity(info)
+
+
+def _filesystem_endpoint(fd: int) -> tuple[int, ...]:
+    info = os.fstat(fd)
+    _require(
+        stat.S_ISSOCK(info.st_mode)
+        and info.st_uid == TEST_UID
+        and info.st_gid == TEST_UID
+        and stat.S_IMODE(info.st_mode) == _FILESYSTEM_SOCKET_MODE
+        and info.st_nlink == 1
+    )
+    return (*_filesystem_identity(info), info.st_nlink)
+
+
+def _check_filesystem_target(target: _FilesystemTarget) -> None:
+    _require(_filesystem_root(target.root) == target.root_identity)
+    _require(_filesystem_parent(target.parent) == target.parent_identity)
+    _require(_filesystem_endpoint(target.endpoint) == target.endpoint_identity)
+    _require(_filesystem_identity(FILESYSTEM_ROOT.lstat()) == target.root_identity)
+    _require(
+        _filesystem_identity(os.stat(target.parent_name, dir_fd=target.root, follow_symlinks=False))
+        == target.parent_identity
+    )
+    info = os.stat("root.sock", dir_fd=target.parent, follow_symlinks=False)
+    _require((*_filesystem_identity(info), info.st_nlink) == target.endpoint_identity)
+
+
+def _close_filesystem_target(target: _FilesystemTarget) -> None:
+    failure: OSError | None = None
+    for fd in (target.endpoint, target.parent, target.root):
+        try:
+            os.close(fd)
+        except OSError as error:
+            if failure is None:
+                failure = error
+    if failure is not None:
+        raise failure
+
+
+def _open_filesystem_target(address: str, requester_pid: int) -> _FilesystemTarget:
+    """Only the actual Root broker creates this FD lease; wire callers supply no FDs."""
+    match = _FILESYSTEM_TARGET.fullmatch(address)
+    _require(
+        os.geteuid() == 0 and match is not None and type(requester_pid) is int and requester_pid > 0
+    )
+    match = cast("re.Match[str]", match)
+    opened: list[int] = []
+    try:
+        root = os.open(FILESYSTEM_ROOT, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        opened.append(root)
+        root_identity = _filesystem_root(root)
+        parent = os.open(
+            match["parent"],
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=root,
+        )
+        opened.append(parent)
+        parent_identity = _filesystem_parent(parent)
+        endpoint = os.open("root.sock", os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
+        opened.append(endpoint)
+        target = _FilesystemTarget(
+            root,
+            parent,
+            endpoint,
+            match["parent"],
+            requester_pid,
+            root_identity,
+            parent_identity,
+            _filesystem_endpoint(endpoint),
+        )
+        _check_filesystem_target(target)
+    except BaseException:
+        for fd in reversed(opened):
+            os.close(fd)
+        raise
+    else:
+        return target
+
+
+def _close_inherited_filesystem(control_fd: int, target: _FilesystemTarget) -> None:
+    """Keep only three FDs freshly opened by this broker, never caller descriptors."""
+    keep = {control_fd, target.root, target.parent, target.endpoint}
+    _require(len(keep) == _FILESYSTEM_KEEP_FDS and min(keep) > STDIO_MAX_FD)
+    for entry in Path("/proc/self/fd").iterdir():
+        fd = int(entry.name)
+        if fd > STDIO_MAX_FD and fd not in keep:
+            with suppress(OSError):
+                os.close(fd)
 
 
 def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -279,25 +423,53 @@ def _close_inherited(control_fd: int) -> None:
                 os.close(fd)
 
 
-def _sender(control: socket.socket, plan: SenderPlan) -> None:
+def _sender_fds(control_fd: int, filesystem: _FilesystemTarget | None) -> None:
+    if filesystem is None:
+        _close_inherited(control_fd)
+    else:
+        _close_inherited_filesystem(control_fd, filesystem)
+
+
+def _sender_connect(
+    peer: socket.socket, address: str, filesystem: _FilesystemTarget | None
+) -> None:
+    if filesystem is None:
+        peer.connect(address)
+    else:
+        _check_filesystem_target(filesystem)
+        peer.connect(f"/proc/self/fd/{filesystem.parent}/root.sock")
+        _check_filesystem_target(filesystem)
+        pid, uid, gid = _credentials(peer)
+        _require(pid == filesystem.requester_pid and uid == TEST_UID and gid == TEST_UID)
+
+
+def _sender_check(filesystem: _FilesystemTarget | None) -> None:
+    if filesystem is not None:
+        _check_filesystem_target(filesystem)
+
+
+def _sender(
+    control: socket.socket, plan: SenderPlan, filesystem: _FilesystemTarget | None = None
+) -> None:
     code = 31
     try:
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
             signal.signal(signum, signal.SIG_DFL)
         signal.alarm(MAX_CHILD_SECONDS)
-        _close_inherited(control.fileno())
+        _sender_fds(control.fileno(), filesystem)
         os.setgroups([])
         os.setresgid(plan.uid, plan.uid, plan.uid)
         os.setresuid(plan.uid, plan.uid, plan.uid)
         control.settimeout(MAX_CHILD_SECONDS)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
             peer.settimeout(_CONTROL_TIMEOUT_S)
-            peer.connect(plan.address)
+            _sender_connect(peer, plan.address, filesystem)
             if plan.before_ms:
                 _send(control, {"pid": os.getpid(), "ready": True})
                 _require(not select.select([control], [], [], plan.before_ms / 1000)[0])
             # A real listener can refuse this UID and close before the first send.
             # Readiness reports a connected test peer, never delivery or admission.
+            _sender_check(filesystem)
             closed = False
             try:
                 peer.sendall(plan.data)
@@ -336,20 +508,27 @@ def _reap(children: dict[int, socket.socket]) -> None:
 
 
 def _start_child(stream: socket.socket, children: dict[int, socket.socket]) -> None:
+    filesystem: _FilesystemTarget | None = None
     try:
         pid, uid, gid = _credentials(stream)
         _require(pid > 0 and uid == TEST_UID and gid == TEST_UID)
         _require(len(children) < MAX_CHILDREN)
         plan = validate_plan(_receive(stream))
+        if _FILESYSTEM_TARGET.fullmatch(plan.address) is not None:
+            filesystem = _open_filesystem_target(plan.address, pid)
     except (OSError, ValueError):
         with suppress(OSError):
             _send(stream, {"error": "native UID fixture refused"})
         stream.close()
     else:
-        child = os.fork()
-        if child == 0:
-            _sender(stream, plan)
-        children[child] = stream
+        try:
+            child = os.fork()
+            if child == 0:
+                _sender(stream, plan, filesystem)
+            children[child] = stream
+        finally:
+            if filesystem is not None:
+                _close_filesystem_target(filesystem)
 
 
 def _remove_control(directory: tuple[int, int] | None, endpoint: tuple[int, int] | None) -> None:

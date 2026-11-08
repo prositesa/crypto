@@ -140,6 +140,14 @@ class ControlDesk:
         self._safebox = safebox
         self._procedures = procedures
 
+    @property
+    def authority(self) -> AuthorityState:
+        """The AuthorityState this desk voids: an identity read for composition checks only.
+
+        Reading it calls nothing, writes no row and grants nothing; there is no setter.
+        """
+        return self._authority
+
     async def _stop(
         self, reason: VoidReason, action: ControlAction, *, actor: str, deadline_ns: int
     ) -> StopReceipt:

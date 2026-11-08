@@ -47,7 +47,8 @@ class NativeOmsPublication:
     def fill(self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence) -> FillTransition:
         if self._repository._store._writer is not self._writer:  # noqa: SLF001 - same native writer/publication boundary
             raise OmsConflictError("OMS_NATIVE_FINANCIAL_WRITER_CHANGED")
-        self._outcome.check(self._writer)
+        # The bounded preparation checks the native read owner. The sealed
+        # outcome/preparation checks remain at commit before every mutation.
         prepared = self._oms.prepare_fill(key, order, evidence)
         data = prepared.data
         # Construct the detached original result before any linearization. It is
@@ -74,7 +75,8 @@ class NativeOmsPublication:
         """
         if self._repository._store._writer is not self._writer:  # noqa: SLF001 - same native writer/publication boundary
             raise OmsConflictError("OMS_NATIVE_FINANCIAL_WRITER_CHANGED")
-        self._order_outcome.check(self._writer)
+        # Do not run an unbounded write fence before the bounded read. Native
+        # commit still verifies the sealed outcome and preparation before effects.
         prepared = self._oms.prepare_order_outcome(key, order, evidence)
         data = prepared.data
         returned = OrderOutcomeTransition(

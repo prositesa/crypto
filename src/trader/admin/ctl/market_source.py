@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
-from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
 from trader.config import keys
 from trader.config.settings import Settings
 from trader.marketdata.book_sync import BookSynchroniser
@@ -62,9 +62,10 @@ from trader.marketdata.supervisor import ConnectionSupervisor
 from trader.marketdata.supervisor import _LinkRunner as _NQRunner
 from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
 from trader.marketdata.universe import UniverseTracker
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
 from trader.risk.market_source import OwnedMarketController, _market_blocked
-from trader.risk.memory_store import MemoryRiskRepository
+from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
 from trader.risk.paper_config import (
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
@@ -182,6 +183,7 @@ from trader_domain.stream_seam import StreamRoute as _NQRoute
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
+    from trader.config.native_runtime import NativeConfigurationOwner
     from trader.risk.memory_store import _Root
     from trader.risk.paper_config import _NativePaperConfigLoad
 
@@ -365,13 +367,14 @@ class BinanceMarketSource:
         """Collect this owner's actual source/clock/config/book, without starting I/O."""
         return collect_native_stage_a(self, intent)
 
-    def __init__(self, bundle: BinanceClockBundle) -> None:
-        if type(bundle) is not BinanceClockBundle:
+    def __init__(self, bundle: BinanceClockBundle | DurableBinanceClockBundle) -> None:
+        if type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle):
             raise TypeError("an exact ready BinanceClockBundle is required")
         bundle._require_ready()  # noqa: SLF001 - fixed native producer/controller private protocol
         self._bundle = bundle
         self._controller: OwnedMarketController = bundle.repository.market_source()
         self._hub: MarketHub | None = None
+        self._configuration_owner: NativeConfigurationOwner | None = None
         self._ready = False
         self._attempted = False
         self._operations: tuple[_SourceOperations, ...] = ()
@@ -391,6 +394,22 @@ class BinanceMarketSource:
         self._risk_validation_slots: dict[
             _ProducerInvocation, tuple[_ProducerInvocation, InstrumentRiskListing]
         ] = {}
+
+    def bind_configuration(self, owner: "NativeConfigurationOwner") -> None:
+        from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
+
+        if (
+            type(owner) is not NativeConfigurationOwner
+            or type(self._bundle) is not DurableBinanceClockBundle
+            or self._configuration_owner is not None
+        ):
+            raise NativeStageAUnavailable("native LIVE configuration binding refused")
+        owner.bind(self._bundle.repository)
+        self._configuration_owner = owner
+
+    @property
+    def configuration_owner(self) -> "NativeConfigurationOwner | None":
+        return self._configuration_owner
 
     @property
     def writer(self) -> MarketSourceWriter:
@@ -1129,7 +1148,7 @@ class BinanceMarketSource:
             name in own for kind, name, _ in _NQ_METHODS if kind is BinanceMarketSource
         ):
             raise NativeQualityUnavailableError("native bridge dispatch changed")
-        _nq_values(own["_bundle"], BinanceClockBundle)
+        _native_bundle_values(own["_bundle"])
         hub = own["_hub"]
         values = _nq_values(hub, MarketHub)
         for field, kind in (
@@ -1235,7 +1254,7 @@ class BinanceMarketSource:
         own = _nq_values(self, BinanceMarketSource)
         if not lease[_NQ_L_CURRENT]() or _NQ_CONTROLLER_CAPTURE(own["_controller"]) is not expected:
             return None
-        clock = _nq_values(own["_bundle"], BinanceClockBundle)["_clock"]
+        clock = _native_bundle_values(own["_bundle"])["_clock"]
         if type(clock) is not SystemClock:
             raise NativeQualityUnavailableError("native SystemClock is required")
         reading = _READ_BRACKET(clock)
@@ -1261,7 +1280,7 @@ class BinanceMarketSource:
             or publisher is not _nq_values(own["_hub"], MarketHub)["_publisher"]
         ):
             raise NativeQualityUnavailableError("native publisher differs")
-        if type(_nq_values(own["_bundle"], BinanceClockBundle)["_clock"]) is not SystemClock:
+        if type(_native_bundle_values(own["_bundle"])["_clock"]) is not SystemClock:
             raise NativeQualityUnavailableError("native SystemClock is required")
         operations = _nq_values(publisher, VerdictPublisher)["_source_operations"]
         raw_operations = _nq_operation_data(operations)
@@ -1359,7 +1378,9 @@ class BinanceMarketSource:
             self._controller._close(self, _SourceFamily.INSTRUMENT, (symbol,), kind)  # noqa: SLF001 - fixed native producer/controller private protocol
 
 
-def build_binance_market_source(bundle: BinanceClockBundle) -> BinanceMarketSource:
+def build_binance_market_source(
+    bundle: BinanceClockBundle | DurableBinanceClockBundle,
+) -> BinanceMarketSource:
     """Construct a no-I/O binding for the SAME existing native repository."""
     return BinanceMarketSource(bundle)
 
@@ -1379,7 +1400,7 @@ _STAGE_A_CANDLE_READS = (
 
 def _native_graph(
     source: "BinanceMarketSource",
-) -> tuple["MemoryRiskRepository", "MarketHub", SystemClock, tuple["_SourceOperations", ...]]:
+) -> tuple["NativeRiskRepository", "MarketHub", SystemClock, tuple["_SourceOperations", ...]]:
     if type(source) is not BinanceMarketSource or not source._ready:  # noqa: SLF001
         raise NativeStageAUnavailable("Stage A requires the original bound native market owner")
     bundle, controller, hub = source._bundle, source._controller, source._hub_required()  # noqa: SLF001
@@ -1429,7 +1450,7 @@ def _native_member_descriptor(kind: type[object], name: str) -> MemberDescriptor
 
 
 def _make_configured_owner_reader() -> Callable[
-    ["MemoryRiskRepository", "_Root", RiskBook, Mapping[RiskBook, PaperConfigurationOwner], object],
+    ["NativeRiskRepository", "_Root", RiskBook, Mapping[RiskBook, PaperConfigurationOwner], object],
     PaperRiskSelection,
 ]:
     owner_kind, read_selection = PaperConfigurationOwner, PaperConfigurationOwner.risk_selection
@@ -1438,7 +1459,7 @@ def _make_configured_owner_reader() -> Callable[
     unavailable = PaperConfigurationUnavailable
 
     def read_owner(
-        repository: "MemoryRiskRepository",
+        repository: "NativeRiskRepository",
         root: "_Root",
         book: RiskBook,
         registry: Mapping[RiskBook, PaperConfigurationOwner],
@@ -1491,7 +1512,14 @@ def _make_native_method_check() -> Callable[[object], None]:
 
 
 def _make_configuration_reader() -> Callable[
-    ["MemoryRiskRepository", "_Root", RiskBook, RiskMethod | None], tuple[RiskMethod, Settings]
+    [
+        "NativeRiskRepository",
+        "_Root",
+        RiskBook,
+        RiskMethod | None,
+        "NativeConfigurationOwner | None",
+    ],
+    tuple[RiskMethod, Settings],
 ]:
     """Hold actual class operations/native storage; accept no donated read method."""
     virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
@@ -1503,11 +1531,22 @@ def _make_configuration_reader() -> Callable[
     same_method = _same_risk_native
 
     def configuration(
-        repository: "MemoryRiskRepository",
+        repository: "NativeRiskRepository",
         root: "_Root",
         book: RiskBook,
         expected_method: RiskMethod | None,
+        live: "NativeConfigurationOwner | None" = None,
     ) -> tuple[RiskMethod, Settings]:
+        if book is RiskBook.LIVE and type(repository) is DurableRiskRepository:
+            from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
+
+            if type(live) is not NativeConfigurationOwner:
+                raise NativeStageAUnavailable("native LIVE configuration is unavailable")
+            live_method, live_settings = live.read_for(repository, root, book)
+            require_native_method(live_method)
+            if expected_method is not None and not same_method(live_method, expected_method):
+                raise NativeStageAUnavailable("native LIVE method changed during Stage A")
+            return live_method, live_settings
         if repository._capture_root() is not root:  # noqa: SLF001 - same captured predecessor
             raise NativeStageAUnavailable("Stage A configuration predecessor changed")
         virtual = root.books[book].virtual
@@ -1738,7 +1777,9 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         raise NativeStageAUnavailable("native clock has no usable corrected time")
     first_ns, initial_clock = _clock_values(plan, first)
     configuration = _configuration
-    method, settings = configuration(repository, root, intent.book, None)
+    method, settings = configuration(
+        repository, root, intent.book, None, source.configuration_owner
+    )
     required = _required_keys(root, intent)
     coins, links, facts, records = _mapped_keys(root, settings, required)
     required_frames = {timeframe, Timeframe.H1, Timeframe.D1}
@@ -1770,7 +1811,7 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         method=method,
         instrument_references=links,
     )
-    configuration(repository, root, intent.book, method)
+    configuration(repository, root, intent.book, method, source.configuration_owner)
     final = _READ_BRACKET(clock)
     final_ns, final_clock = _clock_values(plan, final)
     if final.monotonic_before_ns < observed_at.monotonic_after_ns or final_ns < now:
@@ -1819,6 +1860,7 @@ _NATIVE_PAIR: Final = 2
 _NQ_TYPES = (
     BinanceMarketSource,
     BinanceClockBundle,
+    DurableBinanceClockBundle,
     MarketHub,
     VerdictPublisher,
     MarketStateStore,
@@ -1885,6 +1927,13 @@ def _nq_values(value: object, kind: type[object]) -> dict[str, Any]:
         elif type(descriptor) is MemberDescriptorType:
             result[name] = descriptor.__get__(value, kind)
     return result
+
+
+def _native_bundle_values(value: object) -> dict[str, Any]:
+    kind = type(value)
+    if kind not in (BinanceClockBundle, DurableBinanceClockBundle):
+        raise NativeQualityUnavailableError("native bundle type differs")
+    return _nq_values(value, kind)
 
 
 def _nq_dict(value: object) -> dict[Any, Any]:
@@ -2171,6 +2220,9 @@ _NQ_SOURCE_DICT = vars(BinanceMarketSource)["__dict__"]
 _NQ_REPOSITORY_CLASS = vars(MemoryRiskRepository)
 _NQ_REPOSITORY_NAMESPACE = tuple(_NQ_REPOSITORY_CLASS.items())
 _NQ_REPOSITORY_DICT = vars(MemoryRiskRepository)["__dict__"]
+_NQ_DURABLE_CLASS = vars(DurableRiskRepository)
+_NQ_DURABLE_NAMESPACE = tuple(_NQ_DURABLE_CLASS.items())
+_NQ_DURABLE_DICT = vars(DurableRiskRepository)["__dict__"]
 _NQ_OPERATION_DICT = vars(_SourceOperations)["__dict__"]
 _NQ_BEGIN = vars(_SourceOperations)["_begin"]
 _NQ_STAGE = vars(_SourceOperations)["_stage"]
@@ -2211,7 +2263,7 @@ def _nq_operation_data(operations: object) -> dict[str, Any] | None:
     return raw
 
 
-def _nq_root_context(
+def _nq_root_context(  # noqa: PLR0911 -- Independent exact native-kind/ownership refusals.
     source: "BinanceMarketSource", operations: _SourceOperations
 ) -> tuple[dict[str, Any], LockType, Callable[[], bool]] | None:
     if not _nq_controller_original() or not _nq_repository_original():
@@ -2236,10 +2288,17 @@ def _nq_root_context(
         raw["_owner"] is not source
         or type(registry) is not frozenset
         or not any(item is operations for item in registry)
-        or type(repository) is not MemoryRiskRepository
+        or type(repository) not in (MemoryRiskRepository, DurableRiskRepository)
     ):
         return None
-    store = _NQ_REPOSITORY_DICT.__get__(repository, MemoryRiskRepository)
+    repository_kind = type(repository)
+    if repository_kind is DurableRiskRepository:
+        if not _nq_durable_repository_original():
+            return None
+        descriptor = _NQ_DURABLE_DICT
+    else:
+        descriptor = _NQ_REPOSITORY_DICT
+    store = descriptor.__get__(repository, repository_kind)
     if (
         type(store) is not dict
         or any(type(key) is not str for key in store)
@@ -2248,7 +2307,7 @@ def _nq_root_context(
     ):
         return None
     publication = store["_publication"]
-    get_storage, get_repository = _NQ_CONTROLLER_DICT.__get__, _NQ_REPOSITORY_DICT.__get__
+    get_storage, get_repository = _NQ_CONTROLLER_DICT.__get__, descriptor.__get__
 
     def current() -> bool:
         return bool(
@@ -2265,7 +2324,8 @@ def _nq_root_context(
             and raw["_owner"] is source
             and raw["_repository"] is repository
             and raw["_operations"] is registry
-            and get_repository(repository, MemoryRiskRepository) is store
+            and (repository_kind is MemoryRiskRepository or _nq_durable_repository_original())
+            and get_repository(repository, repository_kind) is store
             and all(type(key) is str for key in store)
             and store.get("_publication") is publication
             and store.get("_market_controller") is controller
@@ -2277,6 +2337,12 @@ def _nq_root_context(
 def _nq_repository_original() -> bool:
     return len(_NQ_REPOSITORY_CLASS) == len(_NQ_REPOSITORY_NAMESPACE) and all(
         _NQ_REPOSITORY_CLASS.get(name) is value for name, value in _NQ_REPOSITORY_NAMESPACE
+    )
+
+
+def _nq_durable_repository_original() -> bool:
+    return len(_NQ_DURABLE_CLASS) == len(_NQ_DURABLE_NAMESPACE) and all(
+        _NQ_DURABLE_CLASS.get(name) is value for name, value in _NQ_DURABLE_NAMESPACE
     )
 
 

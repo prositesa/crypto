@@ -26,12 +26,13 @@ Nothing here reads the host wall clock: the read cut is the exchange-corrected t
 (``CorrectedTime``), every schedule is on the injected monotonic clock.
 """
 
+import asyncio
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
     PROTECT_VERIFY_DEADLINE_MS,
@@ -190,6 +191,8 @@ _REDUCE_ONLY_CANDIDATES: Final = (
     (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0),
     (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0),
     (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0),
+    (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3),
+    (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3),
 )
 """N13: the order-store client ids a surviving intent may have used (its reduce-only and
 closing roles), recomputed for attempts 0..exec.retry.reduce_only_attempts."""
@@ -407,6 +410,62 @@ class ReportSink(Protocol):
     ) -> object: ...
 
 
+class AsyncLocalObservation(LocalStateSource, Protocol):
+    """Off-loop native observation only; it grants no adoption or restoration."""
+
+    async def read_local_state(self) -> ReconLocalState: ...
+
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
+
+
+@runtime_checkable
+class AsyncReportSink(AsyncLocalObservation, Protocol):
+    """Owned report completion; metadata never grants financial adoption."""
+
+    async def record_report(
+        self,
+        identity: ReportIdentity,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+    ) -> ReportIdentity: ...
+
+
+@runtime_checkable
+class OwnedPassCapture(AsyncLocalObservation, Protocol):
+    """Capture actual pass inputs before history retirement; DATA is not adoption."""
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None: ...
+
+    def retire_pass(self) -> None: ...
+
+
+@runtime_checkable
+class OwnedPassPublication(OwnedPassCapture, Protocol):
+    """A native owner still authenticates the actual pass; this port grants nothing."""
+
+    async def publish_pass(
+        self,
+        verdicts: ReconVerdicts,
+        read: ReadSet,
+        algos: tuple[VenueAlgo, ...],
+        quarantines: tuple[Quarantine, ...],
+    ) -> None: ...
+
+    def projection_facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
+
+    def capture_clock_cut(self, utc_ns: int) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -466,6 +525,24 @@ class ProjectionFacts(Protocol):
     """The AccountReader's supplemental facts of one read (H5-04), or None when unknown."""
 
     def facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
+
+
+@runtime_checkable
+class FillReceptionCapture(Protocol):
+    """Optional original-response observation, never a financial adoption port."""
+
+    def capture_fills(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenueFill, ...]]
+    ) -> object: ...
+
+
+@runtime_checkable
+class PositionFactsCapture(Protocol):
+    """Optional observation hook; opaque receipts never grant account/adoption authority."""
+
+    def capture_positions(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> object: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -648,6 +725,13 @@ def _transport(outcome: ClassifiedOutcome) -> bool:
 class _Collected:
     """What one pass read, with the facts the runtime itself needs afterwards."""
 
+    position_results: list[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object]] = (
+        field(default_factory=list)
+    )
+    """Exact adapter-minted responses, retained before snapshot/model copying."""
+    fill_results: list[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object]] = field(
+        default_factory=list
+    )
     accepted: int = 0
     transport: int = 0
     banned: bool = False
@@ -661,6 +745,16 @@ class _Collected:
     """Own algos found out of the open store (by id or in the allAlgoOrders window)."""
     liquidations: dict[ContractVenue, tuple[VenueFill, ...]] = field(default_factory=dict)
     """The forceOrders window of each segment (a LIQUIDATION closure's evidence, U7)."""
+
+
+@dataclass(frozen=True, slots=True)
+class _QuarantineProposal:
+    """Original pure step outputs; never a physical publication receipt."""
+
+    updated: tuple[Quarantine, ...]
+    quarantined: frozenset[InstrumentKey]
+    halted: bool
+    incidents: tuple[str, ...]
 
 
 class Recon:
@@ -688,6 +782,7 @@ class Recon:
         history_start_ms: int | None = None,
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
+        async_local: AsyncLocalObservation | None = None,
     ) -> None:
         if type(book) is not RiskBook or type(venue_id) is not VenueId:
             raise ReconError("RECON_SCOPE_REFUSED")
@@ -705,7 +800,24 @@ class Recon:
         self._reads = dict(reads)
         self._clock = clock
         self._corrected = corrected
+        if async_local is not None and async_local is not local:
+            raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
+        self._async_local = async_local
+        self._async_reports = async_local if isinstance(async_local, AsyncReportSink) else None
+        self._pass_capture = async_local if isinstance(async_local, OwnedPassCapture) else None
+        self._async_publication = (
+            async_local if isinstance(async_local, OwnedPassPublication) else None
+        )
+        self._pass_task: asyncio.Task[object] | None = None
+        self._position_receipt_read: ReadSet | None = None
+        self._fill_receipt_read: ReadSet | None = None
+        self._fill_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenueFill, ...]], object], ...
+        ] = ()
+        self._position_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenuePosition, ...]], object], ...
+        ] = ()
         self._keys = keys
         self._policy = keys.policy()
         self._boot = boot_id
@@ -1068,7 +1180,11 @@ class Recon:
         if self._due_now(Loop.AFTER_ACTION, now) and self._quick_keys:
             quick |= self._quick_keys
             trigger = Loop.AFTER_ACTION.value
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if self._due_now(Loop.INDETERMINATE, now):
             # L-B: every instrument a read left UNKNOWN or frozen, and every unresolved order.
             unresolved = {order.key for order in local.orders if order.state not in TERMINAL}
@@ -1245,15 +1361,27 @@ class Recon:
         a FULL run, which the next tick makes at once (a raised QUICK of L-A, L-B or a light
         poll would otherwise leave the entries refused until two periodic FULL runs; a raised
         FULL is retried on each tick as before, including an owed or account-event FULL)."""
+        if self._pass_task is not None:
+            raise ReconError("RECON_PASS_ALREADY_OWNED")
+        self._pass_task = asyncio.current_task()
         finished = False
         try:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
             finished = True
         finally:
-            if not finished:
-                self._consecutive_consistent = 0
-                self._full_owed = self._full_owed or "RECON_PASS_RAISED"
-                self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
+            try:
+                if self._pass_capture is not None:
+                    self._pass_capture.retire_pass()
+            finally:
+                self._position_receipt_read = None
+                self._position_receipts = ()
+                self._fill_receipt_read = None
+                self._fill_receipts = ()
+                self._pass_task = None
+                if not finished:
+                    self._consecutive_consistent = 0
+                    self._full_owed = self._full_owed or "RECON_PASS_RAISED"
+                    self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
         return result
 
     async def _run_pass(  # noqa: PLR0912, PLR0915, C901 - the pass is one ordered sequence
@@ -1267,7 +1395,11 @@ class Recon:
     ) -> ReconPass | None:
         if self._rate is not None and self._rate.banned():
             return None
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if (local.book, local.venue_id) != (self._book, self._venue):
             raise ReconError("RECON_LOCAL_SCOPE_REFUSED")
         started = self._now()
@@ -1300,6 +1432,8 @@ class Recon:
         if as_of is None:
             self.incidents.append("RECON_CLOCK_UNUSABLE")
             return None
+        if self._async_publication is not None:
+            self._async_publication.capture_clock_cut(as_of)
         if collected.banned:
             return None
         if collected.accepted == 0 and collected.transport > 0:
@@ -1354,17 +1488,48 @@ class Recon:
                 state, verdicts = self._judge(base, read, full=full)
         covered = targets if not full else self._relevant_keys(local) | flagged
         self._n13_done -= {k for k in covered if k not in flagged}
+        if self._pass_capture is not None:
+            self._position_receipt_read = read
+            self._position_receipts = tuple(collected.position_results)
+            self._fill_receipt_read = read
+            self._fill_receipts = tuple(collected.fill_results)
+            self._pass_capture.capture_pass(local, state, read, verdicts, targets)
         self._remember(coverage, read)
         self._sequence += 1
         report_id = f"recon-{self._book.value}-{self._venue.value}-{self._boot}-{self._sequence}"
         if self._reports is not None:
-            self._reports.record(
-                ReportIdentity(report_id, trigger, kind.value), state, read, verdicts
-            )
+            identity = ReportIdentity(report_id, trigger, kind.value)
+            if self._async_reports is None:
+                self._reports.record(identity, state, read, verdicts)
+            else:
+                self._fill_receipt_read = read
+                self._fill_receipts = tuple(collected.fill_results)
+                actual = await self._async_reports.record_report(identity, state, read, verdicts)
+                if (actual.trigger, actual.scope) != (identity.trigger, identity.scope):
+                    raise ReconError("RECON_NATIVE_REPORT_IDENTITY_CHANGED")
+                report_id = actual.report_id
+        self._position_receipt_read = read
+        self._position_receipts = tuple(collected.position_results)
+        self._fill_receipt_read = read
+        self._fill_receipts = tuple(collected.fill_results)
         self._hand_void(verdicts, report_id)
-        self._local.adopt(verdicts, read)
-        if collected.algo_rows:
-            self._local.adopt_algos(tuple(collected.algo_rows))
+        quarantine_effects: tuple[tuple[str, str], ...] = ()
+        if self._async_publication is None:
+            self._local.adopt(verdicts, read)
+            if collected.algo_rows:
+                self._local.adopt_algos(tuple(collected.algo_rows))
+        else:
+            proposals: list[_QuarantineProposal] = []
+            quarantine_effects = self._step_quarantines(
+                local, read, observed, None if full else targets, stage=proposals
+            )
+            proposal = proposals[0]
+            await self._async_publication.publish_pass(
+                verdicts, read, tuple(collected.algo_rows), proposal.updated
+            )
+            self._quarantine_halt = proposal.halted
+            self.incidents.extend(proposal.incidents)
+            self._quarantined = proposal.quarantined
         if full:
             # The history cursors move only once the read was judged and adopted (a pass thrown
             # away for a ban, an outage or an unusable clock keeps the old window).
@@ -1372,9 +1537,10 @@ class Recon:
                 self._cursor_ms[key] = max(self._cursor_ms.get(key, 0), cursor)
             for segment, cursor in collected.income_since.items():
                 self._income_since_ms[segment] = max(self._income_since_ms.get(segment, 0), cursor)
-        quarantine_effects = self._step_quarantines(
-            local, read, observed, None if full else targets
-        )
+        if self._async_publication is None:
+            quarantine_effects = self._step_quarantines(
+                local, read, observed, None if full else targets
+            )
         repairs: tuple[RepairOutcome, ...] = ()
         if execute and self._repairs is not None:
             repairs = await self._repairs.execute(verdicts, read, trigger=report_id)
@@ -1448,6 +1614,61 @@ class Recon:
         state = replace(local, unresolved_since_mono_ns=min(since))
         return state, compare(state, read, self._policy)
 
+    def _capture_fill_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenueFill, ...]],
+        collected: _Collected,
+    ) -> None:
+        source: object = self._async_local
+        if isinstance(source, FillReceptionCapture):
+            receipt = source.capture_fills(reader, result)
+            collected.fill_results.append((reader, result, receipt))
+
+    def fill_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object], ...]:
+        """Keep exact responses available only inside this same active read/task."""
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._fill_receipt_read
+        ):
+            raise ReconError("RECON_FILL_RECEIPT_OWNER_REFUSED")
+        return self._fill_receipts
+
+    def _capture_position_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenuePosition, ...]],
+        collected: _Collected,
+    ) -> None:
+        # Synchronous: no further read/await can retire this adapter response
+        # before its genuine projection consumes the native supplement.
+        projection: object = self._projection
+        receipt = (
+            projection.capture_positions(reader, result)
+            if isinstance(projection, PositionFactsCapture)
+            else None
+        )
+        collected.position_results.append((reader, result, receipt))
+
+    def position_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object], ...]:
+        """Return original responses only inside the same actual pass/task.
+
+        These are observations, not account/adoption authority. An equal cloned
+        ReadSet, another task or a completed pass cannot borrow their lineage.
+        """
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._position_receipt_read
+        ):
+            raise ReconError("RECON_POSITION_RECEIPT_OWNER_REFUSED")
+        return self._position_receipts
+
     def _hand_void(self, verdicts: ReconVerdicts, report_id: str) -> None:
         """D5 WITHDRAW / D13 funds access: the durable LiveAuthorization void goes to the
         authority (journalled there before it takes effect), once per latched episode."""
@@ -1473,33 +1694,55 @@ class Recon:
         read: ReadSet,
         observed: int,
         covered: frozenset[InstrumentKey] | None,
+        *,
+        stage: list[_QuarantineProposal] | None = None,
     ) -> tuple[tuple[str, str], ...]:
         """L-I (RC-Q03/Q04/Q06): every quarantine this read covers is stepped by it (a QUICK
         covers only its instruments); a quarantine of an earlier boot restarts its whole window
         at the first FULL read of this boot."""
+        if stage is not None and (type(stage) is not list or stage):
+            raise ReconError("RECON_EMPTY_QUARANTINE_DATA_STAGE_REQUIRED")
         effects: list[tuple[str, str]] = []
         updated: list[Quarantine] = []
-        for q in local.quarantines:
-            if covered is not None and q.binding.key not in covered:
-                updated.append(q)
-                continue
-            if q.boot_id != self._boot:
-                updated.append(restart_quarantine(q, read) if read.full else q)
-                continue
-            if read.started_mono_ns < q.period_started_mono_ns or (
-                q.last_observed_mono_ns is not None
-                and read.observed_mono_ns <= q.last_observed_mono_ns
-            ):
-                updated.append(q)
-                continue
-            stepped, done = quarantine_step(q, read, observed, self._policy)
-            updated.append(stepped)
-            effects.extend((q.binding.client_id, effect.value) for effect in done)
-            if QuarantineEffect.HALT in done:
-                self._quarantine_halt = True
-                self.incidents.append(f"RECON_QUARANTINE_HALT:{q.binding.client_id}")
-            if QuarantineEffect.ADOPT_AND_VERIFY in done:
-                self.incidents.append(f"RECON_LATE_ORDER_ADOPTED:{q.binding.client_id}")
+        incidents = self.incidents if stage is None else []
+        halted = self._quarantine_halt
+        try:
+            for q in local.quarantines:
+                if covered is not None and q.binding.key not in covered:
+                    updated.append(q)
+                    continue
+                if q.boot_id != self._boot:
+                    updated.append(restart_quarantine(q, read) if read.full else q)
+                    continue
+                if read.started_mono_ns < q.period_started_mono_ns or (
+                    q.last_observed_mono_ns is not None
+                    and read.observed_mono_ns <= q.last_observed_mono_ns
+                ):
+                    updated.append(q)
+                    continue
+                stepped, done = quarantine_step(q, read, observed, self._policy)
+                updated.append(stepped)
+                effects.extend((q.binding.client_id, effect.value) for effect in done)
+                if QuarantineEffect.HALT in done:
+                    halted = True
+                    incidents.append(f"RECON_QUARANTINE_HALT:{q.binding.client_id}")
+                if QuarantineEffect.ADOPT_AND_VERIFY in done:
+                    incidents.append(f"RECON_LATE_ORDER_ADOPTED:{q.binding.client_id}")
+        finally:
+            if stage is None:
+                # Preserve legacy conservative halt effects even when a later
+                # pure step raises; native staging applies no memory effects.
+                self._quarantine_halt = halted
+        if stage is not None:
+            stage.append(
+                _QuarantineProposal(
+                    tuple(updated),
+                    frozenset(q.binding.key for q in updated if q.entry_hold),
+                    halted,
+                    tuple(incidents),
+                )
+            )
+            return tuple(effects)
         if tuple(updated) != local.quarantines:
             self._local.update_quarantines(tuple(updated))
         self._quarantined = frozenset(q.binding.key for q in updated if q.entry_hold)
@@ -1674,7 +1917,11 @@ class Recon:
     def _project(self, local: ReconLocalState, read: ReadSet, verdicts: ReconVerdicts) -> None:
         if self._account is None or self._projection is None or not read.full:
             return
-        facts = self._projection.facts(read)
+        facts = (
+            self._projection.facts(read)
+            if self._async_publication is None
+            else self._async_publication.projection_facts(read)
+        )
         if facts is None:
             self._account.forget(self._book, self._venue)
             return
@@ -1786,10 +2033,14 @@ class Recon:
         algos = self._capture(scope, algos_result, collected)
         if full:
             positions_result = await reader.positions(None, deadline_ns=self._deadline())
+            self._capture_position_receipt(reader, positions_result, collected)
         else:
-            positions_result = await self._combined(
-                [await reader.positions(k, deadline_ns=self._deadline()) for k in ordered]
-            )
+            original_positions = []
+            for key in ordered:
+                original_result = await reader.positions(key, deadline_ns=self._deadline())
+                self._capture_position_receipt(reader, original_result, collected)
+                original_positions.append(original_result)
+            positions_result = await self._combined(original_positions)
         positions = self._capture(scope, positions_result, collected)
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:
@@ -1816,6 +2067,9 @@ class Recon:
             fills_reads.append(
                 await reader.fills_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )
+            # Capture the actual return before a history read or another await
+            # can turn its later completion time into a renewed first-fill time.
+            self._capture_fill_receipt(reader, fills_reads[-1], collected)
             history_reads.append(
                 await reader.orders_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )
@@ -2106,7 +2360,12 @@ class Recon:
         observations: list[ReadObservation[VenueOrder]] = []
         found: list[str] = []
         letter = _BOOKS[self._book]
-        for scope, key, family, intent in self._local.surviving_intents():
+        survivors = (
+            self._local.surviving_intents()
+            if self._async_local is None
+            else await self._async_local.read_surviving_intents()
+        )
+        for scope, key, family, intent in survivors:
             if key not in keys or scope.book is not self._book:
                 continue
             reader = self._reads.get(key.segment)

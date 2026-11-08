@@ -75,7 +75,7 @@ def test_h2_m01_resume_settling_a_sent_row_never_sent_is_caught(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     test_kill_loop.check_kill_loop(cycles=SHORT_LOOP)
-    install(monkeypatch, ExecEngine, "resume", 'elif state == "SENT":', 'elif state == "LOST":')
+    install(monkeypatch, ExecEngine, "_resume", 'elif state == "SENT":', 'elif state == "LOST":')
     assert_bites(lambda: test_kill_loop.check_kill_loop(cycles=SHORT_LOOP))
 
 

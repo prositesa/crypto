@@ -65,6 +65,7 @@ from tests.architecture.rules.scope_mv import (
     pinned_mv_stream_grants,
 )
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
     PINNED_SB_GUARD_STREAM,
     PINNED_SB_PAGE_STREAM,
@@ -73,6 +74,7 @@ from tests.architecture.rules.scope_sb import (
     SB_GRANTS,
     SB_PACKAGES,
     SB_PLAN,
+    pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
     pinned_safe_box_guard_stream_grants,
     pinned_safe_box_page_stream_grants,
@@ -381,6 +383,9 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    )
     _assert_si6_guard_stream_occurrences(stream)
     _assert_si8_page_stream_occurrences(stream)
     allowed = (
@@ -388,6 +393,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
         + pinned_safe_box_guard_stream_grants()
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
@@ -971,6 +977,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+        ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/server.py", "SCOPE-LATER", "class Guard"),
         ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
         ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
@@ -1011,6 +1018,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
         (
             "src/trader_safebox/guard/shell.py",
@@ -1163,10 +1171,14 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
-    safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+    safe_box = (
+        pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
+    )
     safe_box += pinned_safe_box_guard_stream_grants()
     safe_box += pinned_safe_box_page_stream_grants()
-    safe_box += pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
+    safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -3021,14 +3033,73 @@ def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() 
         ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
     assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
     for row in RUNTIME_GRANTS:
         assert (PROJECT_ROOT / row.path).is_file()
-        assert row.document == ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+            if row.path == "src/trader/sys/service/server.py"
+            else ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix"
+        )
         assert row.reason.strip()
         assert sum(grant is row for grant in ALL_GRANTS) == 1
     assert {row.rule for row in RUNTIME_GRANTS} == {"SCOPE-NET"}
+
+
+def test_e17_native_channel_grant_names_exact_read_only_unix_context() -> None:
+    target = "src/trader/sys/service/sbox_channel.py"
+    source = ast.parse((PROJECT_ROOT / target).read_text(encoding="utf-8"))
+    findings = scan_scope_law(source, target)
+    assert [(item.rule, item.detail) for item in findings] == [
+        ("SCOPE-NET", "imports socket"),
+        ("SCOPE-NET", "calls open_unix_connection"),
+    ]
+    grants = tuple(row for row in RUNTIME_GRANTS if row.path == target)
+    assert len(grants) == 2
+    assert apply_grants(findings, grants) == []
+    assert unused_grants(findings, grants) == []
+    imports = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Import) and any(item.name == "socket" for item in node.names)
+    ]
+    assert [ast.dump(node) for node in imports] == [ast.dump(ast.parse("import socket").body[0])]
+    # The imported module supplies peer metadata only, never a network socket.
+    assert sorted(
+        node.attr
+        for node in ast.walk(source)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "socket"
+    ) == ["SOL_SOCKET", "SO_PEERCRED"]
+    openers = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "open_unix_connection"
+    ]
+    assert [ast.dump(node) for node in openers] == [
+        ast.dump(ast.parse("asyncio.open_unix_connection(str(_SOCKET))", mode="eval").body)
+    ]
+    bindings = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Name) and node.id == "_SOCKET" and isinstance(node.ctx, ast.Store)
+    ]
+    assert len(bindings) == 1
+    definition = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(item, ast.Name) and item.id == "_SOCKET" for item in node.targets)
+    )
+    assert ast.dump(definition.value) == ast.dump(
+        ast.parse('Path("/run/trader-sbox/sbox.sock")', mode="eval").body
+    )
 
 
 def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
@@ -3550,3 +3621,58 @@ def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) ->
         script += '\nother = "LISTENKEY_EXPIRE"\n'
     with pytest.raises(AssertionError):
         _assert_e10_sim_expiry_data_context(exchange, script)
+
+
+def _assert_si7_local_sql_context(source: str) -> None:
+    tree = ast.parse(source)
+    literals = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value == "DELETE"]
+    assert len(literals) == 1
+    owner = next(
+        n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "LedgerTransaction"
+    )
+    method = next(n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == "change")
+    expected = ast.dump(
+        ast.parse(
+            'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}', mode="eval"
+        ).body
+    )
+    comparisons = [
+        n for n in ast.walk(method) if isinstance(n, ast.Compare) and ast.dump(n) == expected
+    ]
+    assert len(comparisons) == 1
+    assert any(n is literals[0] for n in ast.walk(comparisons[0]))
+
+
+def test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator() -> None:
+    owned = pinned_safe_box_consent_stream_grants()
+    assert len(owned) == 1
+    row = owned[0]
+    assert (row.path, row.rule, row.detail) == PINNED_SB_CONSENT_STREAM[0]
+    copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+    assert copied == row
+    assert copied is not row
+    assert pinned_safe_box_consent_stream_grants((copied,)) == ()
+    assert pinned_safe_box_consent_stream_grants((row,)) == (row,)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / row.path.removeprefix("src/")).read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize("fault", ["extra", "other_context", "reversed_guard", "moved_method"])
+def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> None:
+    source = (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    expression = 'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}'
+    assert expression in source
+    if fault == "extra":
+        changed = source + '\n_extra = "DELETE"\n'
+    elif fault == "other_context":
+        changed = (
+            source.replace('"UPDATE", "DELETE"', '"UPDATE", "SELECT"') + '\n_extra = "DELETE"\n'
+        )
+    elif fault == "reversed_guard":
+        changed = source.replace(expression, expression.replace("not in", "in"))
+    else:
+        changed = source.replace("def change(", "def other(")
+    assert changed != source
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_si7_local_sql_context(changed)

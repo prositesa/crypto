@@ -416,27 +416,47 @@ class HubSubscription:
     def __init__(self, hub: "StreamHub", venue: VenueId) -> None:
         self.venue = venue
         self._hub = hub
-        self._queue: asyncio.Queue[HubItem] = asyncio.Queue()
+        self._queue: asyncio.Queue[tuple[int, HubItem]] = asyncio.Queue()
+        self._lifetime = object()
+        self._revision = self._dequeued_revision = 0
         self.closed = False
 
     def put(self, item: HubItem) -> None:
         """Queue ``item``; a backlog over the cap becomes one GAP (the last signal is kept)."""
+        if isinstance(item, HubSignal) or (
+            isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
+        ):
+            self._revision += 1
         if self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP:
+            self._revision += 1  # Overflow's implicit GAP invalidates pending observations too.
             last: HubSignal | None = None
             while not self._queue.empty():
-                dropped = self._queue.get_nowait()
+                _, dropped = self._queue.get_nowait()
                 if isinstance(dropped, HubSignal):
                     last = dropped
-            self._queue.put_nowait(StreamItem(StreamItemKind.GAP))
+            self._queue.put_nowait((self._revision, StreamItem(StreamItemKind.GAP)))
             if last is not None:
-                self._queue.put_nowait(last)
-        self._queue.put_nowait(item)
+                self._queue.put_nowait((self._revision, last))
+        self._queue.put_nowait((self._revision, item))
 
     def wake(self) -> None:
-        self._queue.put_nowait(None)
+        self._queue.put_nowait((self._revision, None))
+
+    @property
+    def lifetime(self) -> object:
+        return self._lifetime
+
+    @property
+    def revision(self) -> int:
+        return self._revision
+
+    @property
+    def dequeued_revision(self) -> int:
+        return self._dequeued_revision
 
     async def get(self) -> HubItem:
-        return await self._queue.get()
+        self._dequeued_revision, item = await self._queue.get()
+        return item
 
     def close(self) -> None:
         if not self.closed:

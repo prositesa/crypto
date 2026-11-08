@@ -10,6 +10,7 @@ from asyncio import Lock, current_task
 from collections.abc import Callable, Mapping
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
+from typing import Protocol
 
 from trader.adapters.base.transport import (
     HttpSession,
@@ -40,7 +41,9 @@ from trader.risk.clock_source import (
     OwnedClockConfig,
     _copy_clock_policy,
 )
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
+from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader_domain.clock import (
     MAX_CONSECUTIVE_FAILURES,
     NS_PER_MS,
@@ -556,6 +559,183 @@ class BinanceClockBundle:
             read_client=client,
             clock_service=self._service,
         )
+
+
+class NativeFinancialUnavailableError(ValueError):
+    """No native publication exists; not permission to initialize or ignore corruption."""
+
+
+class BinanceNativeClockParts:
+    """Actual unsigned provider inputs; no repository, estimates or financial state donated."""
+
+    def __init__(
+        self,
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+    ) -> None:
+        self._settings = _settings(settings)
+        self._transport = transport
+        self._clock = clock
+        if any(type(host) is not HostKind for host in budgets):
+            raise TypeError("budget mapping keys must be native HostKind values")
+        self._budgets = _checked_budgets(budgets)
+        cell, provider = (_InvalidationCell(), _Provider())
+        handler = cell.invalidate
+        self._handler = handler
+        self._cell, self._provider = cell, provider
+        self._client = ReadClient(
+            settings=self._settings,
+            transport=transport,
+            budgets=self._budgets,
+            signer=None,
+            on_clock_refused=handler,
+        )
+
+    @property
+    def clock_config(self) -> OwnedClockConfig:
+        return OwnedClockConfig(
+            source=VenueId.BINANCE,
+            policy=self._settings.clock_policy,
+            clock=self._clock,
+            time_source=self._provider,
+        )
+
+
+class _NativeFinancialOwner(Protocol):
+    @property
+    def repository(self) -> DurableRiskRepository: ...
+
+    @property
+    def _store(self) -> RiskPublicationRepository: ...
+
+
+class DurableBinanceClockBundle:
+    """Lend the actual service-restored financial root to its original public provider."""
+
+    @property
+    def financial(self) -> _NativeFinancialOwner:
+        self._require_ready()
+        return self._financial
+
+    def __init__(self, *, parts: BinanceNativeClockParts, financial: _NativeFinancialOwner) -> None:
+        if type(parts) is not BinanceNativeClockParts or hasattr(self, "_ready"):
+            raise TypeError("NATIVE_CLOCK_PARTS_REQUIRED")
+        self._ready = False
+        self._settings, self._transport, self._clock = (
+            parts._settings,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            parts._transport,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            parts._clock,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        )
+        self._budgets = parts._budgets  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        cell, provider, client = parts._cell, parts._provider, parts._client  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        handler, transport, clock = parts._handler, parts._transport, parts._clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        self._financial = financial
+        repository = self._financial.repository
+        if (
+            type(repository) is not DurableRiskRepository
+            or type(financial._store) is not RiskPublicationRepository  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or repository._store._source is not financial._store  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or repository._store._writer is not financial._store.owner  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or financial._store.owner.clock is not clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        ):
+            raise TypeError("NATIVE_CLOCK_FINANCIAL_ROOT_REQUIRED")
+        owner = repository.clock_source()
+        if type(owner) is not OwnedClockController or owner is not repository.clock_source():
+            raise TypeError("bootstrap needs its actual repository clock controller")
+        if (
+            owner._repository is not repository  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or owner._clock is not clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or owner._time_source is not provider  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        ):
+            raise TypeError("NATIVE_CLOCK_PROVIDER_ROOT_CHANGED")
+        if owner.capture().source is not VenueId.BINANCE:
+            raise ValueError("Binance bootstrap requires its actual BINANCE source")
+        cell.bind(owner)
+        reader = _OwnedExchangeTime(owner, clock)
+
+        def exchange_now() -> ExchangeNow:
+            estimate = reader.estimate()
+            if (
+                not estimate.usable_for_signing
+                or estimate.offset_ns is None
+                or estimate.uncertainty_ns is None
+            ):
+                raise ClockOffsetUnavailableError(
+                    "no usable clock offset: "
+                    + ", ".join(reason.value for reason in estimate.reasons)
+                )
+            now_ns = clock.now_utc_ns() + estimate.offset_ns
+            uncertainty_ms = (estimate.uncertainty_ns + NS_PER_MS - 1) // NS_PER_MS
+            return ExchangeNow(now_ms=now_ns // NS_PER_MS, uncertainty_ms=uncertainty_ms)
+
+        market = BinanceMarketClient(
+            client, budgets=self._budgets, clock=clock, exchange_now=exchange_now
+        )
+        window = RestRttWindow()
+        metered = MeteredRest(market, clock, window)
+        provider.bind(owner, metered)
+        service = _BinanceClockService(
+            owner=owner,
+            provider=provider,
+            reader=reader,
+            settings=self._settings,
+            transport=transport,
+            client=client,
+            clock_refused=handler,
+        )
+        self._repository = repository
+        self._service = service
+        self._reader = reader
+        self._market = market
+        self._metered = metered
+        self._window = window
+        self._cell = cell
+        self._handler = handler
+        self._raw_client = client
+        self._ready = True
+
+    def _require_ready(self) -> None:
+        if not self._ready:
+            raise RuntimeError("clock bundle bootstrap is incomplete")
+
+    @property
+    def repository(self) -> "DurableRiskRepository":
+        """The actual single root created by this native composition."""
+        self._require_ready()
+        return self._repository
+
+    @property
+    def service(self) -> OwnedClockService:
+        """The fixed L0-facing service; no mutable estimator is exposed."""
+        self._require_ready()
+        return self._service
+
+    @property
+    def exchange_time(self) -> OwnedExchangeTime:
+        """Read-only corrected/signing source for this actual owner."""
+        self._require_ready()
+        return self._reader
+
+    @property
+    def market(self) -> BinanceMarketClient:
+        """The actual unsigned market facade around the fixed raw client."""
+        self._require_ready()
+        return self._market
+
+    @property
+    def metered_rest(self) -> MeteredRest:
+        """The one wrapper whose successful small reads feed the shared window."""
+        self._require_ready()
+        return self._metered
+
+    @property
+    def rtt_window(self) -> RestRttWindow:
+        """The actual window shared by this composition."""
+        self._require_ready()
+        return self._window
 
 
 def build_binance_clock_bundle(

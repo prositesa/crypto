@@ -75,6 +75,15 @@ _BOOL_KEYS: Final = (
     "setup.complete",
     "trigger.session_filter.enabled",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
+    # Brain PLAN5.4: literal B7/B8 type declarations.
+    "ai.early.enabled",
+    "budget.claude_cli.ramp",
+    "budget.agy_cli.ramp",
+    "budget.codex_cli.ramp",
+    "budget.grok_cli.ramp",
+    "budget.kimi_cli.ramp",
+    "budget.copilot_cli.ramp",
+    "budget.ollama.ramp",
     "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
     "exec.manual.symbol_lock",  # P5 E11: HUMAN boolean switch
 )
@@ -146,6 +155,61 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.min_days",  # Phase 3 candle history (task T14)
     "intel.history.weight_per_min",
     "intel.history.concurrency",
+    # Brain PLAN5.4: literal B7/B8 type declarations.
+    "ai.early.cadence_s",
+    "episode.max_repair",
+    "ensemble.pool.min_ok",
+    "ai.early.cycle_offset_s",
+    "ai.early.forecast_deadline_s",
+    "ai.max_concurrent_calls",
+    "ai.journal.pack_retention_days",
+    "budget.claude_cli.max_calls_hour",
+    "budget.claude_cli.max_calls_5h",
+    "budget.claude_cli.max_calls_day",
+    "budget.claude_cli.max_calls_week",
+    "budget.claude_cli.min_gap_s",
+    "budget.claude_cli.max_parallel",
+    "budget.agy_cli.max_calls_hour",
+    "budget.agy_cli.max_calls_5h",
+    "budget.agy_cli.max_calls_day",
+    "budget.agy_cli.max_calls_week",
+    "budget.agy_cli.min_gap_s",
+    "budget.agy_cli.max_parallel",
+    "budget.codex_cli.max_calls_hour",
+    "budget.codex_cli.max_calls_5h",
+    "budget.codex_cli.max_calls_day",
+    "budget.codex_cli.max_calls_week",
+    "budget.codex_cli.min_gap_s",
+    "budget.codex_cli.max_parallel",
+    "budget.grok_cli.max_calls_hour",
+    "budget.grok_cli.max_calls_5h",
+    "budget.grok_cli.max_calls_day",
+    "budget.grok_cli.max_calls_week",
+    "budget.grok_cli.min_gap_s",
+    "budget.grok_cli.max_parallel",
+    "budget.kimi_cli.max_calls_hour",
+    "budget.kimi_cli.max_calls_5h",
+    "budget.kimi_cli.max_calls_day",
+    "budget.kimi_cli.max_calls_week",
+    "budget.kimi_cli.min_gap_s",
+    "budget.kimi_cli.max_parallel",
+    "budget.copilot_cli.max_calls_hour",
+    "budget.copilot_cli.max_calls_5h",
+    "budget.copilot_cli.max_calls_day",
+    "budget.copilot_cli.max_calls_week",
+    "budget.copilot_cli.min_gap_s",
+    "budget.copilot_cli.max_parallel",
+    "budget.ollama.max_calls_hour",
+    "budget.ollama.max_calls_5h",
+    "budget.ollama.max_calls_day",
+    "budget.ollama.max_calls_week",
+    "budget.ollama.min_gap_s",
+    "budget.ollama.max_parallel",
+    "ai.pack.bars.5m",
+    "ai.pack.bars.15m",
+    "ai.pack.bars.1h",
+    "ai.pack.bars.4h",
+    "ai.pack.bars.1d",
     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
     "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
@@ -157,6 +221,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.retry.reduce_only_attempts",
     "exec.fault.unknown_trip_count",
     "exec.fault.unknown_trip_window_s",
+    "exec.gate.read_timeout_ms",
+    "exec.gate.write_timeout_ms",
     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
@@ -178,9 +244,33 @@ _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX
     "runtime.harness.identity",
     "runtime.harness.root",
     "book.watch_symbols",  # comma separated symbols (Phase 3, task T12)
+    # Brain PLAN5.4: literal B7/B8 type declarations.
+    "provider.claude_cli.models.forecaster",
+    "provider.claude_cli.models.advisor",
+    "provider.claude_cli.models.final",
+    "provider.agy_cli.models.forecaster",
+    "provider.agy_cli.models.advisor",
+    "provider.agy_cli.models.final",
+    "provider.codex_cli.models.forecaster",
+    "provider.codex_cli.models.advisor",
+    "provider.codex_cli.models.final",
+    "provider.grok_cli.models.forecaster",
+    "provider.grok_cli.models.advisor",
+    "provider.grok_cli.models.final",
+    "provider.kimi_cli.models.forecaster",
+    "provider.kimi_cli.models.advisor",
+    "provider.kimi_cli.models.final",
+    "provider.copilot_cli.models.forecaster",
+    "provider.copilot_cli.models.advisor",
+    "provider.copilot_cli.models.final",
+    "provider.ollama.models.forecaster",
+    "provider.ollama.models.advisor",
+    "provider.ollama.models.final",
     "exec.entry.remainder_policy",  # P5 E2: EXECUTION EX-32, a fixed literal of two values
 )
-_LIST_KEYS: Final = (  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
+_LIST_KEYS: Final = (
+    "ai.early.symbols",
+    "ai.early.horizons_s",  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
     "trigger.session_filter.windows_utc",
     "universe.eligible.contract_types",
     "universe.eligible.quote_assets",

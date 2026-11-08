@@ -23,6 +23,7 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
     promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
     Phase 5 E14 registers PHASE_5_TOOL_KEYS (the four ``exec.twap.*`` keys, C-26).
+    Phase 5 E15 registers PHASE_5_PAPER_KEYS (the five original keyless model defaults).
     The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
@@ -59,6 +60,7 @@ from typing import Annotated, Final, Literal
 from pydantic import BeforeValidator, Field
 
 from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
+from trader.config.brain_keys import BRAIN_KEYS
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -2608,6 +2610,22 @@ PHASE_5_CONTROL_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+EXEC_GATE_READ_TIMEOUT_MS: Final = int_key(
+    "exec.gate.read_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+EXEC_GATE_WRITE_TIMEOUT_MS: Final = int_key(
+    "exec.gate.write_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+PHASE_5_GATE_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+)
+
+
 # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
 PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
     int_key(
@@ -2915,6 +2933,52 @@ PHASE_5_RECON_KEYS: Final[tuple[AnyKey, ...]] = (
 """The class H keys of P5 E13 (recon.account_max_age_ms and recon.poll_s.coinm_algo were
 registered earlier; recon.poll_s.api_permissions and exec.perm.* stay deferred)."""
 
+# --- Phase 5 E15 keyless PAPER model (class H, AI reach NEVER) -----------------------------
+_P5_E15: Final = "P5 E15, PLAN section 8: proposed default, to be calibrated by evidence"
+PAPER_LATENCY_SOURCE: Final[Key[str]] = Key(
+    name="paper.latency.source",
+    cls=KeyClass.H,
+    annotation=Literal["MEASURED_REST_RTT"],
+    type_name="str",
+    default=with_default("MEASURED_REST_RTT"),
+    source=f"{_P5_E15}. Actual per-host measured REST RTT; no zero latency fallback",
+)
+PAPER_IMPACT_COEFFICIENT: Final = decimal_key(
+    "paper.impact.coefficient",
+    default=Decimal(0),
+    ge=_ZERO,
+    le=_ZERO,
+    source=f"{_P5_E15}. PaperSettings v1 implements only zero impact (pure book walk)",
+)
+PAPER_QUEUE_AHEAD_FACTOR: Final = decimal_key(
+    "paper.queue.ahead_factor",
+    default=Decimal("1.0"),
+    ge=_ONE,
+    le=_ONE,
+    source=f"{_P5_E15}. PaperSettings v1 implements only the unit queue factor",
+)
+PAPER_FAULT_RATE: Final = decimal_key(
+    "paper.fault.rate",
+    default=Decimal("0.002"),
+    ge=_ZERO,
+    le=_ONE,
+    source=f"{_P5_E15}. Probability of lost replies and duplicated or delayed events",
+)
+PAPER_SEED: Final = int_key(
+    "paper.seed",
+    default=1,
+    ge=0,
+    source=f"{_P5_E15}. Deterministic keyless fill-model seed",
+)
+PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
+    PAPER_LATENCY_SOURCE,
+    PAPER_IMPACT_COEFFICIENT,
+    PAPER_QUEUE_AHEAD_FACTOR,
+    PAPER_FAULT_RATE,
+    PAPER_SEED,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2925,9 +2989,11 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_REPORT_KEYS,
     *PHASE_5_CONTROL_KEYS,
+    *PHASE_5_GATE_KEYS,
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,
+    *PHASE_5_PAPER_KEYS,
     *PHASE_5_STREAM_KEYS,
     *PHASE_5_RECON_KEYS,
     *MV_KEYS,
@@ -2935,6 +3001,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     VENUE_KRAKEN_WS_PING_S,
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
+    *BRAIN_KEYS,
 )
 
 

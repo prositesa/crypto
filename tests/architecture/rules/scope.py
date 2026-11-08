@@ -1235,6 +1235,22 @@ RUNTIME_GRANTS: tuple[Grant, ...] = (
         ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
         "Read-only health and market Unix listener for allowed kernel peer UIDs",
     ),
+    # P5 AMENDMENT 5 (2160, 2181-2182), SI4/SI5: the default Core
+    # composition owns the fixed keyless read/stream channel, never a write.
+    Grant(
+        "src/trader/sys/service/sbox_channel.py",
+        "SCOPE-NET",
+        "imports socket",
+        ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix",
+        "SO_PEERCRED metadata for the fixed local safe-box peer; no socket factory",
+    ),
+    Grant(
+        "src/trader/sys/service/sbox_channel.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix",
+        "Only /run/trader-sbox/sbox.sock for gate.read and stream.attach; no write authority",
+    ),
 )
 
 

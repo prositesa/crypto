@@ -10,21 +10,31 @@ from collections.abc import Coroutine
 from dataclasses import dataclass, replace
 from datetime import datetime
 from fractions import Fraction
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read import fixtures
 from tests.unit.binance_read.scripted import ScriptedTransport, query_of, response
 from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
+from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.risk.test_memory_store import _case, _unit
 from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse, HttpSession, Secret
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import ReadCredentials, default_budgets
 from trader.adapters.binance.endpoints import ACCOUNT_CONFIG, HostKind
 from trader.admin.ctl import clock_service as native
-from trader.admin.ctl.clock_service import BinanceClockBundle, build_binance_clock_bundle
+from trader.admin.ctl.clock_service import (
+    BinanceClockBundle,
+    build_binance_clock_bundle,
+)
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.memory_store import Committed
+from trader.store import core_database_settings
+from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader_domain.clock import (
     ClockOffsetPolicy,
     ClockOffsetState,
@@ -39,6 +49,10 @@ from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.outcomes import ExchangeReadError
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
 
 MS = 1_000_000
 UTC = 1_700_000_000_000 * MS
@@ -1026,3 +1040,104 @@ def test_neutral_report_and_replace_own_separate_original_estimate_graphs() -> N
     assert second.estimate.uncertainty_ns == 500_000
     with pytest.raises((AttributeError, TypeError)):
         setattr(second, "attempted", 10)  # noqa: B010 -- actually exercise the frozen DTO setter
+
+
+def test_durable_clock_restores_actual_existing_store_and_measures_fresh_source(
+    tmp_path: "Path",
+) -> None:
+
+    with handoff_rig(tmp_path) as current:
+        clock = current.runtime.clock
+        assert type(clock) is ManualClock
+        transport = ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
+        transport.respond_time()
+        settings = BinanceReadSettings(
+            futures_origin=ORIGIN,
+            clock_policy=ClockOffsetPolicy(sample_count=3),
+            sync_clock_on_connect=False,
+        )
+        before = current.durable.repository.financial_snapshot()
+        bundle = restore_durable_binance_clock_bundle(
+            settings=settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(settings, clock),
+            store=current.runtime,
+        )
+        assert type(bundle.repository) is DurableRiskRepository
+        assert bundle.financial.repository is bundle.repository
+        assert bundle._raw_client._signer is None
+        assert not hasattr(bundle, "new_signed_read_client")
+        assert not hasattr(bundle, "new_adapter")
+        assert bundle.financial._store.owner is current.runtime.core_writer
+        # Bound method identity is owned, not re-created from the same cell.
+        assert bundle._raw_client._on_clock_refused is bundle._handler
+        assert bundle.service.clock_refused is bundle._handler
+        assert bundle.repository.financial_snapshot() == before
+        assert bundle.repository.clock_source().capture().snapshot.samples == ()
+        assert transport.requests == []
+        report = _run(bundle.service.refresh_round())
+        assert report.installed == 3
+        assert len(transport.requests) == 3
+        assert len(bundle.repository.clock_source().capture().snapshot.samples) == 3
+        assert bundle.repository.financial_snapshot() == before
+        assert current.durable.repository.financial_snapshot() == before
+
+
+def test_durable_clock_refuses_missing_publication_without_creating_genesis(
+    tmp_path: "Path",
+) -> None:
+
+    parts = _parts()
+    store = ExecutionStoreRuntime(parts.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        repo = RiskPublicationRepository(store.core_writer)
+        assert repo.load_snapshot() is None
+        with pytest.raises(ValueError, match="NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"):
+            restore_durable_binance_clock_bundle(
+                settings=parts.settings,
+                transport=parts.transport,
+                clock=parts.clock,
+                budgets=parts.budgets,
+                store=store,
+            )
+        assert repo.load_snapshot() is None
+        assert parts.transport.requests == []
+    finally:
+        store.close()
+
+
+def test_durable_clock_refuses_foreign_store_clock_before_read_or_transport(
+    tmp_path: "Path",
+) -> None:
+
+    parts = _parts()
+    with handoff_rig(tmp_path) as current:
+        with pytest.raises(TypeError, match="NATIVE_CLOCK_SAME_STORE_REQUIRED"):
+            restore_durable_binance_clock_bundle(
+                settings=parts.settings,
+                transport=parts.transport,
+                clock=parts.clock,
+                budgets=parts.budgets,
+                store=current.runtime,
+            )
+        assert parts.transport.requests == []
+
+
+def test_durable_clock_cannot_block_event_loop_with_store_verification(tmp_path: "Path") -> None:
+    parts = _parts()
+    with handoff_rig(tmp_path) as current:
+
+        async def attempt() -> None:
+            with pytest.raises(ValueError, match="DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"):
+                restore_durable_binance_clock_bundle(
+                    settings=parts.settings,
+                    transport=parts.transport,
+                    clock=current.runtime.clock,
+                    budgets=parts.budgets,
+                    store=current.runtime,
+                )
+
+        _run(attempt())
+        assert parts.transport.requests == []

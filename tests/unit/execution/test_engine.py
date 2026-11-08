@@ -42,6 +42,7 @@ from trader.execution.engine import (
     ExecStatus,
     ExecTiming,
     Occupancy,
+    OrderRecords,
     acceptance_bounds,
     request_id,
     stored_horizon_ns,
@@ -74,7 +75,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import DispatchPlan, PlanFacts, plan_dispatch
-from trader_domain.guard_wire import WriteRequest, decode, encode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode, encode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -310,6 +311,7 @@ class Rig:
         order_state: OrderState | None = None,
         occupancy: Occupancy | None = None,
         intake: IntentIntake | None = None,
+        orders: OrderRecords | None = None,
     ) -> ExecEngine:
         return ExecEngine(
             clock=self.clock,
@@ -319,7 +321,7 @@ class Rig:
             admission=self.admission,
             plans=self.plans,
             uncertainty=self.uncertainty,
-            orders=Orders(self.runtime.journal, order_state),
+            orders=Orders(self.runtime.journal, order_state) if orders is None else orders,
             oms=self.publisher,
             outcomes=self.publisher,
             occupancy=Vacant() if occupancy is None else occupancy,
@@ -1184,3 +1186,136 @@ def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_of
                             await closing
 
         asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["none", "changed", "raises"])
+def test_final_plan_observer_sees_actual_shaped_request_and_never_commits(
+    tmp_path: Path, fault: str
+) -> None:
+    """Observation DATA only; the original Engine still owns every admission/write door."""
+    with engine_rig(tmp_path) as current:
+        captured: list[tuple[InstrumentRiskSpec, PlanFacts]] = []
+        observed: list[tuple[ExecEngine, OrderRequest, DispatchRecord]] = []
+        failure = RuntimeError("DECLARED_PLAN_OBSERVER_FAILURE")
+
+        class ObservedPlans(Plans):
+            async def inputs(
+                self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+            ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+                result = await super().inputs(approved, key, deadline_ns=deadline_ns)
+                assert result is not None
+                captured.append(result)
+                return result
+
+            def retain_dispatch(
+                self,
+                engine: ExecEngine,
+                approved: ApprovedOrderIntent,
+                spec: InstrumentRiskSpec,
+                facts: PlanFacts,
+                request: OrderRequest,
+                record: DispatchRecord,
+            ) -> None:
+                assert approved is current.approved
+                assert spec is captured[0][0]
+                assert facts is captured[0][1]
+                assert engine._plans is self
+                wire = decode(WriteRequest, record.canonical_request)
+                assert record.request_hash == frame_sha256(wire)
+                assert wire.envelope == request.envelope
+                assert wire.client_id == request.client_id == record.client_id
+                assert record.quantity == request.quantity
+                observed.append((engine, request, record))
+                if fault == "raises":
+                    raise failure
+
+        plans = ObservedPlans()
+        current.plans = plans
+        engine = current.engine()
+        key = DispatchKey(current.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+
+        async def shape(
+            request: OrderRequest,
+            spec: InstrumentRiskSpec,
+            facts: PlanFacts,
+        ) -> tuple[OrderRequest, tuple[()]]:
+            assert spec is captured[0][0]
+            assert facts is captured[0][1]
+            await asyncio.sleep(0)
+            if fault == "changed":
+                engine._plans = Plans()
+            return request, ()
+
+        async def run() -> None:
+            if fault == "changed":
+                with pytest.raises(ExecEngineError, match="PLAN_OWNER_CHANGED"):
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert observed == []
+            elif fault == "raises":
+                with pytest.raises(RuntimeError) as caught:
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert caught.value is failure
+                assert len(observed) == 1
+            else:
+                result = await engine._stored(
+                    GateOrigin.MANUAL, current.approved, key, DEADLINE, shape
+                )
+                assert not isinstance(result, RiskCode)
+                assert observed == [(engine, result.request, result.record)]
+                assert observed[0][1] is result.request
+                assert observed[0][2] is result.record
+
+        asyncio.run(run())
+        assert current.stored() is None
+        assert current.admission.committed == []
+        assert current.gate.calls == []
+
+
+def test_scoped_recovery_filter_precedes_original_primary_outcome_and_release(
+    tmp_path: Path,
+) -> None:
+    """DATA scope port over the real journal; no native actor/financial authority proof."""
+    from trader.execution.engine import AdmittedEntry  # noqa: PLC0415
+
+    class ForeignLane(Orders):
+        def __init__(self, journal: DbJournal) -> None:
+            super().__init__(journal, OrderState.CREATED)
+            self.seen: list[tuple[ExecEngine, DispatchRecord]] = []
+            self.lifetime: list[str] = []
+
+        def begin_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("begin")
+
+        def end_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("end")
+
+        def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:
+            self.seen.append((engine, record))
+            return False
+
+        def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
+            del admitted, record
+            raise AssertionError("recovery must not commit")
+
+        async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
+            del record, deadline_ns
+            raise AssertionError("recovery must not claim")
+
+    with engine_rig(tmp_path) as current:
+        journal = current.runtime.journal
+        record = make_record()
+        journal.reserve(record)
+        port = ForeignLane(journal)
+        engine = current.engine(orders=port)
+        engine.bind_order_machine(port)
+        before = journal.record(record.key)
+        assert asyncio.run(engine.resume()) == ()
+        assert port.seen == [(engine, record)]
+        assert port.lifetime == ["begin", "end"]
+        assert journal.record(record.key) == before
+        assert journal.dispatch_state(record.key) == "CREATED"
+        assert current.publisher.acknowledged == []
+        assert current.publisher.outcomes == []
+        assert current.gate.calls == []

@@ -93,7 +93,7 @@ def test_m01_submit_without_its_duplicate_check(monkeypatch: pytest.MonkeyPatch)
     scenario = concurrency.twenty_identical_intents_in_flight_together
     scenario()
     anchor = "if self._journal.dispatch_state(key) is not None:"
-    install(monkeypatch, engine, "ExecEngine.submit", [(anchor, "if False:")])
+    install(monkeypatch, engine, "ExecEngine._submit", [(anchor, "if False:")])
     assert_bites(scenario)
 
 
@@ -102,7 +102,7 @@ def test_m02_submit_without_its_instrument_lock(monkeypatch: pytest.MonkeyPatch)
     install(
         monkeypatch,
         engine,
-        "ExecEngine.submit",
+        "ExecEngine._submit",
         [("async with lock:", "async with contextlib.nullcontext():")],
         extra={"contextlib": contextlib},
     )
@@ -130,7 +130,7 @@ def test_m04_db_claim_granting_a_handed_row(
     install(
         monkeypatch,
         journal_db,
-        "DbJournal.claim_sent",
+        "DbJournal._claim_operation",
         [('if old.state != "CREATED":', "if False:")],
     )
     assert_bites(lambda: _twenty_callers(tmp_path / "mutant"))
@@ -272,7 +272,7 @@ def test_m15_dispatch_slice_without_its_duplicate_check(monkeypatch: pytest.Monk
     scenario = crashes.twap_live_engine_redispatches_a_stored_slice
     scenario()
     anchor = "if self._journal.dispatch_state(key) is not None:"
-    install(monkeypatch, engine, "ExecEngine.dispatch_slice", [(anchor, "if False:")])
+    install(monkeypatch, engine, "ExecEngine._dispatch_slice", [(anchor, "if False:")])
     assert_bites(scenario)
 
 

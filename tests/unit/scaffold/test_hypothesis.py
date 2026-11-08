@@ -7,7 +7,9 @@ runs below keep that from coming back.
 """
 
 import ast
+import contextlib
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +29,7 @@ from tests.conftest import (
     PROJECT_ROOT,
     TESTS_ROOT,
 )
+from trader_domain.clock import SystemClock
 
 # Two different seeds, as the review asked. Seed 1 is the one that reproduced SWSC-03 on the old
 # oracle; a fixed pair keeps this test itself deterministic.
@@ -34,6 +37,10 @@ SEEDS = (1, 2)
 # Upper bound for one nested pytest run (about 11 s on the development PC): a hung run fails here
 # instead of blocking the gate.
 SEEDED_RUN_TIMEOUT_S = 600
+# After a bounded run is killed, how long its output pipes may take to close. The whole session
+# is killed, so they close at once; the bound only keeps a process that left the session (it
+# would have to call setsid itself) from turning the kill into a new wait.
+REAP_TIMEOUT_S = 60
 GATE_PROFILE = "gate"
 
 
@@ -130,20 +137,43 @@ def run_under_seed(
     is the container's overlay root in the Linux gate and often a tmpfs elsewhere.
     """
     environment = {**os.environ, HYPOTHESIS_PROFILE_ENV: DEFAULT_PROFILE, "PYTHONUTF8": "1"}
-    return subprocess.run(
-        [
-            sys.executable, "-m", "pytest", *(str(path) for path in files),
-            "-m", "hypothesis and not probes and not soak",
-            "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
-        ],
-        capture_output=True,
+    command = [
+        sys.executable, "-m", "pytest", *(str(path) for path in files),
+        "-m", "hypothesis and not probes and not soak",
+        "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
+    ]  # fmt: skip
+    return run_bounded(command, cwd=cwd, env=environment, timeout_s=SEEDED_RUN_TIMEOUT_S)
+
+
+def run_bounded(
+    command: list[str], *, cwd: Path, env: dict[str, str], timeout_s: float
+) -> subprocess.CompletedProcess[str]:
+    """Run ``command`` in its own session and, past ``timeout_s``, kill the whole session.
+
+    ``subprocess.run(timeout=...)`` kills only the child and then waits for the output pipes to
+    close. A process the nested pytest started (the multiprocessing forkserver, a broker, a crash
+    child) can hold them open, and that wait never ends: TRAIN5R2-966bbe112 run-0001 sat in this
+    test on both legs until the gate's 3 h leg timeout killed them. Killing the session closes the
+    pipes, and the original ``TimeoutExpired`` is raised, so a hung nested run fails here.
+    """
+    with subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
-        check=False,
         cwd=cwd,
-        env=environment,
-        timeout=SEEDED_RUN_TIMEOUT_S,
-    )  # fmt: skip
+        env=env,
+        start_new_session=True,
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                process.communicate(timeout=REAP_TIMEOUT_S)
+            raise
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -152,6 +182,26 @@ def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path
     assert files
     done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
     assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+
+
+def test_a_bounded_run_past_its_limit_is_killed_with_every_process_it_started() -> None:
+    """A grandchild that inherits the output pipes cannot make the bounded run wait for it.
+
+    The child starts a grandchild that sleeps for 600 s with the child's stdout and stderr, then
+    sleeps itself. ``subprocess.run`` would kill the child at the limit and then wait about 600 s
+    for the grandchild to close the pipes; the bounded run kills both and raises at once."""
+    script = (
+        "import subprocess, sys, time\n"
+        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+        "time.sleep(600)\n"
+    )
+    clock = SystemClock()
+    started = clock.monotonic_ns()
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_bounded(
+            [sys.executable, "-c", script], cwd=PROJECT_ROOT, env=dict(os.environ), timeout_s=10
+        )
+    assert clock.monotonic_ns() - started < REAP_TIMEOUT_S * 1_000_000_000
 
 
 def test_the_seeded_run_reports_a_failing_property(tmp_path: Path) -> None:

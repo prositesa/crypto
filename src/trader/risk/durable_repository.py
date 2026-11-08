@@ -38,6 +38,7 @@ from trader.risk.memory_store import (
     OwnedClockController,
     PreparedDecision,
     PreparedStateEvents,
+    RecheckRequest,
     RequestConflict,
     Stale,
     StateEventsCommitted,
@@ -68,7 +69,11 @@ from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import OrderRecord
-from trader_domain.exec_publication import PreparedFill, PreparedOrderOutcome
+from trader_domain.exec_publication import (
+    PreparedFill,
+    PreparedOrderOutcome,
+    PreparedReconPublication,
+)
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH
@@ -79,6 +84,7 @@ from trader_domain.risk_reservations import (
     expire,
 )
 from trader_domain.risk_state import StateStatus
+from trader_domain.risk_verdict import ApprovedProtectionIntent
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -417,6 +423,113 @@ def _issue_native_order_outcome_store(
     return NativeOrderOutcomeStore(publish, verify, writer, seal=_ORDER_OUTCOME_BINDING_SEAL)
 
 
+_RECON_BINDING_SEAL: Final = object()
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativeReconOutcomeStore:
+    """One genuine native publisher plus its still-owned captured-pass lease.
+
+    The L0 batch and its hash authenticate neither a read nor restoration. The
+    actual service issuer checks concrete producer identities before issuing this
+    private binding; every effect revalidates its original methods and live lease.
+    """
+
+    _publish: Callable[[object, str, tuple[bytes, ...], PreparedReconPublication], object]
+    _verify: Callable[[], None]
+    _validate: Callable[[object, PreparedReconPublication], None]
+    _lease: object
+    _writer: object
+    _source: object
+    _validator_source: object
+    _operations: tuple[object, ...]
+    _seal: object
+
+    def __init__(
+        self,
+        publish: Callable[[object, str, tuple[bytes, ...], PreparedReconPublication], object],
+        verify: Callable[[], None],
+        validate: Callable[[object, PreparedReconPublication], None],
+        lease: object,
+        writer: object,
+        *,
+        seal: object,
+    ) -> None:
+        if seal is not _RECON_BINDING_SEAL:
+            raise InvalidCommit("native reconciliation binding issuer refused")
+        if (
+            type(publish) is not MethodType
+            or type(verify) is not MethodType
+            or type(validate) is not MethodType
+            or publish.__self__ is not verify.__self__
+        ):
+            raise InvalidCommit("native reconciliation needs original owned methods")
+        for name, value in (
+            ("_publish", publish),
+            ("_verify", verify),
+            ("_validate", validate),
+            ("_lease", lease),
+            ("_writer", writer),
+            ("_source", publish.__self__),
+            ("_validator_source", validate.__self__),
+            ("_operations", (publish.__func__, verify.__func__, validate.__func__)),
+            ("_seal", seal),
+        ):
+            object.__setattr__(self, name, value)
+        self._check_binding(writer)
+
+    def _check_binding(self, writer: object) -> None:
+        if (
+            type(self) is not NativeReconOutcomeStore
+            or getattr(self, "_seal", None) is not _RECON_BINDING_SEAL
+            or self._writer is not writer
+            or getattr(self._source, "_owner", None) is not writer
+            or getattr(getattr(self._source, "_journal", None), "owner", None) is not writer
+            or getattr(self._validator_source, "_writer", None) is not writer
+            or getattr(self._validator_source, "_clock", None) is not getattr(writer, "clock", None)
+        ):
+            raise InvalidCommit("native reconciliation writer or Clock binding changed")
+        for operation, owner, original in zip(
+            (self._publish, self._verify, self._validate),
+            (self._source, self._source, self._validator_source),
+            self._operations,
+            strict=True,
+        ):
+            if not native_method_matches(operation, owner, original):
+                raise InvalidCommit("native reconciliation original operation changed")
+
+    def check(self, writer: object, prepared: PreparedReconPublication) -> None:
+        self._check_binding(writer)
+        prepared.check(writer)
+        self._validate(self._lease, prepared)
+        self._verify()  # Original zero-argument native write fence, not a report timeout.
+        self._validate(self._lease, prepared)
+
+    def publish(
+        self, before: str, candidates: tuple[bytes, ...], prepared: PreparedReconPublication
+    ) -> None:
+        self.check(self._writer, prepared)
+        try:
+            self._publish(self._writer, before, candidates, prepared)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("native FULL reconciliation Store did not commit") from exc
+        self.check(self._writer, prepared)
+
+
+def _issue_native_recon_store(
+    publish: Callable[[object, str, tuple[bytes, ...], PreparedReconPublication], object],
+    verify: Callable[[], None],
+    validate: Callable[[object, PreparedReconPublication], None],
+    lease: object,
+    writer: object,
+) -> NativeReconOutcomeStore:
+    return NativeReconOutcomeStore(
+        publish, verify, validate, lease, writer, seal=_RECON_BINDING_SEAL
+    )
+
+
 class DurableRiskRepository:
     """Native LIVE calculation state published only after actual FULL Store commit."""
 
@@ -464,6 +577,8 @@ class DurableRiskRepository:
         current = store.load_snapshot()
         if current is None and any(value.status is not StateStatus.UNRESTORED for value in copied):
             raise InvalidCommit("new durable Store requires an UNRESTORED native baseline")
+        self._metadata_lock = Lock()
+        self._published: tuple[_Root, str | None]
         self._root = initial if current is None else restore_root(initial, current)
         self._publication = Lock()
         self._admissions = {RiskBook.LIVE: AdmissionLock()}
@@ -487,14 +602,31 @@ class DurableRiskRepository:
         # The bounded identity of the published root: the digest of the Store head row. It
         # changes only together with ``_root``, under ``_publication``.
         self._digest: str = digest
+        self._root = self._root
+
+    @property
+    def _root(self) -> _Root:
+        return self._capture_root()
+
+    @_root.setter
+    def _root(self, value: _Root) -> None:
+        # All original writers, including clock/market controllers, serialize under
+        # _publication. Publish their finalized pair with no Store I/O under this lock.
+        # Only construction has no digest yet; no published digest is then exposed.
+        digest: str | None = getattr(self, "_digest", None)
+        with self._metadata_lock:
+            self._published = value, digest
 
     def _capture_root(self) -> _Root:
-        with self._publication:
-            return self._root
+        with self._metadata_lock:
+            return self._published[0]
 
     def _capture_published(self) -> tuple[_Root, str]:
-        with self._publication:
-            return self._root, self._digest
+        with self._metadata_lock:
+            root, digest = self._published
+        if digest is None:
+            raise InvalidCommit("native financial publication is not initialized")
+        return root, digest
 
     def financial_snapshot(self) -> bytes:
         """The complete canonical graph (O(history)): restart checks and inspection only."""
@@ -502,8 +634,7 @@ class DurableRiskRepository:
 
     def financial_digest(self) -> str:
         """The bounded identity of the current published root (its Store head digest)."""
-        with self._publication:
-            return self._digest
+        return self._capture_published()[1]
 
     def is_durable(self) -> bool:
         with self._publication:
@@ -573,6 +704,35 @@ class DurableRiskRepository:
         root = self._capture_root()
         receipt = self._find(root, key, content)
         return None if receipt is None else _receipt(receipt, state_copy=durable_state)
+
+    def protection_receipt(self, approval: ApprovedProtectionIntent) -> DecisionReceipt | None:
+        """Return actual retained management provenance, never a fresh approval.
+
+        Management has no entry TX1 or reservation. Its original request is
+        retained here, not reconstructed from execution order rows. A caller's
+        sealed-looking DATA has no receipt unless this native root committed it.
+        """
+        if type(approval) is not ApprovedProtectionIntent:
+            raise InvalidCommit("actual protection approval model required")
+        approval.verify()
+        root = self._capture_root()
+        receipt = root.receipts.get((approval.book, approval.intent_id))
+        matched = None
+        seen: set[str] = set()
+        while receipt is not None:
+            if receipt.answer.protection_approval == approval:
+                matched = receipt
+            parent = receipt.records[-1].record_hash
+            if parent in seen:
+                raise InvalidCommit("native management receipt chain repeats")
+            seen.add(parent)
+            _, key, _ = _request(RecheckRequest(receipt.request.intent, parent))
+            receipt = root.receipts.get(key)
+        if matched is None:
+            return None
+        # A same-content recheck may retain the same sealed answer. Preserve the
+        # most recent actual committed coordinates; never renew their TTL.
+        return _receipt(matched, state_copy=durable_state)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         """Read references retained independently in the committed association index."""
@@ -721,9 +881,9 @@ class DurableRiskRepository:
                 order,
                 prepared,
             )
-            self._root = final
             if dispatch is not None:
                 self._digest = body_digest(dispatch)
+            self._root = final
         return returned
 
     @staticmethod
@@ -807,8 +967,8 @@ class DurableRiskRepository:
                     order,
                     prepared,
                 )
-                repository._root = final
                 repository._digest = decided if dispatch is None else body_digest(dispatch)
+                repository._root = final
             return returned
 
         associate, fees_current = _entry_fee_operations(self, unit)
@@ -855,8 +1015,8 @@ class DurableRiskRepository:
             if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS actual financial Store is not current")
             outcome.publish(before, tuple(candidates), prepared)
-            self._root = final
             self._digest = digest
+            self._root = final
         return None
 
     def commit_order_outcome(
@@ -905,8 +1065,63 @@ class DurableRiskRepository:
             if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS order outcome financial Store is not current")
             outcome.publish(before, candidates, prepared)
-            self._root = final
             self._digest = digest
+            self._root = final
+        return None
+
+    def commit_reconciliation(
+        self, prepared: PreparedReconPublication, outcome: NativeReconOutcomeStore
+    ) -> Stale | None:
+        """Publish captured exchange facts with original lifecycle math, never RESTORED."""
+        if (
+            type(prepared) is not PreparedReconPublication
+            or type(outcome) is not NativeReconOutcomeStore
+        ):
+            raise InvalidCommit("exact native reconciliation preparation and binding required")
+        writer = self._store._writer  # noqa: SLF001 -- The original native FULL owner.
+        outcome.check(writer, prepared)
+        data = prepared.data
+        base, before = self._capture_published()
+        book = data.read.book
+        if book not in base.books:
+            raise InvalidCommit("native reconciliation book is not configured")
+        if before != data.financial_before or base.books[book].ledger != _ledger(
+            data.ledger_before
+        ):
+            return Stale(self._current(base, book))
+        final = base
+        candidates: list[bytes] = []
+        digest = before
+        constructors: dict[ReservationEventKind, type[Fill | Terminal | Unknown]] = {
+            ReservationEventKind.FILL: Fill,
+            ReservationEventKind.TERMINAL: Terminal,
+            ReservationEventKind.UNKNOWN: Unknown,
+        }
+        for item in data.lifecycle:
+            event = item.event
+            constructor = constructors.get(event.kind)
+            if constructor is None:
+                raise InvalidCommit("native reconciliation lifecycle kind refused")
+            lifecycle = _lifecycle(constructor(item.reservation_id, event))
+            step = _transition(final.books[book].ledger, lifecycle)
+            if step.duplicate or step.faults or not step.changed:
+                raise InvalidCommit("native reconciliation needs fresh unfaulted lifecycle facts")
+            previous = final
+            final, _ = _lifecycle_unit(previous, self._current(previous, book), step)
+            candidates.append(encode_step(previous, final, digest))
+            digest = body_digest(candidates[-1])
+        if final.books[book].ledger != _ledger(data.ledger_after):
+            raise InvalidCommit("native reconciliation differs from original lifecycle math")
+        with self._publication:
+            if self._root is not base:
+                return Stale(self._current(self._root, book))
+            if self._store._writer is not writer:  # noqa: SLF001 -- Same writer before effects.
+                raise InvalidCommit("native reconciliation writer changed")
+            if self._digest != before or self._store.head() != before:
+                raise AuditWriteError("native reconciliation financial Store is not current")
+            outcome.publish(before, tuple(candidates), prepared)
+            self._digest = digest
+            self._root = final
         return None
 
     def apply_lifecycle(

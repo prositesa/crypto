@@ -486,6 +486,9 @@ they stay where Claude Code keeps them and on claude.ai.
   Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.
   Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
   When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
+  Before serializing a producer result, check its exact native type against the original codec.
+  A frozen dataclass is not a BaseModel or Mapping; use its original typed copier when no codec
+  exists, rather than inventing asdict/generic JSON conversion or repairing defaults.
   (59) A native binding fence compares each bound operation with the original function captured from
   its defining module before caller construction. Comparing it with the current class attribute lets
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve

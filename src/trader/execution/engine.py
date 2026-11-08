@@ -305,6 +305,30 @@ class AsyncSettlement(Protocol):
     ) -> OrderState | None: ...
 
 
+class NativeSystemRecovery(Protocol):
+    """Explicit native journal primitives; legacy settlement supplies no recovery proof."""
+
+    async def system_load_keys(self, engine: "ExecEngine") -> tuple[DispatchKey, ...]: ...
+
+    async def system_record(
+        self, engine: "ExecEngine", key: DispatchKey
+    ) -> DispatchRecord | None: ...
+
+    async def system_dispatch_state(
+        self, engine: "ExecEngine", record: DispatchRecord
+    ) -> str | None: ...
+
+    async def system_never_sent(self, engine: "ExecEngine", record: DispatchRecord) -> None: ...
+
+
+type _NativeSystemCalls = tuple[
+    Callable[["ExecEngine"], Awaitable[tuple[DispatchKey, ...]]],
+    Callable[["ExecEngine", DispatchKey], Awaitable[DispatchRecord | None]],
+    Callable[["ExecEngine", DispatchRecord], Awaitable[str | None]],
+    Callable[["ExecEngine", DispatchRecord], Awaitable[None]],
+]
+
+
 _SYSTEM_PURPOSES: Final = frozenset(
     {
         DispatchPurpose.PROTECT_STOP,
@@ -548,6 +572,8 @@ class ExecEngine:
         self._oms = oms
         self._outcomes = outcomes
         self._settlement = settlement
+        self._system_recovery: NativeSystemRecovery | None = None
+        self._system_recovery_calls: _NativeSystemCalls | None = None
         self._machine_port: NativeOrderMachinePort | None = None
         self._occupancy = occupancy
         self._intake = intake
@@ -574,11 +600,29 @@ class ExecEngine:
             raise ExecEngineError("EXEC_NATIVE_MACHINE_BINDING_REFUSED")
         self._machine_port = port
 
-    def bind_async_settlement(self, settlement: AsyncSettlement) -> None:
+    def bind_async_settlement(
+        self,
+        settlement: AsyncSettlement,
+        *,
+        system_recovery: NativeSystemRecovery | None = None,
+    ) -> None:
         """Service composition only, before any submit/restart activity."""
         if self._submitted or self._locks or self._settlement is not None:
             raise ExecEngineError("EXEC_SETTLEMENT_ALREADY_ACTIVE")
         self._settlement = settlement
+        self._system_recovery = system_recovery
+        # Freeze the actual bound functions now. A later class replacement
+        # must never donate an empty scan before the genuine owner executes.
+        self._system_recovery_calls = (
+            None
+            if system_recovery is None
+            else (
+                system_recovery.system_load_keys,
+                system_recovery.system_record,
+                system_recovery.system_dispatch_state,
+                system_recovery.system_never_sent,
+            )
+        )
 
     @property
     def bounds(self) -> AcceptanceBounds:
@@ -1115,11 +1159,15 @@ class ExecEngine:
             raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
         if self._system is None:
             raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        system_recovery, calls = self._system_recovery, self._system_recovery_calls
+        if (system_recovery is None) != (calls is None):
+            raise ExecEngineError("EXEC_NATIVE_SYSTEM_PORT_CHANGED")
         reports: list[SystemReport] = []
-        for key in self._journal.load_keys():
+        keys = self._journal.load_keys() if calls is None else await calls[0](self)
+        for key in keys:
             if key.purpose not in _SYSTEM_PURPOSES:
                 continue
-            record = self._journal.record(key)
+            record = self._journal.record(key) if calls is None else await calls[1](self, key)
             if type(record) is not DispatchRecord or record.key != key:
                 continue
             port = self._machine_port
@@ -1127,9 +1175,16 @@ class ExecEngine:
                 continue
             lock = self._locks.setdefault(record.instrument, asyncio.Lock())
             async with lock:
-                state = self._journal.dispatch_state(key)
+                state = (
+                    self._journal.dispatch_state(key)
+                    if calls is None
+                    else await calls[2](self, record)
+                )
                 if state == "CREATED":
-                    self._system.never_sent(key)
+                    if calls is None:
+                        self._system.never_sent(key)
+                    else:
+                        await calls[3](self, record)
                     reports.append(SystemReport(key, SystemStatus.NOT_SENT, record.client_id))
                 elif state == "SENT":
                     reports.append(

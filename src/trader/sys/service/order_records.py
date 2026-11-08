@@ -397,6 +397,58 @@ class NativeOrderRecords:
         self.check_engine(engine)
         return self._actors[engine]
 
+    def check_system_actor(self, engine: ExecEngine, task: asyncio.Task[object]) -> VenueScope:
+        """Authenticate the real current SYSTEM user; no singleton recovery fallback."""
+        from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415 -- Exact actual native owner after initialization.
+
+        for name, original in _SYSTEM_RECORDS_METHODS:
+            if not native_method_matches(getattr(self, name), self, original):
+                raise ValueError("ORDER_RECORDS_ORIGINAL_SYSTEM_GUARD_CHANGED")
+        self.check_engine(engine)
+        runtime = self._runtime
+        native = None if runtime is None else runtime._native
+        if (
+            type(runtime) is not AsyncOmsRuntime
+            or native is None
+            or task is not asyncio.current_task()
+            or task not in runtime._users
+            or runtime._users[task][2] is not engine
+            or not runtime._registration_closed
+            or engine._submitted
+            or engine._system_recovery is not runtime
+            or engine._system is not native._journal
+        ):
+            raise ValueError("ORDER_RECORDS_ACTUAL_SYSTEM_ACTOR_REQUIRED")
+        return self._actors[engine].scope
+
+    def _check_system_worker(self, call: object) -> None:
+        from trader.sys.service.oms_runtime import _NativeSystemCall  # noqa: PLC0415 -- Closed call issued before this actual retained pool can run.
+
+        runtime, pool = self._runtime, self._reader_pool
+        if runtime is None or pool is None or type(call) is not _NativeSystemCall:
+            raise ValueError("ORDER_RECORDS_ACTUAL_SYSTEM_WORKER_REQUIRED")
+        for name, original in _SYSTEM_RECORDS_METHODS:
+            if not native_method_matches(getattr(self, name), self, original):
+                raise ValueError("ORDER_RECORDS_ORIGINAL_SYSTEM_GUARD_CHANGED")
+        self.check_engine(call.engine)
+        job = runtime._reads
+        if (
+            type(job) is not RetainedJob
+            or job._pool is not pool
+            or type(pool) is not ThreadPoolExecutor
+            or runtime._system_call is not call
+            or call.owner is not runtime
+            or call.records is not self
+            or call.writer is not self._writer
+            or call.clock is not self._clock
+            or call.scope != self._actors[call.engine].scope
+            or call.thread_id != get_ident()
+            or get_ident() == runtime._loop_thread
+            or not native_method_matches(job._run, job, _READ_RUN)
+            or not native_method_matches(job.start, job, _READ_START)
+        ):
+            raise ValueError("ORDER_RECORDS_ACTUAL_SYSTEM_WORKER_REQUIRED")
+
     def begin_recovery(self, engine: ExecEngine) -> None:
         from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415 -- Actual registered Engine task, not a caller proof.
 
@@ -607,3 +659,15 @@ class NativeOrderRecords:
         if order.scope != actor.scope:
             raise ValueError("ORDER_RECORDS_PERSISTED_ACTOR_SCOPE_CHANGED")
         return order
+
+
+_SYSTEM_RECORDS_ACTOR = NativeOrderRecords.check_system_actor
+_SYSTEM_RECORDS_WORKER = NativeOrderRecords._check_system_worker
+_SYSTEM_RECORDS_METHODS = (
+    ("_check", NativeOrderRecords._check),
+    ("_check_face", NativeOrderRecords._check_face),
+    ("check_engine", NativeOrderRecords.check_engine),
+    ("owns_recovery", NativeOrderRecords.owns_recovery),
+    ("check_system_actor", _SYSTEM_RECORDS_ACTOR),
+    ("_check_system_worker", _SYSTEM_RECORDS_WORKER),
+)

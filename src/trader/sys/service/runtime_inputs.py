@@ -41,6 +41,7 @@ from trader.execution.intake import IntakeResult, IntentIntake
 from trader.execution.protection import ProtectionDesk
 from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
+from trader.risk.durable_repository import native_method_matches
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
     GuardSources,
@@ -115,6 +116,11 @@ from trader_domain.venue_models import (
     VenueScope,
 )
 from trader_domain.venues import VenueId, venue_of
+
+_STARTUP_SYSTEM_METHODS = (
+    ("resume_system", ExecEngine.resume_system),
+    ("_resume_system", ExecEngine._resume_system),
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -1615,7 +1621,7 @@ class RuntimeInputs:
                     intake=self.intake,
                     timing=timing,
                     boot_id=boot,
-                    system=self.store.journal,
+                    system=native._journal,
                 )
 
                 actors.append(engine)
@@ -1661,7 +1667,7 @@ class RuntimeInputs:
             self._starting.add_done_callback(_observe_lifetime)
         await asyncio.shield(self._starting)
 
-    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912 -- One actual per-venue source binds every captured segment desk before start.
+    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912, PLR0915 -- One retained startup owns native SYSTEM recovery and every source bind.
         registry, startup = self.registry, self._startup
         if type(registry) is VenueRegistry and registry.phase is RegistryPhase.STAGED:
             if (
@@ -1688,6 +1694,48 @@ class RuntimeInputs:
             self._startup = startup
         if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
             raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
+        actors = tuple(execution._engine_actors)
+
+        def check_recovery_owner() -> None:
+            if (
+                self._closed
+                or self.registry is not registry
+                or self._startup is not startup
+                or registry.closed
+                or registry.phase is not RegistryPhase.FINALIZED
+                or self._execution is not execution
+                or asyncio.current_task() is not self._starting
+                or execution.borrowed_store is not self.store
+                or execution._financial is not self.financial
+                or not execution._registration_closed
+                or not actors
+                or tuple(execution._engine_actors) != actors
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_SYSTEM_STARTUP_OWNER_CHANGED")
+            for actor in actors:
+                if (
+                    type(actor) is not ExecEngine
+                    or actor._admission is not self._admission
+                    or actor._intake is not self.intake
+                    or actor._clock is not self.store.clock
+                    or type(actor._orders) is not NativeOrderRecords
+                    or any(
+                        not native_method_matches(getattr(actor, name), actor, original)
+                        for name, original in _STARTUP_SYSTEM_METHODS
+                    )
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_SYSTEM_RECOVERY_REQUIRED")
+            execution.check_available()
+
+        # Every sealed native actor recovers the original journal before a
+        # source or venue startup can act. Empty results are genuine zero debt;
+        # an error, cancellation or missing result never substitutes for them.
+        check_recovery_owner()
+        for engine in actors:
+            reports = await engine.resume_system()
+            check_recovery_owner()
+            if type(reports) is not tuple:
+                raise RuntimeInputsUnavailableError("NATIVE_SYSTEM_RECOVERY_RESULT_REQUIRED")
         started_sources: list[NativeLocalStateSource] = []
         for bundle in registry.bundles():
             for lane in bundle.lanes.values():
@@ -1730,9 +1778,12 @@ class RuntimeInputs:
                 for desk in desks:
                     source.bind_desk(desk, execution=execution)
                 await source.start(self.settings)
+                check_recovery_owner()
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+        check_recovery_owner()
         await startup.run()
+        check_recovery_owner()
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
 

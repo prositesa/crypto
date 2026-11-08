@@ -1,0 +1,7 @@
+The original default-capacity STOP observation failed on ARM with the 500 ms production deadline. Verify every padding byte using a native zero-byte count instead of allocating and iterating the unused journal tail in Python. Row/hash checks, custody, fsync and the production deadline stay exact.
+
+One product predicate over PR136 b2d8e0bb5; ten single-byte/empty-tail controls. Independent source review is CLOSED0 and whole-module inverse proves no other product change. All original codec tests remain exact.
+
+Validation: current pre-gate GREEN188 (static); actual Linux four affected control modules GREEN106, no failures/skips/deselection, clean source 2363d3cdc34a4724311baa555ceaf9832b866207. The unchanged 16 MiB/2048-row observation recorded a 131.538 ms durable note within the original 500 ms deadline (393 ms including separate mutex wait). Own container retired. Exact H1-H5 runtime/catalogue input qualification avoids an unnecessary specific replay; integrated whole gate remains required.
+
+Current head 518926fcf23d31f9c267866704c57ad7276529b3 changes HANDOFF only after that executed source. ARM original/candidate checks, combined Train7 full acceptance, verified merge/build/deploy and whole phases 5/6 remain OPEN. No ARM performance fix or deployment is claimed. Dependencies: PR136/PR142 by ancestry.

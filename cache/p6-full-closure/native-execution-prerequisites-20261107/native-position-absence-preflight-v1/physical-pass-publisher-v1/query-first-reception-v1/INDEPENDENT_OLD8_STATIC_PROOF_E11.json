@@ -1,0 +1,56 @@
+{
+  "status": "INDEPENDENT_STATIC_DELTA_AND_INPUT_INVERSES_GREEN_NO_EXECUTION",
+  "utc": "2026-11-08T02:34:51.964812+00:00",
+  "base_product": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+  "old_getter_failure_source": "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1",
+  "reviewed_source": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+  "result_carrier": "3f0ec615504b734d877527ae1a66c738dc488983",
+  "src_tree_identity": {
+    "536511c8c4f2c8cb0967966561a448ceb23b325d": "364f8df2134f62353be20547f896cf3d9ca10df8",
+    "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1": "364f8df2134f62353be20547f896cf3d9ca10df8",
+    "d8a8e56a667c3c2a37e539f5a10adb89903d694c": "364f8df2134f62353be20547f896cf3d9ca10df8",
+    "3f0ec615504b734d877527ae1a66c738dc488983": "364f8df2134f62353be20547f896cf3d9ca10df8"
+  },
+  "only_changed_paths_vs536": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "tests/unit/service/test_native_recon_adoption.py"
+  ],
+  "carrier_delta": [
+    "docs/HANDOFF.md"
+  ],
+  "whole_module_outside_only_leased_test_node_inverse_exact": true,
+  "outside_node_AST_sha256": "2c85e19918f058e0a5723ebdb090db3a06c37a398fa3613bac4435a60ca275d3",
+  "getter_whole_test_node_inverse84_exact": true,
+  "getter_inverse_AST_sha256": "27773c9c705dafc39f66f60af87a0764f7e098af8ef8ad039d8e365ce394f5f5",
+  "old_damage_if_bodies_preserved_exact": 9,
+  "original_UPDATE_call_exact_in_both_immutability_probe_and_fault_write": 2,
+  "old_decorators_args_and_dbstate_financial_asserts_exact": true,
+  "literal_cases": [
+    "missing-original",
+    "foreign-boot",
+    "restamped",
+    "digest",
+    "effects",
+    "cause",
+    "missing-outbox",
+    "two-outboxes"
+  ],
+  "exact_primitive_errors": {
+    "missing-original": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "foreign-boot": "RECON_QUERY_FILL_FOREIGN_BOOT",
+    "restamped": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "digest": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "effects": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+    "cause": "RECON_QUERY_FILL_EVENT_CHANGED",
+    "missing-outbox": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+    "two-outboxes": "RECON_QUERY_FILL_OUTBOX_CHANGED"
+  },
+  "test_file_sha256": "56d2360f744a3c6e43b824780894b36ed9d1ddec395a3b5888bc4cab19187039",
+  "test_node_AST_sha256": "649b5b01e24a8ef1549c30b12ab924a8f28889d802c2b7638e7cfea0c2472fff",
+  "scope": "Negative DATA/SQL-causal checks on original ManualClock fixture, no timing/default/SourceReady/wholeSource acceptance",
+  "counts": {
+    "old_global_definitions": 52,
+    "new_global_definitions": 52
+  }
+}

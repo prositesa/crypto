@@ -1,0 +1,103 @@
+{
+  "status": "INDEPENDENT_BATCH_REVIEW_COMPLETE_PRODUCT_SOURCE_CLOSED0_TEST_FIXTURE_OPEN1",
+  "reviewer": "Rootteam /root/e11_takeover nonauthor",
+  "utc": "2026-11-08T02:42:40.199571+00:00",
+  "reviewed_immutable_source": "74da189018e7c7c608580b5738cd2cd0ee24f92e",
+  "base": "9482e81154de0944950d5800fef18cc5844ef3a0",
+  "product_source_disposition": "CLOSED0_SOURCE_ONLY no product findings in bounded nestedpublish trust continuation; no native/performance/whole acceptance",
+  "test_source_disposition": "OPEN1 original outbox validation preempts the new foreign-CFG test expected deep error; native after10 stillUNRUN",
+  "scope": "ONE original PaperRepository._publish_native_configuration nestedpublish change +3new testcases. Previous issuer/clock/config identity/math/Domain/fullphysical reviews reused; no broad rereview or execution.",
+  "product_checks": [
+    {
+      "edge": "Measured-before-remedy basis",
+      "result": "Original actual unprofiled500RED retained source67427/9.38s; isolated completedpublish599.780160ms includes two_sync406.367452ms (max391.410707). Diagnostic observer overhead/inclusive overlap/exception hierarchy unknown remain explicit. These numbers do not establish unprofiled speed or newGREEN."
+    },
+    {
+      "edge": "Exact scope/inverse",
+      "result": "Independent whole production AST inverse changes ONLY nestedpublish. Remove capturedtrusted+postfingerprint/guard and restore original trustNone yields exact old nestednode. _sync/_consume/codec/receipts/currentness/physical accounting and every other production node exact.46old globaltest/helper bodies exact; wholeoldtestmodule inverseexact after3newdefs+2explicit imports."
+    },
+    {
+      "edge": "Verified-prefix identity",
+      "result": "Capture exact existing trust onlyafter original initial_sync. Continue only if nonNone +same self._trust object +exact actualwriter +capturedfingerprint==originalbefore +post data_version==before. Lost or copiedmetadata and changedDBversion chooseNone/full originalreplay. Newafter fingerprint does not replace or fabricate source/readiness/CFG approval authority."
+    },
+    {
+      "edge": "Pre-FULL and post-FULL custody",
+      "result": "All work/owner/backend/generation/deadline/Writer transaction/owner-audit identity/originalroot/Clock/CAS checks remain original. Only after successful actual withwriter.transaction exit, closedcommit receipt, workphysical assignment and original _account_physical does continuation happen. No advance on failedFULL/rollback path; historical physicaltruth precedes later observer permission failure."
+    },
+    {
+      "edge": "No unverified foreign/new history shortcut",
+      "result": "Aftercontinuation original_sync STILL always runs _home/fingerprint/_trusted, clears trust, verify_new or full reset_replay+auditverify, original_consume, configuration_event->risk.verify_configuration, check_complete/economicpair, mirror checks and newtrust. No earlyreturn/newcache or _known/_after mutation introduced. Foreign data_version invalidates even when total_changes unchanged. Reuse existing commit/ack ownappend precedent onlywithinthis moreexplicitguard."
+    },
+    {
+      "edge": "API/schema/economic/default invariants",
+      "result": "Existing sealedissuer methods/weakregistries/functionidentity/selectedrisk/fee/compiler/Domain/financial/fullreceipt/clock lifetimes untouched by exactinverse; defaults500/deadline and all oldassertions unchanged. No acrossCore/PAPERDB atomicity claim."
+    }
+  ],
+  "new_test_review": [
+    {
+      "case": "lost/copied metadata2",
+      "result": "Original fixed _account_physical code PY_RETURN monitoring on actual Writer AFTERFULL +initialsync captures actual current riskgraph/fingerprint at correct cut, not stale preactivationgraph. Sameoriginalmethodidentity/localunusedmonitoringtool checked/cleanedfinally; releases boundedbarrier even onfailure. ExplicitNone or dataclasscopy changesexacttrustidentity; unchangeddata_version/ownchanges asserted, successfulACTIVE+oneactualoutbox +changedriskgraph+digest match demonstrates original fullfallback. NativeUNRUN."
+    },
+    {
+      "case": "foreignrawSQL1",
+      "result": "Original samepostFULL seam; actual separateSQLiteconnection commits copiedoutboxrow; currentwriter total_changes stayssame anddata_version changes. Graphidentityassert is necessary independentfullfallback oracle. Physicalreceipt/historical/currentrecordNone/durable2rows+sameclosefailure goals preserved. However expecteddeepCFGerror is preempted by original event-id guard; seefinding. NativeUNRUN."
+    },
+    {
+      "case": "unchanged ordered baseline/CFG/expiry controls",
+      "result": "10literalselectors exist atfrozenAST and no reservedparamrequest. Defaultunprofiled500 first/new3/functionalCFG5/default500expiry last matchesdeclared scope. Alloldbodies/default500baseline exact. No104/H1-H5/ARM replay or acceptance inferred fromcurrentstaticPG."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PAPER-TRUST-TEST-01",
+      "severity": "TEST_MEDIUM",
+      "status": "OPEN_SOURCE_QUALIFIED_NATIVE_ERROR_SURFACE_UNMEASURED",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "node": "test_configuration_external_commit_forces_full_replay_and_refuses_duplicate",
+      "cause": "foreign_append retains exact originalkind,audit_seq,payload_json,payload_hash yet replaces event_id with e*64. Original unchanged read_events validates canonicalpayload/hash and then recomputes event_id fromkind/audit_seq/payload_hash before returning ANYevent to PaperRepository._consume. Successful forged-id insertion therefore reaches OUTBOX_ID_CHANGED before _configuration_event/verify_configuration; if e*64 happened to equal originalid, UNIQUEevent_id rejects insertion instead. Neither path establishes expected PAPER_CONFIGURATION_RELOAD_UNSUPPORTED.",
+      "source_anchors": [
+        "src/trader/store/repos/events.py:51-79, especially66-74",
+        "src/trader/store/migrations/0001_core.sql:51-62 (event_id UNIQUE)",
+        "src/trader/store/repos/paper.py:975-1014,1028-1032",
+        "tests/unit/service/test_paper_runtime.py::foreign_append and pytest.raises(match=PAPER_CONFIGURATION_RELOAD_UNSUPPORTED)"
+      ],
+      "actual_native_result": "UNRUN; this is exact original source/payload/control-flow evidence, not an observed newnative failure or product bug.",
+      "bounded_followthrough": "Owner/Root qualify actual earliest original integrity exception before changing its expectedmessage, preserving exactdata_version/total_changes+changedgraphfullfallback proof, original physicalhistorical/notACTIVE/2rows/cleanup obligations. No broadererrorallowlist, guardbypass, fakeaudit/grant or productremedy. If intendedsubject is deeperCFGduplicate, it needs a separately qualified genuineoriginalaudit/outbox causal input, not this forgedevent-id tuple; no new scope is authorized here."
+    }
+  ],
+  "native_and_phase_limits": [
+    "Currentordered10 UNRUN; execution waitsRootresource coordination.",
+    "Originaldefault500RED anddiagnosticRED/overhead retained. No performance acceptance inferred from sourceoptimization.",
+    "CurrentstaticPGGREEN is input/sourceprep, notnative10 or currentwhole149/104/ARM/phase5+6 acceptance.",
+    "FreshPAPERGenesis/defaultfactory/currentservicewiring/recovery/fulltrain/merge/deploy remain existing OPEN debt."
+  ],
+  "ordered_literal_scope": [
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[lost]",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[copied]",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_external_commit_forces_full_replay_and_refuses_duplicate",
+    "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+    "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]"
+  ],
+  "source_file_sha256": {
+    "src/trader/store/repos/paper.py": "787037808f0ad3d9e92c42f74b24bc11a9a3f7c0bf86727226b4d211464b8908",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/risk/paper_config.py": "58d379ef0d0e059971cec0df4e758a4a894024af55c4918e3a490bc1d02692f3",
+    "tests/unit/service/test_paper_runtime.py": "a14004727b7cb6ef1343d4356be2100ed2c6cff673791f2756b5ac33515d51af"
+  },
+  "evidence": {
+    "INDEPENDENT_TRUST_CONTINUATION_CLAIM_E11.json": "f95a3fd8d3fe5b6a3cfaac931874e43a6f58942206c40159e755c43f53db2064",
+    "INDEPENDENT_TRUST_CONTINUATION_STATIC_E11.json": "fa9bbfd300552b149c6886c347e10d647b2f7dacb180808a7896f053197abdd3",
+    "TRUST_CONTINUATION_SOURCE_AND_SCOPE10.json": "01339044835072e41b8414b921adeb6f764c8b1abcb2c4b601f2ef647d87e1f2",
+    "CURRENT_UNPROFILED_NATIVE_RED.json": "9cbf5fa0939205446fe1918d6df5c9225719eea3c30db7ea765c5e33f3ad5837",
+    "BUCKET_RECOVERY_NATIVE_RESULT.json": "a2402f2ee424241953d3b44b5048672ab159ac8e53d256431598e508ca61da20",
+    "ORIGINAL_TRUST_CONTINUATION_SOURCE_PROPOSAL.json": "15d070a758de4dd7041fa08d4d025db7c81581f3e03051e6124fe3af98e16538",
+    "TRUST_DEFAULT_PREGATE.json": "c6c59a7d98be860fdadacb75be116de7cd8122de99410e0fcd5288a4c59e17cc"
+  },
+  "reviewer_mutations": "Independent cache claim/staticproof/thisreview only. No author/product/test/HF/AGENTS/HEAD edits, product imports/native/install/router/inboxACK/seed."
+}

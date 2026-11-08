@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-ABSENCE6-91558",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-ABSENCE6-91558",
+  "--",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+  "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T02:35:50Z",
+  "head": "91558c3b3892a9012acb4912feff776a35f738aa",
+  "tree": "7777986b01f0072391281b54fd68f5e8a22c43fe",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "cd50aff047479f91ccfcd2a54b45f107a361973ddeaca0e1fc80311209a0e72a"
+ },
+ "after": {
+  "utc": "2026-11-08T02:36:54Z",
+  "head": "91558c3b3892a9012acb4912feff776a35f738aa",
+  "tree": "7777986b01f0072391281b54fd68f5e8a22c43fe",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "cd50aff047479f91ccfcd2a54b45f107a361973ddeaca0e1fc80311209a0e72a"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+  "RED SOURCE-ABSENCE6-91558: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

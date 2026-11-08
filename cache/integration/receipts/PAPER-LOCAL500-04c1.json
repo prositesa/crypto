@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-LOCAL500-04c1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-LOCAL500-04c1",
+  "--",
+  "--capture=tee-sys",
+  "-x",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:46:23Z",
+  "head": "04c1e0b8b74a004b929b7fca8070c6a4b2dee7de",
+  "tree": "2a8c12f11097d17a312f85b386858b59cd5e2a7f",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "cb8e17ad00dfc97c63e706c61b558dc80581207301f8a74daa3334b40d870185"
+ },
+ "after": {
+  "utc": "2026-11-08T01:47:20Z",
+  "head": "04c1e0b8b74a004b929b7fca8070c6a4b2dee7de",
+  "tree": "2a8c12f11097d17a312f85b386858b59cd5e2a7f",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "cb8e17ad00dfc97c63e706c61b558dc80581207301f8a74daa3334b40d870185"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "RED PAPER-LOCAL500-04c1: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

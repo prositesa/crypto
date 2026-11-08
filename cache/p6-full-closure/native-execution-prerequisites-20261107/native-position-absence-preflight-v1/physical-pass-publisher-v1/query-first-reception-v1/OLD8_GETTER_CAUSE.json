@@ -1,0 +1,8 @@
+{
+  "grade": "ACTUAL_NATIVE_AUTHOR_FIXTURE_GETTER_CAUSE_NOT_PRODUCT_FAILURE",
+  "before": "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1",
+  "actual": "CLEANRED1FAIL0PASS9.87s missing-original before directprimitive; other7UNRUN",
+  "raw_sha256": "f6219a57ca23077abea9db3eb1c92edaac879be9d7044bff10a6a2d78c7e06c8",
+  "cause": "ExecutionStoreRuntime.core_writer133 is a property that performs original bounded owner.call; inside actual writer assertion it correctly refuses itself.",
+  "fix": "Capture original actual_writer=runtime.core_writer once OUTSIDE callbacks; all4 owner/connection/call references use that exactcaptured nativeport. No getter/property access insideownedcallback; noSource/product/wait/guard/oracle change."
+}

@@ -1,0 +1,39 @@
+ock(rig.financial.repository).now_utc_ns()
+            assert type(corrected) is int
+            raw = rig.clock.now_utc_ns()
+            if host_advance_ns == 0:
+                assert corrected > raw
+            else:
+                assert corrected < raw
+>           row = _publish_original_absence(rig, corrected)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_position_absence_cut.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_position_absence_cut.py:39: in _publish_original_absence
+    repository.insert(before, event_kind=None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.repos.base.Repository object at 0x7737fd4de900>
+proposed = PositionRow(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, venue=<ContractVenue.USD_M: 'USD_M'...asset='USDT', unrealized_pnl=None, update_time_ms=None, owned_trade_id=None, revision=1, ts_utc_ns=1791619201000000000)
+event_kind = None
+
+    def insert[R: Record](self, proposed: R, *, event_kind: str | None) -> R:
+        record = native(proposed)
+        table, primary, _ = generic_table(record)
+        if getattr(record, "book", self.context.book) is not self.context.book:
+>           raise RepositoryError("ROW_AUDIT_BOOK_REFUSED")
+E           trader.store.repos.base.RepositoryError: ROW_AUDIT_BOOK_REFUSED
+
+src/trader/store/repos/base.py:441: RepositoryError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T02:36:08.812694+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140688, "steps": {"snapshot": {"exit": 0, "seconds": 37.7, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]", "kind": "failed", "fingerprint": "260586487772c4fb2ac691c45d6f7ddfcb0d4eac7745fd28f9c786be03f9be50", "lines": ["E           trader.store.repos.base.RepositoryError: ROW_AUDIT_BOOK_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]
+RED SOURCE-ABSENCE6-91558: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 91558c3b3 SOURCE-ABSENCE6-91558

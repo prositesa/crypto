@@ -1,0 +1,14 @@
+{
+  "source": "67427b8ab1f3942e8af191c7a96e496cbe914aff",
+  "verdict": "RED1",
+  "seconds": 9.38,
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "raw_sha256": "61a40fb8f39ddb72dfeae34623180c661e9492954cdf95778554cbceb022ee08",
+  "own_label_after": [],
+  "profiling": false,
+  "actual_primary_failure": "original activate_initial_async -> runtime _observe -> retained job timeout, positive line1480",
+  "actual_cleanup_failure": "original runtime.close waits same worker; Store post-return check_generation line686 refuses withdrawn current source",
+  "bounded_source_phase": "owner.call(publish) returned to original post-return current-generation check. Native trace not method-level performance attribution. No direct per-phase timings captured.",
+  "production500_debt": "OPEN",
+  "new_product_change": false
+}

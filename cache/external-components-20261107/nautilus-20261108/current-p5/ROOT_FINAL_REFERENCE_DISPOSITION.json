@@ -1,0 +1,328 @@
+{
+  "status": "REFERENCE_DELIVERY_REVIEW_AND_DISPOSITION_COMPLETE_NATIVE_ACCEPTANCE_OPEN",
+  "reviewer": "Root01a187fc final / E11 independent batch",
+  "created_utc": "2026-11-08T02:35:26.855291+00:00",
+  "scope": "P5 selective source/control comparison only; notwholeNautilus audit, adoptedcode, nativecurrentproduct acceptance orphaseclosure",
+  "upstream_pin": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+  "version": "v1.231.0",
+  "original_native_snapshot_historical": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+  "disposition": "REFERENCE_ONLY",
+  "adopted_product_code": 0,
+  "coverage_counts": {
+    "NATIVE_STRONGER": 9,
+    "NATIVE_COVERS": 6,
+    "DIFFERENT_BY_DESIGN": 9,
+    "POSSIBLE_GAP": 15
+  },
+  "comparison_disposition_counts": {
+    "REFERENCE_ONLY": 30,
+    "NOT_SELECTED": 9,
+    "ADOPTED": 0
+  },
+  "license_boundary": {
+    "repo": "https://github.com/nautechsystems/nautilus_trader",
+    "pin": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+    "tag": "v1.231.0",
+    "retained_fallback": "independent-primary-e11/ seven exact immutable files plus pinned root-tree metadata; each7file hash matches authored PRIMARY_MANIFEST. Original sparse-clone root was not included in the authored packet; relay requested, not a new broad clone.",
+    "license": {
+      "LICENSE_sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c",
+      "observed": "LGPL v3 license text; Cargo workspace and pyproject declare LGPL-3.0-or-later. Preserve that metadata precision rather than treating GitHub SPDX LGPL-3.0 as incorporation clearance.",
+      "source": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/LICENSE"
+    },
+    "NOTICE": "Independent pinned root tree verified no root NOTICE/NOTICE.*. This is not a whole dependency notice or incorporation audit.",
+    "dependencies": "Pinned pyproject declares Python>=3.12,<3.15 incl3.14 classifiers and Rust/Cython build dependencies; pinned Cargo declares a multi-crate workspace. These declarations are not actual Python3.14.8/ARM compatibility qualification. No dependency copied into product, built, installed or imported.",
+    "forbidden_expansion_preserved": [
+      "No Rust/second execution/risk/ledger engine",
+      "No copied upstream product code or private transport/signer",
+      "No source/fixture/native/LIVE/paid/CLI/router authority from third-party reports",
+      "No new feature allocation or accepted whole gate from this source reference"
+    ]
+  },
+  "closed_content_alignments": [
+    {
+      "id": "NT-E11-CURRENT-01",
+      "resolution": "CONSUMED all15 currentowner rows below asnormativeoverlay. Original45110 statements remainhistorical; deliveredunmergedSource/SYSTEM/PAPER/E17 source iscredited withitsactualnativebounds. Defaultcomposition/STREAM/ABSENT/cursor/ARM/fullphase remainexplicit existingdebts, no duplicateimplementation ornewfeature assignment."
+    },
+    {
+      "id": "NT-E11-DISPOSITION-02",
+      "rows": [
+        "NT26",
+        "NT27",
+        "NT28",
+        "NT29"
+      ],
+      "resolution": "NOT_SELECTED: any timeout/retry/error-only inference of REJECTED/CANCELED/terminal. REFERENCE_ONLY comparison labels onotherrows compareoriginalnativeaffirmativeevidence/UNKNOWN rules; theyneveradoptupstreamtimeouttermination. Keeporiginalnativeabsence/two-read/financial/protection gates."
+    },
+    {
+      "id": "NT-E11-OWNER-03",
+      "row": "NT06",
+      "resolution": "MAN clarification isboundedtooriginal585/639/1202 eligibilityguards, which explicitlyunionMAN. Thisisnotawhole-module equivalence: original2795 orphanownershiprouting preservesits distinct ADOPT_ORDER versus ENT/ADD/RPL CANCEL_BY_ID path. ExistingRoot/Recon policyowner retainsthatintent; no provednativebug, newfeature, sourcelease orautomatic testrequest."
+    }
+  ],
+  "current_owner_rows": [
+    {
+      "id": "NT05",
+      "subject": "Client-id-less normal-order binding",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Source now supplies actual scoped dispatch inventory and authenticates original QUERY order/fill linkage. This replaces a blanket current claim that LocalStateSource has no src implementation.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "No general native STREAM raw-ingress->OMS receiver or per-adapter client-id-less reverse binding is proved by these QUERY cases. Unique scoped order-id/FOREIGN policy remains an existing binding decision, not permission to adopt arbitrary DTOs.",
+      "effective_existing_owner": "Root/Recon existing Source156 + STREAM producer claim",
+      "current_anchor_nodes": [
+        "NativeLocalStateSource._query_orders",
+        "OMS._query_data_pending",
+        "NativeReconRepository._query_fill_reception_pending"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT07",
+      "subject": "Algo identity and child association",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Delivered Source156 includes original grouped/ordered child restore and protection source custody; it is not an absent ProtectionDesk/source implementation.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Those sealed restore/source controls do not prove raw STREAM algo-event routing or missing client_algo_id policy. Preserve original same-packet parent/child/effect binding and explicit FOLLOW/terminal-no-effect debts.",
+      "effective_existing_owner": "Root/Recon existing ALGO/Source156/ProtectionDesk ownership",
+      "current_anchor_nodes": [
+        "NativeReconRuntime.start",
+        "NativeLocalStateSource._protect_native_fills"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT09",
+      "subject": "REST trade rows into native financial ledger",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Actual OMS._query_data_pending requires original comparator/verdict/physical predecessor/known FillRows, compares repeated native-id facts, and requires unique fresh rows to equal exact cumulative delta. _query_order_pending writes actual FillRow/audit/outbox inside existing native publication; Source5365 and its current5 first-reception cases are delivered.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "This is not blanket adoption of late terminal, overfill, arbitrary STREAM or every purpose/book. Source._query_orders explicitly requires PRIMARY+LIVE and refuses absent-transition divergence as RECON_NATIVE_ABSENCE_PRODUCER_REQUIRED. Full default composition, all effects and wider acceptance remain OPEN.",
+      "effective_existing_owner": "Root/Recon Source156 / original OMS owner, E17 composition",
+      "current_anchor_nodes": [
+        "NativeLocalStateSource._query_orders",
+        "OMS._query_data_pending",
+        "OMS._query_order_pending",
+        "NativeReconRepository._query_fill_reception_pending"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT11",
+      "subject": "Repeated stream/REST fill identity with changed facts",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Current native QUERY path compares existing FillRow via _same_fill and retains authenticated exact original reception/effect provenance. The older unqualified REST-store absence wording must be scoped to 45110e96.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Base stream identity dedupe and original STREAM reception/OMS consumer are separate. QUERY fact checks do not certify stream duplicate-conflict incident semantics or transport composition.",
+      "effective_existing_owner": "Root/Recon STREAM + Source156/OMS owners",
+      "current_anchor_nodes": [
+        "OMS._query_data_pending",
+        "NativeReconRepository._query_fill_reception_pending"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT16",
+      "subject": "Trade machine / ProtectionDesk repeated fill facts",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Native Source first-cover path authenticates actual fill data/digest/bindings and calls the original desk.protect; actual native desk bindings exist.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "This does not prove arbitrary direct on_fills inputs or all repeated STREAM facts are checked. Keep original source custody and protection/dedupe boundary under existing owner; no new defect or grant inferred from upstream.",
+      "effective_existing_owner": "Root/Recon Source156 + existing ProtectionDesk owner",
+      "current_anchor_nodes": [
+        "NativeLocalStateSource._protect_native_fills",
+        "NativeReconRuntime.start"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT20",
+      "subject": "Cancel pending marker",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Current Source5365 src census still finds LocalAction.CANCEL_SENT only in original domain rules, with no product producer. SYSTEM async primitives preserve the original reducer; they do not mint CANCEL_SENT.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Pending marker/documentation decision remains existing OMS/cancel wiring debt. Do not import upstream pending state or weaken unknown-cancel retention to close a reference row.",
+      "effective_existing_owner": "Root original OMS/cancel/execution ownership",
+      "current_anchor_nodes": [],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT22",
+      "subject": "Amend marker/rebind/replay",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Native Binance amend remains deliberately refused before gate/rate calls; the useful original test explicitly asserts NOT_SENT/no gate/no rate. No unmerged source reviewed here lifts that fence.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Any future marker/rebind is conditional on the existing amend decision and owner scope. REFERENCE_ONLY does not release PUT/amend, replace or new SafeBox authority.",
+      "effective_existing_owner": "Original OMS/amend/SafeBox decision owner; no new allocation",
+      "current_anchor_nodes": [],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT24",
+      "subject": "MOVE_PROTECTION safety/attempt/window",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Actual NativeReconRuntime constructs/binds original ProtectionDesk and Source restore/first-cover receivers. The cross-cutting absence statement is historical at45110e96.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Existing move algorithm edges (widening-before-retire, limit/window and docs) are retained source concerns requiring original-owner attribution/causal qualification if pursued. Restore/QUERY passes do not prove automatic MOVE_PROTECTION wiring or close these controls.",
+      "effective_existing_owner": "Existing E12 ProtectionDesk/MOVE_PROTECTION owner",
+      "current_anchor_nodes": [
+        "NativeReconRuntime.start",
+        "NativeLocalStateSource._protect_native_fills"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT25",
+      "subject": "Cancel+RPL after -5026",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Actual NativeMarketPlans implements PlanInputs and RuntimeInputs.execution_inputs constructs genuine ExecEngine with original native journals/OMS/plans. This corrects a current no-PlanInputs/no-ExecEngine inference. NativeMarketPlans.inputs at5365 selects ClientIdRole.ENT revision0.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "An ENT producer is not RPL size-after-cancel/unknown-cancel authority. Existing replacement owner must qualify original approved-minus-executed and terminal-old-order semantics before any future use; no new implementation is assigned by this audit.",
+      "effective_existing_owner": "Root/E11 existing native execution inputs + original replace/Risk owner",
+      "current_anchor_nodes": [
+        "NativeMarketPlans.inputs",
+        "RuntimeInputs.execution_inputs"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT28",
+      "subject": "Non-Binance absence evidence",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Original _absence_cutoff atcurrent5365 still refuses segments outside BINANCE_SEGMENTS; native Source will not smuggle absent transition into ordinary QUERY publication.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "OKX/Bybit absence versus intentional permanent fail-closed remains existing O17/MV18 decision. No retry count, time passage or venue-agnostic error becomes exchange absence.",
+      "effective_existing_owner": "Existing O17/E13 absence-history owner",
+      "current_anchor_nodes": [
+        "_absence_cutoff",
+        "NativeLocalStateSource._query_orders"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT29",
+      "subject": "UNKNOWN/max-wait/ABSENT/quarantine runtime production",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Current Source/Recon/ExecEngine constructors and native QUERY publication exist. Delivered SYSTEM157 original four async recovery primitives are backed by1332 bounded passes, preserve CREATED/never_sent and never resend SENT.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "SENT->UNKNOWN semantics are not invented by SYSTEM; EX44 max_wait, exact AbsenceFacts horizon/two reads/cursor and quarantine-start producer remain existing explicit OPEN frontier. All-actor recovery before firstSource.start/default assembly is still OPEN. No blanket no-Recon/no-engine current claim.",
+      "effective_existing_owner": "Root SYSTEM startup integration; Recon Source156/absence frontier; original OMS owner",
+      "current_anchor_nodes": [
+        "RuntimeInputs.execution_inputs",
+        "RuntimeInputs._start_execution",
+        "NativeReconRuntime.__init__",
+        "NativeLocalStateSource._query_orders"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT31",
+      "subject": "UNKNOWN action/event trigger and finite lookup budget",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Current NativeReconRuntime creates actual Recon and ReconStartLane; RuntimeInputs._start_execution binds actual desks/sources and invokes startup. E17 current PR152 supplies original native writer/startup/config/factory hooks.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Constructors/hooks and a component tick are not proof of default UNKNOWN_OUTCOME->after_action/on_event scheduler, finite by-id spacing/cap or current integrated startup. Existing default consumer remains owned/open; no new parallel runtime.",
+      "effective_existing_owner": "Root/E17 default composition + Recon cadence owner",
+      "current_anchor_nodes": [
+        "NativeReconRuntime.__init__",
+        "RuntimeInputs._start_execution"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT32",
+      "subject": "Multi-venue protection close-ended evidence",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Original reduce-only/position re-read design remains; delivered native desks/Source do not justify saying ProtectionDesk absent.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Current Binance close-ended rule is not proof of OKX/Bybit not-found closure. Existing E12 multi-venue owner retains the evidence boundary; no generic retry terminal inference is selected.",
+      "effective_existing_owner": "Existing E12 ProtectionDesk/multi-venue owner",
+      "current_anchor_nodes": [
+        "NativeReconRuntime.start"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT35",
+      "subject": "Durable history cursor / coverage",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Actual NativeLocalStateSource now exists, and current first QUERY reception is durably authenticated independently from later financial effect time. Recon._since_ms still starts from in-memory _cursor_ms/history_start_ms and bounds by HISTORY_WINDOW_MS; _segment history uses until_ms=None.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "First reception is not durable exhaustive history cursor/paging/retention/coverage, nor ABSENT. Existing exact cursor/horizon frontier remains OPEN; re-use its saved proposal, no duplicate new module/test plan.",
+      "effective_existing_owner": "Root/Recon existing POST_CONTEXT_EXACT_CURSOR frontier / E17 integration",
+      "current_anchor_nodes": [
+        "Recon._since_ms",
+        "Recon._segment",
+        "NativeReconRepository._query_fill_reception_pending"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    },
+    {
+      "id": "NT39",
+      "subject": "External position versus trade-history skew",
+      "historical_native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+      "historical_statement_disposition": "RETAIN_AS_AT_REF_NOT_CURRENT_ABSENCE",
+      "current_delivery": "Delivered Source owns exact local financial CAS/publication/census and first reception. That closes neither all upstream position/trade sampling skew nor all default wiring. Recon._segment still performs positions first, later fills_since(...until_ms=None) in the same original algorithm.",
+      "current_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "remaining": "Local sameFULL/current census is not a common exchange HTTP snapshot cut. Coherent external cut/re-read/two-read treatment remains an existing Recon/Risk read-boundary concern, not a proved new bug or an automatic upstream design adoption.",
+      "effective_existing_owner": "Existing Recon/Risk read owner",
+      "current_anchor_nodes": [
+        "Recon._segment",
+        "NativeLocalStateSource._query_orders"
+      ],
+      "proposed_disposition": "REFERENCE_ONLY_EXISTING_SCOPE_NO_NEW_FEATURE_ASSIGNMENT",
+      "new_test_or_product_allocation": null,
+      "phase_acceptance": "OPEN"
+    }
+  ],
+  "useful_delivery": "39originalsource/control/design comparisons consumed; eightnativecontrol bodies,16currentnodes andsevenmanifest-verifiedprimaryfiles independentlyinspected. Author493nativeanchorcheck isretainedauthorevidence, not493newindependentruns. Existingnativeproducer/receiptwork credited andremainingowner-specific scope retained.",
+  "evidence": {
+    "CURRENT_P5_REFERENCE_DISPOSITION_CLAUDE.json": "2555f3493f9f04852f9559d24ecd8e0b6397e47454442f2000f834c760273365",
+    "INDEPENDENT_REFERENCE_REVIEW_E11.json": "70949e60272b645f594808b4f820296da5a9afc7d0f098285e1e19f53026283a",
+    "UPDATED_PACKET_REVIEW_E11.json": "4cb4d69929cfe2726700ddfecb2166c45096b350f8143d84efbe6b035bb42fef",
+    "CURRENT_15_GAP_OWNER_RECONCILIATION_E11.json": "3bb64fff49baa38fc10965b1c36112de746b9cf113bcfc74e48a04c4a3f186f1",
+    "INDEPENDENT_PRIMARY_ACQUISITION_E11.json": "61ac72a9b2ff733c09db3fb6bca1c113d74bc60e7724fadb34d6b92ea4aeb46b",
+    "INDEPENDENT_NOTICE_BOUNDARY_E11.json": "720b66b6efc814ddc852453d9d7edbf4a3c1800f0f597e54813507facd2c7312"
+  },
+  "remaining": "All actualrequiredmeasured-gap implementation, originalconsumer/defaultintegration, authoritativecurrentgates/nativeARM/integratedreview/verifiedmerge/release/deploy andwhole5/6 acceptance remainOPEN. This completes boundedreference delivery/disposition only; overallcomponentexit checklist flags remainFALSE."
+}

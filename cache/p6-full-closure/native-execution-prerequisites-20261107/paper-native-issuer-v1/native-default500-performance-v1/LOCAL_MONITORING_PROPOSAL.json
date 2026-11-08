@@ -1,0 +1,22 @@
+{
+  "status": "PROPOSED_NO_DIAGNOSTIC_SOURCE_YET",
+  "baseline_source": "67427b8ab1f3942e8af191c7a96e496cbe914aff",
+  "baseline_raw": "61a40fb8f39ddb72dfeae34623180c661e9492954cdf95778554cbceb022ee08",
+  "mechanism": "CPython3.14 sys.monitoring local events on exact fixed original code objects; no global Python profiler and no replacing guarded functions",
+  "events": "PY_START/PY_RETURN/PY_UNWIND for synchronous code boundaries only; original async outer timing not claimed",
+  "data": "fixed label, thread identity, call/return/unwind counts and elapsed totals/max only; no locals/args/result payload",
+  "candidate_codes": [
+    "PaperRepository._publish_native_configuration/preflight/publish nested original code",
+    "PaperRepository._sync",
+    "PaperRiskRepository.publish_configuration_pending",
+    "native_paper_configuration_bytes/from_bytes",
+    "native_paper_risk_selection_record",
+    "copy_paper_risk_selection",
+    "NativePaperConfigurationOwner._match_record/_account_physical",
+    "NativePaperConfiguration.check_generation",
+    "ExecutionStoreRuntime.observe_configuration"
+  ],
+  "custody": "original function/code identities checked unchanged; monitor restoration/free_tool_id unconditional finally; actual owner cleanup unchanged",
+  "verdict": "diagnostic observer overhead explicit, NOT performance acceptance or unprofiled equivalence",
+  "next": "Root bounded diagnostic release then exact original source API preflight and claim"
+}

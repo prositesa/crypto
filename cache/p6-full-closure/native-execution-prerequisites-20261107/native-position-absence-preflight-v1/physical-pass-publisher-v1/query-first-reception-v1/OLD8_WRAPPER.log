@@ -1,0 +1,41 @@
+^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_recon_adoption.py:1176: in original_primitive
+    assert get_ident() == runtime.core_writer._owner
+                          ^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:133: in core_writer
+    owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.writer_thread.WriterThread object at 0x75c5c708e3c0>
+operation = <function ExecutionStoreRuntime.core_writer.<locals>.<lambda> at 0x75c5c68df060>
+wait_timeout_ms = 30000
+
+    def call[T](
+        self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None
+    ) -> T:
+        if self._closed:
+            raise WriterClosedError("WRITER_CLOSED")
+        if wait_timeout_ms is not None and (
+            type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
+        ):
+            raise ValueError("native positive writer wait bound required")
+        if threading.get_ident() == self._owner:
+            if wait_timeout_ms is not None:
+>               raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
+E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF
+
+src/trader/store/writer_thread.py:295: WriterClosedError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data[missing-original]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 9.87s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T02:08:40.610331+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 204236, "steps": {"snapshot": {"exit": 0, "seconds": 44.6, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 12.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data[missing-original]", "kind": "failed", "fingerprint": "9bbb71d873b53010608fa9083d3fea05edccd019b8f7106ae184ff801af17059", "lines": ["E               trader.store.writer_thread.WriterClosedError: BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data[missing-original]
+RED SOURCE-QUERY-OLD8-84af: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 84afc1a41 SOURCE-QUERY-OLD8-84af

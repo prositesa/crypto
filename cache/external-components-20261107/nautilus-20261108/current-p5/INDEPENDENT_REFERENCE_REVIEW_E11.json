@@ -1,0 +1,181 @@
+{
+  "status": "INDEPENDENT_REVIEW_COMPLETE_CONTENT_ALIGNMENT_OPEN_ROOT_FINAL_DISPOSITION",
+  "reviewer": "Rootteam /root/e11_takeover nonauthor",
+  "created_utc": "2026-11-08T02:09:24.069981+00:00",
+  "author": "Claude85437152",
+  "reviewed_report_sha256": "6b34e4c367c5c6017062481d460fbc54a01926c12e259f0892894f08af2eee75",
+  "canonical_release": "Root main07adb bounded P5 Nautilus reference; existing claim, no source lease",
+  "effective_scope": {
+    "P5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "brain_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "amendments": [
+      "EXTERNAL-COMPONENTS-20261107",
+      "AGENT-ENGINE-REFERENCES-20261108",
+      "COMPONENT-PHASE-EXIT"
+    ],
+    "phase": "5 bounded lifecycle/reference scope, not whole P5/P6 and not later Rust/TWAP/backtest/second engine"
+  },
+  "proposed_reference_disposition": {
+    "project": "NautilusTrader",
+    "disposition": "REFERENCE_ONLY",
+    "adopted": 0,
+    "counts_verified": {
+      "rows": 39,
+      "NATIVE_STRONGER": 9,
+      "NATIVE_COVERS": 6,
+      "DIFFERENT_BY_DESIGN": 9,
+      "POSSIBLE_GAP": 15,
+      "REFERENCE_ONLY": 30,
+      "NOT_SELECTED": 9
+    },
+    "basis": "Useful original-control comparisons and deliberate non-adoption are present, not bookmarks. The independent overlay below must govern current owner routing; original45110 snapshot remains historical. Root may record final reference-only acceptance after consuming/closing the3 content items; no product change or new test is required merely to normalize these labels.",
+    "root_final_disposition": "PENDING; this child review does not close checklist/HANDOFF/phase or authorize source/merge/deploy"
+  },
+  "primary_boundary": {
+    "repo": "https://github.com/nautechsystems/nautilus_trader",
+    "pin": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+    "tag": "v1.231.0",
+    "retained_fallback": "independent-primary-e11/ seven exact immutable files plus pinned root-tree metadata; each7file hash matches authored PRIMARY_MANIFEST. Original sparse-clone root was not included in the authored packet; relay requested, not a new broad clone.",
+    "license": {
+      "LICENSE_sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c",
+      "observed": "LGPL v3 license text; Cargo workspace and pyproject declare LGPL-3.0-or-later. Preserve that metadata precision rather than treating GitHub SPDX LGPL-3.0 as incorporation clearance.",
+      "source": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/LICENSE"
+    },
+    "NOTICE": "Independent pinned root tree verified no root NOTICE/NOTICE.*. This is not a whole dependency notice or incorporation audit.",
+    "dependencies": "Pinned pyproject declares Python>=3.12,<3.15 incl3.14 classifiers and Rust/Cython build dependencies; pinned Cargo declares a multi-crate workspace. These declarations are not actual Python3.14.8/ARM compatibility qualification. No dependency copied into product, built, installed or imported.",
+    "forbidden_expansion_preserved": [
+      "No Rust/second execution/risk/ledger engine",
+      "No copied upstream product code or private transport/signer",
+      "No source/fixture/native/LIVE/paid/CLI/router authority from third-party reports",
+      "No new feature allocation or accepted whole gate from this source reference"
+    ]
+  },
+  "useful_native_control_checks": [
+    {
+      "row": "NT02",
+      "checked": "Actual original duplicate-client-id test reserves two valid distinct dispatch keys with one client id; requires conflict and only original key retained.",
+      "limit": "Sink contract DATA test body; not a full current runtime or whole-platform comparison."
+    },
+    {
+      "row": "NT12",
+      "checked": "Valid original STREAM OrderEvent reports excess on FILLED; exact record/canonical quantity retained with INCIDENT+VERIFY, repeat identical.",
+      "limit": "This selected body proves the FILLED machine branch only, not financial publication or every overfill branch."
+    },
+    {
+      "row": "NT13",
+      "checked": "Original CANCELED/EXPIRED/REJECTED terminal state is preserved while late positive delta retains PROTECT_FILL+INCIDENT.",
+      "limit": "Effects in original reducer are not a consumed native effect receipt; source protection delivery is separate."
+    },
+    {
+      "row": "NT17",
+      "checked": "Original pending-cancel record completing fill clears pending_op and protects exact delta; cancel retains executed and releases exact remainder.",
+      "limit": "No actual CANCEL_SENT producer inferred from this machine test."
+    },
+    {
+      "row": "NT21",
+      "checked": "Original adapter test constructs exact amend vector yet requires local NOT_SENT and zero gate/rate calls.",
+      "limit": "Deliberate fence remains; built request is not permitted amend."
+    },
+    {
+      "row": "NT27",
+      "checked": "Original missing open-order read leaves E2SENT and produces RC-D09UNKNOWN, no fabricated ABSENT update.",
+      "limit": "O17 machine evidence design has separate detailed controls in authored packet; no actual AbsenceFacts producer inferred."
+    },
+    {
+      "row": "NT37",
+      "checked": "Original503positions control requires UNKNOWN, inconsistent/no repairs/no writes and entry refusal.",
+      "limit": "Component fixture semantics; no all-runtime/fresh native result added by review."
+    },
+    {
+      "row": "NT38",
+      "checked": "Original RecoverySequence test enforces protect before cancel, no new entry, ordered steps, restore only after reconciled read.",
+      "limit": "Original simulation fixture is not native all-actor startup composition. SYSTEM1332 independently retained, default caller remains OPEN."
+    }
+  ],
+  "upstream_semantic_spot_review": [
+    {
+      "rows": [
+        "NT02"
+      ],
+      "path": "nautilus_trader/execution/engine.pyx:1118-1148",
+      "result": "This engine method only adds absent cache entries and still forwards the command. Compare that exact boundary, not all possible upstream ingress guards."
+    },
+    {
+      "rows": [
+        "NT09",
+        "NT12",
+        "NT15"
+      ],
+      "path": "crates/execution/src/reconciliation/orders.rs:698-777; nautilus_trader/live/execution_engine.py:3321-3398",
+      "result": "Original fill reports carry concrete trade data; overfill policy is configurable and duplicate identity may be skipped. Native current exact rows/cumulative/financial checks remain its own authority; no inferred fill or overfill policy is adopted."
+    },
+    {
+      "rows": [
+        "NT26",
+        "NT27",
+        "NT28",
+        "NT29"
+      ],
+      "path": "nautilus_trader/live/execution_engine.py:701-797,1347-1545; live/config.py retry fields",
+      "result": "Pinned code can generate terminal events after retry limits or unsuccessful targeted lookup. Its finite-query scheduling is a comparison only; synthetic terminal inference is NOT_SELECTED for every row."
+    }
+  ],
+  "findings": [
+    {
+      "id": "NT-E11-CURRENT-01",
+      "severity": "CONTENT_MEDIUM",
+      "status": "OPEN_ROOT_CONSUME_OVERLAY",
+      "cause": "The report intentionally uses45110e96 but its current owner task wording/no-constructor statements can be re-used as current absence. Current unmerged Source5365/PlanInputs/ExecEngine/Recon/QUERY producer, PAPER149 and SYSTEM157/E17 hooks are already delivered.",
+      "examples": [
+        "NT09 no LocalStateSource or REST FillRow producer",
+        "NT25 no PlanInputs/ExecEngine interpretation",
+        "NT29/31/35 and crosscutting no Recon/current runtime constructor interpretation",
+        "NT37/38 historical startup absence versus current delivered SYSTEM plus still-open default consumer"
+      ],
+      "exact_remedy": "Consume CURRENT_15_GAP_OWNER_RECONCILIATION_E11.json15/15 as the current routing overlay, label45110 statements historical, retain actual Source5/SYSTEM1332/PAPER104bounded evidence with all default/ARM/full/phase limits. No reimplementation, test replay or new feature assignment."
+    },
+    {
+      "id": "NT-E11-DISPOSITION-02",
+      "severity": "CONTENT_LOW",
+      "status": "OPEN_ROOT_NORMALIZE_SENTENCE",
+      "cause": "Author independent_check remains NEEDS_FIXES: NT26NOT_SELECTED retains not-found anchors that NT27-29 markREFERENCE_ONLY.",
+      "exact_remedy": "Record: every timeout/retry/error-only inference to REJECTED/CANCELED remains NOT_SELECTED acrossNT26-29; REFERENCE_ONLY onNT27-29 means comparison with native evidence rules, never adoption of that terminal inference. Duplicate anchors need not be re-tested or fetched."
+    },
+    {
+      "id": "NT-E11-OWNER-03",
+      "severity": "CONTENT_LOW",
+      "status": "OPEN_ROOT_ROUTE_EXISTING_OWNER",
+      "cause": "NT06 rationale mentions MAN-role difference, but owner_finding is empty. Actual current recon_model._ENTRY_ROLES excludesMAN while repairs and exec_machine include it; some recon quarantine guards explicitly unionMAN.",
+      "exact_remedy": "Existing Root/Recon role-policy owner receives this as intent/coverage clarification only (extra_owner_note in15gap overlay). It is not a proved native defect, source release, new feature, or automatic request for tests."
+    }
+  ],
+  "non_findings_and_limits": [
+    "The original45110 snapshot assertions are historical, not falsely called product bugs just because current branches changed.",
+    "ADOPTED remains0. NATIVE_STRONGER/NATIVE_COVERS describe particular designed/tested cells, not a qualified complete native deployment or overall upstream ranking.",
+    "Original author493anchors0mismatch is retained author evidence, not relabeled as493independent reruns. This reviewer inspected8meaningful native control bodies,16current source nodes and7manifest-verified primary files; no imports/native execution.",
+    "NT01 original upstream id-factory implementation lies outside authored sparse scope; retain its docs/test-bounded comparison rather than a full upstream generator audit.",
+    "Current Source local full-publication/census consistency does not establish an external common HTTP snapshot cut; durable first reception is not exhaustive durable history cursor.",
+    "PAPER104 is distinct cases across retained receipts, not one fresh full104gate; SYSTEM1332 is7+1325 bounded only, functional30s not default8s performance. Source5is only earliest-query scope. None closes default500/ARM/fullphase.",
+    "Source156 PR body was historical/stale versus current5365/HF/5PASS at review; authoritative immutable source and receipt limits used. Author/Root can update current PR body under their existing lease; reviewer did not mutate it."
+  ],
+  "acceptance_debts_retained": [
+    "Original native STREAM raw-ingress/first-boot/task/OMS producer and consumers",
+    "Default all-actor SYSTEM recovery before firstSource.start/VenueStart/write",
+    "Exact ABSENT horizon/two reads/durable cursor/quarantine/max_wait producers",
+    "Original child FOLLOW and terminal-no-effect/current wholeSource acceptance",
+    "Current PAPER defaultGenesis/config/factory/recovery/default500 performance",
+    "E17 default service producer consumption/current integrated train review/fullx86+nativeARM",
+    "Verified merges/release/router deployment/fullP5/P6 phase acceptance"
+  ],
+  "next_authorized_step": "Root consumes independent15row overlay and exact3content clarifications in ONE final reference disposition/HANDOFF answer toClaude. Existing product owners continue their current prerequisite claims. No new source/check/merge authority is requested or implied.",
+  "evidence": {
+    "INDEPENDENT_REVIEW_CLAIM_E11.json": "b6925e6ab9bce50afb9e85d7f8547cdbbdf228ab4fe6e939d137e9bdc6c9b16a",
+    "INDEPENDENT_INPUT_SEAL_E11.json": "595e831ba2038ee44e63c97c05d150027e2108f2edaf20b82b5b846e5a48a0dd",
+    "INDEPENDENT_PRIMARY_ACQUISITION_E11.json": "61ac72a9b2ff733c09db3fb6bca1c113d74bc60e7724fadb34d6b92ea4aeb46b",
+    "INDEPENDENT_NOTICE_BOUNDARY_E11.json": "720b66b6efc814ddc852453d9d7edbf4a3c1800f0f597e54813507facd2c7312",
+    "INDEPENDENT_CURRENT_NATIVE_ANCHORS_E11.json": "460387c37f6f3a350b1f0a6572e99c8fdf52f163ef515a9d68940e7ee92b4713",
+    "INDEPENDENT_USEFUL_NATIVE_CONTROLS_E11.json": "f54ca23bbdd5f41f732f44097cf4889d4e011e0ad34058f5fc91f2d0dca11e3f",
+    "CURRENT_15_GAP_OWNER_RECONCILIATION_E11.json": "3bb64fff49baa38fc10965b1c36112de746b9cf113bcfc74e48a04c4a3f186f1"
+  },
+  "mutations": "Only separate review/cache evidence files under existing canonicalcurrent-p5 dir. Authored reports/summary/manifests unchanged; no HEAD/HF/AGENTS/main/product/test edits, no native/import/install/router/inboxACK."
+}

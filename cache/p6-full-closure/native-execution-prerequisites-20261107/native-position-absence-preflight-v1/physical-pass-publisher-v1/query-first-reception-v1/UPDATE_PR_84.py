@@ -1,0 +1,25 @@
+import json
+import subprocess
+from pathlib import Path
+Q=Path(__file__).parent
+gh='C:/Program Files/GitHub CLI/gh.exe'
+r=json.loads(subprocess.check_output([gh,'pr','view','156','--repo','prositesa/crypto','--json','body,headRefOid,isDraft']).decode('utf-8'))
+assert r['headRefOid']=='84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1'and r['isDraft']
+body=r['body'].replace('\r\n','\n');(Q/'PR_BODY_before_84.md').write_text(body,encoding='utf-8')
+start=body.index('Current source:');end=body.index('\n\n',start)
+body=body[:start]+('Current source: `84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1`; all product bytes remain exact `536511c8c`. PR134 remains the separate native order-machine dependency; overlapping frozen PR153/PAPER nodes were explicitly released. Dependencies provide source lineage without transferring acceptance.')+body[end:]
+start=body.index('Supplier validation preserves all intermediate failures:')
+end=body.index('\n\nEvidence stays',start)
+replacement='''Supplier validation preserves its intermediate failures: `SOURCE-QUERY-SUP28-12b5` was **RED: 1 failed, 0 passed** at the new scalar codec; `SOURCE-QUERY-SUP28-42130` was **RED: 1 failed, 0 passed** at a new fixture enum expectation. On `f1b3ed814`, official `SOURCE-QUERY-SUP28-f1b3` is **GREEN: 28 passed, 0 failed, 0 skipped in 177.60 seconds**, with clean unchanged source/tool/plan inputs. The original Query pair `SOURCE-QUERY-PAIR-f1b3` then remained **RED: 1 failed, 0 passed in 14.74 seconds** at a test callback's bounded wait on its own Writer. Its test-only correction keeps the actual append/rollback/restart/financial oracles and reads the same original connection inside the callback. `SOURCE-QUERY-ORAC20-b31a` is **GREEN: 20 passed, 0 failed, 0 skipped in 147.58 seconds**: both original partial/full positives first, then all 18 guard-specific negative oracles. Those controls include the actual original context code object/order sequence where error labels repeat. Independent integrated supplier review is **CLOSED0** (`ROOT_SUP_REVIEW_CLOSED.json`, SHA256 `3b52c3b6031684a11660834fdd3592d94729da6132c4af4f90d1c0231567d274`). These run counts overlap; they are not a sum of unique current cases.
+
+The originally blocked earliest-reception case finally reached its actual original Source/Store boundary. `SOURCE-QUERY-EARLY-b31a` was **RED: 1 failed, 0 passed in 15.21 seconds**, after both genuine Query positives passed: Source retained and physically flushed an earlier reception, a later genuine OMS effect committed, and the original consumer rejected the valid older note. The one-helper remedy preserves exact current-receipt membership, every original physical/event/effect join and the current OMS evidence/event ID. It eagerly validates every same-boot/same-fill original note and selects the minimum original time/boot only. Official `SOURCE-QUERY-EARLY5-5365` is **GREEN: 5 passed, 0 failed, 0 skipped in 34.44 seconds**: the actual earlier Source case first, both original partial/full positives, and malformed/foreign earlier-note controls. Source/tool/plan receipts are clean and unchanged. Independent fixed-delta review is **CLOSED0** (`ROOT_EARLY_REVIEW.json`, SHA256 `cd9d23e6b8164467f0b5e553e514dfac64807ff913142d740c607d61c4487b58`). Current recorded result: `5b9e72d01`; the preparation-anchor error and restored original assertion are preserved separately as preparation evidence, with the whole original module prefix proven exact.
+
+The current `84afc1a41` checkpoint is **test-only / SOURCE_WIP** for the eight original causal-negative cases that were never run. Their physical pointer-corruption fixture must first prove and restore the original `fill_no_update` protection. It retains a finite exact composed-error set and separately exercises the original primitive on the actual Writer/FULL with real physical DispatchRecord/FillRow inputs and exact causal errors. All product bytes remain `536511c8c`; every other test AST is unchanged. Ruff, formatting and strict mypy for the changed test module pass. Current default pre-gate and official affected eight-case verification are pending. The five, 20 and 28 passed scopes are not replayed without an affected input.
+
+Current evidence remains in canonical `query-first-reception-v1/`, including `SUP4_ACTUAL.json`, `ORAC20_ACTUAL.json`, `EARLY_ACTUAL.json`, `EARLY5_ACTUAL.json`, the two independent reviews and `OLD8_PROOF.json` SHA256 `2666ae5dacaee056938c7dec7f9c0ef838122bc0c08e24cb52591b4ecca41416`. The printed 159 affected-owner paths, hardening, required full/ARM gates and whole Source/default/phase acceptance remain open.'''
+body=body[:start]+replacement+body[end:]
+body=body.replace('QUERY earliest-reception and absence controls,','remaining QUERY and absence controls,')
+body=body.replace('Current clean default pre-gate is STATIC GREEN','Its clean default pre-gate is STATIC GREEN')
+path=Q/'PR_BODY_84.md';path.write_text(body,encoding='utf-8')
+subprocess.run([gh,'pr','edit','156','--repo','prositesa/crypto','--body-file',str(path)],check=True)
+print('Updated samePR156 actual earliest5+bothreviews+currenttestonly8; noHEADchange')

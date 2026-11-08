@@ -1,0 +1,120 @@
+{
+  "grade": "ROOT_RELEASED_MEASURED_EARLIEST_REMEDY5_ONLY",
+  "before": {
+    "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+    "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+    "status": "",
+    "index": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9",
+    "inputs": {
+      "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+      "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-QUERY-EARLY5-5365",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-QUERY-EARLY5-5365",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance",
+    "-x"
+  ],
+  "scope": {
+    "grade": "ROOT_RELEASED_ACTUAL_EARLIEST_FIXED5_LITERAL_AST_ONLY",
+    "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+    "literal_selectors_in_order": [
+      "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+      "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+      "tests/unit/service/test_native_recon_adoption.py::test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance"
+    ],
+    "scope_cases": 5,
+    "details": [
+      {
+        "selector": "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+        "cases": 1,
+        "ast_sha256": "e6981f9db9e33cc8a6dd6c5d8caab4d36342cdb1aa7617e64dba1a83fce1d4d9"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+        "cases": 2,
+        "ast_sha256": "a9cbbeabd81b8602241d607cde8c98cbfb2f45b6166709b8b60937bc48dc2252"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance",
+        "cases": 2,
+        "ast_sha256": "6d66f9d72edce65ca151c8e1421b8331626c5057e4c65131fd4466fa76d5a205"
+      }
+    ],
+    "Root_release": "EarliestFIRST+originalpartial/full2+newhostile2 aftercurrentPGGREEN/freeDocker<4/noexclusivegate; no28/18 replay. No old8 blinddispatch."
+  },
+  "helper_qualification_sha256": "b762b731eb9ade958544c7708dd44e9277007f009a27b69eda66ab1a5c51c07e",
+  "busy": [],
+  "prior": "f1 supplier28PASS retained; no replayhealthy4/physical5/oldABI1; priorpositivef1RED1/0 retained/earliestUNRUN.",
+  "after": {
+    "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+    "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+    "status": "",
+    "index": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9",
+    "inputs": {
+      "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+      "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "exit_code": 0,
+  "clean_unchanged": true,
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "label": "SOURCE-QUERY-EARLY5-5365",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "SOURCE-QUERY-EARLY5-5365",
+      "--",
+      "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+      "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+      "tests/unit/service/test_native_recon_adoption.py::test_native_query_earlier_hostile_note_cannot_replace_current_effect_provenance",
+      "-x"
+    ],
+    "before": {
+      "utc": "2026-11-08T01:37:47Z",
+      "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+      "status_porcelain": [],
+      "tracked_files": 2502,
+      "tracked_index_sha256": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9"
+    },
+    "after": {
+      "utc": "2026-11-08T01:39:04Z",
+      "head": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+      "tree": "94fcf89df232e4b2887a98dc2b2b4f06ce55e9a3",
+      "status_porcelain": [],
+      "tracked_files": 2502,
+      "tracked_index_sha256": "b90d76f1bb1d5123f59f8bb01bbf7fba2348914eee56d0f977f66e373754bdb9"
+    },
+    "exit": 0,
+    "result_lines": [
+      "GREEN SOURCE-QUERY-EARLY5-5365: pytest-A"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-QUERY-EARLY5-5365.json"
+}

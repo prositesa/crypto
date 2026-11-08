@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "PAPER-BUCKET500-857e",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PAPER-BUCKET500-857e",
+  "--",
+  "--capture=tee-sys",
+  "-x",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-08T01:54:09Z",
+  "head": "857e2dbe81d553ce449eebd5d30100b196430eb8",
+  "tree": "16054e33ecae3d9c23ffa4bfcac28638d76fcc32",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "fe9a4fd213dee8bc18072c61ace03c89773bfa27003d22788344d9fb8c4e7b3e"
+ },
+ "after": {
+  "utc": "2026-11-08T01:56:08Z",
+  "head": "857e2dbe81d553ce449eebd5d30100b196430eb8",
+  "tree": "16054e33ecae3d9c23ffa4bfcac28638d76fcc32",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "fe9a4fd213dee8bc18072c61ace03c89773bfa27003d22788344d9fb8c4e7b3e"
+ },
+ "exit": 3,
+ "result_lines": [
+  "RED infrastructure: docker create failed: request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.56/containers/create?name=trader-linux-slot-0&platform=linux%2Famd64, check if the server supports the requested API version"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

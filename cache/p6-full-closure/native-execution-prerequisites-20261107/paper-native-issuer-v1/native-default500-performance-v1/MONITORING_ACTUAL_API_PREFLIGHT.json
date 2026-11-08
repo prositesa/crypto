@@ -1,0 +1,11 @@
+{
+  "primary_docs": "https://docs.python.org/3.14/library/sys.monitoring.html",
+  "actual_host_python": "3.14.6",
+  "actual_probe": "set_local_events unused ownid on stdlib lambda START|RETURN|UNWIND ->ValueError; cleared local mask/freed ownid releasedTrue",
+  "prior_cli_attempt": "SyntaxError BEFORE target from shell -c quoting, retained as orchestration error not API result",
+  "native_proof": false,
+  "source_changes": false,
+  "corrected_proposal": "local START/RETURN ONLY, no global events; unmatched/open activations UNKNOWN, no unwind durations claimed",
+  "tool_custody": "get_tool unused before use_tool_id atomic ValueError refusal; own callbacks/masks finally cleared; freeownid only",
+  "limits": "inclusive duration excludes exceptional/unmatched completions; no function/guard replacement"
+}

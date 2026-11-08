@@ -1,0 +1,126 @@
+{
+  "status": "CLOSED0_INDEPENDENT_TESTONLY_FIXED_DELTA_REVIEW",
+  "reviewer": "Rootteam /root/e11_takeover nonauthor",
+  "utc": "2026-11-08T02:36:10.846844+00:00",
+  "executed_and_reviewed_source": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+  "result_HF_only_carrier": "3f0ec615504b734d877527ae1a66c738dc488983",
+  "unchanged_product_source": "536511c8c4f2c8cb0967966561a448ceb23b325d",
+  "scope": "ONE existing8case causal-negative test node plus local imports; fixed-delta source+saved-receipt review only, not wholeSource or new native execution.",
+  "findings": [],
+  "independent_identity_proofs": {
+    "all_src_tree_byte_identity": "364f8df2134f62353be20547f896cf3d9ca10df8 at5365/84af/d8a8/3f0e",
+    "outside_leased_test_node_whole_module_AST_inverse": true,
+    "global_definitions_old_and_new": 52,
+    "getter_d8_to84_whole_test_AST_inverse": true,
+    "old_damage_ifs_AST_exact": 9,
+    "old_UPDATE_call_preserved_twice": "Original exact UPDATE syntax/selected trade_id in original-trigger-refusal probe and bounded media fault; no changed corruption payload.",
+    "result_carrier": "Only docs/HANDOFF.md differs3f0e from executed d8a8; no source/test delta."
+  },
+  "source_review": [
+    {
+      "boundary": "Actual getter cause/capture",
+      "anchors": [
+        "tests/unit/service/test_native_recon_adoption.py:1071-1072,1150,1175-1176,1189",
+        "src/trader/store/runtime.py:128-134"
+      ],
+      "disposition": "Qualified. Actual ExecutionStoreRuntime.core_writer bounded owner.call cannot be invoked from original writer callback. Actual84cleanRED shows BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF before primitive, not product causal failure. One actual_writer capture outside callbacks and four exact references remove only this fixture self-wait; independent reverse AST gives exact84node."
+    },
+    {
+      "boundary": "Genuine fixture and physical originals",
+      "anchors": [
+        "tests/unit/execution/test_native_query_reconciliation.py:70-104,107-194,247-254",
+        "src/trader/store/journal_db.py:555-566",
+        "tests/unit/service/test_native_recon_adoption.py:1078-1088,1174-1187"
+      ],
+      "disposition": "Original native_machine_risk/core writer/order machine/OMS Query commit are retained. Original prepare makes two concrete fill rows; one lexicographically first trade_id is selected/corrupted, not a false claim one totalfill. DispatchRecord comes from original DbJournal.record physical DispatchRow, FillRow from original load_row at the same selected key. No model_construct/fakeAudit/donated prepared authority."
+    },
+    {
+      "boundary": "Trigger custody and original8 defects",
+      "anchors": [
+        "tests/unit/service/test_native_recon_adoption.py:1090-1148"
+      ],
+      "disposition": "Qualified. Missing-original changes no SQL and omits original receipt. Seven other cases retain original damage values and append a real audited new cause; original immutable fill trigger is first proven to refuse. Exact original sqlite_master SQL is captured; only fill_no_update is dropped in test, one selected row UPDATE rowcount1, restored in finally, exact SQL equality before consumers; original audit.verify/outbox payload rules retained. No migration/product authorizer/schema or guard edits."
+    },
+    {
+      "boundary": "Two separate truthful refusal oracles",
+      "anchors": [
+        "tests/unit/service/test_native_recon_adoption.py:1153-1187",
+        "src/trader/store/repos/execution.py:508-811",
+        "src/trader/store/repos/recon_runtime.py:710-901"
+      ],
+      "disposition": "Whole composed path must refuse exact per-damage RECON error or, onlyfor7pointer faults, exact OWNERSHIP_QUERY_FILL_CAUSE_CHANGED from the legitimate original supplier. Missing-original permits only its exact RECON error. This early safe refusal is explicitly not the downstream causal proof. Direct original _query_fill_reception_pending must independently raise each exact8message; no broad prefix/regex or generic refusal allowed."
+    },
+    {
+      "boundary": "Actual same Writer/FULL lifetime",
+      "anchors": [
+        "tests/unit/service/test_native_recon_adoption.py:1174-1189",
+        "src/trader/store/repos/recon_runtime.py:280-306",
+        "src/trader/store/settings.py:61-73",
+        "src/trader/store/connection.py:182-205,528-546"
+      ],
+      "disposition": "Direct primitive runs in original captured WriterThread.call, asserts get_ident owner and exact WriterConnection identity, calls original repository._check then original transaction. Actual original core_database_settings selects synchronousFULL, configuration verifies pragmas; same native owner/Clock/schema and real models/callees retained. No new worker/pool/callback replacement, root/readiness/grant/cache reset."
+    },
+    {
+      "boundary": "Original state/financial and unchanged other tests",
+      "anchors": [
+        "tests/unit/service/test_native_recon_adoption.py:1151-1152,1190-1191",
+        "tests/unit/store/test_order_machine.py:201-213"
+      ],
+      "disposition": "Original post-media-fault db_state and financial_snapshot no-further-write oracles remain exact: DispatchRow/OrderRow/OrderMachineRow +audit/outbox/risk-publication sequence inventories and original financial snapshot. This is that helper scope, not invented exhaustive all-table byte equivalence. All other whole-module nodes/fixtures/positive/current/hostile controls unchanged; previous5/20/28 evidence reused, no replay."
+    }
+  ],
+  "primitive_exact_errors": {
+    "missing-original": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "foreign-boot": "RECON_QUERY_FILL_FOREIGN_BOOT",
+    "restamped": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "digest": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED",
+    "effects": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+    "cause": "RECON_QUERY_FILL_EVENT_CHANGED",
+    "missing-outbox": "RECON_QUERY_FILL_OUTBOX_CHANGED",
+    "two-outboxes": "RECON_QUERY_FILL_OUTBOX_CHANGED"
+  },
+  "actual_saved_native_receipt": {
+    "label": "SOURCE-QUERY-OLD8-d8a8",
+    "source": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+    "outcomes": {
+      "passed": 8
+    },
+    "failures": [],
+    "skips": {},
+    "deselected": 0,
+    "seconds": 44.37,
+    "platform": "x86_64",
+    "python": "3.14.8",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\SOURCE-QUERY-OLD8-d8a8\\run-0001\\pytest-A.log",
+    "raw_sha256": "1a096d9afa8eb546939142e8bf83fa63171254dbb1ea814b30beef1e87c3a2b4",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SOURCE-QUERY-OLD8-d8a8.json",
+    "receipt_sha256": "e9c257cb7e09266bd62cde2bf7c1b93371d0117df51facb387e94d61464d1439",
+    "native_reexecuted_by_reviewer": false,
+    "CID_retirement": "Root reportsCID0/slot released; review read original saved identity/summary, did not launch Docker to re-observe containers."
+  },
+  "historical_failure_retained": {
+    "label": "SOURCE-QUERY-OLD8-84af",
+    "source": "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1",
+    "result": "CLEANRED1FAIL0PASS9.87s missing-original before primitive;7unrun then later qualified on d8a8",
+    "raw_sha256": "f6219a57ca23077abea9db3eb1c92edaac879be9d7044bff10a6a2d78c7e06c8",
+    "cause": "Original bounded core_writer accessor called itself from writer callback. Existing product refusal preserved."
+  },
+  "bounds": [
+    "CLOSED0 applies only to this test-only correction and truthful bounded8receipt.",
+    "Original ManualClock functional DATA fixture retained, not real-clock/default throughput/performance acceptance.",
+    "Earliest5 sourceRootcd9d and supplier28/20 review3b52 reused; unchanged product not re-reviewed wholesale.",
+    "No whole159/H1-H5/currentfullSource/ARM/default/PAPER/STREAMboot/SYSTEMstartup/FOLLOWeffect/mainmerge/deploy/P5P6 closure.",
+    "RootSource6absence preflight not released; no next new producer/case/resource launch inferred."
+  ],
+  "evidence": {
+    "INDEPENDENT_OLD8_REVIEW_CLAIM_E11.json": "53c3519d1c8e43eb22ac2caa4ff72f7e7be363b4db2e4ae5b49f49e8f5deb8d8",
+    "INDEPENDENT_OLD8_STATIC_PROOF_E11.json": "bd57fdf6372b292bd97a17774a51d33385ac1b1e7c1429e8e4fbeb01b63e86f6",
+    "OLD8_PROOF.json": "2666ae5dacaee056938c7dec7f9c0ef838122bc0c08e24cb52591b4ecca41416",
+    "GETTER_FIX_PROOF.json": "02e951bae3b3525d591e1d8282a693c160652ca345b75f697bfb11979811453a",
+    "OLD8B_ACTUAL.json": "1b24a5aa6d468b3bea4878f9b91e709f23701976a968f79667ba7996bace8e83",
+    "OLD8_GETTER_CAUSE.json": "2ab5359fce21f169e93f1c419d9332f732d3883fa36f4901ac5c09da785a5a1c",
+    "OLD8_ACTUAL.json": "5d5d5f4fcec13b4c1966aa1b1739b4cd1c6615d52d2d55e9b29903808139f7ae"
+  },
+  "reviewer_mutations": "Only independent cache claim/staticproof/thisreview. No product/test/author/HF/AGENTS/HEAD/sharedinboxACK/seed/native/import/install/router changes."
+}

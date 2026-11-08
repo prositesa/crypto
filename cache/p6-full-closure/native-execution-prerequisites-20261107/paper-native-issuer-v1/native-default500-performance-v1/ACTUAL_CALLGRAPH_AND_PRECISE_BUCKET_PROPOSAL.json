@@ -1,0 +1,19 @@
+{
+  "source": "04c1e0b8b74a004b929b7fca8070c6a4b2dee7de",
+  "pins": {
+    "src/trader/store/repos/paper.py": "8cfa599073c2f3725c16c5af9dde4ec330fe9b17f816f5dc9b949c459a3c4863",
+    "src/trader/store/repos/paper_risk.py": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+    "src/trader_domain/paper_config.py": "2cf50dea5934ad8c6bfe77cb6ea90a81f5747452e4e01b8b65fb4db87bc81b29"
+  },
+  "actual_measured": "store_publish completed643.86ms; replay9 across cold+publication max413.38ms, no current attribution to specific replay",
+  "original_callgraph": [
+    "native publish callback: _sync before root/CAS/activation",
+    "original actual transaction ->configuration journal/audit/outbox",
+    "physical receipt/accounting after successful transaction exit",
+    "self._trust=None ->_sync ->_trusted false ->reset replay/audit.verify/_consume all original financial+risk+CFG",
+    "post-return Core generation check after worker publication returns"
+  ],
+  "hypothesis_not_proven": "full replay after own CFG FULL may dominate native500; no timing claim until bucketed completed original publish interval",
+  "proposed_diagnostic_only": "same fixed codes/local STARTRETURN; bucket counters by completed actual same-thread nested store_publish interval; unknown if missing return; no global events/new source or deadline",
+  "optimization_authorized": false
+}

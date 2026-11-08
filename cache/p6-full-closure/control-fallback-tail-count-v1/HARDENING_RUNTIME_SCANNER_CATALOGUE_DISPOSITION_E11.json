@@ -1,0 +1,228 @@
+{
+  "status": "CLOSED0_H1_H5_INPUT_RUNTIME_CALLEE_DISPOSITION_QUALIFIED_NO_SPECIFIC_REPLAY",
+  "reviewer": "/root/e11_takeover independent bounded source review extension",
+  "source": "2363d3cdc34a4724311baa555ceaf9832b866207",
+  "relative_to": [
+    "b2d8e0bb5e6dafebdaacfe31cecbd3b26fbb7263",
+    "c7dcde111b50107ad165f474618c384b33471b14"
+  ],
+  "frontier": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\control-fallback-tail-count-v1\\HARDENING_CURRENT_IMPORT_FRONTIER_E11.json",
+    "sha256": "93bcfafc7aadfc4ecf3c11f0a042dfa7661708a5ee236e187c1749b19a9d49ce",
+    "root_modules": 51,
+    "closure_modules": 736,
+    "topology_paths_exact_prior": true,
+    "only_changed_closure_module": "src/trader/sys/service/control_fallback_codec.py",
+    "other735_current_blob_inputs_exact_b2_and_c7": true,
+    "ALL_hardening_py_json_fixture_inputs_exact_b2_and_c7": true
+  },
+  "findings": [],
+  "specific_H1_H5_runtime_callee_or_digest_pinned_paths_affected": [],
+  "per_family_runtime_disposition": {
+    "H1": "Potentialimport via test_instances/test_mutations -> emergency_entry -> app -> safety_boot ->codec. emergency_entry53 imports JsonLog underTYPE_CHECKING; actualH1 paths use WriterInstanceLock, EmergencyModePorts/FakeStepJournal and test_instances._ports. Actualmarker is fixture data; no ControlFiles/ControlRuntime/SafetyRuntime creation or codec invocation. Allactualcallees/fixtures byteexact.",
+    "H2": "Potentialimport via test_emergency_store -> integrationtest_emergency_entry (Immediate) ->app, or test_mutations ->emergency_entry. Actualtest_emergency_store112-148 constructs EmergencyModePorts marker=RecordingFallback(), not realControlFallback. Its writer/config fixtures and actual emergency algorithms unchanged; reflection/compiler operands target originalobjects, notcodec. No decode called.",
+    "H3": "Potentialimport through test_write_paths/service_app and its gate_adversary/secret_canary consumers. service_app used for JsonLog; run_emergency calls original emergency_entry.main ->build_ports166-178 marker=LogMarker(log), notControlFiles. Composedadmin case613-640 instantiates separate AdminApi/AdminPorts withDATAports, not production safetycomposition. TripwireAuthorityState signature/store tests inspect or mutate Authority source/signature; no nativefallback decoded. Actualglobal AST scanner footprints below remainequal.",
+    "H4": "No potentialcodec import reach from anyH4root in conservativecurrentclosure. RealH4 dynamic compilers target recon/protection/venue functions/fixtures, allbyteexact; no added import or new codec dependency.",
+    "H5": "Potentialimport via patient_kills->test_engine->test_app->service_app->safety_boot. Actualpatient killers call only originalengine_rig/ExecEngine scenarios; no production safety factory or filesystemfallback created. ALL8catalogue inputs exact, no codec target/operand/filename/digest pin. Fifteen controlmodule rows inspected: CF02/03/04 AuthorityState killers use tests.unit.control.support.authority ->RecordingFallback; CF06/emergencyDB/H1M11 use _ports/RecordingFallback orFakeStepJournal; H3M15/M21/M22/G2 are unchanged static/syntactic checks; package/livegate/action fixtures likewise use DATAcontrol sources. Existing mutationanchors andtargetsource digests remain exact. No hardeningcase invokes the changedpredicate."
+  },
+  "global_AST_scanner_disposition": {
+    "H3_transport_factory_references_calls": {
+      "FACTORY_NAMES": {
+        "names": [
+          "create_stream_transport",
+          "create_transport"
+        ],
+        "before": [],
+        "after": [],
+        "equal": true
+      },
+      "TRANSPORT_NAMES": {
+        "names": [
+          "Httpx2Transport",
+          "StdlibHttpTransport",
+          "WebSocketStreamTransport"
+        ],
+        "before": [],
+        "after": [],
+        "equal": true
+      }
+    },
+    "H3_live_flag_and_package_builder_global_src_scans": {
+      "before": {
+        "live_flag_true_assignments": [],
+        "golive_builder_definitions": []
+      },
+      "after": {
+        "live_flag_true_assignments": [],
+        "golive_builder_definitions": []
+      },
+      "equal": true
+    },
+    "all_AST_string_literals_exact": true,
+    "scoped_scans": "test_live_unreachable112-120 scans Store SQL/Python, CONTROL imports and Authority/admin_wiring durableflags; no changedfile there.123-127 inspects AuthorityState ctor/signature/imports (exact). E16_MODULES172-180 covers CONTROL directory+execution.emergency, notservicecodec; bytesunchanged. SourcePackage/sharedscanner files andallgrants/config/canonicalRow inputs remain exact via735closure+solemoduleinverse.",
+    "no_source_digest_exemption": "No matchingcodec targetorhashpin in catalogue. CurrentwholeGit/image/artifact identities MUST change/rebuild normally; this doesnotreuse oldsource/image hashes asnewacceptance."
+  },
+  "catalogue_inputs": {
+    "tests/hardening/h5/rows/assembly.json": {
+      "sha256": "9c88931c83d30eebad322dfd12d0101bc3ba60a1e1318ce629ea83f2d32ab38b",
+      "rows": 8
+    },
+    "tests/hardening/h5/rows/exec.json": {
+      "sha256": "221acbe885c24fa8a1368117d824dfbf728666e2b26faedddc3175d36438e1fe",
+      "rows": 93
+    },
+    "tests/hardening/h5/rows/gate.json": {
+      "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+      "rows": 123
+    },
+    "tests/hardening/h5/rows/h1.json": {
+      "sha256": "73ff3763c518300860137abca05114e3dfb04aaeb3deeab30d92375a033ff118",
+      "rows": 1
+    },
+    "tests/hardening/h5/rows/hsuites.json": {
+      "sha256": "cb021fffd07f90c15d6afdb934ce18b468ce84bc6bfbcdce8c164e3290907433",
+      "rows": 75
+    },
+    "tests/hardening/h5/rows/m5.json": {
+      "sha256": "bcb21adf39d59c4dc5ba1cff2701c08aac1b205f0829d4209d4df5f2af960ac9",
+      "rows": 2
+    },
+    "tests/hardening/h5/rows/protect.json": {
+      "sha256": "170e6c468bab4e4e23190f43ec067873baf3d55746e1f94858710a34da3f55d3",
+      "rows": 60
+    },
+    "tests/hardening/h5/rows/recon.json": {
+      "sha256": "0dd26ffae9c90ac33575d5cf46e6902014a019fed8cb4b5fd4a48b1d6a3471dd",
+      "rows": 46
+    }
+  },
+  "control_catalogue_rows_actual_killer_frontier": [
+    {
+      "id": "H1-M11",
+      "module": "trader.sys.control.emergency_mode",
+      "kind": "IN_SUITE",
+      "killing": [
+        "tests/hardening/h1/test_mutations.py::test_m11_emergency_mode_beside_core"
+      ]
+    },
+    {
+      "id": "H3-M15",
+      "module": "trader.sys.control.authority",
+      "kind": "IN_SUITE",
+      "killing": [
+        "tests/hardening/h3/test_tripwire_mutations.py::test_m15_authority_given_a_store_is_reported",
+        "tests/hardening/h3/test_tripwire_mutations.py::test_m15_authority_given_a_store_parameter_is_reported"
+      ]
+    },
+    {
+      "id": "H3-M21",
+      "module": "trader.sys.control.golive_package",
+      "kind": "IN_SUITE",
+      "killing": [
+        "tests/hardening/h3/test_tripwire_mutations.py::test_m21_a_ninth_package_line_is_reported",
+        "tests/hardening/h3/test_tripwire_mutations.py::test_m21_a_second_package_builder_is_reported"
+      ]
+    },
+    {
+      "id": "H3-M22",
+      "module": "trader.sys.control.authority",
+      "kind": "IN_SUITE",
+      "killing": [
+        "tests/hardening/h3/test_tripwire_mutations.py::test_m22_a_go_live_press_without_its_fresh_package_hash_is_reported"
+      ]
+    },
+    {
+      "id": "H3-G2",
+      "module": "trader.sys.control.authority",
+      "kind": "IN_SUITE",
+      "killing": [
+        "tests/hardening/h3/test_tripwire_mutations.py::test_g2_live_authorized_in_the_durable_audit_payload_is_reported"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-01",
+      "module": "trader.sys.control.live_gate",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-02",
+      "module": "trader.sys.control.authority",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "module": "trader.sys.control.authority",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-04",
+      "module": "trader.sys.control.authority",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-05",
+      "module": "trader.sys.control.golive_package",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-06",
+      "module": "trader.sys.control.emergency_mode",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-07",
+      "module": "trader.sys.control.actions",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits"
+      ]
+    },
+    {
+      "id": "E16-PACKAGE-LINE-COUNT-9",
+      "module": "trader.sys.control.golive_package",
+      "kind": "RUN",
+      "killing": [
+        "tests/unit/control/test_golive_package.py::test_a_ninth_line_or_a_duplicate_is_refused"
+      ]
+    },
+    {
+      "id": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+      "module": "trader.sys.control.emergency_mode",
+      "kind": "RUN",
+      "killing": [
+        "tests/hardening/h5/test_protect_kills.py::test_emergency_mode_opens_no_database_while_it_runs"
+      ]
+    },
+    {
+      "id": "E16R-L3",
+      "module": "trader.sys.control.live_gate",
+      "kind": "EQUIVALENT",
+      "killing": null
+    }
+  ],
+  "actual_native_production_affected_paths_outside_H1_H5": [
+    "ControlFiles.read ->original os.pread bytes->codec.decode",
+    "safety_boot._read_companions ->original os.pread bytes->codec.decode"
+  ],
+  "required_checks_not_waived": "Root current4control modules genuinelyaffected and currentPG188 remainsstaticONLY. WholeTrain7/currentall-owner/requiredhardening/fullgate/nativeARM/default500/16MiB2048row/build/deploy/phaseacceptance remainOPEN until actual normalqualification. No1325replay needed solelyfor cumulativePG350file note; no blanketwaiver/nativeH1-H5PASS/mergeACK isgiven.",
+  "executions": "No product/test imports, functions, native/Docker/router orhostbenchmarks; AST/Gitblob/JSON source-only.",
+  "shared_inbox_ACK": "NOT_TOUCHED; RootaloneACKs aftercanonicalresponse"
+}

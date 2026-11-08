@@ -1,0 +1,56 @@
+{
+  "grade": "ACTUAL_ORIGINAL_ABSENCE_CONSUMER_CAUSAL_NO_PRODUCT_PATCH_BEFORE_CAUSE",
+  "before": {
+    "head": "91558c3b3892a9012acb4912feff776a35f738aa",
+    "tree": "7777986b01f0072391281b54fd68f5e8a22c43fe",
+    "status": "",
+    "index": "cd50aff047479f91ccfcd2a54b45f107a361973ddeaca0e1fc80311209a0e72a",
+    "inputs": {
+      "_wf/claude-85437152/pregate.py": "de21a1e0b6a5da1c1e99a1d1181786868f7791d0e73e0574a4703d18eeadb180",
+      "_wf/claude-85437152/run_with_receipt.py": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "77e338995b09d9ec00277253986a42fb6435bd90060f9c40f4d0a10d79b6a44b"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+    "SOURCE-ABSENCE6-91558",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SOURCE-ABSENCE6-91558",
+    "--",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+    "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data",
+    "-x"
+  ],
+  "scope": {
+    "grade": "ROOT_RELEASED_ORIGINAL_ABSENCE6_AFTER_HF_ONLY_PG_REQUALIFICATION",
+    "head": "91558c3b3892a9012acb4912feff776a35f738aa",
+    "base_qualified_pg_head": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+    "literal_selectors_in_order": [
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[positive-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_preserves_actual_owned_corrected_cut[negative-offset]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[bool]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[negative]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_refuses_bypassed_count_before_any_effect[overflow]",
+      "tests/unit/execution/test_position_absence_cut.py::test_original_absence_consumer_accepts_inclusive_sql_count_max_as_data"
+    ],
+    "scope_cases": 6,
+    "test_sha256": "49cc2804411f8ba1803d062af9fafbef9be644bc7b88744dd3292ca041cf4529",
+    "boundaries": "ActualnativeStore/ownedClockprobe and syntheticserver/proofpositionDATA; noSourcepass/absenceexchange/RootREADY/financial/LIVE grant. No sourceedit before actualintendedcause; setup/clock/codec failures distinct."
+  },
+  "HF_only_PG_qualification_sha256": "6411f6584a4783dbb753a251c65730bfa319a599d50e16dc3fd72ed25be737e6",
+  "helper_qualification_sha256": "e1602cbc9fdaf288bf11993e2a8ab3ed152523b63db6fd734e61abcaa0c15915",
+  "busy": []
+}

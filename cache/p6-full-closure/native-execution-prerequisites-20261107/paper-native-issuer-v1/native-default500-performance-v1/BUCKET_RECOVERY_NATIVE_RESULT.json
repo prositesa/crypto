@@ -1,0 +1,342 @@
+{
+  "format": "trader.test-only.cfg-local-monitor.v1",
+  "observer_overhead": true,
+  "performance_acceptance": false,
+  "inclusive_overlapping_do_not_sum": true,
+  "exception_hierarchy_unknown": true,
+  "overflow_unknown": false,
+  "event_count": 1212,
+  "own_tool_cleanup": true,
+  "original_method_identities": true,
+  "publication_intervals": [
+    {
+      "id": 1,
+      "thread": 138476839106240,
+      "classification": "COMPLETED_SAME_THREAD",
+      "elapsed_ns": 599780160,
+      "ambiguous_or_recursive": false,
+      "open_depth_unknown": 0
+    }
+  ],
+  "publication_buckets": [
+    {
+      "interval": 1,
+      "label": "store_publish",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 599780160,
+      "completed_max_ns": 599780160,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "verified_replay",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 2,
+      "returns": 2,
+      "completed_inclusive_ns": 406367452,
+      "completed_max_ns": 391410707,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "canonical_encode",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 159,
+      "returns": 159,
+      "completed_inclusive_ns": 31143820,
+      "completed_max_ns": 896438,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "risk_copy",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 26,
+      "returns": 26,
+      "completed_inclusive_ns": 53771443,
+      "completed_max_ns": 2404071,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "activation_encode",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 9,
+      "returns": 9,
+      "completed_inclusive_ns": 170874643,
+      "completed_max_ns": 95419695,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "risk_record",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 10,
+      "returns": 10,
+      "completed_inclusive_ns": 120957884,
+      "completed_max_ns": 89438818,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "activation_decode",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 6,
+      "returns": 6,
+      "completed_inclusive_ns": 200142969,
+      "completed_max_ns": 104775663,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "match_record",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 31953196,
+      "completed_max_ns": 31953196,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "configuration_journal",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 75426283,
+      "completed_max_ns": 75426283,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    },
+    {
+      "interval": 1,
+      "label": "physical_accounting",
+      "classification": "COMPLETED_SAME_THREAD",
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 43698,
+      "completed_max_ns": 43698,
+      "boundary_mismatch_unknown": 0,
+      "unreturned_start_unknown": 0
+    }
+  ],
+  "rows": [
+    {
+      "label": "canonical_encode",
+      "thread": 138476993065856,
+      "starts": 38,
+      "returns": 38,
+      "completed_inclusive_ns": 6982297,
+      "completed_max_ns": 713151,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "canonical_encode",
+      "thread": 138476847498944,
+      "starts": 27,
+      "returns": 27,
+      "completed_inclusive_ns": 5015692,
+      "completed_max_ns": 820601,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "canonical_encode",
+      "thread": 138476839106240,
+      "starts": 464,
+      "returns": 464,
+      "completed_inclusive_ns": 85620959,
+      "completed_max_ns": 896438,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "verified_replay",
+      "thread": 138476839106240,
+      "starts": 9,
+      "returns": 9,
+      "completed_inclusive_ns": 805182520,
+      "completed_max_ns": 391410707,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "risk_copy",
+      "thread": 138476847498944,
+      "starts": 3,
+      "returns": 3,
+      "completed_inclusive_ns": 5834205,
+      "completed_max_ns": 1955936,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "risk_record",
+      "thread": 138476847498944,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 3340704,
+      "completed_max_ns": 3340704,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "canonical_encode",
+      "thread": 138476830713536,
+      "starts": 4,
+      "returns": 4,
+      "completed_inclusive_ns": 431500,
+      "completed_max_ns": 130665,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "store_configuration",
+      "thread": 138476830713536,
+      "starts": 1,
+      "returns": 0,
+      "completed_inclusive_ns": 0,
+      "completed_max_ns": 0,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 1
+    },
+    {
+      "label": "owner_generation",
+      "thread": 138476830713536,
+      "starts": 2,
+      "returns": 1,
+      "completed_inclusive_ns": 592964,
+      "completed_max_ns": 592964,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 1
+    },
+    {
+      "label": "source_generation",
+      "thread": 138476830713536,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 414819,
+      "completed_max_ns": 414819,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "core_observation",
+      "thread": 138476830713536,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 331723,
+      "completed_max_ns": 331723,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "store_preflight",
+      "thread": 138476839106240,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 16025854,
+      "completed_max_ns": 16025854,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "store_publish",
+      "thread": 138476839106240,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 599780160,
+      "completed_max_ns": 599780160,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "risk_copy",
+      "thread": 138476839106240,
+      "starts": 26,
+      "returns": 26,
+      "completed_inclusive_ns": 53771443,
+      "completed_max_ns": 2404071,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "activation_encode",
+      "thread": 138476839106240,
+      "starts": 9,
+      "returns": 9,
+      "completed_inclusive_ns": 170874643,
+      "completed_max_ns": 95419695,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "risk_record",
+      "thread": 138476839106240,
+      "starts": 10,
+      "returns": 10,
+      "completed_inclusive_ns": 120957884,
+      "completed_max_ns": 89438818,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "activation_decode",
+      "thread": 138476839106240,
+      "starts": 6,
+      "returns": 6,
+      "completed_inclusive_ns": 200142969,
+      "completed_max_ns": 104775663,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "match_record",
+      "thread": 138476839106240,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 31953196,
+      "completed_max_ns": 31953196,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "configuration_journal",
+      "thread": 138476839106240,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 75426283,
+      "completed_max_ns": 75426283,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    },
+    {
+      "label": "physical_accounting",
+      "thread": 138476839106240,
+      "starts": 1,
+      "returns": 1,
+      "completed_inclusive_ns": 43698,
+      "completed_max_ns": 43698,
+      "unmatched_return_unknown": 0,
+      "open_start_unknown": 0
+    }
+  ],
+  "source": "4bd03873b052c51972c91879c17814bca87d9eb8",
+  "actual_code_source": "857e2dbe81d553ce449eebd5d30100b196430eb8",
+  "verdict": "RED1_DIAGNOSTIC",
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "raw_sha256": "aafd025c23d9ec06ad1338d0f47626c009ff37bc069884da28aa6f4bc427072b",
+  "own_cid_after": [],
+  "engine_context": "Root recovered Docker29.9.2; immediatebusy0; isolatednootherRootjob"
+}

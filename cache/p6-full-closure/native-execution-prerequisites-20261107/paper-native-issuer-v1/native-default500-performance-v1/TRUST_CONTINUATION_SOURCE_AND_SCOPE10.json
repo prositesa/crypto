@@ -1,0 +1,38 @@
+{
+  "base": "9482e8115",
+  "whole_production_module_except_nestedpublish_exact": true,
+  "original_sync_AST_exact": true,
+  "whole_old_test_module_AST_exact": true,
+  "all_original_assertions_and_500_baseline_exact": true,
+  "newtests": "postactual_account_physical PY_RETURN ownunusedlocaltool, actual Writer captured offloop beforecallback, transaction_activeFalse, current graph/fingerprint captured after initialpublishsync; foreigndata_version fromactualexternalcommit",
+  "source_guard": [
+    "capturedTrust nonNone",
+    "same self._trust identity",
+    "same writer",
+    "captured trust.fingerprint ==original before",
+    "postfingerprint data_version==original before data_version"
+  ],
+  "unchanged": "FULL/receipt/accounting/generation/currentroot/Clock/CFG verification/consume/completeness/economicpair",
+  "source_statics": "Ruff/format/mypy2PASS",
+  "native": "UNRUN",
+  "pins": {
+    "src/trader/store/repos/paper.py": "787037808f0ad3d9e92c42f74b24bc11a9a3f7c0bf86727226b4d211464b8908",
+    "tests/unit/service/test_paper_runtime.py": "a14004727b7cb6ef1343d4356be2100ed2c6cff673791f2756b5ac33515d51af"
+  },
+  "selectors": [
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[lost]",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_own_full_lost_or_copied_trust_uses_full_replay[copied]",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_external_commit_forces_full_replay_and_refuses_duplicate",
+    "tests/unit/service/test_paper_runtime.py::test_closed_optional_configuration_source_preserves_actual_financial_read",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+    "tests/unit/service/test_paper_runtime.py::test_foreign_registered_backend_refuses_actual_issued_configuration_before_full",
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]"
+  ],
+  "count": 10,
+  "affected_scope": "default500 currentbaseline1 +new3 +CFG5 +expiry5001. Oldissuer/root/Store/codec pure controls do notcall changed CFGpublish; no104replay. Optionalclosedread does notpublish but retained as concrete separate financial-source behavior control.",
+  "diagnostics": "unchanged overlays retained, not replayed as performance acceptance",
+  "head": "74da189018e7c7c608580b5738cd2cd0ee24f92e"
+}

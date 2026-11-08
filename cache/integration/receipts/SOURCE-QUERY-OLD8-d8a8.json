@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-OLD8-d8a8",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-OLD8-d8a8",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T02:24:05Z",
+  "head": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+  "tree": "2ab7420074f33f44d3c9eb2a66af3a01673eb6a6",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "6f2a87775aea617f11773f354b34d002b0166ac5aab97ac3575cd47acc40b5a4"
+ },
+ "after": {
+  "utc": "2026-11-08T02:25:53Z",
+  "head": "d8a8e56a667c3c2a37e539f5a10adb89903d694c",
+  "tree": "2ab7420074f33f44d3c9eb2a66af3a01673eb6a6",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "6f2a87775aea617f11773f354b34d002b0166ac5aab97ac3575cd47acc40b5a4"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SOURCE-QUERY-OLD8-d8a8: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

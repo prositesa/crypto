@@ -1,0 +1,30 @@
+{
+  "status": "PROPOSED_BEFORE_PRODUCT_EDIT",
+  "source_sha256": "8cfa599073c2f3725c16c5af9dde4ec330fe9b17f816f5dc9b949c459a3c4863",
+  "measured": "completed same-thread CFGpublish599.78ms, internal twooriginal_sync406.37ms includingone391.41ms; original CFG unconditionally invalidates trust before replay",
+  "original_precedent": [
+    "PaperRepository.commit: successful sameWriter FULL own append retains verifiedprefix using existing _Trust with currentfingerprint, next originalsync verifiesincremental audit/outbox",
+    "PaperRepository.acknowledge: same originalpattern for own cursor/audit writes"
+  ],
+  "proposed_exact_node": "PaperRepository._publish_native_configuration nestedpublish only",
+  "proposed_algorithm": [
+    "retain exact existing _Trust after first original_sync in original callback",
+    "keep all preeffect/transaction/currentroot/Writer/Clock/FULL checks and nativephysicalreceipt/accounting exact",
+    "after confirmed FULL/accounting: if capturedtrust still same actual object, advance existing original _Trust fingerprint for ownappend; otherwiseNone/fallbackfull",
+    "run UNCHANGED original_sync; verify_new and actualnewCFGevent via _consume/verify_configuration/check_complete/economic pair remainoriginal"
+  ],
+  "forbidden": [
+    "new validatedDATA/readiness cache",
+    "skip originalCFG decoder/origins/audit verification",
+    "advance on rollback/foreign/external changedowner",
+    "budget/default change"
+  ],
+  "proof_obligations": [
+    "original _sync still fallbackfull if initial actualtrust unavailable",
+    "same actual singleWriter original append only +nativefile/lock owner guards",
+    "invalidation/foreign DB changes must not be misclassified ownappend",
+    "actual unprofiled500 baseline +functionalCFG originalassertions affected",
+    "original restart/tamper/completeness preserved"
+  ],
+  "source_edit_authorized": false
+}

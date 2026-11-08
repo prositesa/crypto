@@ -1,0 +1,86 @@
+{
+  "status": "STATIC_BODIES_REVIEWED_NO_TEST_EXECUTION",
+  "native_ref": "45110e967c8263075d059e24e138f4ae2b7b3a8c",
+  "controls": [
+    {
+      "row": "NT02",
+      "path": "tests/unit/execution/test_journal_sink_contract.py",
+      "name": "test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys",
+      "start": 160,
+      "end": 168,
+      "source_sha256": "3d67a2295b893ab2e8871f69dcb2eb71a28dfe32ad91b8b46ca1cc0f802aee39",
+      "ast_sha256": "8e399c9ed75490af7fd7778e496eee0ba69239a46f6ce9a55e2a567eac2cd53c",
+      "body": "def test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys(\n    sink_factory: Callable[[], JournalSink],\n) -> None:\n    sink = sink_factory()\n    rec = make_record()\n    sink.reserve(rec)\n    with pytest.raises(JournalConflictError):\n        sink.reserve(make_record(1, client_id=rec.client_id))\n    assert frozenset(sink.load_keys()) == frozenset({rec.key})"
+    },
+    {
+      "row": "NT12",
+      "path": "tests/unit/execution/test_order_table.py",
+      "name": "test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess",
+      "start": 830,
+      "end": 864,
+      "source_sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "ast_sha256": "0acefd0efa999bd839632894f8d5ece07c6136b2d8e7e2187443ae5b944c65c8",
+      "body": "def test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess(\n    status: OrderStatus,\n) -> None:\n    own = order(\n        S.FILLED,\n        order_id=ORDER_ID,\n        last_source=R.QUERY,\n        last_exchange_ms=EXCHANGE_MS,\n        last_observed_mono_ns=NOW,\n    )\n    evidence = native(\n        own,\n        status,\n        D(11),\n        source=R.STREAM,\n        observed=NOW + 1,\n        exchange_ms=EXCHANGE_MS + 1,\n    )\n    # This is an actual valid native OrderEvent projection, not a VenueOrder\n    # snapshot: that query DTO already refuses executed_quantity > quantity.\n    assert type(evidence.event) is OrderEvent\n    assert evidence.event.original_quantity == D(10)\n    assert evidence.event.cumulative_quantity == D(11)\n    assert evidence.event.status is status\n    changed, effects = machine.apply_evidence(own, evidence)\n    assert changed == own\n    assert changed.state is S.FILLED\n    assert changed.quantity == D(10)\n    assert changed.cumulative_quantity == D(10)\n    assert kinds(effects) == (E.INCIDENT, E.VERIFY_ORDER)\n    assert E.PROTECT_FILL not in kinds(effects)\n    repeated, repeated_effects = machine.apply_evidence(changed, evidence)\n    assert repeated == own\n    assert kinds(repeated_effects) == (E.INCIDENT, E.VERIFY_ORDER)\n    assert E.PROTECT_FILL not in kinds(repeated_effects)"
+    },
+    {
+      "row": "NT13",
+      "path": "tests/unit/execution/test_order_table.py",
+      "name": "test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+      "start": 317,
+      "end": 332,
+      "source_sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "ast_sha256": "645470280180ff17e9c84a141f7d98775eaf5c6b938427c1208e8276283e34f7",
+      "body": "def test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(\n    terminal: machine.OrderState,\n) -> None:\n    prior = D(10) if terminal is S.FILLED else D(2)\n    reported = D(10) if terminal is S.FILLED else D(3)\n    own = order(terminal, cumulative_quantity=prior)\n    changed, effects = machine.apply_evidence(\n        own, native(own, OrderStatus.NEW, reported, source=R.STREAM)\n    )\n    assert changed.state is terminal\n    assert changed.cumulative_quantity == reported\n    if terminal is S.FILLED:\n        assert E.PROTECT_FILL not in kinds(effects)\n    else:\n        assert machine.OrderEffect(E.PROTECT_FILL, D(1)) in effects\n        assert E.INCIDENT in kinds(effects)"
+    },
+    {
+      "row": "NT17",
+      "path": "tests/unit/execution/test_order_table.py",
+      "name": "test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity",
+      "start": 247,
+      "end": 256,
+      "source_sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "ast_sha256": "4f395ffcd49b2aa0766b51cec8281abce3eaab9fa12be7030eaa2a3dfcce361d",
+      "body": "def test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity() -> None:\n    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2), pending_op=machine.PendingOp.CANCEL)\n    filled, fill_effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))\n    assert filled.state is S.FILLED\n    assert filled.pending_op is machine.PendingOp.NONE\n    assert machine.OrderEffect(E.PROTECT_FILL, D(8)) in fill_effects\n    canceled, cancel_effects = machine.apply_evidence(own, native(own, OrderStatus.CANCELED, D(3)))\n    assert canceled.state is S.CANCELED\n    assert canceled.cumulative_quantity == D(3)\n    assert machine.OrderEffect(E.RELEASE_UNFILLED, D(7)) in cancel_effects"
+    },
+    {
+      "row": "NT21",
+      "path": "tests/unit/adapters/binance/test_trade_face.py",
+      "name": "test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_stp",
+      "start": 912,
+      "end": 936,
+      "source_sha256": "b41d0ab22c8cd5adc1ab7b75d14c9e3063b473174f1b0006c486e4a637f5d1dc",
+      "ast_sha256": "be6dd928fbaf961c80aa455b174136bff2763ad567e920d0492965ea459e856d",
+      "body": "def test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_stp(\n    quantity: Decimal | None,\n) -> None:\n    proposed = amendment_request(quantity=quantity)\n    expected = {\n        \"symbol\": \"BTCUSDT\",\n        \"side\": \"BUY\",\n        \"orderId\": \"123\",\n        \"quantity\": \"0.125\" if quantity is None else \"0.25\",\n        \"price\": \"101\" if quantity is None else \"100\",\n        \"modifyId\": \"17\",\n    }\n    data = rig(proposed, expected, WriteOperation.ORDER_AMEND)\n    assert data.contexts.value is not None\n    data.contexts.value = replace(data.contexts.value, amendment=amendment_data(proposed))\n    # Every check passed, including the durable hash sealed over exactly this vector, so the\n    # builder made exactly ``expected``, without selfTradePreventionMode.\n    assert prepare_error(data, proposed) == UNDECIDED\n    assert \"selfTradePreventionMode\" not in expected\n    outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))\n    assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT\n    assert outcome.outcome.rule == \"write:local_refused\"\n    assert outcome.snapshot is None\n    assert data.gate.calls == []\n    assert data.rates.calls == 0"
+    },
+    {
+      "row": "NT27",
+      "path": "tests/unit/recon/test_compare.py",
+      "name": "test_open_order_absence_never_rewrites_e2_as_absent",
+      "start": 565,
+      "end": 572,
+      "source_sha256": "ea30568209dbc92a2fd9c4ee45891fc20677dfb9361c34ddb91e5fe944963d9a",
+      "ast_sha256": "da9dd4b1a64479ccd272c036e13e8e058b1690d492cc2101c89fb9d895745c2f",
+      "body": "def test_open_order_absence_never_rewrites_e2_as_absent() -> None:\n    old = orders.order()\n    result = recon.compare(local(orders=(old,)), read())\n    assert old.state is orders.S.SENT\n    assert result.order_updates == ()\n    assert any(\n        v.kind is recon.ReconKind.UNKNOWN and v.table_row == \"RC-D09\" for v in result.verdicts\n    )"
+    },
+    {
+      "row": "NT37",
+      "path": "tests/unit/recon/test_recon.py",
+      "name": "test_a_failed_read_is_unknown_never_flat_and_nothing_is_written",
+      "start": 116,
+      "end": 133,
+      "source_sha256": "d56d53c9996e3c48f351d12c2755710826103de6eeb1ea7b6ad948b0e510ad3a",
+      "ast_sha256": "317d6571748ff39ad87f1dfee9ed0981abc77df31624c71651e1d858cadf86f0",
+      "body": "def test_a_failed_read_is_unknown_never_flat_and_nothing_is_written() -> None:\n    \"\"\"M5-45: the positions read fails: the position is UNKNOWN, never flat; no protection or\n    close is proposed and nothing is written.\"\"\"\n    rig = recon_rig()\n    settled(rig)\n    writes = rig.writes()\n    rig.venue.faults = FaultScript((Fault(FaultKind.REFUSE_503, \"positions\", 0, None),))\n    rig.advance_s(1)\n    result = rig.full()\n    assert ReconKind.UNKNOWN in kinds(result, DriftRule.D2)\n    assert not result.consistent\n    assert not any(\n        a.kind in {RepairKind.PROTECT, RepairKind.EMERGENCY_CLOSE, RepairKind.REDUCE_EXCESS}\n        for a in result.verdicts.actions\n    )\n    assert rig.writes() == writes\n    assert not rig.recon.entries_allowed()\n    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_PENDING"
+    },
+    {
+      "row": "NT38",
+      "path": "tests/unit/recon/test_recovery.py",
+      "name": "test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_before_running",
+      "start": 174,
+      "end": 205,
+      "source_sha256": "bcc4b985b34a45f239d5c8ec17eb9fd913dee108271db3946ba27aba804fbaae",
+      "ast_sha256": "49d616d9bc42961be8a0b438187fb559c00df96da909b589761499833fc7e13e",
+      "body": "def test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_before_running() -> None:\n    \"\"\"RC-FT31 e1-e5 and protect-first on the request log: the fill made while core was down\n    is protected (S7) before any other write; the resting entry is cancelled by its own id\n    (S8) before RUNNING; no new entry is sent; the durable LiveAuthorization resumes.\"\"\"\n    rig = recon_rig(protect=False, restart=True)\n    resting = own_resting(rig)\n    started = boot(rig)\n    sequence = started.sequence()\n    entries_before = [op for op, _ in rig.writes()].count(\"submit_order\")\n    report = asyncio.run(sequence.run())\n    assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))\n    assert report.live_resumes\n    writes = rig.writes()\n    ops = [op for op, _ in writes]\n    assert ops.count(\"submit_order\") == entries_before  # no new entry before RUNNING\n    stop_at = ops.index(\"submit_algo\")\n    cancel_at = writes.index((\"cancel_order\", resting))\n    assert stop_at < cancel_at\n    assert [step.step for step in report.steps] == list(StartStep)\n    assert [step.sequence for step in report.steps] == list(range(1, 13))\n    monos = [step.mono_ns for step in report.steps]\n    assert monos == sorted(monos)\n    rows = asyncio.run(rig.venue.working_orders(None, deadline_ns=rig.clock.monotonic_ns() + NS))\n    assert rows.snapshot is not None\n    assert not any(r.client_id == resting for r in rows.snapshot)\n    # S9 decides on a read taken after S7 protected and S8 cancelled, and is tried again\n    # until the book is RESTORED; every entry before that is STATE_NOT_RESTORED.\n    assert set(started.restore.seen) == {RiskCode.STATE_NOT_RESTORED}\n    assert started.restore.reconciled[-1] is True\n    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}\n    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is None\n    assert started.notices == [\"RECOVERY_RUNNING\"]"
+    }
+  ]
+}

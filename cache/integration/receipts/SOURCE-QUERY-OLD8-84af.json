@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-QUERY-OLD8-84af",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-QUERY-OLD8-84af",
+  "--",
+  "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data",
+  "-x"
+ ],
+ "before": {
+  "utc": "2026-11-08T02:08:24Z",
+  "head": "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1",
+  "tree": "0a4f3db88435e2f9f39d7b68cc935e33ecd285b1",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "e1ad505f74eea3002685b8a02c697e0f95d196aa6edf7e862953faa987f43561"
+ },
+ "after": {
+  "utc": "2026-11-08T02:09:40Z",
+  "head": "84afc1a41e21d5a0c55ccf8dbf716ba1ff6a70a1",
+  "tree": "0a4f3db88435e2f9f39d7b68cc935e33ecd285b1",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "e1ad505f74eea3002685b8a02c697e0f95d196aa6edf7e862953faa987f43561"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data[missing-original]",
+  "RED SOURCE-QUERY-OLD8-84af: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

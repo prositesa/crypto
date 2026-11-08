@@ -1,0 +1,13 @@
+{
+  "base": "9482e81154de0944950d5800fef18cc5844ef3a0",
+  "source_node": "src/trader/store/repos/paper.py::PaperRepository._publish_native_configuration::publish",
+  "test_module": "tests/unit/service/test_paper_runtime.py",
+  "new_nodes": [
+    "test_configuration_own_full_lost_or_copied_trust_uses_full_replay[lost]",
+    "test_configuration_own_full_lost_or_copied_trust_uses_full_replay[copied]",
+    "test_configuration_external_commit_forces_full_replay_and_refuses_duplicate"
+  ],
+  "source_guard": "exact old Trust/currentidentity/Writer/fingerprint +postdata_version unchanged, actual FULL/physical proof already original",
+  "root_approved": true,
+  "native": "UNRUN/HOLD Source8 slot"
+}

@@ -656,6 +656,8 @@ they stay where Claude Code keeps them and on claude.ai.
 - Functional live-clock setup respects the original whole-predecessor CAS. Quiesce only synthetic
   peer DATA and observe actual publication stability; retry only the original stale result within
   the functional driver bound, never count it as an installed sample or relax the product clock.
+  Keep a new bounded setup driver in a small helper when the parent test exceeds complexity;
+  preserve the preflight refusal and the original assertions, without disabling the lint rule.
 
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and

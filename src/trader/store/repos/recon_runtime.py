@@ -4540,7 +4540,7 @@ def _native_trade_fill_history_reference_binding(  # noqa: C901, PLR0912, PLR091
         raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
     read = TypeAdapter(ReadSet).validate_json(canonical_bytes(document["read"]), strict=True)
     notes: dict[tuple[str, str], list[tuple[int, JsonObject]]] = {}
-    limit = max(reference.event_sequence for reference in data.historical_references)
+    limit = max(reference.event_sequence for reference in data.references)
     for (at,) in writer.query(
         "SELECT seq FROM audit_log WHERE action=? AND book=? AND seq<? ORDER BY seq",
         ("reconciliation.native.query-fill", data.before.scope.book.value, limit),
@@ -4551,7 +4551,7 @@ def _native_trade_fill_history_reference_binding(  # noqa: C901, PLR0912, PLR091
         boot, fill_json = body.get("boot_id"), body.get("fill_json")
         if type(boot) is str and type(fill_json) is str:
             notes.setdefault((boot, fill_json), []).append((at, body))
-    observed = []
+    observed = list(fresh_received)
     fills_by_key = {
         (fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id): fill
         for fill in data.fills.fills
@@ -4664,14 +4664,54 @@ def _native_trade_fill_history_reference_binding(  # noqa: C901, PLR0912, PLR091
             or any(marker >= item.event_sequence for item in current)
         ):
             raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_INTERVAL_CHANGED")
-    # This is a genuine NEW observation of the complete packet, not the old
-    # fill's first reception. The old reception above remains independently
-    # authenticated and neither its timestamp nor the trade deadline is reset.
-    for fill in data.fills.fills:
-        packet = read.segment(fill.scope)
-        if packet is None or packet.fills is None:
+    # Authenticate the actual CURRENT raw reception independently of the old
+    # first reception above. Recon samples a later combined-packet capture;
+    # that later time cannot stand in for Source.capture_fills' original point.
+    for old_reference in data.historical_references:
+        fill = fills_by_key[old_reference.fill_key]
+        current = tuple(
+            item for item in data.references if item.dispatch_key == old_reference.dispatch_key
+        )
+        current_points: set[int] = set()
+        dispatch = load_row(
+            writer, DispatchRow, (key_text(old_reference.dispatch_key),), audit.clock
+        )
+        physical = load_row(writer, FillRow, old_reference.fill_key, audit.clock)
+        if dispatch is None or physical is None:
             raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
-        observed.append(packet.fills.received_mono_ns)
+        record = DispatchRecord.from_body(loads_strict(dispatch.record_json.encode("ascii")))
+        fill_json = canonical_bytes(loads_strict(TypeAdapter(VenueFill).dump_json(fill))).decode(
+            "ascii"
+        )
+        for fresh_reference in current:
+            actual = audit.payload(fresh_reference.reception_sequence)
+            current_evidence_json = audit.payload(fresh_reference.query_sequence + 1).get(
+                "evidence"
+            )
+            if type(current_evidence_json) is not str:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+            current_evidence = TypeAdapter(OrderEvidence).validate_json(
+                current_evidence_json, strict=True
+            )
+            current_matches = tuple(
+                (at, body)
+                for at, body in notes.get((read.boot_id, fill_json), ())
+                if old_reference.first_full_marker_sequence < at < fresh_reference.event_sequence
+                and body.get("received_mono_ns") == actual.get("received_mono_ns")
+                and body.get("result_sha256") == actual.get("result_sha256")
+            )
+            if not current_matches:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+            for at, body in current_matches:
+                point = _original_query_fill_reception(body, current_evidence, record, physical)
+                if point.boot_id != data.image.boot_id or writer.query(
+                    "SELECT book,actor,component FROM audit_log WHERE seq=?", (at,)
+                ) != [(data.before.scope.book.value, "SYSTEM", "reconciliation.query-reception")]:
+                    raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+                current_points.add(point.received_mono_ns)
+        if len(current_points) != 1:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+        observed.extend(current_points)
     if data.fills.observed_mono_ns != min(observed):
         raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
 

@@ -682,6 +682,10 @@ they stay where Claude Code keeps them and on claude.ai.
   A request derived from an entry template must use the original reducing enum requirements when
   declared as reducing DATA; keep the genuine issuer and owner chain unchanged.
 
+- Before asserting two reception times equal, trace their actual sampling calls. An original raw
+  response capture precedes later combined-read capture; authenticate the original audit reception
+  for that causal input rather than substituting a later packet time or sampling again.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

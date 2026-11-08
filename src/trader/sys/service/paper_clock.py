@@ -10,11 +10,12 @@ composition owns market work, the runtime, Store and transport disposal.
 from __future__ import annotations
 
 import asyncio
+import weakref
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import RLock
 from types import MappingProxyType, MethodType
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
@@ -25,6 +26,7 @@ from trader.admin.ctl.clock_service import (
     _OwnedExchangeTime,
     _Provider,
 )
+from trader.admin.ctl.paper_clock_binding import _DECLARE_NATIVE_PAPER_CLOCK
 from trader.marketdata.clock_sync import RestTimeSource
 from trader.marketdata.restmeter import MeteredRest
 from trader.risk.memory_store import OwnedClockController
@@ -77,6 +79,11 @@ _CONTROLLER_METHODS = MappingProxyType(
         name: getattr(OwnedClockController, name)
         for name in ("capture", "estimate", "probe_once", "invalidate")
     }
+)
+
+_CONSTRUCTED: weakref.WeakSet[NativePaperClockBundle] = weakref.WeakSet()
+_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, tuple[object, ...]] = (
+    weakref.WeakKeyDictionary()
 )
 
 
@@ -225,6 +232,10 @@ class _ClockService:
 
 class NativePaperClockBundle:
     def __init__(self, *, parts: BinanceNativeClockParts, runtime: NativePaperRuntime) -> None:
+        _require_original_clock_class()
+        if type(self) is not NativePaperClockBundle or self in _CONSTRUCTED:
+            raise TypeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+        _CONSTRUCTED.add(self)
         if type(parts) is not BinanceNativeClockParts or type(runtime) is not NativePaperRuntime:
             raise TypeError("PAPER_CLOCK_ORIGINAL_PARTS_RUNTIME_REQUIRED")
         self._check_runtime_methods(runtime)
@@ -332,9 +343,31 @@ class NativePaperClockBundle:
         )
         original._paper_bundle = self
         self._service = _ClockService(self, original)
-        self.require_current_metadata()
+        completed = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
+        _ISSUED[self] = tuple(completed[name] for name in _CLOCK_ORIGIN_FIELDS)
+        try:
+            self.require_current_metadata()
+        except BaseException:
+            _ISSUED.pop(self, None)
+            raise
 
-    def require_current_metadata(self) -> None:
+    def require_current_metadata(self) -> None:  # noqa: C901, PLR0912 -- Preserve every original custody check with additive issuance and slot fences.
+        _require_original_clock_class()
+        if type(self) is not NativePaperClockBundle:
+            raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+        origin = _ISSUED.get(self)
+        raw: object = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
+        if (
+            origin is None
+            or type(raw) is not dict
+            or any(type(key) is not str for key in raw)
+            or type(raw.get("_closed")) is not bool
+            or any(
+                raw.get(name) is not expected
+                for name, expected in zip(_CLOCK_ORIGIN_FIELDS, origin, strict=True)
+            )
+        ):
+            raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
         if self._closed or self._loop.is_closed():
             raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
         with self._loan_lock:
@@ -391,7 +424,12 @@ class NativePaperClockBundle:
             *_SERVICE_METHODS.items(),
             ("_open_session", _RETAINED_OPEN_SESSION),
         ):
-            operation = getattr(service, name)
+            defining = _RetainedClockService if name == "_open_session" else _BinanceClockService
+            if vars(defining).get(name) is not original or (
+                defining is _BinanceClockService and name in vars(_RetainedClockService)
+            ):
+                raise RuntimeError("PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED")
+            operation = object.__getattribute__(service, name)
             if (
                 not isinstance(operation, MethodType)
                 or operation.__self__ is not service
@@ -403,7 +441,9 @@ class NativePaperClockBundle:
             (self._owner, _CONTROLLER_METHODS),
         ):
             for name, original in originals.items():
-                operation = getattr(owner, name)
+                if vars(type(owner)).get(name) is not original:
+                    raise RuntimeError("PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED")
+                operation = object.__getattribute__(owner, name)
                 if (
                     not isinstance(operation, MethodType)
                     or operation.__self__ is not owner
@@ -424,7 +464,12 @@ class NativePaperClockBundle:
             ("require_started_repository", _RUNTIME_STARTED),
             ("require_current_metadata", _RUNTIME_METADATA),
         ):
-            operation = getattr(runtime, name)
+            if (
+                type(runtime) is not NativePaperRuntime
+                or vars(NativePaperRuntime).get(name) is not original
+            ):
+                raise RuntimeError("PAPER_CLOCK_ORIGINAL_RUNTIME_METHOD_REQUIRED")
+            operation = object.__getattribute__(runtime, name)
             if (
                 not isinstance(operation, MethodType)
                 or operation.__self__ is not runtime
@@ -600,3 +645,76 @@ class NativePaperClockBundle:
     def release_ready(self) -> bool:
         with self._loan_lock:
             return self._closed and not self._loans and self._close_failure is None
+
+
+_CLOCK_NAMESPACES = tuple(
+    (kind, tuple(vars(kind).items()), error)
+    for kind, error in (
+        (NativePaperClockBundle, "PAPER_CLOCK_ORIGINAL_CLASS_CHANGED"),
+        (_ExchangeReader, "PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED"),
+        (_ClockService, "PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED"),
+        (_RetainedClockService, "PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED"),
+        (_BinanceClockService, "PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED"),
+    )
+)
+_CLOCK_STORAGE = vars(NativePaperClockBundle)["__dict__"]
+_CLOCK_METADATA = NativePaperClockBundle.require_current_metadata
+_CLOCK_ORIGIN_FIELDS = (
+    "_parts",
+    "_runtime",
+    "_repository",
+    "_backend",
+    "_clock",
+    "_owner",
+    "_cell",
+    "_provider",
+    "_raw_client",
+    "_handler",
+    "_settings",
+    "_transport",
+    "_budgets",
+    "_loop",
+    "_loan_lock",
+    "_loans",
+    "_active",
+    "_reader",
+    "_window",
+    "_market",
+    "_metered",
+    "_sync",
+    "_service",
+)
+
+
+def _require_original_clock_class() -> None:
+    for kind, originals, error in _CLOCK_NAMESPACES:
+        current = vars(kind)
+        if len(current) != len(originals) or any(
+            current.get(name) is not original for name, original in originals
+        ):
+            raise RuntimeError(error)
+
+
+def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+    """Read this completed concrete owner; a DTO or copied shell has no issuance."""
+    _require_original_clock_class()
+    if type(value) is not NativePaperClockBundle:
+        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+    _CLOCK_METADATA(value)
+    raw: object = _CLOCK_STORAGE.__get__(value, NativePaperClockBundle)
+    if type(raw) is not dict or any(type(key) is not str for key in raw):
+        raise RuntimeError("PAPER_CLOCK_ORIGINAL_OWNER_CHANGED")
+    return raw
+
+
+def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:
+    """The same original controller reader, after the actual owner lifetime check."""
+    values = native_paper_market_bundle_values(value)
+    wrapped = values["_reader"]
+    if type(wrapped) is not _ExchangeReader or type(wrapped._original) is not _OwnedExchangeTime:
+        raise RuntimeError("PAPER_CLOCK_ORIGINAL_OWNER_CHANGED")
+    return wrapped._original
+
+
+# One completed defining-module declaration; never a type/callback registration.
+_NATIVE_PAPER_CLOCK_PORTS = _DECLARE_NATIVE_PAPER_CLOCK()

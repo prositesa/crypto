@@ -18,6 +18,11 @@ from pydantic import BaseModel
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+from trader.admin.ctl.paper_clock_binding import (
+    NativePaperMarketBundle,
+    is_native_paper_market_bundle,
+    native_paper_market_bundle_values,
+)
 from trader.config import keys
 from trader.config.settings import Settings
 from trader.marketdata.book_sync import BookSynchroniser
@@ -369,10 +374,15 @@ class BinanceMarketSource:
         """Collect this owner's actual source/clock/config/book, without starting I/O."""
         return collect_native_stage_a(self, intent)
 
-    def __init__(self, bundle: BinanceClockBundle | DurableBinanceClockBundle) -> None:
-        if type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle):
+    def __init__(
+        self, bundle: BinanceClockBundle | DurableBinanceClockBundle | NativePaperMarketBundle
+    ) -> None:
+        if type(bundle) in (BinanceClockBundle, DurableBinanceClockBundle):
+            cast("BinanceClockBundle | DurableBinanceClockBundle", bundle)._require_ready()  # noqa: SLF001 - fixed native producer/controller private protocol
+        elif is_native_paper_market_bundle(bundle):
+            native_paper_market_bundle_values(bundle)
+        else:
             raise TypeError("an exact ready BinanceClockBundle is required")
-        bundle._require_ready()  # noqa: SLF001 - fixed native producer/controller private protocol
         self._bundle = bundle
         self._controller: OwnedMarketController = bundle.repository.market_source()
         self._hub: MarketHub | None = None
@@ -1381,7 +1391,7 @@ class BinanceMarketSource:
 
 
 def build_binance_market_source(
-    bundle: BinanceClockBundle | DurableBinanceClockBundle,
+    bundle: BinanceClockBundle | DurableBinanceClockBundle | NativePaperMarketBundle,
 ) -> BinanceMarketSource:
     """Construct a no-I/O binding for the SAME existing native repository."""
     return BinanceMarketSource(bundle)
@@ -1406,7 +1416,12 @@ def _native_graph(
     if type(source) is not BinanceMarketSource or not source._ready:  # noqa: SLF001
         raise NativeStageAUnavailable("Stage A requires the original bound native market owner")
     bundle, controller, hub = source._bundle, source._controller, source._hub_required()  # noqa: SLF001
-    bundle._require_ready()  # noqa: SLF001
+    if is_native_paper_market_bundle(bundle):
+        native_paper_market_bundle_values(bundle)
+    elif type(bundle) in (BinanceClockBundle, DurableBinanceClockBundle):
+        cast("BinanceClockBundle | DurableBinanceClockBundle", bundle)._require_ready()  # noqa: SLF001
+    else:
+        raise NativeStageAUnavailable("Stage A actual clock bundle is unavailable")
     clock = bundle._clock  # noqa: SLF001
     if (
         type(clock) is not SystemClock
@@ -1944,9 +1959,14 @@ def _nq_values(value: object, kind: type[object]) -> dict[str, Any]:
 
 def _native_bundle_values(value: object) -> dict[str, Any]:
     kind = type(value)
-    if kind not in (BinanceClockBundle, DurableBinanceClockBundle):
-        raise NativeQualityUnavailableError("native bundle type differs")
-    return _nq_values(value, kind)
+    if kind in (BinanceClockBundle, DurableBinanceClockBundle):
+        return _nq_values(value, kind)
+    if is_native_paper_market_bundle(value):
+        try:
+            return native_paper_market_bundle_values(value)
+        except RuntimeError as exc:
+            raise NativeQualityUnavailableError("native PAPER clock owner is unavailable") from exc
+    raise NativeQualityUnavailableError("native bundle type differs")
 
 
 def _nq_dict(value: object) -> dict[Any, Any]:
@@ -2236,6 +2256,9 @@ _NQ_REPOSITORY_DICT = vars(MemoryRiskRepository)["__dict__"]
 _NQ_DURABLE_CLASS = vars(DurableRiskRepository)
 _NQ_DURABLE_NAMESPACE = tuple(_NQ_DURABLE_CLASS.items())
 _NQ_DURABLE_DICT = vars(DurableRiskRepository)["__dict__"]
+_NQ_PAPER_CLASS = vars(NativePaperRiskRepository)
+_NQ_PAPER_NAMESPACE = tuple(_NQ_PAPER_CLASS.items())
+_NQ_PAPER_DICT = vars(NativePaperRiskRepository)["__dict__"]
 _NQ_OPERATION_DICT = vars(_SourceOperations)["__dict__"]
 _NQ_BEGIN = vars(_SourceOperations)["_begin"]
 _NQ_STAGE = vars(_SourceOperations)["_stage"]
@@ -2301,7 +2324,8 @@ def _nq_root_context(  # noqa: PLR0911 -- Independent exact native-kind/ownershi
         raw["_owner"] is not source
         or type(registry) is not frozenset
         or not any(item is operations for item in registry)
-        or type(repository) not in (MemoryRiskRepository, DurableRiskRepository)
+        or type(repository)
+        not in (MemoryRiskRepository, DurableRiskRepository, NativePaperRiskRepository)
     ):
         return None
     repository_kind = type(repository)
@@ -2309,6 +2333,12 @@ def _nq_root_context(  # noqa: PLR0911 -- Independent exact native-kind/ownershi
         if not _nq_durable_repository_original():
             return None
         descriptor = _NQ_DURABLE_DICT
+    elif repository_kind is NativePaperRiskRepository:
+        if not _nq_paper_repository_original() or not _nq_paper_bundle_current(
+            source_values["_bundle"], repository
+        ):
+            return None
+        descriptor = _NQ_PAPER_DICT
     else:
         descriptor = _NQ_REPOSITORY_DICT
     store = descriptor.__get__(repository, repository_kind)
@@ -2337,7 +2367,15 @@ def _nq_root_context(  # noqa: PLR0911 -- Independent exact native-kind/ownershi
             and raw["_owner"] is source
             and raw["_repository"] is repository
             and raw["_operations"] is registry
-            and (repository_kind is MemoryRiskRepository or _nq_durable_repository_original())
+            and (
+                repository_kind is MemoryRiskRepository
+                or (repository_kind is DurableRiskRepository and _nq_durable_repository_original())
+                or (
+                    repository_kind is NativePaperRiskRepository
+                    and _nq_paper_repository_original()
+                    and _nq_paper_bundle_current(source_values["_bundle"], repository)
+                )
+            )
             and get_repository(repository, repository_kind) is store
             and all(type(key) is str for key in store)
             and store.get("_publication") is publication
@@ -2357,6 +2395,22 @@ def _nq_durable_repository_original() -> bool:
     return len(_NQ_DURABLE_CLASS) == len(_NQ_DURABLE_NAMESPACE) and all(
         _NQ_DURABLE_CLASS.get(name) is value for name, value in _NQ_DURABLE_NAMESPACE
     )
+
+
+def _nq_paper_repository_original() -> bool:
+    return len(_NQ_PAPER_CLASS) == len(_NQ_PAPER_NAMESPACE) and all(
+        _NQ_PAPER_CLASS.get(name) is value for name, value in _NQ_PAPER_NAMESPACE
+    )
+
+
+def _nq_paper_bundle_current(bundle: object, repository: NativePaperRiskRepository) -> bool:
+    if not is_native_paper_market_bundle(bundle):
+        return False
+    try:
+        values = native_paper_market_bundle_values(bundle)
+    except RuntimeError:
+        return False
+    return values["_repository"] is repository
 
 
 def _nq_controller_original() -> bool:

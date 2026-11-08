@@ -31,6 +31,7 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import read_events
 from trader.store.repos.models import (
+    MAX_SQL_INT,
     AccountSnapshotRow,
     DispatchRow,
     FillRow,
@@ -1116,10 +1117,10 @@ class IntentRepository:
             key,
         ) != [(proof.before_audit_sequence,)]:
             raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_CURRENT_ROW_CHANGED")
-        # Source captures the original Clock once for the whole FULL batch.
-        # A second SystemClock sample cannot equal that earlier capture exactly.
-        if projection.ts_utc_ns > now(self.owner.clock):
-            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED")
+        # The original Source owns the captured corrected cut. Raw host time is
+        # a different clock domain and cannot veto that already captured value.
+        if type(projection.ts_utc_ns) is not int or not 0 <= projection.ts_utc_ns <= MAX_SQL_INT:
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_CAPTURED_CUT_REFUSED")
         context = AuditContext("SYSTEM", "reconciliation.native.position_absence", before.book)
         head = Audit(writer, self.owner.clock).append_pending(
             "reconciliation.native.position_absence", payload, context

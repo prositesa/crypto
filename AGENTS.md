@@ -404,6 +404,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Qualify paired fixture scope against the real Runtime/AuditContext book before insertion:
   before row, projection, proof.before and final physical lookup must use that same explicit book.
   A shared codec fixture's default book is DATA and cannot supply another runtime's scope.
+  A derived projection uses its original captured corrected-clock cut; a fresh raw-host sample
+  belongs to a different clock domain and cannot veto it. Preserve original Source authorization,
+  closed proof equality and physical CAS, and enforce strict SQL Count type/range before effects;
+  accepting a bounded DATA timestamp never grants pass, readiness or financial authority.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

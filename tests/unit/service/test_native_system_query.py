@@ -29,6 +29,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal, check_system_journal_originals
 from trader.store.repos.system_orders import (
     _SYSTEM_ORDER_METADATA_CHECK,
+    _SYSTEM_RECOVERY_BEGIN,
     _SYSTEM_RECOVERY_RECORD,
     SystemDispatchEmitter,
     SystemOrderSnapshots,
@@ -739,7 +740,7 @@ def test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2(
         asyncio.run(hostile())
 
 
-@pytest.mark.parametrize("boundary", ["cancel", "swap"])
+@pytest.mark.parametrize("boundary", ["cancel", "swap", "identity"])
 def test_original_recovery_read_retains_physical_result_without_late_permission(  # noqa: PLR0915 -- Both original Store lifetimes, held read, adversarial boundary and unconditional retirement form one control.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
 ) -> None:
@@ -764,7 +765,16 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 snapshots = journal.system_orders()
                 assert type(snapshots) is SystemOrderSnapshots
                 started, release = Event(), Event()
-                code = _SYSTEM_RECOVERY_RECORD.__code__
+                code = (
+                    _SYSTEM_RECOVERY_BEGIN.__code__
+                    if boundary == "identity"
+                    else _SYSTEM_RECOVERY_RECORD.__code__
+                )
+                event = (
+                    sys.monitoring.events.PY_START
+                    if boundary == "identity"
+                    else sys.monitoring.events.PY_RETURN
+                )
                 getter_calls: list[object] = []
 
                 def physical_return(actual: CodeType, _offset: int, _value: object) -> None:
@@ -775,6 +785,9 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 def forbidden(_self: object) -> object:
                     getter_calls.append(_self)
                     raise AssertionError("changed recovery descriptor must never run")
+
+                def physical_start(actual: CodeType, offset: int) -> None:
+                    physical_return(actual, offset, None)
 
                 async def observe() -> DispatchRecord | None:
                     owner.enter_system(engine)
@@ -787,20 +800,23 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 assert available
                 tool = available[0]
                 task: asyncio.Task[DispatchRecord | None] | None = None
-                original_method = SystemOrderSnapshots.__dict__["observe_recovery_read"]
+                method_name = (
+                    "_recovery_read_identity" if boundary == "identity" else "observe_recovery_read"
+                )
+                original_method = SystemOrderSnapshots.__dict__[method_name]
                 sys.monitoring.use_tool_id(tool, "actual-recovery-read-return")
                 try:
                     sys.monitoring.register_callback(
-                        tool, sys.monitoring.events.PY_RETURN, physical_return
+                        tool, event, physical_start if boundary == "identity" else physical_return
                     )
-                    sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+                    sys.monitoring.set_local_events(tool, code, event)
                     task = asyncio.create_task(observe())
                     assert await asyncio.to_thread(started.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
                     reads = tuple(snapshots._recovery_reads)
                     assert len(reads) == 1
                     read = reads[0]
                     assert read.task is task
-                    assert read in snapshots._recovery_receipts
+                    assert (read in snapshots._recovery_receipts) is (boundary != "identity")
                     assert snapshots._issued == {}
                     if boundary == "cancel":
                         task.cancel()
@@ -809,9 +825,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                         assert read in snapshots._recovery_reads
                         assert not owner._reads.physical_reaped
                     else:
-                        monkeypatch.setattr(
-                            SystemOrderSnapshots, "observe_recovery_read", property(forbidden)
-                        )
+                        monkeypatch.setattr(SystemOrderSnapshots, method_name, property(forbidden))
                         release.set()
                         with pytest.raises(
                             JournalConflictError, match="SYSTEM_ORDER_ORIGINAL_METHOD_CHANGED"
@@ -821,9 +835,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                     assert snapshots._issued == {}
                 finally:
                     release.set()
-                    monkeypatch.setattr(
-                        SystemOrderSnapshots, "observe_recovery_read", original_method
-                    )
+                    monkeypatch.setattr(SystemOrderSnapshots, method_name, original_method)
                     if task is not None and not task.done():
                         task.cancel()
                         await asyncio.gather(task, return_exceptions=True)
@@ -831,9 +843,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                         await owner.reap()
                     finally:
                         sys.monitoring.set_local_events(tool, code, 0)
-                        sys.monitoring.register_callback(
-                            tool, sys.monitoring.events.PY_RETURN, None
-                        )
+                        sys.monitoring.register_callback(tool, event, None)
                         sys.monitoring.free_tool_id(tool)
                 assert sys.monitoring.get_tool(tool) is None
                 assert owner.physical_reaped

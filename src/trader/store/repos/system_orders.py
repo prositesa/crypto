@@ -379,6 +379,8 @@ class SystemOrderSnapshots:
     def _recovery_read_identity(
         self, work: _SystemRecoveryRead
     ) -> tuple[SystemDispatchEmitter, asyncio.Task[object], object, DispatchKey, int]:
+        if type(work) is not _SystemRecoveryRead:
+            raise JournalConflictError("SYSTEM_RECOVERY_UNISSUED_READ_REQUIRED")
         captured = self._recovery_reads.get(work)
         owners = self._recovery_owners.get(work)
         if (
@@ -398,7 +400,8 @@ class SystemOrderSnapshots:
         return captured
 
     def begin_recovery_call(self, work: _SystemRecoveryRead) -> None:
-        captured = self._recovery_read_identity(work)
+        _SYSTEM_ORDER_METADATA_CHECK(self)
+        captured = _SYSTEM_RECOVERY_IDENTITY(self, work)
         runtime = cast("_OriginRuntime", captured[0].runtime)
         thread = get_ident()
         if (
@@ -411,7 +414,7 @@ class SystemOrderSnapshots:
         self._recovery_threads[work] = thread
 
     def finish_recovery_call(self, work: _SystemRecoveryRead) -> None:
-        self._recovery_read_identity(work)
+        _SYSTEM_RECOVERY_IDENTITY(self, work)
         if self._recovery_threads.get(work) != get_ident():
             raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_WORKER_REQUIRED")
         self._recovery_finished.add(work)
@@ -420,7 +423,7 @@ class SystemOrderSnapshots:
         self, writer: WriterConnection, work: _SystemRecoveryRead, record: DispatchRecord | None
     ) -> None:
         _SYSTEM_ORDER_CHECK(self, writer)
-        emitter, _task, _call, key, _deadline = self._recovery_read_identity(work)
+        emitter, _task, _call, key, _deadline = _SYSTEM_RECOVERY_IDENTITY(self, work)
         if work not in self._recovery_threads or work in self._recovery_receipts:
             raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_READ_REQUIRED")
         baseline = None
@@ -442,7 +445,7 @@ class SystemOrderSnapshots:
         self, work: _SystemRecoveryRead, record: DispatchRecord | None
     ) -> None:
         _SYSTEM_ORDER_METADATA_CHECK(self)
-        emitter, task, _call, _key, deadline = self._recovery_read_identity(work)
+        emitter, task, _call, _key, deadline = _SYSTEM_RECOVERY_IDENTITY(self, work)
         receipt = self._recovery_receipts.get(work)
         if (
             asyncio.current_task() is not task
@@ -818,7 +821,7 @@ class SystemOrderSnapshots:
         recovered = None if native_origin is None else native_origin.issued
         historical = type(recovered) is _RecoveredSystemRecord
         if recovery_read is not None:
-            emitter, _task, _call, key, _deadline = self._recovery_read_identity(recovery_read)
+            emitter, _task, _call, key, _deadline = _SYSTEM_RECOVERY_IDENTITY(self, recovery_read)
             if (
                 recovery_read not in self._recovery_threads
                 or recovery_read in self._recovery_finished
@@ -1182,6 +1185,7 @@ _SYSTEM_ORIGIN_RETIRE_OBSERVED = SystemOrderSnapshots.retire_observed
 _SYSTEM_ORIGIN_RETAIN = SystemOrderSnapshots.retain_origin
 _SYSTEM_ORIGIN_RETAIN_O2 = SystemOrderSnapshots.retain_o2
 _SYSTEM_RECOVERY_CAPTURE = SystemOrderSnapshots.capture_recovery_read
+_SYSTEM_RECOVERY_IDENTITY = SystemOrderSnapshots._recovery_read_identity
 _SYSTEM_RECOVERY_BEGIN = SystemOrderSnapshots.begin_recovery_call
 _SYSTEM_RECOVERY_FINISH = SystemOrderSnapshots.finish_recovery_call
 _SYSTEM_RECOVERY_RECORD = SystemOrderSnapshots.record_recovery_read

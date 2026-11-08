@@ -59,7 +59,9 @@ from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.paper_clock_binding import (
     NativePaperMarketBundle,
-    native_paper_market_bundle_values,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    _original_native_paper_market_bundle_values as native_paper_market_bundle_values,
 )
 from trader.admin.ctl.public_settings import (
     PRODUCTION_COIN_M_ORIGIN,

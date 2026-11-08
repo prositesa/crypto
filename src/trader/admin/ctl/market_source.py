@@ -20,8 +20,12 @@ from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
 from trader.admin.ctl.paper_clock_binding import (
     NativePaperMarketBundle,
-    is_native_paper_market_bundle,
-    native_paper_market_bundle_values,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    _original_is_native_paper_market_bundle as is_native_paper_market_bundle,
+)
+from trader.admin.ctl.paper_clock_binding import (
+    _original_native_paper_market_bundle_values as native_paper_market_bundle_values,
 )
 from trader.config import keys
 from trader.config.settings import Settings

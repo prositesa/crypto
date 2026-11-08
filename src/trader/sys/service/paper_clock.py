@@ -82,9 +82,8 @@ _CONTROLLER_METHODS = MappingProxyType(
 )
 
 _CONSTRUCTED: weakref.WeakSet[NativePaperClockBundle] = weakref.WeakSet()
-_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, tuple[object, ...]] = (
-    weakref.WeakKeyDictionary()
-)
+_CLOSED_ISSUANCE = object()
+_ISSUED: weakref.WeakKeyDictionary[NativePaperClockBundle, object] = weakref.WeakKeyDictionary()
 
 
 @dataclass(frozen=True, slots=True)
@@ -358,10 +357,17 @@ class NativePaperClockBundle:
         origin = _ISSUED.get(self)
         raw: object = _CLOCK_STORAGE.__get__(self, NativePaperClockBundle)
         if (
-            origin is None
-            or type(raw) is not dict
+            type(raw) is not dict
             or any(type(key) is not str for key in raw)
+            or raw.keys() != _CLOCK_STORAGE_FIELDS
             or type(raw.get("_closed")) is not bool
+        ):
+            raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+        if origin is _CLOSED_ISSUANCE:
+            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
+        if (
+            type(origin) is not tuple
+            or len(origin) != len(_CLOCK_ORIGIN_FIELDS)
             or any(
                 raw.get(name) is not expected
                 for name, expected in zip(_CLOCK_ORIGIN_FIELDS, origin, strict=True)
@@ -634,6 +640,11 @@ class NativePaperClockBundle:
             raise RuntimeError("PAPER_CLOCK_PHYSICAL_RETIREMENT_UNCONFIRMED")
         if self._close_failure is not None:
             raise self._close_failure
+        if not self._closed:
+            raise RuntimeError("PAPER_CLOCK_LIFETIME_CLOSED")
+        # Keep the completed lifetime, but release the active graph only after
+        # the ORIGINAL physical drain has confirmed every loan/session ended.
+        _ISSUED[self] = _CLOSED_ISSUANCE
 
     async def quiesce(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -648,7 +659,7 @@ class NativePaperClockBundle:
 
 
 _CLOCK_NAMESPACES = tuple(
-    (kind, tuple(vars(kind).items()), error)
+    (kind, tuple(vars(kind).items()), kind.__mro__, kind.__bases__, error)
     for kind, error in (
         (NativePaperClockBundle, "PAPER_CLOCK_ORIGINAL_CLASS_CHANGED"),
         (_ExchangeReader, "PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED"),
@@ -684,13 +695,26 @@ _CLOCK_ORIGIN_FIELDS = (
     "_sync",
     "_service",
 )
+_CLOCK_STORAGE_FIELDS = frozenset(
+    (*_CLOCK_ORIGIN_FIELDS, "_closed", "_quiescing", "_close_failure")
+)
 
 
 def _require_original_clock_class() -> None:
-    for kind, originals, error in _CLOCK_NAMESPACES:
+    for kind, originals, mro, bases, error in _CLOCK_NAMESPACES:
         current = vars(kind)
-        if len(current) != len(originals) or any(
-            current.get(name) is not original for name, original in originals
+        if (
+            len(current) != len(originals)
+            or any(current.get(name) is not original for name, original in originals)
+            or len(kind.__mro__) != len(mro)
+            or any(
+                actual is not original for actual, original in zip(kind.__mro__, mro, strict=True)
+            )
+            or len(kind.__bases__) != len(bases)
+            or any(
+                actual is not original
+                for actual, original in zip(kind.__bases__, bases, strict=True)
+            )
         ):
             raise RuntimeError(error)
 

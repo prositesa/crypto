@@ -318,6 +318,24 @@ class NativePaperRuntime:
 
                             self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
                             self.require_current_metadata()
+                            # Native-flat only: physical GENESIS belongs to the
+                            # original Venue/Repository before original Risk init.
+                            # This is the existing retained off-loop worker; it
+                            # never waits from Core/PaperWriter or creates a loop.
+                            if paper._native_flat_ports is not None:  # noqa: SLF001 -- Actual once-open original native-flat composition.
+                                ports = paper._native_flat_ports  # noqa: SLF001
+                                ports[1](self._open_source)
+                                methods = dict(ports[3])
+                                methods["prepare_runtime"](
+                                    self._open_source, self, paper, self._configuration_load
+                                )
+                                physical = asyncio.run_coroutine_threadsafe(
+                                    methods["bootstrap"](self._open_source), self._loop
+                                )
+                                # An observer disappearing never cancels this
+                                # physical coroutine. The same job owns its reap.
+                                physical.result()
+                                self.require_current_metadata()
                         paper.initialize_native_risk()
                         backend = paper.native_binding()
                         repository = NativePaperRiskRepository(
@@ -558,6 +576,9 @@ class NativePaperRuntime:
         if self._retired and self._failure is None and self._timer is not None:
             self._timer.cancel()
             self._timer = None
+        if self._retired and self._paper is not None and self._paper._native_flat_ports is not None:  # noqa: SLF001 -- Close only after the original physical job reaped.
+            ports = self._paper._native_flat_ports  # noqa: SLF001
+            dict(ports[3])["close"](self._open_source)
 
     async def close(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -566,3 +587,19 @@ class NativePaperRuntime:
         await asyncio.shield(self._begin_retirement())
         if self._failure is not None:
             raise self._failure
+
+
+_NATIVE_FLAT_RUNTIME_ABSENT = object()
+_NATIVE_FLAT_RUNTIME_DECLARATION = (
+    NativePaperRuntime,
+    tuple(
+        (name, value)
+        for name, value in vars(NativePaperRuntime).items()
+        if callable(value) or isinstance(value, (property, classmethod))
+    )
+    + tuple(
+        (name, vars(NativePaperRuntime).get(name, _NATIVE_FLAT_RUNTIME_ABSENT))
+        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+    ),
+    _NATIVE_FLAT_RUNTIME_ABSENT,
+)

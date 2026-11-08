@@ -447,3 +447,4 @@ class ExecutionStoreRuntime:
 _PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
 _PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
 _PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration
+_NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # noqa: SLF001

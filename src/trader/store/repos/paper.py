@@ -29,13 +29,15 @@ from genesis, exactly as before.
 
 from __future__ import annotations
 
+import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
-from typing import TYPE_CHECKING, Final
+from types import FunctionType, ModuleType
+from typing import TYPE_CHECKING, Any, Final
 
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.native_paper import (
@@ -344,6 +346,100 @@ def _native_flat_history_bytes(snapshot: _NativeFlatHistory) -> bytes:
     )
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativeFlatSourcePorts:
+    """One concrete Source declaration, never a donated tuple/callback grant."""
+
+    namespace: dict[str, Any]
+    kind: type[object]
+    constructor: FunctionType
+    checker: Callable[..., Any]
+    policy_checker: Callable[..., Any]
+    methods: tuple[tuple[str, FunctionType], ...]
+
+    def canonical(self) -> None:
+        module = sys.modules.get("trader.sys.service.paper_financial_source")
+        if (
+            type(module) is not ModuleType
+            or type(self) is not _NATIVE_FLAT_PORTS_KIND
+            or self not in _NATIVE_FLAT_PORTS_ISSUED
+            or vars(module) is not self.namespace
+            or self.namespace.get("_NATIVE_FLAT_SOURCE_PORTS") is not self
+            or self.namespace.get("NativePaperFinancialSource") is not self.kind
+            or self.namespace.get("_CHECK_SOURCE") is not self.checker
+            or self.namespace.get("_require_source_policy") is not self.policy_checker
+            or self.constructor.__globals__ is not self.namespace
+            or vars(self.kind).get("__init__") is not self.constructor
+            or self.checker.__globals__ is not self.namespace
+            or self.policy_checker.__globals__ is not self.namespace
+            or any(vars(self.kind).get(name) is not method
+                   or method.__globals__ is not self.namespace for name, method in self.methods)
+            or any(vars(_NATIVE_FLAT_PORTS_KIND).get(name) is not method
+                   for name, method in _NATIVE_FLAT_PORTS_METHODS)
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+
+    def __getitem__(self, index: int) -> Any:
+        _NATIVE_FLAT_PORTS_CANONICAL(self)
+        return (self.kind, self.checker, self.policy_checker, self.methods)[index]
+
+
+_NATIVE_FLAT_PORTS_KIND = _NativeFlatSourcePorts
+_NATIVE_FLAT_PORTS_CANONICAL = _NativeFlatSourcePorts.canonical
+_NATIVE_FLAT_PORTS_METHODS = tuple(
+    (name, vars(_NativeFlatSourcePorts)[name]) for name in ("__init__", "canonical", "__getitem__")
+)
+_NATIVE_FLAT_PORTS_ISSUED: weakref.WeakSet[_NativeFlatSourcePorts] = weakref.WeakSet()
+
+
+def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePorts]:
+    kind, constructor = _NATIVE_FLAT_PORTS_KIND, _NativeFlatSourcePorts.__init__
+
+    def declare() -> _NativeFlatSourcePorts:
+        module = sys.modules.get("trader.sys.service.paper_financial_source")
+        if type(module) is not ModuleType:
+            raise RepositoryError("PAPER_NATIVE_FLAT_SOURCE_MODULE_REQUIRED")
+        namespace = vars(module)
+        source, check, require = (
+            namespace.get("NativePaperFinancialSource"), namespace.get("_CHECK_SOURCE"),
+            namespace.get("_require_source_policy"),
+        )
+        if (
+            "_NATIVE_FLAT_SOURCE_PORTS" in namespace or type(source) is not type
+            or type(check) is not FunctionType or type(require) is not FunctionType
+            or type(vars(source).get("__init__")) is not FunctionType
+            or vars(kind).get("__init__") is not constructor
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_SOURCE_DECLARATION_REFUSED")
+        result = kind(
+            namespace, source, vars(source)["__init__"], check, require,
+            tuple((name, method) for name, method in vars(source).items()
+                  if type(method) is FunctionType),
+        )
+        _NATIVE_FLAT_PORTS_ISSUED.add(result)
+        return result
+
+    return declare
+
+
+_DECLARE_NATIVE_FLAT_SOURCE = _make_native_flat_declaration_factory()
+
+
+def _native_flat_source_ports(source: object, policy: PaperFinancialPolicy) -> _NativeFlatSourcePorts:
+    # The canonical trusted loaded module is only an address to its closed
+    # original constructor registry; there is no type/callback registration.
+    module = sys.modules.get("trader.sys.service.paper_financial_source")
+    ports = None if module is None else vars(module).get("_NATIVE_FLAT_SOURCE_PORTS")
+    if type(ports) is not _NATIVE_FLAT_PORTS_KIND:
+        raise RepositoryError("PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED")
+    _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    if type(source) is not ports.kind:
+        raise RepositoryError("PAPER_NATIVE_FLAT_CLOSED_SOURCE_REQUIRED")
+    ports[1](source)
+    ports[2](source, policy)
+    return ports
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -356,6 +452,15 @@ class PaperRepository:
     ) -> None:
         if type(owner) is not WriterThread or owner.settings.path.name != "paper.db":
             raise RepositoryError("ORIGINAL_PAPER_WRITER_REQUIRED")
+        # Authenticate before the first callback, Restore or SQL effect.
+        self._native_flat_ports = (
+            _native_flat_source_ports(financial_source, financial_policy)
+            if financial_policy is not None
+            and any(
+                type(row) is NativeFlatInstrumentGenesis for row in financial_policy.instruments
+            )
+            else None
+        )
         self.owner = owner
         self.context = AuditContext("SYSTEM", "paper.venue", RiskBook.PAPER)
         self.outbox = Outbox(owner)
@@ -1802,19 +1907,38 @@ class PaperRepository:
             self._pair_native_economic(writer, financial_cut, published)
         return saved, known
 
-    async def commit(self, transition: PaperTransition) -> PaperSaved:
+    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901 -- Keep the original FULL/accounting algorithm in its original method.
         proposed = decode_transition(encode_transition(transition))
         financial_inputs = None
+        ports = self._native_flat_ports
+        source = None if self.financial is None else self.financial.source
+        methods = {} if ports is None else dict(ports[3])
         if self.financial is not None:
-            known = self.operation(proposed.scope, proposed.operation_id)
+            if ports is None:
+                known = self.operation(proposed.scope, proposed.operation_id)
+            else:
+                ports[1](source)
+                known = await self.owner.run(
+                    lambda _writer: self.operation(proposed.scope, proposed.operation_id)
+                )
             if known is not None:
                 if encode_transition(known.transition) != encode_transition(proposed):
                     raise RepositoryConflictError("PAPER_OPERATION_CONTENT_CHANGED")
                 return known
-            financial_inputs = self.financial.capture(proposed)
+            if ports is not None:
+                await methods["prepare_commit"](source, self, transition, proposed)
+            try:
+                financial_inputs = self.financial.capture(proposed)
+            except BaseException:
+                if ports is not None:
+                    methods["finish_commit"](source, proposed)
+                raise
 
         def apply(writer: WriterConnection) -> PaperSaved:
             self._home(writer)
+            if ports is not None:
+                ports[1](source)
+                methods["before_full"](source, self, proposed, writer)
             try:
                 with writer.transaction():
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
@@ -1828,7 +1952,14 @@ class PaperRepository:
             return saved
 
         # WriterThread delivers only after the original FULL transaction exits.
-        return await self.owner.run(apply)
+        try:
+            saved = await self.owner.run(apply)
+            if ports is not None:
+                await methods["after_full"](source, proposed)
+            return saved
+        finally:
+            if ports is not None:
+                methods["finish_commit"](source, proposed)
 
     def cursor(self, scope: VenueScope) -> tuple[int, int] | None:
         return self.outbox.cursor("paper-events:" + _scope(scope))

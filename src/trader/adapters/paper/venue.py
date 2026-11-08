@@ -225,11 +225,28 @@ class PaperVenue:
         return {row.profile.key: self._restore(row, clock) for row in state.engines}
 
     async def _genesis(self, clock: PaperOperationClock) -> PaperState:
-        current = self.store.latest(self.scope)
+        native = any(type(row) is NativeFlatCapital for row in self.settings.capital)
+        ports = getattr(self.store, "_native_flat_ports", None) if native else None
+        if native and ports is None:
+            raise ValueError("native flat genesis requires the original financial Source")
+        source = (
+            None
+            if ports is None
+            else getattr(getattr(self.store, "financial", None), "source", None)
+        )
+        methods = {} if ports is None else dict(ports[3])
+        if ports is None:
+            current = self.store.latest(self.scope)
+        else:
+            ports[1](source)
+            current = await methods["latest"](source, self)
         if current is not None and (
             self._saved is None or current.revision != self._saved.revision
         ):
-            self._install(current)
+            if ports is None:
+                self._install(current)
+            else:
+                await methods["install"](source, self, current)
         if self._state is not None:
             return self._state
         capital = {row.key: row for row in self.settings.capital}
@@ -274,7 +291,15 @@ class PaperVenue:
             reply_kind="NONE",
             reply_json="null",
         )
-        self._install(await self.store.commit(transition))
+        if ports is None:
+            self._install(await self.store.commit(transition))
+        else:
+            methods["enroll"](source, self, transition)
+            try:
+                saved = await self.store.commit(transition)
+                await methods["install"](source, self, saved)
+            finally:
+                methods["retire_transition"](source, transition)
         return state
 
     def _plan(self, state: PaperState, clock: PaperOperationClock) -> WirePlan:
@@ -1444,3 +1469,21 @@ class PaperVenue:
             if cursor is None:
                 raise RuntimeError("committed event cursor unavailable")
             sequence, revision = cursor
+
+
+# Native bootstrap uses THIS completed module declaration, never a later
+# consumer's snapshot of current attributes. This is DATA about fixed callees.
+_NATIVE_FLAT_VENUE_ABSENT = object()
+_NATIVE_FLAT_VENUE_DECLARATION = (
+    PaperVenue,
+    tuple(
+        (name, value)
+        for name, value in vars(PaperVenue).items()
+        if callable(value) or isinstance(value, (property, classmethod))
+    )
+    + tuple(
+        (name, vars(PaperVenue).get(name, _NATIVE_FLAT_VENUE_ABSENT))
+        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+    ),
+    _NATIVE_FLAT_VENUE_ABSENT,
+)

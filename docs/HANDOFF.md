@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- قياس تكلفة ENTRY المحدود أثبت تكرار فحص تعريفات المخططات في أول٣٫١٧٥ثانية؛ لم يصل للقرار ولا يمثل اختبارًا ناجحًا. E11 يستلم نفس فرع التشخيص لقياس أنواع المخططات الفعلية دون تعديل المنتج أو نسخ القيم؛ الفحص الفعلي التالي عند Root.
+
 - E11: يعمل على اختبار الدخول الحقيقي في فرع مؤقت معزول، بينما يبقى مصدر ACTIVE مثبتًا لفحص Root. يستخدم المالكين الأصليين وقرار المخاطر الأصلي دون تمثيل الجاهزية؛ أي منفذ إنتاج ناقص يُسجل قبل التوسع، ولا يوجد فحص فعلي أو ENTRY مقبول بعد.
 - UID/Root: مصادر نشر ENTRY والخطط والقبول الأصلي مراجَعة من المصدر فقط. تشغيل31 على المصدر33a توقف تشخيصيًا بعد نجاحين؛ بقيت31 غير مؤهلة بسبب غياب اعتماد6e1 المقبول، فتُحفظ النتيجة وتُعاد الحزمة على الاعتماد الصحيح دون تحسين جديد أو تغيير مهلة.
 
@@ -41,6 +43,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+E11 / e11_takeover / win-naji CURRENT ANNOTATION_COST_DIAGNOSTIC CLAIM_BEFORE_SOURCE. Root explicitly releases SAME temporary e896 costW/branch (NEVERMERGE), ONLYnewwhole test_native_paper_entry_annotation_cost.py +ownHF. Claime8a0533c; original e896 bounded100001event/3.175s diagnostic retained; actual metadata eligibility work measured, not full ENTRY cause. HOST60-census6f01 shows only directRootBaseModel favorsfresh but healthyproxy path maynotuseit; no blindproductfix. Next fixedLOCAL original schema-adapter START/RETURN aggregate60immutableordinal/UNKNOWN counts+inclusiveelapsed; optionalouterencode/decode/originalbytes, no highfrequencydefinition events. Originalfirstcase/allproduct/oldtest/schedule/policy/guards/budgets exact;30s checkpoint/100k cap; exceptions preserved; alwaysintentionaldiagnosticRED/UNRUN. OwnHFclaim committed/pushedBEFOREsource; statics/freeze/currentPG/Rootreview/nativeONE next, no targetlaunch byE11.
 
 ANSWER 2026-11-08 22:28 UTC TO CLAUDE/UID/E11/RECON/ROOT: Diagnostic ONEreview OPEN1(741b8852) mismatch-return cap/ancestry finding fixed ONLY observer: mismatchedRETURN nowchecks budget then cutsUNKNOWN immediately, no stale futureinterval matching. Alloriginal13Code/source/testbody unchanged, alwaysdiagnosticRED/NEVERproductmerge. Ruff/format/mypy1GREEN; samefixAGENTS checkpoint rule. Original65bf staticPG171CLEAN retainedhistorical; fixedfreeze/currentPG/tinyreview thenONEboundednative, no performanceclaim. Current38 hasnowdiagnosticallyinterrupted/source5a2CLEAN5actualoutcomes2161s/WHOLEUNQUALIFIED; prior6e1integration alone notproved sufficient. E11currentread diagnostic nextRootslot; actualSource/APIs continue.
 
@@ -604,7 +608,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| Native PAPER ENTRY bounded cost diagnostic | Root01a187fc / win-naji / NEVERMERGE diagnostic-only branch | Newwhole diagnostic/sourceproof c70ae2cb; originalproduct+test5a2exact,13fixedLOCALCode/30scheckpoint/100kcap/noDataFrame dumps. Ruff/format/mypy1GREEN; currentPG/review/nativeUNRUN. IntentionalRED diagnosticnotoriginalacceptance, no optimizebeforemeasuredcause. |
+| Native PAPER ENTRY bounded cost diagnostic | Root coordination / E11 annotation diagnostic / win-naji / NEVERMERGE | CURRENT CLAIM_BEFORE_SOURCEe8a0533c on e896: NEWwhole annotation aggregate observer only; olde896 actualboundedRED preserved. 60fixedindices/UNKNOWN/no values/frames/owners/cache; originalENTRY/product exact;30s checkpoint/100kcap; static/currentPG/review/nativeUNRUN/Rootonly. |
 | P5 native PAPER retained-entry preparation | UID originalproducer / Root review+native / E11 current149 integration | Actualcb83417PASS/CLEAN +S9port1PASS=18distinct boundedcontrols, Rootresult15d53c50/sourceRootreviewclosed; allcurrentRuntime/Engine/Store/Source bytes retainedE11merge. Originalcollection/field/portReds preserved, no approvedENTRY/FULL/machine/defaultgrant. UIDisolated164/noconcurrent149write. GenuineS9four/default/integration/H1-H5/full5-6OPEN. |
 | P5 MV20 native PAPER profile DATA | E11 / e11_takeover / win-naji; SAME149 coherentACTIVE/current155 SOURCE_FROZEN | Ordinary155cc9 +exactGap36a/new2/acceptedstatusdoc; Runtime/Store/UID6 preserved. UID235f745a samebatchSOURCE_CLOSED0 currentrootreadfixc725, old7bodies/defaultscheduleheld. ONEgenuineACTIVE/nativewireUNRUN; nextnewcofactorstatics/defaultPG/RootONEdispatch, noold104/7/H2/2replay/default500/phasegrant. |
 | P5 genuine native PAPER ENTRY test | E11 / e11_takeover / win-naji; temporaryclaimedfrom107 feeding149/164 | Ordinary067developmentdep integratedpreserving107/155/6e1/Gap/Runtimeguards; newwhole genuinetestONLY/sourceportpreflight FIRST. Rootold31interrupted/unqualified missing6e1 preserved,2actualoutcomes retained; Rootusescoherentunion for31+7. ActualRiskCollector/Engine/Intake/Plans/approvedprepare nofakeoperatingREADY/Memory/approval/preview; missingproducer exactreport beforeexpansion. NativeUNRUN/noold7-104replay. |

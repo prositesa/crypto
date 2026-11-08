@@ -8,6 +8,7 @@ that peer's matrix row before any handler runs.
 """
 
 import json
+import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ SPARES_PER_WRITE_HOST: Final = 2
 """The frozen spare count per write host (4.4 "The sender", PLAT-12): one GENERAL and one
 PROTECT pre-opened connection that never carried a request (gate/senders.py)."""
 _PREFIX_BYTES: Final = 4
+_ROOT_IMPORT_DESCRIPTORS: Final = 3
 _WRITE_PREFIX: Final = b'{"payload":'
 _WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
 _VERB_TEXT: Final = re.compile(r"[a-z][a-z0-9_]{0,31}(?:\.[a-z][a-z0-9_]{0,31}){0,3}", re.ASCII)
@@ -289,3 +291,86 @@ def send_answer(connection: AcceptedConnection, verb: str, payload: Mapping[str,
     except BaseException:
         connection.close()
         raise
+
+
+def close_import_descriptors(descriptors: tuple[int, ...]) -> None:
+    """Close only descriptors received and owned by this one native frame."""
+    first: OSError | None = None
+    for descriptor in descriptors:
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            if first is None:
+                first = error
+    if first is not None:
+        raise FrameError("root import descriptor cleanup failed") from None
+
+
+class _ImportFrameReader:
+    """First-frame descriptor custody and the existing single frame deadline."""
+
+    def __init__(self, connection: AcceptedConnection, clock: Clock) -> None:
+        self.connection = connection
+        self.clock = clock
+        self.descriptors: tuple[int, ...] = ()
+        self.previous = self.deadline = 0
+
+    def exact(self, count: int) -> bytes:
+        result = bytearray()
+        while len(result) < count:
+            now = _now(self.clock)
+            if now < self.previous or now >= self.deadline:
+                raise FrameError("frame deadline exceeded")
+            self.previous = now
+            chunk, late = self.connection.receive_import_piece(
+                count - len(result), (self.deadline - now) / 1_000_000_000
+            )
+            if late:
+                close_import_descriptors(late)
+                raise FrameError("late root import control")
+            finished = _now(self.clock)
+            if finished < self.previous or finished >= self.deadline:
+                raise FrameError("frame deadline exceeded")
+            self.previous = finished
+            if not chunk:
+                raise FrameError("incomplete frame")
+            result.extend(chunk)
+        return bytes(result)
+
+    def request(self) -> Request:
+        first, self.descriptors = self.connection.receive_import_piece(
+            1, self.connection.idle_close_s
+        )
+        if not first:
+            raise FrameError("incomplete frame")
+        self.previous = _now(self.clock)
+        self.deadline = self.previous + self.connection.frame_deadline_ms * 1_000_000
+        size = int.from_bytes(first + self.exact(_PREFIX_BYTES - 1), "big")
+        if not 0 < size <= self.connection.max_frame_bytes == _MAX_FRAME_BYTES:
+            raise FrameError("frame length refused")
+        request = decode_request(self.exact(size))
+        self.connection.require_verb(request.verb)
+        if request.verb == "vault.import_legacy":
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root import needs three descriptors")
+        elif self.descriptors:
+            raise FrameError("root import control verb refused")
+        return request
+
+
+def read_import_request(
+    connection: AcceptedConnection, *, clock: Clock
+) -> tuple[Request, tuple[int, ...]]:
+    """Native root maintenance frame; rights only on its first byte, before effects."""
+    if type(connection) is not AcceptedConnection:
+        raise AdmissionError("native admitted connection required")
+    reader = _ImportFrameReader(connection, clock)
+    try:
+        request = reader.request()
+    except BaseException:
+        try:
+            close_import_descriptors(reader.descriptors)
+        finally:
+            connection.close()
+        raise
+    return request, reader.descriptors

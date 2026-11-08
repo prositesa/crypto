@@ -7,11 +7,14 @@ journal wait budget. Opening Core does not pretend that paper or market opened.
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import contextmanager
 from threading import RLock
 from typing import TYPE_CHECKING
 
 from trader.store import Store
 from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.errors import StoreError, StoreRefusal
 from trader.store.journal_db import DbJournal
 from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
@@ -24,6 +27,8 @@ from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from trader.store.grade import SqliteGradeRecord
     from trader.store.migrate import SchemaFact
     from trader_domain.clock import Clock
@@ -52,6 +57,19 @@ class ExecutionStoreRuntime:
     paper file and the unsupported market migration remain None, never version 0.
     No getter creates a writer, mints a dispatch token or restores LIVE authority.
     """
+
+    @staticmethod
+    @contextmanager
+    def startup_refusals() -> Iterator[None]:
+        """Keep native SQLite startup/lifetime failures inside the Store boundary.
+
+        The service's existing startup refusal maps consume this fixed StoreError.
+        Other exception families and the general writer/journal contract are unchanged.
+        """
+        try:
+            yield
+        except sqlite3.Error:
+            raise StoreError(StoreRefusal.OPEN_FAILED, "execution Store startup refused") from None
 
     def __init__(self, clock: Clock, *, journal_timeout_ms: int) -> None:
         if type(journal_timeout_ms) is not int or journal_timeout_ms <= 0:

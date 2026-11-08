@@ -59,6 +59,7 @@ from typing import Annotated, Final, Literal
 from pydantic import BeforeValidator, Field
 
 from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
+from trader.config.brain_keys import BRAIN_KEYS
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -2952,6 +2953,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     VENUE_KRAKEN_WS_PING_S,
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
+    *BRAIN_KEYS,
 )
 
 

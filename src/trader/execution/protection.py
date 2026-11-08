@@ -96,6 +96,7 @@ from trader_domain.exec_machine import (
     TradeFillEvidence,
     TradeReconcileEvidence,
     TradeRecord,
+    TradeState,
     apply_algo_evidence,
     protection_read,
     trade_step,
@@ -766,6 +767,54 @@ class _NativeReconAlgoChainPreparation:
         return tuple(steps)
 
 
+type _NativeReconHeldCover = (
+    _NativeReconAbsencePreparation
+    | _NativeReconAlgoPreparation
+    | _NativeReconAlgoGroupPreparation
+    | _NativeReconAlgoChainPreparation
+)
+
+
+@runtime_checkable
+class _NativeReconCloseOwner(Protocol):
+    """Restrictive checks by the bound Source; this shape grants no custody."""
+
+    def _validate_native_close_context(
+        self,
+        desk: "ProtectionDesk",
+        parent: _NativeReconHeldCover,
+        context: object,
+        fills: TradeFillEvidence | None,
+        evidence: TradeReconcileEvidence,
+    ) -> None: ...
+
+    def _validate_native_close_commit(
+        self, desk: "ProtectionDesk", prepared: "_NativeReconClosePreparation", receipt: object
+    ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeReconClosePreparation:
+    """Original trade reductions over one already-owned Cover, never flat authority."""
+
+    desk: "ProtectionDesk"
+    owner: ProtectionCheckpointOwner
+    task: asyncio.Task[object]
+    lock: asyncio.Lock
+    cover: Cover
+    parent: _NativeReconHeldCover
+    context: object
+    before: TradeRecord
+    after: TradeRecord
+    fills: TradeFillEvidence | None
+    evidence: TradeReconcileEvidence
+    effects: tuple[TradeEffectKind, ...]
+    before_image: bytes
+    parent_after_image: bytes
+    after_image: bytes
+    staged: Cover
+
+
 def _native_recon_cover_image(cover: Cover) -> bytes:
     """Complete canonical DATA only, never an adoption or publication capability."""
     return canonical_bytes(loads_strict(TypeAdapter(Cover).dump_json(cover, warnings="error")))
@@ -801,6 +850,221 @@ class ProtectionDesk:
             | _NativeReconAlgoChainPreparation
             | _NativeReconAbsencePreparation,
         ] = {}
+        self._native_recon_closes: dict[str, _NativeReconClosePreparation] = {}
+
+    def _native_close_parent(self, parent: _NativeReconHeldCover) -> Cover:
+        """Check the original registered preparation without acquiring another lock."""
+        if type(parent) is _NativeReconAbsencePreparation:
+            self._check_native_recon_absence(parent)
+            return parent.cover
+        if type(parent) is _NativeReconAlgoPreparation:
+            self._check_native_recon_algo(parent)
+        elif type(parent) is _NativeReconAlgoGroupPreparation:
+            self._check_native_recon_algo_group(parent)
+        elif type(parent) is _NativeReconAlgoChainPreparation:
+            self._check_native_recon_algo_chain(parent)
+        else:
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_HELD_COVER_REQUIRED")
+        return parent.staged
+
+    def _prepare_native_recon_close(
+        self,
+        held: _NativeReconHeldCover,
+        context: object,
+        fills: TradeFillEvidence | None,
+        evidence: TradeReconcileEvidence,
+    ) -> _NativeReconClosePreparation:
+        """Stage the original FSM on a real explicit-flat read, with no I/O or send.
+
+        The Source owns the selected QUERY/fill provenance and the complete
+        sorted Cover-lock union. An absent row never becomes a reported zero.
+        The original parent remains registered until one final retirement.
+        """
+        base = self._native_close_parent(held)
+        identity = held.cover.trade.trade_id
+        owner = held.owner
+        if (
+            owner is not self._checkpoint_owner
+            or not isinstance(owner, _NativeReconCloseOwner)
+            or identity in self._native_recon_closes
+            or self._checkpoint_failed
+            or (fills is not None and type(fills) is not TradeFillEvidence)
+            or type(evidence) is not TradeReconcileEvidence
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_CONTEXT_REQUIRED")
+        owner._validate_native_close_context(self, held, context, fills, evidence)  # noqa: SLF001 -- The bound Source authenticates its issued capture, never a shape or caller flag.
+        before = base.trade
+        moved, fill_effects = (before, ()) if fills is None else trade_step(before, fills)
+        # Preserve the original _join's ledger-to-this-trade binding. The
+        # reducer alone does not authenticate a caller's ledger_quantity.
+        if evidence.protection.ledger_quantity != _signed(moved.open_quantity, long=base.long):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_LEDGER_CHANGED")
+        after, close_effects = trade_step(moved, evidence)
+        if (
+            after.state is not TradeState.CLOSED
+            or TradeEffectKind.TRADE_COMPLETED not in close_effects
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_NOT_VERIFIED")
+        staged = replace(
+            base,
+            trade=after,
+            fills=base.fills
+            if fills is None
+            else _merge(base.fills, tuple(f for f in fills.fills if f.side is before.entry_side)),
+            status=ProtectionStatus.FLAT,
+            closing=None,
+            close_owed=None,
+            closes=dict(base.closes),
+            cancel_attempts=dict(base.cancel_attempts),
+            cancels_owed=dict(base.cancels_owed),
+            alarms=list(base.alarms),
+            incidents=list(base.incidents),
+        )
+        prepared = _NativeReconClosePreparation(
+            self,
+            owner,
+            held.task,
+            held.lock,
+            held.cover,
+            held,
+            context,
+            before,
+            after,
+            fills,
+            evidence,
+            fill_effects + close_effects,
+            held.before_image,
+            _native_recon_cover_image(base),
+            _native_recon_cover_image(staged),
+            staged,
+        )
+        # A rejected preparation never replaces or releases the original parent.
+        self._native_close_parent(held)
+        self._native_recon_closes[identity] = prepared
+        return prepared
+
+    def _native_close_owned(self, prepared: _NativeReconClosePreparation) -> None:
+        """The issued wrapper and original physical owner remain inseparable."""
+        if type(prepared) is not _NativeReconClosePreparation:
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_PREPARATION_CHANGED")
+        identity = prepared.cover.trade.trade_id
+        parent = prepared.parent
+        if (
+            type(parent)
+            not in {
+                _NativeReconAbsencePreparation,
+                _NativeReconAlgoPreparation,
+                _NativeReconAlgoGroupPreparation,
+                _NativeReconAlgoChainPreparation,
+            }
+            or prepared.desk is not self
+            or prepared.owner is not self._checkpoint_owner
+            or prepared.task is not asyncio.current_task()
+            or self._native_recon_closes.get(identity) is not prepared
+            or self._native_recon_prepared.get(identity) is not parent
+            or self._covers.get(identity) is not prepared.cover
+            or self._locks.get(identity) is not prepared.lock
+            or not prepared.lock.locked()
+            or parent.desk is not self
+            or parent.owner is not prepared.owner
+            or parent.task is not prepared.task
+            or parent.lock is not prepared.lock
+            or parent.cover is not prepared.cover
+            or parent.before_image != prepared.before_image
+            or prepared.staged.trade is not prepared.after
+            or _native_recon_cover_image(prepared.staged) != prepared.after_image
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_PREPARATION_CHANGED")
+        if type(parent) is _NativeReconAbsencePreparation:
+            if prepared.parent_after_image != parent.before_image:
+                raise ProtectionError("PROTECTION_NATIVE_CLOSE_PARENT_CHANGED")
+        else:
+            if not isinstance(
+                parent,
+                (
+                    _NativeReconAlgoPreparation,
+                    _NativeReconAlgoGroupPreparation,
+                    _NativeReconAlgoChainPreparation,
+                ),
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_CLOSE_HELD_COVER_REQUIRED")
+            if (
+                parent.after_image != prepared.parent_after_image
+                or _native_recon_cover_image(parent.staged) != prepared.parent_after_image
+                or parent.staged.trade is not prepared.before
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_CLOSE_PARENT_CHANGED")
+
+    def _check_native_recon_close(self, prepared: _NativeReconClosePreparation) -> None:
+        """Complete unchanged predecessor check before physical work or installation."""
+        self._native_close_owned(prepared)
+        base = self._native_close_parent(prepared.parent)
+        if (
+            base.trade is not prepared.before
+            or _native_recon_cover_image(base) != prepared.parent_after_image
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_PARENT_CHANGED")
+
+    def _install_native_recon_close(
+        self, prepared: _NativeReconClosePreparation, receipt: object
+    ) -> None:
+        """Install composed final B once; keep the real lock until retirement.
+
+        Source validates both the original ALGO checkpoint A (when present) and
+        the distinct original trade-close B in the same actual FULL marker.
+        No parent installer, retirement or venue effect is invoked here.
+        """
+        self._check_native_recon_close(prepared)
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconCloseOwner):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_close_commit(self, prepared, receipt)  # noqa: SLF001 -- Actual Source verifies A and B under the same physical FULL receipt.
+        self._check_native_recon_close(prepared)
+        cover, staged = prepared.cover, prepared.staged
+        cover.algo = staged.algo
+        cover.retired = staged.retired
+        cover.trade = staged.trade
+        cover.fills = staged.fills
+        cover.status = staged.status
+        cover.closing = staged.closing
+        cover.close_owed = staged.close_owed
+
+    def _abort_native_recon_close(self, prepared: _NativeReconClosePreparation) -> None:
+        """Retire only the same original pre-FULL parent, exactly once."""
+        self._check_native_recon_close(prepared)
+        parent = prepared.parent
+        if type(parent) is _NativeReconAbsencePreparation:
+            self._abort_native_recon_absence(parent)
+        elif type(parent) is _NativeReconAlgoPreparation:
+            self._abort_native_recon_algo(parent)
+        elif type(parent) is _NativeReconAlgoGroupPreparation:
+            self._abort_native_recon_algo_group(parent)
+        elif type(parent) is _NativeReconAlgoChainPreparation:
+            self._abort_native_recon_algo_chain(parent)
+        else:
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_HELD_COVER_REQUIRED")
+        del self._native_recon_closes[prepared.cover.trade.trade_id]
+
+    def _retire_native_recon_close(
+        self, prepared: _NativeReconClosePreparation, receipt: object
+    ) -> None:
+        """Physical Source proof, not observer permission, retires the one lock.
+
+        A partial or foreign RAM successor stays held. A neutral parent is only
+        lock DATA: its absence-COMMIT validator is deliberately never invoked.
+        """
+        self._native_close_owned(prepared)
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconCloseOwner):
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_close_commit(self, prepared, receipt)  # noqa: SLF001 -- Original physical proof remains required after observer withdrawal.
+        self._native_close_owned(prepared)
+        if _native_recon_cover_image(prepared.cover) != prepared.after_image:
+            raise ProtectionError("PROTECTION_NATIVE_CLOSE_RETIREMENT_IMAGE_CHANGED")
+        identity = prepared.cover.trade.trade_id
+        del self._native_recon_prepared[identity]
+        del self._native_recon_closes[identity]
+        prepared.lock.release()
 
     async def _prepare_native_recon_absence(
         self, owner: ProtectionCheckpointOwner, cover: Cover

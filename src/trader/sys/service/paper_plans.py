@@ -1,0 +1,853 @@
+"""Owned PAPER plan DATA and once-only final-plan provenance.
+
+This producer neither admits an entry nor publishes TX1. A later concrete PAPER
+machine must authenticate its own actor/receipt and consume this same-task DATA.
+No LIVE native records, donated profile, approval or readiness substitutes exist.
+"""
+
+from __future__ import annotations
+
+# ruff: noqa: SLF001 -- Original concrete owner metadata, never caller port authority.
+import asyncio
+import weakref
+from dataclasses import dataclass
+from types import FunctionType
+from typing import TYPE_CHECKING, cast
+
+from pydantic import TypeAdapter
+
+from trader.adapters.paper.venue import PaperVenue
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.config.keys import (
+    EXEC_ENTRY_GTD_S,
+    EXEC_ENTRY_GTX_TTL_S,
+    EXEC_ENTRY_REMAINDER_POLICY,
+    EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_SETTLE_WINDOW_MS,
+    PROTECT_VERIFY_DEADLINE_MS,
+)
+from trader.execution.engine import ExecEngine
+from trader.execution.intake import IntakeResult, IntentIntake
+from trader.marketdata.session import MarketHub
+from trader.risk.engine import _NATIVE_PAPER_ENTRY_PREPARATION, RiskEngine
+from trader.risk.inputs import OwnedInstruments, RepositoryClock
+from trader.risk.memory_store import InvalidCommit
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.risk.paper_prepared import (
+    _ENGINE_METADATA_CHECK,
+    _ENTRY_PLAN_METADATA_CHECK,
+    _complete_paper_entry_plan_metadata,
+    _EngineMetadata,
+    _entry_plan_data_type,
+    _EntryPlanData,
+    _runtime_storage,
+    _RuntimeMetadata,
+    _Surface,
+    _surface,
+)
+from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL
+from trader.sys.service.paper_financial_source import (
+    _NATIVE_FLAT_SOURCE_PORTS,
+    NativePaperFinancialSource,
+    _RuntimeBinding,
+    _SourceOrigin,
+)
+from trader.sys.service.paper_runtime import (
+    _NATIVE_PAPER_PREPARATION_METADATA,
+    NativePaperRuntime,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import Side
+from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import OrderRecord, OrderState
+from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+from trader_domain.paper_config import PaperConfigAvailability
+from trader_domain.paper_financial import encode_financial
+from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_money import LiquidationStatus
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+from trader_domain.venue_models import OrderRequest, VenueScope
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+
+    from trader.config.settings import Settings
+    from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader_domain.paper_config import NativePaperConfigView
+    from trader_domain.venue_profile import VenueProfile
+
+
+class NativePaperPlanUnavailableError(RuntimeError):
+    """An actual owned input changed or has not been produced."""
+
+
+# Authenticate the defining completion BEFORE reading its callable/storage fields.
+# A consumer-import snapshot must never bless an earlier Runtime replacement.
+if type(_NATIVE_PAPER_PREPARATION_METADATA) is not _RuntimeMetadata:
+    raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
+_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+_RUNTIME_METADATA = _NATIVE_PAPER_PREPARATION_METADATA
+_SETTINGS = _RUNTIME_METADATA.settings
+_CLOCK = _surface(SystemClock)
+_INSTRUMENTS = _surface(OwnedInstruments)
+_CORRECTED = _surface(RepositoryClock)
+_GET = _RUNTIME_METADATA.get
+_MONO = SystemClock.monotonic_ns
+_RUNTIME = _RUNTIME_METADATA.runtime
+_REPOSITORY = _surface(NativePaperRiskRepository)
+_MARKET = _surface(BinanceMarketSource)
+_HUB = _surface(MarketHub)
+_INTAKE = _surface(IntentIntake)
+_ENGINE = _surface(ExecEngine)
+_VENUE = _surface(PaperVenue)
+_CONFIGURATION = _surface(NativePaperConfigurationOwner)
+_RUNTIME_STORE = _RUNTIME_METADATA.store
+_RUNTIME_REPOSITORY = _RUNTIME_METADATA.started
+_INTAKE_LATEST = IntentIntake.latest
+_REPOSITORY_ROOT = NativePaperRiskRepository._capture_root
+_REPOSITORY_MARKET = NativePaperRiskRepository.market_source
+_REPOSITORY_CONFIG = NativePaperRiskRepository.paper_configuration
+_CONFIGURATION_CAPTURE = NativePaperConfigurationOwner.capture
+_MARKET_HUB = BinanceMarketSource._hub_required
+_MARKET_LINKS = BinanceMarketSource._check_links
+_MARKET_RISK_LINKS = BinanceMarketSource._check_risk_client
+_INSTRUMENT = OwnedInstruments.instrument
+_UTC = RepositoryClock.now_utc_ns
+_VENUE_CAPABILITIES = PaperVenue.capabilities
+
+
+def _original(value: object, surface: _Surface) -> None:
+    # The defining class fence precedes instance getters, including descriptors.
+    surface.check()
+    if type(value) is not surface.cls:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_OWNER_REQUIRED")
+    own = object.__getattribute__(value, "__dict__")
+    if type(own) is not dict or any(
+        name in own and isinstance(original, (FunctionType, property, classmethod, staticmethod))
+        for name, original in surface.slots
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_INSTANCE_METHOD_CHANGED")
+
+
+def _json[T](model: type[T], value: T) -> str:
+    return canonical_bytes(
+        loads_strict(TypeAdapter(model).dump_json(value, warnings="error"))
+    ).decode("ascii")
+
+
+@dataclass(frozen=True, slots=True)
+class _Owners:
+    runtime: NativePaperRuntime
+    financial: NativePaperFinancialSource
+    source: _SourceOrigin
+    binding: _RuntimeBinding
+    clock_bundle: NativePaperClockBundle
+    market: BinanceMarketSource
+    intake: IntentIntake
+    risk: RiskEngine
+    risk_source: object
+    repository: NativePaperRiskRepository
+    venue: PaperVenue
+    hub: MarketHub
+    scope: VenueScope
+    settings: Settings
+    values: object
+    versions: object
+    loop: asyncio.AbstractEventLoop
+    state: _State
+
+
+@dataclass(frozen=True, slots=True)
+class _Planned:
+    approved: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    approval_json: str
+    spec_json: str
+    facts_json: str
+    root: object
+    configuration: object
+    deadline_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Final:
+    engine: weakref.ReferenceType[ExecEngine]
+    record: DispatchRecord
+    record_json: bytes
+    planned: _Planned
+    payload: bytes
+
+
+@dataclass(slots=True)
+class _State:
+    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
+    final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
+    last_mono: int = -1
+
+
+_ATTEMPTED: weakref.WeakSet[NativePaperPlans] = weakref.WeakSet()
+
+
+# Values have no plans/Task backreference. Failed construction never registers.
+_OWNERS: weakref.WeakKeyDictionary[NativePaperPlans, _Owners] = weakref.WeakKeyDictionary()
+
+
+class NativePaperPlans:
+    """Original PlanInputs/PlanOriginObserver interfaces, without admission power."""
+
+    def __init__(
+        self,
+        *,
+        runtime: NativePaperRuntime,
+        financial: NativePaperFinancialSource,
+        clock_bundle: NativePaperClockBundle,
+        market: BinanceMarketSource,
+        intake: IntentIntake,
+        scope: VenueScope,
+    ) -> None:
+        _PLAN_SURFACE.check()
+        if type(self) is not NativePaperPlans or self in _ATTEMPTED:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_CONSTRUCTION_ONCE")
+        _ATTEMPTED.add(self)
+        if (
+            type(scope) is not VenueScope
+            or scope.book is not RiskBook.PAPER
+            or scope.venue_id is not VenueId.BINANCE
+            or scope.segment is not ContractVenue.USD_M
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
+        _runtime_storage(_RUNTIME_METADATA, runtime)
+        store = cast("ExecutionStoreRuntime", _RUNTIME_STORE(runtime))
+        repository = cast("NativePaperRiskRepository", _RUNTIME_REPOSITORY(runtime))
+        _original(repository, _REPOSITORY)
+        # The existing defining Store issuer authenticates its declaration before
+        # any tuple member/callback. A copied exact tuple is not an issued source.
+        _NATIVE_FLAT_PORTS_CANONICAL(_NATIVE_FLAT_SOURCE_PORTS)
+        kind, check = (tuple.__getitem__(_NATIVE_FLAT_SOURCE_PORTS, i) for i in (0, 1))
+        if type(financial) is not kind:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_FINANCIAL_SOURCE_REQUIRED")
+        source = cast("_SourceOrigin", check(financial))
+        _SETTINGS.check()
+        _CLOCK.check()
+        if len(source.bound) != 1:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ONE_BOUND_SOURCE_REQUIRED")
+        binding = source.bound[0]
+        if (
+            source.store is not store
+            or source.clock is not store.clock
+            or source.settings is not runtime._settings
+            or binding.runtime() is not runtime
+            or binding.paper() is not runtime._paper
+            or runtime._open_source is not financial
+            or runtime._open_policy is not source.policy
+            or runtime._paper is None
+            or runtime._paper.financial is not binding.financial
+            or binding.financial.source is not financial
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_FINANCIAL_OWNER_CHANGED")
+        selected = [venue for venue in binding.venues if _venue_scope(venue) == scope]
+        if len(selected) != 1:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_EXACT_OWNED_VENUE_REQUIRED")
+        venue = selected[0]
+        if not _venue_inputs(binding, venue):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_VENUE_INPUTS_REQUIRED")
+        values = native_paper_market_bundle_values(clock_bundle)
+        _original(market, _MARKET)
+        hub = _MARKET_HUB(market)
+        _original(hub, _HUB)
+        _original(intake, _INTAKE)
+        risk = cast("RiskEngine", intake._risk_gate)
+        _check_risk(risk)
+        if (
+            values["_runtime"] is not runtime
+            or values["_repository"] is not repository
+            or values["_clock"] is not source.clock
+            or market._bundle is not clock_bundle
+            or market._controller is not _REPOSITORY_MARKET(repository)
+            or hub._clock is not source.clock
+            or risk._repository is not repository
+            or repository._store._writer is not runtime._writer
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_CLOCK_MARKET_INTAKE_CHANGED")
+        _MARKET_LINKS(market, hub)
+        _MARKET_RISK_LINKS(market)
+        owner = _Owners(
+            runtime,
+            financial,
+            source,
+            binding,
+            clock_bundle,
+            market,
+            intake,
+            risk,
+            risk._source,
+            repository,
+            venue,
+            hub,
+            scope,
+            source.settings,
+            source.settings.values,
+            source.settings.versions,
+            asyncio.get_running_loop(),
+            _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
+        )
+        _check_owners(owner)
+        _OWNERS[self] = owner
+
+    def _owned(self) -> _Owners:
+        _PLAN_SURFACE.check()
+        if type(self) is not NativePaperPlans:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_COMPLETED_ORIGIN_REQUIRED")
+        owner = _OWNERS.get(self)
+        if owner is None:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_COMPLETED_ORIGIN_REQUIRED")
+        _check_owners(owner)
+        return owner
+
+    async def inputs(
+        self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        owner = _PLAN_OWNED(self)
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_TASK_REQUIRED")
+        owner.state.planned.pop(task, None)
+        owner.state.final.pop(task, None)
+        if type(approved) is not ApprovedOrderIntent or type(key) is not DispatchKey:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_INPUT_TYPES_REQUIRED")
+        approved.verify()
+        now_mono = _MONO(owner.source.clock)
+        if (
+            type(deadline_ns) is not int
+            or now_mono < owner.state.last_mono
+            or now_mono >= deadline_ns
+        ):
+            return None
+        owner.state.last_mono = now_mono
+        held = _held(owner, approved)
+        if (
+            key.purpose is not DispatchPurpose.PRIMARY
+            or held is None
+            or held.answer is None
+            or (approved.book, approved.venue, key.intent_id)
+            != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
+        ):
+            return None
+        planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
+        if planned is None:
+            return None
+        owner.state.last_mono = planned.facts.now_mono_ns
+        owner.state.planned[task] = planned
+        return planned.spec, planned.facts
+
+    def retain_dispatch(
+        self,
+        engine: ExecEngine,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        request: OrderRequest,
+        record: DispatchRecord,
+    ) -> None:
+        owner = _PLAN_OWNED(self)
+        task = asyncio.current_task()
+        _engine(owner, self, engine)
+        planned = None if task is None else owner.state.planned.pop(task, None)
+        if task is None or planned is None:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_TASK_INPUTS_REQUIRED")
+        _current_plan(owner, planned)
+        if (
+            planned.approved is not approved
+            or planned.spec is not spec
+            or planned.facts is not facts
+            or planned.approval_json != _json(ApprovedOrderIntent, approved)
+            or planned.spec_json != _json(InstrumentRiskSpec, spec)
+            or planned.facts_json != _json(PlanFacts, facts)
+            or type(request) is not OrderRequest
+            or type(record) is not DispatchRecord
+            or request.scope != owner.scope
+            or record.scope != owner.scope
+            or request.dispatch_key != facts.dispatch_key
+            or record.key != facts.dispatch_key
+            or request.key != approved.key
+            or request.key != record.instrument
+            or request.client_id != record.client_id
+            or record.family is not approved.family
+            or request.quantity != record.quantity
+            or request.side is not record.side
+            or request.reduce_only != record.reduce_only
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_RECORD_CHANGED")
+        body = canonical_bytes(record.body())
+        payload = canonical_bytes(
+            {
+                "format": "trader.native-plan-origin.v1",
+                "approval_json": planned.approval_json,
+                "spec_json": planned.spec_json,
+                "facts_json": planned.facts_json,
+                "request_json": _json(OrderRequest, request),
+                "record_json": body.decode("ascii"),
+            }
+        )
+        owner.state.final[task] = _Final(weakref.ref(engine), record, body, planned, payload)
+
+    def take_dispatch_origin(
+        self, engine: ExecEngine, admitted_approval: ApprovedOrderIntent, record: DispatchRecord
+    ) -> bytes:
+        owner = _PLAN_OWNED(self)
+        _engine(owner, self, engine)
+        task = asyncio.current_task()
+        final = None if task is None else owner.state.final.pop(task, None)
+        if final is None:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ONCE_ORIGIN_REQUIRED")
+        _current_plan(owner, final.planned)
+        admitted_approval.verify()
+        if (
+            final.engine() is not engine
+            or final.record is not record
+            or final.record_json != canonical_bytes(record.body())
+            or final.planned.approval_json != _json(ApprovedOrderIntent, admitted_approval)
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_ORIGIN_CHANGED")
+        return final.payload
+
+
+def _venue_scope(venue: PaperVenue) -> VenueScope:
+    _original(venue, _VENUE)
+    return venue.settings.scope
+
+
+def _venue_inputs(binding: _RuntimeBinding, venue: PaperVenue) -> bool:
+    originals = binding.venue_inputs.get(id(venue))
+    actuals = (venue.settings, venue.market, venue.wire)
+    return (
+        type(originals) is tuple
+        and len(originals) == len(actuals)
+        and all(actual is original for actual, original in zip(actuals, originals, strict=True))
+    )
+
+
+def _check_owners(owner: _Owners) -> None:
+    if asyncio.get_running_loop() is not owner.loop:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_LOOP_REQUIRED")
+    _runtime_storage(_RUNTIME_METADATA, owner.runtime)
+    _check_risk(owner.risk)
+    for value, surface in (
+        (owner.runtime, _RUNTIME),
+        (owner.repository, _REPOSITORY),
+        (owner.market, _MARKET),
+        (owner.hub, _HUB),
+        (owner.intake, _INTAKE),
+        (owner.venue, _VENUE),
+    ):
+        _original(value, surface)
+    _SETTINGS.check()
+    _CLOCK.check()
+    _INSTRUMENTS.check()
+    _CORRECTED.check()
+    _NATIVE_FLAT_PORTS_CANONICAL(_NATIVE_FLAT_SOURCE_PORTS)
+    source = tuple.__getitem__(_NATIVE_FLAT_SOURCE_PORTS, 1)(owner.financial)
+    values = native_paper_market_bundle_values(owner.clock_bundle)
+    if (
+        source is not owner.source
+        or source.closed[0]
+        or len(source.bound) != 1
+        or source.bound[0] is not owner.binding
+        or owner.binding.runtime() is not owner.runtime
+        or owner.binding.paper() is not owner.runtime._paper
+        or owner.binding.loop is not owner.loop
+        or owner.runtime._loop is not owner.loop
+        or owner.runtime._configuration_load is not owner.binding.configuration
+        or _RUNTIME_STORE(owner.runtime) is not source.store
+        or _RUNTIME_REPOSITORY(owner.runtime) is not owner.repository
+        or source.store is not owner.runtime._store
+        or source.clock is not owner.runtime._clock
+        or encode_financial(source.policy) != source.policy_bytes
+        or owner.runtime._paper is None
+        or owner.runtime._paper.financial is not owner.binding.financial
+        or owner.venue.store is not owner.runtime._paper
+        or owner.venue.financial_store is not owner.runtime._paper
+        or owner.runtime._paper._financial_scopes
+        != tuple(row.scope for row in source.settings_by_scope)
+        or owner.binding.financial.source is not owner.financial
+        or owner.runtime._open_source is not owner.financial
+        or owner.runtime._open_policy is not source.policy
+        or owner.runtime._settings is not owner.settings
+        or owner.settings is not source.settings
+        or owner.settings.values is not owner.values
+        or owner.settings.versions is not owner.versions
+        or owner.intake._risk_gate is not owner.risk
+        or owner.risk._repository is not owner.repository
+        or owner.risk._source is not owner.risk_source
+        or values["_runtime"] is not owner.runtime
+        or values["_repository"] is not owner.repository
+        or values["_clock"] is not source.clock
+        or owner.market._bundle is not owner.clock_bundle
+        or owner.market._controller is not _REPOSITORY_MARKET(owner.repository)
+        or _MARKET_HUB(owner.market) is not owner.hub
+        or owner.hub._clock is not source.clock
+        or not any(venue is owner.venue for venue in owner.binding.venues)
+        or not _venue_inputs(owner.binding, owner.venue)
+        or _venue_scope(owner.venue) != owner.scope
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_OWNERS_CHANGED")
+    _MARKET_LINKS(owner.market, owner.hub)
+    _MARKET_RISK_LINKS(owner.market)
+
+
+def _check_risk(engine: RiskEngine) -> None:
+    metadata = _NATIVE_PAPER_ENTRY_PREPARATION
+    if type(metadata) is not _EngineMetadata:
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+    _ENGINE_METADATA_CHECK(metadata, engine)
+    _original(engine, metadata.surface)
+
+
+def _held(owner: _Owners, approved: ApprovedOrderIntent) -> IntakeResult | None:
+    record = owner.intake._records.get(approved.intent_id)
+    if record is None or record.result is None:
+        return None
+    held = _INTAKE_LATEST(owner.intake, record.intent)
+    if (
+        held is not record.result
+        or held.intent is not record.intent
+        or held.answer is None
+        or held.answer.approval is not approved
+        or type(held.answer.verdict) is not RiskVerdict
+        or held.answer.verdict.dry_run
+        or RiskVerdict.from_record(held.answer.verdict.to_record()).verdict_hash
+        != approved.verdict_hash
+    ):
+        return None
+    approved.verify()
+    return held
+
+
+@dataclass(frozen=True, slots=True)
+class _Prices:
+    mark: Decimal
+    opposite: Decimal
+    utc_ns: int
+
+
+def _active(owner: _Owners) -> tuple[NativePaperConfigurationOwner, NativePaperConfigView] | None:
+    configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
+    if type(configuration) is not NativePaperConfigurationOwner:
+        return None
+    _original(configuration, _CONFIGURATION)
+    if configuration._source is not owner.binding.configuration:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_SOURCE_CHANGED")
+    view = _CONFIGURATION_CAPTURE(configuration)
+    if view.availability is not PaperConfigAvailability.ACTIVE or view.activation is None:
+        return None
+    return configuration, view
+
+
+def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Prices | None:
+    snapshot = owner.hub.view.symbol(approved.symbol)
+    now = _UTC(RepositoryClock(owner.repository))
+    if (
+        snapshot is None
+        or snapshot.record.venue is not approved.venue
+        or now is None
+        or now >= approved.valid_until_utc_ns
+    ):
+        return None
+    mark, top = snapshot.mark, snapshot.top
+    mark_at, top_at = snapshot.mark_received_mono_ns, snapshot.top_received_mono_ns
+    if mark is None or top is None or mark_at is None or top_at is None:
+        return None
+    quality = owner.hub._policy
+    top_age = (
+        quality.max_age_book_top_throttled_ms
+        if snapshot.top_throttled
+        else quality.max_age_book_top_ms
+    )
+    if not (
+        0 <= mono_ns - mark_at <= quality.max_age_mark_ms * NS_PER_MS
+        and 0 <= mono_ns - top_at <= top_age * NS_PER_MS
+    ):
+        return None
+    return _Prices(mark.mark, top.ask if approved.side is Side.BUY else top.bid, now)
+
+
+def _build_planned(
+    owner: _Owners,
+    approved: ApprovedOrderIntent,
+    key: DispatchKey,
+    held: IntakeResult,
+    before: int,
+    deadline_ns: int,
+) -> _Planned | None:
+    active = _active(owner)
+    if active is None:
+        return None
+    configuration, view = active
+    if view.activation is None:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ACTIVE_VIEW_CHANGED")
+    spec = _INSTRUMENT(OwnedInstruments(_REPOSITORY_MARKET(owner.repository)), approved.key)
+    profile = next((row for row in owner.venue.settings.profiles if row.key == approved.key), None)
+    if spec is None or profile is None or not _profile_matches(profile, spec):
+        return None
+    selection = view.activation.selection
+    cap = owner.source.policy.ceilings.max_slippage_bps.get(approved.family)
+    if (
+        profile.maker_fee != selection.maker_rate
+        or profile.taker_fee != selection.taker_rate
+        or cap is None
+    ):
+        return None
+    prices = _prices(owner, approved, before)
+    if prices is None:
+        return None
+    end = _MONO(owner.source.clock)
+    _check_owners(owner)
+    if (
+        end < before
+        or end >= deadline_ns
+        or _held(owner, approved) is not held
+        or _CONFIGURATION_CAPTURE(configuration) != view
+    ):
+        return None
+    if held.answer is None:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ANSWER_CHANGED")
+    liquidation = held.answer.verdict.liq_price_estimate
+    facts = PlanFacts(
+        scope=owner.scope,
+        capabilities=_VENUE_CAPABILITIES(owner.venue, approved.key),
+        dispatch_key=key,
+        role=ClientIdRole.ENT,
+        revision=0,
+        reference_price=prices.mark,
+        mark_price=prices.mark,
+        liquidation_price=liquidation,
+        liquidation_status=LiquidationStatus.NONE
+        if liquidation is None
+        else LiquidationStatus.PRICE,
+        best_opposite=prices.opposite,
+        max_slippage_bps=cap,
+        now_utc_ns=prices.utc_ns,
+        now_mono_ns=end,
+        gtd_s=_GET(owner.settings, EXEC_ENTRY_GTD_S),
+        gtx_ttl_s=_GET(owner.settings, EXEC_ENTRY_GTX_TTL_S),
+        resting_allowed=_GET(owner.settings, EXEC_ENTRY_RESTING_ALLOWED),
+        remainder_policy=RemainderPolicy(_GET(owner.settings, EXEC_ENTRY_REMAINDER_POLICY)),
+        protection_deadline_mono_ns=end
+        + _GET(owner.settings, PROTECT_VERIFY_DEADLINE_MS) * NS_PER_MS,
+    )
+    return _Planned(
+        approved,
+        spec,
+        facts,
+        _json(ApprovedOrderIntent, approved),
+        _json(InstrumentRiskSpec, spec),
+        _json(PlanFacts, facts),
+        _REPOSITORY_ROOT(owner.repository),
+        view,
+        deadline_ns,
+    )
+
+
+def _current_plan(owner: _Owners, planned: _Planned) -> None:
+    configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
+    if type(configuration) is not NativePaperConfigurationOwner:
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
+    _original(configuration, _CONFIGURATION)
+    now = _MONO(owner.source.clock)
+    if (
+        now < planned.facts.now_mono_ns
+        or now >= planned.deadline_ns
+        or _REPOSITORY_ROOT(owner.repository) is not planned.root
+        or _CONFIGURATION_CAPTURE(configuration) != planned.configuration
+        or _held(owner, planned.approved) is None
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
+
+
+def _engine(owner: _Owners, plans: NativePaperPlans, engine: ExecEngine) -> None:
+    _original(engine, _ENGINE)
+    if (
+        engine._plans is not plans
+        or engine._intake is not owner.intake
+        or engine._clock is not owner.source.clock
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENGINE_REQUIRED")
+
+
+def _profile_matches(profile: VenueProfile, spec: InstrumentRiskSpec) -> bool:
+    # Equality of original validated DATA, not new filter/math/fee production.
+    return all(
+        left == right
+        for left, right in (
+            (profile.key, spec.key),
+            (profile.family, spec.family),
+            (profile.qty_unit, spec.quantity_unit),
+            (profile.margin_asset, spec.margin_asset),
+            (profile.quantity_step, spec.step),
+            (profile.minimum_quantity, spec.min_qty),
+            (profile.maximum_quantity, spec.max_qty),
+            (profile.market_quantity_step, spec.market_step),
+            (profile.market_minimum_quantity, spec.market_min_qty),
+            (profile.market_maximum_quantity, spec.market_max_qty),
+            (profile.price_tick, spec.tick),
+            (profile.minimum_notional, spec.min_notional),
+            (profile.percent_price_down, spec.percent_price_down),
+            (profile.percent_price_up, spec.percent_price_up),
+            (profile.trigger_protect, spec.trigger_protect),
+            (profile.market_take_bound, spec.market_take_bound),
+            (profile.liquidation_fee, spec.liquidation_fee),
+        )
+    )
+
+
+_PLAN_SURFACE = _surface(NativePaperPlans)
+_PLAN_OWNED = NativePaperPlans._owned
+
+# Original defining refs for a future concrete PAPER consumer; DATA, not a grant.
+_NATIVE_PAPER_PLAN_ORIGINAL_METHODS = (
+    ("__init__", NativePaperPlans.__init__),
+    ("_owned", NativePaperPlans._owned),
+    ("inputs", NativePaperPlans.inputs),
+    ("retain_dispatch", NativePaperPlans.retain_dispatch),
+    ("take_dispatch_origin", NativePaperPlans.take_dispatch_origin),
+)
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativePaperEntryStage:
+    """One original final-stage loan; shape/bytes alone are never issuance."""
+
+    plans: NativePaperPlans
+    owner: _Owners
+    final: _Final
+    task: weakref.ReferenceType[asyncio.Task[object]]
+    deadline_ns: int
+
+
+_ENTRY_STAGES: weakref.WeakKeyDictionary[
+    _NativePaperEntryStage,
+    tuple[NativePaperPlans, _Owners, _Final, weakref.ReferenceType[asyncio.Task[object]], int],
+] = weakref.WeakKeyDictionary()
+_ENTRY_STAGE_SURFACE = _surface(_NativePaperEntryStage, ("__hash__", "__eq__"))
+
+
+def _take_native_paper_entry_stage(
+    plans: NativePaperPlans,
+    engine: ExecEngine,
+    approval: ApprovedOrderIntent,
+    record: DispatchRecord,
+    *,
+    deadline_ns: int,
+) -> _NativePaperEntryStage:
+    metadata = _NATIVE_PAPER_ENTRY_STAGE_METADATA
+    if metadata is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_CANONICAL_STAGE_DEFINITION_REQUIRED")
+    _ENTRY_PLAN_METADATA_CHECK(metadata)
+    owner = _PLAN_OWNED(plans)
+    task = asyncio.current_task()
+    final = None if task is None else owner.state.final.get(task)
+    if (
+        final is None
+        or task is None
+        or type(deadline_ns) is not int
+        or deadline_ns <= _MONO(owner.source.clock)
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_FINAL_STAGE_REQUIRED")
+    # The unchanged original observer consumes its own once-only final origin.
+    original = cast(
+        "FunctionType", dict(_NATIVE_PAPER_PLAN_ORIGINAL_METHODS)["take_dispatch_origin"]
+    )
+    payload = original(plans, engine, approval, record)
+    if payload != final.payload:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_FINAL_STAGE_CHANGED")
+    stage_type = _entry_stage_type()
+    stage = stage_type(
+        plans, owner, final, weakref.ref(task), min(final.planned.deadline_ns, deadline_ns)
+    )
+    _ENTRY_STAGES[stage] = (plans, owner, final, stage.task, stage.deadline_ns)
+    return stage
+
+
+def _check_native_paper_entry_stage(stage: object, *, caller: bool) -> _EntryPlanData:
+    metadata = _NATIVE_PAPER_ENTRY_STAGE_METADATA
+    if metadata is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_CANONICAL_STAGE_DEFINITION_REQUIRED")
+    _ENTRY_PLAN_METADATA_CHECK(metadata)
+    stage_type = _entry_stage_type()
+    if type(stage) is not stage_type or stage not in _ENTRY_STAGES:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_UNISSUED_FINAL_STAGE")
+    original = _ENTRY_STAGES[stage]
+    if any(
+        actual is not captured
+        for actual, captured in zip(
+            (stage.plans, stage.owner, stage.final, stage.task), original[:4], strict=True
+        )
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_IMMUTABLE_STAGE_CHANGED")
+    if type(stage.deadline_ns) is not int or stage.deadline_ns != original[4]:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_IMMUTABLE_STAGE_HORIZON_CHANGED")
+    owner, final = stage.owner, stage.final
+    if final.record.client_id is None or final.record.quantity is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_QUANTIFIED_FINAL_RECORD_REQUIRED")
+    _PLAN_SURFACE.check()
+    if (
+        _OWNERS.get(stage.plans) is not owner
+        or stage.task() is None
+        or final.engine() is None
+        or final.record_json != canonical_bytes(final.record.body())
+        or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is None
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_FINAL_STAGE_CUSTODY_CHANGED")
+    if caller:
+        if asyncio.current_task() is not stage.task():
+            raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_TASK_REQUIRED")
+        _check_owners(owner)
+        _current_plan(owner, final.planned)
+    data_type = _entry_plan_data_type()
+    return data_type(
+        owner.repository,
+        owner.risk,
+        owner.runtime,
+        final.engine(),
+        final.planned.root,
+        stage.task,
+        final.record,
+        final.payload,
+        OrderRecord(
+            scope=final.record.scope,
+            key=final.record.instrument,
+            family=final.record.family,
+            client_id=final.record.client_id,
+            quantity=final.record.quantity,
+            settle_window_ns=_GET(owner.settings, EXEC_SETTLE_WINDOW_MS) * NS_PER_MS,
+            fills_cursor=None,
+            pre_dispatch_position=None,
+            state=OrderState.CREATED,
+        ),
+        final.planned.approval_json,
+        stage.deadline_ns,
+    )
+
+
+# Only the canonical defining namespace completes executable-stage metadata.
+# Isolated copies may still exercise the unchanged DATA/refusal APIs; they cannot
+# complete or issue this native stage, and do not replace the canonical capsule.
+_NATIVE_PAPER_ENTRY_STAGE_METADATA = (
+    _complete_paper_entry_plan_metadata() if __name__ == "trader.sys.service.paper_plans" else None
+)
+
+
+def _entry_stage_type() -> type[_NativePaperEntryStage]:
+    _ENTRY_STAGE_SURFACE.check()
+    if _NativePaperEntryStage is not _ENTRY_STAGE_SURFACE.cls:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_STAGE_DEFINITION_REQUIRED")
+    return _NativePaperEntryStage

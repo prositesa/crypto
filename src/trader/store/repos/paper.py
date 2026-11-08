@@ -39,7 +39,10 @@ from hashlib import sha256
 from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, Any, Final
 
+from pydantic import TypeAdapter
+
 from trader.risk.durable_repository import native_method_matches
+from trader.risk.memory_store import PreparedDecision
 from trader.risk.native_paper import (
     NativePaperBackend,
     NativePaperCalculation,
@@ -50,6 +53,7 @@ from trader.risk.native_paper import (
     NativePaperWork,
     NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperEntryCalculation,
     PaperExpiryCalculation,
     PaperStateCalculation,
     _issue_native_paper_backend,
@@ -58,6 +62,7 @@ from trader.risk.native_paper import (
     decode_paper_root,
     encode_native_paper_genesis,
     prepare_native_paper_decision,
+    prepare_native_paper_entry,
     prepare_native_paper_expiry,
     prepare_native_paper_states,
 )
@@ -102,7 +107,7 @@ from trader.store.repos.paper_risk import (
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_machine import EvidenceSource
+from trader_domain.exec_machine import EvidenceSource, OrderRecord
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -758,7 +763,11 @@ class PaperRepository:
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
         if (
             isinstance(
-                result, PaperDecisionCalculation | PaperExpiryCalculation | PaperStateCalculation
+                result,
+                PaperDecisionCalculation
+                | PaperExpiryCalculation
+                | PaperStateCalculation
+                | PaperEntryCalculation,
             )
             and result.after is not None
         ):
@@ -959,9 +968,11 @@ class PaperRepository:
             if financial is None:
                 raise RepositoryError("PAPER_NATIVE_INITIAL_FINANCIAL_OWNER_REQUIRED")
             initial_ports = _native_flat_source_ports(financial.source, financial.policy)
-        executable = False
+        executable = work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001 -- Every new retained ENTRY requires actual ACTIVE configuration.
         if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
             unit = work.unit()
+            if type(unit) is not PreparedDecision:
+                raise RepositoryError("PAPER_NATIVE_ORIGINAL_DECISION_UNIT_REQUIRED")
             executable = (
                 work._owner.lookup(unit.request) is None  # noqa: SLF001 -- Original exact request/duplicate algorithm; no new publication for a duplicate.
                 and unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
@@ -1026,10 +1037,29 @@ class PaperRepository:
                     state_unit,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
+            elif work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001
+                loan = work.entry(caller=False)
+                calculated = prepare_native_paper_entry(
+                    work._before,  # noqa: SLF001 -- Same immutable issued root.
+                    loan.capture.known,
+                    loan.data.record,
+                    loan.event,
+                    source,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
+                if calculated.after is None and (
+                    dict(current.machine.dispatches).get(loan.data.record.key)
+                    != canonical_bytes(loan.data.record.body()).decode("ascii")
+                    or loan.data.record.key not in dict(current.machine.orders)
+                ):
+                    raise RepositoryConflictError("PAPER_NATIVE_RETAINED_ENTRY_MACHINE_CHANGED")
             elif work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
+                decision = work.unit()
+                if type(decision) is not PreparedDecision:
+                    raise RepositoryError("PAPER_NATIVE_ORIGINAL_DECISION_UNIT_REQUIRED")
                 calculated = prepare_native_paper_decision(
                     work._before,  # noqa: SLF001 -- Original issued native work custody.
-                    work.unit(),
+                    decision,
                     source,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
@@ -1042,7 +1072,9 @@ class PaperRepository:
                 value = PaperRiskEvent(
                     format="trader.paper-risk-publication.v2",
                     operation=(
-                        "LIFECYCLE"
+                        "ENTRY"
+                        if work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                        else "LIFECYCLE"
                         if work._kind in (NativePaperWorkKind.EXPIRY, NativePaperWorkKind.STATE)  # noqa: SLF001
                         else "RISK"
                     ),
@@ -1056,12 +1088,30 @@ class PaperRepository:
                     risk_payload_sha256=sha256(raw).hexdigest(),
                     risk_audit_sequences=(),
                     dispatch_previous_sha256=None,
-                    dispatch_json=None,
+                    dispatch_json=(
+                        canonical_bytes(work.entry(caller=False).data.record.body()).decode("ascii")
+                        if work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                        else None
+                    ),
                     effects={},
                     order_previous_sha256=None,
-                    order_json=None,
+                    order_json=(
+                        canonical_bytes(
+                            loads_strict(
+                                TypeAdapter(OrderRecord).dump_json(
+                                    work.entry(caller=False).data.order
+                                )
+                            )
+                        ).decode("ascii")
+                        if work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                        else None
+                    ),
                     order_evidence_json=None,
-                    plan_origin_json=None,
+                    plan_origin_json=(
+                        work.entry(caller=False).data.origin.decode("ascii")
+                        if work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                        else None
+                    ),
                 )
                 with writer.transaction():
                     work.check(caller=False)

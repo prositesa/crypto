@@ -19,6 +19,8 @@ from threading import get_ident
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
 from typing import TYPE_CHECKING, cast
 
+from pydantic import TypeAdapter
+
 from trader.risk.memory_store import (
     DecisionReceipt,
     EvaluationRequest,
@@ -30,14 +32,20 @@ from trader.risk.memory_store import (
 from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
 from trader.risk.prepared import _fingerprint
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import content_hash
+from trader_domain.risk_reservations import OrderBinding, ReservationEvent, ReservationEventKind
+from trader_domain.risk_verdict import ApprovedOrderIntent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
 
     from trader.risk.engine import RiskEngine
     from trader_domain.clock import Clock
+    from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_reservations import ReservationSpec
 
 _ABSENT = object()
@@ -649,3 +657,306 @@ _prepared_capture = NativePaperPreparedEntry._capture
 _PUBLISHER_SURFACE = _surface(NativePaperPublisher)
 _PUBLISHER_CHECK = NativePaperPublisher.check
 _PUBLISHER_SOURCE = cast("MemberDescriptorType", vars(NativePaperPublisher)["_source"])
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _EntryPlanOriginals:
+    values: tuple[tuple[FunctionType, object, object], ...]
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _EntryPlanMetadata:
+    surface: _Surface
+    take: FunctionType
+    check_stage: FunctionType
+    originals: _EntryPlanOriginals
+
+    def check(self) -> None:
+        metadata_type = _entry_plan_metadata_type()
+        if type(self) is not metadata_type:
+            raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_METADATA_REQUIRED")
+        original = _ENTRY_PLAN_METADATA.get(self)
+        if original is None:
+            raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_METADATA_REQUIRED")
+        originals_type = _entry_plan_originals_type()
+        if (
+            type(self.originals) is not originals_type
+            or self.surface is not original[0]()
+            or self.take is not original[1]()
+            or self.check_stage is not original[2]()
+            or self.originals is not original[3]()
+        ):
+            raise InvalidCommit("PAPER_ENTRY_IMMUTABLE_PLAN_METADATA_REQUIRED")
+        namespace = vars(_module("trader.sys.service.paper_plans"))
+        if (
+            namespace.get("_NATIVE_PAPER_ENTRY_STAGE_METADATA") is not self
+            or namespace.get("NativePaperPlans") is not self.surface.cls
+            or namespace.get("_take_native_paper_entry_stage") is not self.take
+            or namespace.get("_check_native_paper_entry_stage") is not self.check_stage
+            or any(
+                fn.__globals__ is not namespace
+                or fn.__globals__ is not original_globals
+                or fn.__code__ is not code
+                for fn, code, original_globals in self.originals.values
+            )
+        ):
+            raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_DEFINITION_REQUIRED")
+        self.surface.check()
+
+
+_ENTRY_PLAN_METADATA: weakref.WeakKeyDictionary[
+    _EntryPlanMetadata,
+    tuple[
+        weakref.ReferenceType[_Surface],
+        weakref.ReferenceType[FunctionType],
+        weakref.ReferenceType[FunctionType],
+        weakref.ReferenceType[_EntryPlanOriginals],
+    ],
+] = weakref.WeakKeyDictionary()
+
+
+def _complete_paper_entry_plan_metadata() -> _EntryPlanMetadata:
+    """Complete only the defining loaded PAPER plan module, never caller ports."""
+    namespace = vars(_module("trader.sys.service.paper_plans"))
+    kind = namespace.get("NativePaperPlans")
+    take = namespace.get("_take_native_paper_entry_stage")
+    check_stage = namespace.get("_check_native_paper_entry_stage")
+    if (
+        type(kind) is not type
+        or type(take) is not FunctionType
+        or type(check_stage) is not FunctionType
+        or take.__globals__ is not namespace
+        or check_stage.__globals__ is not namespace
+        or namespace.get("_NATIVE_PAPER_ENTRY_STAGE_METADATA") is not None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_PLAN_DEFINING_COMPLETION_REQUIRED")
+    metadata_type = _entry_plan_metadata_type()
+    originals_type = _entry_plan_originals_type()
+    metadata = metadata_type(
+        _surface(kind, ("__hash__", "__eq__")),
+        take,
+        check_stage,
+        originals_type(tuple((fn, fn.__code__, fn.__globals__) for fn in (take, check_stage))),
+    )
+    _ENTRY_PLAN_METADATA[metadata] = (
+        weakref.ref(metadata.surface),
+        weakref.ref(metadata.take),
+        weakref.ref(metadata.check_stage),
+        weakref.ref(metadata.originals),
+    )
+    return metadata
+
+
+@dataclass(frozen=True, slots=True)
+class _EntryPlanData:
+    repository: NativePaperRiskRepository
+    risk: object
+    runtime: object
+    engine: object
+    root: object
+    task: weakref.ReferenceType[asyncio.Task[object]]
+    record: DispatchRecord
+    origin: bytes
+    order: OrderRecord
+    approval_json: str
+    deadline_ns: int
+
+
+def _entry_plan_metadata() -> _EntryPlanMetadata:
+    value = vars(_module("trader.sys.service.paper_plans")).get(
+        "_NATIVE_PAPER_ENTRY_STAGE_METADATA"
+    )
+    if type(value) is not _EntryPlanMetadata:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_METADATA_REQUIRED")
+    _ENTRY_PLAN_METADATA_CHECK(value)
+    return value
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _EntryLoan:
+    capture: _Capture
+    metadata: _EntryPlanMetadata
+    stage: object
+    data: _EntryPlanData
+    deadline_ns: int
+    event: ReservationEvent
+
+
+_ENTRY_LOANS: weakref.WeakKeyDictionary[
+    _EntryLoan, tuple[_Capture, _EntryPlanMetadata, object, _EntryPlanData, int, ReservationEvent]
+] = weakref.WeakKeyDictionary()
+_ENTRY_CLAIMED: dict[int, weakref.ReferenceType[NativePaperPreparedEntry]] = {}
+_ENTRY_STAGE_CLAIMED: weakref.WeakSet[object] = weakref.WeakSet()
+
+
+def _claim_native_paper_entry(prepared: NativePaperPreparedEntry, stage: object) -> _EntryLoan:
+    capture = _prepared_capture(prepared)
+    capture.check(current=True)
+    identity = id(prepared)
+    previous = _ENTRY_CLAIMED.get(identity)
+    if previous is not None and previous() is prepared:
+        raise InvalidCommit("PAPER_ENTRY_PREPARATION_ALREADY_CLAIMED")
+    metadata = _entry_plan_metadata()
+    data_type = _entry_plan_data_type()
+    data = metadata.check_stage(stage, caller=True)
+    if (
+        type(data) is not data_type
+        or data.repository is not capture.repository
+        or data.risk is not capture.engine
+        or data.runtime is not capture.runtime
+        or data.root is not capture.root
+        or data.task() is not capture.task()
+        or capture.known.answer.approval is None
+        or data.approval_json != _entry_approval_json(capture.known)
+        or type(data.deadline_ns) is not int
+    ):
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PREPARATION_STAGE_REQUIRED")
+    if stage in _ENTRY_STAGE_CLAIMED:
+        raise InvalidCommit("PAPER_ENTRY_FINAL_STAGE_ALREADY_CLAIMED")
+
+    def forget(reference: weakref.ReferenceType[NativePaperPreparedEntry]) -> None:
+        if _ENTRY_CLAIMED.get(identity) is reference:
+            del _ENTRY_CLAIMED[identity]
+
+    _ENTRY_CLAIMED[identity] = weakref.ref(prepared, forget)
+    _ENTRY_STAGE_CLAIMED.add(stage)
+    spec = prepared.reservation_spec
+    approval = capture.known.answer.approval
+    if spec is None or data.record.client_id is None:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_RESERVATION_REQUIRED")
+    original = spec.original
+    event = ReservationEvent(
+        ReservationEventKind.DISPATCH,
+        content_hash({"dispatch": data.record.body(), "reservation": approval.reservation_id}),
+        OrderBinding(original.book, original.key, original.trade_ref, data.record.client_id),
+        None,
+        data.record.request_hash,
+    )
+    loan_type = _entry_loan_type()
+    loan = loan_type(capture, metadata, stage, data, min(capture.deadline, data.deadline_ns), event)
+    _ENTRY_LOANS[loan] = (capture, metadata, stage, data, loan.deadline_ns, event)
+    _check_native_paper_entry(loan, caller=True)
+    return loan
+
+
+def _entry_approval_json(known: DecisionReceipt) -> str:
+    approval = known.answer.approval
+    if approval is None:
+        raise InvalidCommit("PAPER_ENTRY_APPROVAL_REQUIRED")
+    return canonical_bytes(
+        loads_strict(TypeAdapter(ApprovedOrderIntent).dump_json(approval))
+    ).decode("ascii")
+
+
+def _check_native_paper_entry(loan: object, *, caller: bool, current: bool = True) -> _EntryLoan:
+    # Fixed defining class check precedes even weak-key hash/equality lookup;
+    # completed issuance still precedes every supplied field or callback.
+    loan_type = _entry_loan_type()
+    if type(loan) is not loan_type or loan not in _ENTRY_LOANS:
+        raise InvalidCommit("PAPER_ENTRY_UNISSUED_OR_RETIRED_LOAN")
+    original = _ENTRY_LOANS[loan]
+    if (
+        loan.capture is not original[0]
+        or loan.metadata is not original[1]
+        or loan.stage is not original[2]
+        or loan.data is not original[3]
+        or type(loan.deadline_ns) is not int
+        or loan.deadline_ns != original[4]
+        or loan.event is not original[5]
+    ):
+        raise InvalidCommit("PAPER_ENTRY_IMMUTABLE_LOAN_CAPTURE_CHANGED")
+    capture = loan.capture
+    _ENGINE_METADATA_CHECK(capture.engine_metadata, capture.engine)
+    capture.metadata.check()
+    raw = _runtime_storage(capture.metadata, capture.runtime)
+    _ENTRY_PLAN_METADATA_CHECK(loan.metadata)
+    data_type = _entry_plan_data_type()
+    data = loan.metadata.check_stage(loan.stage, caller=caller and current)
+    if type(data) is not data_type or type(loan.data) is not data_type:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_DATA_REQUIRED")
+    if data != loan.data:
+        raise InvalidCommit("PAPER_ENTRY_IMMUTABLE_PLAN_STAGE_CHANGED")
+    repository = capture.repository
+    if (
+        raw is not capture.storage
+        or any(raw.get(name, _ABSENT) is not value for name, value in capture.pins)
+        or capture.engine._repository is not repository
+        or repository._closed
+        or repository._store is not capture.backend
+        or repository._publisher is not capture.publisher
+        or repository._original_publisher is not capture.publisher
+        or repository._store._writer is not capture.writer
+        or repository._store._clock is not capture.clock
+        or repository._configuration is not capture.configuration
+        or repository._clock_controller is not capture.controller
+        or (current and repository._capture_root() is not capture.root)
+        or capture.clock.monotonic_ns() >= loan.deadline_ns
+        or _fingerprint(capture.known) != capture.fingerprint
+        or capture.known.request.intent != capture.intent
+        or capture.task() is None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CURRENT_LOAN_CUSTODY_CHANGED")
+    capture.metadata.started(capture.runtime)
+    if capture.metadata.store(capture.runtime) is not raw.get("_store"):
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_STORE_CHANGED")
+    if (
+        _configuration_association(capture.metadata, raw, repository, capture.runtime)
+        is not capture.configuration_owner
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CONFIGURATION_OWNER_CHANGED")
+    _PUBLISHER_SURFACE.check()
+    _PUBLISHER_CHECK(capture.publisher, repository)
+    if caller:
+        if asyncio.current_task() is not capture.task() or get_ident() != capture.thread:
+            raise InvalidCommit("PAPER_ENTRY_ORIGINAL_CALLER_REQUIRED")
+        if current:
+            capture.check(current=True)
+    return loan
+
+
+def _finish_native_paper_entry(loan: object) -> None:
+    # Called only after the original physical work is accounted and reaped.
+    loan_type = _entry_loan_type()
+    if type(loan) is not loan_type or loan not in _ENTRY_LOANS:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_RETIREMENT_LOAN_REQUIRED")
+    del _ENTRY_LOANS[loan]
+
+
+_ENTRY_PLAN_METADATA_CHECK = _EntryPlanMetadata.check
+
+_ENTRY_PLAN_METADATA_SURFACE = _surface(_EntryPlanMetadata, ("__hash__", "__eq__"))
+_ENTRY_LOAN_SURFACE = _surface(_EntryLoan, ("__hash__", "__eq__"))
+
+
+_ENTRY_PLAN_ORIGINALS_SURFACE = _surface(_EntryPlanOriginals)
+_ENTRY_PLAN_DATA_SURFACE = _surface(_EntryPlanData)
+
+
+def _entry_plan_originals_type() -> type[_EntryPlanOriginals]:
+    """Defining class binding and descriptors FIRST; never a stage/entry grant."""
+    _ENTRY_PLAN_ORIGINALS_SURFACE.check()
+    if _EntryPlanOriginals is not _ENTRY_PLAN_ORIGINALS_SURFACE.cls:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_FUNCTION_DATA_DEFINITION_REQUIRED")
+    return _EntryPlanOriginals
+
+
+def _entry_plan_data_type() -> type[_EntryPlanData]:
+    """Return only the original DATA class after its complete defining fence."""
+    _ENTRY_PLAN_DATA_SURFACE.check()
+    if _EntryPlanData is not _ENTRY_PLAN_DATA_SURFACE.cls:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_DATA_DEFINITION_REQUIRED")
+    return _EntryPlanData
+
+
+def _entry_plan_metadata_type() -> type[_EntryPlanMetadata]:
+    _ENTRY_PLAN_METADATA_SURFACE.check()
+    if _EntryPlanMetadata is not _ENTRY_PLAN_METADATA_SURFACE.cls:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_METADATA_DEFINITION_REQUIRED")
+    return _EntryPlanMetadata
+
+
+def _entry_loan_type() -> type[_EntryLoan]:
+    _ENTRY_LOAN_SURFACE.check()
+    if _EntryLoan is not _ENTRY_LOAN_SURFACE.cls:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_LOAN_DEFINITION_REQUIRED")
+    return _EntryLoan

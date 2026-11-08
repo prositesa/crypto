@@ -596,6 +596,8 @@ they stay where Claude Code keeps them and on claude.ai.
   answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
   starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
 
+- Parametrized refusal controls choose the operation outside pytest.raises, then put only the actual target call inside the block. Run the project Ruff check before freezing generated tests; a static preparation failure is preserved and never reaches native dispatch.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without
@@ -685,6 +687,10 @@ COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/relea
 Retained preparation metadata lesson (P5 PAPER): a defining-module completion must
 pin original storage descriptors, relevant field/callable slots and MRO before
 binding metadata methods. A mutable raw tuple or caller callback is not issuance.
+A later consumer snapshot cannot establish defining originals: authenticate the
+existing completed defining capsule before its fields/getters, and reuse its
+captured storage/functions. Exercise a replacement made BEFORE first import as
+well as one made afterward; restoring originals must retain truthful cleanup.
 Do not reject unrelated interpreter caches (for example __slotnames__) as product
 changes. Capture the registered original observation horizon once before awaiting
 admission; immutable retained DATA and current pre-effect root validation are
@@ -709,3 +715,31 @@ not establish successful module import; preserve actual collection failures.
 Check a field-held source declaration against its original defining module issued
 canonical ports BEFORE selecting or invoking any tuple callback. Exact tuple kind
 and the same Runtime/Store owner do not authenticate an injected declaration.
+
+
+Retained native ENTRY publication must bind the original prepared lease AND the
+once-only final plan stage to the same actual Task/owner/record. Capture the
+minimum of their original horizons and the original Engine handoff horizon once;
+a supplied number, serialized plan, decoded receipt or completed metadata capsule
+is never a physical commit. Reuse the original H1 transition/STEP, compare the
+current economic predecessor without refreshing valuation, and account the actual
+Store-issued FULL receipt independently of a canceled/expired observer. Retire
+only the same physically completed work; retain uncertain debt and never mint
+an operational actor from a structural DATA interface. Weak completion registry
+values must not strongly root their own keys through captured function globals.
+
+Original PRIMARY dispatch metadata may deliberately have trade_id=None while its
+H1 reservation/event retains an existing trade_ref. Validate record book/key/
+client/request/event hashes, and let the unchanged original H1 transition check
+trade_ref against the original reservation spec. Never invent record trade_id as
+an extra authority join or manufacture an approved ADD context to test that join.
+
+Nested metadata holders need their own defining class/binding fence before their
+owned construction, fields or equality. A parent's surface does not cover a
+nested holder. Pin inherited/absent hash/equality slots for new weak-key holders
+and check the fixed class before weak-registry lookup, then retain the separate
+issued-origin/identity checks before any supplied field or callback. Never let a
+class-binding replacement select a constructor merely because original class
+slots remained unchanged. Authenticate a prepared argument with its original
+closed capture FIRST; annotations and supplied methods/properties are not origin.
+Definition-only getter0/constructor0 tests do not prove an operational publication.

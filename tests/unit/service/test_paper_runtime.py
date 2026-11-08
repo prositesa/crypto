@@ -1907,7 +1907,7 @@ def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) 
     )
 
 
-def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.
+def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.
     """Local completed-call inclusive timing DATA; overhead cannot qualify performance."""
     monitor = sys.monitoring
     untouched_tools = tuple(monitor.get_tool(index) for index in range(6))
@@ -1930,7 +1930,10 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
     originals = tuple((label, owner, name, getattr(owner, name)) for label, owner, name in selected)
     codes: dict[CodeType, str] = {}
     rows: dict[tuple[int, CodeType], list[int]] = {}
-    starts: dict[tuple[int, CodeType], list[int]] = {}
+    starts: dict[tuple[int, CodeType], list[tuple[int, int]]] = {}
+    intervals: dict[int, list[int]] = {}  # thread/start/end/ambiguous/depth
+    active_interval: dict[int, int] = {}
+    interval_rows: dict[tuple[int, CodeType], list[int]] = {}
     threads: set[int] = set()
     overflow_unknown = False
     event_count = 0
@@ -1946,6 +1949,20 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
                 overflow_unknown = True
                 return
             threads.add(thread)
+            if codes[code] == "store_publish":
+                if thread in active_interval:
+                    interval = intervals[active_interval[thread]]
+                    interval[3] = 1
+                    interval[4] += 1
+                elif len(intervals) < 16:
+                    identifier = len(intervals) + 1
+                    intervals[identifier] = [thread, now, 0, 0, 1]
+                    active_interval[thread] = identifier
+                else:
+                    overflow_unknown = True
+            identifier = active_interval.get(thread, 0)
+            if identifier:
+                interval_rows.setdefault((identifier, code), [0, 0, 0, 0, 0])[0] += 1
             key = (thread, code)
             row = rows.setdefault(key, [0, 0, 0, 0, 0, 0])
             row[0] += 1
@@ -1954,7 +1971,7 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
                 overflow_unknown = True
                 row[5] += 1
             else:
-                stack.append(now)
+                stack.append((now, identifier))
 
     def returned(code: CodeType, _offset: int, _value: object) -> None:
         nonlocal overflow_unknown, event_count
@@ -1975,9 +1992,25 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
             if not stack:
                 row[4] += 1
                 return
-            elapsed = now - stack.pop()
+            begun, identifier = stack.pop()
+            elapsed = now - begun
             row[2] += elapsed
             row[3] = max(row[3], elapsed)
+            if identifier:
+                bucket = interval_rows[(identifier, code)]
+                bucket[1] += 1
+                if active_interval.get(thread) == identifier:
+                    bucket[2] += elapsed
+                    bucket[3] = max(bucket[3], elapsed)
+                else:
+                    intervals[identifier][3] = 1
+                    bucket[4] += 1
+            if codes[code] == "store_publish" and thread in active_interval:
+                interval = intervals[active_interval[thread]]
+                interval[4] -= 1
+                if interval[4] == 0:
+                    interval[2] = now
+                    del active_interval[thread]
 
     monitor.use_tool_id(tool, "paper-local-phase-diagnostic")
     try:
@@ -2008,6 +2041,9 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
         monitor.free_tool_id(tool)
         assert tuple(monitor.get_tool(index) for index in range(6)) == untouched_tools
         assert all(getattr(owner, name) is original for _label, owner, name, original in originals)
+        for (identifier, _code), row in interval_rows.items():
+            if row[0] != row[1] or row[4]:
+                intervals[identifier][3] = 1
         sys.stdout.write(
             "PAPER_LOCAL_MONITORING_DIAGNOSTIC "
             + json.dumps(
@@ -2021,6 +2057,37 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
                     "event_count": event_count,
                     "own_tool_cleanup": True,
                     "original_method_identities": True,
+                    "publication_intervals": [
+                        {
+                            "id": identifier,
+                            "thread": interval[0],
+                            "classification": "COMPLETED_SAME_THREAD"
+                            if interval[2] and not interval[3] and not overflow_unknown
+                            else "UNKNOWN",
+                            "elapsed_ns": interval[2] - interval[1] if interval[2] else None,
+                            "ambiguous_or_recursive": bool(interval[3]),
+                            "open_depth_unknown": interval[4],
+                        }
+                        for identifier, interval in intervals.items()
+                    ],
+                    "publication_buckets": [
+                        {
+                            "interval": identifier,
+                            "label": codes[code],
+                            "classification": "COMPLETED_SAME_THREAD"
+                            if intervals[identifier][2]
+                            and not intervals[identifier][3]
+                            and not overflow_unknown
+                            else "UNKNOWN",
+                            "starts": row[0],
+                            "returns": row[1],
+                            "completed_inclusive_ns": row[2],
+                            "completed_max_ns": row[3],
+                            "boundary_mismatch_unknown": row[4],
+                            "unreturned_start_unknown": row[0] - row[1],
+                        }
+                        for (identifier, code), row in interval_rows.items()
+                    ],
                     "rows": [
                         {
                             "label": codes[code],

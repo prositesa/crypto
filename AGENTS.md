@@ -488,6 +488,31 @@ they stay where Claude Code keeps them and on claude.ai.
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
+  frequently called assertion helper, collect its exceptions only and retain the trace callback so
+  later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
+  guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
+  that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  (61) When durable admission requires the HUMAN record to be the current journal tip, validate
+  and retain its INTENT before local cleanup can append state. Retire previous operations before
+  registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+  exact HUMAN/INTENT lineage and UNKNOWN handling on real cleanup failure; never relax the tip
+  check or infer physical completion from publication.
+  (62) When a real producer adds an audited action, integrate its consumer with the complete original
+  causal protocol, not an action-name allowlist. Trace the actual closed payloads, predecessor and
+  immutable fields, genuine Writer/audit owner, physical rows and conditional outboxes. Qualify multiple
+  fresh fills, a zero-new-fill nonterminal update and terminal outcomes with the original producer;
+  preserve existing action calls and reject missing or donated context before granting authority.
+  Media-fault fixtures first prove the original append-only trigger refuses the mutation; use the
+  existing test-only corruption pattern and restore its exact captured definition before observing
+  the consumer. A trigger/setup refusal is not evidence that the intended consumer rejected damage.
+  Read the original producer's value codec before comparing payloads: object-only wrappers reject
+  scalar quantities and effect lists. Serialize each actual dataclass effect through its original
+  closed field expression; preserving an object wrapper or traversing an unsupported dataclass is
+  not a valid shape correction.
+  Derive stored enum labels from the original enum's value in assertions and bound SQL predicates;
+  a display/member name can differ from its persisted value and make a healthy assertion fail or a
+  corruption fixture select zero rows. Qualify every such new predicate before native execution.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

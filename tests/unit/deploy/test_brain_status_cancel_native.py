@@ -45,10 +45,10 @@ from trader_domain.clock import SystemClock  # noqa: E402
 _PINS = {
     "brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
     "brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
-    "brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
-    "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "brain_root_policy.py": "93a922b521d40605a028252a652a112d410395c33259ed2b74db7669924afccf",
+    "brain_clock_probe.py": "dd6ac964a05d62c94a652d9d03198f9006d46ce084c0ae7e6ff5ecc07343135c",
     "brain_startup_coordinator.py": (
-        "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+        "da056c68c2f186d8c888fab32c23884ad07d55d23add71ecda293275d44b3da1"
     ),
 }
 _IMAGE = Path("/usr/local/lib/trader-vps")

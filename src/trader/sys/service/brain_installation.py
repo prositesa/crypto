@@ -705,7 +705,7 @@ def _clock_feature_domain(
 
 
 def _clock_proc_identities(
-    infos: tuple[os.stat_result, os.stat_result, os.stat_result],
+    infos: tuple[os.stat_result, ...],
 ) -> tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]]:
     # proc-root nlink is its fixed entries plus the KERNEL-WIDE process count: any
     # process birth or exit on this kernel (any container) changes it. Its stable

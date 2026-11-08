@@ -2081,9 +2081,8 @@ def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(
 
                     await asyncio.to_thread(foreign_append)
                     release.set()
-                    with pytest.raises(
-                        AuditIntegrityError, match="PAPER_CONFIGURATION_RELOAD_UNSUPPORTED"
-                    ) as caught:
+                    # Original outbox identity verification refuses before CFG decoding.
+                    with pytest.raises(AuditIntegrityError, match="OUTBOX_ID_CHANGED") as caught:
                         await activation
                     failure = caught.value
                     assert len(after) == 1

@@ -9,6 +9,11 @@ The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with
 "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
 content hash and mode after unpacking; directory ownership and installation checks remain with
 the privileged installer.
+
+The separately named ``installed_tree_*`` candidate follows IMAGE's ``brain.cli.tree.v1``
+contract for the intended read-only installation: bin/0755 and bin/agy0555. It is not an
+observation of actual root ownership or an accepted runtime pin. The installer and original
+IMAGE policy must measure the real installed tree before any activation.
 """
 
 import argparse
@@ -29,6 +34,7 @@ from scripts.qualify_agy_artifact import MAX_ARCHIVE_BYTES, QualificationError, 
 
 BUNDLE_FORMAT: Final = "trader.cli-bundle.v1"
 TREE_FORMAT: Final = "trader.cli-tree.v1"
+INSTALLED_TREE_FORMAT: Final = "brain.cli.tree.v1"
 ARTIFACT_MEMBER: Final = "artifact/cli_linux_arm64.tar.gz"
 MANIFEST_MEMBER: Final = "manifest.json"
 QUALIFIED_STATUS: Final = "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
@@ -101,6 +107,26 @@ def tree_sha256(inventory: object) -> str:
     return hashlib.sha256(_canonical({"format": TREE_FORMAT, "files": files})).hexdigest()
 
 
+def _installed_inventory(inventory: object) -> list[list[object]]:
+    files = _inventory(inventory)
+    if len(files) != 1 or files[0]["path"] != "bin/agy" or files[0]["mode"] != "0755":
+        raise QualificationError("INSTALLED_TREE_LAYOUT")
+    file = files[0]
+    return [
+        ["bin", "dir", 0o755, 0, None],
+        ["bin/agy", "file", 0o555, file["bytes"], file["sha256"]],
+    ]
+
+
+def installed_tree_sha256(inventory: object) -> str:
+    """Derive a candidate for IMAGE's original hash; actual installation stays unqualified."""
+    rows = _installed_inventory(inventory)
+    content = json.dumps(
+        [INSTALLED_TREE_FORMAT, rows], ensure_ascii=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+    return hashlib.sha256(content).hexdigest()
+
+
 def _text(report: dict[str, object], name: str) -> str:
     value = report.get(name)
     if type(value) is not str:
@@ -142,6 +168,9 @@ def _manifest(report: dict[str, object]) -> dict[str, object]:
         "tree_format": TREE_FORMAT,
         "tree_inventory": inventory,
         "tree_sha256": tree_sha256(inventory),
+        "installed_tree_format": INSTALLED_TREE_FORMAT,
+        "installed_tree_inventory": _installed_inventory(inventory),
+        "installed_tree_sha256": installed_tree_sha256(inventory),
         "qualification": QUALIFIED_STATUS,
         "executed": False,
         "installed": False,
@@ -206,6 +235,7 @@ def build_bundle(manifest: Path, artifact: Path, output: Path) -> dict[str, obje
         "bundle_bytes": len(bundle),
         "bundle_sha256": hashlib.sha256(bundle).hexdigest(),
         "tree_sha256": bundle_manifest["tree_sha256"],
+        "installed_tree_sha256": bundle_manifest["installed_tree_sha256"],
         "executed": False,
         "installed": False,
     }

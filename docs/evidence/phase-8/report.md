@@ -201,3 +201,31 @@ qualifier/test bytes. HANDOFF uses the current main state plus this review; all 
 conflict sides are retained in canonical cache, and Kimi's user-decision section is preserved.
 Current pregate/affected native checks, integrated train/full gates, verified merge and all
 runtime/installation/activation/B12/release/phase-exit requirements remain OPEN.
+
+
+### Current consumed IMAGE tree contract and builder delta
+
+Source-contract measurement found an actual producer/consumer difference: protected IMAGE
+`ff528ede3c033f7fc7953ddf6813228613dc63f1:deploy/router/brain_root_policy.py::tree_sha256`
+(module SHA2564c8e9922) uses compact ASCII JSON `["brain.cli.tree.v1", rows]`, NO LF,
+with directory rows and integer immutable modes. The logical artifact inventory above uses
+`trader.cli-tree.v1`, mode0755 and JSON+LF; it cannot be copied into the runtime tree pin.
+
+The builder now preserves that original logical digest and adds separately named
+`installed_tree_format`, `installed_tree_inventory` and `installed_tree_sha256` CANDIDATE
+fields for exactly the original qualifier's single `bin/agy` layout: bin0755, agy0555.
+Other layouts refuse; no generic guessed installation is accepted. Actual root ownership,
+filesystem measurement, trusted pin publication and activation remain unqualified.
+The result still says installed=false and executed=false.
+
+Source SHA256f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c;
+test SHA256e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827.
+Ruff/format/strictmypy2 pass. New4 plus actually affected original reproducibility1:
+HOST Windows5PASS0.73s, raw3dd5fe1cbcd96302aa2ec85d0885693195b6ce4dfd623dbeb664ddf779f37ee2,
+with source hashes held. This is not Linux/ARM acceptance.
+Original eight product function bodies and every original test/helper body are preserved.
+The same integrated source review is supplemented by CLOSED0 delta review
+`installed-tree/CODEX_DELTA_REVIEW.json`, SHA256bc09a6dcc1c705609022dec48b75bbf0e6af590b9b2c6a8a6dbf3a5620f6a76c.
+Original f21b bundles remain historical; new metadata intentionally changes packed bytes.
+Current pregate, affected native2paths, original E01 source-identity debt and full phase gates
+remain OPEN; no old result is retroactively upgraded.

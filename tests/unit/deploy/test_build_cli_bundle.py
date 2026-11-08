@@ -14,9 +14,11 @@ import pytest
 from scripts.deploy.build_cli_bundle import (
     ARTIFACT_MEMBER,
     BUNDLE_FORMAT,
+    INSTALLED_TREE_FORMAT,
     MANIFEST_MEMBER,
     TREE_FORMAT,
     build_bundle,
+    installed_tree_sha256,
     main,
     tree_sha256,
 )
@@ -162,3 +164,45 @@ def test_an_existing_output_is_never_overwritten(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         build_bundle(manifest, artifact, output)
     assert output.read_bytes() == b"keep"
+
+
+def test_bundle_has_a_separate_original_image_installation_candidate(tmp_path: Path) -> None:
+    manifest, artifact = _input(tmp_path)
+    output = tmp_path / "candidate.tar.gz"
+    report = build_bundle(manifest, artifact, output)
+    metadata, bundled = _read_bundle(output)
+    assert metadata["installed_tree_format"] == INSTALLED_TREE_FORMAT == "brain.cli.tree.v1"
+    assert metadata["installed_tree_inventory"] == [
+        ["bin", "dir", 493, 0, None],
+        [
+            "bin/agy",
+            "file",
+            365,
+            64,
+            "921fd062ebe283675d4563a782931a7af3b08b48261e9a8c1ff6a0192e4ecbeb",
+        ],
+    ]
+    # Golden of the consumed IMAGE algorithm: sorted rows, integer modes, NO trailing LF.
+    expected = "8f4d752c7d481d7ffb413a4fa89cbeadb51cdaaa64b29d71dfb12afc6a91fbb6"
+    assert metadata["installed_tree_sha256"] == report["installed_tree_sha256"] == expected
+    assert installed_tree_sha256(metadata["tree_inventory"]) == expected
+    assert metadata["tree_sha256"] != expected
+    assert metadata["tree_format"] == "trader.cli-tree.v1"
+    assert metadata["installed"] is False
+    assert metadata["executed"] is False
+    assert bundled == artifact.read_bytes()
+
+
+@pytest.mark.parametrize("change", ["path", "mode", "additional_file"])
+def test_installation_candidate_refuses_a_layout_not_produced_by_qualify(change: str) -> None:
+    rows: list[dict[str, object]] = [
+        {"path": "bin/agy", "bytes": 64, "mode": "0755", "sha256": "a" * 64}
+    ]
+    if change == "path":
+        rows[0]["path"] = "bin/other"
+    elif change == "mode":
+        rows[0]["mode"] = "0644"
+    else:
+        rows.append({**rows[0], "path": "bin/extra"})
+    with pytest.raises(QualificationError, match="INSTALLED_TREE_LAYOUT"):
+        installed_tree_sha256(rows)

@@ -1,0 +1,156 @@
+{
+  "summary": "Independent three-lens review of the control-note decode-once fix (equivalence, forgery, tests)",
+  "agentCount": 4,
+  "logs": [
+    "2 finding(s) reported across 3 lenses"
+  ],
+  "result": {
+    "reviews": [
+      {
+        "verdict": "NO_DEFECT",
+        "findings": [],
+        "checked": "Lens: exact equivalence of the new decode (6db9c5a97, src/trader/sys/service/control_fallback_codec.py in C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1) with the frozen original. First I confirmed that the frozen copy `_original_decode` in tests/unit/service/test_control_fallback_decode_once.py matches the base decode at 518926fcf line for line.\n\nProof:\n(1) `_stored(line)`, the key-set check, the splitlines loop, the head checks, the padding count and the final seq/head/previous_head checks are all unchanged and run in the same order. So every exception they raise is identical, including the existing CanonicalJsonError(\"text holds a lone surrogate: it is not Unicode\"). That error escapes `_stored` because its `canonical_bytes` call sits outside the try block. It happens in both versions, on the head or on any row, and only after the earlier rows have passed.\n(2) Once `_stored` and the key check pass, the original's later calls cannot raise anything other than SinkFailureError. `canonical_sha256(body)` works on the same values at the same depth. `canonical_bytes(dict(payload))` puts the payload at depth 0, one level shallower than inside the row. Every object comes from `object_pairs_hook=_unique_keys`, so it is a plain dict with str keys, and any lone surrogate would already have raised in `_stored`. The new code likewise cannot raise anything else: `.encode('ascii')` only runs on an action from the closed set, a token actor (an ASCII-only regex, no IGNORECASE) and hex digests, and `%d` only runs on an exact int equal to index. Every refusal on both sides is SinkFailureError('CONTROL_FALLBACK_CHAIN'), so the order of the checks cannot change the exception.\n(3) The accept/refuse decisions are identical. The six keys sort as action < actor < hash < payload < previous < seq. `json.dumps` writes the closed scalars with no escapes. With indent=None and sort_keys, a nested object is encoded the same way as at top level. So line == lead + '\"hash\":\"D\",\"payload\":' + P + tail + '\\n', where P == canonical_bytes(payload). That makes raw == P and lead + '\"payload\":' + raw + tail == canonical_bytes(body); the tail uses the expected previous and index, which have already been checked equal to the row's values. The new `_DIGEST` and `type is dict` checks are implied by the original's hash equality and by the object hook. The startswith/tail/end checks always pass for such a line, so they add no refusal. The returned payload is the same object, row['payload'], and the chaining of previous is the same.\n\nEmpirical runs, comparing (status, result) or (exception type, message), with zero mismatches:\n- A random fuzz of 3 seeds x 4000 iterations, about 50k comparisons and about 4300 accepted journals. Payloads carried adversarial strings and keys: '\"payload\":', ',\"previous\":\"...\",\"seq\":1}', '\"seq\":', escaped quotes, backslashes, \\u0000, \\u2028, non-BMP characters, DEL, nested payload/previous/seq/hash keys, live_authorized variants, at_utc_ns as bool/negative/str/None/2**63/10**40, padding near 4096. It also mutated row lines (bit flips, \\r, \\r\\n, \\x0b, \\x0c, \\x1c, \\x85, '\\\\ud800', '\\\\u0041', inserted boundary tokens) and anchors.\n- Targeted cases: row text depth 30, 31 and 32 accepted, and a hand-made 33-deep variant refused by both; lone surrogates in a payload value, a payload key, the actor, the action and the head (CanonicalJsonError in both); a refused row followed by a surrogate row (SinkFailureError in both); payload size 4096 accepted and 4097 refused, including the \\u00e9 escape cost; `\"live_authorized\"` as a key or bare string value refused, but as an escaped-quote string accepted, in both; ints at the int-str limit of 4300 and 4301 digits; line endings \\r, \\r\\n, none and \\n\\n; a leading empty line; previous_head equal and different; actor 96 and 97 characters and non-ASCII; a hash in upper case, with non-hex characters, with a leading space or with a trailing newline.\n- An exhaustive local neighbourhood: every single-byte insertion, substitution (all 256 values) and deletion at every position of a two-row journal whose payload holds the slice-boundary substrings. That is 264,451 cases, and the only accepted ones are the 515 identity substitutions.\n\nNo defect was introduced by the change. Outside this lens, and identical on the base: a stored row or head containing a lone-surrogate escape makes decode raise CanonicalJsonError (a ValueError), not the SinkFailureError('CONTROL_FALLBACK_CHAIN') that the module docstring promises. The scripts are in C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/eq/ (fuzz.py, targeted.py, exhaust.py)."
+      },
+      {
+        "checked": "FORGERY / SOUNDNESS lens on commit 6db9c5a97 (src/trader/sys/service/control_fallback_codec.py: _stored_note, and the loop in decode), in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1. Result: no forged log is accepted by the new decode and refused by the original, and none comes back with different rows.\n\nWhy the two decodes agree:\n- `_stored` has not changed. It still proves `line == canonical_bytes(row) + b\"\\n\"` and `set(row) == _ROW_KEYS`.\n- Canonical key order is action < actor < hash < payload < previous < seq.\n- `_stored_note` then checks every scalar field: seq is an exact int equal to the index; previous equals the expected digest; action is in `_ACTIONS`; actor matches `_TOKEN` (ASCII only); hash fully matches `[0-9a-f]{64}`. Each of these is written by json.dumps as itself, with no escapes. So `lead`, `opening` and `tail` are byte-exact pieces of the verified canonical line.\n- The slice `raw` is therefore exactly `json.dumps` of the payload nested in the row. That equals `canonical_bytes(payload)`: the row already serialised, and depth 0 is looser than depth 1.\n- `lead + \"payload\": + raw + tail` is exactly `canonical_bytes(body without hash)`. So the sha256 comparison is the same as `canonical_sha256(body) == row[\"hash\"]`. Any non-lowercase or non-64-hex hash fails in both versions.\n- The 4096-byte size check and the `\"live_authorized\"` substring check run on the same bytes as before.\n- `at_utc_ns` is still read from the parsed dict (exact int, >= 0); it is not taken from a slice.\n- The returned payload is the same parsed object.\n- The only exception either decode can raise on a row is `SinkFailureError(\"CONTROL_FALLBACK_CHAIN\")`; the new one cannot raise a different one.\n- None of the owner's required checks was dropped: every byte read, the zero-tail count, the head checks, seq, the previous link, sha256, and the closed-note limits all remain. The I/O, the five fsyncs and the deadline live in other files this diff does not touch.\n\nRun locally with the venv python, `-I`, and `src` put first on the import path (confirmed that `codec.__file__` is the worktree's copy):\n1. The existing test file passes: 61 tests.\n2. A differential fuzz of 30,000 structured journals, 1 to 4 rows each, compared against the frozen `_original_decode` from the test file. It varied: random nested payloads with tricky keys and strings; at_utc_ns as int, bool, str, negative or missing; payloads near the 4096-byte limit; bad actions, actors, seq and previous; hashes in upper case or wrong length; hashes over related body texts (an added space, the first byte dropped, a separator changed); extra keys. Random byte mutations were added on top. 0 differences (3,438 accepted, 26,562 refused).\n3. Targeted forgery attempts, all giving the same result in both:\n   - escaped keys (`\\u0061t_utc_ns`, `\\u006cive_authorized`) and escaped actions (`control\\u002estop_live`);\n   - `\"live_authorized\"` as a value, and `\\\"live_authorized\\\"` inside a string;\n   - payloads of exactly 4096 and 4097 bytes;\n   - at_utc_ns of -0, as a float, with an exponent, true, a 4000-digit int, a 4301-digit int;\n   - duplicate or unsorted keys, a space after the colon, raw UTF-8, `\\/`, `\\u0000`;\n   - nesting depth 30 and 31 inside the payload;\n   - seq written as 01, 1.0, true or \"1\";\n   - line endings `\\r` and `\\r\\n`, a missing newline, an extra blank line.\n4. An exhaustive differential on a 3-row journal of 964 bytes whose payload holds a fake `\",\"previous\":\"…\",\"seq\":2}` text and a nested `hash` key. Every byte position was tried with all 255 other values, plus one-byte deletions and insertions of space, newline, quote, 0 and `}`. 0 differences and 0 accepted mutants.\n\nOutside the diff, not reported as a finding: a stored row holding a lone surrogate escape (for example `\"\\ud800\"`) makes both the old and the new decode raise CanonicalJsonError from `canonical_bytes` inside `_stored`, instead of SinkFailureError. It still refuses (fail-closed), the behaviour is identical before and after this change, and the caller in control_fallback_files.py catches ValueError.\n\nThis lens only covers whether the faster decode is still as strict. It does not measure whether the change brings the decode inside the 500 ms deadline on the router.",
+        "findings": [],
+        "verdict": "NO_DEFECT"
+      },
+      {
+        "verdict": "DEFECTS",
+        "findings": [
+          {
+            "severity": "MAJOR",
+            "title": "No test covers a non-canonical row whose hash matches its own bytes. The only check that catches it is the call-count test.",
+            "evidence": "In the new _stored_note, the hash, the 4096-byte limit and the b'\"live_authorized\"' scan all run on raw = a slice of the stored line. They are sound only because _stored(line) proves the line is canonical. The function's own docstring says so. The bytes outside the payload are also checked by the new opening/tail comparison. Inside the payload slice, the canonical comparison is the only guard. I built a mutant that keeps the head's _stored but parses each row with loads_strict and no canonical comparison. Result: 109 of the 110 tests in test_control_fallback_decode_once.py + test_control_fallback_codec.py pass. Only test_decode_serialises_each_stored_row_once fails, because its count drops from 65 to 1. All 33 refused parity specs, the bit-flip sweep and every codec damage case still pass. The existing row-noncanonical case puts its whitespace in the tail (\"seq\": ), and the new tail comparison refuses that too, so the case no longer isolates the canonical check. The base was different: its hash was canonical_sha256(body) and _closed_note re-serialised the payload, so the row canonical check was extra safety. Now it is the only guard. The next speed-up step would remove exactly this one remaining per-row serialisation, and whoever does it would naturally change the count test's expected value too. All checks would then pass while decode accepts the row below.",
+            "failing_input": "Write one row of exactly these bytes (BS = one backslash):\nlead = b'{\"action\":\"control.stop_live\",\"actor\":\"HUMAN\",'\nraw = b'{\"at_utc_ns\":1,\"live' + BS + b'u005fauthorized\":true}'\ntail = b',\"previous\":\"' + b'0'*64 + b'\",\"seq\":1}'\ndigest = sha256(lead + b'\"payload\":' + raw + tail).hexdigest()\nline = lead + b'\"hash\":\"' + digest + b'\",\"payload\":' + raw + tail + b'\\n'\nSet the head with seq=1, head=digest, end=len(line), then zero padding. The reference and the fixed decode both refuse with SinkFailureError(CONTROL_FALLBACK_CHAIN). The mutant returns ok, and the row's payload is {'at_utc_ns': 1, 'live_authorized': True}. A second input, payload b'{\"at_utc_ns\": 1}' with its own matching digest, is also accepted only by the mutant.",
+            "fix": "Add a parity test with these two rows (escaped live_authorized key, and whitespace inside the payload), each with a digest computed over its own bytes. Assert that _original_decode and decode both refuse. Build the head (and any following row's previous) from the forged digest. Do not use a {\"raw\": ...} entry in the current _journal: its builder links the next row and the head to the default canonical hash, not the forged one. I checked that [{}, {\"raw\": line}, {}] and [{}, {\"raw\": line}] are both refused by the mutant at that link, so they would not catch it."
+          },
+          {
+            "severity": "MINOR",
+            "title": "The existing codec tests claim each damage case trips exactly one check; that is no longer true for previous, bool-seq and noncanonical",
+            "evidence": "The docstring of tests/unit/service/test_control_fallback_codec.py says: each case 'breaks exactly ONE check of decode', so deleting that check makes the case fail. After 6db9c5a97, three things also refuse those cases: the new tail comparison (line[end:] == tail + b'\\n', with tail built from the expected previous and the int seq), the hash rebuilt from the expected previous and seq, and _DIGEST. I tested mutants, each removing one check from _stored_note: removing `row[\"previous\"] != previous`, removing `type(seq) is not int` (even together with the tail comparison), removing the _DIGEST check, or removing the tail comparison. All of them pass all 110 tests. With the current code these are equivalent mutants, so the code behaves the same either way. But the claimed one-check-per-case link no longer holds for the 'previous', 'row-bool-seq' and 'row-noncanonical' cases, and the new tail and _DIGEST checks cannot be tested through decode at all. Similarly, the parity spec {\"body\": {\"seq\": True}} sits at row 2, where True != 2, so `seq != index` decides it, not the bool guard.",
+            "failing_input": "Delete `or row[\"previous\"] != previous` from _stored_note: 110/110 still pass. Or replace `type(seq) is not int\\n        or seq != index` with `seq != index`: 110/110 still pass.",
+            "fix": "Correct the codec test docstring to say these cases now trip several checks at once, so it no longer claims one check per case. If the tail guard should be tested as its own safety net, add a direct unit test that calls _stored_note with a line/row pair that breaks the canonical invariant. Move the bool-seq parity spec to row 1, where True == 1."
+          }
+        ],
+        "checked": "Worktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1. Read-only throughout; scratch work only in the session scratchpad. No Docker, ssh, router, linux_gate.py or sync_state.py.\n\n(1) Verbatim copy: I compared _original_decode, _o_stored, _o_closed_note and the _O_* constants with `git show 518926fcf:src/trader/sys/service/control_fallback_codec.py` by AST, ignoring annotations, docstrings and comments. They are identical (_FORMAT, _ZERO and _ACTIONS too).\n\n(2) Witness test: I loaded the base codec into sys.modules and ran tests/unit/service/test_control_fallback_decode_once.py. Exactly that test fails, with {'bytes': 129, 'sha': 64} vs {'bytes': 65, 'sha': 0}, the stated reason. The other 60 tests pass on the base. On the fix, decode_once + test_control_fallback_codec.py give 110/110 passed in about 2 s. The bit-flip test is the slowest at 1.46 s on x86. The tests are deterministic and do not depend on time or the environment.\n\n(3) The code is equivalent: 90,000 randomised journals (3 seeds) compared through _outcome against the frozen reference gave no mismatch. They covered bad actions, actors, seq, previous and hash, extra keys, payloads near 4096 bytes, live_authorized, bad at_utc_ns, tail-like and escape-heavy strings, and random byte edits. A one-change mutation sweep of _stored_note, run against decode_once alone, killed the mutants for: size check, live scan, at type, at sign, sha check, seq equality, action set, fullmatch→match, and payload type. The only one decode_once alone misses, size limit +1 (no 4097 case there), is caught by test_control_fallback_codec.py::test_note_payload_bound_is_4096_canonical_bytes_for_new_and_stored_notes. So I did not report it.\n\n(4) encode_note, check_payload and _closed_note are unchanged (the diff only adds the hashlib import, _DIGEST and _stored_note, and edits the decode loop). Nothing was removed; canonical_sha256 is still used by encode_note. The importers (control_fallback.py, control_fallback_files.py, safety_boot.py, tests) use only decode, initial and encode_note. test_control_fallback_files.py cannot be collected on Windows (fcntl), so I did not run it.\n\n(5) Context for the user's question «لو زدنا الوقت تنحل؟» (\"if we increase the time, is it solved?\"). Local x86 only; this is not router evidence. A full 16 MiB-capacity decode took 53→37 ms for 1k rows, 524→337 ms for 10k rows, and 2005→1453 ms for 40k rows (base→fix). About 35% less, but the time still grows in step with the number of rows. Neither this fix nor a longer deadline removes that growth. The router timing must be measured on trader-test."
+      }
+    ],
+    "verified": {
+      "results": [
+        {
+          "title": "No test covers a non-canonical row whose hash matches its own bytes. The only check that catches it is the call-count test.",
+          "confirmed": true,
+          "reproduction": "I reproduced this myself in worktree c85-decode1 at 6db9c5a97, with src prepended, no bytecode and no pytest cache. The worktree stayed clean.\n\n(1) Script C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\f1_repro.py builds the reported row: lead/raw/tail, a digest computed over its own bytes, then head seq=1, head=digest, end=len(line), zero padding to 16384. The row's bytes are not canonical (canonical_bytes(loads_strict(line))+b'\\n' != line).\n- Escaped key, payload b'{\"at_utc_ns\":1,\"live\\\\u005fauthorized\":true}': _original_decode refuses with SinkFailureError CONTROL_FALLBACK_CHAIN, and the head decode refuses the same way. The mutant returns ok with payload {'at_utc_ns': 1, 'live_authorized': True}. The mutant is decode with `row = _stored(line)` replaced by loads_strict plus a dict check that maps errors to SinkFailureError, with no canonical comparison.\n- Whitespace payload b'{\"at_utc_ns\": 1}' with its own digest: the reference and the head both refuse. The mutant returns ok.\n\n(2) Runner run_mut.py plus plugin mutplug.py (same scratchpad) rebind codec.decode inside the module before collection. I ran test_control_fallback_decode_once.py and test_control_fallback_codec.py. Unmutated: 110 passed. Mutant: 1 failed, 109 passed. The one failure is test_decode_serialises_each_stored_row_once (counts {'bytes': 1} instead of 65). Every parity spec, the bit-flip sweep, the forged-hash test and the codec damage cases (row-noncanonical included) still pass. So inside the payload slice, the row canonical comparison is guarded only by the call-count test.\n\n(3) I also checked the advice in the fix (f1_rawspec.py). A forged row given as {'raw': line} in _journal, as [{}, raw, {}] and as [{}, raw], is still refused by the mutant, because the builder links the next row and the head to the default canonical hash. A killing test must therefore build the head and the links from the forged digest, as stated."
+        },
+        {
+          "title": "The existing codec tests claim each damage case trips exactly one check; that is no longer true for previous, bool-seq and noncanonical",
+          "confirmed": true,
+          "reproduction": "I confirmed the surviving mutants with the same runner and plugin. Each mutant below removes one check from _stored_note through an exact text edit (replaced exactly once), then the two test files run:\n- no_previous (deletes `or row[\"previous\"] != previous`): 110 passed\n- no_bool_seq (`type(seq) is not int or seq != index` becomes `seq != index`): 110 passed\n- no_bool_seq plus the tail comparison removed: 110 passed\n- no_tail (deletes `and line[end:] == tail + b\"\\n\"`): 110 passed\n- no_digest (deletes `or _DIGEST.fullmatch(digest) is None`): 110 passed\nThe 'previous', 'row-bool-seq' and 'row-noncanonical' damage cases are refused under every one of these mutants (f2_check.py). So the codec test docstring's 'breaks exactly ONE check of decode' is now false for these cases, and so is the row-bool-seq comment 'only the native int type check refuses'. They held on base 518926fcf. The parity spec {'body': {'seq': True}} sits at row 2, where True != 2, so `seq != index` decides it.\n\nCorrection, one claim is wrong: the _DIGEST mutant is NOT equivalent, and _DIGEST CAN be tested through decode. Probe (f2_check.py): a row whose stored hash is the non-ASCII string '\\u00e9'*64 (canonical bytes, escaped). The reference and the head both refuse with SinkFailureError CONTROL_FALLBACK_CHAIN. no_digest raises UnicodeEncodeError from digest.encode('ascii') instead, which breaks the module's documented refusal family. No current test has such a row, so this concrete input is a second missing check. The no_previous, no_bool_seq and no_tail mutants are equivalent: given _stored's canonical proof, the tail comparison and the rebuilt hash refuse the same inputs.\n\nNote on the proposed fix: moving the bool-seq parity spec to row 1 would make the reference's bool guard decisive. It still would not kill no_bool_seq in the head, because the tail (`\"seq\":1}` against `\"seq\":true}`) and the rebuilt hash still refuse. Scripts are in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\ (run_mut.py, mutplug.py, f2_check.py)."
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:equivalence",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a5a9c3e4040f4f6b8",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794148677332,
+      "queuedAt": 1794148677303,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "NO_DEFECT",
+      "promptPreview": "Repository worktree (read-only for you): C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1, branch\nclaude/p5-stop-decode-once. Base 518926fcf (Root's PR158 head). Commits: 2849b6434 + 218e922e0 add\ntests/unit/service/test_control_fallback_decode_once.py (RED on the base: decode made 129 canonical_bytes + 64\ncanonical_sha256 calls for 64 rows); 6db9c5a97 changes src/trader/sys/service/control_fal…",
+      "promptFramed": true,
+      "lastProgressAt": 1794149037457,
+      "tokens": 129286,
+      "toolCalls": 18,
+      "durationMs": 360123,
+      "resultPreview": "{\"verdict\":\"NO_DEFECT\",\"findings\":[],\"checked\":\"Lens: exact equivalence of the new decode (6db9c5a97, src/trader/sys/service/control_fallback_codec.py in C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1) with the frozen original. First I confirmed that the frozen copy `_original_decode` in tests/unit/service/test_control_fallback_decode_once.py matches the base decode at 518926fcf line for line…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:forgery",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a44aacf6b52ba8fc6",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794148677333,
+      "queuedAt": 1794148677303,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "FORGERY / SOUNDNESS lens on commit 6db9c5a97 (src/trader/sy…",
+      "promptPreview": "Repository worktree (read-only for you): C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1, branch\nclaude/p5-stop-decode-once. Base 518926fcf (Root's PR158 head). Commits: 2849b6434 + 218e922e0 add\ntests/unit/service/test_control_fallback_decode_once.py (RED on the base: decode made 129 canonical_bytes + 64\ncanonical_sha256 calls for 64 rows); 6db9c5a97 changes src/trader/sys/service/control_fal…",
+      "promptFramed": true,
+      "lastProgressAt": 1794148919222,
+      "tokens": 110082,
+      "toolCalls": 12,
+      "durationMs": 236888,
+      "resultPreview": "{\"checked\":\"FORGERY / SOUNDNESS lens on commit 6db9c5a97 (src/trader/sys/service/control_fallback_codec.py: _stored_note, and the loop in decode), in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1. Result: no forged log is accepted by the new decode and refused by the original, and none comes back with different rows.\\n\\nWhy the two decodes agree:\\n- `_stored` has not changed. It sti…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "review:tests",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ab2984ca8bf04cd3f",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794148677333,
+      "queuedAt": 1794148677303,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "DEFECTS",
+      "promptPreview": "Repository worktree (read-only for you): C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1, branch\nclaude/p5-stop-decode-once. Base 518926fcf (Root's PR158 head). Commits: 2849b6434 + 218e922e0 add\ntests/unit/service/test_control_fallback_decode_once.py (RED on the base: decode made 129 canonical_bytes + 64\ncanonical_sha256 calls for 64 rows); 6db9c5a97 changes src/trader/sys/service/control_fal…",
+      "promptFramed": true,
+      "lastProgressAt": 1794149451907,
+      "tokens": 156754,
+      "toolCalls": 37,
+      "durationMs": 769539,
+      "resultPreview": "{\"verdict\":\"DEFECTS\",\"findings\":[{\"severity\":\"MAJOR\",\"title\":\"No test covers a non-canonical row whose hash matches its own bytes. The only check that catches it is the call-count test.\",\"evidence\":\"In the new _stored_note, the hash, the 4096-byte limit and the b'\\\"live_authorized\\\"' scan all run on raw = a slice of the stored line. They are sound only because _stored(line) proves the line is cano…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "verify:findings",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a32690c3265dab3e1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794149451936,
+      "queuedAt": 1794149451914,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Repository worktree (read-only for you): C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1, branch\nclaude/p5-stop-decode-once. Base 518926fcf (Root's PR158 head). Commits: 2849b6434 + 218e922e0 add\ntests/unit/service/test_control_fallback_decode_once.py (RED on the base: decode made 129 canonical_bytes + 64\ncanonical_sha256 calls for 64 rows); 6db9c5a97 changes src/trader/sys/service/control_fal…",
+      "promptFramed": true,
+      "lastProgressAt": 1794149731778,
+      "tokens": 116498,
+      "toolCalls": 18,
+      "durationMs": 279842,
+      "resultPreview": "{\"results\":[{\"title\":\"No test covers a non-canonical row whose hash matches its own bytes. The only check that catches it is the call-count test.\",\"confirmed\":true,\"reproduction\":\"I reproduced this myself in worktree c85-decode1 at 6db9c5a97, with src prepended, no bytecode and no pytest cache. The worktree stayed clean.\\n\\n(1) Script C:\\\\Users\\\\NSDAA\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\5c16bbc29a688ce…"
+    }
+  ],
+  "totalTokens": 512620,
+  "totalToolCalls": 85
+}

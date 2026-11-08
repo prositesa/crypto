@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-clock",
+ "label": "ROOT-CLOCK42-22E-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CLOCK42-22E-ARM",
+  "--",
+  "tests/unit/service/test_paper_clock.py",
+  "tests/unit/service/test_native_paper_market_clock.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T13:57:50Z",
+  "head": "22e20a440887a5a9ed597ed3b040dd90755ef99b",
+  "tree": "a94c126a4f4048243a348b5019dc2ba3157915d7",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "5f1a5422b2cfd377e5cf82149026b8d526283ec0587ee28a98177df3459b64f6"
+ },
+ "after": {
+  "utc": "2026-11-08T14:02:59Z",
+  "head": "22e20a440887a5a9ed597ed3b040dd90755ef99b",
+  "tree": "a94c126a4f4048243a348b5019dc2ba3157915d7",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "5f1a5422b2cfd377e5cf82149026b8d526283ec0587ee28a98177df3459b64f6"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[reader]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[runtime]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_clock_owner_refuses_property_before_the_getter[service]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_actual_paper_clock_market_and_funding_keep_one_native_financial_owner",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_closed_original_clock_cannot_reinitialize_its_market_lifetime",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_donated_clock_service_is_refused_before_its_original_property",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_donated_empty_loan_map_cannot_issue_a_closed_clock_lifetime",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[copy]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[unconstructed]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_original_retained_clock_mro_refuses_before_an_inserted_property",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_retired_original_clock_registry_does_not_keep_its_owner_alive",
+  "RED ROOT-CLOCK42-22E-ARM: router pytest-A: 14 strict finding(s); pytest-A {'failed': 14, 'passed': 28}; .cache/linux-gate/ROOT-CLOCK42-22E-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

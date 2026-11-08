@@ -1,0 +1,53 @@
+{
+  "grade": "ACTUAL_NATIVE_CAUSE_MEASURED_RED_NOT_PASS",
+  "head": "e21f5edd2acbd564dbf1ff40a89f8829b45cc10b",
+  "receipt_sha256": "a31175a9661ddd1739bbb3fd418dcd48a079529ef370f229ced9771b6363261a",
+  "raw_sha256": "297915669571cd3e234b2f1941ad0b86d9c7aab2fde4d6b5e92af88a1c6bc0a1",
+  "original_class_namespace_deltas": [
+    {
+      "added": [
+        "__slotnames__"
+      ],
+      "changed": [],
+      "kind": "NativePaperClockBundle",
+      "removed": [],
+      "same_bases": true,
+      "same_mro": true
+    },
+    {
+      "added": [],
+      "changed": [],
+      "kind": "_ExchangeReader",
+      "removed": [],
+      "same_bases": true,
+      "same_mro": true
+    },
+    {
+      "added": [],
+      "changed": [],
+      "kind": "_ClockService",
+      "removed": [],
+      "same_bases": true,
+      "same_mro": true
+    },
+    {
+      "added": [],
+      "changed": [],
+      "kind": "_RetainedClockService",
+      "removed": [],
+      "same_bases": true,
+      "same_mro": true
+    },
+    {
+      "added": [],
+      "changed": [],
+      "kind": "_BinanceClockService",
+      "removed": [],
+      "same_bases": true,
+      "same_mro": true
+    }
+  ],
+  "cause": "Genuine CPython copy.copy materializes standard copyreg _slotnames classcache after original closed snapshot. NO callable/property/field original/MRO/base changed. Firstcopy produces falseCLASS_CHANGED and poisons following tests.",
+  "remedy_scope": "Materialize original interpreter slot cache at defining completion BEFORE closed classsnapshot; keep entire existing class/field/method/MRO/base fence exact; no ignored extraattributes/allowlist. Remove test-only diagnostic after saved actualcause.",
+  "new_native": "Onlyfailed14 retry aftersource/static/currentPG/review; old28 retainedunlessconcretelyaffected"
+}

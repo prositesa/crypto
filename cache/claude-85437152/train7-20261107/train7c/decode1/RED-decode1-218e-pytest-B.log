@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_control_fallback_decode_once.py tests/unit/service/test_control_fallback_codec.py
+F....................................................................... [ 65%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_________________ test_decode_serialises_each_stored_row_once __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa3543b0b00>
+
+    def test_decode_serialises_each_stored_row_once(monkeypatch: pytest.MonkeyPatch) -> None:
+        anchor, data = _journal([{} for _ in range(64)], capacity=65536)
+        counts = {"bytes": 0, "sha": 0}
+    
+        def counted_bytes(value: object) -> bytes:
+            counts["bytes"] += 1
+            return canonical_bytes(value)
+    
+        def counted_sha(value: object) -> str:
+            counts["sha"] += 1
+            return canonical_sha256(value)
+    
+        # The codec's own module names: the decode resolves them at call time.
+        monkeypatch.setattr(codec, "canonical_bytes", counted_bytes)
+        monkeypatch.setattr(codec, "canonical_sha256", counted_sha)
+        head, rows = decode(anchor, data, device=_DEVICE, inode=_INODE, capacity=len(data), now=_NOW)
+        assert len(rows) == 64
+        assert head["seq"] == 64
+        # The head once and each stored row once; no second or third serialisation per row.
+>       assert counts == {"bytes": 65, "sha": 0}
+E       AssertionError: assert {'bytes': 129, 'sha': 64} == {'bytes': 65, 'sha': 0}
+E         
+E         Differing items:
+E         {'bytes': 129} != {'bytes': 65}
+E         {'sha': 64} != {'sha': 0}
+E         
+E         Full diff:
+E           {
+E         -     'bytes': 65,
+E         ?              ^^
+E         +     'bytes': 129,
+E         ?              ^^^
+E         -     'sha': 0,
+E         ?            ^
+E         +     'sha': 64,
+E         ?            ^^
+E           }
+
+tests/unit/service/test_control_fallback_decode_once.py:202: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_control_fallback_decode_once.py::test_decode_serialises_each_stored_row_once
+1 failed, 109 passed in 2.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-08T14:37:06.126502+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131780, "steps": {"snapshot": {"exit": 0, "seconds": 55.6, "tail": "{\"files\": 2470, \"directories\": 203, \"skipped\": 0}", "files": 2470, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 109}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_control_fallback_decode_once.py::test_decode_serialises_each_stored_row_once", "kind": "failed", "fingerprint": "fa724be9a5c0bb199639af03a59e7c7e37d837bf3793d4fb5cbbd22165997744", "lines": ["E       AssertionError: assert {'bytes': 129, 'sha': 64} == {'bytes': 65, 'sha': 0}", "E", "E         Differing items:", "E         {'bytes': 129} != {'bytes': 65}", "E         {'sha': 64} != {'sha': 0}", "E", "E         Full diff:", "E           {", "E         -     'bytes': 65,", "E         ?              ^^", "E         +     'bytes': 129,", "E         ?              ^^^", "E         -     'sha': 0,", "E         ?            ^", "E         +     'sha': 64,", "E         ?            ^^", "E           }"]}], "skips": {}, "skip_ids": {}}}}}

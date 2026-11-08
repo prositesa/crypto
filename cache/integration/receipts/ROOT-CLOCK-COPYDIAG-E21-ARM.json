@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-paper-clock",
+ "label": "ROOT-CLOCK-COPYDIAG-E21-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CLOCK-COPYDIAG-E21-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[copy]"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:36:28Z",
+  "head": "e21f5edd2acbd564dbf1ff40a89f8829b45cc10b",
+  "tree": "4d225df4c5ce3d2a227b7de7f0f51a1fa7379793",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "78d8675dc1db6201e71995128fd0dbef293c621be66efb4797a374f3ac06db88"
+ },
+ "after": {
+  "utc": "2026-11-08T14:37:22Z",
+  "head": "e21f5edd2acbd564dbf1ff40a89f8829b45cc10b",
+  "tree": "4d225df4c5ce3d2a227b7de7f0f51a1fa7379793",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "78d8675dc1db6201e71995128fd0dbef293c621be66efb4797a374f3ac06db88"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_clock.py::test_only_original_completed_clock_instance_can_bind_market_metadata[copy]",
+  "RED ROOT-CLOCK-COPYDIAG-E21-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-CLOCK-COPYDIAG-E21-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

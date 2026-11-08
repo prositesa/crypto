@@ -1,0 +1,27 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 258ab8900..c7b9b606b 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -566,6 +566,10 @@ they stay where Claude Code keeps them and on claude.ai.
+   process birth or exit in any container changes it: drop only that field (dev/ino/mode/uid/gid still fence)
+   and keep it where it is stable. Fix every copy of the pattern together, and prove it with a native test that
+   starts real processes between the reads (RED before, GREEN after); never fake stat values or rerun a red away.
++  (68) A merge record removes, in the same commit, the board row of every task that merge completes. The merger
++  checks each contained PR and its row (gh state MERGED, head an ancestor of main, no remaining step in the row or
++  in a newer Now line) and rewrites a partly covered row to state only what remains. A train merger does this for
++  every contained PR, not only its own row. A merged PR alone never makes a row finished.
+ - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
+   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
+   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
+diff --git a/docs/spec/readme-answers.md b/docs/spec/readme-answers.md
+index cddcf76b7..38cfd4da3 100644
+--- a/docs/spec/readme-answers.md
++++ b/docs/spec/readme-answers.md
+@@ -1883,3 +1883,7 @@ The user said: «وقف شوي لين يخلص ٥ و ٦». Decision P78-PAUSE-UN
+ ## 2026-11-08 - Claude fixes the /proc link-counter defect so Root keeps closing phases 5 and 6
+ 
+ The user said: «ماتقدر تصلحها انت عشان تخليه يركز على اغلاقاته». Decision CLAUDE-FIXES-PROC-NLINK-20261108: Claude repairs the measured cause of the TRAIN7B-db48a8918 RED (the /proc root `st_nlink`, which is the kernel-wide process count, inside the Core/IMAGE/supervisor `_clock_context` identity and the probe's peer snapshot) on `claude/p6-proc-nlink`, stacked on PR136 ff528ede3, so Root's team continues its phase 5/6 closures. Root released the work (ROOT_RELEASE_CLAUDE_PROC_CLOCK_IDENTITY_REPAIR 6105a37b). Scope: the proc-root identity projection in `brain_installation.py`, `brain_startup_coordinator.py` and `supervisor/account_control.py`, the probe's `_PeerView.snapshot`, one new causal test file, and the pin literals of the clock pin chain. Every other identity field, check and guard stays; there is no workaround of the account-context publisher's failure latch; nothing merges without train 7c's focused legs, router leg, x86 full gate and review.
++
++## 2026-11-08 - Finished rows leave the work board
++
++The user asked: «ليش ما انشغلو إذا خلصو». Decision BOARD-PRUNE-20261108: the existing rule stands (the board keeps one row per open task; finished, merged and historical rows are removed), and it is applied at once. Claude audited all 139 rows with git/GitHub evidence plus an adversarial check, removed the 8 proven finished, rewrote its own partly finished rows to their remaining work, and handed Root the verified remaining text for his. Lesson 68 in AGENTS.md makes the merger remove the rows a merge completes in the same commit.

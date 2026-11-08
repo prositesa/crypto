@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-decode1-red",
+ "label": "RED-decode1-218e",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "RED-decode1-218e",
+  "--",
+  "tests/unit/service/test_control_fallback_decode_once.py",
+  "tests/unit/service/test_control_fallback_codec.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:36:48Z",
+  "head": "218e922e00326a629cffb6d699028abbcf72737c",
+  "tree": "e3c04fb53448983f829c779273699013e699d2c0",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "04922ddf8df3e474d8f714e6666907895d6357ed275903107db6043c58a7e258"
+ },
+ "after": {
+  "utc": "2026-11-08T14:38:10Z",
+  "head": "218e922e00326a629cffb6d699028abbcf72737c",
+  "tree": "e3c04fb53448983f829c779273699013e699d2c0",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "04922ddf8df3e474d8f714e6666907895d6357ed275903107db6043c58a7e258"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_control_fallback_decode_once.py::test_decode_serialises_each_stored_row_once",
+  "RED RED-decode1-218e: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,41 @@
+{
+  "utc": "2026-11-08T14:50:47.309083+00:00",
+  "grade": "ACTUAL_NATIVE_SECOND_TIMING_CAUSE_BEFORE_FIX",
+  "source": "846b7bb6a8bb1e619aaa52a1796ccf5ff6f73d77",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-CFG846-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "9a11b9ffeb9f681e29d3d9005e449244359f7f32476ada3a176753cd27dd86b8",
+  "actual": {
+    "conditions": {
+      "mark_in_period": true,
+      "monotonic_fresh": false,
+      "next_is_future": true,
+      "observed_page_order": true,
+      "ordered_settlements": true,
+      "regular_types": true,
+      "row_count": true,
+      "same_next_funding": true,
+      "same_observed_period": true,
+      "same_symbol": true,
+      "same_venue": true,
+      "utc_fresh": true
+    },
+    "false_conditions": [
+      "monotonic_fresh"
+    ],
+    "matched_original_frame": true,
+    "maximum_age_ns": 4000000000,
+    "monotonic_age_ns": -44881966,
+    "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0",
+    "row_count": 2,
+    "utc_age_ns": 8994831
+  },
+  "trace": [
+    "bootstrap527 -> PaperVenue._genesis -> FinancialSource.enroll573 -> Funding.validate464-465 generator -> _forecast289",
+    "validate first checks pair at current=_point(origin), then intentionally checks forecasts with replace(issued.point, source_root=current.source_root). Exact oldUTC/MONO retained against CURRENT source reception.",
+    "Only originalmark reception exceeds issuedcutMono by44.881966ms, whereas markeventUTC lies8.994831ms before cutUTC. This is a newer actual reception across the capturedcut; originalguard rightly refuses, not genericstaleness.",
+    "Currentpeerpause occurs successfulcaptureRETURN; a frame alreadyinflight may still publishafter thatreturn. Source/producer methods unchanged. Actualstreamserver sends every0.2s in separate loop, so emissionflag does not drain alreadytransmitted frames."
+  ],
+  "funding_product_sha256": "55d2c2a87e88655bce9afa374e0fe3d5d8024874226612f041c46c8878967f73",
+  "proposed_test_only_control": "Keeppeeremitting throughCore/configprework. Originalbootstrap PY_START identifies actualphysicalTask and freezesfuturetestmarkemission. Gate ONLY the bootstrap funding-history HTTP response in the EXISTING FakeExchange.route (separate testserver thread). A testdriver waitsoriginalbootstrap event, allows bounded originalWSreceiver drain >=two peer periods while HTTP awaits, proves selectedactualreception stable/fresh, then releases originalunchangedhistorybody. OriginalFunding refresh/capture then seesfinal genuine source point; no production function/cut/time/age/root replacement or retimestamp.",
+  "constraints": "Do not patch originalFunding.validate/current-point or remove negative-age guard. No149writes/UIDoverlap. Newnative1Rootonly after cleanqualifiedtestsource. Rootclockcache smallreview proceeds oncecausepacketready."
+}

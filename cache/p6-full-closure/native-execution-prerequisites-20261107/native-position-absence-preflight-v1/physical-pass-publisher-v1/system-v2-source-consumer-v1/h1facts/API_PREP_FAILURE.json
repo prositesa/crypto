@@ -1,0 +1,7 @@
+{
+  "grade": "HOST_STDLIB_API_PREPARATION_FAILURE_NO_NATIVE",
+  "actual": "ValueError: invalid local event set 0x2024",
+  "cause": "LINE|PY_RETURN|PY_UNWIND requested locally on original CPython3.14; PY_UNWIND is not accepted as local event. Test/native not dispatched.",
+  "static_preparation": "FullRuff also caught only new longline102 and intentional diagnostic print needing line-local annotation; format/mypy1PASS.",
+  "next": "Use localLINE+PY_RETURN, globalPY_UNWIND callback immediately ignores every other code BEFORE any exception read, global/local teardown; repeatcheapstdlib APIprobe before native."
+}

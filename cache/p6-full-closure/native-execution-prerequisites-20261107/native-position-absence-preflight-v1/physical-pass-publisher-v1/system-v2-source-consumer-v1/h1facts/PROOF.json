@@ -1,0 +1,43 @@
+{
+  "grade": "SOURCE_ORIGINAL_BRANCH_DIAGNOSTIC_ONLY_NATIVE_UNRUN",
+  "whole_module_inverse_bytes_and_AST_exact": true,
+  "inverse": "Remove exact2 localimports +only observer wrapper, restore same original asyncio.run; entire original healthy body/input/assertions and all other nodes byte-exact.",
+  "selector": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+  "selector_literal_exists_once": true,
+  "no_reserved_or_new_parameter": true,
+  "test_sha256": "a8953e84dd4bab8863531db1a26fddd7a16dcada6706299cba9cde2918abc515",
+  "patch_sha256": "4424c24028a160f3fe56f577eaee46e1522c7edee62c8ac2bb862e0f85ec1c57",
+  "global_unwind_filter_exact_codes_before_type": true,
+  "local_events": [
+    "LINE",
+    "PY_RETURN"
+  ],
+  "global_events": [
+    "PY_UNWIND"
+  ],
+  "fixed_code_names": [
+    "NativeBinanceProjection.capture_positions",
+    "NativeBinanceProjection.facts",
+    "_native_projection_segment",
+    "_native_working_entries"
+  ],
+  "event_cap": 512,
+  "overflow": "UNKNOWN",
+  "no_locals_payloads_inputs_or_metadata_authority": true,
+  "global_and_local_teardown": true,
+  "API_host_probe_sha256": "5f663d99e909be8406ffdcc02093d59f4dc5702eb9b296879a57027408fd3c8d",
+  "API_prep_failure_preserved": true,
+  "AGENTS_exact329_reuseRule60": true,
+  "source_product_pins_exact329": {
+    "src/trader/sys/service/recon_runtime.py": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "src/trader/store/repos/recon_runtime.py": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "src/trader/store/repos/execution.py": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "src/trader/sys/service/runtime_inputs.py": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78"
+  },
+  "checks": {
+    "ruff_full_config": "PASS",
+    "format_check": "PASS",
+    "mypy1": "PASS"
+  },
+  "native": "Original329 factsNone RED retained; diagnostic and B2 all UNRUN; Root only dispatcher."
+}

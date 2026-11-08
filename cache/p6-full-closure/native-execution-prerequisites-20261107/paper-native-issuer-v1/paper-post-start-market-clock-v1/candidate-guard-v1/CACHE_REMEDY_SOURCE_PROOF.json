@@ -1,0 +1,13 @@
+{
+  "grade": "ACTUAL_MEASURED_CAUSE_NARROW_SOURCE_REMEDY_NATIVE_UNRUN",
+  "base": "e21f5edd2acbd564dbf1ff40a89f8829b45cc10b",
+  "cause_sha256": "360de04a61a680e7c8c64b0ba5108f5cfba4f4eb11ade69f8209dc06b60d5845",
+  "change": "Original CPython3.14 copyreg._slotnames on fixed5defining classes BEFORE full closednamespace snapshot; typed reference because private stdlib function absent in bundledtypeshed, actualstdlib source verified. No user callback/type registration.",
+  "all_old_function_AST_exact": true,
+  "wholeproduct_inverse_exact": true,
+  "test_module_restored_exact22e": true,
+  "guard": "entire class namespace/property/method/field/MRO/base checker UNCHANGED; no allowance for addedfields",
+  "product_sha256": "6c81bdc64b5a0bea5b896444c2c20816547dbf4b4e1836366bfba639494d96b9",
+  "test_sha256": "e0e82fc4e677608f847482b6700e3e9c590962e803f94155a831e69b51a0407f",
+  "next": "Ruff/mypy/importcontract/currentPG +independent delta review +failed14actualnative, old28 retainedexceptif concreteaffectedscope found"
+}

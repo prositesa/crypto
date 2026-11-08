@@ -1,0 +1,31 @@
+{
+  "head": "dbae62eca46090dba92d99463a6241784f6e486a",
+  "grade": "ACTUAL_NATIVE_RED_NOT_GR1_ACCEPTANCE",
+  "receipt_sha256": "7ac0018cd61a6b9748d34451c6f3d374ba4836e7058ae434b89d1c25a120858f",
+  "raw_sha256": "a025cec8b66043dd0ccd9223735be1e35359d49971c739570377ebfbc76b0ba2",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+        "kind": "failed",
+        "fingerprint": "a630c70eb301e1b498a8ed06b1f5904a1e3db325a3a38eefc0815339116a0624",
+        "lines": [
+          "E                   AssertionError: assert <trader.risk.paper_config.NativePaperConfigurationOwner object at 0x?> is None",
+          "E                    +  where <trader.risk.paper_config.NativePaperConfigurationOwner object at 0x?> = paper_configuration(<RiskBook.PAPER: 'PAPER'>)",
+          "E                    +    where paper_configuration = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>.paper_configuration",
+          "E                    +    and   <RiskBook.PAPER: 'PAPER'> = RiskBook.PAPER"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "actual_reached": "536 configuration None assertion; startup/funding no longer same prior agefailure; trace existingactual owner before any oracle fix",
+  "cleanup": "no teardownerror in actualreport",
+  "scope": "ORIGINAL201 products; onlytestschedule changed; S9excluded"
+}

@@ -1,0 +1,35 @@
+{
+  "grade": "HOST_STDLIB_API_PROBE_ONLY_NO_PRODUCT_OR_NATIVE_PROOF",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "callback_signatures_validated": true,
+  "local_events": [
+    "LINE",
+    "PY_RETURN"
+  ],
+  "global_unwind_exact_code_filter_first": true,
+  "tool_retired": true,
+  "events": [
+    [
+      "LINE",
+      7
+    ],
+    [
+      "LINE",
+      8
+    ],
+    [
+      "RETURN",
+      42,
+      true
+    ],
+    [
+      "LINE",
+      7
+    ],
+    [
+      "UNWIND",
+      38,
+      "ValueError"
+    ]
+  ]
+}

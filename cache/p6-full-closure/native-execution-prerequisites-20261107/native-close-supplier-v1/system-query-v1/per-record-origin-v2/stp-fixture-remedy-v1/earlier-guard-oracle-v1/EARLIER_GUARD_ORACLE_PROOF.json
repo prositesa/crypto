@@ -1,0 +1,30 @@
+{
+  "grade": "TESTONLY_EXACT_EARLIER_GUARD_ORACLE_SOURCE_PROOF",
+  "base": "ee18f90b9",
+  "product_source": "2ef10fc81800dd0a4bb853a493a81e55327d7ec4",
+  "test_sha256": "5509da29f88d48ccf9805326c9c5adbc93074cd83de2c4b415fee044730d9e64",
+  "whole_module_inverse": "EXACT after only anchored error string restoration; all old payload/assertion/cleanup/limit/body nodes exact",
+  "actual_cause": "Original submit_system->enter_system->_SYSTEM_CHECK_PORTS runs before _enter and _submit_system. Frozen _ports includes _native_system_emitter; actual other actor emitter changes that identity and earlier exact ACTUAL_SYSTEM_PORT_REQUIRED guard refuses. Later generic check_available ENGINE_BINDING_CHANGED is never reached.",
+  "anchors": {
+    "submit_system": 1309,
+    "enter_system": 522,
+    "guard": 738,
+    "ports": 575
+  },
+  "preserved_oracles": [
+    "same ValueError exact anchored code (no broadening)",
+    "no dispatch state",
+    "actual audit count unchanged",
+    "actual users empty",
+    "actual foreign emitter restored before original cleanup"
+  ],
+  "all_product": "EXACT2ef/30d; source/interface/config/tool unchanged",
+  "passed_reused": "37 DISTINCT actualARM (first1+10+26), including restart8+metadata3. No replay or new whole claim.",
+  "old_failure_raw_sha256": "d30fed4bb05072ff40e8f3fb790a6f7f814529ac98a4d30886416481667ef28a",
+  "passed26_raw_sha256": "589403928e0d0ae4a9b77afcaadc5324c98da696f97402b75eb3316b0362a7e2",
+  "new_native_scope": [
+    "tests/unit/service/test_native_system_query.py::test_original_system_engine_refuses_another_real_actor_emitter_before_tx1"
+  ],
+  "native": "failed1 ONLY pending Root; no author launch",
+  "statics": "Initial Ruff line101 preparationRED fixed by linewrap only; final Ruff/format/strictmypy1 PASS, currentuniquePG pending"
+}

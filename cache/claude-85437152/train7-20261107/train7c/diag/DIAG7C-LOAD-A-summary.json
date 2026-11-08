@@ -1,0 +1,54 @@
+{
+ "label": "DIAG7C-LOAD-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_safety_runtime.py::test_end_fallback_ej_order_and_borrowed_store_survives"
+ ],
+ "started_utc": "2026-11-08T14:01:56.314658+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 406840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 43.2,
+   "tail": "{\"files\": 2475, \"directories\": 203, \"skipped\": 0}",
+   "files": 2475,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 615.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1325
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_safety_runtime.py::test_end_fallback_ej_order_and_borrowed_store_survives",
+      "kind": "failed",
+      "fingerprint": "793b2df3900285f4747f85d24c9aff9895bf0e84e543ed155db7886bd41dcf77",
+      "lines": [
+       "E                   TimeoutError",
+       "E           trader.sys.control.authority.AuthorityRefusedError: AUDIT_FAILED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

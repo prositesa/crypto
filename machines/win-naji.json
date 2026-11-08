@@ -11,6 +11,8 @@
   "sync-backup/win-naji/c85-pr49-ws",
   "sync-backup/win-naji/c85-pr52",
   "sync-backup/win-naji/c85-pr69-uid",
+  "sync-backup/win-naji/claude/diag-stop-stages",
+  "sync-backup/win-naji/claude/diag-stop-stages-fix",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
   "sync-backup/win-naji/dsa-review-fix",
@@ -282,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "9e81392ea719abcbcbb9785fc872aa92d26943bd",
+ "commit": "dc5aff92cd33f576231225985fcd317195f62498",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18481,9 +18483,9 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 6277,
-   "path": "cache/claude-85437152/train7-20261107/train7c/diag/DIAG7C-STAGES-SUMMARY.txt",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 73608,
+   "path": "cache/claude-85437152/train7-20261107/train7c/diag/DIAG7C-STOP-ARM-router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 10559902,
@@ -136497,6 +136499,11 @@
   },
   {
    "bytes": 0,
+   "path": "cache/mypy-e11-s9/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 0,
    "path": "cache/mypy-exchange-core/",
    "reason": "excluded directory"
   },
@@ -199511,6 +199518,16 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 4793,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/retained-preparation-v1/CURRENT_SOURCE_CHECKS.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 2779,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/retained-preparation-v1/SOURCE_INVERSE_AND_SELECTORS.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 2619,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/SOURCE_CLOSE22_b0d22_ARM_WRAPPER.log",
    "reason": "possible secret (secret assignment)"
@@ -199533,6 +199550,11 @@
   {
    "bytes": 53534,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1audit/RAW.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 24286,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1facts/RAW.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -275369,20 +275391,9 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 5014,
-   "path": "wf/claude-85437152/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 4830,
-   "path": "wf/codex-01a187fc/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-paper-clock",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275391,7 +275402,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "9e81392ea719abcbcbb9785fc872aa92d26943bd",
+   "commit": "dc5aff92cd33f576231225985fcd317195f62498",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -275538,6 +275549,30 @@
    "commit": "59698a8f75d9a96cbc9109e66158324409c8a85c",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-dbw"
+  },
+  {
+   "branch": "claude/p5-stop-decode-once",
+   "commit": "6db9c5a97383a32d56355a236c8ba4e1202a6c06",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-decode1"
+  },
+  {
+   "branch": "",
+   "commit": "218e922e00326a629cffb6d699028abbcf72737c",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-decode1-red"
+  },
+  {
+   "branch": "claude/diag-stop-stages-fix",
+   "commit": "6a7f19df104aeeacce07e7586bf78aa08acad330",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-diagfix"
+  },
+  {
+   "branch": "claude/diag-stop-stages",
+   "commit": "274b1614f0cd37f4586771d9e871186cf9e23d93",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-diagstop"
   },
   {
    "branch": "claude/p5-ejournal-tail",
@@ -276213,25 +276248,25 @@
   },
   {
    "branch": "codex/p5-native-order-machine",
-   "commit": "30d44a693364de85b92e276732968b90eae0a1cd",
+   "commit": "2d885e7b26f00bdec9fe667d4b68e439b168e456",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine"
   },
   {
    "branch": "codex/p5-native-paper-clock",
-   "commit": "2260b549f3a3ca72dac3362cb17a315abd2345e7",
-   "dirty": true,
+   "commit": "e21f5edd2acbd564dbf1ff40a89f8829b45cc10b",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock"
   },
   {
    "branch": "codex/p5-native-paper-funding",
-   "commit": "e8e79058b00a3960f40ae93da11e2ea099955655",
+   "commit": "fa9fd22875b1273428c3936a1fed2041d6e37085",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding"
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "174b538316463c75b95ae182d9c09d72784988e6",
+   "commit": "ad2005cdc81ef7a9c6dab54cbd0fbb0d7f2ee424",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
@@ -276255,7 +276290,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "894bb4492267f52b1cbc42001cdc1c1687267339",
+   "commit": "fba6fd9e00fb6de48bf893ea116727a3f25eef7d",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276458,6 +276493,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-funding-field4-932"
   },
   {
+   "branch": "codex/p5-native-paper-issuer-diag201",
+   "commit": "846b7bb6a8bb1e619aaa52a1796ccf5ff6f73d77",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201"
+  },
+  {
    "branch": "",
    "commit": "ba5f48129be48082faf68f4046a74893076edeee",
    "dirty": false,
@@ -276486,6 +276527,24 @@
    "commit": "8b50759d7ca2577adfc88ee9c7aebb0b6d0295c0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-profile-native31-codec"
+  },
+  {
+   "branch": "",
+   "commit": "3297290de5f19f47c709ea17f8b3dc8d456d7493",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-sourcehealthy1-329"
+  },
+  {
+   "branch": "",
+   "commit": "fc927e269ccdcfcc915a9a4b034dd286a1b923ef",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-sourcehealthy1-fc9"
+  },
+  {
+   "branch": "",
+   "commit": "dadcb7c34577dd24e8459b6f4ff6afbfd0c2418e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-system1-stp30d"
   },
   {
    "branch": "",

@@ -1,0 +1,22 @@
+{
+  "utc": "2026-11-08T14:02:10.938301+00:00",
+  "grade": "MEASURED_ACTUAL_FALSE_FIXTURE_ORACLE_BEFORE_TEST_ONLY_REMEDY",
+  "failed_source": "dbae62eca46090dba92d99463a6241784f6e486a",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-G1-SCHEDULE-DBAE-ARM.json",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201\\.cache\\linux-gate\\ROOT-G1-SCHEDULE-DBAE-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "a025cec8b66043dd0ccd9223735be1e35359d49971c739570377ebfbc76b0ba2",
+  "actual": "CLEAN RED1/0PASS complete/removed; funding+GR1/cutUTC/onepool/stateUNRESTORED assertions reached; first failure owner.paper_configuration isNone atline536; not GR1PASS",
+  "original_producer_trace": [
+    "NativePaperRuntime.start395-398 sets actualobservedresult thenbinds nonNone actual_configuration_load from genuineStore path",
+    "NativePaperRiskRepository.bind_configuration constructs actualNativePaperConfigurationOwner(self,source), stores MappingProxy owner +epoch",
+    "NativePaperConfigurationOwner.__init__2371-2398 authenticates actualoriginalsource/repository/compiler; _record=None/_historical=None untilactualactivation",
+    "NativePaperConfigurationOwner.capture2438-2473 returns UNAVAILABLE with activation/publication_idNone unless actualsameTask read+physicalrecord+currentepoch/root/deadline proveACTIVE"
+  ],
+  "cause": "Test confused absence of configuration owner with absence of ACTIVE configuration; legacy direct-Paper path can have noCoreload, this realStore path intentionally binds original owner. No product defect/guard waiver.",
+  "remedy": "ReplaceONLYfalseNoneoracle with actualNativeOwner type +sameoriginalrepository/Runtimeconfiguration source identity +recordNone +publiccapture UNAVAILABLE/activationNone/publicationNone. Preserve originalguardNone, allpriorphysical/seed/source/clock/oracles and schedules.",
+  "source_pins": {
+    "src/trader/sys/service/paper_runtime.py": "b3f76fe684e4afdbe5fb469959722780d5b15509bc6a3bdf4bdd4e02eaab1863",
+    "src/trader/risk/native_paper.py": "f8b3e40b519cc72f21709ab0ddf0763ee8ecab6936ab8d0ca69ecd68700ec1ef",
+    "src/trader/risk/paper_config.py": "58d379ef0d0e059971cec0df4e758a4a894024af55c4918e3a490bc1d02692f3"
+  }
+}

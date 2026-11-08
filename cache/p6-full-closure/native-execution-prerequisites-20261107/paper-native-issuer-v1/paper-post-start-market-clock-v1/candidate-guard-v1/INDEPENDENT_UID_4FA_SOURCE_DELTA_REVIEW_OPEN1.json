@@ -1,0 +1,90 @@
+{
+  "utc": "2026-11-08T13:45:35.472605+00:00",
+  "verdict": "OPEN1_SOURCE_DELTA_REVIEW_NO_NATIVE_ACCEPTANCE",
+  "reviewer": "UID independent nonauthor SAME Root155 batch",
+  "head": "4fa80de8f80ccdc502ec61fbd19a72d8579bf13b",
+  "base": "2260b549f3a3ca72dac3362cb17a315abd2345e7",
+  "source_proof_sha256": "29975519f78d33107708de3c5089c86a1f40f109885bcae30774f854e40afe78",
+  "files": {
+    "src/trader/sys/service/paper_clock.py": {
+      "sha256": "c2b0e0fe3dcbc50f6e8ce4b7db77d91ade60fb636fab568aa7e5fab4b80a3346",
+      "changed_original_named_nodes": [
+        "NativePaperClockBundle.require_current_metadata",
+        "NativePaperClockBundle._drain",
+        "NativePaperClockBundle.release_ready",
+        "_require_original_clock_class"
+      ],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": []
+    },
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "sha256": "4bce7758712f374a8b6126b513e4546c73b67dd2d44b0f6c035be85adcf39bf9",
+      "changed_original_named_nodes": [],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": [
+        "_defining_operations"
+      ]
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "4e367669656bc575eb5abf4af50b4b4e8f034eda5be851bd686008d750df57ef",
+      "changed_original_named_nodes": [],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": [],
+      "whole_module_inverse_after_only_defining_original_import_aliases": true
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "a0cc327d66562f5b16b33af26c4e7b66d41aa901d9f135b25c6ae8c668a8f97d",
+      "changed_original_named_nodes": [],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": [],
+      "whole_module_inverse_after_only_defining_original_import_aliases": true
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "sha256": "bece111db4f89e99d74d06c9479358fd91aa778709ac2ecd0cb25ce85cb0388f",
+      "changed_original_named_nodes": [],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": [],
+      "whole_module_inverse_after_only_defining_original_import_aliases": true
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "sha256": "e0e82fc4e677608f847482b6700e3e9c590962e803f94155a831e69b51a0407f",
+      "changed_original_named_nodes": [],
+      "all_other_original_named_nodes_exact": true,
+      "new_nodes": [
+        "test_donated_empty_loan_map_cannot_issue_a_closed_clock_lifetime"
+      ]
+    }
+  },
+  "qualified": [
+    "Five product deltas read with actual original callees; no author source/test changes by reviewer.",
+    "Root successful-drain marker is non-rooting object, original weak key retains no active owner graph after successful truthful drain; active graph identity verified before and after await and false donated-map retirement refused. Current constructor/storage field census remains exact26 and original23 active reference identities retained.",
+    "Class original namespace plus actual MRO/bases object identity pinned before synchronous metadata binding; fixed original __dict__ descriptor reads raw completed-instance fields. No foreign type/shape or reflected callback grants native construction.",
+    "Defining paper_clock_binding closures capture original3 public function/code/globals at defining module execution before consumer import. Consumer Source/real-wiring/funding changes are import aliases ONLY; whole module inverses exact. Original canonical loaded service/capsule/constructor/registry/current lifetime checks remain. Trusted module/source execution boundary reused, not broad arbitrary Python private-global rewrite protection.",
+    "Whole old25 test AST exact after removing new held-original-HTTP loan-map donation control. Its original map restored before actual HTTP release/drain; no fake Task/physical ack or substituted product callable. Native current remedy cases still UNRUN."
+  ],
+  "finding": {
+    "id": "PAPER-CLOCK-DRAIN-POSTAWAIT-GUARD-04",
+    "status": "OPEN_ACKNOWLEDGED_BY_ROOT_SOURCE_ONLY",
+    "severity": "original-call/physical-retirement custody",
+    "file": "src/trader/sys/service/paper_clock.py",
+    "anchors": {
+      "drain": [
+        630,
+        669
+      ],
+      "only_class_check": 631,
+      "await_original_gather": 655,
+      "first_postawait_dynamic_binding": 658
+    },
+    "cause": "_drain checks original class namespace/MRO only BEFORE awaiting actual gathered loans. After await it binds self._retire_completed and reads self._loans/_close_failure/_closed before final graph_current. Current graph_current uses captured raw field identities but does NOT recheck current class/MRO; a scoped original-class property replacement across that genuine await can execute getter before rejection. No actual native cause/pass inferred.",
+    "required_boundaries": [
+      "Recheck defining original class immediately after gather BEFORE any self method/property binding or getter.",
+      "Recheck before closed issuance; preserve exact actual active origin registry and actual physical loan/session debt on integrity failure. No marker from mere apparent empty donated map.",
+      "Keep original calibration/HTTP close/interrupt/effect algorithms unchanged. Root owns actual source remedy; no Source/test edit by reviewer."
+    ],
+    "isolated_control": "Actual held original HTTP +actual _drain fixed CodeObject PY_RESUME at gather-return installs adverse class _retire_completed property. Donor restores original slot immediately and returns bound original so old behavior fails getter0 while cleanup is truthful. Fixed path original guard raise LINE restores class before original raise (condition already true), same actual drain Task only, preventing unrelated _invoke finally/_observe contamination. Assert exact original class refusal/getter0/unchanged original _ISSUED tuple. Then actual original reaper/HTTP cleanup only. Author must pin actual local monitoring API/codes; no fake owner or invented cleanup.",
+    "limits": "If other actual cleanup callbacks can be affected by the same injection, isolate before/after guard via fixed-code observation; do not grade unrelated donor execution as drain cause."
+  },
+  "original_open3": "Existing issuance/MRO/preimport remedies source-inspected as above; new asynchronous drain boundary remains OPEN so no overallSOURCE_CLOSED0 until narrow remedy reviewed. Actual baseline6RED retained, new26+affected16 UNRUN.",
+  "no_mutation": "No tracked/HF/AGENTS/product/test/native/resources/inboxACK; ignored same-Q source pins/review only. Initial guessed Q path miss preserved as preparation, exact canonical Q found by bounded file inventory."
+}

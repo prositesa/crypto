@@ -1,0 +1,71 @@
+{
+  "grade": "ACTUAL_NATIVE_COMPONENT_RED_NOT_PHASE",
+  "source": "30d44a693364de85b92e276732968b90eae0a1cd",
+  "receipt_sha256": "0821d2699d03e241af5162b2277374e5e45b03008d1f39fea2f5e4812df2e450",
+  "raw_sha256": "d30fed4bb05072ff40e8f3fb790a6f7f814529ac98a4d30886416481667ef28a",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_system_query.py::test_original_system_engine_refuses_another_real_actor_emitter_before_tx1",
+        "kind": "failed",
+        "fingerprint": "4bb9e3562df43b8e3843e44a8b6497eccbb894de46998e0ca313de69fcd7b9c3",
+        "lines": [
+          "E               AssertionError:",
+          "E               - ASYNC_OMS_ACTUAL_SYSTEM_PORT_REQUIRED",
+          "E               + ASYNC_OMS_ENGINE_BINDING_CHANGED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "complete": true,
+  "passed_exact": [
+    "tests/unit/store/test_system_order_snapshots.py::test_system_original_tx1_tx2_has_no_primary_machine_or_entry_reservation",
+    "tests/unit/store/test_system_order_snapshots.py::test_system_original_o2_replays_without_claim_or_entry_release",
+    "tests/unit/store/test_system_order_snapshots.py::test_system_legacy_dispatch_without_original_snapshot_stays_held",
+    "tests/unit/execution/test_system_query_publication.py::test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[commit]",
+    "tests/unit/execution/test_system_query_publication.py::test_system_nonzero_query_fill_keeps_original_financial_ledger_in_same_full[rollback]",
+    "tests/unit/execution/test_system_query_publication.py::test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[side]",
+    "tests/unit/execution/test_system_query_publication.py::test_system_query_wrong_reducing_side_or_missing_unique_fill_is_no_effect[missing_fill]",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_journal_rejects_replaced_snapshot_operation_without_effect",
+    "tests/unit/service/test_native_system_query.py::test_direct_system_record_data_cannot_issue_native_engine_snapshot[False]",
+    "tests/unit/service/test_native_system_query.py::test_direct_system_record_data_cannot_issue_native_engine_snapshot[True]"
+  ],
+  "failed_exact": "tests/unit/service/test_native_system_query.py::test_original_system_engine_refuses_another_real_actor_emitter_before_tx1",
+  "uncollected_exact": [
+    "tests/unit/service/test_native_system_query.py::test_actual_engine_record_cannot_transfer_native_tx2_to_another_real_task",
+    "tests/unit/service/test_native_system_query.py::test_copy_of_actual_engine_record_does_not_advance_native_snapshot",
+    "tests/unit/service/test_native_system_query.py::test_engine_issued_physical_system_work_survives_same_task_observer_cancellation",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[journal]",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[snapshot]",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[static]",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[emitter]",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_method_census_refuses_property_before_getter[engine]",
+    "tests/unit/service/test_native_system_query.py::test_issued_system_tx2_refuses_writer_call_property_before_getter_or_queue",
+    "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime]",
+    "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_ports]",
+    "tests/unit/service/test_native_system_query.py::test_actual_recovery_method_census_refuses_property_before_getter[runtime_journal]",
+    "tests/unit/service/test_native_system_query.py::test_native_system_query_has_no_source_shaped_fallback",
+    "tests/unit/service/test_native_system_query.py::test_actual_native_source_requires_its_defining_original_system_context_issuer",
+    "tests/unit/service/test_native_system_query.py::test_actual_system_snapshot_binding_refuses_foreign_and_second_same_owner_instances",
+    "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[False]",
+    "tests/unit/service/test_native_system_query.py::test_original_engine_restart_reads_actual_v2_without_reissuing_dispatch[True]",
+    "tests/unit/service/test_native_system_query.py::test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2",
+    "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[cancel]",
+    "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[swap]",
+    "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[identity]",
+    "tests/unit/service/test_native_system_query.py::test_original_recovery_read_retains_physical_result_without_late_permission[mutation]",
+    "tests/unit/service/test_native_system_query.py::test_changed_original_reap_property_never_executes_getter_or_drops_actual_task",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[KEYS]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[STATE]",
+    "tests/unit/service/test_native_system_query.py::test_actual_metadata_observation_timeout_retains_same_writer_debt[NEVER_SENT]"
+  ],
+  "disposition": "Earlier original ACTUAL_SYSTEM_PORT_REQUIRED rather than expected ENGINE_BINDING_CHANGED; UID sourcecause then exact-oracle repair. Productcause not assumed. No passed scope replay."
+}

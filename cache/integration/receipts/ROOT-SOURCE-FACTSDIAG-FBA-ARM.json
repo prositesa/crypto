@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/root-sourcehealthy1-329",
+ "label": "ROOT-SOURCE-FACTSDIAG-FBA-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SOURCE-FACTSDIAG-FBA-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership"
+ ],
+ "before": {
+  "utc": "2026-11-08T14:49:49Z",
+  "head": "fba6fd9e00fb6de48bf893ea116727a3f25eef7d",
+  "tree": "de6f249031cde3289df4729af06b8170940eca1a",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "d0f6353f4569520ddc425682449f82faf8aa6fb5f30ca8fd398d0744d853c269"
+ },
+ "after": {
+  "utc": "2026-11-08T14:51:24Z",
+  "head": "fba6fd9e00fb6de48bf893ea116727a3f25eef7d",
+  "tree": "de6f249031cde3289df4729af06b8170940eca1a",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "d0f6353f4569520ddc425682449f82faf8aa6fb5f30ca8fd398d0744d853c269"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership",
+  "RED ROOT-SOURCE-FACTSDIAG-FBA-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-SOURCE-FACTSDIAG-FBA-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

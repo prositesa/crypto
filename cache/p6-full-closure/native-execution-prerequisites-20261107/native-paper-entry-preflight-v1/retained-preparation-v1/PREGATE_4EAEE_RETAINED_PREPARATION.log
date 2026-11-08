@@ -1,0 +1,6 @@
+base origin/main merge-base 3283c6056, HEAD 4eaeebd7c, 483 changed files (463 .py)
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/rules/exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/test_exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - async fixture loop (lesson 41): tests/unit/risk/test_native_paper_prepared_entry.py:46: async _native_case -> _financial() -> loop at tests/unit/service/test_paper_runtime.py:171

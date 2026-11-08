@@ -743,6 +743,8 @@ PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
 PHASE_11_PACKAGES: frozenset[str] = frozenset()
 PHASE_10_GRANTS: tuple[Grant, ...] = ()
 PHASE_11_GRANTS: tuple[Grant, ...] = ()
+PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
+PHASE_19_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.
@@ -754,6 +756,227 @@ PHASE_5_PACKAGES = frozenset(
     }
 )  # fmt: skip
 PHASE_5_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/algoOrder'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/leverage'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/marginType'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/order'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/algoOrder'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/leverage'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/marginType'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/order'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal 'DELETE'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal 'POST'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal 'PUT'",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader_domain/binance_write.py",
+        "SCOPE-STREAM",
+        "literal 'newOrderRespType'",
+        "ARCHITECTURE AR-P-05 E8/E11; P5 AMENDMENT 5; PR20 review M1; the one pure request builder",
+        "Exact builder data only (moved unchanged from the face so TX1 storage and the face "
+        "share one builder); mandatory E8 AST guard; no I/O, HTTP or signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_face.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_face.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_face.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_face.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/binance/trade_face.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
+        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+    ),
+    Grant(
+        "src/trader/adapters/base/sbox_client.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        _PHASE_5 + " E7; P5 AMENDMENT 5; SI4.4; keyless local Unix client",
+        "One fixed pathname connection, covered by the same mandatory exact Unix context guard.",
+    ),
+    Grant(
+        "src/trader/adapters/base/sbox_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        _PHASE_5 + " E7; P5 AMENDMENT 5; SI4.4; keyless local Unix client",
+        "Only the fixed sbox.sock and actual SO_PEERCRED before bytes; "
+        "mandatory AST context guard excludes TCP, signing and credentials.",
+    ),
+    Grant(
+        "src/trader_domain/recon_model.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E3/E5; RC12 native DATA expiry notification consumer",
+        "Only the four frozen import/type-union/type-tuple/FULL_RESYNC isinstance contexts; "
+        "mandatory AST guard refuses constructors, aliases, rebinding and extra uses; "
+        "no stream I/O.",
+    ),
+    Grant(
+        "src/trader/execution/engine.py",
+        "SCOPE-LATER",
+        "class ExecEngine",
+        _PHASE_5 + " E11; section 2 steps 3-7; approved entry to plan, TX1, dispatch and OMS",
+        "Exact ExecEngine definition; injected admission, journal, face and OMS ports only, "
+        "no risk arithmetic, signing, network or trading-authority capability.",
+    ),
+    Grant(
+        "src/trader/execution/guard.py",
+        "SCOPE-LATER",
+        "class Guard",
+        _PHASE_5 + " E12; EXECUTION 9.4; the protective job runner",
+        "Exact Guard definition; ExecEngine system writes only (reduce-only, cancel by own id), "
+        "no risk evaluation, margin, signing, network or trading-authority capability.",
+    ),
+    Grant(
+        "src/trader/recon/recon.py",
+        "SCOPE-LATER",
+        "class Recon",
+        _PHASE_5 + " E13; PLAN 7; the reconciliation runtime, loops L-A..L-J",
+        "Exact Recon definition; injected VenueReads, recon_model decisions and the repair "
+        "executor only, no write port, signing, network or trading-authority capability.",
+    ),
+    Grant(
+        "src/trader/admin/api/api.py",
+        "SCOPE-LATER",
+        "class AdminApi",
+        _PHASE_5 + " E17; PLAN 4.3 with AMENDMENT 5; the core.sock admin verbs",
+        "Exact AdminApi definition; the 4.3 peer matrix, audit-first authority and injected "
+        "ControlDesk, resume, limits, recon and read ports only; no order, signing or network.",
+    ),
+    Grant(
+        "src/trader/admin/ctl/core.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        _PHASE_5 + " E17; the minimal ctl core group, a core.sock client",
+        "One local core.sock connection per command through the root wrapper; no remote host.",
+    ),
+    Grant(
+        "src/trader/execution/oms.py",
+        "SCOPE-LATER",
+        "class OMS",
+        _PHASE_5 + " E11; M61; atomic order evidence, fills and durable effect producer",
+        "Exact OMS definition; existing single-writer Store and outbox only, "
+        "no effect execution, signing, network or trading-authority capability.",
+    ),
+    Grant(
+        "src/trader/admin/audit/audit.py",
+        "SCOPE-LATER",
+        "class Audit",
+        _PHASE_5 + " E4; AR-DB-03; per-file durable audit chain",
+        "Exact E4 Audit definition only, no credential, process or trading capability.",
+    ),
+    Grant(
+        "src/trader/bus/outbox.py",
+        "SCOPE-LATER",
+        "class Bus",
+        _PHASE_5 + " E11; AR-E-04; durable internal outbox delivery",
+        "Exact Bus definition; cursor acknowledgement after consumer success only, "
+        "no exchange input replay, process startup or trading authority.",
+    ),
+    Grant(
+        "src/trader/bus/timers.py",
+        "SCOPE-LATER",
+        "class Timers",
+        _PHASE_5 + " E11; AR-E-01; the one monotonic deadline heap",
+        "Exact Timers definition; injected monotonic clock only, no sleep, thread, event loop, "
+        "process or trading authority.",
+    ),
+    Grant(
+        "src/trader/execution/ejournal.py",
+        "SCOPE-LATER",
+        "class EmergencyJournal",
+        _PHASE_5 + " E5; EX-15/16; SC9.2; physical emergency journal",
+        "Exact E5 EmergencyJournal definition only, no trading or authority capability.",
+    ),
     Grant(
         "src/trader_domain/venue_ports.py",
         "SCOPE-TRADE",
@@ -809,6 +1032,180 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "literal 'listenKeyExpired'",
         _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
         "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
+    ),
+    Grant(
+        "src/trader_domain/exec_journal.py",
+        "SCOPE-STREAM",
+        "literal 'listenkey'",
+        _PHASE_5 + " E2; canonical request forbids credentials; SC9.2; M56",
+        "Immutable denylist element only; the mandatory AST guard rejects reads, "
+        "storage and calls.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls amend_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls cancel_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_leverage",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_margin_type",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls submit_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-LATER",
+        "class SimExchange",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "identifier LISTENKEY_EXPIRE",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/scripts.py",
+        "SCOPE-STREAM",
+        "identifier LISTENKEY_EXPIRE",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/scripts.py",
+        "SCOPE-STREAM",
+        "literal 'LISTENKEY_EXPIRE'",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
     ),
 )
 

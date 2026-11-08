@@ -1,7 +1,7 @@
 # Phase 8: Gemini provider — acceptance report
 
 Status: **OPEN**. Owner: ROOT Codex01a187fc / win-naji (user, 2026-10-30).
-Independent work continues while Claude owns Phase5 and Kimi Code owns Phase6.
+Codex p78-20261108 continues phases7/8 under the user mandate of2026-11-08, without assigning work to Claude; actual shared runtime prerequisites remain.
 This report distinguishes the retained provider foundation from complete runtime acceptance.
 
 ## Retained foundation
@@ -131,3 +131,111 @@ No new feature change, merge, runtime pin, install or provider call is authorize
 this result. Full Phase 8, including real runtime/Core/portal/target/release acceptance,
 remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
 PR source before merge; this retained source gate does not qualify future changed inputs.
+
+### Current independent B10 CLI bundle builder, 2026-11-06
+
+The user/Root assigned Kimi Code the independent Phase 8 continuation. PR53's status was
+reconciled with the terminal evidence above without changing its executable/test inputs. The
+narrow stacked follow-up is **PR143 DRAFT**, branch `kimi/p8-cli-bundle`, based on PR53
+`add652385818848c83cc6afe71665bde556ad943`; its exclusive claim was published before source
+creation in `5f23ab649` and `f1f9721fc`.
+
+The new `scripts/deploy/build_cli_bundle.py` reuses the existing `qualify()` on one fixed
+bounded snapshot. It packs only the original artifact and a deterministic manifest, with
+provider/version, official source manifest hash, vendor SHA512, archive bytes/SHA256 and a
+post-unpack tree digest. `trader.cli-tree.v1` hashes sorted canonical JSON rows containing each
+file's path, bytes, mode and content SHA256. The tar members use fixed metadata and gzip mtime0;
+an existing output is never overwritten. No product-path extraction, installation, CLI
+execution, network, production pin or activation is performed.
+
+Host qualification: **4 passed**, including a real `main()` call, two byte-identical synthetic
+builds, vendor-hash refusal, no-overwrite and tree-field mutations. Ruff, format and strict mypy
+are GREEN. Initial functional/static failures are retained in
+`.cache/phase8-kimi-assignment-20261106/cli-bundle/host.json`; the buffer lifetime, valid-mode
+mutation, typing, package/style and format causes were repaired without assertion weakening.
+The existing Phase 6 deploy test was not edited when a proposed test initializer made its old
+namespace waiver unused; that initializer was removed instead.
+
+Focused native x86 `P8-CLI-BUNDLE-A/B` each passed **187**, with zero failures, errors, skips or
+deselections, on Python 3.14.8 and 1640-file snapshots. A/B summary SHA256:
+`e4f512b1d3ced8a365f05ce163d3dd977290bb4c7e50453aca741010adea6b74` and
+`7929e1706d41d71710277a602687ad2c948ed7e16d2e91bce1422898157b3fbf`.
+
+Two offline builds from the retained official agy 1.4.10 input produced identical 62,403,262-byte
+bundles, SHA256 `f21b5944f916091fdd7a0505990e0463b71f7521d37ef4f4621a6c03068f16e2`,
+and tree SHA256 `1fc73adc88e97543342e053b8de1ec984e3eb1cda4e62f59f3ca977e1cca7534`.
+The manifest replay confirms the original 63,116,831-byte artifact, archive SHA256
+`107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba`, and the one
+`bin/agy` entry with its previously qualified content hash. Large outputs stay canonical-local
+under existing sync filters; no filter override.
+
+This is bounded builder qualification only. Installer, activation, actual IMAGE/Root/runner/P6
+integration, full changed-input B10/P8 gates, integrated independent review, verified merge and
+release/deployment remain OPEN. No LIVE, paid call, sign-in, RouterOS or phase acceptance.
+
+
+## Current Codex continuation and independent review, 2026-11-08
+
+Decision P78-CODEX-CONTINUATION-20261108 starts both phases now, preserving their actual
+dependencies and every acceptance requirement. Original PR143 source `8aacb18fc` and all
+retained bytes/evidence were inspected before takeover; no Kimi source was overwritten.
+
+ONE independent integrated source/test/dependency review on that original source is
+**CLOSED0**. Report: `.cache/phase8-kimi-assignment-20261106/cli-bundle/CODEX_INTEGRATED_REVIEW_20261108.json`,
+SHA256 `8729b71b55270bdd07f6a6c2e082d7fe364dbd03f970948190db885b16c199f0`.
+Both original actual bundles remain62,403,262bytes/SHA256f21b5944, and the reviewer independently
+reconstructed canonical tree SHA2561fc73adc without a new build or test replay.
+
+**P8-BUNDLE-E01 remains OPEN:** original native A/B summaries report187PASS each, but both
+record `head=unknown`. No original receipt binding all1640 executed source files/archive/image
+was found with those runs; host.json binds only three source files. Those original successes
+remain historical evidence with that limit and cannot carry an exact-head merge ACK.
+This narrows the qualification statement above; no passing result is fabricated or erased.
+Current-main dependency integration also changes actual architecture/test/config inputs.
+The next native affected run therefore has a concrete source-identity/dependency concern;
+it must carry a clean before/after receipt after the current Docker/ARM owners release resources.
+No routine qualified GREEN is replayed merely for documentation.
+
+Ordinary current-main integration preserves the PR143 builder/test/package marker and PR53
+qualifier/test bytes. HANDOFF uses the current main state plus this review; all original
+conflict sides are retained in canonical cache, and Kimi's user-decision section is preserved.
+Current pregate/affected native checks, integrated train/full gates, verified merge and all
+runtime/installation/activation/B12/release/phase-exit requirements remain OPEN.
+
+
+### Current consumed IMAGE tree contract and builder delta
+
+Source-contract measurement found an actual producer/consumer difference: protected IMAGE
+`ff528ede3c033f7fc7953ddf6813228613dc63f1:deploy/router/brain_root_policy.py::tree_sha256`
+(module SHA2564c8e9922) uses compact ASCII JSON `["brain.cli.tree.v1", rows]`, NO LF,
+with directory rows and integer immutable modes. The logical artifact inventory above uses
+`trader.cli-tree.v1`, mode0755 and JSON+LF; it cannot be copied into the runtime tree pin.
+
+The builder now preserves that original logical digest and adds separately named
+`installed_tree_format`, `installed_tree_inventory` and `installed_tree_sha256` CANDIDATE
+fields for exactly the original qualifier's single `bin/agy` layout: bin0755, agy0555.
+Other layouts refuse; no generic guessed installation is accepted. Actual root ownership,
+filesystem measurement, trusted pin publication and activation remain unqualified.
+The result still says installed=false and executed=false.
+
+Source SHA256f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c;
+test SHA256e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827.
+Ruff/format/strictmypy2 pass. New4 plus actually affected original reproducibility1:
+HOST Windows5PASS0.73s, raw3dd5fe1cbcd96302aa2ec85d0885693195b6ce4dfd623dbeb664ddf779f37ee2,
+with source hashes held. This is not Linux/ARM acceptance.
+Original eight product function bodies and every original test/helper body are preserved.
+The same integrated source review is supplemented by CLOSED0 delta review
+`installed-tree/CODEX_DELTA_REVIEW.json`, SHA256bc09a6dcc1c705609022dec48b75bbf0e6af590b9b2c6a8a6dbf3a5620f6a76c.
+Original f21b bundles remain historical; new metadata intentionally changes packed bytes.
+Current pregate, affected native2paths, original E01 source-identity debt and full phase gates
+remain OPEN; no old result is retroactively upgraded.
+
+
+## User pause, 2026-11-08 05:36 UTC
+
+The user stopped Phase7/8 work until full Phases5/6 complete. Source and all original
+failures/results remain preserved. Current clean pregate is STATIC GREEN only; its
+printed affected native leg has not started. No new native/full gate, actual build,
+install, activation, merge or deployment proceeds during this pause. Resume from
+the exact current HANDOFF next step only after actual full5/6 closure or an explicit
+user resume. This phase remains OPEN, not accepted or complete.

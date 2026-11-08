@@ -3,29 +3,37 @@ readme-answers "Tests on the router itself, never emulated").
 
 Nothing here reaches the router: the ssh/scp runner is a fake that records every argument list
 and answers as the router's test container would, and the router side (the lock, the cached venv,
-the job) runs on the test's own tmp directories with an injected venv builder, inner run and
-target check. These tests check the argument lists, the target (the test container trader-test,
-never the product container), the refusal of labels and run names, the cleanup on success and on
-failure, the lock (refusal and stale break), the venv reuse and rebuild, the strict judging of the
-reports and that no emulated arm64 path remains.
+the job) runs on the test's own tmp directories with an injected venv builder, inner run, target
+check and drop to the test uid (the tests already run as it; on the router router-inner starts as
+root). These tests check the argument lists, the target (the test container trader-test with a
+root login, never the product container), the refusal of labels and run names, the cleanup on
+success and on failure, the lock (refusal and stale break), the venv reuse and rebuild, the UID
+broker of each part (as in a Docker leg), the strict judging of the reports and that no emulated
+arm64 path remains.
 """
 
 import gzip
+import io
 import itertools
 import json
 import os
+import shlex
+import shutil
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import tarfile
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 from scripts import linux_gate as gate
+from scripts import linux_uid_peer_fixture as fixture
 from scripts import sync_state
 from scripts.linux_gate import (
     BUSY_MARKER,
@@ -51,14 +59,23 @@ LABEL = "L1"
 RUN = "L1-20261029T101500Z"
 OTHER = "other-20261029T090000Z"
 KEY = "c" * 64
-TARGET = RouterTarget("trader@172.31.0.3", 22, "")
+TARGET = RouterTarget("root@172.31.0.3", 22, "")
 TMP = "tmp"
 HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
-TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test\n"
+TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"  # its host name, a root login
 NOT_TEST = "not 'trader-test'"  # what a target with another host name is told
 REFUSED = "ssh: connect to host: Connection refused"
+NOT_ROOT = "it logged in as uid"  # what a target without a root login is told
+BY_KEY = (
+    ": the runner logs in as root to the TEST-ONLY image trader-test 0.1.3 "
+    "(scripts/router_test_image.py), whose sshd lets root in by key"
+)
 PASSING = {"exit_status": 0, "outcomes": {"passed": 3}, "failures": [], "skips": {}}
 FULL = {**PASSING, "outcomes": {"passed": PASSED_FLOOR}}
+ROUTER_MARK = "LINUX_GATE_TARGET"  # the one marker of a router run (gate.ROUTER_TARGET_VARIABLE)
+LATENCY = (
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+)
 
 
 def _pairs(args: Sequence[str]) -> set[tuple[str, str]]:
@@ -75,12 +92,12 @@ def test_ssh_and_scp_end_their_options_before_the_host_and_use_the_batch_options
     command = gate.clean_command(RUN)
     ssh = gate.ssh_argv(TARGET, "ssh.exe", command)
     assert ssh[0] == "ssh.exe"
-    assert ssh[-3:] == ["--", "trader@172.31.0.3", command]
+    assert ssh[-3:] == ["--", "root@172.31.0.3", command]
     assert {("-p", "22"), ("-o", "BatchMode=yes"), ("-o", "ConnectTimeout=8")} <= _pairs(ssh)
     assert "-i" not in ssh  # the Windows ssh-agent holds the key
     keyed = gate.ssh_argv(RouterTarget("trader@r", 2222, "/home/k"), "ssh", "true")
     assert keyed[1:5] == ["-i", "/home/k", "-p", "2222"]
-    destination = f"trader@172.31.0.3:/data/test-runs/{RUN}/router-pack.tar.gz"
+    destination = f"root@172.31.0.3:/data/test-runs/{RUN}/router-pack.tar.gz"
     scp = gate.scp_argv(TARGET, "scp.exe", "./router-pack.tar.gz", destination)
     assert scp[0] == "scp.exe"
     assert ("-P", "22") in _pairs(scp)
@@ -89,8 +106,9 @@ def test_ssh_and_scp_end_their_options_before_the_host_and_use_the_batch_options
 
 def test_every_remote_command_is_built_from_the_validated_name_and_fixed_paths() -> None:
     assert gate.mkrun_command(LABEL) == (
-        "umask 077 && mkdir -p /data/test-runs && stamp=$(date -u +%Y%m%dT%H%M%SZ) && "
-        "mkdir /data/test-runs/L1-$stamp && printf '%s\\n' L1-$stamp"
+        "exec setpriv --reuid=1000 --regid=1000 --clear-groups -- sh -c 'umask 077 && mkdir -p "
+        "/data/test-runs && stamp=$(date -u +%Y%m%dT%H%M%SZ) && mkdir /data/test-runs/L1-$stamp "
+        '&& printf "%s\\n" L1-$stamp\''
     )
     budget = gate.VENV_BUILD_TIMEOUT_S + gate.PYTEST_TIMEOUT_S
     assert gate.start_command(RUN, "pytest") == (
@@ -140,7 +158,7 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     paths = gate.router_paths(RUN, KEY, "A")
     base = f"/data/test-runs/{RUN}/A"
     assert (paths.work, paths.scratch, paths.home, paths.tmp) == (
-        f"{base}/work", f"{base}/scratch", f"{base}/home", f"{base}/{TMP}",
+        f"{base}/work", "/data/s/A", "/data/s/A/home", f"/data/s/A/{TMP}",
     )  # fmt: skip
     assert gate.router_paths(RUN, KEY, "B").work == f"/data/test-runs/{RUN}/B/work"
     assert gate.router_paths(RUN, KEY, "spot").work == f"/data/test-runs/{RUN}/spot/work"
@@ -156,13 +174,48 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     ]  # fmt: skip
     leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
     assert leg[:3] == [paths.python, "-m", "pytest"]
-    assert f"--basetemp={base}/scratch/basetemp" in leg
+    assert "--basetemp=/data/s/A/basetemp" in leg
     assert gate.install_command(paths)[-2:] == ("-e", paths.work)
     for leg_name, extra in gate.LEG_ENVIRONMENTS.items():  # A and B differ as the Docker legs do
         environment = gate.child_environment(extra, paths=paths)
         assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp,
-                               **extra}, leg_name  # fmt: skip
+                               ROUTER_MARK: "trader-test", **extra}, leg_name  # fmt: skip
     assert "TMPDIR" not in gate.child_environment({})  # the Docker legs keep their own /tmp
+
+
+def _basetemp(paths: gate.InnerPaths) -> str:
+    leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
+    (option,) = [arg for arg in leg if arg.startswith("--basetemp=")]
+    return option.removeprefix("--basetemp=")
+
+
+def test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker_leg() -> None:
+    """unix(7): sun_path holds 108 bytes, its NUL included. Under the run directory, whose name
+    holds the label, the first run as root (pr69-uid-smoke) failed 13 tests with "AF_UNIX path
+    too long" for that alone; a part's basetemp, HOME and TMPDIR are now short, the same for
+    every label and at most a few bytes longer than the Docker leg's, in /data/s on the local
+    disk (/scratch lies on the container's overlay layer, where the store refuses every database:
+    VOLUME_NOT_LOCAL_DISK)."""
+    sun_path = 108
+    inside = "test_actual_unix_framing_and_a0/frame.sock"  # tmp_path: 30 name characters, counter
+    old = f"/data/test-runs/pr69-uid-smoke-20261030T235642Z/B/scratch/basetemp/{inside}"
+    assert len(old.encode("ascii")) >= sun_path  # what failed
+    docker = _basetemp(gate.CONTAINER_PATHS)
+    assert docker == "/scratch/basetemp"
+    longest = f"{'x' * 64}-20261031T000000Z"  # the longest label a run can have
+    for part in gate.ROUTER_PARTS:
+        paths = gate.router_paths(longest, KEY, part)
+        short = gate.router_paths(RUN, KEY, part)
+        assert (paths.scratch, paths.home, paths.tmp) == (short.scratch, short.home, short.tmp)
+        assert paths.scratch == f"{gate.ROUTER_PRIVATE}/{part}" == f"/data/s/{part}"
+        for path in (paths.scratch, paths.home, paths.tmp, _basetemp(paths)):
+            assert path.startswith("/data/s/")  # the local disk, never the overlay's /scratch
+            assert not path.startswith(f"{gate.ROUTER_SCRATCH}/")
+            assert not any(path.startswith(f"{data}/") for data in gate.ROUTER_PROTECTED)
+        assert len(_basetemp(paths)) - len(docker) <= len(f"/{gate.SPOT_PART}")
+        assert len(f"{_basetemp(paths)}/{inside}".encode("ascii")) < sun_path
+        assert len(paths.tmp) < len(f"{_basetemp(paths)}")  # tempfile's sockets fit as well
+        assert paths.work.startswith(f"/data/test-runs/{longest}/{part}/")  # the tree stays
 
 
 def test_the_parts_of_a_job_are_the_legs_or_the_spot_check() -> None:
@@ -279,11 +332,11 @@ def test_the_target_is_the_test_container_never_the_manifests_product_host(
     tmp_path: Path,
 ) -> None:
     assert gate.router_target(tmp_path / "none.json") == TARGET
-    assert RouterTarget().host == gate.ROUTER_TEST_HOST == "trader@172.31.0.3"
+    assert RouterTarget().host == gate.ROUTER_TEST_HOST == "root@172.31.0.3"
     manifest = tmp_path / "manifest.json"
     product = {"format": 1, "host": "trader@172.31.0.2", "port": 2200, "identity": "~/.ssh/k"}
     manifest.write_text(json.dumps(product), encoding="utf-8")
-    keyed = RouterTarget("trader@172.31.0.3", 22, str(tmp_path / ".ssh" / "k"))
+    keyed = RouterTarget("root@172.31.0.3", 22, str(tmp_path / ".ssh" / "k"))
     assert gate.router_target(manifest, home=tmp_path) == keyed  # host and port: the product's
     manifest.write_text(
         json.dumps({**product, "test_host": "trader@10.0.0.9", "test_port": 2222}), encoding="utf-8"
@@ -307,7 +360,8 @@ def test_an_invalid_router_manifest_is_refused(tmp_path: Path, bad: dict[str, ob
 def test_the_target_check_is_a_fixed_command_that_creates_nothing() -> None:
     command = gate.target_command()
     assert command == (
-        "printf '%s%s' 'LINUX-GATE-TARGET ' \"$(uname -n)\"; for p in /data/tape /data/archive "
+        "printf '%s%s %s' 'LINUX-GATE-TARGET ' \"$(uname -n)\" \"$(id -u)\"; for p in /data/tape "
+        "/data/archive "
         '/data/recorder /data/ollama /data/selftest; do if [ -e "$p" ] || [ -L "$p" ]; then '
         "printf ' %s' \"$p\"; fi; done; printf '\\n'"
     )
@@ -320,10 +374,13 @@ def test_the_target_check_is_a_fixed_command_that_creates_nothing() -> None:
     [
         (0, TEST_CONTAINER, []),
         (0, f"{HOST_KEY_NOTICE}\n{TEST_CONTAINER}", []),
-        (0, f"{gate.TARGET_MARKER}trader-vps\n", [f"its host name is 'trader-vps', {NOT_TEST}"]),
-        (0, f"{gate.TARGET_MARKER}trader-test /data/tape /data/recorder\n",
+        (0, f"{gate.TARGET_MARKER}trader-vps 0\n", [f"its host name is 'trader-vps', {NOT_TEST}"]),
+        (0, f"{gate.TARGET_MARKER}trader-test 0 /data/tape /data/recorder\n",
          ["/data/tape exists there (product data)", "/data/recorder exists there (product data)"]),
-        (0, f"{gate.TARGET_MARKER}\n", [f"its host name is '', {NOT_TEST}"]),
+        (0, f"{gate.TARGET_MARKER}trader-test 1000\n", [f"{NOT_ROOT} 1000, not root{BY_KEY}"]),
+        (0, f"{gate.TARGET_MARKER}trader-test\n", [f"{NOT_ROOT} ?, not root{BY_KEY}"]),
+        (0, f"{gate.TARGET_MARKER}\n",
+         [f"its host name is '', {NOT_TEST}", f"{NOT_ROOT} ?, not root{BY_KEY}"]),
         (0, "trader-test\n", ["it did not answer the target check (exit 0): trader-test"]),
         (255, f"{TEST_CONTAINER}{REFUSED}\n",
          [f"it did not answer the target check (exit 255): {TEST_CONTAINER}{REFUSED}"]),
@@ -486,29 +543,90 @@ def _sleeper() -> subprocess.Popen[bytes]:
 def test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory(
     tmp_path: Path,
 ) -> None:
+    runs, scratch, private = tmp_path / "runs", tmp_path / "scratch", tmp_path / "private"
+    runs.mkdir()
+    scratch.mkdir()
     sleeper = _sleeper()
     try:
         start = gate.process_start(sleeper.pid)
         assert start is not None
         assert gate.group_members(sleeper.pid) == [sleeper.pid]
-        base = tmp_path / RUN
+        base = runs / RUN
         (base / "A" / "work").mkdir(parents=True)
         other = {"pgid": sleeper.pid, "leader_start": start + 1}  # the id went to another process
         (base / gate.ROUTER_OWNER).write_text(json.dumps(other), encoding="utf-8")
-        assert gate.router_clean_main(RUN, runs=tmp_path, grace_s=5) == EXIT_GREEN
+        assert (
+            gate.router_clean_main(RUN, runs=runs, scratch=scratch, private=private, grace_s=5)
+            == EXIT_GREEN
+        )
         assert not base.exists()
         assert sleeper.poll() is None  # not this run's group: left alone
         base.mkdir()
         owner = {"pgid": sleeper.pid, "leader_start": start}
         (base / gate.ROUTER_OWNER).write_text(json.dumps(owner), encoding="utf-8")
-        assert gate.router_clean_main(RUN, runs=tmp_path, grace_s=5) == EXIT_GREEN
+        assert (
+            gate.router_clean_main(RUN, runs=runs, scratch=scratch, private=private, grace_s=5)
+            == EXIT_GREEN
+        )
         assert sleeper.wait(timeout=30) == -signal.SIGTERM
         assert not base.exists()
         assert not gate.group_alive(owner)
-        assert gate.router_clean_main(RUN, runs=tmp_path) == EXIT_GREEN  # nothing left: fine
+        cleaned = gate.router_clean_main(RUN, runs=runs, scratch=scratch, private=private)
+        assert cleaned == EXIT_GREEN  # nothing left: fine
     finally:
         sleeper.kill()
         sleeper.wait()
+
+
+def _left_behind(scratch: Path, private: Path, parts: Sequence[str] = gate.ROUTER_PARTS) -> None:
+    """What a run leaves: its parts' private directories with a basetemp and a database in
+    /data/s, and the control directory of a killed UID broker in /scratch, beside something in
+    /scratch that is no run's."""
+    for part in parts:
+        (private / part / "basetemp" / "test_x0").mkdir(parents=True)
+        (private / part / "basetemp" / "test_x0" / "frame.sock").write_bytes(b"")
+        (private / part / "basetemp" / "test_x0" / "core.db").write_bytes(b"")
+    (scratch / gate.ROUTER_CONTROL).mkdir(exist_ok=True)
+    (scratch / "other").mkdir(exist_ok=True)
+
+
+def test_router_clean_removes_what_runs_left_only_while_no_run_holds_the_lock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, scratch, private = tmp_path / "runs", tmp_path / "scratch", tmp_path / "private"
+    runs.mkdir()
+    scratch.mkdir()
+    _left_behind(scratch, private)
+    holder = RouterLock.acquire(runs, OTHER)  # a run is busy: its directories stay
+    try:
+        assert gate.router_clean_main(RUN, runs=runs, scratch=scratch, private=private) == 0
+    finally:
+        holder.release()
+    assert sorted(entry.name for entry in scratch.iterdir()) == sorted(
+        [gate.ROUTER_CONTROL, "other"]
+    )
+    assert sorted(entry.name for entry in private.iterdir()) == sorted(gate.ROUTER_PARTS)
+    assert "removed what runs left" not in capsys.readouterr().out
+    (runs / OTHER / "work").mkdir(parents=True)
+    dead = {"run": OTHER, "pid": 2**22}  # the lock of a run that died without its release
+    (runs / gate.ROUTER_LOCK_NAME).write_text(json.dumps(dead), encoding="utf-8")
+    assert gate.router_clean_main(RUN, runs=runs, scratch=scratch, private=private) == EXIT_GREEN
+    assert [entry.name for entry in scratch.iterdir()] == ["other"]
+    assert not os.path.lexists(private)
+    assert not (runs / OTHER).exists()  # the stale lock is broken as router-inner breaks it
+    assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""  # and released again
+    removed = f"{private}, {scratch / gate.ROUTER_CONTROL}"
+    assert f"removed what runs left: {removed}" in capsys.readouterr().out
+    elsewhere = tmp_path / "elsewhere"
+    (elsewhere / "A").mkdir(parents=True)
+    private.symlink_to(elsewhere)  # a link is removed, never followed
+    assert gate.clean_scratch(runs, scratch, private, RUN) == [str(private)]
+    assert (elsewhere / "A").is_dir()
+    assert not os.path.lexists(private)
+    none = tmp_path / "none"  # no runs directory: nothing
+    _left_behind(scratch, private)
+    assert gate.clean_scratch(none, scratch, private, RUN) == []
+    assert private.is_dir()
 
 
 def test_a_process_that_ignores_term_is_killed() -> None:
@@ -650,6 +768,31 @@ def _venv_build(target: Path, locks: Path, environment: Mapping[str, str]) -> tu
     return 0, "built"
 
 
+class _Drops:
+    """The drop to the test uid (the tests already run as it): every uid it was asked for."""
+
+    def __init__(self) -> None:
+        self.uids: list[int] = []
+
+    def __call__(self, uid: int) -> None:
+        self.uids.append(uid)
+
+
+def _side(runs: Path, venvs: Path, **changes: Any) -> gate.RouterSide:
+    """The router side on the test's own directories and uid, with the fake venv build, a part
+    that reports nothing, the test container, its /scratch (the test uid's, mode 0755) and where
+    its /data/s would be (router-inner makes it)."""
+    scratch = runs.parent / "scratch"
+    scratch.mkdir(exist_ok=True)
+    scratch.chmod(0o755)
+    side = gate.RouterSide(
+        runs=runs, venvs=venvs, scratch=scratch, private=runs.parent / "private", uid=os.getuid(),
+        tester=os.getuid(),
+        build=_venv_build, child=_Child(None), target=_test_container, drop=_Drops(),
+    )  # fmt: skip
+    return replace(side, **changes)
+
+
 PART_RESULT = {
     "machine": "aarch64",
     "max_rss_kib": 7,
@@ -663,10 +806,7 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     job = RouterJob("pytest", "A", ("-k", "a and b"))
     runs, venvs = _unpacked(tmp_path, job)
     child = _Child(PART_RESULT)
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=_test_container,
-    )  # fmt: skip
+    code = gate.router_inner_main(RUN, _side(runs, venvs, child=child))
     assert code == EXIT_GREEN
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert result["complete"] is True
@@ -675,15 +815,22 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     assert result["steps"]["tree-A"]["files"] == 3
     argv, environment, cwd, keep = child.calls[0]
     key = gate.load_job(runs / RUN / gate.ROUTER_JOB)[2]
-    assert argv == gate.router_child_argv(RUN, key, job, "A")  # the inner run itself, no jail
+    assert argv == gate.router_part_argv(RUN, key, job, "A")  # its UID broker, no jail
+    assert argv[5:] == gate.router_child_argv(RUN, key, job, "A")
     paths = gate.router_paths(RUN, key, "A")
-    assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp}
+    assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp,
+                           ROUTER_MARK: "trader-test"}  # fmt: skip
     assert cwd == runs / RUN / "A"
     assert len(keep) == 1  # the lock: the part's inner run holds it too
     part = runs / RUN / "A"
     assert (part / "work" / "src" / "x.py").read_text("utf-8") == "X = 1\n"
-    for name in gate.PART_DIRECTORIES:
-        assert (part / name).is_dir()
+    assert sorted(entry.name for entry in part.iterdir()) == ["work"]
+    parent = (tmp_path / "private").lstat()  # _side's /data/s: root's, only root may write
+    assert (parent.st_uid, stat.S_IMODE(parent.st_mode)) == (os.getuid(), 0o755)
+    private = tmp_path / "private" / "A"  # the part's private directory
+    status = private.lstat()
+    assert (status.st_uid, stat.S_IMODE(status.st_mode)) == (os.getuid(), 0o700)
+    assert sorted(entry.name for entry in private.iterdir()) == sorted(gate.PART_DIRECTORIES)
     owner = json.loads((runs / RUN / gate.ROUTER_OWNER).read_text("utf-8"))
     assert owner == gate.owner_record()
     assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""  # released
@@ -691,10 +838,7 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     second = OTHER
     _unpacked(tmp_path, job, second)
     child = _Child(PART_RESULT)
-    code = gate.router_inner_main(
-        second, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=_test_container,
-    )  # fmt: skip
+    code = gate.router_inner_main(second, _side(runs, venvs, child=child))
     assert code == EXIT_GREEN
     reused = json.loads((runs / second / gate.ROUTER_RESULT).read_text("utf-8"))
     assert reused["steps"]["venv"]["reused"] is True
@@ -703,16 +847,17 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
 def test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree(tmp_path: Path) -> None:
     runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
     child = _Child(PART_RESULT)  # asserts that no leg sees what the other left
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=_test_container,
-    )  # fmt: skip
+    code = gate.router_inner_main(RUN, _side(runs, venvs, child=child))
     assert code == EXIT_GREEN
     key = gate.load_job(runs / RUN / gate.ROUTER_JOB)[2]
     assert [call[0] for call in child.calls] == [
-        gate.router_child_argv(RUN, key, RouterJob("pytest", leg), leg) for leg in "AB"
+        gate.router_part_argv(RUN, key, RouterJob("pytest", leg), leg) for leg in "AB"
     ]
     assert [call[2] for call in child.calls] == [runs / RUN / leg for leg in "AB"]
+    assert [call[1]["TMPDIR"] for call in child.calls] == [f"/data/s/{leg}/{TMP}" for leg in "AB"]
+    for leg in "AB":  # each leg its own private directory (_side's /data/s)
+        names = sorted(entry.name for entry in (tmp_path / "private" / leg).iterdir())
+        assert names == sorted(gate.PART_DIRECTORIES)
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert list(result["steps"]) == [
         "snapshot", "venv", "tree-A", "install-A", "pytest-A", "tree-B", "install-B", "pytest-B",
@@ -730,19 +875,13 @@ def test_a_router_job_with_a_wrong_snapshot_or_no_inner_result_is_incomplete(
     runs, venvs = _unpacked(tmp_path, job)
     (runs / RUN / "work" / "extra.py").write_text("x\n", encoding="utf-8")
     child = _Child(None)
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=_test_container,
-    )  # fmt: skip
+    code = gate.router_inner_main(RUN, _side(runs, venvs, child=child))
     assert code == EXIT_INFRA
     assert child.calls == []
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert (result["complete"], result["steps"]["snapshot"]["exit"]) == (False, 1)
     (runs / RUN / "work" / "extra.py").unlink()
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=_test_container,
-    )  # fmt: skip
+    code = gate.router_inner_main(RUN, _side(runs, venvs, child=child))
     assert code == EXIT_INFRA
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert result["complete"] is False
@@ -760,22 +899,24 @@ def test_a_second_router_job_is_refused_while_one_runs(
     holder = RouterLock.acquire(runs, OTHER)
     try:
         child = _Child(None)
-        code = gate.router_inner_main(
-            RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-            target=_test_container,
-        )  # fmt: skip
+        side = _side(runs, venvs, child=child)
+        (side.scratch / gate.ROUTER_CONTROL).mkdir()  # the broker of the running job
+        (side.private / "B" / "basetemp").mkdir(parents=True)  # and its leg's directory
+        code = gate.router_inner_main(RUN, side)
     finally:
         holder.release()
     assert code == ROUTER_BUSY_EXIT
     assert child.calls == []
+    assert (side.scratch / gate.ROUTER_CONTROL).is_dir()  # never removed while a run holds it
+    assert (side.private / "B" / "basetemp").is_dir()
+    assert not (side.private / gate.SPOT_PART).exists()  # nothing made for the refused job
+    assert cast("_Drops", side.drop).uids == []
     assert f'{BUSY_MARKER}{{"run": "{OTHER}"' in capsys.readouterr().out
 
 
 def test_the_router_side_refuses_any_uid_but_its_own(tmp_path: Path) -> None:
     runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid() + 1, target=_test_container
-    )
+    code = gate.router_inner_main(RUN, _side(runs, venvs, uid=os.getuid() + 1))
     assert code == EXIT_INFRA
     assert not (runs / gate.ROUTER_LOCK_NAME).exists()
 
@@ -789,10 +930,7 @@ def test_the_router_side_refuses_the_product_container_before_anything_runs(
     def product() -> list[str]:
         return gate.target_problems("trader-vps", ["/data/tape"])
 
-    code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
-        target=product,
-    )  # fmt: skip
+    code = gate.router_inner_main(RUN, _side(runs, venvs, child=child, target=product))
     assert code == EXIT_INFRA
     assert child.calls == []
     assert not (runs / gate.ROUTER_LOCK_NAME).exists()
@@ -801,6 +939,243 @@ def test_the_router_side_refuses_the_product_container_before_anything_runs(
     assert capsys.readouterr().out.startswith(
         f"{gate.TARGET_REFUSED}its host name is 'trader-vps', not 'trader-test'; /data/tape"
     )
+
+
+# --- the router side: root only for what needs it -----------------------------------------------
+def test_router_inner_drops_to_the_test_uid_after_the_lock_and_gives_it_the_pack(
+    tmp_path: Path,
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("pytest", "B"))
+    drops = _Drops()
+
+    def build(target: Path, locks: Path, environment: Mapping[str, str]) -> tuple[int, str]:
+        assert drops.uids == [os.getuid()]  # the venv is built as the test uid
+        assert json.loads((runs / gate.ROUTER_LOCK_NAME).read_text("utf-8"))["run"] == RUN
+        return _venv_build(target, locks, environment)
+
+    side = _side(runs, venvs, child=_Child(PART_RESULT), build=build, drop=drops)
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    assert drops.uids == [os.getuid()]
+    pack = (runs / RUN / gate.ROUTER_PACK).lstat()
+    assert (pack.st_uid, pack.st_gid, stat.S_IMODE(pack.st_mode)) == (
+        os.getuid(), os.getuid(), 0o600,
+    )  # fmt: skip
+    assert gate.RouterSide().uid == gate.ROUTER_LOGIN_UID == 0  # router-inner starts as root
+    assert gate.RouterSide().tester == gate.ROUTER_UID == 1000
+    assert gate.RouterSide().drop is gate.drop_to_tester
+
+
+def test_a_test_container_without_the_root_owned_scratch_is_refused_before_anything_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
+    missing = tmp_path / "none"
+    code = gate.router_inner_main(RUN, _side(runs, venvs, scratch=missing))
+    assert code == EXIT_INFRA
+    assert not (runs / gate.ROUTER_LOCK_NAME).exists()
+    assert not (runs / RUN / gate.ROUTER_OWNER).exists()
+    assert capsys.readouterr().out.startswith(
+        f"{gate.TARGET_REFUSED}{missing} does not exist: trader-test does not run the image "
+        "trader-test 0.1.3"
+    )
+    good = tmp_path / "good"
+    good.mkdir()
+    good.chmod(0o755)
+    assert gate.scratch_problem(good, os.getuid()) == ""
+    owned = f"{good} is not a directory of uid {os.getuid() + 1} that only it may write"
+    assert gate.scratch_problem(good, os.getuid() + 1) == owned
+    for mode in (0o775, 0o757):  # group or others could plant the broker's socket
+        good.chmod(mode)
+        assert "that only it may write" in gate.scratch_problem(good, os.getuid())
+    link = tmp_path / "link"
+    link.symlink_to(good)
+    assert "is not a directory" in gate.scratch_problem(link, os.getuid())
+
+
+def test_the_control_directory_a_killed_broker_left_is_removed_under_the_lock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("pytest", "A"))
+    side = _side(runs, venvs, child=_Child(PART_RESULT))
+    control = side.scratch / gate.ROUTER_CONTROL
+    control.mkdir()
+    (control / "control.sock").write_bytes(b"")
+    (side.scratch / "other").mkdir()
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    assert not os.path.lexists(control)
+    assert (side.scratch / "other").is_dir()
+    assert f"removed {control}, which a killed UID broker left" in capsys.readouterr().out
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    control.symlink_to(elsewhere)  # a link is removed, never followed
+    assert gate.remove_stale_control(side.scratch) is True
+    assert elsewhere.is_dir()
+    assert not os.path.lexists(control)
+    assert gate.remove_stale_control(side.scratch) is False
+
+
+def test_each_part_gets_a_fresh_private_directory_on_the_local_disk_under_the_lock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
+    side = _side(runs, venvs, child=_Child(PART_RESULT))
+    _left_behind(side.scratch, side.private, parts=gate.LEGS)  # what a killed run left
+    (side.private / "planted").mkdir()
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    assert sorted(entry.name for entry in side.private.iterdir()) == ["A", "B"]
+    assert sorted(entry.name for entry in side.scratch.iterdir()) == ["other"]  # broker's: gone
+    for leg in "AB":  # fresh: the basetemp and the database the earlier run left are gone
+        names = sorted(entry.name for entry in (side.private / leg).iterdir())
+        assert names == sorted(gate.PART_DIRECTORIES)
+    assert f"removed {side.private}, which an earlier run left" in capsys.readouterr().out
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "keep").write_bytes(b"k")
+    shutil.rmtree(side.private)
+    side.private.symlink_to(elsewhere)  # a link planted in uid 1000's /data: removed, not followed
+    gate.prepare_private(side.private, RouterJob("arm64"), os.getuid())
+    assert sorted(entry.name for entry in elsewhere.iterdir()) == ["keep"]
+    assert not side.private.is_symlink()
+    assert [entry.name for entry in side.private.iterdir()] == [gate.SPOT_PART]
+    with pytest.raises(FileExistsError):  # never into a directory that is already there
+        gate.make_private(side.private, ["A"], os.getuid())
+    shutil.rmtree(side.private)
+    with pytest.raises(UsageError):  # checked before anything is made
+        gate.make_private(side.private, ["../x"], os.getuid())
+    assert not os.path.lexists(side.private)
+
+
+def test_the_pack_is_given_to_the_test_uid_only_as_a_regular_file(tmp_path: Path) -> None:
+    pack = tmp_path / "router-pack.tar.gz"
+    pack.write_bytes(b"x")
+    pack.chmod(0o644)
+    gate.give_pack(pack, os.getuid())
+    assert stat.S_IMODE(pack.stat().st_mode) == 0o600
+    link = tmp_path / "link.tar.gz"
+    link.symlink_to(pack)
+    for refused in (link, tmp_path):
+        with pytest.raises(gate.InfraError):
+            gate.give_pack(refused, os.getuid())
+
+
+def test_router_inner_keeps_root_only_as_its_saved_ids_and_a_part_regains_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[str, tuple[int, ...]]] = []
+    ids = {"uid": (1000, 1000, 0), "gid": (1000, 1000, 0)}
+    groups: list[int] = []
+    monkeypatch.setattr(os, "setgroups", lambda new: calls.append(("setgroups", tuple(new))))
+    monkeypatch.setattr(os, "setresgid", lambda *new: calls.append(("setresgid", new)))
+    monkeypatch.setattr(os, "setresuid", lambda *new: calls.append(("setresuid", new)))
+    monkeypatch.setattr(os, "getresuid", lambda: ids["uid"])
+    monkeypatch.setattr(os, "getresgid", lambda: ids["gid"])
+    monkeypatch.setattr(os, "getgroups", lambda: groups)
+    gate.drop_to_tester(1000)
+    assert calls == [("setgroups", ()), ("setresgid", (1000, 1000, 0)),
+                     ("setresuid", (1000, 1000, 0))]  # fmt: skip
+    for name, wrong in (("uid", (1000, 1000, 1000)), ("gid", (0, 0, 0))):
+        ids[name] = wrong  # root not kept as the saved uid, or the gid not dropped: refused
+        with pytest.raises(gate.InfraError):
+            gate.drop_to_tester(1000)
+        ids[name] = (1000, 1000, 0)
+    groups.append(1000)  # a supplementary group left: refused
+    with pytest.raises(gate.InfraError):
+        gate.drop_to_tester(1000)
+    calls.clear()
+    gate.regain_root()
+    assert calls == [("setresgid", (0, 0, 0)), ("setresuid", (0, 0, 0))]
+
+
+class _Popen:
+    """A started part: what Popen was given; its output ends with the result line."""
+
+    seen: dict[str, Any]
+
+    def __init__(self, argv: list[str], **kwargs: Any) -> None:
+        _Popen.seen = {"argv": argv, **kwargs}
+        self.stdout = io.BytesIO(b"..\n" + RESULT_MARKER.encode("ascii") + b'{"steps": {}}\n')
+
+    def wait(self) -> int:
+        return 0
+
+
+def test_a_part_starts_as_root_again_only_for_its_uid_broker(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(subprocess, "Popen", _Popen)
+    argv = gate.router_part_argv(RUN, KEY, RouterJob("pytest", "A"), "A")
+    code, result, tail = gate._run_child(argv, {"PATH": "/x"}, tmp_path, (7,))
+    assert (code, result, tail) == (0, {"steps": {}}, "..\n")
+    assert _Popen.seen["argv"] == argv
+    assert _Popen.seen["preexec_fn"] is gate.regain_root
+    assert (_Popen.seen["pass_fds"], _Popen.seen["env"]) == ((7,), {"PATH": "/x"})
+    assert capsys.readouterr().out == "..\n"
+
+
+@pytest.mark.parametrize(
+    ("job", "part", "budget"),
+    [
+        (RouterJob("pytest", "A", ("-k", "a and b", "tests/x.py")), "A", gate.PYTEST_TIMEOUT_S),
+        (RouterJob("pytest", "B"), "B", gate.PYTEST_TIMEOUT_S),
+        (RouterJob("arm64"), "spot", gate.ARM64_TIMEOUT_S),
+    ],
+)
+def test_each_part_runs_under_its_own_uid_broker_as_a_docker_leg(
+    job: RouterJob, part: str, budget: int
+) -> None:
+    argv = gate.router_part_argv(RUN, KEY, job, part)
+    assert argv[:5] == [
+        "/usr/local/bin/python3.14", "-I",
+        f"/data/test-runs/{RUN}/work/scripts/linux_uid_peer_fixture.py",
+        f"--lifetime={budget + 30}", "--",
+    ]  # fmt: skip
+    assert argv[5:] == gate.router_child_argv(RUN, KEY, job, part)
+    fixture.validate_command(argv[5:])  # the broker runs exactly this inner run, as uid 1000
+    assert fixture.MIN_BROKER_SECONDS <= budget + 30 <= fixture.MAX_BROKER_SECONDS
+    if job.mode == "pytest":  # the same broker with the same lifetime around a Docker leg
+        docker = gate.leg_spec("img", LABEL, job.leg).command
+        assert docker[2:4] == ("/src/scripts/linux_uid_peer_fixture.py", argv[3])
+    with pytest.raises(UsageError):
+        gate.router_part_argv("../x", KEY, job, part)
+
+
+def test_the_uid_broker_refuses_every_other_router_command() -> None:
+    inner = gate.router_child_argv(RUN, KEY, RouterJob("pytest", "A", ("-q",)), "A")
+    spot = gate.router_child_argv(RUN, KEY, RouterJob("arm64"), "spot")
+    for accepted in (inner, spot, list(gate.inner_command("pytest", "--leg=B", rest=["-q"]))):
+        fixture.validate_command(accepted)
+    refused = [
+        [*inner[:4], f"--router-run={OTHER}", *inner[5:]],  # another run than its tree
+        [inner[0].replace(KEY, "d" * 64), *inner[1:]],  # another venv than its option
+        [*inner[:2], inner[2].replace("/A/", "/B/"), *inner[3:]],  # leg A in the tree of B
+        [*inner[:2], inner[2].replace("/A/", "/spot/"), *inner[3:]],
+        ["/usr/bin/python3", *inner[1:]],
+        [inner[0], "-c", *inner[2:]],
+        [*inner[:3], "run", *inner[4:]],
+        [*inner[:6], "--leg=B", *inner[7:]],
+        inner[:8],  # no "--" after the mode
+        [*spot, "tests/x.py"],  # the spot check takes no argument
+        gate.router_child_argv(RUN, KEY, RouterJob("arm64"), "A"),
+        [inner[0], "-I", f"/data/test-runs/{RUN}/A/../B/work/scripts/linux_gate.py", *inner[3:]],
+        ["/bin/sh", "-c", "true"],
+        [],
+    ]
+    for argv in refused:
+        with pytest.raises(fixture.FixtureError):
+            fixture.validate_command(argv)
+
+
+def test_the_router_and_the_broker_name_the_same_control_directory() -> None:
+    assert Path(gate.ROUTER_SCRATCH) / gate.ROUTER_CONTROL == fixture.CONTROL_DIR
+    assert (PROJECT_ROOT / gate.FIXTURE_SCRIPT).is_file()
+    assert gate.AS_TESTER == (
+        "setpriv", "--reuid=1000", "--regid=1000", "--clear-groups", "--",
+    )  # fmt: skip
+    words = shlex.split(gate.mkrun_command(LABEL))
+    assert words[:8] == ["exec", *gate.AS_TESTER, "sh", "-c"]
+    assert len(words) == 9  # one script for sh, from the validated label only
+    assert "/home" not in gate.ROUTER_SYSTEM_PATH
+    assert gate.remote_command("true") == f"export PATH={gate.ROUTER_SYSTEM_PATH} && true"
 
 
 # --- the laptop side with a fake ssh/scp runner -------------------------------------------------
@@ -859,12 +1234,13 @@ class _FakeRouter:
                 return 1, "no such file"
             (cwd / argv[-1]).write_text(json.dumps(self.result), encoding="utf-8")
             return 0, ""
-        command = argv[-1]
+        assert argv[-1].startswith(f"export PATH={gate.ROUTER_SYSTEM_PATH} && ")
+        command = argv[-1].removeprefix(f"export PATH={gate.ROUTER_SYSTEM_PATH} && ")
         answers = {"probe": self.probe, "mkrun": (0, f"{self.named}\n{HOST_KEY_NOTICE}\n"),
                    "clean": (0, "")}  # fmt: skip
         kind = (
             "probe" if command == gate.target_command()
-            else "mkrun" if command.startswith("umask")
+            else "mkrun" if command.startswith("exec setpriv --reuid=1000 ")
             else "clean" if "router-clean" in command
             else "start"
         )  # fmt: skip
@@ -919,8 +1295,12 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
     argv = ["router-pytest", "--leg", "A", "--label", LABEL, "--", "-k", "a and b"]
     assert _main(argv, fake, monkeypatch) == EXIT_GREEN
     assert fake.kinds == ["probe", "mkrun", "upload", "start", "fetch", "clean"]
-    assert fake.calls[0][-3:] == ["--", "trader@172.31.0.3", gate.target_command()]
-    assert fake.calls[-1][-1] == gate.clean_command(RUN)
+    assert fake.calls[0][-3:] == [
+        "--",
+        "root@172.31.0.3",
+        gate.remote_command(gate.target_command()),
+    ]
+    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
     assert fake.job["mode"] == "pytest"
     assert (fake.job["leg"], fake.job["args"], fake.job["files"]) == ("A", ["-k", "a and b"], 2)
     assert sorted(fake.members) == ["job.json", "work", "work/requirements-dev.lock",
@@ -961,7 +1341,7 @@ def test_the_run_directory_is_removed_when_the_run_fails(
     del laptop
     assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
     assert fake.kinds == kinds
-    assert fake.calls[-1][-1] == gate.clean_command(RUN)
+    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
     if fake.busy:
         assert f"the router is busy: run {OTHER} holds" in capsys.readouterr().out
 
@@ -970,8 +1350,9 @@ def test_the_run_directory_is_removed_when_the_run_fails(
     ("probe", "needle"),
     [
         ((0, f"{gate.TARGET_MARKER}trader-vps\n"), "its host name is 'trader-vps'"),
-        ((0, f"{gate.TARGET_MARKER}trader-test /data/archive\n"),
+        ((0, f"{gate.TARGET_MARKER}trader-test 0 /data/archive\n"),
          "/data/archive exists there (product data)"),
+        ((0, f"{gate.TARGET_MARKER}trader-test 1000\n"), "it logged in as uid 1000, not root"),
         ((255, "ssh: connect to host 172.31.0.3 port 22: Connection timed out\n"),
          "it did not answer the target check (exit 255)"),
     ],
@@ -1058,6 +1439,57 @@ def test_both_complete_legs_on_the_router_are_green_only_on_aarch64(
     assert "it did not run on the router" in capsys.readouterr().out
 
 
+# --- the router-target-only acceptance (si-design PLAN 4.4) -------------------------------------
+def test_only_a_router_part_carries_the_one_exact_router_marker() -> None:
+    """readme-answers 2026-10-29 "Tests on the router itself, never emulated": every part of a
+    router run (both legs and the spot check) gives its children the marker with the exact value;
+    no Docker leg environment has it, and no other value counts."""
+    assert (gate.ROUTER_TARGET_VARIABLE, gate.ROUTER_TARGET_VALUE) == (ROUTER_MARK, "trader-test")
+    for part in gate.ROUTER_PARTS:
+        for extra in gate.LEG_ENVIRONMENTS.values():
+            environment = gate.child_environment(extra, paths=gate.router_paths(RUN, KEY, part))
+            assert environment[ROUTER_MARK] == "trader-test"
+            assert gate.on_router_target(environment)
+    for extra in gate.LEG_ENVIRONMENTS.values():
+        docker = gate.child_environment(extra)
+        assert ROUTER_MARK not in docker
+        assert not gate.on_router_target(docker)
+    assert gate.CONTAINER_PATHS.target == ""
+    for value in ("", "trader-vps", "trader-test ", "TRADER-TEST", "1", "true", "router"):
+        assert not gate.on_router_target({ROUTER_MARK: value})
+    assert not gate.on_router_target({})
+
+
+def test_a_router_run_allows_no_skip_not_even_the_router_only_latency_acceptance(
+    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The Docker gate's one approved skip (ROUTER_ONLY_REASON for ROUTER_ONLY_TESTS) is RED in a
+    router run: there the latency acceptance must run and pass (si-design PLAN 4.4)."""
+    assert dict(gate.ROUTER_ALLOWED_SKIPS) == {}
+    reason = gate.ROUTER_ONLY_REASON
+    skipped = {**PASSING, "outcomes": {"passed": 3, "skipped": 1}, "skips": {reason: 1},
+               "skip_ids": {reason: [LATENCY]}}  # fmt: skip
+    fake = _FakeRouter(_result(_leg("B", skipped)))
+    argv = ["router-pytest", "--leg", "B", "--label", LABEL, "--", LATENCY]
+    assert _main(argv, fake, monkeypatch) == EXIT_RED
+    output = capsys.readouterr().out
+    assert f"skip {reason!r} in leg B: 1 unapproved skips" in output
+    summary = json.loads((laptop / "summary.json").read_text("utf-8"))
+    assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": {}}
+    assert summary["verdict"] == "RED"
+    for leg in gate.LEGS:  # router-gate: both full legs, the same refusal
+        steps = {**_leg("A", FULL), **_leg("B", FULL)}
+        steps[f"pytest-{leg}"]["report"] = {**skipped, "outcomes": {"passed": PASSED_FLOOR,
+                                                                    "skipped": 1}}  # fmt: skip
+        assert gate.router_leg_findings(_result(steps)["steps"], gate.LEGS, floor=PASSED_FLOOR) == [
+            f"skip {reason!r} in leg {leg}: 1 unapproved skips"
+        ]
+    ran = {**PASSING, "outcomes": {"passed": 1}}  # the router runs and passes it: GREEN
+    fake = _FakeRouter(_result(_leg("B", ran)))
+    assert _main(argv, fake, monkeypatch) == EXIT_GREEN
+    assert fake.job["args"] == [LATENCY]
+
+
 # --- no emulated arm64 path remains -------------------------------------------------------------
 def test_no_emulated_arm64_path_remains(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     source = (PROJECT_ROOT / "scripts" / "linux_gate.py").read_text(encoding="utf-8")
@@ -1089,7 +1521,7 @@ def test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run(
     with pytest.raises(KeyboardInterrupt):
         _main(["router-gate", "--label", LABEL], fake, monkeypatch)
     assert fake.kinds == ["probe", "mkrun", "upload", "start", "clean"]
-    assert fake.calls[-1][-1] == gate.clean_command(RUN)
+    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
 
 
 def test_a_run_whose_name_never_came_back_is_left_to_the_sweep(
@@ -1125,3 +1557,5 @@ def test_no_jail_remains_for_the_test_container() -> None:
 def test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints() -> None:
     line = f"E   FileNotFoundError: /data/test-runs/{RUN}/scratch/basetemp/x"
     assert gate.failure_lines(line) == ["E   FileNotFoundError: <tmp>"]
+    line = "E   StoreError: /data/s/B/basetemp/test_x0/core.db"  # a part's private directory
+    assert gate.failure_lines(line) == ["E   StoreError: <tmp>"]

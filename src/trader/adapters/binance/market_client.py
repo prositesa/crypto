@@ -85,9 +85,11 @@ from trader.adapters.binance.market_endpoints import (
     depth_endpoint,
     exchange_info_endpoint,
     klines_endpoint,
+    mark_price_klines_endpoint,
     premium_index_endpoint,
 )
 from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
+from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
 from trader.adapters.binance.parse_market import parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
@@ -100,7 +102,7 @@ from trader.adapters.binance.parse_market_rest import (
     parse_trading_schedule,
 )
 from trader.adapters.binance.parsing import ParseFailure
-from trader_domain.candles import drop_forming_bar, parse_timeframe
+from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -115,6 +117,7 @@ from trader_domain.funding_history import (
     FundingHistoryPage,
     FundingHistoryRequest,
 )
+from trader_domain.mark_price_klines import MarkPriceKlinePage
 from trader_domain.market_models import (
     MAX_INT64,
     MAX_SAMPLES,
@@ -414,6 +417,50 @@ class BinanceMarketClient:
                 requested_limit=limit,
                 end_ms=until,
                 fetched_utc_ns=fetched_utc_ns,
+            )
+
+        return self._whole(endpoint, build)
+
+    async def fetch_mark_price_klines(
+        self, venue: ContractVenue, symbol: str, timeframe: str, limit: int, end_ms: int | None
+    ) -> MarkPriceKlinePage:
+        """Closed price-only mark bars through the original public read pipeline (P5 E15)."""
+        endpoint = self._local(
+            "mark_price_klines", lambda: mark_price_klines_endpoint(_venue(venue), limit)
+        )
+        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
+        frame = self._local(endpoint.name, lambda: _interval(timeframe))
+        until = self._local(endpoint.name, lambda: _end_time(end_ms))
+        now = self._exchange_time(endpoint.name)
+        params = [(SYMBOL_PARAM, name), (INTERVAL_PARAM, frame), (LIMIT_PARAM, str(limit))]
+        if until is not None:
+            params.append((END_TIME_PARAM, str(until)))
+        payload = await self._get(endpoint, tuple(params))
+        fetched_utc_ns = self._clock.now_utc_ns()
+
+        def build() -> MarkPriceKlinePage:
+            bars = parse_mark_price_klines(payload, interval=frame)
+            if until is not None and any(bar.open_time_ms > until for bar in bars):
+                raise ValueError("mark history exceeds requested endTime")
+            cut = next(
+                (
+                    index
+                    for index, bar in enumerate(bars)
+                    if not is_bar_closed(bar.close_time_ms, now.now_ms, now.uncertainty_ms)
+                ),
+                len(bars),
+            )
+            return MarkPriceKlinePage(
+                venue=venue,
+                symbol=name,
+                interval=frame,
+                bars=bars[:cut],
+                forming_dropped=cut != len(bars),
+                requested_limit=limit,
+                end_ms=until,
+                fetched_utc_ns=fetched_utc_ns,
+                exchange_now_ms=now.now_ms,
+                uncertainty_ms=now.uncertainty_ms,
             )
 
         return self._whole(endpoint, build)

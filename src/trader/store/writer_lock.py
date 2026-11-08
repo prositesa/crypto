@@ -274,13 +274,23 @@ class WriterLock:
         """True between a successful ``acquire`` and ``release``."""
         return self._fd is not None
 
-    def acquire(self, *, wait_for_dead_holder: bool = False) -> LockAcquisition:
+    def acquire(
+        self, *, wait_for_dead_holder: bool = False, create_database: bool = True
+    ) -> LockAcquisition:
         """Take the lock or raise ``WriterLockHeldError`` (fail closed on any doubt).
 
         The database file is resolved first (``resolve_database_file``: it is created empty when it
         does not exist, a second name, a link or a plain-name violation is refused), and the
         sidecar is the one of its canonical path, so every accepted spelling of the file reaches
         the same lock.
+
+        ``create_database=False`` is for ``core --emergency`` (P5 E16), which takes this same
+        single-instance lock WITHOUT creating or opening the database: an existing file is only
+        examined (never opened, as always); a MISSING file is neither created nor guarded, and
+        the sidecar is the one of the spelled path, which the name checks of
+        ``resolve_database_file`` have just proven to be its own canonical path (a ``core``
+        started later creates the file there and reaches this very sidecar). ``database`` then
+        stays None.
 
         Without ``wait_for_dead_holder`` the lock is tried once and the call never waits. With it
         the lock is tried up to ``WRITER_LOCK_ATTEMPTS`` times, ``WRITER_LOCK_RETRY_INTERVAL_NS``
@@ -289,8 +299,14 @@ class WriterLock:
         """
         if self._fd is not None:
             raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, f"{self._path} is already held")
-        database = resolve_database_file(self._database_path, create=True)
-        path = lock_path_for(database.path)
+        database: DatabaseFile | None
+        try:
+            database = resolve_database_file(self._database_path, create=create_database)
+        except StoreError as exc:
+            if create_database or exc.refusal is not StoreRefusal.DATABASE_MISSING:
+                raise
+            database = None
+        path = lock_path_for(self._database_path if database is None else database.path)
         fd = _open_sidecar(path)
         try:
             self._lock(fd, path, attempts=WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1)
@@ -299,7 +315,8 @@ class WriterLock:
             raise
         try:
             _require_name_leads_to(fd, path)
-            self._require_file_unchanged(database)
+            if database is not None:
+                self._require_file_unchanged(database)
             previous = self._take_over_record(fd)
         except BaseException:
             self._unlock_and_close(fd)

@@ -21,13 +21,14 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
-from contextlib import suppress
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, replace
-from hashlib import sha256
-from typing import Annotated, Final, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
 
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.inputs import GuardSelection, NativeStageA, RepositoryClock, RiskCollector
 from trader.risk.memory_store import (
     AdmissionStamp,
@@ -39,17 +40,18 @@ from trader.risk.memory_store import (
     DecisionRequest,
     EvaluationRequest,
     InvalidCommit,
-    MemoryRiskRepository,
+    NativeRiskRepository,
     PreparedDecision,
     RecheckRequest,
     RequestConflict,
     Stale,
     _model,
 )
+from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
-from trader_domain.guard_wire import encode
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_ceilings import guard_snapshot_hash
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -71,7 +73,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import capture_decision_context, decode_decision_context
 from trader_domain.risk_reservations import (
     ReservationLedger,
     ReservationPhase,
@@ -91,6 +93,11 @@ from trader_domain.risk_verdict import (
 )
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import venue_of
+
+if TYPE_CHECKING:
+    from trader_domain.guard_wire import VenueGuardFacts
+    from trader_domain.risk_ceilings import PaperNativeVenueFacts
+    from trader_domain.venues import VenueId
 
 ENGINE_VERSION: Final = "p4-r11"
 """The label of the verdicts this engine makes itself (faults, duplicates); L0 labels its own."""
@@ -384,12 +391,12 @@ def _require(condition: object) -> None:
         raise ValueError("preview association or repository view is unavailable")
 
 
-def _stamp(repository: MemoryRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
+def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
 
 
-def _increasing_view(repository: MemoryRiskRepository, book: RiskBook) -> BookSnapshot:
+def _increasing_view(repository: NativeRiskRepository, book: RiskBook) -> BookSnapshot:
     snapshot = repository.read(book)
     if snapshot is None:
         raise ValueError("book snapshot is unavailable")
@@ -416,7 +423,7 @@ def _bind(
 
 
 def _increase_view(
-    repository: MemoryRiskRepository,
+    repository: NativeRiskRepository,
     original: TradeIntent,
     packet: PreviewPacket,
     expected: AdmissionStamp,
@@ -585,8 +592,7 @@ def _refused(answer: GateAnswer, code: RiskCode) -> GateAnswer:
 
 
 def _citations(policy: EvaluationPolicy | None) -> _Citations:
-    """The references a v2 context cites for the same policy (risk_replay _v2_references):
-    the ceiling set's own hash, the hash of the guard facts' wire bytes and their sequence."""
+    """The context's ceiling hash, exact guard snapshot hash and facts sequence."""
     if policy is None:
         return _Citations()
     ceiling, guard = policy.ceiling, policy.guard
@@ -600,7 +606,7 @@ def _citations(policy: EvaluationPolicy | None) -> _Citations:
         return _Citations(ceiling_hash)
     return _Citations(
         ceiling_hash,
-        sha256(encode(guard)).hexdigest(),
+        guard_snapshot_hash(guard),
         None if guard.facts_seq < 0 else guard.facts_seq,
     )
 
@@ -710,6 +716,7 @@ def _guard_kill(
     if facts is None:
         return None
     rest = facts.drawdown_rest_until_ns
+    venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
     return (
         policy.fast,
         None
@@ -730,7 +737,7 @@ def _guard_kill(
         facts.canary.evidence_venue,
         tuple(
             (venue, item.canary.active, item.withdrawal_permission)
-            for venue, item in sorted(guard.venues.items())
+            for venue, item in sorted(venues.items())
         ),
     )
 
@@ -741,6 +748,7 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
     guard = policy.guard
     steps = None
     if guard is not None:
+        venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
         steps = (
             guard.ceiling_set_sha256,
             guard.steps.fast,
@@ -755,7 +763,7 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
                     facts.b3_steps.daily_loss,
                     facts.b3_steps.drawdown,
                 )
-                for venue, facts in sorted(guard.venues.items())
+                for venue, facts in sorted(venues.items())
             ),
         )
     return _citations(policy).ceiling_set_sha256, steps
@@ -788,7 +796,7 @@ def _moved(
         or policy is None
     ):
         return True
-    context = DecisionContextV2.from_bytes(
+    context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
     then, then_policy = context.payload.decision, context.evaluation_policy()
@@ -819,7 +827,7 @@ class RiskEngine:
 
     def __init__(
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         source: PreviewSource,
         *,
         reservation_ids: ReservationIds | None = None,
@@ -853,6 +861,106 @@ class RiskEngine:
         whose unit the store itself refuses (InvalidCommit, a pending virtual book) is refused
         CALC_FAILURE and not counted."""
         return self._audit_failures
+
+    @asynccontextmanager
+    async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:
+        """Hold the native book admission lease around an uncommitted E11 entry.
+
+        All calculations, independent approval verification and v2 context capture
+        come from the original decision path. Only the native FULL publisher may
+        commit this data; returning it does not grant dispatch or LIVE authority.
+        """
+        repository = self._repository
+        if type(repository) is not DurableRiskRepository:
+            raise InvalidCommit("prepared entry requires the actual native durable owner")
+        original = _model(TradeIntent, intent)
+        if original.action not in ENTRY_ACTIONS:
+            raise InvalidCommit("native entry preparation requires an entry action")
+        async with repository.admission(original.book):
+            known = repository.lookup(EvaluationRequest(original))
+            # Follow only the genuine retained recheck chain; ExecEngine still binds
+            # this latest receipt to the exact approval returned by its intake.
+            while known is not None:
+                following = repository.lookup(
+                    RecheckRequest(original, known.records[-1].record_hash)
+                )
+                if following is None:
+                    break
+                known = following
+            root: object | None = None
+            if known is not None and known.answer.approval is not None:
+                root = await self._retained_entry_root(original, known)
+            unit = None
+            if known is None:
+                for _attempt in range(_ATTEMPTS):
+                    step = await self._decide(original)
+                    if isinstance(step, _Unit):
+                        if step.reducing:
+                            raise InvalidCommit("an entry preparation cannot publish a reduction")
+                        unit = step.unit
+                        break
+                    if isinstance(step, _Plain):
+                        snapshot = _increasing_view(repository, original.book)
+                        cited = step.citations
+                        record = check_record(
+                            original,
+                            step.answer.verdict,
+                            prev_hash=snapshot.stamp.audit_head,
+                            at_utc_ns=step.at_utc_ns,
+                            ceiling_set_sha256=cited.ceiling_set_sha256,
+                            guard_facts_sha256=cited.guard_facts_sha256,
+                            facts_seq=cited.facts_seq,
+                        )
+                        unit = _Under(EvaluationRequest(original)).unit(
+                            snapshot.stamp, step.answer, (record,), None, None, snapshot.ledger
+                        )
+                        break
+                if unit is None:
+                    raise InvalidCommit("native entry preparation lost every bounded race")
+            prepared = _issue_prepared_entry(
+                repository,
+                repository._capture_root() if root is None else root,  # noqa: SLF001 - original native owner/lease pins
+                original,
+                unit,
+                known,
+            )
+            try:
+                yield prepared
+            finally:
+                _retire_prepared_entry(prepared)
+
+    async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:
+        """Read-only current-input check before pinning a retained receipt for native TX1."""
+        repository = self._repository
+        bound = self._prior(original, known.answer)
+        if bound is None:
+            raise InvalidCommit("native retained entry lost its exact receipt")
+        for _attempt in range(_ATTEMPTS):
+            root, expected = _stamp(repository, original.book)
+            snapshot = _increasing_view(repository, original.book)
+            if (
+                snapshot.stamp == expected
+                and _phase(snapshot.ledger, bound[1].superseded) is ReservationPhase.DISPATCHED
+            ):
+                # Already published TX1 is retry data, not a new recheck/dispatch grant.
+                # Native commit still requires its exact receipt/root/event/Store record.
+                if repository._capture_root() is root:  # noqa: SLF001
+                    return root
+                continue
+            read = await self._reread(original, bound[1])
+            if not isinstance(read, _Reading):
+                raise InvalidCommit("native retained entry cannot revalidate current inputs")
+            if repository._capture_root() is not read.root:  # noqa: SLF001
+                continue
+            if (
+                known.after != read.snapshot.stamp
+                or self._due(read.snapshot.ledger, bound[1])
+                or _moved(original, known, read.packet, read.snapshot)
+            ):
+                raise InvalidCommit("native retained entry governing inputs changed")
+            if repository._capture_root() is read.root:  # noqa: SLF001
+                return read.root
+        raise InvalidCommit("native retained entry lost every current-input race")
 
     async def evaluate(self, intent: TradeIntent) -> GateAnswer:
         """Judge ``intent``, commit its record BEFORE answering, and reserve an approved entry.
@@ -1364,7 +1472,7 @@ class RiskEngine:
             and release is not None
         ):
             try:
-                context = DecisionContextV2.capture(
+                context = capture_decision_context(
                     original,
                     view.inputs,
                     limits,

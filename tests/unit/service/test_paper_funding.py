@@ -23,6 +23,7 @@ from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
 from trader.adapters.binance.client import ReadClient
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.risk.market_source import _compact_fences
 from trader.sys.service.paper_funding import (
     NativePaperFunding,
     NativePaperFundingCut,
@@ -282,6 +283,20 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                                     name: facts.phase.value
                                     for name, facts in runtime.hub._supervisor.link_facts().items()
                                 },
+                                "connection_fences": []
+                                if market is None
+                                else [
+                                    {
+                                        "key": key,
+                                        "closed": point.closed,
+                                        "kind": None if point.cause is None else point.cause.value,
+                                        "sequence": point.sequence,
+                                    }
+                                    for (family, key), point in _compact_fences(
+                                        market.fences
+                                    ).states.items()
+                                    if family.value == "CONNECTION"
+                                ],
                             }
                             raise AssertionError(
                                 f"original funding pair never became available: {last}; "

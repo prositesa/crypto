@@ -2227,3 +2227,58 @@ def test_actual_source_close_adopts_system_fills_from_two_physical_full_interval
                     assert owner.disposal_ready
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "method_name",
+    [
+        "_capture_native_historical_system_trade_fills",
+        "_validate_native_historical_system_trade_fills",
+    ],
+)
+def test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method_name: str
+) -> None:
+    """An actual bound Source checks its defining functions before lookup/use."""
+    from trader.sys.service.recon_runtime import NativeReconHeldError  # noqa: PLC0415
+
+    with _historical_system_receiver(tmp_path, monkeypatch) as (world, _history):
+        inputs, store = world.inputs, world.risk.runtime
+
+        async def scenario() -> None:
+            owner = world.factory.create(world.settings, store)
+            try:
+                await owner.start()
+                world.factory.bind(owner)
+                await inputs.financial.repository.clock_source().probe_once()
+                await inputs.start_execution(owner)
+                assert len(world.lanes) == 1
+                source = world.lanes[0].local
+                source._check()
+                calls: list[bool] = []
+
+                def trap(*_args: object, **_kwargs: object) -> None:
+                    calls.append(True)
+                    raise AssertionError("changed Source method must never run")
+
+                with monkeypatch.context() as patch:
+                    patch.setattr(type(source), method_name, trap)
+                    with pytest.raises(
+                        NativeReconHeldError,
+                        match=r"^RECON_SYSTEM_ORIGINAL_SOURCE_OPERATION_CHANGED$",
+                    ):
+                        source._check()
+                    assert calls == []
+                source._check()
+            finally:
+                inputs.revoke()
+                try:
+                    await inputs.quiesce()
+                finally:
+                    await owner.reap()
+                    await world.opener.close()
+                    await world.profile.close()
+                    assert owner.physical_reaped
+                    assert owner.disposal_ready
+
+        asyncio.run(scenario())

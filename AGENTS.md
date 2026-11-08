@@ -674,6 +674,14 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
+- When an edit anchor occurs in several methods, resolve the exact owned function from its AST and
+  assert the anchor lies inside that node before editing. Check the complete old-method inverse
+  immediately afterward; a first textual match is not an ownership boundary.
+
+- Before reusing a fixture helper, trace its complete signature and effect-specific serializer rules.
+  A request derived from an entry template must use the original reducing enum requirements when
+  declared as reducing DATA; keep the genuine issuer and owner chain unchanged.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

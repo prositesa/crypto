@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from hashlib import sha256
-from types import MethodType, ModuleType
+from types import FunctionType, MethodType, ModuleType
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
@@ -22,12 +22,19 @@ from trader.store.repos import execution as _system_query_protocol
 from trader.store.repos.base import RepositoryConflictError, effect_hash, load_row, outbox_pending
 from trader.store.repos.events import read_events
 from trader.store.repos.execution import (
+    _NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE,
+    _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE,
+    _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS,
+    _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL,
+    _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE,
+    _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL,
     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_CODE,
     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_GLOBALS,
     _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL,
     _NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE,
     IntentRepository,
     OwnershipSnapshot,
+    OwnershipSystemQueryCause,
     PositionAbsenceProof,
     position_absence_proof,
 )
@@ -98,6 +105,7 @@ class NativeReconInventory:
     fills: tuple[FillRow, ...]
     guard_jobs: tuple[GuardJobRow, ...]
     system_orders: tuple[tuple[DispatchRecord, OrderRecord], ...] = ()
+    system_query_history: tuple[OwnershipSystemQueryCause, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -324,11 +332,43 @@ class NativeTradeFillCloseData:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeTradeFillHistoricalReference:
+    """An earlier immutable cause, never a current Source query capability."""
+
+    dispatch_key: DispatchKey
+    fill_key: tuple[str, str, str, str]
+    history: OwnershipSystemQueryCause
+    event_sequence: int
+    fill_sequence: int
+    snapshot_sequence: int
+    reception_sequence: int
+    first_full_marker_sequence: int
+    first_full_marker_row_hash: str
+
+
+@dataclass(frozen=True, slots=True)
+class NativeTradeFillHistoryCloseData:
+    """Separate prior-FULL reduction DATA; B1/B2 codecs remain exact."""
+
+    previous: NativeProtectionSnapshot
+    image: NativeProtectionImage
+    before: TradeRecord
+    after: TradeRecord
+    fills: TradeFillEvidence
+    evidence: TradeReconcileEvidence
+    effects: tuple[TradeEffectKind, ...]
+    source: NativeTradeCloseSourceRead
+    parent_algo_key: str | None
+    references: tuple[NativeTradeFillReference, ...]
+    historical_references: tuple[NativeTradeFillHistoricalReference, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class NativeTradeClosePending:
     """Authenticated historical B and its real same-FULL marker, not readiness."""
 
     key: str
-    data: NativeTradeCloseData | NativeTradeFillCloseData
+    data: NativeTradeCloseData | NativeTradeFillCloseData | NativeTradeFillHistoryCloseData
     source_sequence: int
     cover_sequence: int
     audit_sequence: int
@@ -338,6 +378,7 @@ class NativeTradeClosePending:
 _NATIVE_CLOSE_SOURCE_CODEC = TypeAdapter(NativeTradeCloseSourceRead)
 _NATIVE_CLOSE_DATA_CODEC = TypeAdapter(NativeTradeCloseData)
 _NATIVE_FILL_CLOSE_DATA_CODEC = TypeAdapter(NativeTradeFillCloseData)
+_NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC = TypeAdapter(NativeTradeFillHistoryCloseData)
 _NATIVE_CLOSE_PREFIX = "execution.native.trade_close."
 
 
@@ -963,6 +1004,7 @@ class NativeReconRepository:
         system_journal: DbJournal | None = None,
     ) -> NativeReconInventory:
         self._check()
+        _check_native_system_query_history_protocol()
         audit = AuditLog(writer, self._clock)
         head = audit.verify()
         # ownership_snapshot owns its existing transaction. The same writer
@@ -1031,6 +1073,13 @@ class NativeReconRepository:
                     raise RepositoryConflictError("RECON_GUARD_JOB_DISAPPEARED")
                 guard_jobs.append(job)
             fills = self._fills_pending(writer, book, venue_id)
+            system_history = tuple(
+                cause
+                for cause in _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL(
+                    self._intents, writer, book, head.sequence
+                )
+                if cause.after.venue_id is venue_id
+            )
             self._check()
             if audit.head() != head:
                 raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
@@ -1043,6 +1092,7 @@ class NativeReconRepository:
                 fills,
                 tuple(guard_jobs),
                 system_orders,
+                system_history,
             )
 
     def _system_query_inventory_pending(
@@ -2109,6 +2159,279 @@ class NativeReconRepository:
         if fills.observed_mono_ns != min(observed):
             raise RepositoryConflictError("RECON_FILL_CLOSE_OBSERVATION_CHANGED")
         return tuple(references)
+
+    def _trade_fill_history_references_pending(  # noqa: C901, PLR0912, PLR0915 -- Keep real old facts separate from the actual current Source observation.
+        self,
+        writer: WriterConnection,
+        source: NativeTradeCloseSourceRead,
+        fills: TradeFillEvidence,
+        inventory: NativeReconInventory,
+    ) -> tuple[NativeTradeFillHistoricalReference, ...]:
+        self._check()
+        _check_native_trade_fill_history_definitions()
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(fills) is not TradeFillEvidence
+            or not fills.fills
+            or type(inventory) is not NativeReconInventory
+            or type(inventory.system_query_history) is not tuple
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ACTUAL_FULL_REQUIRED")
+        require_full(writer)
+        _native_trade_close_source_bytes(source)
+        document = loads_strict(source.publication_json)
+        if type(document) is not dict or type(document.get("orders")) is not list:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
+        read = TypeAdapter(ReadSet).validate_json(canonical_bytes(document["read"]), strict=True)
+        audit = AuditLog(writer, self._clock)
+        audit.verify_new()
+        references = []
+        seen: set[tuple[str, str, str, str]] = set()
+        if any(
+            type(cause) is not OwnershipSystemQueryCause for cause in inventory.system_query_history
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_HISTORY_DEFINITION_CHANGED")
+        # One original reception-note read for this batch, not one history
+        # scan per fill. This transient grouping is not an authority/cache.
+        notes: dict[tuple[str, str], list[tuple[int, JsonObject]]] = {}
+        for (at,) in writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND book=? AND seq<=? ORDER BY seq",
+            ("reconciliation.native.query-fill", source.book.value, inventory.audit.sequence),
+        ):
+            if type(at) is not int:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_RECEPTION_CHANGED")
+            body = audit.payload(at)
+            boot, fill_json = body.get("boot_id"), body.get("fill_json")
+            if type(boot) is str and type(fill_json) is str:
+                notes.setdefault((boot, fill_json), []).append((at, body))
+        for fill in fills.fills:
+            if type(fill) is not VenueFill or fill.client_id is None:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_FILL_REQUIRED")
+            key = (
+                fill.scope.venue_id.value,
+                fill.key.segment.value,
+                fill.key.symbol,
+                fill.trade_id,
+            )
+            if key in seen:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_FILL_REPEATED")
+            seen.add(key)
+            physical = load_row(writer, FillRow, key, self._clock)
+            prior_fills = tuple(
+                row
+                for row in inventory.fills
+                if (row.venue_id.value, row.venue.value, row.symbol, row.trade_id) == key
+            )
+            links = writer.query(
+                "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                "AND symbol=? AND trade_id=?",
+                key,
+            )
+            if (
+                len(prior_fills) != 1
+                or physical is None
+                or physical != prior_fills[0]
+                or len(links) != 1
+                or type(links[0][0]) is not int
+                or not 0 < links[0][0] <= inventory.audit.sequence
+            ):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_COMMITTED_FILL_REQUIRED")
+            fill_sequence = links[0][0]
+            causes = tuple(
+                cause
+                for cause in inventory.system_query_history
+                if cause.client_id == fill.client_id
+                and cause.after.order_id == fill.order_id
+                and cause.before_sequence < fill_sequence < cause.query_sequence
+            )
+            if len(causes) != 1:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_QUERY_REQUIRED")
+            cause = causes[0]
+            if writer.query(
+                "SELECT row_hash FROM audit_log WHERE seq=?", (cause.query_sequence,)
+            ) != [(cause.query_row_hash,)]:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_QUERY_HASH_CHANGED")
+            payload = audit.payload(cause.query_sequence)
+            prior_payload = audit.payload(cause.before_sequence)
+            if (
+                payload.get("after") != plain_object(cause.after)
+                or payload.get("effect_hash") != effect_hash(cause.after)
+                or prior_payload.get("table") != "order"
+                or prior_payload.get("after") != plain_object(cause.before)
+                or prior_payload.get("effect_hash") != effect_hash(cause.before)
+            ):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_PROJECTION_CHANGED")
+            _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL(
+                writer,
+                audit,
+                payload,
+                cause.after,
+                cause.query_sequence,
+                (cause.before, cause.before_sequence, cause.before_economic_sequence),
+            )
+            matches = []
+            for change in document["orders"]:
+                if type(change) is not dict or set(change) != {
+                    "key",
+                    "before",
+                    "after",
+                    "evidence",
+                }:
+                    raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
+                before = decode_order(canonical_bytes(change["before"]).decode("ascii"))
+                if before.client_id == fill.client_id:
+                    matches.append(change)
+            if len(matches) != 1:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
+            dispatch_key = TypeAdapter(DispatchKey).validate_json(
+                canonical_bytes(matches[0]["key"]), strict=True
+            )
+            dispatch = load_row(writer, DispatchRow, (key_text(dispatch_key),), self._clock)
+            if dispatch is None:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DISPATCH_REQUIRED")
+            record = DispatchRecord.from_body(loads_strict(dispatch.record_json.encode("ascii")))
+            current_order = decode_order(canonical_bytes(matches[0]["before"]).decode("ascii"))
+            snapshot = audit.payload(cause.query_sequence + 1)
+            encoded_evidence = snapshot.get("evidence")
+            if (
+                snapshot.get("format") != "trader.native-system-order.v2"
+                or snapshot.get("dispatch") != dispatch.record_json
+                or type(encoded_evidence) is not str
+                or record.kind is not OrderKind.ORDER
+                or not record.reduce_only
+                or record.key != dispatch_key
+                or (record.scope, record.instrument) != (fill.scope, fill.key)
+                or record.family is not current_order.family
+                or record.client_id != fill.client_id
+                or record.side is not fill.side
+                or record.tx2_boot_id != read.boot_id
+            ):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_SYSTEM_REQUIRED")
+            evidence = TypeAdapter(OrderEvidence).validate_json(encoded_evidence, strict=True)
+            encoded = note_payload(dispatch_key, evidence)
+            event_id = content_hash(
+                {"dk": key_text(dispatch_key), "evidence": loads_strict(encoded)}
+            )
+            events = writer.query("SELECT audit_seq FROM order_event WHERE event_id=?", (event_id,))
+            fill_body = audit.payload(fill_sequence)
+            embedded = fill_body.get("reception")
+            if (
+                len(events) != 1
+                or type(events[0][0]) is not int
+                or not cause.before_sequence < events[0][0] < fill_sequence < cause.query_sequence
+                or type(embedded) is not dict
+            ):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_EVENT_REQUIRED")
+            original = _original_query_fill_reception(embedded, evidence, record, physical)
+            fill_json = canonical_bytes(
+                loads_strict(TypeAdapter(VenueFill).dump_json(fill))
+            ).decode("ascii")
+            packet = read.segment(fill.scope)
+            if (
+                original.boot_id != read.boot_id
+                or embedded.get("fill_json") != fill_json
+                or packet is None
+                or packet.fills is None
+                or packet.fills.result.snapshot is None
+                or fill not in packet.fills.result.snapshot
+            ):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_FILL_CHANGED")
+            selected_notes = tuple(
+                (at, body)
+                for at, body in notes.get((read.boot_id, fill_json), ())
+                if at < events[0][0]
+            )
+            if not selected_notes or not any(body == embedded for _at, body in selected_notes):
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_RECEPTION_REQUIRED")
+            received = []
+            for at, body in selected_notes:
+                point = _original_query_fill_reception(body, evidence, record, physical)
+                if writer.query(
+                    "SELECT book,actor,component FROM audit_log WHERE seq=?", (at,)
+                ) != [(fill.scope.book.value, "SYSTEM", "reconciliation.query-reception")]:
+                    raise RepositoryConflictError("RECON_HISTORY_CLOSE_RECEPTION_OWNER_CHANGED")
+                received.append((point.received_mono_ns, at))
+            marker_sequence, marker_hash = _native_trade_fill_history_first_marker(
+                writer, audit, cause, events[0][0], source, inventory.audit.sequence
+            )
+            references.append(
+                NativeTradeFillHistoricalReference(
+                    dispatch_key,
+                    key,
+                    cause,
+                    events[0][0],
+                    fill_sequence,
+                    cause.query_sequence + 1,
+                    min(received)[1],
+                    marker_sequence,
+                    marker_hash,
+                )
+            )
+        return tuple(references)
+
+    def _trade_fill_history_checkpoint_pending(
+        self, writer: WriterConnection, data: NativeTradeFillHistoryCloseData, source_sequence: int
+    ) -> str:
+        """Append the separate historical reduction after actual current-FULL producers."""
+        self._check()
+        if (
+            type(writer) is not WriterConnection
+            or not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(source_sequence) is not int
+            or not 0 < source_sequence <= MAX_SQL_INT
+        ):
+            raise RepositoryConflictError("RECON_FILL_CLOSE_ACTUAL_FULL_REQUIRED")
+        require_full(writer)
+        encoded = _native_trade_fill_history_close_data_bytes(data)
+        audit = AuditLog(writer, self._clock)
+        audit.verify_new()
+        _native_trade_close_source_reference(writer, audit, source_sequence, data.source)
+        _native_trade_fill_history_reference_binding(writer, audit, data, source_sequence)
+        # This typed view invokes only the unchanged common parent-reference
+        # verifier. It is never encoded or admitted as a nil-fill B1 transition.
+        _native_trade_close_parent_reference(
+            writer, audit, _native_trade_fill_history_parent_view(data), source_sequence
+        )
+        image = data.image
+        if self._trade_associations_pending(writer).get(image.intent_id) != image.trade_id:
+            raise RepositoryConflictError("RECON_FILL_CLOSE_NATIVE_TRADE_REQUIRED")
+        context = AuditContext("SYSTEM", "reconciliation.native.trade_close", image.book)
+        cover_sequence = audit.append_pending(
+            "protection.native.cover",
+            {
+                "format": "trader.native-protection-cover.v1",
+                "book": image.book.value,
+                "venue_id": image.venue_id.value,
+                "trade_id": image.trade_id,
+                "intent_id": image.intent_id,
+                "boot_id": image.boot_id,
+                "entry_clients": image.entry_clients,
+                "financial_sha256": data.source.financial_after_sha256,
+                "image_sha256": sha256(image.image).hexdigest(),
+                "image_json": image.image.decode("ascii"),
+            },
+            context,
+        ).sequence
+        payload: JsonObject = {
+            "format": "trader.native-trade-fill-close.history.v1",
+            "data_json": encoded.decode("ascii"),
+            "source_audit_sequence": source_sequence,
+            "cover_audit_sequence": cover_sequence,
+        }
+        key = content_hash(payload)
+        payload["key"] = key
+        sequence = audit.append_pending(
+            "execution.native.trade_close.pending", payload, context
+        ).sequence
+        if sequence != cover_sequence + 1:
+            raise RepositoryConflictError("RECON_FILL_CLOSE_ADJACENT_COVER_REQUIRED")
+        outbox_pending(
+            writer, self._clock, context, "PROTECTION_TRADE_CLOSE_PENDING", payload, sequence
+        )
+        return key
 
     def _trade_fill_close_checkpoint_pending(
         self, writer: WriterConnection, data: NativeTradeFillCloseData, source_sequence: int
@@ -4006,6 +4329,550 @@ def _check_native_system_query_protocol() -> None:
         raise RepositoryConflictError("RECON_FILL_CLOSE_ORIGINAL_PROTOCOL_CHANGED")
 
 
+def _native_trade_fill_history_shape_view(
+    data: NativeTradeFillHistoryCloseData,
+) -> NativeTradeFillCloseData:
+    """Reuse B2's closed DATA checks only; never checkpoint this history view."""
+    _check_native_trade_fill_history_definitions()
+    if (
+        type(data) is not NativeTradeFillHistoryCloseData
+        or type(data.historical_references) is not tuple
+        or not data.historical_references
+        or type(data.references) is not tuple
+        or not data.references
+        or type(data.before) is not TradeRecord
+        or type(data.after) is not TradeRecord
+        or type(data.previous) is not NativeProtectionSnapshot
+        or type(data.image) is not NativeProtectionImage
+        or type(data.source) is not NativeTradeCloseSourceRead
+        or type(data.evidence) is not TradeReconcileEvidence
+        or type(data.effects) is not tuple
+        or type(data.fills) is not TradeFillEvidence
+        or type(data.fills.fills) is not tuple
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_COMPLETE_DATA_REQUIRED")
+    references: dict[tuple[str, str, str, str], NativeTradeFillReference] = {}
+    for reference in data.references:
+        if (
+            type(reference) is not NativeTradeFillReference
+            or type(reference.fill_key) is not tuple
+            or len(reference.fill_key) != _NATIVE_POSITION_KEY_LENGTH
+            or any(type(part) is not str or not part for part in reference.fill_key)
+            or type(reference.dispatch_key) is not DispatchKey
+            or reference.fill_key in references
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_REFERENCE_REPEATED")
+        references[reference.fill_key] = reference
+    historical: set[tuple[str, str, str, str]] = set()
+    for old_reference in data.historical_references:
+        if type(old_reference) is not NativeTradeFillHistoricalReference:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_REFERENCE_REQUIRED")
+        cause = old_reference.history
+        if (
+            type(cause) is not OwnershipSystemQueryCause
+            or type(old_reference.fill_key) is not tuple
+            or len(old_reference.fill_key) != _NATIVE_POSITION_KEY_LENGTH
+            or any(type(part) is not str or not part for part in old_reference.fill_key)
+            or type(old_reference.dispatch_key) is not DispatchKey
+            or type(cause.before) is not OrderRow
+            or type(cause.after) is not OrderRow
+            or cause.book is not data.before.scope.book
+            or cause.client_id != cause.before.client_id
+            or cause.client_id != cause.after.client_id
+            or cause.after.cum_qty <= cause.before.cum_qty
+            or old_reference.fill_key in references
+            or old_reference.fill_key in historical
+            or old_reference.snapshot_sequence != cause.query_sequence + 1
+            or any(
+                type(value) is not int or not 0 < value <= MAX_SQL_INT
+                for value in (
+                    old_reference.event_sequence,
+                    old_reference.fill_sequence,
+                    old_reference.snapshot_sequence,
+                    old_reference.reception_sequence,
+                    old_reference.first_full_marker_sequence,
+                    cause.before_sequence,
+                    cause.before_economic_sequence,
+                    cause.query_sequence,
+                )
+            )
+            or not cause.before_economic_sequence
+            <= cause.before_sequence
+            < old_reference.event_sequence
+            < old_reference.fill_sequence
+            < cause.query_sequence
+            < old_reference.snapshot_sequence
+            < old_reference.first_full_marker_sequence
+            or old_reference.reception_sequence >= old_reference.event_sequence
+            or any(
+                type(value) is not str
+                or len(value) != _SHA256_HEX_LENGTH
+                or any(char not in "0123456789abcdef" for char in value)
+                for value in (cause.query_row_hash, old_reference.first_full_marker_row_hash)
+            )
+            or not any(item.dispatch_key == old_reference.dispatch_key for item in data.references)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_REFERENCE_CHANGED")
+        historical.add(old_reference.fill_key)
+        # These are true old sequences and the original old before-row. The
+        # validation view never turns them into current-FULL references.
+        references[old_reference.fill_key] = NativeTradeFillReference(
+            old_reference.dispatch_key,
+            old_reference.fill_key,
+            cause.before,
+            cause.before_sequence,
+            cause.before_economic_sequence,
+            old_reference.event_sequence,
+            old_reference.fill_sequence,
+            cause.query_sequence,
+            old_reference.reception_sequence,
+        )
+    ordered = []
+    for fill in data.fills.fills:
+        if type(fill) is not VenueFill:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FILL_REQUIRED")
+        key = fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id
+        selected_reference = references.pop(key, None)
+        if selected_reference is None:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FILL_REFERENCE_REQUIRED")
+        ordered.append(selected_reference)
+    if references:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_REFERENCE_NOT_SELECTED")
+    return NativeTradeFillCloseData(
+        data.previous,
+        data.image,
+        data.before,
+        data.after,
+        data.fills,
+        data.evidence,
+        data.effects,
+        data.source,
+        data.parent_algo_key,
+        tuple(ordered),
+    )
+
+
+def _native_trade_fill_history_close_data_bytes(data: NativeTradeFillHistoryCloseData) -> bytes:
+    view = _native_trade_fill_history_shape_view(data)
+    _native_trade_fill_close_data_bytes(view)
+    encoded = canonical_bytes(
+        loads_strict(_NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC.dump_json(data, warnings="error"))
+    )
+    restored = _NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC.validate_json(encoded, strict=True)
+    if (
+        canonical_bytes(
+            loads_strict(
+                _NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC.dump_json(restored, warnings="error")
+            )
+        )
+        != encoded
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_CLOSED_CODEC_CHANGED")
+    return encoded
+
+
+def _native_trade_fill_history_fresh_view(
+    data: NativeTradeFillHistoryCloseData, observed_mono_ns: int
+) -> NativeTradeFillCloseData:
+    """Actual fresh component only; never a combined transition or B2 write."""
+    _native_trade_fill_history_close_data_bytes(data)
+    keys = {reference.fill_key for reference in data.references}
+    fills = tuple(
+        fill
+        for fill in data.fills.fills
+        if (fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id)
+        in keys
+    )
+    if not fills or type(observed_mono_ns) is not int or observed_mono_ns < 0:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_QUERY_REQUIRED")
+    return NativeTradeFillCloseData(
+        data.previous,
+        data.image,
+        data.before,
+        data.after,
+        TradeFillEvidence(fills, observed_mono_ns),
+        data.evidence,
+        data.effects,
+        data.source,
+        data.parent_algo_key,
+        data.references,
+    )
+
+
+def _native_trade_fill_history_parent_view(
+    data: NativeTradeFillHistoryCloseData,
+) -> NativeTradeCloseData:
+    """Common parent proof DATA only; never encode/admit this as nil-fill B1."""
+    _check_native_trade_fill_history_definitions()
+    if type(data) is not NativeTradeFillHistoryCloseData:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_DATA_REQUIRED")
+    return NativeTradeCloseData(
+        data.previous,
+        data.image,
+        data.before,
+        data.after,
+        data.evidence,
+        data.effects,
+        data.source,
+        data.parent_algo_key,
+    )
+
+
+def _native_trade_fill_history_reference_binding(  # noqa: C901, PLR0912, PLR0915 -- Independent old/current immutable causes with no repeated live reduction.
+    writer: WriterConnection,
+    audit: AuditLog,
+    data: NativeTradeFillHistoryCloseData,
+    source_sequence: int,
+) -> None:
+    _native_trade_fill_history_close_data_bytes(data)
+    fresh_received = []
+    for reference in data.references:
+        value = audit.payload(reference.reception_sequence).get("received_mono_ns")
+        if type(value) is not int or not 0 <= value <= MAX_SQL_INT:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_RECEPTION_REQUIRED")
+        fresh_received.append(value)
+    fresh = _native_trade_fill_history_fresh_view(data, min(fresh_received))
+    # This proves only the real fresh component. It is never a B2 write or
+    # proof that fresh fills alone caused the combined final trade image.
+    _native_trade_fill_close_reference_binding(writer, audit, fresh, source_sequence)
+    document = loads_strict(data.source.publication_json)
+    if type(document) is not dict:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
+    read = TypeAdapter(ReadSet).validate_json(canonical_bytes(document["read"]), strict=True)
+    notes: dict[tuple[str, str], list[tuple[int, JsonObject]]] = {}
+    limit = max(reference.event_sequence for reference in data.historical_references)
+    for (at,) in writer.query(
+        "SELECT seq FROM audit_log WHERE action=? AND book=? AND seq<? ORDER BY seq",
+        ("reconciliation.native.query-fill", data.before.scope.book.value, limit),
+    ):
+        if type(at) is not int:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_RECEPTION_CHANGED")
+        body = audit.payload(at)
+        boot, fill_json = body.get("boot_id"), body.get("fill_json")
+        if type(boot) is str and type(fill_json) is str:
+            notes.setdefault((boot, fill_json), []).append((at, body))
+    observed = []
+    fills_by_key = {
+        (fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id): fill
+        for fill in data.fills.fills
+    }
+    for old_reference in data.historical_references:
+        cause = old_reference.history
+        fill = fills_by_key[old_reference.fill_key]
+        if (
+            writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (cause.query_sequence,))
+            != [(cause.query_row_hash,)]
+            or writer.query(
+                "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+                "AND symbol=? AND trade_id=?",
+                old_reference.fill_key,
+            )
+            != [(old_reference.fill_sequence,)]
+            or writer.query(
+                "SELECT action FROM audit_log WHERE seq=?", (old_reference.fill_sequence,)
+            )
+            != [("OMS_SYSTEM_QUERY_FILL_RECORDED",)]
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_PHYSICAL_FILL_CHANGED")
+        prior_payload = audit.payload(cause.before_sequence)
+        payload = audit.payload(cause.query_sequence)
+        if (
+            prior_payload.get("table") != "order"
+            or prior_payload.get("after") != plain_object(cause.before)
+            or prior_payload.get("effect_hash") != effect_hash(cause.before)
+            or payload.get("after") != plain_object(cause.after)
+            or payload.get("effect_hash") != effect_hash(cause.after)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_PROJECTION_CHANGED")
+        _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL(
+            writer,
+            audit,
+            payload,
+            cause.after,
+            cause.query_sequence,
+            (cause.before, cause.before_sequence, cause.before_economic_sequence),
+        )
+        dispatch = load_row(
+            writer, DispatchRow, (key_text(old_reference.dispatch_key),), audit.clock
+        )
+        physical = load_row(writer, FillRow, old_reference.fill_key, audit.clock)
+        if dispatch is None or physical is None or physical.trade_ref != data.before.trade_id:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_SYSTEM_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(dispatch.record_json.encode("ascii")))
+        snapshot = audit.payload(old_reference.snapshot_sequence)
+        encoded_evidence = snapshot.get("evidence")
+        if (
+            snapshot.get("format") != "trader.native-system-order.v2"
+            or snapshot.get("dispatch") != dispatch.record_json
+            or type(encoded_evidence) is not str
+            or record.trade_id != data.before.trade_id
+            or record.key.intent_id != data.image.intent_id
+            or record.tx2_boot_id != data.image.boot_id
+            or record.side is data.before.entry_side
+            or record.kind is not OrderKind.ORDER
+            or not record.reduce_only
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_SYSTEM_REQUIRED")
+        evidence = TypeAdapter(OrderEvidence).validate_json(encoded_evidence, strict=True)
+        encoded = note_payload(old_reference.dispatch_key, evidence)
+        event_id = content_hash(
+            {"dk": key_text(old_reference.dispatch_key), "evidence": loads_strict(encoded)}
+        )
+        if writer.query("SELECT audit_seq FROM order_event WHERE event_id=?", (event_id,)) != [
+            (old_reference.event_sequence,)
+        ]:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_EVENT_CHANGED")
+        embedded = audit.payload(old_reference.fill_sequence).get("reception")
+        if type(embedded) is not dict:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_RECEPTION_REQUIRED")
+        original = _original_query_fill_reception(embedded, evidence, record, physical)
+        fill_json = canonical_bytes(loads_strict(TypeAdapter(VenueFill).dump_json(fill))).decode(
+            "ascii"
+        )
+        matching = tuple(
+            (at, body)
+            for at, body in notes.get((read.boot_id, fill_json), ())
+            if at < old_reference.event_sequence
+        )
+        if (
+            original.boot_id != data.image.boot_id
+            or embedded.get("fill_json") != fill_json
+            or not matching
+            or not any(body == embedded for _at, body in matching)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_RECEPTION_CHANGED")
+        decoded = []
+        for at, body in matching:
+            point = _original_query_fill_reception(body, evidence, record, physical)
+            if writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (at,)) != [
+                (data.before.scope.book.value, "SYSTEM", "reconciliation.query-reception")
+            ]:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_RECEPTION_OWNER_CHANGED")
+            decoded.append((point.received_mono_ns, at))
+        if min(decoded)[1] != old_reference.reception_sequence:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FIRST_RECEPTION_CHANGED")
+        marker, row_hash = _native_trade_fill_history_first_marker(
+            writer, audit, cause, old_reference.event_sequence, data.source, source_sequence - 1
+        )
+        current = tuple(
+            item for item in data.references if item.dispatch_key == old_reference.dispatch_key
+        )
+        if (
+            not current
+            or marker != old_reference.first_full_marker_sequence
+            or row_hash != old_reference.first_full_marker_row_hash
+            or any(marker >= item.event_sequence for item in current)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_INTERVAL_CHANGED")
+    # This is a genuine NEW observation of the complete packet, not the old
+    # fill's first reception. The old reception above remains independently
+    # authenticated and neither its timestamp nor the trade deadline is reset.
+    for fill in data.fills.fills:
+        packet = read.segment(fill.scope)
+        if packet is None or packet.fills is None:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+        observed.append(packet.fills.received_mono_ns)
+    if data.fills.observed_mono_ns != min(observed):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_OBSERVATION_CHANGED")
+
+
+def _native_trade_fill_history_first_marker(
+    writer: WriterConnection,
+    audit: AuditLog,
+    cause: OwnershipSystemQueryCause,
+    event_sequence: int,
+    source: NativeTradeCloseSourceRead,
+    through_sequence: int,
+) -> tuple[int, str]:
+    markers = writer.query(
+        "SELECT seq,row_hash FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+        ("reconciliation.native.full_pass", cause.query_sequence),
+    )
+    if (
+        len(markers) != 1
+        or type(markers[0][0]) is not int
+        or type(markers[0][1]) is not str
+        or not cause.query_sequence + 2 < markers[0][0] <= through_sequence
+        or writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+            ("reconciliation.native.full_pass", event_sequence),
+        )
+        != [(markers[0][0],)]
+        or writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (markers[0][0],))
+        != [(source.book.value, "SYSTEM", "reconciliation.native.publication")]
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_FULL_REQUIRED")
+    sequence, row_hash = markers[0]
+    if type(sequence) is not int or type(row_hash) is not str:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_FULL_REQUIRED")
+    marker = audit.payload(sequence)
+    if (
+        set(marker)
+        != {
+            "format",
+            "native_pass_sha256",
+            "financial_before_sha256",
+            "financial_after_sha256",
+            "position_absence_effects",
+        }
+        or marker["format"] != "trader.native-reconciliation-publication.v1"
+        or type(marker["position_absence_effects"]) is not list
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_FULL_CHANGED")
+    for field in ("native_pass_sha256", "financial_before_sha256", "financial_after_sha256"):
+        value = marker[field]
+        if (
+            type(value) is not str
+            or len(value) != _SHA256_HEX_LENGTH
+            or any(character not in "0123456789abcdef" for character in value)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_PRIOR_FULL_CHANGED")
+    _native_trade_fill_history_financial_link(
+        writer, audit, marker, sequence, event_sequence, source, through_sequence
+    )
+    return sequence, row_hash
+
+
+def _native_trade_fill_history_financial_link(
+    writer: WriterConnection,
+    audit: AuditLog,
+    marker: JsonObject,
+    marker_sequence: int,
+    event_sequence: int,
+    source: NativeTradeCloseSourceRead,
+    through_sequence: int,
+) -> None:
+    hashes = (
+        marker["financial_before_sha256"],
+        marker["financial_after_sha256"],
+        source.financial_before_sha256,
+    )
+    coordinates: list[tuple[int, int]] = []
+    for digest in hashes:
+        if type(digest) is not str:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_REFERENCE_CHANGED")
+        rows = writer.query(
+            "SELECT seq,audit_seq FROM risk_publication WHERE snapshot_sha256=?", (digest,)
+        )
+        if len(rows) != 1:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_REFERENCE_CHANGED")
+        publication_sequence, publication_audit = rows[0]
+        if (
+            type(publication_sequence) is not int
+            or publication_sequence <= 0
+            or type(publication_audit) is not int
+            or publication_audit <= 0
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_REFERENCE_CHANGED")
+        coordinates.append((publication_sequence, publication_audit))
+    old_before, old_after, current_before = coordinates
+    if (
+        not old_before[0] <= old_after[0] <= current_before[0]
+        or old_before[1] >= event_sequence
+        or old_after[1] >= marker_sequence
+        or current_before[1] > through_sequence
+        or writer.query(
+            "SELECT snapshot_sha256 FROM risk_publication "
+            "WHERE audit_seq<? ORDER BY seq DESC LIMIT 1",
+            (marker_sequence,),
+        )
+        != [(hashes[1],)]
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_INTERVAL_CHANGED")
+    rows = writer.query(
+        "SELECT seq,book,snapshot_json,snapshot_sha256,"
+        "previous_snapshot_sha256,risk_head,audit_seq "
+        "FROM risk_publication WHERE seq>=? AND seq<=? ORDER BY seq",
+        (old_before[0], current_before[0]),
+    )
+    expected_sequence = old_before[0]
+    previous: str | None = None
+    for sequence, book, body, row_digest, prior, risk_head, audit_sequence in rows:
+        if (
+            type(sequence) is not int
+            or sequence != expected_sequence
+            or book != source.book.value
+            or type(body) is not str
+            or type(row_digest) is not str
+            or type(risk_head) is not str
+            or type(audit_sequence) is not int
+            or not 0 < audit_sequence <= through_sequence
+            or (previous is not None and prior != previous)
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_CHAIN_CHANGED")
+        try:
+            raw = body.encode("ascii")
+        except UnicodeEncodeError as exc:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_BODY_CHANGED") from exc
+        if (
+            sha256(raw).hexdigest() != row_digest
+            or writer.query(
+                "SELECT action,book,actor,component FROM audit_log WHERE seq=?", (audit_sequence,)
+            )
+            != [
+                (
+                    "RISK_FINANCIAL_PUBLICATION",
+                    source.book.value,
+                    "SYSTEM",
+                    "risk.financial.publication",
+                )
+            ]
+            or audit.payload(audit_sequence)
+            != {
+                "table": "risk_publication",
+                "sequence": sequence,
+                "snapshot_sha256": row_digest,
+                "previous_snapshot_sha256": prior,
+                "risk_head": risk_head,
+            }
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_BYTES_CHANGED")
+        previous = row_digest
+        expected_sequence += 1
+    if expected_sequence != current_before[0] + 1 or previous != source.financial_before_sha256:
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_CHAIN_CHANGED")
+
+
+def _check_native_system_query_history_protocol() -> None:
+    """Check defining originals before invoking the history getter or fold."""
+    _check_native_system_query_protocol()
+    namespace, helpers, codecs, formats = _NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE
+    for name, original, code, original_globals in helpers:
+        current = namespace.get(name)
+        if (
+            type(current) is not FunctionType
+            or current is not original
+            or current.__code__ is not code
+            or current.__globals__ is not original_globals
+            or original_globals is not namespace
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_PROTOCOL_CHANGED")
+    if any(namespace.get(name) is not original for name, original in codecs) or (
+        type(namespace.get("_SYSTEM_OWNERSHIP_FORMATS")) is not dict
+        or tuple(dict.items(namespace["_SYSTEM_OWNERSHIP_FORMATS"])) != formats
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_PROTOCOL_CHANGED")
+    actual = vars(_system_query_protocol)
+    if (
+        actual.get("_NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE")
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE
+        or actual.get("_native_system_query_history_protocol_pending")
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL
+        or _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL.__code__
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE
+        or _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL.__globals__ is not namespace
+        or actual.get("_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL")
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL
+        or _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL.__code__
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE
+        or _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL.__globals__
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS
+        or _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS is not namespace
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_PROTOCOL_CHANGED")
+    _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL()
+
+
 def _native_trade_fill_close_parent_view(data: NativeTradeFillCloseData) -> NativeTradeCloseData:
     """Only common parent-reference DATA; never B1 encoding or B1 admission."""
     return NativeTradeCloseData(
@@ -4321,6 +5188,16 @@ def _native_trade_close_pending_rows(  # noqa: C901, PLR0912, PLR0915 -- Closed 
             _native_trade_close_marker_reference(writer, audit, sequence, source)
             continue
         if action == "execution.native.trade_close.pending" and (
+            payload.get("format") == "trader.native-trade-fill-close.history.v1"
+        ):
+            pending = _native_trade_fill_history_rows_pending(writer, audit, sequence, payload)
+            if pending.key in seen:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_PENDING_REPEATED")
+            seen.add(pending.key)
+            if pending.data.image.book is book and pending.data.image.venue_id is venue_id:
+                result.append(pending)
+            continue
+        if action == "execution.native.trade_close.pending" and (
             payload.get("format") == "trader.native-trade-close-pending.v2"
         ):
             pending = _native_trade_fill_close_rows_pending(writer, audit, sequence, payload)
@@ -4438,6 +5315,103 @@ def _native_trade_close_pending_rows(  # noqa: C901, PLR0912, PLR0915 -- Closed 
                 )
             )
     return tuple(result)
+
+
+def _native_trade_fill_history_rows_pending(  # noqa: C901 -- Actual historical and current audit/cover/outbox/FULL causal joins.
+    writer: WriterConnection, audit: AuditLog, sequence: int, payload: JsonObject
+) -> NativeTradeClosePending:
+    _check_native_trade_fill_history_definitions()
+    if (
+        set(payload)
+        != {"format", "data_json", "key", "source_audit_sequence", "cover_audit_sequence"}
+        or payload["format"] != "trader.native-trade-fill-close.history.v1"
+        or type(payload["data_json"]) is not str
+        or type(payload["key"]) is not str
+        or payload["key"]
+        != content_hash({key: value for key, value in payload.items() if key != "key"})
+        or type(payload["source_audit_sequence"]) is not int
+        or type(payload["cover_audit_sequence"]) is not int
+    ):
+        raise RepositoryConflictError("RECON_FILL_CLOSE_PENDING_CODEC_CHANGED")
+    encoded, key = payload["data_json"], payload["key"]
+    source_sequence, cover_sequence = (
+        payload["source_audit_sequence"],
+        payload["cover_audit_sequence"],
+    )
+    if (
+        not 0 < source_sequence < cover_sequence < sequence <= MAX_SQL_INT
+        or cover_sequence + 1 != sequence
+    ):
+        raise RepositoryConflictError("RECON_FILL_CLOSE_PENDING_REFERENCE_CHANGED")
+    data = _NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC.validate_json(encoded, strict=True)
+    if _native_trade_fill_history_close_data_bytes(data) != encoded.encode("ascii"):
+        raise RepositoryConflictError("RECON_FILL_CLOSE_PENDING_CODEC_CHANGED")
+    # Independent historical verification: no second live selected reduction
+    # occurs in draft preparation, the codec or the original financial writer.
+    try:
+        moved, fill_effects = trade_step(data.before, data.fills)
+        after, effects = trade_step(moved, data.evidence)
+    except ValueError as exc:
+        raise RepositoryConflictError("RECON_FILL_CLOSE_ORIGINAL_TRANSITION_CHANGED") from exc
+    if moved.open_quantity != 0 or (after, fill_effects + effects) != (data.after, data.effects):
+        raise RepositoryConflictError("RECON_FILL_CLOSE_ORIGINAL_TRANSITION_CHANGED")
+    image, source = data.image, data.source
+    context = image.book.value, "SYSTEM", "reconciliation.native.trade_close"
+    if writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (sequence,)) != [
+        context
+    ] or writer.query(
+        "SELECT action,book,actor,component FROM audit_log WHERE seq=?", (cover_sequence,)
+    ) != [("protection.native.cover", *context)]:
+        raise RepositoryConflictError("RECON_FILL_CLOSE_AUDIT_OWNER_CHANGED")
+    _native_trade_close_source_reference(writer, audit, source_sequence, source)
+    _native_trade_fill_history_reference_binding(writer, audit, data, source_sequence)
+    expected_cover = plain_object(
+        {
+            "format": "trader.native-protection-cover.v1",
+            "book": image.book.value,
+            "venue_id": image.venue_id.value,
+            "trade_id": image.trade_id,
+            "intent_id": image.intent_id,
+            "boot_id": image.boot_id,
+            "entry_clients": image.entry_clients,
+            "financial_sha256": source.financial_after_sha256,
+            "image_sha256": sha256(image.image).hexdigest(),
+            "image_json": image.image.decode("ascii"),
+        }
+    )
+    if audit.payload(cover_sequence) != expected_cover:
+        raise RepositoryConflictError("RECON_FILL_CLOSE_COMPLETE_COVER_CHANGED")
+    _native_trade_close_parent_reference(
+        writer,
+        audit,
+        _native_trade_fill_history_parent_view(data),
+        source_sequence,
+        before_sequence=cover_sequence,
+    )
+    links = writer.query("SELECT seq FROM event_outbox WHERE audit_seq=?", (sequence,))
+    if len(links) != 1 or type(links[0][0]) is not int:
+        raise RepositoryConflictError("RECON_FILL_CLOSE_OUTBOX_REQUIRED")
+    events = read_events(writer, after=links[0][0] - 1, limit=1)
+    if (
+        len(events) != 1
+        or events[0].kind != "PROTECTION_TRADE_CLOSE_PENDING"
+        or events[0].audit_sequence != sequence
+        or events[0].payload != payload
+    ):
+        raise RepositoryConflictError("RECON_FILL_CLOSE_OUTBOX_CHANGED")
+    marker = _native_trade_close_marker_reference(writer, audit, source_sequence, source)
+    if writer.query(
+        "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+        ("reconciliation.native.full_pass", sequence),
+    ) != [(marker,)]:
+        raise RepositoryConflictError("RECON_FILL_CLOSE_SOURCE_INTERVAL_CHANGED")
+    for reference in data.references:
+        if writer.query(
+            "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+            ("reconciliation.native.full_pass", reference.event_sequence),
+        ) != [(marker,)]:
+            raise RepositoryConflictError("RECON_FILL_CLOSE_SOURCE_INTERVAL_CHANGED")
+    return NativeTradeClosePending(key, data, source_sequence, cover_sequence, sequence, marker)
 
 
 def _native_trade_fill_close_rows_pending(  # noqa: C901 -- Actual B2 audit/cover/outbox/first-FULL causal joins.
@@ -4576,3 +5550,212 @@ _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS = (
     NativeReconRepository._trade_fill_close_checkpoint_pending,  # noqa: SLF001
 )
 _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL = _native_trade_fill_close_data_bytes
+
+
+def _check_native_trade_fill_history_definitions() -> None:
+    """Defining new DATA/operation identities before constructor/field access."""
+    _check_native_system_query_history_protocol()
+    namespace, functions, definitions = _NATIVE_TRADE_FILL_HISTORY_CAPSULE
+    if (
+        namespace is not _NATIVE_TRADE_FILL_HISTORY_NAMESPACE
+        or namespace.get("_NATIVE_TRADE_FILL_HISTORY_CAPSULE")
+        is not _NATIVE_TRADE_FILL_HISTORY_CAPSULE
+        or namespace.get("NativeReconRepository") is not _NATIVE_TRADE_FILL_HISTORY_STORE_CLASS
+        or functions is not _NATIVE_TRADE_FILL_HISTORY_FUNCTIONS
+        or definitions is not _NATIVE_TRADE_FILL_HISTORY_DEFINITIONS
+        or namespace.get("_NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC")
+        is not _NATIVE_TRADE_FILL_HISTORY_CODEC_ORIGINAL
+    ):
+        raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DEFINITION_CHANGED")
+    for name, original, code, original_globals in functions:
+        current = (
+            vars(_NATIVE_TRADE_FILL_HISTORY_STORE_CLASS).get(name.split(".")[1])
+            if name.startswith("NativeReconRepository.")
+            else namespace.get(name)
+        )
+        if (
+            type(current) is not FunctionType
+            or current is not original
+            or current.__code__ is not code
+            or current.__globals__ is not original_globals
+            or original_globals is not namespace
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DEFINITION_CHANGED")
+    for name, kind, mro, attributes, methods in definitions:
+        if namespace.get(name) is not kind or kind.__mro__ != mro:
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DEFINITION_CHANGED")
+        actual = vars(kind)
+        if any(
+            actual.get(field, _NATIVE_TRADE_FILL_HISTORY_ABSENT) is not original
+            for field, original in attributes
+        ):
+            raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DEFINITION_CHANGED")
+        for original, code, original_globals in methods:
+            if original.__code__ is not code or original.__globals__ is not original_globals:
+                raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_DEFINITION_CHANGED")
+
+
+_NATIVE_TRADE_FILL_HISTORY_NAMESPACE = globals()
+_NATIVE_TRADE_FILL_HISTORY_ABSENT = object()
+_NATIVE_TRADE_FILL_HISTORY_STORE_CLASS = NativeReconRepository
+_NATIVE_TRADE_FILL_HISTORY_CODEC_ORIGINAL = _NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC
+_NATIVE_TRADE_FILL_HISTORY_FUNCTIONS = tuple(
+    (name, function, function.__code__, function.__globals__)
+    for name, function in (
+        (
+            "NativeReconRepository._trade_fill_history_references_pending",
+            NativeReconRepository._trade_fill_history_references_pending,  # noqa: SLF001 -- Defining-module original.
+        ),
+        (
+            "NativeReconRepository._trade_fill_history_checkpoint_pending",
+            NativeReconRepository._trade_fill_history_checkpoint_pending,  # noqa: SLF001 -- Defining-module original.
+        ),
+        ("_native_trade_fill_history_shape_view", _native_trade_fill_history_shape_view),
+        (
+            "_native_trade_fill_history_close_data_bytes",
+            _native_trade_fill_history_close_data_bytes,
+        ),
+        ("_native_trade_fill_history_fresh_view", _native_trade_fill_history_fresh_view),
+        ("_native_trade_fill_history_parent_view", _native_trade_fill_history_parent_view),
+        (
+            "_native_trade_fill_history_reference_binding",
+            _native_trade_fill_history_reference_binding,
+        ),
+        ("_native_trade_fill_history_first_marker", _native_trade_fill_history_first_marker),
+        ("_native_trade_fill_history_financial_link", _native_trade_fill_history_financial_link),
+        ("_native_trade_fill_history_rows_pending", _native_trade_fill_history_rows_pending),
+        (
+            "_check_native_trade_fill_history_definitions",
+            _check_native_trade_fill_history_definitions,
+        ),
+        (
+            "_check_native_system_query_history_protocol",
+            _check_native_system_query_history_protocol,
+        ),
+        ("_native_trade_fill_close_data_bytes", _native_trade_fill_close_data_bytes),
+        ("_native_trade_fill_close_reference_binding", _native_trade_fill_close_reference_binding),
+    )
+)
+_NATIVE_TRADE_FILL_HISTORY_DEFINITIONS = tuple(
+    (
+        kind.__name__,
+        kind,
+        kind.__mro__,
+        tuple(
+            (name, vars(kind).get(name, _NATIVE_TRADE_FILL_HISTORY_ABSENT))
+            for name in (
+                *fields,
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+                "__slots__",
+                "__dict__",
+            )
+        ),
+        tuple(
+            (value, value.__code__, value.__globals__)
+            for name, value in vars(kind).items()
+            if name
+            in (
+                *fields,
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+            )
+            and type(value) is FunctionType
+        ),
+    )
+    for kind, fields in (
+        (
+            NativeTradeFillHistoryCloseData,
+            (
+                "previous",
+                "image",
+                "before",
+                "after",
+                "fills",
+                "evidence",
+                "effects",
+                "source",
+                "parent_algo_key",
+                "references",
+                "historical_references",
+            ),
+        ),
+        (
+            NativeTradeFillHistoricalReference,
+            (
+                "dispatch_key",
+                "fill_key",
+                "history",
+                "event_sequence",
+                "fill_sequence",
+                "snapshot_sequence",
+                "reception_sequence",
+                "first_full_marker_sequence",
+                "first_full_marker_row_hash",
+            ),
+        ),
+        (
+            NativeTradeFillCloseData,
+            (
+                "previous",
+                "image",
+                "before",
+                "after",
+                "fills",
+                "evidence",
+                "effects",
+                "source",
+                "parent_algo_key",
+                "references",
+            ),
+        ),
+        (
+            NativeTradeFillReference,
+            (
+                "dispatch_key",
+                "fill_key",
+                "prior",
+                "prior_sequence",
+                "prior_economic_sequence",
+                "event_sequence",
+                "fill_sequence",
+                "query_sequence",
+                "reception_sequence",
+            ),
+        ),
+        (
+            NativeTradeCloseData,
+            (
+                "previous",
+                "image",
+                "before",
+                "after",
+                "evidence",
+                "effects",
+                "source",
+                "parent_algo_key",
+            ),
+        ),
+    )
+)
+_NATIVE_TRADE_FILL_HISTORY_CAPSULE = (
+    _NATIVE_TRADE_FILL_HISTORY_NAMESPACE,
+    _NATIVE_TRADE_FILL_HISTORY_FUNCTIONS,
+    _NATIVE_TRADE_FILL_HISTORY_DEFINITIONS,
+)
+_NATIVE_TRADE_FILL_HISTORY_ORIGINALS = tuple(
+    (function, code, original_globals)
+    for _name, function, code, original_globals in _NATIVE_TRADE_FILL_HISTORY_FUNCTIONS
+)

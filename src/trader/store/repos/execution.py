@@ -1568,6 +1568,20 @@ def _ownership_system_not_sent_projection(
 
 
 @dataclass(frozen=True, slots=True)
+class OwnershipSystemQueryCause:
+    """Original audited projection DATA; no current query or close permission."""
+
+    book: RiskBook
+    client_id: str
+    before: OrderRow
+    before_sequence: int
+    before_economic_sequence: int
+    after: OrderRow
+    query_sequence: int
+    query_row_hash: str
+
+
+@dataclass(frozen=True, slots=True)
 class _OwnershipHistory:
     """The book's order/position audit projection as of one verified audit head."""
 
@@ -1576,6 +1590,7 @@ class _OwnershipHistory:
     observations: list[OwnershipPositionObservation]
     projections: dict[str, tuple[OrderRow, int, int]]
     position_projections: dict[tuple[str, str, str, str], tuple[PositionRow, int]]
+    system_queries: tuple[OwnershipSystemQueryCause, ...] = ()
 
 
 # Per single-writer connection and book (this process only): a work bound, never authority.
@@ -1614,10 +1629,15 @@ def _ownership_history(  # noqa: C901, PLR0912, PLR0915 -- One original incremen
     audit = Audit(writer, clock)
     verified = audit.verify_new()
     books = _OWNERSHIP_HISTORY.setdefault(writer, {}) if type(writer) is WriterConnection else {}
+    history_type = _system_query_history_cache_type()
+    candidate = books.get(book)
+    if candidate is not None and type(candidate) is not history_type:
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_CACHE_REQUIRED")
     cached = _ownership_cached(writer, books, book, verified)
     observations = [] if cached is None else cached.observations
     projections: dict[str, tuple[OrderRow, int, int]] = {} if cached is None else cached.projections
     position_projections = {} if cached is None else cached.position_projections
+    system_queries = [] if cached is None else list(cached.system_queries)
     events = writer.query(
         "SELECT seq,action FROM audit_log WHERE book=? AND seq>? ORDER BY seq",
         (book.value, 0 if cached is None else cached.sequence),
@@ -1725,6 +1745,15 @@ def _ownership_history(  # noqa: C901, PLR0912, PLR0915 -- One original incremen
         if payload.get("table") == "order":
             if type(action) is not str:
                 raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED")
+            system_key = payload.get("key")
+            system_prior = (
+                projections.get(system_key[0])
+                if action == "OMS_SYSTEM_QUERY_ORDER_RECONCILED"
+                and type(system_key) is list
+                and len(system_key) == 1
+                and type(system_key[0]) is str
+                else None
+            )
             if action in {
                 "OMS_QUERY_ORDER_RECONCILED",
                 "OMS_SYSTEM_QUERY_ORDER_RECONCILED",
@@ -1735,6 +1764,45 @@ def _ownership_history(  # noqa: C901, PLR0912, PLR0915 -- One original incremen
                 )
             else:
                 _ownership_order_projection(payload, action, book, sequence, projections)
+            if system_prior is not None:
+                projected = projections.get(system_prior[0].client_id)
+                if (
+                    projected is not None
+                    and projected[0].cum_qty > system_prior[0].cum_qty
+                    and writer.query(
+                        "SELECT action,book,actor,component FROM audit_log WHERE seq=?",
+                        (sequence - 1,),
+                    )
+                    == [
+                        (
+                            "OMS_SYSTEM_QUERY_FILL_RECORDED",
+                            book.value,
+                            "SYSTEM",
+                            "execution.oms.system_query",
+                        )
+                    ]
+                ):
+                    # The unchanged grammar above authenticated the complete
+                    # contiguous fill block. Retain its real predecessor once;
+                    # zero-fill polling adds no history/retention work.
+                    cause_type = _system_query_history_cause_type()
+                    hashes = writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (sequence,))
+                    if len(hashes) != 1 or type(hashes[0][0]) is not str:
+                        raise RepositoryConflictError(
+                            "OWNERSHIP_SYSTEM_QUERY_HISTORY_HASH_REQUIRED"
+                        )
+                    system_queries.append(
+                        cause_type(
+                            book,
+                            projected[0].client_id,
+                            system_prior[0],
+                            system_prior[1],
+                            system_prior[2],
+                            projected[0],
+                            sequence,
+                            hashes[0][0],
+                        )
+                    )
         elif payload.get("table") == "position" and action == "POSITION_ABSENT":
             if set(payload) != {"table", "key", "after", "effect_hash", "before_hash"}:
                 raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_EFFECT_SHAPE_CHANGED")
@@ -1818,8 +1886,14 @@ def _ownership_history(  # noqa: C901, PLR0912, PLR0915 -- One original incremen
         ):
             raise RepositoryConflictError("OWNERSHIP_POSITION_PUBLICATION_UNMATCHED_REFERENCE")
     if type(writer) is WriterConnection:
-        books[book] = _OwnershipHistory(
-            verified.sequence, verified.row_hash, observations, projections, position_projections
+        history_type = _system_query_history_cache_type()
+        books[book] = history_type(
+            verified.sequence,
+            verified.row_hash,
+            observations,
+            projections,
+            position_projections,
+            tuple(system_queries),
         )
     current_positions = {
         (row.book.value, row.venue_id.value, row.venue.value, row.symbol): row for row in positions
@@ -2588,6 +2662,73 @@ class IntentRepository:
             raise RepositoryConflictError("OWNERSHIP_ORIGINAL_WRITER_CHANGED")
         return result
 
+    def _system_query_history_pending(
+        self, writer: WriterConnection, book: RiskBook, through_sequence: int
+    ) -> tuple[OwnershipSystemQueryCause, ...]:
+        """Read original folded cause DATA on its actual Writer; never grant a pass."""
+        history_type = _system_query_history_cache_type()
+        cause_type = _system_query_history_cause_type()
+        if (
+            type(self) is not _NATIVE_SYSTEM_QUERY_HISTORY_INTENTS_CLASS
+            or "_system_query_history_pending" in vars(self)
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_OWNER_REQUIRED")
+        owner = self.owner
+        if (
+            type(writer) is not WriterConnection
+            or not owner.audit_connection_is_owned(writer)
+            or type(book) is not RiskBook
+            or type(through_sequence) is not int
+            or not 0 <= through_sequence <= MAX_SQL_INT
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_WRITER_REQUIRED")
+        require_full(writer)
+        if not writer.transaction_active:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_FULL_REQUIRED")
+        verified = Audit(writer, owner.clock).verify_new()
+        cached = _OWNERSHIP_HISTORY.get(writer, {}).get(book)
+        if (
+            type(cached) is not history_type
+            or cached.sequence != verified.sequence
+            or cached.row_hash != verified.row_hash
+            or through_sequence > verified.sequence
+            or type(cached.system_queries) is not tuple
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_UNAVAILABLE")
+        result: list[OwnershipSystemQueryCause] = []
+        previous = 0
+        for cause in cached.system_queries:
+            if type(cause) is not cause_type:
+                raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_DEFINITION_CHANGED")
+            if (
+                cause.book is not book
+                or type(cause.before) is not OrderRow
+                or type(cause.after) is not OrderRow
+                or type(cause.client_id) is not str
+                or not cause.client_id
+                or cause.before.client_id != cause.client_id
+                or cause.after.client_id != cause.client_id
+                or type(cause.before_sequence) is not int
+                or type(cause.before_economic_sequence) is not int
+                or type(cause.query_sequence) is not int
+                or not 0
+                < cause.before_economic_sequence
+                <= cause.before_sequence
+                < cause.query_sequence
+                <= cached.sequence
+                or cause.query_sequence <= previous
+                or type(cause.query_row_hash) is not str
+                or len(cause.query_row_hash) != _ABSENCE_HASH_HEX_LENGTH
+                or any(character not in "0123456789abcdef" for character in cause.query_row_hash)
+            ):
+                raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_SHAPE_CHANGED")
+            previous = cause.query_sequence
+            if cause.query_sequence <= through_sequence:
+                result.append(cause)
+        if self.owner is not owner:
+            raise RepositoryConflictError("OWNERSHIP_ORIGINAL_WRITER_CHANGED")
+        return tuple(result)
+
 
 # The original SYSTEM grammar above stays exact. This finite EOF declaration
 # permits another Store receiver to reuse it without accepting a donated
@@ -2676,3 +2817,173 @@ _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_CODE = (
 _NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_GLOBALS = (
     _validate_native_system_query_projection_pending.__globals__
 )
+
+
+def _system_query_history_cause_type() -> type[OwnershipSystemQueryCause]:
+    original = _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL
+    if (
+        original.__code__ is not _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE
+        or original.__globals__ is not _NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+    original()
+    return _NATIVE_SYSTEM_QUERY_HISTORY_CAUSE_CLASS
+
+
+def _system_query_history_cache_type() -> type[_OwnershipHistory]:
+    original = _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL
+    if (
+        original.__code__ is not _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE
+        or original.__globals__ is not _NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+    original()
+    return _NATIVE_SYSTEM_QUERY_HISTORY_CACHE_CLASS
+
+
+def _native_system_query_history_protocol_pending() -> None:
+    """Fixed defining metadata only; successful metadata is not a native pass."""
+    namespace, functions, definitions = _NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE
+    if (
+        namespace is not _NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE
+        or namespace.get("_NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE")
+        is not _NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE
+        or functions is not _NATIVE_SYSTEM_QUERY_HISTORY_FUNCTIONS
+        or definitions is not _NATIVE_SYSTEM_QUERY_HISTORY_DEFINITIONS
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+    for name, original, code, original_globals in functions:
+        current = (
+            vars(_NATIVE_SYSTEM_QUERY_HISTORY_INTENTS_CLASS).get("_system_query_history_pending")
+            if name == "IntentRepository._system_query_history_pending"
+            else namespace.get(name)
+        )
+        if (
+            type(current) is not _SystemProtocolFunction
+            or current is not original
+            or current.__code__ is not code
+            or current.__globals__ is not original_globals
+            or original_globals is not namespace
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+    for name, kind, mro, attributes, methods in definitions:
+        if namespace.get(name) is not kind or kind.__mro__ != mro:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+        actual = vars(kind)
+        if any(
+            actual.get(field, _NATIVE_SYSTEM_QUERY_HISTORY_ABSENT) is not value
+            for field, value in attributes
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+        for original, code, original_globals, defaults, keywords in methods:
+            if (
+                original.__code__ is not code
+                or original.__globals__ is not original_globals
+                or original.__defaults__ is not defaults
+                or original.__kwdefaults__ is not keywords
+            ):
+                raise RepositoryConflictError(
+                    "OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED"
+                )
+
+
+_NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE = globals()
+_NATIVE_SYSTEM_QUERY_HISTORY_ABSENT = object()
+_NATIVE_SYSTEM_QUERY_HISTORY_CAUSE_CLASS = OwnershipSystemQueryCause
+_NATIVE_SYSTEM_QUERY_HISTORY_CACHE_CLASS = _OwnershipHistory
+_NATIVE_SYSTEM_QUERY_HISTORY_INTENTS_CLASS = IntentRepository
+_NATIVE_SYSTEM_QUERY_HISTORY_FUNCTIONS = tuple(
+    (name, function, function.__code__, function.__globals__)
+    for name, function in (
+        ("_ownership_history", _ownership_history),
+        ("_system_query_history_cause_type", _system_query_history_cause_type),
+        ("_system_query_history_cache_type", _system_query_history_cache_type),
+        (
+            "_native_system_query_history_protocol_pending",
+            _native_system_query_history_protocol_pending,
+        ),
+        (
+            "IntentRepository._system_query_history_pending",
+            IntentRepository._system_query_history_pending,  # noqa: SLF001 -- Defining-module original, never first-use capture.
+        ),
+    )
+)
+_NATIVE_SYSTEM_QUERY_HISTORY_DEFINITIONS = tuple(
+    (
+        kind.__name__,
+        kind,
+        kind.__mro__,
+        tuple(
+            (name, vars(kind).get(name, _NATIVE_SYSTEM_QUERY_HISTORY_ABSENT))
+            for name in (
+                *fields,
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+                "__slots__",
+                "__dict__",
+            )
+        ),
+        tuple(
+            (value, value.__code__, value.__globals__, value.__defaults__, value.__kwdefaults__)
+            for name, value in vars(kind).items()
+            if name
+            in (
+                *fields,
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+            )
+            and type(value) is _SystemProtocolFunction
+        ),
+    )
+    for kind, fields in (
+        (
+            OwnershipSystemQueryCause,
+            (
+                "book",
+                "client_id",
+                "before",
+                "before_sequence",
+                "before_economic_sequence",
+                "after",
+                "query_sequence",
+                "query_row_hash",
+            ),
+        ),
+        (
+            _OwnershipHistory,
+            (
+                "sequence",
+                "row_hash",
+                "observations",
+                "projections",
+                "position_projections",
+                "system_queries",
+            ),
+        ),
+        (IntentRepository, ("owner", "journal", "_system_query_history_pending")),
+    )
+)
+_NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE = (
+    _NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE,
+    _NATIVE_SYSTEM_QUERY_HISTORY_FUNCTIONS,
+    _NATIVE_SYSTEM_QUERY_HISTORY_DEFINITIONS,
+)
+_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL = IntentRepository._system_query_history_pending  # noqa: SLF001 -- Defining-module original, never first-use capture.
+_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE = IntentRepository._system_query_history_pending.__code__  # noqa: SLF001 -- Defining-module original, never first-use capture.
+_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS = (
+    IntentRepository._system_query_history_pending.__globals__  # noqa: SLF001 -- Defining-module original, never first-use capture.
+)
+_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL = _native_system_query_history_protocol_pending
+_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE = _native_system_query_history_protocol_pending.__code__

@@ -14,6 +14,7 @@ from decimal import Decimal
 from functools import partial
 from hashlib import sha256
 from threading import Lock, RLock, get_ident
+from types import FunctionType
 from typing import TYPE_CHECKING
 from weakref import WeakSet
 
@@ -52,13 +53,18 @@ from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
-from trader.store.repos.execution import IntentRepository, PositionAbsenceProof
-from trader.store.repos.models import OrderRow, PositionRow
+from trader.store.repos.execution import (
+    IntentRepository,
+    OwnershipSystemQueryCause,
+    PositionAbsenceProof,
+)
+from trader.store.repos.models import FillRow, OrderRow, PositionRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
     _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL,
     _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS,
+    _NATIVE_TRADE_FILL_HISTORY_ORIGINALS,
     _SYSTEM_QUERY_INVENTORY_ORIGINAL,
     NativeAlgoChainCheckpoint,
     NativeAlgoCheckpoint,
@@ -78,7 +84,10 @@ from trader.store.repos.recon_runtime import (
     NativeTradeClosePending,
     NativeTradeCloseSourceRead,
     NativeTradeFillCloseData,
+    NativeTradeFillHistoryCloseData,
+    _check_native_trade_fill_history_definitions,
     _native_trade_close_data_bytes,
+    _native_trade_fill_history_close_data_bytes,
     _query_reception_digest,
     encode_local_state,
 )
@@ -475,6 +484,7 @@ class _NativeCloseContext:
     evidence: TradeReconcileEvidence
     fills: TradeFillEvidence | None = None
     system_fills: tuple[_NativeSystemTradeFill, ...] = ()
+    historical_fills: tuple[_NativeHistoricalSystemTradeFill, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -489,6 +499,19 @@ class _NativeSystemTradeFill:
     before_row: OrderRow
     before_sequence: int
     before_economic_sequence: int
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeHistoricalSystemTradeFill:
+    """Current issued observation of an unadopted, physically committed fill."""
+
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    system_context: _NativeSystemQueryContext
+    fill: VenueFill
+    reception: NativeQueryFillReception
+    row: FillRow
+    histories: tuple[OwnershipSystemQueryCause, ...]
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -2770,6 +2793,13 @@ class NativeLocalStateSource:
                     if trade.open_quantity > 0
                     else ()
                 )
+                historical_fills = (
+                    self._capture_native_historical_system_trade_fills(
+                        observation, read, desk, cover, task, system_contexts, receptions
+                    )
+                    if system_fills
+                    else ()
+                )
                 if trade.open_quantity > 0 and not system_fills:
                     continue  # Prior-FULL or unsupported reductions remain honest debt.
                 positions = tuple(
@@ -2810,6 +2840,14 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_CLOSE_WORKING_OBLIGATION_OPEN")
                 if not system_fills and any(row.key == trade.key for row in fills):
                     raise NativeReconHeldError("RECON_CLOSE_NATIVE_FILL_PRODUCER_REQUIRED")
+                combined_inputs: tuple[
+                    _NativeSystemTradeFill | _NativeHistoricalSystemTradeFill, ...
+                ] = (*system_fills, *historical_fills)
+                combined_fills = (
+                    tuple(row for row in fills if any(row is item.fill for item in combined_inputs))
+                    if historical_fills
+                    else tuple(item.fill for item in system_fills)
+                )
                 self._check_desk(bound=True, desk=desk)
                 evidence = TradeReconcileEvidence(
                     ProtectionEvidence(
@@ -2873,10 +2911,11 @@ class NativeLocalStateSource:
                     None
                     if not system_fills
                     else TradeFillEvidence(
-                        tuple(item.fill for item in system_fills),
-                        min(item.reception.received_mono_ns for item in system_fills),
+                        combined_fills,
+                        min(item.reception.received_mono_ns for item in combined_inputs),
                     ),
                     system_fills,
+                    historical_fills,
                 )
                 self._issued_close_contexts.add(context)
                 issued.append(context)
@@ -2975,14 +3014,185 @@ class NativeLocalStateSource:
                 other[0].adapter.validate(other[0], other[0].record, other[0].step)
         return tuple(issued)
 
+    def _capture_native_historical_system_trade_fills(
+        self,
+        observation: _NativeLocalObservation,
+        read: ReadSet,
+        desk: ProtectionDesk,
+        cover: Cover,
+        task: asyncio.Task[object],
+        contexts: tuple[_NativeSystemQueryContext, ...],
+        receptions: tuple[NativeQueryFillReception, ...],
+    ) -> tuple[_NativeHistoricalSystemTradeFill, ...]:
+        _check_native_historical_system_fill_definitions()
+        physical, trade = observation.physical, cover.trade
+        packet = read.segment(trade.scope)
+        if (
+            observation.task is not task
+            or physical.source is not self
+            or task is not asyncio.current_task()
+            or read.boot_id != self._boot_id
+            or packet is None
+            or packet.fills is None
+            or not packet.fills.complete
+            or not packet.fills.result.outcome.data_trustworthy
+            or packet.fills.result.snapshot is None
+        ):
+            raise NativeReconHeldError("RECON_HISTORY_CLOSE_ACTUAL_CAPTURE_REQUIRED")
+        inventory = physical.inventory
+        selected = tuple(
+            context
+            for context in contexts
+            if context.cover is cover
+            and context.desk is desk
+            and context.step[1].cumulative_quantity > context.step[0].cumulative_quantity
+        )
+        issued: list[_NativeHistoricalSystemTradeFill] = []
+        seen: set[tuple[str, str]] = set()
+        for fill in packet.fills.result.snapshot:
+            if fill.key != trade.key or (fill.order_id, fill.trade_id) in trade.fill_ids:
+                continue
+            rows = tuple(
+                row
+                for row in inventory.fills
+                if (row.venue_id, row.venue, row.symbol, row.order_id, row.trade_id)
+                == (
+                    fill.scope.venue_id,
+                    fill.key.segment,
+                    fill.key.symbol,
+                    fill.order_id,
+                    fill.trade_id,
+                )
+            )
+            if not rows:
+                continue  # Fresh fills remain owned by the original current-FULL producer.
+            candidates = tuple(
+                context for context in selected if context.record.client_id == fill.client_id
+            )
+            if not candidates:
+                continue  # A different trade's physical fill cannot be borrowed by this Cover.
+            if len(rows) != 1 or len(candidates) != 1:
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_AMBIGUOUS_ORIGINAL_FILL")
+            context, row = candidates[0], rows[0]
+            context.adapter.validate(context, context.record, context.step)
+            record = context.record
+            causes = tuple(
+                cause
+                for cause in inventory.system_query_history
+                if cause.client_id == fill.client_id
+                and cause.after.order_id == fill.order_id
+                and cause.after.cum_qty <= context.step[0].cumulative_quantity
+                and cause.before.cum_qty < cause.after.cum_qty
+            )
+            # The exact row's audit interval is resolved in the SAME actual
+            # Writer before any effect. Here only original retained references
+            # and the current selected query may nominate possible causes.
+            if (
+                not causes
+                or fill.scope != trade.scope
+                or record.family is not trade.family
+                or fill.ownership is not Ownership.OWN
+                or fill.side is trade.entry_side
+                or (fill.order_id, fill.trade_id) in seen
+                or row.book is not self._book
+                or row.trade_ref != trade.trade_id
+                or row.client_id != record.client_id
+                or row.side != fill.side.value
+                or row.qty != fill.quantity
+                or row.price != fill.price
+                or row.commission != fill.commission
+                or row.commission_asset != fill.commission_asset
+                or row.realized_pnl != fill.realized_pnl
+                or row.event_time_ms != fill.event_time_ms
+            ):
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_FILL_CHANGED")
+            original = tuple(
+                reception
+                for reception in receptions
+                if reception.scope == fill.scope
+                and reception.boot_id == self._boot_id
+                and any(actual is fill for actual in reception.fills)
+            )
+            if not original:
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_CURRENT_RECEPTION_REQUIRED")
+            # Retain every possible original cause. Only the real FILL audit
+            # sequence in the SAME Writer can select its unique interval.
+            issued.append(
+                _NativeHistoricalSystemTradeFill(
+                    self,
+                    task,
+                    context,
+                    fill,
+                    min(original, key=lambda item: item.received_mono_ns),
+                    row,
+                    causes,
+                )
+            )
+            seen.add((fill.order_id, fill.trade_id))
+        return tuple(issued)
+
+    def _validate_native_historical_system_trade_fills(
+        self, context: _NativeCloseContext, captured: _NativeCapturedPass
+    ) -> None:
+        _check_native_historical_system_fill_definitions()
+        packet = captured.read.segment(context.cover.trade.scope)
+        all_fills: tuple[_NativeSystemTradeFill | _NativeHistoricalSystemTradeFill, ...] = (
+            *context.system_fills,
+            *context.historical_fills,
+        )
+        if (
+            context.fills is None
+            or not context.system_fills
+            or not context.historical_fills
+            or packet is None
+            or packet.fills is None
+            or packet.fills.result.snapshot is None
+            or context.fills.fills
+            != tuple(
+                fill
+                for fill in packet.fills.result.snapshot
+                if any(fill is item.fill for item in all_fills)
+            )
+            or len(context.fills.fills) != len(all_fills)
+            or len({(item.fill.order_id, item.fill.trade_id) for item in all_fills})
+            != len(all_fills)
+            or context.fills.observed_mono_ns
+            != min(item.reception.received_mono_ns for item in all_fills)
+        ):
+            raise NativeReconHeldError("RECON_HISTORY_CLOSE_CAPTURE_CHANGED")
+        inventory = captured.observation.physical.inventory
+        for item in context.historical_fills:
+            if (
+                type(item) is not _NativeHistoricalSystemTradeFill
+                or item.source is not self
+                or item.task is not captured.observation.task
+                or not any(actual is item.system_context for actual in captured.system_queries)
+                or item.system_context.cover is not context.cover
+                or item.system_context.desk is not context.desk
+                or not any(actual is item.row for actual in inventory.fills)
+                or not item.histories
+                or any(
+                    not any(actual is cause for actual in inventory.system_query_history)
+                    for cause in item.histories
+                )
+                or not any(actual is item.reception for actual in captured.receptions)
+                or not any(actual is item.fill for actual in item.reception.fills)
+                or item.reception.boot_id != self._boot_id
+                or item.row.trade_ref != context.cover.trade.trade_id
+                or (item.fill.order_id, item.fill.trade_id) in context.cover.trade.fill_ids
+            ):
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_CAPTURE_CHANGED")
+
     def _validate_native_system_trade_fills(
         self, context: _NativeCloseContext, captured: _NativeCapturedPass
     ) -> None:
         if context.fills is None:
-            if context.system_fills:
+            if context.system_fills or context.historical_fills:
                 raise NativeReconHeldError("RECON_FILL_CLOSE_CAPTURE_CHANGED")
             return
-        if (
+        if context.historical_fills:
+            self._validate_native_historical_system_trade_fills(context, captured)
+        elif (
             not context.system_fills
             or context.fills.fills != tuple(item.fill for item in context.system_fills)
             or context.fills.observed_mono_ns
@@ -3104,8 +3314,12 @@ class NativeLocalStateSource:
         if prepared.fills is None:
             if type(proof.data) is not NativeTradeCloseData:
                 raise NativeReconHeldError("RECON_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
-        elif type(proof.data) is not NativeTradeFillCloseData or proof.data.fills != prepared.fills:
-            raise NativeReconHeldError("RECON_FILL_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
+        else:
+            context = prepared.context
+            historical = type(context) is _NativeCloseContext and bool(context.historical_fills)
+            expected = NativeTradeFillHistoryCloseData if historical else NativeTradeFillCloseData
+            if type(proof.data) is not expected or proof.data.fills != prepared.fills:
+                raise NativeReconHeldError("RECON_FILL_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
         parent_key = None
         if type(prepared.parent) is not _NativeReconAbsencePreparation:
             indexes = tuple(i for i, actual in enumerate(lease.algos) if actual is prepared.parent)
@@ -3505,9 +3719,28 @@ class NativeLocalStateSource:
             chains.append(_NativeCapturedAlgoChain(parent, child))
         return tuple(chains)
 
-    def _check_native_system_query(self) -> NativeSystemQuery | None:
+    def _check_native_system_query(self) -> NativeSystemQuery | None:  # noqa: C901, PLR0912 -- Preserve original supplier checks beside the finite defining history census.
         """Authenticate original metadata before invoking any borrowed supplier."""
         native = self._native
+        for history_original, code, namespace in _NATIVE_TRADE_FILL_HISTORY_ORIGINALS:
+            current = (
+                vars(NativeReconRepository).get(history_original.__name__)
+                if history_original.__qualname__.startswith("NativeReconRepository.")
+                else namespace.get(history_original.__name__)
+            )
+            if (
+                current is not history_original
+                or history_original.__code__ is not code
+                or history_original.__globals__ is not namespace
+            ):
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_STORE_CHANGED")
+            if history_original.__qualname__.startswith(
+                "NativeReconRepository."
+            ) and not native_method_matches(
+                getattr(native, history_original.__name__), native, history_original
+            ):
+                raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_STORE_CHANGED")
+        _check_native_trade_fill_history_definitions()
         for store_original in _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS:
             if vars(NativeReconRepository).get(
                 store_original.__name__
@@ -4345,6 +4578,31 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_FULL_PREDECESSOR_CHANGED")
             with writer.transaction():
                 self._validate_full_pass(lease, prepared)
+                # Authenticate every old physical interval BEFORE the first
+                # current-FULL effect. These are original prior facts only;
+                # the fresh query/economics are still produced below unchanged.
+                history_references = []
+                for close_staged, draft in zip(lease.closes, close_drafts, strict=True):
+                    close_context = close_staged.context
+                    if (
+                        type(draft) is _NativePreparedFillClose
+                        and type(close_context) is _NativeCloseContext
+                        and close_context.historical_fills
+                    ):
+                        historical = close_context.historical_fills
+                        history_references.append(
+                            self._native._trade_fill_history_references_pending(
+                                writer,
+                                draft.source,
+                                TradeFillEvidence(
+                                    tuple(item.fill for item in historical),
+                                    min(item.reception.received_mono_ns for item in historical),
+                                ),
+                                current,
+                            )
+                        )
+                    else:
+                        history_references.append(())
                 absence_proofs = (
                     self._native._position_absence_proofs_pending(
                         writer, self._book, self._venue, absence_data
@@ -4491,7 +4749,9 @@ class NativeLocalStateSource:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")
                 lease.algo_keys = tuple(algo_keys)
                 close_keys: list[str] = []
-                for close_staged, draft in zip(lease.closes, close_drafts, strict=True):
+                for close_staged, draft, historical_references in zip(
+                    lease.closes, close_drafts, history_references, strict=True
+                ):
                     if close_source_sequence is None:
                         raise NativeReconHeldError("RECON_CLOSE_SOURCE_PUBLICATION_REQUIRED")
                     parent_key = None
@@ -4506,6 +4766,42 @@ class NativeLocalStateSource:
                     if type(draft) is _NativePreparedFillClose:
                         if draft.prepared is not close_staged or close_staged.fills is None:
                             raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_DRAFT_REQUIRED")
+                        if historical_references:
+                            close_context = close_staged.context
+                            if type(close_context) is not _NativeCloseContext:
+                                raise NativeReconHeldError(
+                                    "RECON_HISTORY_CLOSE_ISSUED_CONTEXT_REQUIRED"
+                                )
+                            fresh = close_context.system_fills
+                            references = self._native._trade_fill_close_references_pending(
+                                writer,
+                                draft.source,
+                                TradeFillEvidence(
+                                    tuple(item.fill for item in fresh),
+                                    min(item.reception.received_mono_ns for item in fresh),
+                                ),
+                                current,
+                            )
+                            historical_final = NativeTradeFillHistoryCloseData(
+                                draft.previous,
+                                draft.image,
+                                close_staged.before,
+                                close_staged.after,
+                                close_staged.fills,
+                                close_staged.evidence,
+                                close_staged.effects,
+                                draft.source,
+                                parent_key,
+                                references,
+                                historical_references,
+                            )
+                            _native_trade_fill_history_close_data_bytes(historical_final)
+                            close_keys.append(
+                                self._native._trade_fill_history_checkpoint_pending(
+                                    writer, historical_final, close_source_sequence
+                                )
+                            )
+                            continue
                         references = self._native._trade_fill_close_references_pending(
                             writer, draft.source, close_staged.fills, current
                         )
@@ -5664,4 +5960,108 @@ _SOURCE_SYSTEM_QUERY_OPERATIONS = (
     NativeLocalStateSource._validate_native_system_query_captures,
     NativeLocalStateSource._capture_native_system_trade_fills,
     NativeLocalStateSource._validate_native_system_trade_fills,
+    NativeLocalStateSource._capture_native_historical_system_trade_fills,
+    NativeLocalStateSource._validate_native_historical_system_trade_fills,
+)
+
+
+def _check_native_historical_system_fill_definitions() -> None:
+    """Fixed defining Source DATA surfaces before any constructor or getter."""
+    namespace = _SOURCE_HISTORY_FILL_NAMESPACE
+    if (
+        namespace is not globals()
+        or namespace.get("_check_native_historical_system_fill_definitions")
+        is not _SOURCE_HISTORY_FILL_CHECK
+        or _SOURCE_HISTORY_FILL_CHECK.__code__ is not _SOURCE_HISTORY_FILL_CHECK_CODE
+        or _SOURCE_HISTORY_FILL_CHECK.__globals__ is not namespace
+        or namespace.get("_check_native_trade_fill_history_definitions")
+        is not _SOURCE_HISTORY_STORE_CHECK
+    ):
+        raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+    _SOURCE_HISTORY_STORE_CHECK()
+    for name, kind, mro, fields, methods in _SOURCE_HISTORY_FILL_DEFINITIONS:
+        if namespace.get(name) is not kind or kind.__mro__ != mro:
+            raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+        actual = vars(kind)
+        if any(
+            actual.get(name, _SOURCE_HISTORY_FILL_ABSENT) is not value for name, value in fields
+        ):
+            raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+        if any(
+            function.__code__ is not code or function.__globals__ is not original_globals
+            for function, code, original_globals in methods
+        ):
+            raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+
+
+_SOURCE_HISTORY_FILL_NAMESPACE = globals()
+_SOURCE_HISTORY_FILL_ABSENT = object()
+_SOURCE_HISTORY_FILL_CHECK = _check_native_historical_system_fill_definitions
+_SOURCE_HISTORY_FILL_CHECK_CODE = _SOURCE_HISTORY_FILL_CHECK.__code__
+_SOURCE_HISTORY_STORE_CHECK = _check_native_trade_fill_history_definitions
+_SOURCE_HISTORY_FILL_DEFINITIONS = tuple(
+    (
+        kind.__name__,
+        kind,
+        kind.__mro__,
+        tuple((name, vars(kind).get(name, _SOURCE_HISTORY_FILL_ABSENT)) for name in fields),
+        tuple(
+            (value, value.__code__, value.__globals__)
+            for name, value in vars(kind).items()
+            if name in fields and type(value) is FunctionType
+        ),
+    )
+    for kind, fields in (
+        (
+            _NativeHistoricalSystemTradeFill,
+            (
+                "source",
+                "task",
+                "system_context",
+                "fill",
+                "reception",
+                "row",
+                "histories",
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+                "__slots__",
+                "__dict__",
+            ),
+        ),
+        (
+            _NativeCloseContext,
+            (
+                "source",
+                "task",
+                "observation",
+                "read",
+                "clock_cut",
+                "projection",
+                "desk",
+                "cover",
+                "position_packet",
+                "position",
+                "evidence",
+                "fills",
+                "system_fills",
+                "historical_fills",
+                "__init__",
+                "__new__",
+                "__getattribute__",
+                "__getattr__",
+                "__hash__",
+                "__eq__",
+                "__setattr__",
+                "__delattr__",
+                "__slots__",
+                "__dict__",
+            ),
+        ),
+    )
 )

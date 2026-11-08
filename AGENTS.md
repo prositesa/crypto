@@ -633,6 +633,37 @@ they stay where Claude Code keeps them and on claude.ai.
   Qualify unchanged downstream consumers with the actual annotation and original object, not an
   author-only focused mypy pass; fix the contract annotation without inventing runtime authority.
 
+- A weak-key lifetime registry must not keep a retired owner alive through strong value back-references.
+  Retain the exact active graph through failed/canceled physical work; replace it only after the
+  ORIGINAL successful drain with a non-rooting closed tombstone, preserving closed/reinit refusals.
+- Closed owner checks include original MRO/base identities and a closed instance-field census
+  before binding methods: a class-only function check does not reject inherited or instance shadows.
+- Consumers import original defining-module callable references, captured before any consumer import.
+  Public export replacement must not become a new trusted callback; fence the original code/globals.
+  Name captured callable exports as functions so lint does not mistake them for aliased constants.
+
+- Recheck a closed original class and the same physical graph after every awaited drain, before
+  binding cleanup methods or reading fields, and again before issuing a retirement marker.
+  A check performed only before an await does not fence replacements made while it is suspended.
+
+- Write LF-tracked Python source on Windows with an explicit newline when editing text,
+  then apply the configured formatter before its check; preserve a formatting refusal and
+  stop dependent commit/push steps until corrected.
+
+- A closed class snapshot must account for normal interpreter-owned lazy metadata.
+  Measure the actual namespace delta first; materialize the original stdlib cache before
+  the defining snapshot rather than ignoring added fields or weakening callable/MRO guards.
+  Retain the failed diagnostic and retry only the concretely affected scope.
+
+- Restore inherited metaclass attributes through their original type descriptor/value in finally.
+  pytest.monkeypatch snapshots the class dictionary and may try deleting __bases__; a failed
+  fixture restore poisons later tests and must be repaired without changing product guards.
+- Functional live-clock setup respects the original whole-predecessor CAS. Quiesce only synthetic
+  peer DATA and observe actual publication stability; retry only the original stale result within
+  the functional driver bound, never count it as an installed sample or relax the product clock.
+  Keep a new bounded setup driver in a small helper when the parent test exceeds complexity;
+  preserve the preflight refusal and the original assertions, without disabling the lint rule.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

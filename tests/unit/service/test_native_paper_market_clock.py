@@ -404,6 +404,44 @@ def test_retired_original_clock_registry_does_not_keep_its_owner_alive(tmp_path:
     assert reference() is None
 
 
+def test_donated_empty_loan_map_cannot_issue_a_closed_clock_lifetime(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with parts(tmp_path) as (paper, native, transport):
+
+        async def scenario() -> None:
+            owner = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
+            await _started(owner)
+            bundle = NativePaperClockBundle(parts=native, runtime=owner)
+            transport.hold_response = True
+            job = asyncio.create_task(bundle.service.refresh_once())
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await transport.entered.wait()
+                actual = bundle._loans
+                origin = paper_clock._ISSUED[bundle]
+                assert actual
+                assert type(origin) is tuple
+                with monkeypatch.context() as local:
+                    local.setattr(bundle, "_loans", {})
+                    with pytest.raises(RuntimeError, match="PHYSICAL_RETIREMENT_UNCONFIRMED"):
+                        await bundle.quiesce()
+                    assert paper_clock._ISSUED[bundle] is origin
+                    assert not bundle.release_ready
+                    assert not job.done()
+            finally:
+                # Restore the real loan map before releasing its actual HTTP.
+                transport.release.set()
+                await asyncio.gather(job, return_exceptions=True)
+                # The first drain correctly refused the donated map. This
+                # test-only original reaper now joins the SAME physical work.
+                await NativePaperClockBundle._drain(bundle)
+                assert bundle.release_ready
+                await owner.close()
+
+        asyncio.run(scenario())
+
+
 def test_original_retained_clock_mro_refuses_before_an_inserted_property(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

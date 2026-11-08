@@ -87,7 +87,18 @@ def test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2(
                     for (sequence,) in rows:
                         assert type(sequence) is int
                         bodies.append(audit.payload(sequence))
-                    assert tuple(body["stage"] for body in bodies) == ("CREATED", "CLAIMED")
+                    assert tuple(body["stage"] for body in bodies) == ("CREATED", "CLAIMED"), (
+                        "original Engine SYSTEM phase",
+                        report.status.value,
+                        None if report.code is None else report.code.value,
+                        report.row_state,
+                        request.dispatch_key.purpose.value,
+                        request.scope.book.value,
+                        request.scope.venue_id.value,
+                        request.scope.segment.value,
+                        GateOrigin.SYSTEM.value,
+                        engine._native_system_emitter is not None,
+                    )
                     encoded = bodies[0]["dispatch"]
                     assert type(encoded) is str
                     record = DispatchRecord.from_body(loads_strict(encoded.encode("ascii")))

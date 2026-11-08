@@ -22,6 +22,7 @@ from trader.risk.native_paper import (
     NativePaperWork,
     NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperEntryCalculation,
     PaperExpiryCalculation,
     PaperStateCalculation,
     _issue_native_paper_publisher,
@@ -438,6 +439,8 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_PREVIOUS_WORK_UNCONFIRMED")
         # Capture ONCE before submitting/awaiting. No clock/horizon renewal.
         deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000
+        if type(work) is NativePaperWork and work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001 -- Original entry loan horizon, never renewed by this observation.
+            deadline = min(deadline, work.entry(caller=True).deadline_ns)
         if work is not None:
             repository = self.repository
             if repository is None or repository._publisher is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
@@ -492,7 +495,11 @@ class NativePaperRuntime:
             )
             work.check(caller=True)
             if not isinstance(
-                result, PaperDecisionCalculation | PaperExpiryCalculation | PaperStateCalculation
+                result,
+                PaperDecisionCalculation
+                | PaperExpiryCalculation
+                | PaperStateCalculation
+                | PaperEntryCalculation,
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:

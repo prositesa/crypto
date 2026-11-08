@@ -24,6 +24,7 @@ from trader.config.keys import (
     EXEC_ENTRY_GTX_TTL_S,
     EXEC_ENTRY_REMAINDER_POLICY,
     EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_SETTLE_WINDOW_MS,
     PROTECT_VERIFY_DEADLINE_MS,
 )
 from trader.execution.engine import ExecEngine
@@ -36,7 +37,10 @@ from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_prepared import (
     _ENGINE_METADATA_CHECK,
+    _ENTRY_PLAN_METADATA_CHECK,
+    _complete_paper_entry_plan_metadata,
     _EngineMetadata,
+    _EntryPlanData,
     _runtime_storage,
     _RuntimeMetadata,
     _Surface,
@@ -59,6 +63,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import encode_financial
@@ -713,4 +718,126 @@ _NATIVE_PAPER_PLAN_ORIGINAL_METHODS = (
     ("inputs", NativePaperPlans.inputs),
     ("retain_dispatch", NativePaperPlans.retain_dispatch),
     ("take_dispatch_origin", NativePaperPlans.take_dispatch_origin),
+)
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativePaperEntryStage:
+    """One original final-stage loan; shape/bytes alone are never issuance."""
+
+    plans: NativePaperPlans
+    owner: _Owners
+    final: _Final
+    task: weakref.ReferenceType[asyncio.Task[object]]
+    deadline_ns: int
+
+
+_ENTRY_STAGES: weakref.WeakKeyDictionary[
+    _NativePaperEntryStage,
+    tuple[NativePaperPlans, _Owners, _Final, weakref.ReferenceType[asyncio.Task[object]], int],
+] = weakref.WeakKeyDictionary()
+_ENTRY_STAGE_SURFACE = _surface(_NativePaperEntryStage)
+
+
+def _take_native_paper_entry_stage(
+    plans: NativePaperPlans,
+    engine: ExecEngine,
+    approval: ApprovedOrderIntent,
+    record: DispatchRecord,
+    *,
+    deadline_ns: int,
+) -> _NativePaperEntryStage:
+    metadata = _NATIVE_PAPER_ENTRY_STAGE_METADATA
+    if metadata is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_CANONICAL_STAGE_DEFINITION_REQUIRED")
+    _ENTRY_PLAN_METADATA_CHECK(metadata)
+    owner = _PLAN_OWNED(plans)
+    task = asyncio.current_task()
+    final = None if task is None else owner.state.final.get(task)
+    if (
+        final is None
+        or task is None
+        or type(deadline_ns) is not int
+        or deadline_ns <= _MONO(owner.source.clock)
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_FINAL_STAGE_REQUIRED")
+    # The unchanged original observer consumes its own once-only final origin.
+    original = cast(
+        "FunctionType", dict(_NATIVE_PAPER_PLAN_ORIGINAL_METHODS)["take_dispatch_origin"]
+    )
+    payload = original(plans, engine, approval, record)
+    if payload != final.payload:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_FINAL_STAGE_CHANGED")
+    stage = _NativePaperEntryStage(
+        plans, owner, final, weakref.ref(task), min(final.planned.deadline_ns, deadline_ns)
+    )
+    _ENTRY_STAGES[stage] = (plans, owner, final, stage.task, stage.deadline_ns)
+    return stage
+
+
+def _check_native_paper_entry_stage(stage: object, *, caller: bool) -> _EntryPlanData:
+    metadata = _NATIVE_PAPER_ENTRY_STAGE_METADATA
+    if metadata is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_CANONICAL_STAGE_DEFINITION_REQUIRED")
+    _ENTRY_PLAN_METADATA_CHECK(metadata)
+    _ENTRY_STAGE_SURFACE.check()
+    if type(stage) is not _NativePaperEntryStage or stage not in _ENTRY_STAGES:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_UNISSUED_FINAL_STAGE")
+    original = _ENTRY_STAGES[stage]
+    if any(
+        actual is not captured
+        for actual, captured in zip(
+            (stage.plans, stage.owner, stage.final, stage.task), original[:4], strict=True
+        )
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_IMMUTABLE_STAGE_CHANGED")
+    if type(stage.deadline_ns) is not int or stage.deadline_ns != original[4]:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_IMMUTABLE_STAGE_HORIZON_CHANGED")
+    owner, final = stage.owner, stage.final
+    if final.record.client_id is None or final.record.quantity is None:
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_QUANTIFIED_FINAL_RECORD_REQUIRED")
+    _PLAN_SURFACE.check()
+    if (
+        _OWNERS.get(stage.plans) is not owner
+        or stage.task() is None
+        or final.engine() is None
+        or final.record_json != canonical_bytes(final.record.body())
+        or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is None
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_ENTRY_FINAL_STAGE_CUSTODY_CHANGED")
+    if caller:
+        if asyncio.current_task() is not stage.task():
+            raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_TASK_REQUIRED")
+        _check_owners(owner)
+        _current_plan(owner, final.planned)
+    return _EntryPlanData(
+        owner.repository,
+        owner.risk,
+        owner.runtime,
+        final.engine(),
+        final.planned.root,
+        stage.task,
+        final.record,
+        final.payload,
+        OrderRecord(
+            scope=final.record.scope,
+            key=final.record.instrument,
+            family=final.record.family,
+            client_id=final.record.client_id,
+            quantity=final.record.quantity,
+            settle_window_ns=_GET(owner.settings, EXEC_SETTLE_WINDOW_MS) * NS_PER_MS,
+            fills_cursor=None,
+            pre_dispatch_position=None,
+            state=OrderState.CREATED,
+        ),
+        final.planned.approval_json,
+        stage.deadline_ns,
+    )
+
+
+# Only the canonical defining namespace completes executable-stage metadata.
+# Isolated copies may still exercise the unchanged DATA/refusal APIs; they cannot
+# complete or issue this native stage, and do not replace the canonical capsule.
+_NATIVE_PAPER_ENTRY_STAGE_METADATA = (
+    _complete_paper_entry_plan_metadata() if __name__ == "trader.sys.service.paper_plans" else None
 )

@@ -675,3 +675,15 @@ not establish successful module import; preserve actual collection failures.
 Check a field-held source declaration against its original defining module issued
 canonical ports BEFORE selecting or invoking any tuple callback. Exact tuple kind
 and the same Runtime/Store owner do not authenticate an injected declaration.
+
+
+Retained native ENTRY publication must bind the original prepared lease AND the
+once-only final plan stage to the same actual Task/owner/record. Capture the
+minimum of their original horizons and the original Engine handoff horizon once;
+a supplied number, serialized plan, decoded receipt or completed metadata capsule
+is never a physical commit. Reuse the original H1 transition/STEP, compare the
+current economic predecessor without refreshing valuation, and account the actual
+Store-issued FULL receipt independently of a canceled/expired observer. Retire
+only the same physically completed work; retain uncertain debt and never mint
+an operational actor from a structural DATA interface. Weak completion registry
+values must not strongly root their own keys through captured function globals.

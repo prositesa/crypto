@@ -566,6 +566,10 @@ they stay where Claude Code keeps them and on claude.ai.
   process birth or exit in any container changes it: drop only that field (dev/ino/mode/uid/gid still fence)
   and keep it where it is stable. Fix every copy of the pattern together, and prove it with a native test that
   starts real processes between the reads (RED before, GREEN after); never fake stat values or rerun a red away.
+  (68) A merge record removes, in the same commit, the board row of every task that merge completes. The merger
+  checks each contained PR and its row (gh state MERGED, head an ancestor of main, no remaining step in the row or
+  in a newer Now line) and rewrites a partly covered row to state only what remains. A train merger does this for
+  every contained PR, not only its own row. A merged PR alone never makes a row finished.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -50,7 +50,7 @@ from trader.risk.memory_store import (
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
-    _declare_native_paper_entry_engine,
+    _complete_native_paper_entry_engine,
     _prepare_native_paper_entry,
 )
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
@@ -1824,4 +1824,4 @@ class RiskEngine:
             return result
 
 
-_NATIVE_PAPER_ENTRY_PREPARATION = _declare_native_paper_entry_engine()
+_NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()

@@ -28,11 +28,12 @@ from tests.unit.service.test_paper_runtime import (
 )
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings, build_settings
+from trader.risk import engine as risk_engine_module
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository, _issue_native_paper_publisher
-from trader.risk.paper_prepared import NativePaperPreparedEntry
+from trader.risk.paper_prepared import NativePaperPreparedEntry, _EngineMetadata
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
@@ -453,5 +454,52 @@ def test_paper_preparation_runtime_method_shadow_is_refused_before_callback(
                 finally:
                     del storage["require_started_repository"]
                 prepared.check_current()
+
+    asyncio.run(scenario())
+
+
+def test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields(
+    financial_case: _FinancialCase,
+) -> None:
+    async def scenario() -> None:
+        async with _native_case(financial_case) as (_, repository, engine, intent):
+            answer = await engine.evaluate(intent)
+            before = repository._capture_root()
+            calls: list[str] = []
+
+            class DonatedSurface:
+                @property
+                def cls(self) -> type[RiskEngine]:
+                    calls.append("surface.cls")
+                    return RiskEngine
+
+                def check(self) -> None:
+                    calls.append("surface.check")
+                    raise AssertionError("donated surface callback executed")
+
+            async def donated_retained(*_args: object) -> object:
+                calls.append("retained")
+                raise AssertionError("donated retained callback executed")
+
+            namespace = vars(risk_engine_module)
+            original = namespace["_NATIVE_PAPER_ENTRY_PREPARATION"]
+            counterfeit = object.__new__(_EngineMetadata)
+            object.__setattr__(counterfeit, "surface", DonatedSurface())
+            object.__setattr__(counterfeit, "retained", donated_retained)
+            namespace["_NATIVE_PAPER_ENTRY_PREPARATION"] = counterfeit
+            try:
+                with pytest.raises(
+                    InvalidCommit, match=r"^PAPER_PREPARATION_UNISSUED_ENGINE_METADATA$"
+                ):
+                    async with engine.prepare_paper_entry(intent):
+                        pytest.fail("unissued Engine capsule authenticated a donor surface")
+                assert calls == []
+                assert repository._capture_root() is before
+            finally:
+                namespace["_NATIVE_PAPER_ENTRY_PREPARATION"] = original
+            async with engine.prepare_paper_entry(intent) as prepared:
+                assert prepared.answer == answer
+                prepared.check_current()
+            assert repository._capture_root() is before
 
     asyncio.run(scenario())

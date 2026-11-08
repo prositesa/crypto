@@ -651,3 +651,10 @@ Do not reject unrelated interpreter caches (for example __slotnames__) as produc
 changes. Capture the registered original observation horizon once before awaiting
 admission; immutable retained DATA and current pre-effect root validation are
 separate obligations, and neither is a physical FULL receipt.
+
+A canonical module constant is not a completed metadata origin: check the private
+issued identity before reading capsule fields or calling a surface/retained
+function. Bind the original function to its captured surface; closed completion
+accepts no caller types/callbacks. Keep weak registry values from rooting their
+own capsule keys through function globals. This is metadata integrity, not a
+financial receipt or new runtime permission.

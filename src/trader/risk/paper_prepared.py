@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 _ABSENT = object()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class _Surface:
     cls: type[object]
     mro: tuple[type[object], ...]
@@ -240,20 +240,39 @@ def _make_runtime_declaration() -> tuple[
 _declare_native_paper_preparation_runtime, _runtime_metadata_issued = _make_runtime_declaration()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _EngineMetadata:
     surface: _Surface
     retained: FunctionType
 
     def check(self, engine: object) -> None:
+        # No surface/retained field or callback is trusted merely because an
+        # exact-class shell was placed in the mutable canonical module slot.
+        origin = _engine_metadata_origin(self)
+        if origin is None:
+            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+        surface, retained = origin
+        if (
+            vars(_EngineMetadata).get("surface") is not _ENGINE_SURFACE_SLOT
+            or vars(_EngineMetadata).get("retained") is not _ENGINE_RETAINED_SLOT
+            or _ENGINE_SURFACE_SLOT.__get__(self, _EngineMetadata) is not surface
+            or _ENGINE_RETAINED_SLOT.__get__(self, _EngineMetadata) is not retained
+        ):
+            raise InvalidCommit("PAPER_PREPARATION_ENGINE_METADATA_CHANGED")
         module = _module("trader.risk.engine")
         if (
             vars(module).get("_NATIVE_PAPER_ENTRY_PREPARATION") is not self
-            or vars(module).get("RiskEngine") is not self.surface.cls
-            or type(engine) is not self.surface.cls
+            or vars(module).get("RiskEngine") is not surface.cls
+            or type(engine) is not surface.cls
+            or dict(surface.slots).get("_retained_entry_root") is not retained
         ):
             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
-        self.surface.check()
+        surface.check()
+
+
+_ENGINE_SURFACE_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["surface"])
+_ENGINE_RETAINED_SLOT = cast("MemberDescriptorType", vars(_EngineMetadata)["retained"])
+_ENGINE_METADATA_CHECK = _EngineMetadata.check
 
 
 def _declare_native_paper_entry_engine() -> _EngineMetadata:
@@ -266,7 +285,56 @@ def _declare_native_paper_entry_engine() -> _EngineMetadata:
     retained = vars(cls).get("_retained_entry_root")
     if type(retained) is not FunctionType or retained.__globals__ is not vars(module):
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
-    return _EngineMetadata(_surface(cls), retained)
+    surface = _surface(cls)
+    if dict(surface.slots).get("_retained_entry_root") is not retained:
+        raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
+    return _EngineMetadata(surface, retained)
+
+
+def _make_engine_completion() -> tuple[
+    Callable[[], _EngineMetadata], Callable[[_EngineMetadata], tuple[_Surface, FunctionType] | None]
+]:
+    # Only this zero-argument defining completion mints an origin. Weak values
+    # avoid a registry->function globals->canonical capsule key cycle.
+    issued: weakref.WeakKeyDictionary[
+        _EngineMetadata,
+        tuple[weakref.ReferenceType[_Surface], weakref.ReferenceType[FunctionType]],
+    ] = weakref.WeakKeyDictionary()
+    constructor = _declare_native_paper_entry_engine
+    code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+    completed = False
+
+    def complete() -> _EngineMetadata:
+        nonlocal completed
+        if (
+            completed
+            or constructor.__code__ is not code
+            or constructor.__globals__ is not namespace
+            or namespace.get("_declare_native_paper_entry_engine") is not constructor
+        ):
+            raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
+        completed = True
+        result: _EngineMetadata = constructor()
+        if type(result) is not metadata_type:
+            raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_METADATA_REQUIRED")
+        surface = _ENGINE_SURFACE_SLOT.__get__(result, metadata_type)
+        retained = _ENGINE_RETAINED_SLOT.__get__(result, metadata_type)
+        issued[result] = (weakref.ref(surface), weakref.ref(retained))
+        return result
+
+    def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:
+        if type(metadata) is not metadata_type:
+            return None
+        captured = issued.get(metadata)
+        if captured is None:
+            return None
+        surface, retained = captured[0](), captured[1]()
+        return None if surface is None or retained is None else (surface, retained)
+
+    return complete, origin
+
+
+_complete_native_paper_entry_engine, _engine_metadata_origin = _make_engine_completion()
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,7 +362,7 @@ class _Capture:
     deadline: int
 
     def check(self, *, current: bool = False) -> None:
-        self.engine_metadata.check(self.engine)
+        _ENGINE_METADATA_CHECK(self.engine_metadata, self.engine)
         self.metadata.check()
         raw: object = _runtime_storage(self.metadata, self.runtime)
         if raw is not self.storage or any(
@@ -489,7 +557,7 @@ async def _prepare_native_paper_entry(
     metadata = vars(_module("trader.risk.engine")).get("_NATIVE_PAPER_ENTRY_PREPARATION")
     if type(metadata) is not _EngineMetadata:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
-    metadata.check(engine)
+    _ENGINE_METADATA_CHECK(metadata, engine)
     repository = engine._repository
     if type(repository) is not NativePaperRiskRepository:
         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_NATIVE_OWNER_REQUIRED")
@@ -507,7 +575,7 @@ async def _prepare_native_paper_entry(
         raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
     async with asyncio.timeout(wait / 1000) as observation:
         async with repository.admission(RiskBook.PAPER):
-            metadata.check(engine)
+            _ENGINE_METADATA_CHECK(metadata, engine)
             runtime_metadata.check()
             # The original Store witness itself requires the SAME observed startup.
             if runtime_metadata.store(runtime) is not storage.get("_store"):

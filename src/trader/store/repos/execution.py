@@ -2587,3 +2587,92 @@ class IntentRepository:
         if self.owner is not owner:
             raise RepositoryConflictError("OWNERSHIP_ORIGINAL_WRITER_CHANGED")
         return result
+
+
+# The original SYSTEM grammar above stays exact. This finite EOF declaration
+# permits another Store receiver to reuse it without accepting a donated
+# callback, class, projection tuple or readiness flag.
+from types import FunctionType as _SystemProtocolFunction  # noqa: E402
+
+_NATIVE_SYSTEM_QUERY_NAMESPACE = globals()
+_NATIVE_SYSTEM_QUERY_ORIGINAL_PROJECTION = _ownership_system_query_projection
+_NATIVE_SYSTEM_QUERY_HELPERS = tuple(
+    (name, function, function.__code__, function.__globals__)
+    for name, function in (
+        ("_ownership_system_context", _ownership_system_context),
+        ("_ownership_system_outbox", _ownership_system_outbox),
+        ("_ownership_system_row_matches", _ownership_system_row_matches),
+        ("_ownership_system_successor", _ownership_system_successor),
+        ("_ownership_system_dispatch", _ownership_system_dispatch),
+        ("_ownership_system_snapshot", _ownership_system_snapshot),
+        ("_ownership_system_note", _ownership_system_note),
+        ("_ownership_system_fills", _ownership_system_fills),
+        ("_ownership_system_dispatch_outcome", _ownership_system_dispatch_outcome),
+        ("_ownership_system_query_projection", _ownership_system_query_projection),
+        ("_ownership_system_not_sent_projection", _ownership_system_not_sent_projection),
+    )
+)
+_NATIVE_SYSTEM_QUERY_CODECS = (
+    ("_SYSTEM_OWNERSHIP_EVIDENCE", _SYSTEM_OWNERSHIP_EVIDENCE),
+    ("_SYSTEM_OWNERSHIP_EFFECTS", _SYSTEM_OWNERSHIP_EFFECTS),
+    ("_SYSTEM_OWNERSHIP_FILL", _SYSTEM_OWNERSHIP_FILL),
+    ("_SYSTEM_OWNERSHIP_FORMATS", _SYSTEM_OWNERSHIP_FORMATS),
+)
+_NATIVE_SYSTEM_QUERY_FORMAT_ITEMS = tuple(_SYSTEM_OWNERSHIP_FORMATS.items())
+_NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE = (
+    _NATIVE_SYSTEM_QUERY_NAMESPACE,
+    _NATIVE_SYSTEM_QUERY_HELPERS,
+    _NATIVE_SYSTEM_QUERY_CODECS,
+    _NATIVE_SYSTEM_QUERY_FORMAT_ITEMS,
+)
+
+
+def _validate_native_system_query_projection_pending(
+    writer: WriterConnection,
+    audit: Audit,
+    payload: JsonObject,
+    row: OrderRow,
+    sequence: int,
+    prior: tuple[OrderRow, int, int],
+) -> None:
+    """Reuse the exact original finite grammar; these are validation DATA only."""
+    namespace, helpers, codecs, formats = _NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE
+    if (
+        namespace is not _NATIVE_SYSTEM_QUERY_NAMESPACE
+        or namespace.get("_NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE")
+        is not _NATIVE_SYSTEM_QUERY_PROTOCOL_CAPSULE
+        or helpers is not _NATIVE_SYSTEM_QUERY_HELPERS
+        or codecs is not _NATIVE_SYSTEM_QUERY_CODECS
+        or formats is not _NATIVE_SYSTEM_QUERY_FORMAT_ITEMS
+        or helpers[9][1] is not _NATIVE_SYSTEM_QUERY_ORIGINAL_PROJECTION
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_PROTOCOL_CHANGED")
+    for name, original, code, original_globals in helpers:
+        current = namespace.get(name)
+        if (
+            type(current) is not _SystemProtocolFunction
+            or current is not original
+            or current.__code__ is not code
+            or current.__globals__ is not original_globals
+            or original_globals is not namespace
+        ):
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_PROTOCOL_CHANGED")
+    for name, original_codec in codecs:
+        if namespace.get(name) is not original_codec:
+            raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_PROTOCOL_CHANGED")
+    if (
+        type(_SYSTEM_OWNERSHIP_FORMATS) is not dict
+        or tuple(dict.items(_SYSTEM_OWNERSHIP_FORMATS)) != formats
+    ):
+        raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_PROTOCOL_CHANGED")
+    # This is the captured defining original, not a caller-supplied validator.
+    _NATIVE_SYSTEM_QUERY_ORIGINAL_PROJECTION(writer, audit, payload, row, sequence, prior)
+
+
+_NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_ORIGINAL = _validate_native_system_query_projection_pending
+_NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_CODE = (
+    _validate_native_system_query_projection_pending.__code__
+)
+_NATIVE_SYSTEM_QUERY_PROJECTION_PENDING_GLOBALS = (
+    _validate_native_system_query_projection_pending.__globals__
+)

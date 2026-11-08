@@ -53,10 +53,12 @@ from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository, PositionAbsenceProof
-from trader.store.repos.models import PositionRow
+from trader.store.repos.models import OrderRow, PositionRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
+    _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL,
+    _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS,
     _SYSTEM_QUERY_INVENTORY_ORIGINAL,
     NativeAlgoChainCheckpoint,
     NativeAlgoCheckpoint,
@@ -75,6 +77,7 @@ from trader.store.repos.recon_runtime import (
     NativeTradeCloseData,
     NativeTradeClosePending,
     NativeTradeCloseSourceRead,
+    NativeTradeFillCloseData,
     _native_trade_close_data_bytes,
     _query_reception_digest,
     encode_local_state,
@@ -470,6 +473,32 @@ class _NativeCloseContext:
     position_packet: CapturedRead[tuple[VenuePosition, ...]]
     position: VenuePosition
     evidence: TradeReconcileEvidence
+    fills: TradeFillEvidence | None = None
+    system_fills: tuple[_NativeSystemTradeFill, ...] = ()
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeSystemTradeFill:
+    """Actual selected SYSTEM fill references retained by an issued close context."""
+
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    system_context: _NativeSystemQueryContext
+    fill: VenueFill
+    reception: NativeQueryFillReception
+    before_row: OrderRow
+    before_sequence: int
+    before_economic_sequence: int
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativePreparedFillClose:
+    """A retained live supplier result, never a physical B2 or donated ref tuple."""
+
+    previous: NativeProtectionSnapshot
+    image: NativeProtectionImage
+    prepared: _NativeReconClosePreparation
+    source: NativeTradeCloseSourceRead
 
 
 @dataclass(slots=True, eq=False)
@@ -2651,7 +2680,14 @@ class NativeLocalStateSource:
             observation, read, clock_cut, projection, guards, task
         )
         closes = self._capture_native_close_contexts(
-            observation, read, clock_cut, projection, guards, task
+            observation,
+            read,
+            clock_cut,
+            projection,
+            guards,
+            task,
+            system_contexts=tuple(system_contexts),
+            receptions=tuple(receptions),
         )
         self._captured_pass = _NativeCapturedPass(
             self,
@@ -2679,7 +2715,7 @@ class NativeLocalStateSource:
         )
         self._validate_native_system_query_captures(self._captured_pass)
 
-    def _capture_native_close_contexts(
+    def _capture_native_close_contexts(  # noqa: C901, PLR0913 -- Preserve original nil-fill path beside actual current SYSTEM reception inputs.
         self,
         observation: _NativeLocalObservation,
         read: ReadSet,
@@ -2687,6 +2723,9 @@ class NativeLocalStateSource:
         projection: _NativeProjectionCapture | None,
         guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...],
         task: asyncio.Task[object],
+        *,
+        system_contexts: tuple[_NativeSystemQueryContext, ...] = (),
+        receptions: tuple[NativeQueryFillReception, ...] = (),
     ) -> tuple[_NativeCloseContext, ...]:
         if not read.full:
             return ()
@@ -2715,11 +2754,17 @@ class NativeLocalStateSource:
                 # This first producer supports the original closable states.
                 # PENDING_ENTRY needs its genuine terminal PRIMARY QUERY and
                 # new fills need their original financial publisher, not aliases.
-                if (
-                    trade.state not in {TradeState.CLOSING, TradeState.UNKNOWN}
-                    or trade.open_quantity != 0
-                ):
+                if trade.state not in {TradeState.CLOSING, TradeState.UNKNOWN}:
                     continue
+                system_fills = (
+                    self._capture_native_system_trade_fills(
+                        observation, read, desk, cover, task, system_contexts, receptions
+                    )
+                    if trade.open_quantity > 0
+                    else ()
+                )
+                if trade.open_quantity > 0 and not system_fills:
+                    continue  # Prior-FULL or unsupported reductions remain honest debt.
                 positions = tuple(
                     row for row in packet.positions.result.snapshot if row.key == trade.key
                 )
@@ -2756,7 +2801,7 @@ class NativeLocalStateSource:
                 selected_algos = tuple(row for row in algos if row.key == trade.key)
                 if selected_orders or selected_algos:
                     raise NativeReconHeldError("RECON_CLOSE_WORKING_OBLIGATION_OPEN")
-                if any(row.key == trade.key for row in fills):
+                if not system_fills and any(row.key == trade.key for row in fills):
                     raise NativeReconHeldError("RECON_CLOSE_NATIVE_FILL_PRODUCER_REQUIRED")
                 self._check_desk(bound=True, desk=desk)
                 evidence = TradeReconcileEvidence(
@@ -2797,7 +2842,9 @@ class NativeLocalStateSource:
                                 native_code=packet.algos.result.native_code,
                             ),
                         ),
-                        trade.open_quantity if cover.long else -trade.open_quantity,
+                        Decimal(0)
+                        if system_fills
+                        else (trade.open_quantity if cover.long else -trade.open_quantity),
                         read.started_mono_ns,
                         read.observed_mono_ns,
                     ),
@@ -2816,10 +2863,134 @@ class NativeLocalStateSource:
                     packet.positions,
                     positions[0],
                     evidence,
+                    None
+                    if not system_fills
+                    else TradeFillEvidence(
+                        tuple(item.fill for item in system_fills),
+                        min(item.reception.received_mono_ns for item in system_fills),
+                    ),
+                    system_fills,
                 )
                 self._issued_close_contexts.add(context)
                 issued.append(context)
         return tuple(issued)
+
+    def _capture_native_system_trade_fills(  # noqa: C901 -- Actual selected SYSTEM step, original reception and native beforeimage remain one issued capture.
+        self,
+        observation: _NativeLocalObservation,
+        read: ReadSet,
+        desk: ProtectionDesk,
+        cover: Cover,
+        task: asyncio.Task[object],
+        contexts: tuple[_NativeSystemQueryContext, ...],
+        receptions: tuple[NativeQueryFillReception, ...],
+    ) -> tuple[_NativeSystemTradeFill, ...]:
+        physical, trade = observation.physical, cover.trade
+        packet = read.segment(trade.scope)
+        if (
+            observation.task is not task
+            or physical.source is not self
+            or task is not asyncio.current_task()
+            or packet is None
+            or packet.fills is None
+            or not packet.fills.complete
+            or not packet.fills.result.outcome.data_trustworthy
+            or packet.fills.result.snapshot is None
+        ):
+            raise NativeReconHeldError("RECON_FILL_CLOSE_ACTUAL_CAPTURE_REQUIRED")
+        known = {
+            (row.venue, row.symbol, row.order_id, row.trade_id) for row in physical.inventory.fills
+        }
+        before_rows = {row.client_id: row for row in physical.inventory.ownership.orders}
+        sequences = dict(physical.inventory.ownership.order_sequences)
+        economic = dict(physical.inventory.ownership.order_economic_sequences)
+        issued: list[_NativeSystemTradeFill] = []
+        selected: set[tuple[object, ...]] = set()
+        for context in contexts:
+            if context.cover is not cover or context.desk is not desk:
+                continue
+            context.adapter.validate(context, context.record, context.step)
+            before, after, _evidence = context.step
+            if after.cumulative_quantity <= before.cumulative_quantity:
+                continue
+            record = context.record
+            client_id = record.client_id
+            if client_id is None:
+                raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_PREDECESSOR_REQUIRED")
+            prior = before_rows.get(client_id)
+            sequence, anchor = sequences.get(client_id), economic.get(client_id)
+            if prior is None or type(sequence) is not int or type(anchor) is not int:
+                raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_PREDECESSOR_REQUIRED")
+            for fill in packet.fills.result.snapshot:
+                identity = fill.key.segment, fill.key.symbol, fill.order_id, fill.trade_id
+                if fill.client_id != record.client_id or identity in known:
+                    continue
+                if (
+                    fill.scope != trade.scope
+                    or fill.key != trade.key
+                    or fill.order_id != after.order_id
+                    or fill.side is trade.entry_side
+                    or fill.ownership is not Ownership.OWN
+                    or identity in selected
+                    or (fill.order_id, fill.trade_id) in trade.fill_ids
+                ):
+                    raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_FILL_CHANGED")
+                original = tuple(
+                    reception
+                    for reception in receptions
+                    if reception.scope == fill.scope
+                    and reception.boot_id == self._boot_id
+                    and fill in reception.fills
+                )
+                if not original:
+                    raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_RECEPTION_REQUIRED")
+                reception = min(original, key=lambda item: item.received_mono_ns)
+                issued.append(
+                    _NativeSystemTradeFill(
+                        self, task, context, fill, reception, prior, sequence, anchor
+                    )
+                )
+                selected.add(identity)
+        for fill in packet.fills.result.snapshot:
+            identity = fill.key.segment, fill.key.symbol, fill.order_id, fill.trade_id
+            if fill.key == trade.key and identity not in known and identity not in selected:
+                raise NativeReconHeldError("RECON_FILL_CLOSE_UNCOVERED_FILL")
+        return tuple(issued)
+
+    def _validate_native_system_trade_fills(
+        self, context: _NativeCloseContext, captured: _NativeCapturedPass
+    ) -> None:
+        if context.fills is None:
+            if context.system_fills:
+                raise NativeReconHeldError("RECON_FILL_CLOSE_CAPTURE_CHANGED")
+            return
+        if (
+            not context.system_fills
+            or context.fills.fills != tuple(item.fill for item in context.system_fills)
+            or context.fills.observed_mono_ns
+            != min(item.reception.received_mono_ns for item in context.system_fills)
+        ):
+            raise NativeReconHeldError("RECON_FILL_CLOSE_CAPTURE_CHANGED")
+        physical = captured.observation.physical
+        for item in context.system_fills:
+            if (
+                item.source is not self
+                or item.task is not captured.observation.task
+                or not any(actual is item.system_context for actual in captured.system_queries)
+                or item.system_context.cover is not context.cover
+                or item.system_context.desk is not context.desk
+                or not any(original is item.reception for original in captured.receptions)
+                or item.fill not in item.reception.fills
+                or item.fill.client_id is None
+                or not any(row is item.before_row for row in physical.inventory.ownership.orders)
+                or dict(physical.inventory.ownership.order_sequences).get(item.fill.client_id)
+                != item.before_sequence
+                or dict(physical.inventory.ownership.order_economic_sequences).get(
+                    item.fill.client_id
+                )
+                != item.before_economic_sequence
+            ):
+                raise NativeReconHeldError("RECON_FILL_CLOSE_CAPTURE_CHANGED")
 
     def _validate_native_close_captures(self, captured: _NativeCapturedPass) -> None:
         seen: set[tuple[VenueScope, str]] = set()
@@ -2847,6 +3018,7 @@ class NativeLocalStateSource:
             ):
                 raise NativeReconHeldError("RECON_CLOSE_ACTUAL_CAPTURE_CHANGED")
             seen.add(identity)
+            self._validate_native_system_trade_fills(context, captured)
 
     def _validate_native_close_context(
         self,
@@ -2866,7 +3038,7 @@ class NativeLocalStateSource:
             or parent.desk is not desk
             or parent.cover is not context.cover
             or context.desk is not desk
-            or fills is not None
+            or fills is not context.fills
             or evidence is not context.evidence
             or not any(actual is context for actual in lease.captured.closes)
         ):
@@ -2911,6 +3083,11 @@ class NativeLocalStateSource:
         self._validate_native_close_captures(lease.captured)
         at = next(i for i, actual in enumerate(lease.closes) if actual is prepared)
         proof = lease.close_proofs[at]
+        if prepared.fills is None:
+            if type(proof.data) is not NativeTradeCloseData:
+                raise NativeReconHeldError("RECON_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
+        elif type(proof.data) is not NativeTradeFillCloseData or proof.data.fills != prepared.fills:
+            raise NativeReconHeldError("RECON_FILL_CLOSE_ACTUAL_COMMIT_REFERENCES_CHANGED")
         parent_key = None
         if type(prepared.parent) is not _NativeReconAbsencePreparation:
             indexes = tuple(i for i, actual in enumerate(lease.algos) if actual is prepared.parent)
@@ -2958,13 +3135,13 @@ class NativeLocalStateSource:
 
     def _prepare_native_close_data(
         self, lease: _NativePhysicalPass, source: NativeTradeCloseSourceRead
-    ) -> tuple[NativeTradeCloseData, ...]:
+    ) -> tuple[NativeTradeCloseData | _NativePreparedFillClose, ...]:
         """Validate the complete B draft batch before the first physical effect.
 
         Actual A keys do not exist until the original A append. Only that
         native primitive's returned key replaces the draft's DATA None later.
         """
-        drafts: list[NativeTradeCloseData] = []
+        drafts: list[NativeTradeCloseData | _NativePreparedFillClose] = []
         self._validate_native_close_captures(lease.captured)
         for prepared in lease.closes:
             identity = prepared.cover.trade.trade_id
@@ -3004,6 +3181,18 @@ class NativeLocalStateSource:
                 prepared.after_image,
                 self._boot_id,
             )
+            if prepared.fills is not None:
+                # All actual Source/read/Cover/Task inputs and the original
+                # once-only supplier result are checked before financial writes.
+                # Physical references cannot exist until the original OMS writes;
+                # no placeholder sequence or fabricated B2 is created here.
+                if (
+                    prepared.after.open_quantity != 0
+                    or prepared.after.state is not TradeState.CLOSED
+                ):
+                    raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_ZERO_LEDGER_REQUIRED")
+                drafts.append(_NativePreparedFillClose(previous, image, prepared, source))
+                continue
             draft = NativeTradeCloseData(
                 previous,
                 image,
@@ -3301,6 +3490,13 @@ class NativeLocalStateSource:
     def _check_native_system_query(self) -> NativeSystemQuery | None:
         """Authenticate original metadata before invoking any borrowed supplier."""
         native = self._native
+        for store_original in _NATIVE_TRADE_FILL_CLOSE_ORIGINAL_METHODS:
+            if vars(NativeReconRepository).get(
+                store_original.__name__
+            ) is not store_original or not native_method_matches(
+                getattr(native, store_original.__name__), native, store_original
+            ):
+                raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_STORE_CHANGED")
         if vars(NativeReconRepository).get(
             "_system_query_inventory_pending"
         ) is not _SYSTEM_QUERY_INVENTORY_ORIGINAL or not native_method_matches(
@@ -4095,7 +4291,7 @@ class NativeLocalStateSource:
             )
 
         close_source = None
-        close_drafts: tuple[NativeTradeCloseData, ...] = ()
+        close_drafts: tuple[NativeTradeCloseData | _NativePreparedFillClose, ...] = ()
         if has_closes:
             if publication_bytes is None:
                 raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_READ_BYTES_REQUIRED")
@@ -4289,6 +4485,33 @@ class NativeLocalStateSource:
                         if len(indexes) != 1:
                             raise NativeReconHeldError("RECON_CLOSE_ACTUAL_ALGO_PARENT_REQUIRED")
                         parent_key = lease.algo_keys[indexes[0]]
+                    if type(draft) is _NativePreparedFillClose:
+                        if draft.prepared is not close_staged or close_staged.fills is None:
+                            raise NativeReconHeldError("RECON_FILL_CLOSE_ORIGINAL_DRAFT_REQUIRED")
+                        references = self._native._trade_fill_close_references_pending(
+                            writer, draft.source, close_staged.fills, current
+                        )
+                        final = NativeTradeFillCloseData(
+                            draft.previous,
+                            draft.image,
+                            close_staged.before,
+                            close_staged.after,
+                            close_staged.fills,
+                            close_staged.evidence,
+                            close_staged.effects,
+                            draft.source,
+                            parent_key,
+                            references,
+                        )
+                        _NATIVE_TRADE_FILL_CLOSE_BYTES_ORIGINAL(final)
+                        close_keys.append(
+                            self._native._trade_fill_close_checkpoint_pending(
+                                writer, final, close_source_sequence
+                            )
+                        )
+                        continue
+                    if type(draft) is not NativeTradeCloseData:
+                        raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_DRAFT_REQUIRED")
                     close_keys.append(
                         self._native._trade_close_checkpoint_pending(
                             writer,
@@ -4520,9 +4743,13 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_CLOSE_ORIGINAL_HELD_UNION_REQUIRED")  # noqa: TRY301 -- Preserve every actual parent for the original failure cleanup.
                 closes.append(
                     context.desk._prepare_native_recon_close(
-                        parents[0], context, None, context.evidence
+                        parents[0], context, context.fills, context.evidence
                     )
                 )
+                if context.fills is not None:
+                    # This defining original checks asyncio.current_task(); it
+                    # belongs on the retained completion loop, never a Writer.
+                    context.desk._check_native_recon_close(closes[-1])
             lease.closes = tuple(closes)
             if closes:
                 closed = {item.after.trade_id: item.after for item in closes}
@@ -5417,4 +5644,6 @@ _SOURCE_SYSTEM_QUERY_OPERATIONS = (
     NativeLocalStateSource._native_system_order_cover,
     _SOURCE_ORIGINAL_VALIDATE_SYSTEM_QUERY_CONTEXT,
     NativeLocalStateSource._validate_native_system_query_captures,
+    NativeLocalStateSource._capture_native_system_trade_fills,
+    NativeLocalStateSource._validate_native_system_trade_fills,
 )

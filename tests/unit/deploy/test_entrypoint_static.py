@@ -107,6 +107,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
+        "sbox_health.py",
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
@@ -138,6 +139,19 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
     )
+
+
+def test_sbox_health_is_baked_executable_beside_the_one_unchanged_healthcheck() -> None:
+    docker = source("Dockerfile")
+    copies = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    assert [parts for parts in copies if "sbox_health.py" in parts] == [
+        ["COPY", "--chmod=0755", "sbox_health.py", "/usr/local/bin/trader-sbox-health"]
+    ]
+    healthcheck = 'HEALTHCHECK --interval=10s --timeout=5s --retries=3 CMD ["/usr/local/bin/'
+    assert [line for line in docker.splitlines() if line.startswith("HEALTHCHECK")] == [
+        healthcheck + 'trader-vps-health"]'
+    ]
+    assert source("sbox_health.py").startswith("#!/usr/local/bin/python3 -I\n")
 
 
 def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_globs() -> None:

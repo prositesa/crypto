@@ -59,6 +59,7 @@ ROUTER_FILES: Final = (
     "profile.sh",
     "release_manifest.py",
     "safebox_state.py",
+    "sbox_health.py",
     "sshd_config",
     "supervisor.py",
     "supervisor_image.py",

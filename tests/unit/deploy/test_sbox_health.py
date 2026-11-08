@@ -5,12 +5,13 @@
 PLAN 4.1 healthcheck-cmd plus Root ACK c49baf55 "health": the real
 trader_safebox.sbx._write_status bytes for every closed word, the 30 s age bound (a future
 at_ns is not older), every malformed, symlinked, linked, oversized or missing file as missing
-with no echo, a closed argv and no socket.
+with no echo, a closed argv, no socket, and the role-aware health.sh dispatch.
 """
 
 from __future__ import annotations
 
 import ast
+import json
 import os
 import subprocess
 import sys
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[3]
 DEPLOY = ROOT / "deploy/router"
 SCRIPT = DEPLOY / "sbox_health.py"
+HEALTH_SH = DEPLOY / "health.sh"
 NOW = 1_794_000_000_123_456_789
 WORDS = ("READY", "KEY_MISSING", "UNRESTORED", "HALT", "LIVE_OFF")
 SECOND_NS = 1_000_000_000
@@ -333,3 +335,122 @@ def test_tool_never_names_ready_outside_the_closed_word_table() -> None:
     )
     assert isinstance(table, ast.Tuple)
     assert {id(element) for element in table.elts} == {id(node) for node in words}
+
+
+def test_health_sh_has_valid_shell_syntax() -> None:
+    result = subprocess.run(
+        ["sh", "-n", str(HEALTH_SH)], check=False, capture_output=True, timeout=10
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+
+
+def test_health_sh_dispatches_sbox_from_the_root_only_image_role_record() -> None:
+    text = HEALTH_SH.read_text(encoding="utf-8")
+    image = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+    assert '_ROLE_DIRECTORY: Final = Path("/run/trader-image-control")' in image
+    assert 'os.replace(name, "role.json", src_dir_fd=directory, dst_dir_fd=directory)' in image
+    assert 'raw = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\\n")' in image
+    assert "image_role=/run/trader-image-control/role.json" in text
+    assert '[ -f "$image_role" ] && [ ! -L "$image_role" ]' in text
+    assert text.count("/usr/local/bin/trader-sbox-health") == 1
+    assert text.count("exec env -i") == 3
+    brain = text.index("--health-brain")
+    sbox = text.index("/usr/local/bin/trader-sbox-health")
+    vps = text.rindex("supervisor_image.py --health\n")
+    assert brain < sbox < vps
+    branch = text[text.index("exec env -i", brain + 1) : sbox]
+    assert branch.startswith(
+        "exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/"
+    )
+    docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health\n" in docker
+
+
+def role_record(role: str, stage: str = "LIVE") -> str:
+    """The canonical IMAGE role record, as supervisor_image._role_write encodes it."""
+    record = {
+        "format": "trader.image-role.v1",
+        "role": role,
+        "stage": stage,
+        "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+        "namespace": "pid:[4026531836]",
+        "pid": 41,
+        "start_ticks": 97,
+        "parent_pid": 1,
+        "parent_start_ticks": 5,
+        "generation": "0123456789abcdef0123456789abcdef",
+    }
+    return json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+@pytest.mark.parametrize(
+    ("role_state", "expected"),
+    [
+        ("sbox-live", "sbox scrubbed 0"),
+        ("sbox-pending", "sbox scrubbed 0"),
+        ("vps-live", "vps"),
+        ("brain-marker", "brain"),
+        ("no-record", "vps"),
+        ("symlinked-sbox", "vps"),
+        ("foreign-format-sbox", "vps"),
+        ("unterminated-sbox", "vps"),
+    ],
+)
+def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
+    tmp_path: Path, role_state: str, expected: str
+) -> None:
+    control, fakes = tmp_path / "control", tmp_path / "bin"
+    control.mkdir()
+    fakes.mkdir()
+    record = control / "role.json"
+    brain = tmp_path / "brain-role"
+    if role_state == "sbox-live":
+        record.write_text(role_record("sbox"), encoding="utf-8")
+    elif role_state == "sbox-pending":
+        record.write_text(role_record("sbox", "PENDING"), encoding="utf-8")
+    elif role_state == "vps-live":
+        record.write_text(role_record("vps"), encoding="utf-8")
+    elif role_state == "brain-marker":
+        brain.write_text("brain\n", encoding="utf-8")
+        record.write_text(role_record("brain"), encoding="utf-8")
+    elif role_state == "symlinked-sbox":
+        real = tmp_path / "elsewhere.json"
+        real.write_text(role_record("sbox"), encoding="utf-8")
+        record.symlink_to(real)
+    elif role_state == "foreign-format-sbox":
+        record.write_text(
+            role_record("sbox").replace("trader.image-role.v1", "other.role.v1"),
+            encoding="utf-8",
+        )
+    elif role_state == "unterminated-sbox":
+        record.write_text(role_record("sbox").rstrip("\n"), encoding="utf-8")
+    fake_python = fakes / "python3"
+    fake_python.write_text(
+        "#!/bin/sh\n"
+        "case $* in *--health-brain) echo brain ;; *--health) echo vps ;; *) echo other ;; esac\n",
+        encoding="utf-8",
+    )
+    fake_sbox = fakes / "trader-sbox-health"
+    fake_sbox.write_text(
+        '#!/bin/sh\necho "sbox ${SBOX_HEALTH_CANARY-scrubbed} $#"\n', encoding="utf-8"
+    )
+    for fake in (fake_python, fake_sbox):
+        fake.chmod(0o755)
+    replacements = {
+        "/run/brain/role": brain.as_posix(),
+        "/run/trader-image-control/role.json": record.as_posix(),
+        "/usr/local/bin/trader-sbox-health": fake_sbox.as_posix(),
+        "/usr/local/bin/python3": fake_python.as_posix(),
+    }
+    text = HEALTH_SH.read_text(encoding="utf-8")
+    for original, replacement in replacements.items():
+        assert original in text
+        text = text.replace(original, replacement)
+    script = tmp_path / "health.sh"
+    script.write_text(text, encoding="utf-8", newline="\n")
+    environment = {"PATH": os.environ["PATH"], "SBOX_HEALTH_CANARY": "inherited"}
+    result = subprocess.run(
+        ["sh", str(script)], check=False, capture_output=True, timeout=30, env=environment
+    )
+    assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
+    assert result.stderr == b""

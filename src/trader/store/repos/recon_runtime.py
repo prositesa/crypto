@@ -16,7 +16,7 @@ from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.connection import WriterConnection
-from trader.store.journal_db import key_text
+from trader.store.journal_db import DbJournal, key_text, system_orders_for
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, effect_hash, load_row
 from trader.store.repos.events import read_events
@@ -41,6 +41,7 @@ from trader.store.repos.models import (
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import OrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
@@ -90,6 +91,7 @@ class NativeReconInventory:
     quarantines: tuple[QuarantineRow, ...]
     fills: tuple[FillRow, ...]
     guard_jobs: tuple[GuardJobRow, ...]
+    system_orders: tuple[tuple[DispatchRecord, OrderRecord], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -863,7 +865,12 @@ class NativeReconRepository:
         return result
 
     def _local_census_owned(
-        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+        self,
+        book: RiskBook,
+        venue_id: VenueId,
+        expected_financial: str,
+        *,
+        system_journal: DbJournal | None = None,
     ) -> NativeLocalCensus:
         """Retain all existing native readers in ONE original Writer turn.
 
@@ -887,7 +894,9 @@ class NativeReconRepository:
                 or machine._primary_fingerprint is not None  # noqa: SLF001
             ):
                 raise RepositoryConflictError("RECON_NATIVE_MACHINE_WORK_HELD")
-            inventory = self._inventory_pending(writer, book, venue_id, expected_financial)
+            inventory = self._inventory_pending(
+                writer, book, venue_id, expected_financial, system_journal=system_journal
+            )
             checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
             covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
             algo_pending = self._algo_pending_owned(book, venue_id)
@@ -912,6 +921,8 @@ class NativeReconRepository:
         book: RiskBook,
         venue_id: VenueId,
         expected_financial: str,
+        *,
+        system_journal: DbJournal | None = None,
     ) -> NativeReconInventory:
         self._check()
         audit = AuditLog(writer, self._clock)
@@ -952,6 +963,12 @@ class NativeReconRepository:
             captured = {row.client_id for row in machines}
             if visible != captured:
                 raise RepositoryConflictError("RECON_ORDER_MACHINE_HISTORY_REQUIRED")
+            system_orders = (
+                self._system_query_inventory_pending(writer, ownership, venue_id, system_journal)
+                if system_journal is not None
+                else ()
+            )
+            orders.extend(order for _record, order in system_orders)
             quarantines: list[QuarantineRow] = []
             for (key,) in writer.query(
                 "SELECT quarantine_id FROM quarantine WHERE book=? AND venue_id=? "
@@ -987,7 +1004,57 @@ class NativeReconRepository:
                 tuple(quarantines),
                 fills,
                 tuple(guard_jobs),
+                system_orders,
             )
+
+    def _system_query_inventory_pending(
+        self,
+        writer: WriterConnection,
+        ownership: OwnershipSnapshot,
+        venue_id: VenueId,
+        journal: DbJournal,
+    ) -> tuple[tuple[DispatchRecord, OrderRecord], ...]:
+        """Read original V2 SYSTEM history in the SAME census Writer turn.
+
+        The journal is actual borrowed metadata, never a permission callback.
+        ALGO and quantity-less closePosition retain their original sidecar path.
+        Missing original normal-order history refuses, rather than vanishing
+        from the complete selected order census.
+        """
+        self._check()
+        if (
+            type(journal) is not DbJournal
+            or journal.owner is not self._owner
+            or journal.clock is not self._clock
+        ):
+            raise RepositoryConflictError("RECON_SYSTEM_ORIGINAL_JOURNAL_REQUIRED")
+        records = tuple(
+            DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+            for row in ownership.dispatches
+            if row.venue_id is venue_id
+        )
+        selected = tuple(
+            record
+            for record in records
+            if record.key.purpose is not DispatchPurpose.PRIMARY and record.kind is OrderKind.ORDER
+        )
+        if not selected:
+            return ()
+        snapshots = system_orders_for(journal)
+        if snapshots is None or snapshots.machine is not self._machine:
+            raise RepositoryConflictError("RECON_SYSTEM_ORIGINAL_SNAPSHOTS_REQUIRED")
+        if len({record.client_id for record in selected}) != len(selected):
+            raise RepositoryConflictError("RECON_SYSTEM_UNIQUE_DISPATCH_REQUIRED")
+        visible = {
+            row.client_id
+            for row in ownership.orders
+            if row.venue_id is venue_id
+            and row.purpose != DispatchPurpose.PRIMARY.value
+            and row.kind == OrderKind.ORDER.value
+        }
+        if visible != {record.client_id for record in selected}:
+            raise RepositoryConflictError("RECON_SYSTEM_ORDER_HISTORY_REQUIRED")
+        return tuple((record, snapshots.current_pending(writer, record)) for record in selected)
 
     def _fill_observation_owned(  # noqa: C901 -- Preserve original STREAM validation beside the independent QUERY causal join.
         self, key: DispatchKey, expected_financial: str
@@ -3743,3 +3810,7 @@ def _native_trade_close_marker_reference(
     ):
         raise RepositoryConflictError("RECON_CLOSE_FINALIZED_MARKER_CHANGED")
     return marker_sequence
+
+
+# Defining-module original; a consumer never captures a substituted class slot.
+_SYSTEM_QUERY_INVENTORY_ORIGINAL = NativeReconRepository._system_query_inventory_pending  # noqa: SLF001 -- Defining-module original.

@@ -1,0 +1,2 @@
+import subprocess
+raise SystemExit(subprocess.run(['C:\\Python314\\python.exe', '-I', '-B', '-X', 'utf8', 'C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py', 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-genesis1-ba5', 'ROOT-GENESIS1-BA5-ARM', 'router-pytest', '--leg', 'A', '--label', 'ROOT-GENESIS1-BA5-ARM', '--', '-x', 'tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool'],cwd='C:\\Users\\NSDAA\\CRYPTO').returncode)

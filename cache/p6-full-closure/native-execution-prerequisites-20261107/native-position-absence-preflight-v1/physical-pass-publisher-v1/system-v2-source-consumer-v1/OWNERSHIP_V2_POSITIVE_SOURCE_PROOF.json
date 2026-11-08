@@ -1,0 +1,40 @@
+{
+  "head_before": "efa20efb45fd32b7116fecab52e0b8c1ebfc404e",
+  "grade": "TEST_ONLY_NATIVE_SQL_POSITIVE_SOURCE_UNRUN",
+  "source_product": "ALL byte exact0ab5",
+  "new_node": "test_original_v2_system_query_has_complete_ownership_projection",
+  "old_test_byte_prefix_exact": true,
+  "whole_old_test_module_AST_inverse_exact": true,
+  "old_top_nodes": 80,
+  "new_case_count": 1,
+  "selector": "tests/unit/execution/test_ownership_supplier.py::test_original_v2_system_query_has_complete_ownership_projection",
+  "file_sha256": "21fed4edd9d22a2251b423ca461fdec72a1810b22878754cffab1db39fa427b7",
+  "statics": {
+    "steps": [
+      {
+        "name": "OWNERSHIP_RUFF",
+        "exit": 0,
+        "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+      },
+      {
+        "name": "OWNERSHIP_FORMAT",
+        "exit": 0,
+        "sha256": "7688ae71c60af2e4266827abb3678cc2145655f587daf33dfa649dbac2c619c3"
+      },
+      {
+        "name": "OWNERSHIP_MYPY",
+        "exit": 0,
+        "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+      },
+      {
+        "name": "OWNERSHIP_ASYNC_AST",
+        "exit": 0,
+        "sha256": "78d0d0d144562339b52b5e413414d8dc51a8814fe29cc0dc23dd814bd3014bd9"
+      }
+    ],
+    "native": "UNRUN",
+    "file": "tests\\unit\\execution\\test_ownership_supplier.py",
+    "sha256": "21fed4edd9d22a2251b423ca461fdec72a1810b22878754cffab1db39fa427b7"
+  },
+  "limits": "One genuineV2 partial nativeSQL ownership positive prepared, ALLUNRUN. Multi/full/zero-new-fill/terminal/hostile protocol controls and healthySourceSYSFULL/closedB stillOPEN; no Source/factory/LIVE authority."
+}

@@ -1,0 +1,9 @@
+too-many-statements: Too many statements (52 > 50)
+    --> tests\unit\execution\test_ownership_supplier.py:1450:5
+     |
+1450 | def test_original_v2_system_query_has_complete_ownership_projection(tmp_path: Path) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1451 |     """Actual original V2 QUERY/FULL, then the unchanged public ownership reader.
+     |
+
+Found 1 error.

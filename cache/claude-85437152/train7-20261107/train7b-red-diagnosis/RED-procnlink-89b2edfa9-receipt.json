@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-procnlink",
+ "label": "RED-procnlink",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "RED-procnlink",
+  "--",
+  "tests/unit/deploy/test_brain_clock_proc_churn.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:26:22Z",
+  "head": "89b2edfa9fd00c64069046a9c9a5b61f25e7ce1b",
+  "tree": "1cdeaa14f43d6a34daa2330c3c3c3bc776a83389",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "532c466c1013c7139a3762c9b181d0a25f67cb7ae1c35641ee15b0fe6bd63851"
+ },
+ "after": {
+  "utc": "2026-11-08T10:28:27Z",
+  "head": "89b2edfa9fd00c64069046a9c9a5b61f25e7ce1b",
+  "tree": "1cdeaa14f43d6a34daa2330c3c3c3bc776a83389",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "532c466c1013c7139a3762c9b181d0a25f67cb7ae1c35641ee15b0fe6bd63851"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[4-1-image]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[4-1-supervisor]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[4-2-core]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[4-2-image]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[4-2-supervisor]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-1-core]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-1-image]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-1-supervisor]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-2-core]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-2-image]",
+  "  - failed: tests/unit/deploy/test_brain_clock_proc_churn.py::test_process_and_namespace_directories_keep_every_identity_field[5-2-supervisor]",
+  "RED RED-procnlink: pytest-A: 63 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "HOST AST-only original scanner; no product runtime/native acceptance",
+  "execution_roots": [
+    "src/trader/execution/",
+    "src/trader/recon/",
+    "src/trader/bus/",
+    "src/trader/adapters/sim/",
+    "src/trader/adapters/paper/",
+    "src/trader/admin/api/",
+    "src/trader/admin/audit/",
+    "src/trader/sys/control/"
+  ],
+  "scanned_count": 58,
+  "findings": [
+    "src/trader/execution/protection.py:1102 [EXC-1] except BaseException swallows a crash",
+    "src/trader/execution/protection.py:1253 [EXC-1] except BaseException swallows a crash",
+    "src/trader/execution/protection.py:1352 [EXC-1] except BaseException swallows a crash",
+    "src/trader/execution/protection.py:1505 [EXC-1] except BaseException swallows a crash"
+  ]
+}

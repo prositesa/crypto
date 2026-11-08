@@ -1,0 +1,5 @@
+A /proc st_nlink before=313 with-child=314 after-exit=313
+B baseline-no-churn N=3000 ok=3000 fails={}
+C with-process-churn N=3000 ok=1773 fails={'_ClockDomainError': 1227}
+D with-churn-identity-minus-nlink N=3000 ok=3000 fails={}
+E _time_namespace with-churn N=3000 fails={'InstallationUnavailableError:BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS': 1191}

@@ -1,0 +1,48 @@
+{
+  "head": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "clean": true,
+  "source_product": {
+    "src/trader/execution/engine.py": {
+      "changed_nodes": [
+        "_schedule"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e"
+    },
+    "src/trader/execution/protection.py": {
+      "changed_nodes": [
+        "_checkpoint",
+        "_checkpoint_adjustment",
+        "_prepare_native_recon_absence",
+        "_prepare_native_recon_algo",
+        "_prepare_native_recon_algo_chain",
+        "_prepare_native_recon_algo_group"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f"
+    }
+  },
+  "proposed_selectors": [
+    "tests/unit/service/test_native_system_query.py::test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/unit/execution/test_native_crash_propagation.py",
+    "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover",
+    "tests/unit/execution/test_execution_tools.py::test_engine_slices_a_large_entry_and_sends_a_small_one_whole"
+  ],
+  "case_count": 45,
+  "new38_native": "UNRUN",
+  "current_pg": {
+    "exit_code": 0,
+    "affected_paths": 159,
+    "sha256": "5dae2d4d5b66b6cd4cda0b9487330055f53ad251e93ae5932c28dde13e4fda50"
+  },
+  "selector_file_sha256": {
+    "tests/unit/service/test_native_system_query.py": "cf5beda885885b5765a93402b4df0541636eeef74b1cd05c576b32819d1d9fb5",
+    "tests/architecture/test_exec_static.py": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+    "tests/unit/execution/test_native_crash_propagation.py": "75dfa7ba9197416ce6982c4a2d91734d84a6ea90c8e265a3dadf58617dd9909c",
+    "tests/unit/execution/test_native_trade_close.py": "bf14673beba0138e1e4566e1aa085bf0e4e106cc3f5fb359611b86e7539f81e7",
+    "tests/unit/execution/test_execution_tools.py": "46ae1fdad5ccb27947677ba0cb26ae0ada303bd1984e201b055042f0bf049cc5"
+  },
+  "native_dispatch": "Root coordination only; not launched",
+  "prior_pg63086": "INPUT_CHANGED/UNQUALIFIED despite static exit0; preserved log"
+}

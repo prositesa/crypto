@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7b",
+ "label": "DIAG7B-B2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG7B-B2",
+  "--",
+  "tests/unit/service/test_brain_account_status.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:04:25Z",
+  "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+  "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+  "status_porcelain": [],
+  "tracked_files": 2472,
+  "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+ },
+ "after": {
+  "utc": "2026-11-08T10:06:18Z",
+  "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+  "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+  "status_porcelain": [],
+  "tracked_files": 2472,
+  "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG7B-B2: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

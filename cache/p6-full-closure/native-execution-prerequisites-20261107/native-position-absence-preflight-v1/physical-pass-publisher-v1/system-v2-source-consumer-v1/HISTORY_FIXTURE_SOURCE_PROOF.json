@@ -1,0 +1,25 @@
+{
+  "status": "SOURCE_TEST_FIXTURE_ONLY_NATIVE_UNRUN",
+  "base": "d5f304aca",
+  "product": "0ab5e0682d",
+  "whole_absence_module_inverse": true,
+  "original_absence_test_bodies": 1,
+  "original_system_functions_exact": 2,
+  "new_system_nodes": [
+    "_NativeSourceHistory",
+    "_historical_system_receiver",
+    "_reopen_native_source_history",
+    "_seed_native_primary_history",
+    "test_actual_source_system_query_keeps_same_full_and_original_ownership"
+  ],
+  "product_source_bytes_held": true,
+  "native_selectors": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_query_keeps_same_full_and_original_ownership"
+  ],
+  "scope": "Actual historical native primary TX1/TX2, same database/Clock reopen, actual current Source SYSTEM query/FULL; no Root/default/LIVE/closedB acceptance.",
+  "upstream": "Genuine Engine V2 producer positive94 has empty stages, cause UNKNOWN; current Source SYS native receiver is UNRUN.",
+  "hashes": {
+    "tests/unit/service/test_native_recon_absence_receiver.py": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0",
+    "tests/unit/service/test_native_system_query_receiver.py": "3514a176d22ca9214871de22d3055c30532eeee6b7211bbd38ab3a57bfdaf038"
+  }
+}

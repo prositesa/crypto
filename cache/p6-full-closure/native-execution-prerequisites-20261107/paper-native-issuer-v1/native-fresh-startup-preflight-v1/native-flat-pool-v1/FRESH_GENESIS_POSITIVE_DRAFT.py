@@ -1,0 +1,262 @@
+"""Ignored native causal preparation: actual wire -> closed source -> original GR1.
+
+Not imported or run. Root funding e01's healthy wire is reused, not a donated
+fact/Root. Initial scope is a fresh, flat funded USD-M BTC pool, not ENTRY/S9.
+"""
+
+import asyncio
+import json
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
+from decimal import Decimal
+from pathlib import Path
+from types import CodeType
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+from tests.unit.marketdata.support import run_async
+from tests.unit.service.test_native_paper_financial_source import actual_core
+from tests.unit.service.test_paper_runtime import _started
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
+from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.store.migrate import paper_database_settings
+from trader.store.repos.paper import PaperRepository
+from trader.sys.service.paper_financial_source import load_native_flat_financial_source
+from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_ports import PaperSaved
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import StateStatus
+from trader_domain.venues import InstrumentKey
+
+BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+
+
+@contextmanager
+def original_gr1_order() -> Iterator[list[tuple[str, PaperSaved | None]]]:
+    """Two fixed original code objects, no replacement or argument/local tracing."""
+    monitor = sys.monitoring
+    commit, initialize = PaperRepository.commit, PaperRepository.initialize_native_risk
+    commit_code, initialize_code = commit.__code__, initialize.__code__
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    events: list[tuple[str, PaperSaved | None]] = []
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        assert code is commit_code
+        assert len(events) < 8, "bounded original operation observer overflow"
+        events.append(("COMMIT", value if type(value) is PaperSaved else None))
+
+    def entered(code: CodeType, _offset: int) -> None:
+        assert code is initialize_code
+        assert len(events) < 8, "bounded original operation observer overflow"
+        events.append(("RISK_INIT", None))
+
+    monitor.use_tool_id(tool, "native-flat-original-gr1-order")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, commit_code, monitor.events.PY_RETURN)
+        monitor.set_local_events(tool, initialize_code, monitor.events.PY_START)
+        yield events
+    finally:
+        monitor.set_local_events(tool, commit_code, 0)
+        monitor.set_local_events(tool, initialize_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+        assert PaperRepository.commit is commit
+        assert PaperRepository.initialize_native_risk is initialize
+
+
+def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+        exchange_peer.serve_rest(rig)
+        assert type(rig.clock) is SystemClock
+        anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
+        interval = exchange_peer.HOUR_MS  # Explicit peer period, never a product default.
+        next_ms = anchor + interval
+        rig.futures.respond(
+            "/fapi/v1/fundingRate",
+            [
+                {
+                    "symbol": "BTCUSDT",
+                    "fundingTime": anchor - interval,
+                    "fundingRate": "0.0003000",
+                    "rateType": "Regular",
+                },
+                {
+                    "symbol": "BTCUSDT",
+                    "fundingTime": anchor,
+                    "fundingRate": "-0.0002500",
+                    "rateType": "Regular",
+                },
+            ],
+        )
+        original_frame = exchange_peer.synthetic_frame
+        emitting = [True]
+
+        def period_frame(name: str, now_ms: int, counter: int) -> str | None:
+            raw = original_frame(name, now_ms, counter)
+            if raw is None or name != "!markPrice@arr@1s":
+                return raw
+            if not emitting[0]:
+                return None
+            document = json.loads(raw)
+            for mark in document["data"]:
+                mark["T"], mark["r"] = next_ms, "0.00010000"
+            return json.dumps(document)
+
+        with actual_core(tmp_path, rig.clock) as (settings, store, _core):
+            store.open_paper(
+                paper_database_settings(
+                    Path(settings.bootstrap.paths.data_dir),
+                    busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+            paper_writer = store._paper
+            assert paper_writer is not None
+            # Actual empty SQL is established before constructing any financial Repo.
+            assert paper_writer.call(
+                lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox"),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ) == [(0,)]
+
+            async def scenario() -> None:  # noqa: PLR0915 -- Retain the genuine same-owner lifecycle and unconditional cleanup together.
+                with monkeypatch.context() as patch:
+                    # Only the controlled exchange emits synthetic frames.
+                    patch.setattr(exchange_peer, "synthetic_frame", period_frame)
+                    wiring = BinanceMarketWiring(
+                        production_market_config(),
+                        rig.settings(),
+                        stream_origins=streams.origins,
+                        allow_plaintext_loopback=True,
+                    )
+                    async with wiring.runtime(rig.clock) as public:
+                        source = public.hub._store._source_operations._sink
+                        assert type(source) is BinanceMarketSource
+                        warm = NativePaperFunding(source, (BTC,))
+                        runtime: NativePaperRuntime | None = None
+                        financial = None
+                        try:
+                            calibrated = await source._bundle.service.calibrate_adapter()
+                            assert calibrated.usable_for_signing
+                            await public.hub.start()
+                            public.hub.watch((BTC.symbol,))
+                            # These distinct original prerequisites are not created
+                            # by normal hub listing or clock calibration alone.
+                            await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+                            await source._bundle.metered_rest.fetch_server_time()
+                            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
+                            last: PaperFundingUnavailableError | None = None
+                            while rig.clock.monotonic_ns() < deadline:
+                                try:
+                                    await warm.refresh(
+                                        BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S
+                                    )
+                                except PaperFundingUnavailableError as failure:
+                                    last = failure
+                                    await asyncio.sleep(0.02)
+                                else:
+                                    break
+                            else:
+                                raise AssertionError(f"actual original funding unavailable: {last}")
+                            financial = await asyncio.to_thread(
+                                load_native_flat_financial_source,
+                                settings,
+                                store,
+                                source,
+                                (BTC,),
+                                deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                            )
+                            # Hold only peer emission after actual profile/loan
+                            # construction. Never rewrite a reception or renew a cut.
+                            emitting[0] = False
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            parts = BinanceNativeClockParts(
+                                settings=source._bundle._settings,
+                                transport=source._bundle._transport,
+                                clock=rig.clock,
+                                budgets=source._bundle._budgets,
+                            )
+                            runtime = NativePaperRuntime(
+                                settings,
+                                store,
+                                parts.clock_config,
+                                financial_policy=financial.policy,
+                                financial_source=financial,
+                            )
+                            with original_gr1_order() as events:
+                                owner = await _started(runtime)
+                                assert await runtime.start() is owner
+                            assert type(owner) is NativePaperRiskRepository
+                            assert [name for name, _value in events] == ["COMMIT", "RISK_INIT"]
+                            saved = events[0][1]
+                            assert type(saved) is PaperSaved
+                            assert saved.transition.operation == "GENESIS"
+                            assert saved.transition.operation_id == "GENESIS"
+                            assert saved.transition.expected_revision == 0
+                            assert saved.revision == 1
+                            assert runtime.require_started_repository() is owner
+                            assert runtime.require_opened_configuration_store() is store
+                            paper = runtime._paper
+                            assert type(paper) is PaperRepository
+                            assert paper.owner is paper_writer
+                            history = await paper.native_flat_history()
+                            assert history.latest == (saved,)
+                            cut = history.financial
+                            assert cut is not None
+                            assert history.risk is not None
+                            assert cut.inputs.utc_ns == saved.transition.utc_ns
+                            assert cut.states == (saved.transition.state,)
+                            assert len(cut.pools) == 1
+                            pool = cut.pools[0]
+                            assert pool.seed == pool.wallet == pool.available_cash == Decimal(10000)
+                            assert pool.posted_margin == pool.pending_margin == 0
+                            assert pool.undispatched_reservation_margin == 0
+                            assert pool.commissions == pool.external_flows == pool.funding == 0
+                            assert (
+                                cut.inputs.prices[0].source
+                                == "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+                            )
+                            assert not cut.inputs.intents
+                            assert not cut.inputs.reservation_ledger.items
+                            for row in saved.transition.state.engines:
+                                assert row.collateral == row.quantity == 0
+                                assert row.native_allocation is not None
+                                assert row.native_allocation.principal == 0
+                                assert row.native_allocation.selected_leverage is None
+                            snapshot = owner.read(RiskBook.PAPER)
+                            assert snapshot is not None
+                            assert all(
+                                row.status is StateStatus.UNRESTORED for row in snapshot.states
+                            )
+                            assert owner.virtual_account(RiskBook.PAPER) is None
+                            assert owner.paper_configuration(RiskBook.PAPER) is None
+                            assert owner.paper_guard(RiskBook.PAPER) is None
+                            assert len(events) == 2
+                        finally:
+                            emitting[0] = True
+                            if runtime is not None:
+                                await runtime.close()
+                                assert runtime._job.physical_reaped
+                            elif financial is not None:
+                                financial.close()
+                            warm.close()
+                            assert not paper_writer.closed  # Store remains the actual owner.
+
+            run_async(scenario())

@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-procnlink",
+ "label": "GREEN-procnlink",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "GREEN-procnlink",
+  "--",
+  "tests/unit/deploy/test_brain_clock_proc_churn.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:34:35Z",
+  "head": "12e7dec0f23668e5a60b60ca8e10c395161294dd",
+  "tree": "839ad4ec6e233b4b8e70a25031fcaedfbc5e8a15",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "222a490def6429b14b918c9f93f2ac1715ff683619b40c5743b29faf453a346c"
+ },
+ "after": {
+  "utc": "2026-11-08T10:35:27Z",
+  "head": "12e7dec0f23668e5a60b60ca8e10c395161294dd",
+  "tree": "839ad4ec6e233b4b8e70a25031fcaedfbc5e8a15",
+  "status_porcelain": [],
+  "tracked_files": 2469,
+  "tracked_index_sha256": "222a490def6429b14b918c9f93f2ac1715ff683619b40c5743b29faf453a346c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN GREEN-procnlink: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

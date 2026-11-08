@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-08T10:31:11.289653+00:00",
+  "base": "ba5f48129be48082faf68f4046a74893076edeee",
+  "owner": "E11/e11_takeover/win-naji SAME149",
+  "lease": "Existing whole fresh bootstrap test only, failure-only actual RISK_LISTING diagnostics; no product edit",
+  "actual": "Clean native RED1/0PASS before GR1 at PAPER_PROFILE_FUNDED_USDM_FILTERS_UNAVAILABLE",
+  "cause": "UNMEASURED: None current owned spec vs returned margin/quote/status; no CAS or fixture diagnosis inferred",
+  "trace": "native_usdm_paper_profile -> original OwnedInstruments.instrument checks current private RISK_LISTING fence, unlike historical capture_risk_listing. fetch_instrument_risk returns parsed listing even if publication is refused.",
+  "diagnostic": "Retain returned listing; failure-only compare 3 fixed BTC fields/current owned row/historical row and fixed private RISK_LISTING fence. add_note then same original error bare rethrow.",
+  "test_before_sha256": "1e6dca9e5bc18467111a1c002d3b6508032ee846782c8fa1ad9f72233d7fe712",
+  "plans": {
+    "p5": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "mv": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08"
+  }
+}

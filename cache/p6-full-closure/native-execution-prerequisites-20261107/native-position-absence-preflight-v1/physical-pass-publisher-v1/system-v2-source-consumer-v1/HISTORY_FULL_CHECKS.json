@@ -1,0 +1,64 @@
+[
+  {
+    "name": "HISTORY_FULL_FORMAT",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_system_query_receiver.py",
+      "tests/unit/service/test_native_recon_absence_receiver.py"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "HISTORY_FULL_RUFF",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_system_query_receiver.py",
+      "tests/unit/service/test_native_recon_absence_receiver.py"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "HISTORY_FULL_MYPY",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "tests/unit/service/test_native_system_query_receiver.py",
+      "tests/unit/service/test_native_recon_absence_receiver.py"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "HISTORY_FULL_ASYNC_FIXTURES",
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/check_async_fixture_loops.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+      "tests/unit/service/test_native_system_query_receiver.py",
+      "tests/unit/service/test_native_recon_absence_receiver.py"
+    ],
+    "exit": 0
+  }
+]

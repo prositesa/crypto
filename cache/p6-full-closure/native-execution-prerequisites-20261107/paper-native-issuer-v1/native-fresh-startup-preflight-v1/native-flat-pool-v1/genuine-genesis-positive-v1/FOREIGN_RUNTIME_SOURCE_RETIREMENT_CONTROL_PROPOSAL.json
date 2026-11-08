@@ -1,0 +1,21 @@
+{
+  "status": "SOURCE_BOUNDARY_CANDIDATE_OPEN_MEASUREMENT_NOT_NATIVE_PROOF_NO_PRODUCT_EDIT",
+  "source": "ba5f48129be48082faf68f4046a74893076edeee",
+  "scope": "Same native-flat actual constructor/Store/Source lifetime; to exercise after genuine first-positive setup works",
+  "actual_source_trace": [
+    "PaperRepository.__init__ authenticates genuine Source + original policy before callbacks; _require_source_policy does not yet compare the offered PaperWriter to Source's original Store.",
+    "NativePaperFinancialSource.prepare_runtime refuses an already-bound Source or different Runtime/Store/Settings at actual ACTUAL_OPEN_REQUIRED before GENESIS.",
+    "NativePaperRuntime._retire closes self._open_source whenever its own opened Paper has native ports; predicate does not require that Source actually bound THIS Runtime.",
+    "NativePaperFinancialSource.close withdraws the Source loan/funding and clears its original bound Runtime list."
+  ],
+  "candidate": "A genuine Source bound to healthy Runtime1 could be offered with the same genuine policy to real foreign Store/Runtime2. Runtime2 must refuse; source trace suggests its retirement may close Runtime1's original Source. This is not yet measured on actual objects and is not an authority/phase conclusion.",
+  "actual_control_plan": [
+    "Reuse actual e01 calibrated wire/Core/profile/genuine Source1 and complete original GENESIS/Runtime1 first; no private-origin mutation, actor donation or fake DTO.",
+    "Create a second genuine original Core/Paper Store with separate private files and SAME SystemClock, original registered functional settings and genuine unbound clock parts.",
+    "Offer Source1 + its original policy to original Runtime2. Require refusal and actual empty second Paper audit/outbox/finance; physical retirement must complete.",
+    "Assert Source1.policy remains original and its actual same-Runtime binding/funding/current constructor access remains usable after Runtime2 retirement; original Runtime1 physical history/accounting untouched.",
+    "Keep real healthy same-owner baseline, capture exact refused exception and before/after DB rows; no product remedy until actual causal result."
+  ],
+  "possible_narrow_seam_after_measurement_only": "Authenticate actual offered Writer/Store origin before Repository callbacks, and/or retire only the Source actually owned by THIS Runtime. No generic owner registry or new grant API proposed.",
+  "next": "First GENESIS1 native positive stays priority/frozen; this control is a follow-on required lifetime boundary, not a guessed fix."
+}

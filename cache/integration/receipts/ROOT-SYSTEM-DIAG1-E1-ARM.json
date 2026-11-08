@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-systemdiag1-e1",
+ "label": "ROOT-SYSTEM-DIAG1-E1-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-SYSTEM-DIAG1-E1-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query.py::test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:34:45Z",
+  "head": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "tree": "9e97e9a35a7a9ac4ba8b43a50e3b3a8a8bb3f9f9",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "9e8b04eacb592eaeb0ac2d9154d94aaef294144a2457957354d21529aec56d1e"
+ },
+ "after": {
+  "utc": "2026-11-08T10:36:13Z",
+  "head": "e1e68201b8e4f1698d43ddd84af741a862172c54",
+  "tree": "9e97e9a35a7a9ac4ba8b43a50e3b3a8a8bb3f9f9",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "9e8b04eacb592eaeb0ac2d9154d94aaef294144a2457957354d21529aec56d1e"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_system_query.py::test_original_native_engine_issues_system_snapshot_in_actual_tx1_and_tx2",
+  "RED ROOT-SYSTEM-DIAG1-E1-ARM: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/ROOT-SYSTEM-DIAG1-E1-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

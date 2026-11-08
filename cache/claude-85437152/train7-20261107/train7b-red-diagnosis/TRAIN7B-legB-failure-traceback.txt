@@ -1,0 +1,101 @@
+....................................                                     [100%]
+=================================== FAILURES ===================================
+____ test_actual_lifecycle_retires_only_its_pending_status_intent[signout] _____
+
+status_files = PosixPath('/scratch/basetemp/test_actual_lifecycle_retires_3/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_lifecycle_retires_3')
+end = 'signout'
+
+    @pytest.mark.parametrize("end", ["cancel", "detach", "switch", "signout"])
+    def test_actual_lifecycle_retires_only_its_pending_status_intent(
+        status_files: Path, tmp_path: Path, end: str
+    ) -> None:
+        with rig(tmp_path, status_files, physical=end == "signout") as value:
+>           value.verify()
+
+tests/unit/service/test_brain_account_status.py:416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_brain_account_status.py:128: in verify
+    self.runtime.signin_event(self.current, self.event(SignInState.VERIFYING))
+src/trader/agent/brain/runtime.py:1873: in signin_event
+    self._begin_status(view)
+src/trader/agent/brain/runtime.py:1158: in _begin_status
+    intent = owner.publish_post_signin_status(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_account_context.AccountContextPublisher object at 0x7f0561bb00d0>
+runner = <trader.agent.brain.runtime.Session object at 0x7f05c50df0b0>
+core_signin_session_id = 'sgn_3ZG4NP8301G261SKRB8P9FE93M'
+deadline_utc_ns = None
+
+    def publish_post_signin_status(
+        self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
+    ) -> StatusIntent:
+        """Current Runtime VERIFYING owns this call; no transport or completion follows here."""
+        try:
+            _require(condition=type(runner) is Session)
+            entries = self._entries()
+            with ExitStack() as stack:
+                login = _Directories("login")
+                stack.callback(login.close)
+                candidate = _recovery_candidate(login, f"{runner.provider_id.value}.json", stack)
+                _require(condition=candidate is not None)
+                if candidate is None:
+                    raise _held()
+                document = _login_document(candidate.data)
+                _require(
+                    condition=document["core_signin_session_id"] == core_signin_session_id
+                    and document["provider_id"] == runner.provider_id.value
+                    and runner.peer_uid == UID_OF[runner.provider_id] + 30
+                    and runner.hello.provider_id is runner.provider_id
+                    and document["start_nonce"] == runner.hello.start_nonce
+                )
+                _status_provenance(entries, runner.provider_id, document)
+                measured = self._measured()
+                _require(
+                    condition=(document["boot_id"], document["time_namespace"])
+                    == (measured.boot_id, measured.time_namespace)
+                )
+                # Fresh VERIFYING time, not SIGNIN_START's old staging deadline.
+                issued, expires = self._window(self.clock.now_utc_ns(), deadline_utc_ns)
+                document.update(
+                    format="brain.account-status-context.v1",
+                    purpose="POST_SIGNIN_STATUS",
+                    issued_mono_ns=issued,
+                    expires_mono_ns=expires,
+                )
+                document["operation_id"] = _status_operation(document)
+                raw = _canonical(document) + b"\n"
+                _status_document(raw)
+                intent = StatusIntent(
+                    runner.provider_id,
+                    cast("str", document["account_id"]),
+                    core_signin_session_id,
+                    cast("str", document["operation_id"]),
+                    f"status/{runner.provider_id.value}.json",
+                    hashlib.sha256(raw).hexdigest(),
+                    runner.hello.start_nonce,
+                    issued,
+                    expires,
+                )
+                _check_recovery_candidate(login, candidate)
+                _require(condition=self._entries() == entries)
+                result = self._publish("status", f"{runner.provider_id.value}.json", document)
+                _require(
+                    condition=(result.context_ref, result.context_sha256)
+                    == (intent.context_ref, intent.context_sha256)
+                )
+                # Runtime retains this exact returned binding before its final
+                # current-session/installation/check_status fence and compensation.
+                return intent
+        except (OSError, ValueError, RuntimeError):
+            if self._failed:
+>               raise StatusContextIOError from None
+E               trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED
+
+src/trader/sys/service/brain_account_context.py:642: StatusContextIOError
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]
+1 failed, 56482 passed, 1 skipped, 1 deselected in 9560.04s (2:39:20)
+

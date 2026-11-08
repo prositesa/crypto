@@ -1,0 +1,29 @@
+{
+  "source": "fbbabbcf0987d0f495ec7d9fba35abb12d6a5e58",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-flat19-fbba",
+    "ROOT-FLAT19-FBBA-ARM",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "ROOT-FLAT19-FBBA-ARM",
+    "--",
+    "-x",
+    "tests/unit/sim/test_native_allocation.py::test_negative_maker_fee_credits_pool_once_and_never_invents_posted_principal",
+    "tests/unit/sim/test_native_allocation.py::test_native_allocation_survives_original_capture_restore_without_a_new_ledger",
+    "tests/unit/sim/test_native_allocation.py::test_forged_native_allocation_data_cannot_post_without_a_valid_selection",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/service/test_native_paper_financial_source.py",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+    "tests/unit/store/test_native_paper_flat_root.py"
+  ],
+  "scope": "FailedmakerfixtureFIRST +18UNRUN ONLY; actualprevious3GREEN unchangedproduct/assertions retained, no replay",
+  "static": "Actualcurrentfbba cleanPG169STATIC GREEN/toolde21/exactwholeTree+testSHAs/literalchecked"
+}

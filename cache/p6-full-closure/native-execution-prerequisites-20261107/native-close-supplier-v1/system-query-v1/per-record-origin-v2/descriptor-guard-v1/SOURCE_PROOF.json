@@ -1,0 +1,70 @@
+{
+  "base": "53be34a4938fa90fa6fca86954aba4ab4138e43d",
+  "status": "SOURCE_WIP / ALL27_NATIVE_UNRUN",
+  "scope": "actual defining-class namespace identity BEFORE safe original method binding, fixed original entry/finalizer delegation; no body/schema/math/timeout changes",
+  "changed_nodes": {
+    "src/trader/execution/engine.py": [
+      "_check_system_origin_engine"
+    ],
+    "src/trader/execution/dispatch.py": [
+      "dispatch"
+    ],
+    "src/trader/store/journal_db.py": [
+      "DbJournal._io",
+      "DbJournal._with_system_origin",
+      "DbJournal.reserve",
+      "DbJournal.never_sent",
+      "DbJournal.claim_sent",
+      "check_system_journal_originals"
+    ],
+    "src/trader/store/repos/system_orders.py": [
+      "SystemDispatchEmitter.check_binding",
+      "SystemDispatchEmitter._issue_original_record",
+      "SystemDispatchEmitter.current_owner_task",
+      "SystemOrderSnapshots.bind_engine",
+      "SystemOrderSnapshots.retain_origin",
+      "SystemOrderSnapshots.retain_o2",
+      "SystemOrderSnapshots.start_origin",
+      "SystemOrderSnapshots.finish_origin",
+      "SystemOrderSnapshots.reject_unqueued",
+      "SystemOrderSnapshots.reap_origins",
+      "SystemOrderSnapshots.check_metadata",
+      "SystemOrderSnapshots.check",
+      "new_system_order_snapshots"
+    ],
+    "src/trader/sys/service/oms_runtime.py": [
+      "AsyncOmsRuntime.bind_engine",
+      "AsyncOmsRuntime._check_system_methods",
+      "AsyncOmsRuntime._check_system_ports"
+    ],
+    "src/trader/sys/service/system_query.py": [
+      "NativeSystemQuery.__init__",
+      "NativeSystemQuery._check"
+    ]
+  },
+  "unlisted_all_original_function_nodes_ast_exact": true,
+  "all_existing_system_service_test_function_nodes_ast_exact": true,
+  "host_model": "BEFORE getter1 / AFTER getter0 SAME refusal; declared AST/stdlib metadata only, not native owner",
+  "native_controls": "existing18 UNRUN +actual real-owner property9 UNRUN; original complete Engine positive FIRST",
+  "source_hashes": {
+    "src/trader/execution/engine.py": "10f0d9f81219d1d27ed00af27cda446ec3a7dcb73486b0e66977c0ff1d147467",
+    "src/trader/execution/dispatch.py": "f61df37ccb958461a726fa66390cee9a1e01744ddb015dc8777254cd1056bfc9",
+    "src/trader/store/journal_db.py": "e9c33fa1e0e0ed8dfb3c51fff2797820bef8701109603b3fb40c0961132b6e62",
+    "src/trader/store/repos/system_orders.py": "8801193443212f659fc9294956ef627348c00b9021a832ede01aa003f6433c54",
+    "src/trader/sys/service/oms_runtime.py": "f59b4d34f5bb955c04401b798a0a3cc2f48c63cbcc83addba52d4800bc58d0d0",
+    "src/trader/sys/service/system_query.py": "d94bfd3be697c5cac988defa1dd6f1ee1e387b1194c60747d3e4e21b3b0b9518"
+  },
+  "statics11_log_sha256": "daa5956a701c0fb08f3cf3c5ea88908a9395aed24d6da5d0cd41960d54ec38b9",
+  "selectors_sha256": "2955c27e280c824a41819f7b5d4d9c89405049bd3bc462254545bbfff930ed86",
+  "unchanged_wire": "DispatchRecord fields/body/codec exact prior weakref-slot source; SYSTEM V2 seven keys unchanged",
+  "physical": "original registered receipt accounting stays independent closed/currentness; delegates original finalizer, no unverified property invoked",
+  "root_scope_extension": "ROOT_UID_SYSTEM_DESCRIPTOR_GUARD_EXTENSION.json / main2766a32; only inherited _check_system_methods/_check_system_ports",
+  "dispatch_precision": "explicit nonPRIMARY predicate; other branches canonical clone exact",
+  "remaining": [
+    "current post-fix pregate/import qualification",
+    "native27 +genuinely affected dispatch/hardening",
+    "integrated review",
+    "same owner restartO2 read-receipt continuation",
+    "actual Source consumer/phase/default acceptance"
+  ]
+}

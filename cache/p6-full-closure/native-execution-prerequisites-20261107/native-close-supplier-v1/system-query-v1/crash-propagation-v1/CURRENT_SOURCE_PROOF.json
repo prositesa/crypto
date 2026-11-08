@@ -1,0 +1,50 @@
+{
+  "scope": "SOURCE/static AST only; all new38 native UNRUN",
+  "source": {
+    "src/trader/execution/engine.py": {
+      "changed_nodes": [
+        "_schedule"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e"
+    },
+    "src/trader/execution/protection.py": {
+      "changed_nodes": [
+        "_checkpoint",
+        "_checkpoint_adjustment",
+        "_prepare_native_recon_absence",
+        "_prepare_native_recon_algo",
+        "_prepare_native_recon_algo_chain",
+        "_prepare_native_recon_algo_group"
+      ],
+      "whole_module_inverse": true,
+      "sha256": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f"
+    }
+  },
+  "execution_sources_scanned": 58,
+  "findings": [],
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_checkpoint_retains_every_failure_without_catching_process_crashes",
+      "literal_cases": 10
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_real_cancelled_lock_waiter_never_releases_another_original_holder",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_native_preparation_releases_actual_acquired_lock_on_every_crash",
+      "literal_cases": 16
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_missing_adjustment_owner_keeps_sticky_checkpoint_debt",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_crash_propagation.py::test_original_engine_twap_cleanup_preserves_ordinary_failure_but_not_process_crash",
+      "literal_cases": 10
+    }
+  ],
+  "literal_case_count": 38,
+  "test_sha256": "75dfa7ba9197416ce6982c4a2d91734d84a6ea90c8e265a3dadf58617dd9909c"
+}

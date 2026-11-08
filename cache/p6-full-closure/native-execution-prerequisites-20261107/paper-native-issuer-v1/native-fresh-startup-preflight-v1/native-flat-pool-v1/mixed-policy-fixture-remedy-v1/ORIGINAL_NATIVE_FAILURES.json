@@ -1,0 +1,25 @@
+{
+ "label": "ROOT-FLAT19-FBBA-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/paper/test_native_flat_pool.py::test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "5291512533d240a432972b7aea797ba1c7e9885063e0f70935c1c48d6964b66f",
+   "lines": [
+    "E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for PaperFinancialPolicy",
+    "E           steps.venues",
+    "E             Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({<VenueId.BI...25'), last_up_ns=None)}), input_type=mappingproxy]",
+    "E               For further information visit https://errors.pydantic.dev/2.13/v/dict_type",
+    "E           steps.pending",
+    "E             Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]",
+    "E               For further information visit https://errors.pydantic.dev/2.13/v/dict_type",
+    "E           steps.b3",
+    "E             Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]",
+    "E               For further information visit https://errors.pydantic.dev/2.13/v/dict_type"
+   ]
+  }
+ ]
+}

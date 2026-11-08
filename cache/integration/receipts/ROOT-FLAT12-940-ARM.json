@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-flat12-940",
+ "label": "ROOT-FLAT12-940-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FLAT12-940-ARM",
+  "--",
+  "-x",
+  "tests/unit/paper/test_native_flat_pool.py::test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes",
+  "tests/unit/paper/test_native_flat_pool.py::test_original_cash_kernel_refuses_unfunded_new_margin_or_pending_fee_buffer",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/store/test_native_paper_flat_root.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T10:01:59Z",
+  "head": "940a3edd45369470cb6190a81b5056c604e79cdb",
+  "tree": "e76a50f81441ee497d7b0b70e1e7cd0afa1ba8ed",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "695c0ed4520086a69cf97840ebaceb30ae18040ce46e2a060c3aaaccffe12fb2"
+ },
+ "after": {
+  "utc": "2026-11-08T10:03:43Z",
+  "head": "940a3edd45369470cb6190a81b5056c604e79cdb",
+  "tree": "e76a50f81441ee497d7b0b70e1e7cd0afa1ba8ed",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "695c0ed4520086a69cf97840ebaceb30ae18040ce46e2a060c3aaaccffe12fb2"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-FLAT12-940-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 12}; .cache/linux-gate/ROOT-FLAT12-940-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

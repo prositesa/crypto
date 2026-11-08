@@ -1,0 +1,28 @@
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_native_system_query_receiver.py:420:5
+    |
+419 |       history = _seed_native_primary_history(tmp_path / "seed", monkeypatch)
+420 | /     with _reopen_native_source_history(history) as store:
+421 | |         with _receiver(
+422 | |             tmp_path / "receiver", monkeypatch, preopened=(store, history.world)
+423 | |         ) as world:
+    | |___________________^
+424 |               yield world, history
+    |
+help: Combine `with` statements
+    |
+419 |     history = _seed_native_primary_history(tmp_path / "seed", monkeypatch)
+    -     with _reopen_native_source_history(history) as store:
+    -         with _receiver(
+    -             tmp_path / "receiver", monkeypatch, preopened=(store, history.world)
+    -         ) as world:
+    -             yield world, history
+420 +     with _reopen_native_source_history(history) as store, _receiver(
+421 +         tmp_path / "receiver", monkeypatch, preopened=(store, history.world)
+422 +     ) as world:
+423 +         yield world, history
+424 |
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

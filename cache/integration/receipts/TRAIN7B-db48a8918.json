@@ -1,0 +1,32 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7b",
+ "label": "TRAIN7B-db48a8918",
+ "command": [
+  "scripts/linux_gate.py",
+  "gate",
+  "--label",
+  "TRAIN7B-db48a8918"
+ ],
+ "before": {
+  "utc": "2026-11-08T07:22:10Z",
+  "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+  "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+  "status_porcelain": [],
+  "tracked_files": 2472,
+  "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+ },
+ "after": {
+  "utc": "2026-11-08T10:02:47Z",
+  "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+  "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+  "status_porcelain": [],
+  "tracked_files": 2472,
+  "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "RED TRAIN7B-db48a8918: 1 strict finding(s); pytest-A {'passed': 56483, 'skipped': 1}; pytest-B {'failed': 1, 'passed': 56482, 'skipped': 1}; .cache/linux-gate/TRAIN7B-db48a8918/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

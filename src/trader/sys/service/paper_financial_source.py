@@ -12,11 +12,15 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 from types import FunctionType, MethodType
 from typing import TYPE_CHECKING, Literal, cast
+
+from pydantic import TypeAdapter
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -36,6 +40,9 @@ from trader.config.keys import (
     PHASE_5_JOURNAL_KEYS,
 )
 from trader.config.settings import Settings
+from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
+from trader.risk.inputs import RepositoryClock
+from trader.risk.memory_store import PreparedStateEvents
 from trader.store.repos.paper import (
     _DECLARE_NATIVE_FLAT_SOURCE,
     _NATIVE_FLAT_CHECK_HISTORY,
@@ -82,6 +89,7 @@ from trader_domain.paper_financial import (
     PaperPoolPrice,
     copy_financial_inputs,
     encode_financial,
+    native_paper_projection,
     policy_hash,
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
@@ -92,17 +100,28 @@ from trader_domain.paper_ports import (
     PaperTransition,
     encode_transition,
 )
+from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_state import (
+    DAY_NS,
+    RiskState,
+    StateStatus,
+    StateTransition,
+    transition_records,
+)
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.risk.native_paper import NativePaperWork
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.writer_thread import WriterThread
     from trader_domain.exec_ids import DispatchKey
+    from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
 
 
 class NativePaperFinancialUnavailableError(ValueError):
@@ -196,6 +215,7 @@ class _RuntimeBinding:
         default_factory=dict
     )
     prepared: dict[int, _Prepared] = field(default_factory=dict)
+    initial_cuts: dict[_InitialStateCut, tuple[object, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,6 +226,22 @@ class _Prepared:
     cut: NativePaperFundingCut
     history: _NativeFlatHistory
     inputs: PaperFinancialInputs
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _InitialStateCut:
+    source: NativePaperFinancialSource
+    runtime: NativePaperRuntime
+    before: object
+    task: asyncio.Task[object]
+    history: _NativeFlatHistory
+    controller: object
+    clock: SystemClock
+    configuration: object
+    venues: tuple[PaperVenue, ...]
+    venue_inputs: tuple[tuple[object, ...], ...]
+    unit_json: bytes
+    now_ns: int
 
 
 class NativePaperFinancialSource:
@@ -667,6 +703,265 @@ class NativePaperFinancialSource:
             if prepared is not None and prepared.proposed is proposed:
                 del origin.bound[0].prepared[id(proposed)]
 
+    async def restore_initial_state(  # noqa: C901, PLR0912, PLR0915 -- One original actor/census/physical-custody scope.
+        self, runtime: NativePaperRuntime
+    ) -> tuple[RiskState, ...]:
+        """Derive initial S9 only from complete original local PAPER reconciliation."""
+        origin, binding = _bound(self)
+        if binding.runtime() is not runtime or binding.task is not None or binding.initial_cuts:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED"
+            )
+        task = asyncio.current_task()
+        if task is None or asyncio.get_running_loop() is not binding.loop:
+            raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ORIGINAL_TASK_REQUIRED")
+        repository = runtime.require_started_repository()
+        paper = _paper(binding)
+        binding.task = weakref.ref(cast("asyncio.Task[object]", task))
+        cut = None
+        locks = AsyncExitStack()
+        try:
+            await locks.enter_async_context(repository.admission(RiskBook.PAPER))
+            await _core_generation(origin)
+            expected_scopes = tuple(row.scope for row in origin.settings_by_scope)
+            if (
+                len(binding.venues) != len(expected_scopes)
+                or tuple(row.scope for row in binding.venues) != expected_scopes
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_COMPLETE_ACTORS_REQUIRED"
+                )
+            for venue in binding.venues:
+                _initial_venue_inputs(venue)
+                _venue(self, venue)
+                await locks.enter_async_context(venue._lock)
+                _venue(self, venue)
+            history = await _NATIVE_FLAT_HISTORY(paper)
+            _task(self)
+            _pristine_history(history)
+            if (
+                history.risk is None
+                or history.financial is None
+                or any(saved is None for saved in history.latest)
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_COMPLETE_GR1_REQUIRED"
+                )
+            for venue, saved in zip(binding.venues, history.latest, strict=True):
+                if (
+                    saved is None
+                    or venue._saved != saved
+                    or venue._state is not venue._saved.transition.state
+                ):
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"
+                    )
+            before = repository._capture_root()
+            book = before.books[RiskBook.PAPER]
+            if {row.scope for row in book.states} != {
+                RiskScope.aggregate(),
+                *(RiskScope.of_venue(scope.venue_id) for scope in expected_scopes),
+            }:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_COMPLETE_SLOTS_REQUIRED"
+                )
+            now = RepositoryClock(repository).now_utc_ns()
+            if (
+                now is None
+                or repository._capture_root() is not before
+                or before.records
+                or before.receipts
+                or before.contexts
+                or before.head != GENESIS_HASH
+                or book.revision != 0
+                or book.ledger.revision != 0
+                or book.ledger.items
+                or book.cash_holds
+                or book.virtual is not None
+                or history.risk.risk_revision != 0
+                or history.risk.risk_audit_head != GENESIS_HASH
+                or history.risk.reservation_ledger != book.ledger
+                or any(
+                    row.status is not StateStatus.UNRESTORED
+                    or row.day.day_key != now // DAY_NS
+                    or row.last_observed_ns > now
+                    for row in book.states
+                )
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
+                )
+            projection = native_paper_projection(history.risk)
+            if encode_financial(projection.policy) != origin.policy_bytes:
+                raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_POLICY_CHANGED")
+            if any(
+                row.wallet != row.seed
+                or row.available_cash != row.seed
+                or row.posted_margin != 0
+                or row.pending_margin != 0
+                or row.undispatched_reservation_margin != 0
+                for row in projection.cut.pools
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_ZERO_OBLIGATIONS_REQUIRED"
+                )
+            facts_kind, restore, namespace, code, globals_before = _NATIVE_PAPER_RESTORE_ORIGINALS
+            if (
+                restore.__code__ is not code
+                or set(vars(facts_kind)) != {name for name, _value in namespace}
+                or any(vars(facts_kind).get(name) is not value for name, value in namespace)
+                or any(restore.__globals__.get(name) is not value for name, value in globals_before)
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_ORIGINAL_RESTORE_REQUIRED"
+                )
+            assets = {pool.asset for pool in projection.policy.pools}
+            if len(assets) != 1:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_INITIAL_STATE_ORIGINAL_UNIT_REQUIRED"
+                )
+            equity_asset = next(iter(assets))
+            transitions = []
+            for state in book.states:
+                equity = (
+                    projection.reference_equity
+                    if state.scope.venue is None
+                    else sum(
+                        (
+                            Fraction(pool.wallet) * Fraction(pool.usd_price)
+                            for pool in projection.policy.pools
+                            if pool.venue is state.scope.venue
+                        ),
+                        Fraction(0),
+                    )
+                )
+                transition = restore(
+                    StateTransition(state=state),
+                    facts=facts_kind(
+                        corrected_now_ns=now,
+                        reconciled=True,
+                        equity_asset=equity_asset,
+                        equity_now=_down(equity),
+                        unrealized_now=Decimal(0),
+                        unrealized_at_midnight=None,
+                        income=(),
+                    ),
+                )
+                if transition.events or transition.state.status is not StateStatus.RESTORED:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_INITIAL_STATE_ORIGINAL_RESTORE_REFUSED"
+                    )
+                transitions.append(transition)
+            records: list[RiskEventRecord | RiskStateRecord] = []
+            head = before.head
+            for transition in transitions:
+                batch = transition_records(transition, at_utc_ns=now, prev_hash=head)
+                records.extend(batch)
+                head = batch[-1].record_hash
+            unit = PreparedStateEvents(
+                repository._current(before, RiskBook.PAPER),
+                tuple(row.state for row in transitions),
+                tuple(records),
+            )
+            raw = canonical_bytes(
+                TypeAdapter(PreparedStateEvents).dump_python(
+                    unit, mode="json", exclude_computed_fields=True
+                )
+            )
+            cut = _InitialStateCut(
+                self,
+                runtime,
+                before,
+                cast("asyncio.Task[object]", task),
+                history,
+                repository._clock_controller,
+                origin.clock,
+                repository._configuration,
+                tuple(binding.venues),
+                tuple(binding.venue_inputs[id(venue)] for venue in binding.venues),
+                raw,
+                now,
+            )
+            binding.initial_cuts[cut] = (
+                self,
+                runtime,
+                before,
+                task,
+                history,
+                cut.controller,
+                origin.clock,
+                cut.configuration,
+                cut.venues,
+                cut.venue_inputs,
+                raw,
+                now,
+            )
+            result = await repository._restore_initial_async(cut)
+            _task(self)
+            await _core_generation(origin)
+        except BaseException:
+            # The same retained worker still owns SQL. Do not release source
+            # custody/actor locks while an observer's cancellation is retiring it.
+            if runtime._closed and not runtime._job.physical_reaped:
+                await asyncio.shield(runtime._begin_retirement())
+            raise
+        else:
+            return result.states_after
+        finally:
+            await locks.aclose()
+            if cut is not None:
+                binding.initial_cuts.pop(cut, None)
+            binding.task = None
+
+    def initial_state_unit(
+        self, cut: object, work: NativePaperWork, writer: WriterConnection
+    ) -> PreparedStateEvents:
+        """Authenticate original issued facts in the actual Writer, before FULL effects."""
+        origin, binding = _bound(self)
+        if type(cut) is not _InitialStateCut:
+            raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ISSUED_CUT_REQUIRED")
+        original = binding.initial_cuts.get(cut)
+        actual = (
+            cut.source,
+            cut.runtime,
+            cut.before,
+            cut.task,
+            cut.history,
+            cut.controller,
+            cut.clock,
+            cut.configuration,
+            cut.venues,
+            cut.venue_inputs,
+            cut.unit_json,
+        )
+        if (
+            original is None
+            or any(left is not right for left, right in zip(original[:11], actual, strict=True))
+            or type(cut.now_ns) is not int
+            or cut.now_ns != original[11]
+            or cut.source is not self
+            or binding.runtime() is not cut.runtime
+            or binding.task is None
+            or binding.task() is not cut.task
+            or work._initial_state is not cut
+            or work._before is not cut.before
+            or work._task is not cut.task
+            or cut.runtime.repository is not work._owner
+            or cut.controller is not work._controller
+            or cut.clock is not work._clock
+            or cut.clock is not origin.clock
+            or cut.configuration is not work._config
+            or tuple(binding.venues) != cut.venues
+            or not all(venue._lock.locked() for venue in binding.venues)
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_CUT_OWNER_CHANGED")
+        for venue, inputs in zip(cut.venues, cut.venue_inputs, strict=True):
+            current = _initial_venue_inputs(venue)
+            if any(left is not right for left, right in zip(inputs, current, strict=True)):
+                raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ACTOR_CHANGED")
+        _NATIVE_FLAT_CHECK_HISTORY(_paper(binding), cut.history, writer)
+        return TypeAdapter(PreparedStateEvents).validate_json(cut.unit_json, strict=True)
+
     def close(self) -> None:
         origin = _CHECK_SOURCE(self, allow_closed=True)
         origin.closed[0] = True
@@ -676,6 +971,19 @@ class NativePaperFinancialSource:
 
 
 _SOURCE_SEAL = object()
+
+
+def _initial_venue_inputs(venue: PaperVenue) -> tuple[object, ...]:
+    names = ("settings", "market", "wire", "store", "intents", "waiter", "financial_store", "_lock")
+    kind = _NATIVE_FLAT_VENUE_DECLARATION[0]
+    # The original concrete Venue has only object as its base and keeps these
+    # fields in its instance dictionary. Refuse descriptors BEFORE binding them.
+    if kind.__bases__ != (object,) or any(name in vars(kind) for name in names):
+        raise NativePaperFinancialUnavailableError(
+            "PAPER_INITIAL_STATE_ORIGINAL_ACTOR_FIELDS_REQUIRED"
+        )
+    _declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+    return tuple(getattr(venue, name) for name in names)
 
 
 def _make_source_factory() -> tuple[

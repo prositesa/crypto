@@ -51,6 +51,7 @@ from trader.risk.native_paper import (
     NativePaperWorkKind,
     PaperDecisionCalculation,
     PaperExpiryCalculation,
+    PaperStateCalculation,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
     _make_native_paper_issuer,
@@ -58,6 +59,7 @@ from trader.risk.native_paper import (
     encode_native_paper_genesis,
     prepare_native_paper_decision,
     prepare_native_paper_expiry,
+    prepare_native_paper_states,
 )
 from trader.risk.paper_config import (
     _CONFIGURATION_COMMIT_SEAL,
@@ -755,7 +757,9 @@ class PaperRepository:
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
         if (
-            isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation)
+            isinstance(
+                result, PaperDecisionCalculation | PaperExpiryCalculation | PaperStateCalculation
+            )
             and result.after is not None
         ):
             receipt = self._native_commits.get(work)
@@ -950,6 +954,11 @@ class PaperRepository:
         self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock
         configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Actual original native configuration owner.
+        initial_ports = None
+        if work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001 -- Original issued operation.
+            if financial is None:
+                raise RepositoryError("PAPER_NATIVE_INITIAL_FINANCIAL_OWNER_REQUIRED")
+            initial_ports = _native_flat_source_ports(financial.source, financial.policy)
         executable = False
         if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
             unit = work.unit()
@@ -969,7 +978,7 @@ class PaperRepository:
             configured.check_generation(deadline_ns=deadline)
             configured.check_executable(work)
 
-        def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912 -- Original FULL body with explicit native configuration refusal; no algorithm move.
+        def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             before = self._fingerprint(writer)
@@ -996,6 +1005,27 @@ class PaperRepository:
                     expiry.now_utc_ns,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
+            elif work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001
+                if initial_ports is None or financial is None:
+                    raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
+                if (
+                    current.value.operation != "GENESIS"
+                    or current.machine.dispatches
+                    or current.machine.orders
+                    or current.machine.dispatch_states
+                ):
+                    raise RepositoryConflictError("PAPER_NATIVE_INITIAL_MACHINE_NOT_PRISTINE")
+                state_unit = dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
+                    financial.source,
+                    work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
+                    work,
+                    writer,
+                )
+                calculated = prepare_native_paper_states(
+                    work._before,  # noqa: SLF001 -- Original immutable native root.
+                    state_unit,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
             elif work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
                 calculated = prepare_native_paper_decision(
                     work._before,  # noqa: SLF001 -- Original issued native work custody.
@@ -1011,7 +1041,11 @@ class PaperRepository:
                     raise RepositoryError("PAPER_NATIVE_CALCULATED_STEP_REQUIRED")
                 value = PaperRiskEvent(
                     format="trader.paper-risk-publication.v2",
-                    operation=("LIFECYCLE" if work._kind is NativePaperWorkKind.EXPIRY else "RISK"),  # noqa: SLF001
+                    operation=(
+                        "LIFECYCLE"
+                        if work._kind in (NativePaperWorkKind.EXPIRY, NativePaperWorkKind.STATE)  # noqa: SLF001
+                        else "RISK"
+                    ),
                     parent_publication_id=current.event_id,
                     policy_sha256=cut.policy_sha256,
                     economic_event_id=current.value.economic_event_id,
@@ -1031,6 +1065,16 @@ class PaperRepository:
                 )
                 with writer.transaction():
                     work.check(caller=False)
+                    if work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001
+                        if initial_ports is None or financial is None:
+                            raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
+                        _NATIVE_FLAT_PORTS_CANONICAL(initial_ports)
+                        dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
+                            financial.source,
+                            work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
+                            work,
+                            writer,
+                        )
                     if executable:
                         if type(configured) is not NativePaperConfigurationOwner:
                             raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")

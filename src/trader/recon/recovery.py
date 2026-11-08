@@ -686,3 +686,14 @@ __all__ = (
     "day_start_equity",
     "restore_book",
 )
+
+
+# Defining-module originals for the concrete native PAPER S9 composition. This
+# is calculation DATA, never a reconciliation or publication capability.
+_NATIVE_PAPER_RESTORE_ORIGINALS = (
+    BookFacts,
+    restore_book,
+    tuple(vars(BookFacts).items()),
+    restore_book.__code__,
+    tuple((name, globals()[name]) for name in restore_book.__code__.co_names if name in globals()),
+)

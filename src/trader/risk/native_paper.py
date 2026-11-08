@@ -77,6 +77,10 @@ from trader.risk.memory_store import (
     _request,
     _Root,
     _stamp,
+    _state_audit,
+    _state_items,
+    _states,
+    _trip_events,
 )
 from trader.risk.paper_config import (
     NativePaperConfigurationCommit,
@@ -405,7 +409,50 @@ def prepare_native_paper_expiry(
     return PaperExpiryCalculation(base, after, result, encode_paper_step(base, after, parent))
 
 
-NativePaperCalculation = PaperDecisionCalculation | PaperExpiryCalculation
+@dataclass(frozen=True, slots=True)
+class PaperStateCalculation:
+    before: _Root
+    after: _Root
+    result: StateEventsCommitted
+    step: bytes
+
+
+def prepare_native_paper_states(
+    base: _Root, unit: PreparedStateEvents, *, parent: str
+) -> PaperStateCalculation:
+    """Original state validators/STEP; DATA alone never authorizes publication."""
+    if type(unit) is not PreparedStateEvents:
+        raise InvalidCommit("native PAPER exact state unit required")
+    book = _paper_root_book(base)
+    expected = _stamp(unit.expected)
+    if expected != MemoryRiskRepository._current(base, RiskBook.PAPER):  # noqa: SLF001 -- Original state CAS coordinates.
+        raise InvalidCommit("native PAPER initial state predecessor changed")
+    records = _state_audit(unit.records, expected)
+    states = _states(book, unit.state_updates, records, state_copy=durable_state)
+    _trip_events(book.states, states, records)
+    after_stamp = AdmissionStamp(RiskBook.PAPER, expected.revision + 1, records[-1].record_hash)
+    result = StateEventsCommitted(
+        expected, after_stamp, _state_items(records), tuple(durable_state(row) for row in states)
+    )
+    after = _Root(
+        after_stamp.audit_head,
+        MappingProxyType(
+            {
+                RiskBook.PAPER: _Book(
+                    after_stamp.revision, states, book.ledger, book.cash_holds, None
+                )
+            }
+        ),
+        base.receipts,
+        base.contexts,
+        (*base.records, *(record.to_json().encode("ascii") for record in records)),
+        base.clock,
+        base.market,
+    )
+    return PaperStateCalculation(base, after, result, encode_paper_step(base, after, parent))
+
+
+NativePaperCalculation = PaperDecisionCalculation | PaperExpiryCalculation | PaperStateCalculation
 NativePaperOperationResult = NativePaperCalculation | NativePaperConfigurationResult
 
 
@@ -624,7 +671,8 @@ class NativePaperPhysicalCommit:
         if (
             seal is not _NATIVE_PAPER_COMMIT_SEAL
             or type(work) is not NativePaperWork
-            or type(calculation) not in (PaperDecisionCalculation, PaperExpiryCalculation)
+            or type(calculation)
+            not in (PaperDecisionCalculation, PaperExpiryCalculation, PaperStateCalculation)
             or type(capture) is not _WorkCapture
             or capture.seal is not _NATIVE_PAPER_WORK_SEAL
             or capture.registry.get(work) is not capture
@@ -988,6 +1036,7 @@ class NativePaperWorkKind(Enum):
     READ = "READ"
     DECISION = "DECISION"
     EXPIRY = "EXPIRY"
+    STATE = "STATE"
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -1017,6 +1066,7 @@ class _WorkCapture:
     unit_json: bytes | None
     kind: NativePaperWorkKind
     expiry: _ExpiryCut | None
+    initial_state: object | None
     deadline_ns: int | None
     seal: object
 
@@ -1032,6 +1082,7 @@ class NativePaperWork:
         *,
         seal: object,
         expiry: _ExpiryCut | None = None,
+        initial_state: object | None = None,
     ) -> None:
         task = asyncio.current_task()
         if (
@@ -1067,13 +1118,18 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER expiry requires original issued clock cut")
         self._kind = (
-            NativePaperWorkKind.EXPIRY
+            NativePaperWorkKind.STATE
+            if initial_state is not None
+            else NativePaperWorkKind.EXPIRY
             if expiry is not None
             else NativePaperWorkKind.READ
             if unit is None
             else NativePaperWorkKind.DECISION
         )
         self._expiry = expiry
+        if initial_state is not None and (expiry is not None or unit is not None):
+            raise InvalidCommit("native PAPER state work cannot alias another operation")
+        self._initial_state = initial_state
         self._owner, self._before, self._task = owner, before, task
         self._backend, self._config = owner._store, owner._configuration  # noqa: SLF001 -- Exact original native owner/work custody.
         self._clock = owner._store._clock  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -1113,6 +1169,7 @@ class NativePaperWork:
             unit_json=self._unit_json,
             kind=self._kind,
             expiry=expiry,
+            initial_state=initial_state,
             deadline_ns=None,
             seal=seal,
         )
@@ -1179,6 +1236,7 @@ class NativePaperWork:
             or self._expected is not captured.expected
             or self._kind is not captured.kind
             or self._expiry is not captured.expiry
+            or self._initial_state is not captured.initial_state
             or (
                 captured.expiry is not None
                 and owner._expiry_cuts.get(captured.expiry)  # noqa: SLF001 -- Original issued native work custody.
@@ -1579,6 +1637,48 @@ class NativePaperRiskRepository:
             self._store._retire(work, work._physical_commit)  # noqa: SLF001
             del self._works[work]
             del self._expiry_cuts[cut]
+        except BaseException:
+            self._closed = True
+            raise
+        else:
+            return result.result
+
+    async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
+        """Only the actual Source-issued cut may pass the Store publication boundary."""
+        publisher = self._publisher
+        if self._closed or self._works or type(publisher) is not NativePaperPublisher:
+            raise InvalidCommit("native PAPER initial state publisher unavailable")
+        publisher.check(self)
+        before = self._capture_root()
+        work = NativePaperWork(
+            self,
+            self._current(before, RiskBook.PAPER),
+            None,
+            seal=_NATIVE_PAPER_WORK_SEAL,
+            initial_state=cut,
+        )
+        self._works[work] = work._capture  # noqa: SLF001 -- Actual registered physical work.
+        try:
+            result = await publisher._publish(work)  # noqa: SLF001 -- Original retained worker/FULL.
+            work._issued()  # noqa: SLF001
+            self._store._returned(work, result)  # noqa: SLF001
+            work.check(caller=True)
+            publisher.check(self)
+            self._store._current(work)  # noqa: SLF001
+            receipt = work._physical_commit  # noqa: SLF001
+            if (
+                type(result) is not PaperStateCalculation
+                or result.before is not before
+                or type(receipt) is not NativePaperPhysicalCommit
+                or receipt.calculation is not result
+                or work._accounted_root is None  # noqa: SLF001
+                or self._digest != receipt.digest
+            ):
+                raise InvalidCommit("native PAPER initial state FULL accounting required")  # noqa: TRY301 -- Original retained work and actual receipt failure boundary.
+            receipt.capture.backend.verify_physical(work, receipt)
+            work._consumed = True  # noqa: SLF001
+            self._store._retire(work, receipt)  # noqa: SLF001
+            del self._works[work]
         except BaseException:
             self._closed = True
             raise

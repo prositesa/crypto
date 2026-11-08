@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import weakref
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
@@ -23,6 +23,7 @@ from trader.risk.native_paper import (
     NativePaperWorkKind,
     PaperDecisionCalculation,
     PaperExpiryCalculation,
+    PaperStateCalculation,
     _issue_native_paper_publisher,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
@@ -38,6 +39,7 @@ if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
     from trader.sys.service.paper_configuration import NativePaperConfiguration
     from trader_domain.clock import Clock
+    from trader_domain.risk_state import RiskState
 
 
 _STORE_OPEN_PAPER = ExecutionStoreRuntime.open_paper_repository
@@ -407,6 +409,21 @@ class NativePaperRuntime:
             self._begin_retirement()
             raise
 
+    async def restore_initial_risk(self) -> tuple[RiskState, ...]:
+        """Original source-derived initial S9 only, never a caller state/READY grant."""
+        self._current()
+        self.require_started_repository()
+        paper = self._paper
+        if type(paper) is not PaperRepository or paper._native_flat_ports is None:  # noqa: SLF001 -- Actual once-open original Source declaration.
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED")
+        ports = paper._native_flat_ports  # noqa: SLF001
+        tuple.__getitem__(ports, 1)(self._open_source)
+        result = await dict(tuple.__getitem__(ports, 3))["restore_initial_state"](
+            self._open_source, self
+        )
+        self._current()
+        return cast("tuple[RiskState, ...]", result)
+
     async def _observe(
         self,
         operation: Callable[[], object],
@@ -472,7 +489,9 @@ class NativePaperRuntime:
                 work=work,
             )
             work.check(caller=True)
-            if not isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation):
+            if not isinstance(
+                result, PaperDecisionCalculation | PaperExpiryCalculation | PaperStateCalculation
+            ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:
             self._withdraw()

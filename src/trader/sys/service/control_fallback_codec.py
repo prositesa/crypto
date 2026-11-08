@@ -108,7 +108,8 @@ def decode(
     ):
         raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
     end = cast("int", head["end"])
-    if not 0 <= end <= len(data) == capacity or any(data[end:]):
+    # Count every padding byte in C without allocating a Python-iterated tail.
+    if not 0 <= end <= len(data) == capacity or data.count(0, end) != len(data) - end:
         raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
     rows: list[ControlRow] = []
     previous = _ZERO

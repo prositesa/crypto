@@ -333,3 +333,31 @@ def test_note_payload_bound_is_4096_canonical_bytes_for_new_and_stored_notes() -
 def test_decode_requires_a_native_clock_reading(now: object) -> None:
     with pytest.raises(SinkFailureError, match=CHAIN):
         _decode(*_chain(_valid_rows()), now=cast("int", now))
+
+
+@pytest.mark.parametrize("position", ["first", "middle", "last"])
+@pytest.mark.parametrize("nonzero", [1, 128, 255])
+def test_every_byte_of_default_capacity_padding_is_checked(position: str, nonzero: int) -> None:
+    """One changed padding byte is the only refusal; the original chain stays intact."""
+    capacity = 16 * 1024 * 1024
+    raw, data = _chain(_valid_rows(), capacity=capacity)
+    head, rows = decode(raw, data, device=5, inode=6, capacity=capacity, now=NOW)
+    assert rows == NOTES
+    end = cast("int", head["end"])
+    offsets = {"first": end, "middle": end + (capacity - end) // 2, "last": capacity - 1}
+    changed = bytearray(data)
+    changed[offsets[position]] = nonzero
+    damaged = bytes(changed)
+    assert len(damaged) == capacity
+    assert damaged[:end] == data[:end]
+    with pytest.raises(SinkFailureError, match=CHAIN):
+        decode(raw, damaged, device=5, inode=6, capacity=capacity, now=NOW)
+
+
+def test_an_exactly_full_chain_needs_no_padding_bytes() -> None:
+    rows = _valid_rows()
+    capacity = sum(len(canonical_bytes(row)) + 1 for row in rows)
+    raw, data = _chain(rows, capacity=capacity)
+    head, decoded = decode(raw, data, device=5, inode=6, capacity=capacity, now=NOW)
+    assert head["end"] == capacity == len(data)
+    assert decoded == NOTES

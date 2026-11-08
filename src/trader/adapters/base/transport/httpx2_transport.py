@@ -375,3 +375,19 @@ class Httpx2Transport:
             )
         phase, fault_class, reason = map_httpx2_exception(exc, tracker)
         return self._faults.build(phase, fault_class, reason, prepared.description, exc)
+
+
+# Original shared-clock public read transport; no connection is opened here.
+_PAPER_FUNDING_TRANSPORT_METHODS = tuple(
+    (name, vars(Httpx2Transport)[name])
+    for name in (
+        "__init__",
+        "send",
+        "_guarded",
+        "_new_client",
+        "_exchange",
+        "_send_on",
+        "_collect",
+        "_to_fault",
+    )
+)

@@ -367,7 +367,9 @@ def test_original_system_engine_refuses_another_real_actor_emitter_before_tx1(
                         "_native_system_emitter",
                         actors.foreign._native_system_emitter,
                     )
-                    with pytest.raises(ValueError, match=r"^ASYNC_OMS_ENGINE_BINDING_CHANGED$"):
+                    with pytest.raises(
+                        ValueError, match=r"^ASYNC_OMS_ACTUAL_SYSTEM_PORT_REQUIRED$"
+                    ):
                         await actors.engine.submit_system(
                             request,
                             family=family,

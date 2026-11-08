@@ -565,6 +565,11 @@ they stay where Claude Code keeps them and on claude.ai.
   preparation not yet issued. A real COMMIT receipt cannot depend on later fallible SQL reads.
   Import original method references from their defining module's captured tuple; capturing a
   current class attribute at the consumer's first import is too late after class replacement.
+  Pin and assert every resolved project package path inside the actual task tree before a static
+  import check; an editable shared venv can select another checkout despite the working directory.
+  Preserve wrong-tree output as UNQUALIFIED. Compare each producer's raw bytes under its own
+  original codec before comparing typed values across codecs; canonical Decimal text and original
+  Pydantic Decimal lexemes can differ. Exclude ClassVar declarations when counting model fields.
   (63) A production deadline includes the CPU work before its physical write. Measure the original
   full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
   bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,

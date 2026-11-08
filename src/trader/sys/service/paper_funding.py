@@ -38,6 +38,7 @@ from trader.admin.ctl.market_source import (
     _PAPER_FUNDING_ROOT_CONTEXT,
     _PAPER_PROFILE_CHECK_RISK_CLIENT,
     BinanceMarketSource,
+    _original_paper_funding_source_values,
 )
 from trader.marketdata.state import MarketStateStore
 from trader.risk.market_source import _market_blocked
@@ -146,6 +147,8 @@ _ISSUED: weakref.WeakKeyDictionary[NativePaperFundingCut, _Issued] = weakref.Wea
 
 def _check(origin: _Origin) -> None:
     source, bundle, hub = origin.source, origin.bundle, origin.hub
+    if _original_paper_funding_source_values(source) is None:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_SOURCE_CHANGED")
     if (
         source._bundle is not bundle
         or _HUB(source) is not hub
@@ -320,6 +323,8 @@ class NativePaperFunding:
             or any(k.segment is not ContractVenue.USD_M for k in keys)
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
+        if _original_paper_funding_source_values(source) is None:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_SOURCE_CHANGED")
         bundle, hub = source._bundle, _HUB(source)
         if (
             type(bundle) not in (BinanceClockBundle, DurableBinanceClockBundle)

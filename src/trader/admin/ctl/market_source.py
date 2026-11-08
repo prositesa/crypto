@@ -2720,3 +2720,58 @@ _PAPER_PROFILE_CHECK_RISK_CLIENT = BinanceMarketSource._check_risk_client  # noq
 
 # Existing native graph witness, never a new market producer family or grant.
 _PAPER_FUNDING_ROOT_CONTEXT = _nq_root_context
+
+
+def _paper_funding_source_access() -> Callable[[object], dict[str, Any] | None]:
+    """Hold original storage and field namespaces before any field lookup."""
+    kind = BinanceMarketSource
+    hierarchy = kind.__mro__
+    names = (
+        "__getattribute__",
+        "__getattr__",
+        "__dict__",
+        "_attempted",
+        "_bundle",
+        "_configuration_owner",
+        "_controller",
+        "_controls",
+        "_hub",
+        "_invocations",
+        "_operations",
+        "_ready",
+        "_risk_client",
+        "_risk_clock_binding",
+        "_risk_exchange_now",
+        "_risk_methods",
+        "_risk_operations",
+        "_risk_raw_get",
+        "_risk_validation_slots",
+    )
+    namespaces = tuple(
+        (base, tuple((name, vars(base).get(name)) for name in names)) for base in hierarchy
+    )
+    descriptor = vars(kind)["__dict__"]
+    fields = names[3:]
+
+    def values(value: object) -> dict[str, Any] | None:
+        if (
+            type(value) is not kind
+            or kind.__mro__ != hierarchy
+            or any(
+                vars(base).get(name) is not held for base, rows in namespaces for name, held in rows
+            )
+        ):
+            return None
+        raw = descriptor.__get__(value, kind)
+        if (
+            type(raw) is not dict
+            or any(type(name) is not str for name in raw)
+            or any(name not in raw for name in fields)
+        ):
+            return None
+        return raw
+
+    return values
+
+
+_original_paper_funding_source_values = _paper_funding_source_access()

@@ -618,6 +618,10 @@ they stay where Claude Code keeps them and on claude.ai.
   before piping to Python. Preserve original bytes before any decoding repair; a display/decoding
   artifact is not a source change.
 
+- Original-owner field checks run before accessing any instance field that a class property can shadow.
+  Capture the defining class storage descriptor and original field namespaces, and reject changes
+  before binding or reading fields; a later graph/currentness check cannot undo a getter already run.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

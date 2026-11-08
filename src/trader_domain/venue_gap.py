@@ -107,6 +107,7 @@ class GapReplayCore(VenueCore):
         wallet: Decimal,
         isolated_collateral: Decimal,
         leverage: int,
+        native_flat_pool: bool = False,
     ) -> None:
         super().__init__(
             profile,
@@ -114,6 +115,7 @@ class GapReplayCore(VenueCore):
             wallet=wallet,
             isolated_collateral=isolated_collateral,
             leverage=leverage,
+            native_flat_pool=native_flat_pool,
         )
         if self.profile.capabilities.scope.book is not RiskBook.PAPER:
             raise ValueError("outage OHLC matching is restricted to the PAPER book")

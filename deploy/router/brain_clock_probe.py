@@ -43,7 +43,7 @@ type Native = tuple[Callable[[int], int], Callable[[int, str, int], int]]
 type Features = tuple[str | None, str | None, bytes | None]
 
 _COORDINATOR: Final = Path("/usr/local/lib/trader-vps/brain_startup_coordinator.py")
-_COORDINATOR_SHA: Final = "d911d5cceb44b3628ad9866683ecb379b65604926c37b94b4335639d60803240"
+_COORDINATOR_SHA: Final = "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
 _MODULE_CAP: Final = 1024 * 1024
 _READ_CHUNK: Final = 8192
 _MODULE_MODE: Final = 0o644
@@ -308,8 +308,8 @@ class _PeerView:
             os.stat(str(self.pid), dir_fd=self.root, follow_symlinks=False),
             os.stat("ns", dir_fd=self.process, follow_symlinks=False),
         )
-        identities = tuple(self.guard._clock_identity(info) for info in held)
-        _require(condition=identities == tuple(self.guard._clock_identity(info) for info in paths))
+        identities = _peer_stat_identities(self.guard, held)
+        _require(condition=identities == _peer_stat_identities(self.guard, paths))
         status = self.guard._clock_data(self.process, "status", _CAP, self.native)
         _credentials(status, self.pid, self.uid, self.gid)
         ticks = _start_ticks(

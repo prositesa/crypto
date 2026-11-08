@@ -663,3 +663,7 @@ Reuse a pytest fixture through its original module and an explicit attribute bin
 when importing it would create an unused shadow. This project rejects redundant
 `fixture as fixture` exports. Match the fixture argument to its discovered attribute
 name; preserve the original setup/retirement and never suppress either lint rule.
+
+Dataclass metadata fields that collide with inherited metaclass attributes (such as
+`mro`) require an explicit `dataclasses.field()` declaration. AST/type checks do
+not establish successful module import; preserve actual collection failures.

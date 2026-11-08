@@ -14,7 +14,7 @@ import asyncio
 import sys
 import weakref
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from threading import get_ident
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
 from typing import TYPE_CHECKING, cast
@@ -46,7 +46,7 @@ _ABSENT = object()
 @dataclass(frozen=True, slots=True, weakref_slot=True)
 class _Surface:
     cls: type[object]
-    mro: tuple[type[object], ...]
+    mro: tuple[type[object], ...] = field()
     slots: tuple[tuple[str, object], ...]
     functions: tuple[tuple[FunctionType, object, object], ...]
 

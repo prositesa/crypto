@@ -740,7 +740,7 @@ def test_actual_recovery_read_cannot_be_copied_transferred_or_used_for_tx2(
         asyncio.run(hostile())
 
 
-@pytest.mark.parametrize("boundary", ["cancel", "swap", "identity"])
+@pytest.mark.parametrize("boundary", ["cancel", "swap", "identity", "mutation"])
 def test_original_recovery_read_retains_physical_result_without_late_permission(  # noqa: PLR0915 -- Both original Store lifetimes, held read, adversarial boundary and unconditional retirement form one control.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
 ) -> None:
@@ -800,6 +800,7 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                 assert available
                 tool = available[0]
                 task: asyncio.Task[DispatchRecord | None] | None = None
+                mutated: DispatchRecord | None = None
                 method_name = (
                     "_recovery_read_identity" if boundary == "identity" else "observe_recovery_read"
                 )
@@ -824,6 +825,20 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                             await task
                         assert read in snapshots._recovery_reads
                         assert not owner._reads.physical_reaped
+                    elif boundary == "mutation":
+                        returned = snapshots._recovery_receipts[read].record
+                        assert returned is not None
+                        assert returned.safety_exit
+                        mutated = returned
+                        object.__setattr__(returned, "safety_exit", False)
+                        release.set()
+                        with pytest.raises(
+                            JournalConflictError,
+                            match="SYSTEM_RECOVERY_ORIGINAL_OBSERVED_READ_REQUIRED",
+                        ):
+                            await task
+                        assert read in snapshots._recovery_reads
+                        assert owner._system_origins.get(engine) is None
                     else:
                         monkeypatch.setattr(SystemOrderSnapshots, method_name, property(forbidden))
                         release.set()
@@ -835,6 +850,8 @@ def test_original_recovery_read_retains_physical_result_without_late_permission(
                     assert snapshots._issued == {}
                 finally:
                     release.set()
+                    if mutated is not None:
+                        object.__setattr__(mutated, "safety_exit", True)
                     monkeypatch.setattr(SystemOrderSnapshots, method_name, original_method)
                     if task is not None and not task.done():
                         task.cancel()

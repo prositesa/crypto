@@ -124,7 +124,8 @@ class _SystemRecoveryReadReceipt:
     work: _SystemRecoveryRead
     writer: WriterConnection
     record: DispatchRecord | None
-    baseline: OrderRecord | None
+    record_body: str | None
+    baseline_json: str | None
 
 
 @dataclass(slots=True, eq=False)
@@ -439,7 +440,13 @@ class SystemOrderSnapshots:
         ):
             self.current_pending(writer, record, recovery_read=work)
             baseline = self._recovery_baselines[work]
-        self._recovery_receipts[work] = _SystemRecoveryReadReceipt(work, writer, record, baseline)
+        self._recovery_receipts[work] = _SystemRecoveryReadReceipt(
+            work,
+            writer,
+            record,
+            None if record is None else canonical_json(record.body()),
+            None if baseline is None else order_json(baseline),
+        )
 
     def observe_recovery_read(
         self, work: _SystemRecoveryRead, record: DispatchRecord | None
@@ -456,9 +463,14 @@ class SystemOrderSnapshots:
             or receipt.work is not work
             or receipt.writer is not self.owner._writer
             or receipt.record is not record
+            or receipt.record_body != (None if record is None else canonical_json(record.body()))
         ):
             raise JournalConflictError("SYSTEM_RECOVERY_ORIGINAL_OBSERVED_READ_REQUIRED")
-        if record is not None and receipt.baseline is not None:
+        if (
+            record is not None
+            and receipt.baseline_json is not None
+            and receipt.record_body is not None
+        ):
             identity = id(record)
 
             def discarded(dead: ReferenceType[DispatchRecord]) -> None:
@@ -473,8 +485,8 @@ class SystemOrderSnapshots:
                 ref(task),
                 ref(emitter),
                 ref(self.owner),
-                canonical_json(record.body()),
-                copy_order(receipt.baseline),
+                receipt.record_body,
+                decode_order(receipt.baseline_json),
             )
             with self._origin_lock:
                 self._issued[identity] = entry

@@ -1087,6 +1087,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        completed = False
         try:
             if (
                 owner is not self._checkpoint_owner
@@ -1094,14 +1095,15 @@ class ProtectionDesk:
                 or identity in self._native_recon_prepared
                 or self._checkpoint_failed
             ):
-                raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_CHANGED")  # noqa: TRY301 -- Retire the actual acquired lock on failed preparation.
+                raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_CHANGED")
             prepared = _NativeReconAbsencePreparation(
                 self, owner, task, lock, cover, _native_recon_cover_image(cover)
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            completed = True
+        finally:
+            if not completed:
+                lock.release()
         return prepared
 
     def _check_native_recon_absence(self, prepared: _NativeReconAbsencePreparation) -> None:
@@ -1197,6 +1199,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        completed = False
         try:
             retired_index = self._native_recon_algo_slot(cover, before)
             if (
@@ -1213,7 +1216,7 @@ class ProtectionDesk:
                 or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
                 != (before.scope, before.key, before.family, before.client_id)
             ):
-                raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_CHANGED")  # noqa: TRY301 -- Always release this actual acquired lock on preparation failure.
+                raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_CHANGED")
             # Copy every mutable DATA collection, keeping the original actor,
             # binding, trade and timing. Existing original algorithms stay put.
             staged = replace(
@@ -1250,9 +1253,10 @@ class ProtectionDesk:
                 retired_index,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            completed = True
+        finally:
+            if not completed:
+                lock.release()
         return prepared
 
     def _native_recon_algo_slot(self, cover: Cover, before: AlgoRecord) -> int | None:
@@ -1295,13 +1299,14 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        completed = False
         try:
             if (
                 owner is not self._checkpoint_owner
                 or self._covers.get(identity) is not cover
                 or identity in self._native_recon_prepared
             ):
-                raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_OWNER_CHANGED")  # noqa: TRY301 -- Retire only this actual acquired lock on every preparation failure.
+                raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_OWNER_CHANGED")
             staged = replace(
                 cover,
                 closes=dict(cover.closes),
@@ -1313,7 +1318,7 @@ class ProtectionDesk:
             slots: list[int | None] = []
             for selected in selections:
                 if type(selected) is not tuple or len(selected) != _NATIVE_ALGO_SELECTION_LENGTH:
-                    raise ProtectionError("PROTECTION_NATIVE_ALGO_SELECTION_REQUIRED")  # noqa: TRY301 -- Complete validation precedes any original Cover mutation.
+                    raise ProtectionError("PROTECTION_NATIVE_ALGO_SELECTION_REQUIRED")
                 before, after, evidence, effects = selected
                 slot = self._native_recon_algo_slot(cover, before)
                 if (
@@ -1327,7 +1332,7 @@ class ProtectionDesk:
                     or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
                     != (before.scope, before.key, before.family, before.client_id)
                 ):
-                    raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_SELECTION_CHANGED")  # noqa: TRY301 -- Repeated slots or changed original bindings cannot choose one tuple.
+                    raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_SELECTION_CHANGED")
                 slots.append(slot)
                 if slot is None:
                     staged.algo = after
@@ -1349,9 +1354,10 @@ class ProtectionDesk:
                 staged,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            completed = True
+        finally:
+            if not completed:
+                lock.release()
         return prepared
 
     def _check_native_recon_algo_group(self, prepared: _NativeReconAlgoGroupPreparation) -> None:
@@ -1439,9 +1445,10 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        completed = False
         try:
             if owner is not self._checkpoint_owner or self._covers.get(identity) is not cover:
-                raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_CHANGED")  # noqa: TRY301 -- The original task retires this acquired lock on every failed stage.
+                raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_CHANGED")
             staged = replace(
                 cover,
                 closes=dict(cover.closes),
@@ -1454,7 +1461,7 @@ class ProtectionDesk:
             for parent, children in target_steps:
                 slot = self._native_recon_algo_slot(cover, parent[0])
                 if slot in slots or type(children) is not tuple:
-                    raise ProtectionError("PROTECTION_NATIVE_CHAIN_TARGET_CHANGED")  # noqa: TRY301 -- Same-target sequential steps are not duplicate original targets.
+                    raise ProtectionError("PROTECTION_NATIVE_CHAIN_TARGET_CHANGED")
                 slots.append(slot)
                 current = parent[0]
                 steps: tuple[
@@ -1480,7 +1487,7 @@ class ProtectionDesk:
                         or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
                         != (before.scope, before.key, before.family, before.client_id)
                     ):
-                        raise ProtectionError("PROTECTION_NATIVE_CHAIN_AFTER_PARENT_CHANGED")  # noqa: TRY301 -- Never recompute or choose a child from a copied/different predecessor.
+                        raise ProtectionError("PROTECTION_NATIVE_CHAIN_AFTER_PARENT_CHANGED")
                     current = after
                 if slot is None:
                     staged.algo = current
@@ -1502,9 +1509,10 @@ class ProtectionDesk:
                 staged,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            completed = True
+        finally:
+            if not completed:
+                lock.release()
         return prepared
 
     def _check_native_recon_algo_chain(self, prepared: _NativeReconAlgoChainPreparation) -> None:
@@ -1667,13 +1675,15 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
         try:
             await owner.checkpoint_protection(self, cover.trade.trade_id)
-        except BaseException:
+            completed = True
+        finally:
             # A cancelled/failed observer cannot turn uncertain work into a
             # durable restoration. Keep the debt; never auto-clear or retry it.
-            self._checkpoint_failed = True
-            raise
+            if not completed:
+                self._checkpoint_failed = True
 
     async def _checkpoint_adjustment(
         self,
@@ -1688,16 +1698,18 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
         try:
             if not isinstance(owner, _AdjustmentCheckpointOwner):
-                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")  # noqa: TRY301 -- Retain the same failed native owner debt.
+                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")
             await owner.checkpoint_adjustment(
                 self, before, evidence, moved, deadline_ns=deadline_ns
             )
-        except BaseException:
+            completed = True
+        finally:
             # A persisted preparation is not a placed or verified replacement.
-            self._checkpoint_failed = True
-            raise
+            if not completed:
+                self._checkpoint_failed = True
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:

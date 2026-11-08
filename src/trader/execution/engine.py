@@ -895,7 +895,7 @@ class ExecEngine:
                 # is cancelled again. Preserve the original caller exception.
                 try:
                     await reservation.end_async()
-                except BaseException as cleanup:
+                except (Exception, asyncio.CancelledError) as cleanup:
                     original.add_note(
                         "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
                     )

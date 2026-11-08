@@ -598,6 +598,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Parametrized refusal controls choose the operation outside pytest.raises, then put only the actual target call inside the block. Run the project Ruff check before freezing generated tests; a static preparation failure is preserved and never reaches native dispatch.
 
+- A bounded diagnostic enforces its event/time cap on every observed checkpoint, including mismatched returns. Unknown call ancestry ends collection as UNKNOWN; never match later returns to a stale stack or treat incomplete intervals as measured latency.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

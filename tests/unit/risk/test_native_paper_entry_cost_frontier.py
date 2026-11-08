@@ -89,9 +89,17 @@ def test_native_entry_cost_frontier_diagnostic_only() -> None:  # noqa: C901, PL
         stack = stacks.get(threading.get_ident())
         if not stack or stack[-1][0] is not code:
             # Exceptions can omit a local RETURN. Such intervals stay unknown;
-            # a later return must never be matched to an invented earlier start.
+            # stop immediately rather than reuse an unknown parent stack.
             mismatch = True
-            return
+            cut = (
+                "EVENT_CAP"
+                if events > 100_000
+                else "THIRTY_SECOND_DIAGNOSTIC_CUT"
+                if now >= deadline
+                else "RETURN_STACK_UNKNOWN"
+            )
+            cut_target = names[code]
+            raise _DiagnosticCut(cut)
         _, begin, children = stack.pop()
         elapsed = now - begin
         stats[code][1] += 1

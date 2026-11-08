@@ -8,9 +8,9 @@ protective path never imports the engine's Store/OMS composition, and through it
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
-from trader.execution.dispatch import NativeResult
+from trader.execution.dispatch import AsyncDispatchClaim, NativeResult
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
@@ -63,6 +63,21 @@ class SystemLedger(Protocol):
     def reserve(self, record: DispatchRecord) -> None: ...
 
     def never_sent(self, key: DispatchKey) -> None: ...
+
+
+@runtime_checkable
+class AsyncSystemLedger(SystemLedger, AsyncDispatchClaim, Protocol):
+    """Optional same-owner native FULL operations, never a send capability.
+
+    The receiver retains one physical job before awaiting it. None confirms the
+    actual FULL result; cancellation or an unknown/late result never means rollback.
+    O2 uses the owner's captured registered cleanup observation budget, independently
+    of the expired send horizon. The original synchronous ledger is unchanged.
+    """
+
+    async def reserve_async(self, record: DispatchRecord, *, deadline_ns: int) -> None: ...
+
+    async def never_sent_async(self, key: DispatchKey) -> None: ...
 
 
 class SendClass(StrEnum):
@@ -126,6 +141,7 @@ class SystemWriter(Protocol):
 
 
 __all__ = (
+    "AsyncSystemLedger",
     "SendClass",
     "SystemLedger",
     "SystemReport",

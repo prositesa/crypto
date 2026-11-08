@@ -561,6 +561,11 @@ they stay where Claude Code keeps them and on claude.ai.
   Missing composition code is implementation debt, not a new user decision. Never require a new
   manual setup or real deposit for PAPER when existing policy already delegates its configuration;
   preserve approved limits, actual market facts and separate LIVE authorization.
+  (67) An identity compared across time or between a held FD and its path uses only stable fields. A
+  directory's st_nlink counts its subdirectories, and the /proc root's is the KERNEL-WIDE process count, so any
+  process birth or exit in any container changes it: drop only that field (dev/ino/mode/uid/gid still fence)
+  and keep it where it is stable. Fix every copy of the pattern together, and prove it with a native test that
+  starts real processes between the reads (RED before, GREEN after); never fake stat values or rerun a red away.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

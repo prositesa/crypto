@@ -1,0 +1,44 @@
+{
+  "grade": "READONLY_ORIGINAL_REPLAY_CLOSURE_SOURCE_ADDENDUM",
+  "original_triage_sha256": "29c64e01f6a867b9423c42f6e965f4a271657da1712921ce82f4066b1942b72e",
+  "original_source_unchanged_c1_and_actual33a_carrier": true,
+  "nodes": {
+    "to_bytes": {
+      "line": 1062,
+      "AST_sha256": "9bbb87908086a5562437dd1682b99f34e2b498d7920c197f9bc1f43bb9c6a559"
+    },
+    "from_bytes": {
+      "line": 1069,
+      "AST_sha256": "634d4b89697b26ac0fb707fccae28806743a807d873a291a5fbda68a1e8d5add"
+    },
+    "checked_answer": {
+      "line": 1089,
+      "AST_sha256": "59b8ae0a570e9f722d5ce208aef6beb6cb0b866875be1252686125172d2f34de"
+    },
+    "record_for_answer": {
+      "line": 1152,
+      "AST_sha256": "8619022b2fc8c8582d6aa7b393d10cee0f0ea9b63da21b10e2e504efc68653f4"
+    },
+    "cited_record": {
+      "line": 1166,
+      "AST_sha256": "b8ab93042e733d7bbebac1f7ff85a26add9d21ba0906af1575e6b8a02bb9fac1"
+    },
+    "replay": {
+      "line": 1170,
+      "AST_sha256": "7b9e0b75ae620763678d0a8622f527ea54c964d2edb3a3d5228e4e69097861b4"
+    },
+    "_replay_checked": {
+      "line": 1186,
+      "AST_sha256": "b3bf1738536b8138e89ed047ea0e2053ecc50eca3cd44cd33a7ccb066604437e"
+    }
+  },
+  "closure": [
+    "DecisionContextV3.replay serializes current context, calls original from_bytes, then _replay_checked once.",
+    "from_bytes strict-validates JSON and checks canonical equality using to_bytes; to_bytes strict-validates JSON again and emits canonical DATA. These are finite repeated full validations, not a call back to from_bytes or ENTRY.",
+    "_replay_checked validates original external references, calls checked_answer once and reconstructs its record.",
+    "checked_answer calls original evaluate_stored once and, for an executable approval, original verify_approval. No new ENTRY/replay self-call is present in these original methods.",
+    "Original cited_record also performs to_bytes/from_bytes then checked_answer. The pre-existing fixture therefore already repeats validation/evaluation before the six added ENTRY replay executions."
+  ],
+  "disposition": "Static finite replay/validation multiplication confirmed; no NEW unbounded recursion found. Actual active native CPU point and timing cause still UNKNOWN; no cache/guard/deadline or diagnostic change authorized/inferred.",
+  "no_runtime_import_native_SSH_or_source_change": true
+}

@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-08T20:43:36.154395+00:00",
+  "head": "63bdad72f85ce4eb1d0b853af668279a8a4700eb",
+  "grade": "ACTUAL_H1H5_PREFIX164PASS1PRODUCTFAIL_CLEAN",
+  "outcomes": {
+    "passed": 164,
+    "failed": 1
+  },
+  "seconds": 170.15,
+  "receipt_sha256": "7c4f4fa080ff7093de321385c1bee9d21af6245b1abb824257b4a37d64868fea",
+  "raw_sha256": "71eed661161cc69be367d4763681998884dbff99698234f3b4a9b55618933b25",
+  "failure": "test_h2_m12_a_paper_catch_up_dropping_the_midnight_funding_is_caught",
+  "actual_cause": "Production GapReplayCore overrides constructor without native_flat_pool parameter newly passed by parent VenueCore.restore_snapshot. A real production inherited restore incompatibility, NOT a test-helper or financialschema newregression.",
+  "next": "Root claims originalGapReplayCore constructor explicit nativeflag forwarding, whole native+legacy snapshotrestore unit controls, preserve all math/mutation. FailedoriginalH2first; remaining19modules next. Prior164 retained under exact legacy/defaultFalse input qualification.",
+  "phase": "OPEN"
+}

@@ -1,0 +1,43 @@
+{
+  "status": "HISTORICAL_PREPARATION_ERRORS_NOT_NATIVE",
+  "observations": [
+    {
+      "stage": "bounded search",
+      "error": "rg Windows wildcard src/trader/risk/*.py invalid path; explicit directory search used next"
+    },
+    {
+      "stage": "first source Ruff",
+      "errors": [
+        "NativePaperWork ctor 8 arguments",
+        "EOF literal cardinality3 magic-value comparison"
+      ],
+      "disposition": "closed constructor variant input explanation; exact ordered-name tuple comparison replaces cardinality"
+    },
+    {
+      "stage": "inline Python quoting",
+      "error": "SyntaxError before source mutation; rerun checked heredoc"
+    },
+    {
+      "stage": "first mypy",
+      "error": "backend._clock typed object has no monotonic_ns",
+      "disposition": "use original authenticated OwnedClockController clock; backend return verifier retained"
+    },
+    {
+      "stage": "new test Ruff",
+      "errors": [
+        "missing postponed annotations",
+        "CodeType TYPE_CHECKING/import ordering",
+        "statement count",
+        "busy async polling"
+      ],
+      "disposition": "future annotations/typed imports, bounded complete sequence explanations, actual asyncio.Event notified from original worker via same loop"
+    },
+    {
+      "stage": "configuration epoch addition Ruff",
+      "error": "inputs return count7",
+      "disposition": "combine absent snapshot/config condition, preserve unavailable outcome"
+    }
+  ],
+  "current_checks": "Ruff/check + format/check + mypy4 GREEN before checkpoint1a9878; current unique hostPG running; all11 native UNRUN",
+  "no_native_or_product_failure_claim": true
+}

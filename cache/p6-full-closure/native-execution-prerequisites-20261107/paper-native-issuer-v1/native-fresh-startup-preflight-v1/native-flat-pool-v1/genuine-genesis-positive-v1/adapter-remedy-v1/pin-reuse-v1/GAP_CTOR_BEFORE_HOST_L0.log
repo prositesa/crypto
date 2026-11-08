@@ -1,0 +1,19 @@
+
+=================================== ERRORS ====================================
+______ ERROR collecting tests/unit/paper/test_gap_native_flat_restore.py ______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\root-g1-funddiag201\tests\unit\paper\test_gap_native_flat_restore.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\paper\__init__.py:16: in <module>
+    from trader.store.migrate import paper_database_settings
+..\..\..\src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+..\..\..\src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+..\..\..\src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/paper/test_gap_native_flat_restore.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.80s

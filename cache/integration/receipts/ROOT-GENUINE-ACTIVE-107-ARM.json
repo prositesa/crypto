@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-GENUINE-ACTIVE-107-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GENUINE-ACTIVE-107-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market"
+ ],
+ "before": {
+  "utc": "2026-11-08T21:36:24Z",
+  "head": "107ecadb28527d1484d083fe0ec6e4ff4c544c40",
+  "tree": "e8cb03ebf266c5231f5e567e3baf576d5db17a75",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "530ae839fb6d8782d60bf88772106d9d24c2971da2d1a5d2737b54413360ddbe"
+ },
+ "after": {
+  "utc": "2026-11-08T21:38:01Z",
+  "head": "107ecadb28527d1484d083fe0ec6e4ff4c544c40",
+  "tree": "e8cb03ebf266c5231f5e567e3baf576d5db17a75",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "530ae839fb6d8782d60bf88772106d9d24c2971da2d1a5d2737b54413360ddbe"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+  "RED ROOT-GENUINE-ACTIVE-107-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-GENUINE-ACTIVE-107-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,110 @@
+{
+  "grade": "READONLY_STATIC_CPU_CONCERN_TRIAGE_NO_RUNTIME_POINT_MEASUREMENT",
+  "utc": "2026-11-08T21:34:50.785142+00:00",
+  "source": "c1d051b4ce51e2137d273a7d11231ef8af4281cc",
+  "native_carrier_suppliers_verified_equal": "33a889fa2e5cc26dab8f65933392667fa8deed47",
+  "reported_observation_not_independently_measured_here": "Root observed native pytest process1213 sustained99.9%CPU since21:10, no financial-case basetemp/terminal failure yet.",
+  "actual_source_anchors": {
+    "tests/unit/risk/test_native_paper_entry_kernel.py::_entry_data": {
+      "line": 48,
+      "end_line": 107,
+      "AST_sha256": "65eb70ad7b5ace688d347661830b921b261b0550aa416d4aa6d1c1edcf5b832b",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "tests/unit/risk/test_paper_native_issuer.py::_native_decision_calculation_data": {
+      "line": 571,
+      "end_line": 627,
+      "AST_sha256": "435dd9c094ab5d3089959adfdd1db8e99d591ed213eacc65c1d888102d638f8b",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "tests/unit/risk/test_paper_native_issuer.py::_paper_graph_data": {
+      "line": 383,
+      "end_line": 396,
+      "AST_sha256": "2245a34ede26c84b51d5978d300cc715b0f2cbb49127aea134e85586ca514e66",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "tests/unit/risk/test_paper_native_issuer.py::_source": {
+      "line": 79,
+      "end_line": 92,
+      "AST_sha256": "756584ff7ef640347abe188ab5f97677b658049ee4696d0098bf4cf8c28d4480",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/native_paper.py::prepare_native_paper_entry": {
+      "line": 429,
+      "end_line": 510,
+      "AST_sha256": "d406b3835ec758fd926a2e00d226013110a49c96e4bd354d8ecb1ff9c2d3a731",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/native_paper.py::prepare_native_paper_decision": {
+      "line": 565,
+      "end_line": 648,
+      "AST_sha256": "2998068f6cf8a42d973471f1ff34bccf404d139e521c7233a8c77bc6395b5a8f",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/native_paper.py::encode_paper_step": {
+      "line": 276,
+      "end_line": 284,
+      "AST_sha256": "46b4a770279cefe87306c57acaf993dd38e3f6ba98ccd9d91916e80137696033",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/native_paper.py::replay_paper_step": {
+      "line": 287,
+      "end_line": 313,
+      "AST_sha256": "35c5f8bc4a77d1d6df6f9a7cc82dec9587e09e7128ac5212f9faa8be7da6f79d",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/memory_store.py::_replayed_context": {
+      "line": 1217,
+      "end_line": 1230,
+      "AST_sha256": "14aa831fca660658308421c6b02c8bb0e9df53aadd680e97c2509eb7f6b5b522",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/memory_store.py::_executable_context_kernel": {
+      "line": 1250,
+      "end_line": 1288,
+      "AST_sha256": "06fe8241ab981aba313991cbe08bf24b3a8d0fc4379b009b269c9771dd373ba7",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    },
+    "src/trader/risk/durable_state.py::_prepare_book_step": {
+      "line": 619,
+      "end_line": 701,
+      "AST_sha256": "583ff2272f2c2ccf2d90483d6d8ca67e6053415161921c2815cacc749102e67e",
+      "while_loops": 0,
+      "direct_self_calls": 0
+    }
+  },
+  "new_kernel_static_multiplicity": [
+    "_entry_data is called by six collected cases: original-math1, duplicate1, changed-receipt1 and three detached-event variants. Last H1 trade-binding case does not call it.",
+    "Each _entry_data repeats the existing _native_decision_calculation_data + prepare_native_paper_decision pair before ENTRY. The pair is already present in old test_native_paper_calculation_uses_original_context_cash_and_bounded_step_only and test_native_expiry_reuses_original_transition_without_new_decision_records; foreign-source variants reuse its setup too. Existing consumer source does not establish native performance evidence by itself.",
+    "There are seven direct ENTRY calls across those six cases. The changed-receipt case refuses before the replay call; the other six execute one original _replayed_context each if earlier validation reaches it. No recursive ENTRY/replay loop is introduced.",
+    "First kernel control also replays the resulting ledger-only step once. Original _prepare_book_step loops over step delta receipts/records, not an ever-growing new ENTRY loop."
+  ],
+  "original_closed_call_chain": [
+    "Fixture builds one PAPER state/root, invokes original context.replay/cited_record/reservation_spec_from_context and one reserve; no new owner/history scan or native workload loop.",
+    "prepare_native_paper_decision invokes original _decision_parts, _replayed_context, executable reservation verification and original candidate/step encoding. New ENTRY reuses its retained receipt and invokes original _replayed_context once then original H1 lifecycle.",
+    "_replayed_context decodes exact context then invokes context.replay once and compares canonical original answer. It does not call new ENTRY. encode_paper_step encodes/decode-validates an original bounded step; replay_paper_step calls original _prepare_book_step, not new ENTRY."
+  ],
+  "disposition": "NO_CONCRETE_NEW_NONTERMINATION_OR_UNBOUNDED_REPLAY_MULTIPLIER_IDENTIFIED; ACTUAL_HIGH_CPU_CAUSE_UNKNOWN",
+  "limits": [
+    "Finite repeated context serialization/replay and schema compilation may be expensive, but no timing/sample/current instruction pointer was measured here.",
+    "Absence of basetemp/output does not prove whether process is importing, collecting or inside _entry_data/replay.",
+    "No performance/caching/budget/guard remedy is justified by this static triage. Preserve current run/source and obtain actual bounded runtime causal point through Root if needed.",
+    "Original integrated source CLOSED0 remains source-only; no native31/full actor/LIVE/default/phase claim."
+  ],
+  "actions": {
+    "imports_or_tests": false,
+    "native_or_new_diagnostic": false,
+    "SSH_or_signaling": false,
+    "tracked_source_edits": false
+  }
+}

@@ -284,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "1c45c5c5b200dbd7deae2423819ca2e0c4f8544e",
+ "commit": "0bbcb62b0146d9c555aef9b8481b4822d9b09309",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -135858,8 +135858,18 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 12722,
+   "path": "cache/integration/receipts/ROOT-ENTRY31-C1-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 7519,
    "path": "cache/integration/receipts/ROOT-FIN-AFFECTED-6E1-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 6276,
+   "path": "cache/integration/receipts/ROOT-FIN-AFFECTED-H1H5-30-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -135933,6 +135943,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 1733,
+   "path": "cache/integration/receipts/ROOT-GAP-CTOR-H2M12-36A-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 21680,
+   "path": "cache/integration/receipts/ROOT-GAP2-HARDENING19-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 1788,
    "path": "cache/integration/receipts/ROOT-GATE-SERIAL-64F-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -135940,6 +135960,16 @@
   {
    "bytes": 40770,
    "path": "cache/integration/receipts/ROOT-GENESIS1-ORDER201C-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 14533,
+   "path": "cache/integration/receipts/ROOT-GENUINE-ACTIVE-107-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 11767,
+   "path": "cache/integration/receipts/ROOT-HISTORICAL-2FULL-014B-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -275666,10 +275696,14 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 3100,
+   "path": "wf/codex-01a187fc/inbox/inbox_new.txt",
+   "reason": "FileNotFoundError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-paper-plans",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275678,7 +275712,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "1c45c5c5b200dbd7deae2423819ca2e0c4f8544e",
+   "commit": "0bbcb62b0146d9c555aef9b8481b4822d9b09309",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276547,6 +276581,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine"
   },
   {
+   "branch": "codex/p5-native-paper-actor",
+   "commit": "5a2a01a530abc11c5284386e85fe9ac26e635142",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-actor"
+  },
+  {
    "branch": "codex/p5-native-paper-clock",
    "commit": "1f21d4c807f6fdd2e19abe251db4ad1a7bd2e7d0",
    "dirty": false,
@@ -276559,15 +276599,21 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-funding"
   },
   {
+   "branch": "codex/p5-native-paper-genuine-entry",
+   "commit": "c6af5ee04bd6ea11d09fff7e6131db3b5a79fb31",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-genuine-entry"
+  },
+  {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "b36a17b220947ec3daaf71d161c0017d4573e07b",
+   "commit": "dfeaa3d880172dd9bfc4d8f3e64dee9aca8337f7",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
    "branch": "codex/p5-native-paper-plans",
-   "commit": "8ceaf6ad4f00da8c3461270800c6e47fdf67c8ea",
-   "dirty": true,
+   "commit": "521f60f050021f09a110c6a888a2fa011572e607",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-plans"
   },
   {
@@ -276590,7 +276636,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "da0d8563a3167a91bfbedb4452e861314f64fc58",
+   "commit": "014b8459e9b384401fedcabf9b83794f8a7974c0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276611,6 +276657,12 @@
    "commit": "98ae4a814773e0c0a92b809bef9556e97c1910a4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-model-keys"
+  },
+  {
+   "branch": "codex/p5-paper-read-horizon",
+   "commit": "1a9878aa13aeff447d65f9a16f1bb41c75be311b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon"
   },
   {
    "branch": "codex/p5-plan-liquidation-none",
@@ -276794,7 +276846,7 @@
   },
   {
    "branch": "codex/p5-native-paper-issuer-diag201",
-   "commit": "1c07cddb3fc050b37a0d2ef8a3642ade7da8fd04",
+   "commit": "e64756acb5656709423de5a945ecf2537a87a310",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201"
   },

@@ -1,0 +1,88 @@
+{
+  "head": "c1d051b4ce51e2137d273a7d11231ef8af4281cc",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-plans",
+  "clean": true,
+  "inputs": {
+    "src/trader/risk/paper_prepared.py": {
+      "sha256": "99213f4649cb0dc1122129a6469e160d7088a1346054138cbc7fc5750b5de013",
+      "before_sha256": "becaaf48d98ebc433c0f7e8fd5d4cdfe76ac9223ff2e5d49352362e2174c2f81",
+      "changed_functions": [
+        "_EntryPlanMetadata.check",
+        "_complete_paper_entry_plan_metadata",
+        "_claim_native_paper_entry",
+        "_check_native_paper_entry",
+        "_finish_native_paper_entry"
+      ],
+      "other_original_functions_exact": true,
+      "new_functions": [
+        "_claim_native_paper_entry.forget",
+        "_entry_loan_type",
+        "_entry_plan_data_type",
+        "_entry_plan_metadata_type",
+        "_entry_plan_originals_type"
+      ]
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "49e007879884a49c1b73d6c3411be9542b36cc149e0fbaa9e08a3dd52459b5c1",
+      "before_sha256": "6a4c08ca6ca48bcbb1bc0c9e400960c72b90dcdd195e4799768762e1ad372dc4",
+      "changed_functions": [
+        "_take_native_paper_entry_stage",
+        "_check_native_paper_entry_stage"
+      ],
+      "other_original_functions_exact": true,
+      "new_functions": [
+        "_entry_stage_type"
+      ]
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "before_sha256": "600e1e38d9186b773249490b9942590a80f22adc48cf2d40869c50802f925d66",
+      "changed_functions": [
+        "NativePaperEntryPublication.__init__",
+        "NativePaperEntryPublication.commit_async"
+      ],
+      "other_original_functions_exact": true,
+      "new_functions": [
+        "_publication_owner_type"
+      ]
+    },
+    "tests/unit/service/test_native_paper_entry_publication.py": {
+      "sha256": "cf03cf8d3b8b87abd0fa712f937fcf7d2459183cda7a29c6957840a85e7daa53",
+      "before_sha256": "196a33c16cc84113124fa161d9e43cc551fa9afe244fbc186a17dbaca437f6b3",
+      "changed_functions": [],
+      "other_original_functions_exact": true,
+      "new_functions": [
+        "_holder_definition",
+        "test_actual_completed_entry_metadata_checks_class_before_weak_registry_hash",
+        "test_actual_completed_entry_metadata_checks_class_before_weak_registry_hash.donor",
+        "test_nested_entry_definition_refuses_constructor_before_call",
+        "test_nested_entry_definition_refuses_constructor_before_call.donor",
+        "test_nested_entry_definition_refuses_descriptor_before_getter",
+        "test_nested_entry_definition_refuses_descriptor_before_getter.donor",
+        "test_nested_entry_definition_refuses_replaced_class_binding",
+        "test_nested_entry_definition_refuses_replaced_class_binding.Donor.__init__",
+        "test_original_prepared_capture_refuses_foreign_object_before_supplied_getters",
+        "test_original_prepared_capture_refuses_foreign_object_before_supplied_getters.Donor.answer",
+        "test_original_prepared_capture_refuses_foreign_object_before_supplied_getters.Donor.check_current"
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "475ddea2f52b259b601103d7b05dec36b4fef49a05aaa3af79ab9454c5ff0069",
+      "byte_exact": true
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "e5792003781ffad207cf07757cff3b78feaf7f5a75338bec2151539ba37a824d",
+      "byte_exact": true
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "47116517eeea506a036be9859f1a05561d2a1801fd390ee4169947aa523727ab",
+      "byte_exact": true
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "sha256": "564d4a3f211e7c84f26e47fe9a1812b7997267e1e13677c85129bf69ea333a88",
+      "byte_exact": true
+    }
+  },
+  "native": "ALL31_UNRUN",
+  "utc": "2026-11-08T20:38:26.958044+00:00"
+}

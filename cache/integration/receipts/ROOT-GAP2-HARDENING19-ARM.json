@@ -1,0 +1,56 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-GAP2-HARDENING19-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GAP2-HARDENING19-ARM",
+  "--",
+  "-x",
+  "tests/unit/paper/test_gap_native_flat_restore.py",
+  "tests/hardening/h2/test_paper_gap.py",
+  "tests/hardening/h2/test_power_cut.py",
+  "tests/hardening/h2/test_safebox_boot.py",
+  "tests/hardening/h3/test_gate_adversary.py",
+  "tests/hardening/h3/test_secret_canary.py",
+  "tests/hardening/h3/test_spies.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/hardening/h4/test_divergences.py",
+  "tests/hardening/h4/test_drift_mutations.py",
+  "tests/hardening/h4/test_failed_reads.py",
+  "tests/hardening/h4/test_guard_backstop.py",
+  "tests/hardening/h5/test_assembly_kills.py",
+  "tests/hardening/h5/test_clock_cap_kills.py",
+  "tests/hardening/h5/test_exec_kills.py",
+  "tests/hardening/h5/test_hsuites_kills.py",
+  "tests/hardening/h5/test_patient_kills.py",
+  "tests/hardening/h5/test_protect_kills.py",
+  "tests/hardening/h5/test_recon_kills.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T20:56:33Z",
+  "head": "09ff613bf2217b58f2a80a224b3e644417316b97",
+  "tree": "dda96b24c2de94a86040a3b0d53efc27314ee7a6",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "ae368aefcb0a27f30f4e6b7e7850e9a81d08ea35fba30ca9655a9a81ab0ba513"
+ },
+ "after": {
+  "utc": "2026-11-08T21:03:35Z",
+  "head": "09ff613bf2217b58f2a80a224b3e644417316b97",
+  "tree": "dda96b24c2de94a86040a3b0d53efc27314ee7a6",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "ae368aefcb0a27f30f4e6b7e7850e9a81d08ea35fba30ca9655a9a81ab0ba513"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "RED ROOT-GAP2-HARDENING19-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 162}; .cache/linux-gate/ROOT-GAP2-HARDENING19-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,61 @@
+{
+  "grade": "ACTUAL_NATIVE_ORIGINAL_SOURCE_CAUSAL_REFUSAL_NEW_HISTORICAL_FUNCTIONAL_GAP",
+  "utc": "2026-11-08T21:53:51.312424+00:00",
+  "source": "014b8459e9b384401fedcabf9b83794f8a7974c0",
+  "run": "ROOT-HISTORICAL-2FULL-014B-ARM",
+  "native": "RED1_0PASS_COMPLETE_121.42s",
+  "source_identity": "ROOT_REPORTED_OFFICIAL_CLEAN014B; own source/selector frozen at launch",
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-HISTORICAL-2FULL-014B-ARM\\run-0001\\router-pytest-A.log",
+    "sha256": "8516c30d63f5249d2aa16c6ed25b1a87758adc1d000c41c66a72b38feca2fc88",
+    "bytes": 11767
+  },
+  "original_source_anchors": {
+    "src/trader/execution/protection.py::_prepare_native_recon_close": {
+      "line": 870,
+      "AST_sha256": "676daf6c828a9a27a555c102cd83efa2d55880e5d176f470ff777866d7977d5a"
+    },
+    "src/trader/sys/service/recon_runtime.py::_capture_native_close_contexts": {
+      "line": 2718,
+      "AST_sha256": "f4629297c4a984e0b6e45d2ba1aa4bbbea7e3d1cb8a04d6bd856abb771818326"
+    },
+    "src/trader/sys/service/recon_runtime.py::_capture_native_system_trade_fills": {
+      "line": 2885,
+      "AST_sha256": "e4871b52ff768db94981216743c741e103973dfa648d502defa207d71fa03505"
+    },
+    "src/trader/sys/service/recon_runtime.py::_prepare_native_algo_batch": {
+      "line": 4636,
+      "AST_sha256": "8430fb2cdae77847b1526b15aea9519bbd16a7b2c2f40227c1598e9b98a6a250"
+    },
+    "src/trader/sys/service/recon_runtime.py::_complete_native_algo_publication": {
+      "line": 4874,
+      "AST_sha256": "29189994d85600524526a86d34db7ef1da7949685062b97ab76a48884c924de4"
+    }
+  },
+  "observed_runtime_evidence": [
+    "Actual exception at ProtectionDesk._prepare_native_recon_close line901, after original Source _validate_native_close_context accepted the issued current capture.",
+    "Raw truncated current-context repr includes actual before order revision3 and audit sequence66; the truncated TradeFillEvidence repr shows the later reducing fill PnL4. Its complete field/cardinality values are not printed by pytest.",
+    "Raw current protection evidence has ledger_quantity0. Original reducer is called before the unchanged ledger_quantity versus signed moved.open_quantity guard; that guard rejects.",
+    "Original completion failure is retained and repeated during quiesce as the sole original retirement failure; cleanup is not a second product cause."
+  ],
+  "fixture_qualification_from_immutable_control_flow": [
+    "Final zero-position packet and its later fill are supplied only after original partial/nonflat recon.full returned and partial_cause completed its real Writer checks.",
+    "Those preceding checks require actual oldFillRow2002 with half quantity, realizedPnL3.5/commission-0.01, real first subsequent FULL, matching actual financial digest, and original SYSTEM snapshot PARTIALLY_FILLED with half cumulative quantity.",
+    "Exact one selected later fill is derived from the frozen complete packet plus original known-inventory filter after those successful predecessor checks; it is not claimed as a complete raw object dump.",
+    "The final exception therefore reaches the intended later original Source/Desk boundary. Final closure, second-FULL SQL and once-only final-money assertions were not completed and are not passing evidence."
+  ],
+  "source_cause": [
+    "First nonflat pass publishes original financial/order/fill facts; current close producer intentionally does not stage a closed Cover for nonflat evidence.",
+    "_capture_native_system_trade_fills excludes every identity already in actual physical inventory.fills. Old2002 is thus excluded even though its reduction was not adopted into this original Cover.",
+    "Later current context includes only fresh2003. _capture_native_close_contexts sets ledger_quantity0 when system_fills is nonempty, but original trade_step has applied only the remaining half of the full reduction. The original protection ledger guard correctly refuses the leftover open quantity."
+  ],
+  "disposition": "GENUINE_MISSING_HISTORICAL_SOURCE_ADOPTION_PRODUCER; NOT_FIXTURE_SETUP_MISMATCH_AND_NOT_PROTECTION_GUARD_DEFECT",
+  "cause_packet_preparation": "Initial proof expected an untruncated repr field spelling; preserved tool AssertionError before any tracked write/commit. Corrected to the exact raw truncated prefix and explicitly separated observed fields from source-derived cardinality.",
+  "not_authorized_or_inferred": [
+    "No change to ledger_quantity or Protection guard, original FSM, oldB2 first-FULL causality, full5, financial accounting or30s.",
+    "SQL-known or old audited fill DATA alone is not current Source query permission. Do not append all known fills, construct an old context or restamp old reception.",
+    "Prior actual14 bounded passes remain qualified and are not replayed; whole Source/default/phase5/6 remainOPEN.",
+    "No source repair, new API/schema/cache/codec, new native or historical authority has been issued by this cause packet."
+  ],
+  "next": "Publish precise Source/Store historical cause/current-read API and exact producer/caller nodes before Root source lease. Any older predecessor must come from the original validated history fold or another qualified immutable original supplier, not a donated before-row."
+}

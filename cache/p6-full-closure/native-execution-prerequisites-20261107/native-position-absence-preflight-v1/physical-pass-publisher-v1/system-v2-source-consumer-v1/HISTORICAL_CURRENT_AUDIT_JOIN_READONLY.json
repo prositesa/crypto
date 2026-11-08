@@ -1,0 +1,85 @@
+{
+  "grade": "READONLY_EXISTING_HISTORICAL_DOSSIER_CURRENT_AUDIT_JOIN_NO_SOURCE_RELEASE",
+  "head": "da0d8563a3167a91bfbedb4452e861314f64fc58",
+  "fresh_prerequisite": "Actual genuineNONE1+schema11+fault2 distinct14 qualified; not wholeSource/default",
+  "anchors": [
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "node": "_ownership_order_projection",
+      "line": 450,
+      "AST_sha256": "f4d2f00bd86b20dd4c6382e12d2fdcb3fca9e3e82c53a29911ae2f6f80b3b45b"
+    },
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "node": "_ownership_system_query_projection",
+      "line": 1430,
+      "AST_sha256": "2dbaf353b370c70a5818f7a26e43bb5387ff42dc19b4ec751fa1d421eb7b189a"
+    },
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "node": "_ownership_history",
+      "line": 1606,
+      "AST_sha256": "a022be7f2d8661f79580105b1f7de2ba3de6503c684a3ba1a151c088ff0aacf0"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_close_reference_binding",
+      "line": 4023,
+      "AST_sha256": "ee0dc47e8ef0a03e7b42a46c6f84855d8a56ea01b69ecdcc02573fa5caf7a255"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_publication_marker_pending",
+      "line": 545,
+      "AST_sha256": "43f018ee4d304d0a777bed97321888f2d53c93ecee1ae720a7b3e6181da926e1"
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "node": "_trade_fill_close_references_pending",
+      "line": 1915,
+      "AST_sha256": "cf8271330236e32fed2c1634034f56a061013c6ef395bee27a5dffa93d4b0cf2"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_capture_native_close_contexts",
+      "line": 2718,
+      "AST_sha256": "f4629297c4a984e0b6e45d2ba1aa4bbbea7e3d1cb8a04d6bd856abb771818326"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_capture_native_system_trade_fills",
+      "line": 2885,
+      "AST_sha256": "e4871b52ff768db94981216743c741e103973dfa648d502defa207d71fa03505"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_validate_native_system_trade_fills",
+      "line": 2978,
+      "AST_sha256": "5ca76448ae63df759a21bcb3cab4ad30b8859effc9a9f2432d2d96c6d7fc4c72"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_query_orders",
+      "line": 3706,
+      "AST_sha256": "f640a7485e089c1bbdc12e7d5f1b6894b7ca926d7aa84c4c8066ed6d7ee97951"
+    }
+  ],
+  "actual_gap": [
+    "Current Source close capture requires a genuine selected cumulative increase and ignores actual SQL-known fills. A real partial SYS fill may already be financially committed while the Cover reducer has not adopted its identity; later flat evidence cannot safely close using only remaining fresh fill.",
+    "Original _ownership_history already validates actual SYS QUERY rows against their immediately prior projection tuple using the closed original mapper in one incremental audit fold. It retains only latest projections and returns position observations/economic-sequence tuples; the before-row/sequence for an older QUERY is overwritten, not exposed as a qualified caller receipt.",
+    "Current B2 reference producer requires old inventory audit head <event<fill<current query and forbids an intervening full marker. Existing B2 and full5 must not be relaxed to admit older fills. Old normal no-close/no-chain FULL does not persist complete old Source ReadSet; its hash is not old packet membership."
+  ],
+  "permitted_data_authority_separation": [
+    "A later close would still need its ACTUAL CURRENT Source Task, complete current private read/reception, current physical inventory, original Cover/once-sorted parent lock and boot/Clock/root/account/all-selected custody. Historical audit DATA alone never issues the context.",
+    "Original immutable V2 request/snapshot/event/fill/effect/outbox provenance and exact older first financialFULL must be authenticated independently. A pass hash or current report subset cannot stand in for the absent historical full packet. No older financial effect may be applied twice.",
+    "Original TradeRecord.fill_ids, actual order/trade fill identities and original trade_step must select/reduce each unapplied identity once; do not assign reduced_quantity from totals or equate flat with terminal. Current selected zero-delta SYS context may be used only if the EXISTING original comparator/read actually issued it. No invented terminal query/GET or permission.",
+    "Current observation time may describe the real current packet; never restamp original old reception/firstfill/deadline or donate current boot to unknown historical mono. Foreign/unknown boot or missing exact provenance stays held."
+  ],
+  "essential_named_source_seams_not_released": [
+    "If original history fold supplies historical before-row DATA, capture it at that already-validated QUERY step inside _ownership_history/_ownership_order_projection without a donated callback/new grammar or readiness flags. Revalidate original audit/Writer physical joins in the actual publishing FULL. No current API yet returns that older tuple.",
+    "Alternative previous-snapshot/order-row adjacency needs exact original producer qualification; adjacency is NOT assumed here, and no newest-row scan/constructed prior is authorized. No implementation choice or new cache/API was made.",
+    "A distinct historical close codec/reference branch would be needed beside unchanged B2 if released; Source capture/validate nodes and Store actual old-query/financial-firstFULL/current-source joins need an explicit closed API. Existing financial replay linkage must be traced, not inferred from marker root strings."
+  ],
+  "next_causal_control_only_after_release": "Original genuine producer: partial reducing QUERY/financialFULL with nonflat position, retain original Cover fill_ids; later actual complete flat Source pass with old+new same native identities. Show old current branch holds honestly, then qualify exact prior-cause/current-read join with unchanged original FSM and no repeated money. No fake CLOSED row/owner/old Source membership.",
+  "status": "No Source/test/tracked edit, no tests/imports/native, no new branch/cache/schema/authority/API. Pause this analysis immediately for corrected ENTRY delta/currentPG."
+}

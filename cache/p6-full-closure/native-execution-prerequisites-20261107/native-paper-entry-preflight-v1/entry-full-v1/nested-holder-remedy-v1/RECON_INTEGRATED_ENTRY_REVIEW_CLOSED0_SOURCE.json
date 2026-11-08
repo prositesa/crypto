@@ -1,0 +1,94 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY_SAME_INTEGRATED_BATCH",
+  "grade": "NONAUTHOR_READONLY_SOURCE_REVIEW_NO_RUNTIME_EXECUTION",
+  "reviewer": "/root/recon_takeover",
+  "utc": "2026-11-08T20:45:46.298462+00:00",
+  "initial_integrated_source": "eb077f25f4bed01aeb1f636cd75e44d8ab20e293",
+  "corrected_source": "c1d051b4ce51e2137d273a7d11231ef8af4281cc",
+  "current_handoff_only_carrier": "b85e61b30727b54ff1d855d0f52ca40939752c92",
+  "scope": "One integrated six-product/two-whole-test ENTRY batch; initial whole-batch review reused, exact OPEN2 corrective delta and all appended controls reviewed now.",
+  "prior_artifacts_preserved": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\RECON_INTEGRATED_ENTRY_REVIEW_OPEN1.json",
+      "sha256": "7419b6ba00909edf65da09f1728581a586eae5eaf71075b92ad81f916b76a377"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\RECON_INTEGRATED_ENTRY_REVIEW_OPEN2.json",
+      "sha256": "02988deea9ee621557a32f917e1f1c7af0dfa5d1018dcba335ed04c6fd841e4c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\RECON_SOURCE_INVERSE.json",
+      "sha256": "6317382e780b2bfddf6b903ed0b064e4be4e8b07e58e5760c1a48322f5d8fa3f"
+    }
+  ],
+  "independent_fixed_delta_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\nested-holder-remedy-v1\\RECON_FIXED_DELTA_INVERSE.json",
+    "sha256": "f89e76d3b97436db63be4cda3494898306dc5e5df5a3484c66d7d35ca9cc58de"
+  },
+  "source_findings": [
+    {
+      "id": "ENTRY-NESTED-DESCRIPTOR-ORDER-01",
+      "disposition": "CLOSED_SOURCE",
+      "cause": "New nested metadata/DATA/owner holder definitions could change before constructors, reads, equality or implicit weak-key hash/equality.",
+      "reviewed_remedy": [
+        "Six explicit defining-class helpers check frozen original surfaces and actual original module class bindings before returning a constructor/type.",
+        "Originals/Data/PublicationOwner guards precede their constructors and corresponding values/field/equality reads.",
+        "Metadata/Loan/Stage guards precede their owned constructors and weak registry operations; inherited/absent hash and equality slots are pinned for the new identity holders and new publication surface.",
+        "The new prepared one-use tombstone is id plus exact weakref identity, avoiding a new call to the legacy prepared class hash; original issuance/currentness remains mandatory.",
+        "All affected new product call sites were inspected for guard ordering; no legacy class/math/physical protocol expansion."
+      ],
+      "controls": "18 direct defining-mechanism variants (six holders times descriptor/constructor/binding replacement) plus actual completed metadata zero-hash callback control. These are mechanism controls, not a completed publication positive."
+    },
+    {
+      "id": "ENTRY-PREPARED-INPUT-ORDER-02",
+      "disposition": "CLOSED_SOURCE",
+      "cause": "The receiver called supplied prepared methods/properties before original completed-lease authentication.",
+      "reviewed_remedy": "Receiver invokes imported defining original _prepared_capture first, checks the actual capture currentness, and reads retained known approval. It no longer invokes the supplied check_current/answer surface.",
+      "control": "Foreign object with donated method and property is rejected at the exact original capture boundary with zero supplied callbacks; receiver call ordering independently verified from source."
+    }
+  ],
+  "new_open_findings": [],
+  "independent_checks": {
+    "whole_three_changed_modules_AST_inverse_exact_after_only_reviewed_delta": true,
+    "all_old_eleven_testcase_bodies_exact": true,
+    "whole_old_service_test_prefix_AST_inverse_exact_after_only_new_imports": true,
+    "native_paper_Store_Runtime_and_kernel_test_bytes_exact_to_initial_batch": true,
+    "current_carrier_only_HANDOFF_difference_and_all_eight_source_test_blobs_equal": true,
+    "all_appended_twenty_controls_read_in_full": true,
+    "literal_selectors_and_parameter_names_checked_without_import": true,
+    "old_math_original_guard_and_same_Writer_FULL_retained_custody_protocol_unchanged_by_fix": true
+  },
+  "current_static": {
+    "status": "GREEN_STATIC171_CLEAN",
+    "receipt_sha256": "43f90e261f6e391938a94826e5576160717345b15b080959eac0539c715975c0",
+    "log_sha256": "52237a87f4420196163e43e801774c972c43ab34028ffb6e43c2707ba66b7727"
+  },
+  "static_limit": "PREGATE GREEN static171/CLEAN is preparation evidence; affected native/full gates are not implied.",
+  "native": {
+    "old_cases": 11,
+    "appended_mechanism_cases": 20,
+    "total": 31,
+    "status": "ALL_UNRUN"
+  },
+  "declared_acceptance_debts_remain_open": [
+    "Genuine approved retained ENTRY and ADD operational positives.",
+    "Concrete PAPER actor/admission/machine/journal/TX2/O2 ownership and default integration.",
+    "Source read borrowed deadline API and exact original horizon propagation.",
+    "Pre-plan same-Task configuration/current observation refresh and current G1/S9/ACTIVE/Clock dependency union.",
+    "Actual Source2/retained physical FULL receiver controls and affected architecture/hardening/full gates.",
+    "Verified integration/merge, required deployment/release and complete Phase5/Phase6 acceptance."
+  ],
+  "no_authority_inferred_from": [
+    "class shape",
+    "metadata or private DATA",
+    "control fixture",
+    "focused static success",
+    "source review closure"
+  ],
+  "reviewer_actions": {
+    "tracked_UID_files_edited": false,
+    "tests_imported_or_run": false,
+    "native_Docker_router_launched": false,
+    "inbox_acknowledged": false
+  }
+}

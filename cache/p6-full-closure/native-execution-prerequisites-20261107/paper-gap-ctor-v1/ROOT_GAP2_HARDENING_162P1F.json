@@ -1,0 +1,46 @@
+{
+  "utc": "2026-11-08T21:09:23.209686+00:00",
+  "head": "09ff613bf2217b58f2a80a224b3e644417316b97",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "complete": true,
+  "outcomes": {
+    "failed": 1,
+    "passed": 162
+  },
+  "failures": [
+    {
+      "id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "kind": "failed",
+      "fingerprint": "399297b67215b3d74070b11a144721b5896859b1df00aa439fb6b018dfc68deb",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw', 'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw', 'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw', 'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw', 'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _with",
+        "E",
+        "E         Left contains 15 more items, first extra item: 'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] defines '",
+        "E         +     '_withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         +     'src/trader/sys/service/paper_runtime.py:N [SCOPE-TRADE] calls _withdraw',",
+        "E         + ]"
+      ]
+    }
+  ],
+  "raw_sha256": "23219746ebad188c14343536729d6ca561ac7c9fb46e44641760dedeb69b6d0c",
+  "new_gap_restore_cases": "both legacy and native original roundtrip tests passed before later H3 failure",
+  "next": "qualify actual SCOPE grant inputs and current supplier; no prior162 replay/no whole GREEN"
+}

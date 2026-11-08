@@ -1,0 +1,84 @@
+{
+  "grade": "NEW_TEST_PREPARATION_ONLY_NO_NATIVE",
+  "utc": "2026-11-08T21:08:46.321757+00:00",
+  "base": "d916e8da688431c41d6c3944e9f5c0abd18e7fc3",
+  "claim_head": "ed5b30d3ec386d08d2983da69ca06a0f344f9cb9",
+  "test_file": "tests/unit/service/test_native_system_query_receiver.py",
+  "old_sha256": "7994572d27d0d95f4ca50fe03f425d1eed77efc0df46eaf1f2f91914747ee6cc",
+  "new_sha256": "9235fcbbbbb29d78527744c6a9d4b74b356531fb1a79f85443aa6eb02b6cd9ea",
+  "whole_old_module_AST_exact_after_removing_only_appended_test": true,
+  "all_product_src_bytes_unchanged_by_git_diff": true,
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "tests/unit/service/test_native_system_query_receiver.py"
+  ],
+  "literal_selector": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_close_adopts_system_fills_from_two_physical_full_intervals_once",
+  "cases": 1,
+  "function_AST_sha256": "beedf4c8692bf48bc0b6fb56b89d093a05a6d935298b63dcfe26bb44a73d3402",
+  "new_assertions": 113,
+  "reserved_request_param": false,
+  "actual_original_full_calls": [
+    "SYSTEM_SOURCE_PRIMARY_QUERY_FILL",
+    "SYSTEM_SOURCE_ORIGINAL_FIRST_COVER",
+    "SYSTEM_SOURCE_GENUINE_PARTIAL_PRIOR_FULL",
+    "SYSTEM_SOURCE_CLOSE_WITH_GENUINE_PRIOR_FULL_FILL"
+  ],
+  "existing_transitive_helpers": [
+    "_historical_system_receiver",
+    "_reopen_native_source_history",
+    "_seed_native_primary_history"
+  ],
+  "helpers_and_suppliers_unchanged": true,
+  "current_effective_canonical_plans": {
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "previous": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "unchanged": true
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "previous": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "unchanged": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "previous": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "unchanged": true
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "abd8ed83a141682e55c2a585ef3020a41973885382d2d6de06f885e73374c7be",
+      "previous": "abd8ed83a141682e55c2a585ef3020a41973885382d2d6de06f885e73374c7be",
+      "unchanged": true
+    }
+  },
+  "current_tools_match_original_qualified_pins": true,
+  "static_checks": {
+    "full_config_Ruff": {
+      "exit": 0,
+      "chunk": "e1f660"
+    },
+    "format_check": {
+      "exit": 0,
+      "chunk": "83b958"
+    },
+    "mypy_one": {
+      "exit": 0,
+      "chunk": "11f4a4"
+    }
+  },
+  "preserved_preparation_failures": [
+    "Bare system Python has no Ruff module; original chunks35a7fc/6214e1 retained, no product/test execution. Corrected to existing locked project venv; no install.",
+    "Initial full-config lint/style findings corrected only inside appended node; no selected-rule autofix or original suppression change.",
+    "Mypy incorrectly carried mutable cover.trade state narrowing across await. Bound actual immutable prior_trade before its partial-state oracle; both old/new functional assertions retained.",
+    "Initial AST preparation check overreached into a nested ordinary GateReadRequest argument named request. Corrected only the proof to inspect pytest test/parametrize arguments; no test payload or signature was changed."
+  ],
+  "normal_sync": {
+    "session": 86296,
+    "terminal": "LOCK_HELD",
+    "override": false
+  },
+  "native": "NEW_ONE_UNRUN; prior14 distinct actual passes retained without replay",
+  "default_pregate": "PENDING_NEW_EXACT_CLEAN_SOURCE",
+  "scope_limit": "TEST ONLY. No historical producer/API/schema/codec/cache/financial or Source permission change. Root owns independent review/native dispatch."
+}

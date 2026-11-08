@@ -1,0 +1,213 @@
+diff --git a/tests/unit/service/test_native_paper_initial_state.py b/tests/unit/service/test_native_paper_initial_state.py
+index 41ade0aea..01552de9a 100644
+--- a/tests/unit/service/test_native_paper_initial_state.py
++++ b/tests/unit/service/test_native_paper_initial_state.py
+@@ -42,8 +42,8 @@ from trader.admin.ctl.market_source import BinanceMarketSource
+ from trader.config.settings import Settings
+ from trader.risk.clock_source import ClockSourceView
+ from trader.risk.inputs import RepositoryClock
+-from trader.risk.memory_store import InvalidCommit
+-from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
++from trader.risk.memory_store import InvalidCommit, _Root
++from trader.risk.native_paper import NativePaperRiskRepository, NativePaperWork, decode_paper_root
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.store.audit_db import AuditLog
+ from trader.store.migrate import paper_database_settings
+@@ -499,6 +499,187 @@ async def fresh_public_peer_then_quiet(case: InitialCase) -> None:
+     assert original_bootstrap._actual_native_mark(case.public_source) == first
+ 
+ 
++@dataclass(slots=True)
++class _CurrentReadObservation:
++    thread: int
++    call: int
++    clauses: list[int]
++    lifetime: dict[str, bool] | None = None
++    returned_root: dict[str, bool] | None = None
++    failed: bool = False
++
++
++def _read_lifetime_flags(frame: FrameType) -> dict[str, bool] | None:
++    work, owner, caller = (
++        frame.f_locals.get("self"),
++        frame.f_locals.get("owner"),
++        frame.f_locals.get("caller"),
++    )
++    if type(work) is not NativePaperWork or type(owner) is not NativePaperRiskRepository:
++        return None
++    return {
++        "work_type_current": type(work) is NativePaperWork,
++        "not_consumed": not work._consumed,
++        "owner_open": not owner._closed,
++        "store_current": owner._store is work._backend,
++        "configuration_current": owner._configuration is work._config,
++        "store_clock_current": owner._store._clock is work._clock,
++        "controller_current": owner._clock_controller is work._controller,
++        "controller_clock_current": work._controller._clock is work._clock,
++        "caller": caller is True,
++        "task_clause_inapplicable": caller is False,
++    }
++
++
++@contextmanager
++def observe_original_current_read_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- Keep fixed two-code original-return correlation, exact-error rethrow and mandatory tool retirement together.
++    """Observe original returned roots as bools; never recapture or retain one."""
++    check_code = NativePaperWork.check.__code__
++    root_code = NativePaperRiskRepository._capture_root.__code__
++    guard_lines = tuple(check_code.co_firstlineno + n for n in (5, 6, 7, 8, 9, 10, 11, 12, 13, 15))
++    raise_line = check_code.co_firstlineno + 17
++    monitor = sys.monitoring
++    before_tools = tuple(monitor.get_tool(i) for i in range(6))
++    tool = next(i for i in range(6) if before_tools[i] is None)
++    origin = perf_counter_ns()
++    observations: dict[int, _CurrentReadObservation] = {}
++    events: list[tuple[str, int, int, int]] = []
++    calls, overflow = 0, False
++
++    def record(kind: str, row: _CurrentReadObservation) -> None:
++        nonlocal overflow
++        if len(events) >= 256:
++            overflow = True
++            return
++        events.append((kind, row.thread, row.call, perf_counter_ns() - origin))
++
++    def entered(code: CodeType, _offset: int) -> None:
++        nonlocal calls, overflow
++        assert code is check_code
++        calls += 1
++        if calls > 64:
++            overflow = True
++            return
++        frame = sys._getframe(1)
++        assert frame.f_code is code
++        row = _CurrentReadObservation(threading.get_ident(), calls, [])
++        observations[id(frame)] = row
++        record("CHECK_START", row)
++
++    def line_seen(code: CodeType, line: int) -> None:
++        nonlocal overflow
++        assert code is check_code
++        if line not in guard_lines and line != raise_line:
++            return
++        frame = sys._getframe(1)
++        assert frame.f_code is code
++        row = observations.get(id(frame))
++        if row is None or row.thread != threading.get_ident():
++            overflow = True
++            return
++        if line == raise_line:
++            row.lifetime = _read_lifetime_flags(frame)
++            row.failed = True
++            record("ORIGINAL_GUARD_RAISE_LINE", row)
++        elif len(row.clauses) < 10:
++            row.clauses.append(line)
++        else:
++            overflow = True
++
++    def root_returned(code: CodeType, _offset: int, value: object) -> None:
++        assert code is root_code
++        frame = sys._getframe(1)
++        assert frame.f_code is code
++        caller = frame.f_back
++        if caller is None or caller.f_code is not check_code:
++            return
++        row = observations.get(id(caller))
++        work = caller.f_locals.get("self")
++        if row is None or row.thread != threading.get_ident() or type(work) is not NativePaperWork:
++            return
++        expected = work._before if work._accounted_root is None else work._accounted_root
++        if type(value) is not _Root or type(expected) is not _Root:
++            return
++        # value is the actual original guard call RETURN, not a later read.
++        row.returned_root = {
++            "root_is_expected": value is expected,
++            "clock_is_expected": value.clock is expected.clock,
++            "market_is_expected": value.market is expected.market,
++            "books_is_expected": value.books is expected.books,
++            "head_is_expected": value.head is expected.head,
++            "receipts_is_expected": value.receipts is expected.receipts,
++            "contexts_is_expected": value.contexts is expected.contexts,
++            "records_is_expected": value.records is expected.records,
++        }
++        record("ORIGINAL_DIRECT_ROOT_RETURN", row)
++
++    monitor.use_tool_id(tool, "paper-original-current-read-failure")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        assert monitor.register_callback(tool, monitor.events.LINE, line_seen) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, root_returned) is None
++        monitor.set_local_events(tool, check_code, monitor.events.PY_START | monitor.events.LINE)
++        monitor.set_local_events(tool, root_code, monitor.events.PY_RETURN)
++        try:
++            yield
++        except BaseException as error:
++            failed: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact original guard"}
++            tb = error.__traceback__
++            while tb is not None:
++                frame = tb.tb_frame
++                if (
++                    type(error) is InvalidCommit
++                    and error.args == ("native PAPER operation lifetime/root/task changed",)
++                    and frame.f_code is check_code
++                    and tb.tb_lineno == raise_line
++                ):
++                    row = observations.get(id(frame))
++                    if (
++                        not overflow
++                        and row is not None
++                        and row.failed
++                        and row.clauses
++                        and tuple(row.clauses) == guard_lines[: len(row.clauses)]
++                    ):
++                        failed = {
++                            "grade": "MATCHED_ORIGINAL_GUARD_FRAME",
++                            "thread": row.thread,
++                            "call": row.call,
++                            "last_guard_clause": len(row.clauses) - 1,
++                            "last_guard_line": row.clauses[-1],
++                            "lifetime": row.lifetime,
++                            "actual_original_return": row.returned_root,
++                        }
++                tb = tb.tb_next
++            BaseException.add_note(
++                error,
++                "PAPER-CURRENT-READ-DIAGNOSTIC "
++                + json.dumps(
++                    {
++                        "grade": "UNKNOWN" if overflow else "BOUNDED_DIAGNOSTIC_ONLY",
++                        "overflow": overflow,
++                        "events": events,
++                        "guard": failed,
++                        "limits": (
++                            "original returned immutable roots compared only to original stored "
++                            "work; no recapture/root-frame retention; observer overhead/"
++                            "not performance or authority"
++                        ),
++                    },
++                    separators=(",", ":"),
++                ),
++            )
++            raise
++    finally:
++        monitor.set_local_events(tool, check_code, 0)
++        monitor.set_local_events(tool, root_code, 0)
++        for event in (monitor.events.PY_START, monitor.events.LINE, monitor.events.PY_RETURN):
++            monitor.register_callback(tool, event, None)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
++
++
+ def test_genuine_fresh_s9_active_full_and_current_native_paper_market(  # noqa: PLR0915 -- One real GR1/S9/ACTIVE FULL/native market and physical retirement lifecycle.
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+@@ -595,7 +776,8 @@ def test_genuine_fresh_s9_active_full_and_current_native_paper_market(  # noqa:
+                         assert current is not None
+                         assert current.states == restored
+                         assert current.ledger == snapshot.ledger
+-                        current_read = await case.owner.capture_source_async(current.stamp)
++                        with observe_original_current_read_failure():
++                            current_read = await case.owner.capture_source_async(current.stamp)
+                         assert current_read.reservation_ledger == current.ledger
+                         assert (
+                             configuration.capture().availability is PaperConfigAvailability.ACTIVE

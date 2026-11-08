@@ -1,0 +1,16 @@
+{
+  "head": "1a9878aa1",
+  "exact_identifier_pattern": "\\b_withdraw\\b",
+  "remaining_references": [
+    "tests\\hardening\\h4\\catalogue.py:598:def _withdraw(h4: DriftRig) -> frozenset[str]:",
+    "tests\\hardening\\h4\\catalogue.py:814:    Divergence(\"withdraw\", \"balance\", _withdraw, explained=False, check=_check_withdraw),",
+    "tests\\unit\\deploy\\test_image_registry_metadata.py:335:    monkeypatch.setattr(owner, \"_withdraw\", lambda: events.append(\"policy.withdraw.DATA\"))",
+    "tests\\unit\\deploy\\test_image_channel_profile.py:431:        policy._withdraw()",
+    "tests\\unit\\deploy\\test_image_channel_profile.py:441:        policy._withdraw()",
+    "tests\\unit\\deploy\\test_image_channel_profile.py:453:    policy._withdraw()",
+    "tests\\unit\\deploy\\test_image_channel_profile.py:469:        policy._withdraw()",
+    "tests\\unit\\deploy\\test_image_channel_profile.py:482:        policy._withdraw()"
+  ],
+  "native_paper_runtime_or_test_metadata_references_remaining": false,
+  "other_owner_references_untouched": true
+}

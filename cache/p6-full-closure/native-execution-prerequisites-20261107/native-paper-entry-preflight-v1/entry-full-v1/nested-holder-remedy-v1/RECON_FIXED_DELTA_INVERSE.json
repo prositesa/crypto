@@ -1,0 +1,88 @@
+{
+  "grade": "INDEPENDENT_SOURCE_AST_FIXED_DELTA_ONLY_NO_EXECUTION",
+  "utc": "2026-11-08T20:45:02.714524+00:00",
+  "base": "eb077f25f4bed01aeb1f636cd75e44d8ab20e293",
+  "source_head": "c1d051b4ce51e2137d273a7d11231ef8af4281cc",
+  "current_carrier": "b85e61b30727b54ff1d855d0f52ca40939752c92",
+  "carrier_diff": [
+    "docs/HANDOFF.md"
+  ],
+  "clean": true,
+  "files": {
+    "src/trader/risk/paper_prepared.py": {
+      "whole_module_inverse_AST_exact": true,
+      "changed_functions": [
+        "_EntryPlanMetadata.check",
+        "_check_native_paper_entry",
+        "_claim_native_paper_entry",
+        "_complete_paper_entry_plan_metadata",
+        "_finish_native_paper_entry"
+      ],
+      "other_old_function_count_exact": 26,
+      "sha256": "99213f4649cb0dc1122129a6469e160d7088a1346054138cbc7fc5750b5de013"
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "whole_module_inverse_AST_exact": true,
+      "changed_functions": [
+        "_check_native_paper_entry_stage",
+        "_take_native_paper_entry_stage"
+      ],
+      "other_old_function_count_exact": 18,
+      "sha256": "49e007879884a49c1b73d6c3411be9542b36cc149e0fbaa9e08a3dd52459b5c1"
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "whole_module_inverse_AST_exact": true,
+      "changed_functions": [
+        "NativePaperEntryPublication.__init__",
+        "NativePaperEntryPublication.commit_async"
+      ],
+      "other_old_function_count_exact": 0,
+      "sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92"
+    },
+    "tests/unit/service/test_native_paper_entry_publication.py": {
+      "whole_old_module_prefix_AST_exact_after_only_new_imports": true,
+      "all_old_functions_AST_exact": true,
+      "sha256": "cf03cf8d3b8b87abd0fa712f937fcf7d2459183cda7a29c6957840a85e7daa53"
+    },
+    "src/trader/risk/native_paper.py": {
+      "byte_exact": true,
+      "sha256": "475ddea2f52b259b601103d7b05dec36b4fef49a05aaa3af79ab9454c5ff0069"
+    },
+    "src/trader/store/repos/paper.py": {
+      "byte_exact": true,
+      "sha256": "e5792003781ffad207cf07757cff3b78feaf7f5a75338bec2151539ba37a824d"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "byte_exact": true,
+      "sha256": "47116517eeea506a036be9859f1a05561d2a1801fd390ee4169947aa523727ab"
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "byte_exact": true,
+      "sha256": "564d4a3f211e7c84f26e47fe9a1812b7997267e1e13677c85129bf69ea333a88"
+    }
+  },
+  "literal_case_counts": {
+    "tests/unit/service/test_native_paper_entry_publication.py::test_entry_publication_requires_a_completed_original_plan_owner": 1,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_entry_receiver_refuses_unissued_publication_before_engine_or_record_access": 1,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_actual_prepared_refusal_cannot_supply_an_unissued_final_stage": 1,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_actual_native_owner_rejects_unissued_entry_loan_before_writer_work": 1,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_nested_entry_definition_refuses_descriptor_before_getter": 6,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_nested_entry_definition_refuses_constructor_before_call": 6,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_nested_entry_definition_refuses_replaced_class_binding": 6,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_actual_completed_entry_metadata_checks_class_before_weak_registry_hash": 1,
+    "tests/unit/service/test_native_paper_entry_publication.py::test_original_prepared_capture_refuses_foreign_object_before_supplied_getters": 1,
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records": 1,
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step": 1,
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt": 1,
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data": 3,
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id": 1
+  },
+  "expected_cases": 31,
+  "current_static": {
+    "status": "GREEN_STATIC171_CLEAN",
+    "receipt_sha256": "43f90e261f6e391938a94826e5576160717345b15b080959eac0539c715975c0",
+    "log_sha256": "52237a87f4420196163e43e801774c972c43ab34028ffb6e43c2707ba66b7727"
+  },
+  "native": "ALL31_UNRUN",
+  "tests_imported_or_executed_by_reviewer": false
+}

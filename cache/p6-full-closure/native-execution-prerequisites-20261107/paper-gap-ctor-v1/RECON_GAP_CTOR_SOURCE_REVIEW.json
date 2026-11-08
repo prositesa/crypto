@@ -1,0 +1,43 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "/root/recon_takeover",
+  "utc": "2026-11-08T20:50:18.481315+00:00",
+  "head": "36a139614923a1aaf5844d531b080350e8ebcf96",
+  "scope": "One bounded original GapReplayCore constructor compatibility delta plus whole new two-case restoration test.",
+  "source_sha256": "4df07d3ee4ddf5515cd2376d3ca46755210cee7d348a5daa839084d756846580",
+  "test_sha256": "fce0a527a786f62586086f4e130daf9daf18165c8f49591bcb7106d36fa1f9d5",
+  "independent_whole_module_inverse_exact": true,
+  "inverse_delta": [
+    "Remove only explicit bool=False keyword-only native_flat_pool argument",
+    "Remove only native_flat_pool=native_flat_pool from original super call"
+  ],
+  "original_parent_bytes_unchanged": true,
+  "original_parent_sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+  "original_base_constructor_AST_sha256": "cf3e7a5b19a3f7bc39f40555dfcb13144ff7c7be099ece9992891bf3d4b2066b",
+  "original_restore_AST_sha256": "011104f245d123ac303e86987bec27a73b3f288301bca3a2dbc65874137827ae",
+  "reviewed_causal_contract": [
+    "Original inherited VenueCore.restore_snapshot calls actual cls with native_flat_pool derived from its detached validated snapshot allocation variant. Previous GapReplayCore constructor rejected that exact keyword before original restoration.",
+    "New argument defaults False and is forwarded without coercion to original base constructor. Exact bool validation and PAPER/zero allocation/leverage=1 constraints remain in the unchanged base.",
+    "Existing callers omit the flag and still receive original False; all replay/math/policy/chronology/state-copy code remains AST exact.",
+    "Whole new test exercises actual inherited restore for both omitted legacy constructor and explicit native constructor, checks complete snapshot equality, exact GapReplayCore type, distinct instance and native allocation principal/unselected leverage.",
+    "No ownership, admission, Source-currentness, native availability or physical financial authority is supplied by the allocation flag or test DATA."
+  ],
+  "new_findings": [],
+  "literal_selectors": [
+    "tests/unit/paper/test_gap_native_flat_restore.py::test_original_gap_snapshot_restores_allocation_variant[False]",
+    "tests/unit/paper/test_gap_native_flat_restore.py::test_original_gap_snapshot_restores_allocation_variant[True]"
+  ],
+  "native": "BOTH_NEW_CASES_AND_FAILED_HARDENING_REMEDY_UNRUN_ON_THIS_SOURCE",
+  "known_evidence_limits": [
+    "Original actual H1-H5 aggregate 164PASS/1FAIL retained; unchanged successes need no replay merely for this constructor fix.",
+    "HOST package-import failure remained unqualified and is not a product refusal or passing test.",
+    "Current PG2397 was reported running when review assigned; source closure is not PG/native/full-gate qualification.",
+    "No complete PAPER factory/default/phase5/phase6 acceptance inferred."
+  ],
+  "reviewer_actions": {
+    "product_or_test_imports": false,
+    "tests_or_native_executed": false,
+    "Root_tracked_files_modified": false
+  },
+  "source_read_preparation_note": "A bounded numeric file read initially exceeded EOF, preserved tool IndexError; corrected to exact AST-named restore method extraction. No product/test was executed or changed."
+}

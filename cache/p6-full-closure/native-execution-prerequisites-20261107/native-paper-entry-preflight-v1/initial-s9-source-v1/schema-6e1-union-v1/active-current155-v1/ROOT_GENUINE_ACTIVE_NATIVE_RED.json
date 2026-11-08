@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-08T21:43:07.866160+00:00",
+  "source": "107ecadb28527d1484d083fe0ec6e4ff4c544c40",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "label": "ROOT-GENUINE-ACTIVE-107-ARM",
+  "actual": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+        "kind": "failed",
+        "fingerprint": "7d60b2bedf1996a7165ab696b7238b94cf2a6fb3efffaca25634885277eebeee",
+        "lines": [
+          "E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "seconds": 75.8,
+  "grade": "ACTUAL_NATIVE_RED1_COMPLETE",
+  "failure": "NativePaperWork.check lifetime/root/task changed at native_paper.py1296; exact full raw retained",
+  "cause": "UNKNOWN; E11 actual-stack/fixture/native-owner cause investigation, no budget/guard change",
+  "priorS9_7": "bounded retained across earlier receipts, not this fresh ACTIVE acceptance",
+  "raw_sha256": "ee836047c458c1e07fa5431594c6acfe90723d2164b8081855ad520b5452cb9d",
+  "next": "Owner E11 diagnosis/fixedcoherentpacket/currentPG/review/failedONE first; no other pass replay"
+}

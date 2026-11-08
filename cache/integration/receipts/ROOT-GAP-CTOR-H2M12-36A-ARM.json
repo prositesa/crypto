@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-GAP-CTOR-H2M12-36A-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-GAP-CTOR-H2M12-36A-ARM",
+  "--",
+  "-x",
+  "tests/hardening/h2/test_mutations.py::test_h2_m12_a_paper_catch_up_dropping_the_midnight_funding_is_caught"
+ ],
+ "before": {
+  "utc": "2026-11-08T20:54:08Z",
+  "head": "36a139614923a1aaf5844d531b080350e8ebcf96",
+  "tree": "355b7d4fd75bcbdb875eee3b138e1ac9cfe63c8a",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "c3a6340759026599cf54da36a1850ffdb44cf2e6edfcd963eff4b4ca93262f70"
+ },
+ "after": {
+  "utc": "2026-11-08T20:54:46Z",
+  "head": "36a139614923a1aaf5844d531b080350e8ebcf96",
+  "tree": "355b7d4fd75bcbdb875eee3b138e1ac9cfe63c8a",
+  "status_porcelain": [],
+  "tracked_files": 2520,
+  "tracked_index_sha256": "c3a6340759026599cf54da36a1850ffdb44cf2e6edfcd963eff4b4ca93262f70"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-GAP-CTOR-H2M12-36A-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-GAP-CTOR-H2M12-36A-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

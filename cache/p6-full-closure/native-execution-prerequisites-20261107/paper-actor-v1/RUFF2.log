@@ -1,0 +1,22 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+  --> tests\unit\service\test_native_paper_entry_admission.py:50:9
+   |
+48 |       async def scenario() -> None:
+49 |           admitted = object.__new__(NativePaperAdmittedEntry)
+50 | /         with pytest.raises(InvalidCommit, match="UNISSUED_OR_RETIRED_CONTEXT"):
+51 | |             if operation in {"approval", "refusal"}:
+52 | |                 getattr(admitted, operation)
+53 | |             elif operation == "commit":
+54 | |                 admitted.commit(cast("DispatchRecord", object()))
+55 | |             else:
+56 | |                 await admitted.commit_async(
+57 | |                     cast("ExecEngine", object()),
+58 | |                     cast("DispatchRecord", object()),
+59 | |                     deadline_ns=0,
+60 | |                 )
+   | |_________________^
+61 |
+62 |       asyncio.run(scenario())
+   |
+
+Found 1 error.

@@ -1,0 +1,14 @@
+typing-only-standard-library-import: Move standard library import `types.CodeType` into a type-checking block
+  --> tests\unit\risk\test_native_paper_entry_cost_frontier.py:13:19
+   |
+11 | import threading
+12 | from time import perf_counter_ns
+13 | from types import CodeType
+   |                   ^^^^^^^^
+14 |
+15 | import pytest
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

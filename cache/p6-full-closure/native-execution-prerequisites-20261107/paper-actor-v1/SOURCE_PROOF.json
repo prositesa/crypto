@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-08T21:13:11.817248+00:00",
+  "base": "33a889fa2e5cc26dab8f65933392667fa8deed47",
+  "goal": "Concrete original PAPER EntryAdmission context and async publication bridge, first actual actor dependency",
+  "source_files": {
+    "src/trader/sys/service/paper_entry.py": "934d7aa361144029b723291381edfc21b6732fc6a5981ee32076b8559a0ea73d",
+    "tests/unit/service/test_native_paper_entry_admission.py": "8a171bccc6a1656b588b63df3183270ca83e14f5c7078f532375c0d87fd47a54"
+  },
+  "old_source": "all tracked production source byte exact base; only new module/test plus AGENTS/HANDOFF",
+  "contracts": [
+    "original RiskEngine.prepare_paper_entry owns book admission and prepared lease",
+    "original publisher FULL/receipt guard only, SAME original Task/Runtime/Risk/Store/Engine/plans",
+    "refusals already audited in retained decision, no new decision or duplicate refusal audit",
+    "once attempt before await, cancellation/unknown never retry",
+    "sync commit refuses; actual native async machine still required"
+  ],
+  "static": "Ruff format/check and mypy2 GREEN; earlier static preparation errors preserved in cache logs",
+  "native": "7 meaningful origin controls UNRUN; genuine approved admission/actor integration OPEN",
+  "remaining": "PAPER machine/journal/TX2/O2/SENT/recovery producers and real default factory/full gates/deploy/phase acceptance OPEN"
+}

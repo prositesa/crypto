@@ -1,0 +1,14 @@
+{
+  "grade": "SOURCE_ONLY_REVIEW_FINDING_BEFORE_NATIVE",
+  "source": "71a7d4bb520fab785911f0c0fe5015401e863725",
+  "original_trace": [
+    "risk.market_source.OwnedMarketController._publish456 regularRISK_LISTING+STREAM ->candidateRoot509/publication528 actualrepository._root replacement",
+    "risk.paper_config.NativePaperConfigurationOwner.capture2438 requires currentRoot is observed.root2452; existingobservation fromactivation/firstread predatesnewnativeMarketHub rootpublication",
+    "native_paper.capture_source_async actualREAD ->configured.begin_native_read +observe_native_read2575 sameTask/root/physicalconfigurationproof installsnewactualread observation"
+  ],
+  "finding": "Last ACTIVEassertion afternewnativeMarketRoot mustfreshlyconsume originalsameTask source read; no staleobservation reuse/newflags",
+  "fix_release": "Root aftercurrentPGterminal; minimally await originalcapture_source_async(current.stamp) AFTERquiet/drain and actualcurrent snapshot, retainallmoney/audit/fees/clock/custodyguards",
+  "priorPG": "71aGREEN171/CLEAN STATIC only, no nativefailure or productremedy claim",
+  "native": "UNRUN",
+  "protected": "No product/owner._observations/Root/state/record/clock/TTL mutation"
+}

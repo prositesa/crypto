@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import weakref
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import MethodType
 from typing import TYPE_CHECKING
 
@@ -78,9 +78,9 @@ def _methods(owner: object, kind: type, methods: tuple[tuple[str, object], ...])
     if type(owner) is not kind:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_KIND_REQUIRED")
     for name, original in methods:
-        actual = getattr(owner, name)
         if vars(kind).get(name) is not original:
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")
+        actual = getattr(owner, name)
         if type(original) is staticmethod:
             if actual is not original.__func__:
                 raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")
@@ -235,8 +235,12 @@ def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnaps
     ):
         raise PaperFundingUnavailableError("PAPER_FUNDING_NATIVE_CONNECTION_REQUIRED")
     snapshot = instrument.snapshot
+    current = _SNAPSHOT(origin.hub._store, key.symbol)
     if (
-        snapshot != _SNAPSHOT(origin.hub._store, key.symbol)
+        current is None
+        or snapshot.record != current.record
+        or snapshot.mark != current.mark
+        or snapshot.mark_received_mono_ns != current.mark_received_mono_ns
         or snapshot.record.venue is not ContractVenue.USD_M
         or snapshot.record.symbol != key.symbol
         or snapshot.record.family is not ContractFamily.CRYPTO_PERPETUAL
@@ -410,9 +414,10 @@ class NativePaperFunding:
         age = _age(max_age_ns)
         point = _point(origin)
         forecasts = tuple(_forecast(origin, key, point, age) for key in origin.keys)
+        latest = replace(point, source_root=_NQ_CONTROLLER_CAPTURE(origin.source._controller))
         if (
             _CAPTURE(origin.reader._owner).snapshot != point.clock_snapshot
-            or _NQ_CONTROLLER_CAPTURE(origin.source._controller) is not point.source_root
+            or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_CLOCK_CHANGED_DURING_CUT")
         _check(origin)
@@ -456,8 +461,10 @@ class NativePaperFunding:
         if (
             not 0 <= current.mono_ns - cut.mono_ns <= age
             or current.clock_snapshot != issued.point.clock_snapshot
-            or current.source_root is not issued.point.source_root
-            or tuple(_forecast(origin, key, issued.point, age) for key in origin.keys)
+            or tuple(
+                _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+                for key in origin.keys
+            )
             != cut.forecasts
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")

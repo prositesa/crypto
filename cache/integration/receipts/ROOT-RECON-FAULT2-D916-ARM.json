@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-RECON-FAULT2-D916-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-RECON-FAULT2-D916-ARM",
+  "--",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:53:34Z",
+  "head": "d916e8da688431c41d6c3944e9f5c0abd18e7fc3",
+  "tree": "eea8509454cbc535ffa11c2b6f9bc4a0a9f2b03d",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "988207c790096c38e1c71a448b2861302548f687d8a960eea210b21229b69d5c"
+ },
+ "after": {
+  "utc": "2026-11-08T19:57:12Z",
+  "head": "d916e8da688431c41d6c3944e9f5c0abd18e7fc3",
+  "tree": "eea8509454cbc535ffa11c2b6f9bc4a0a9f2b03d",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "988207c790096c38e1c71a448b2861302548f687d8a960eea210b21229b69d5c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-RECON-FAULT2-D916-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 2}; .cache/linux-gate/ROOT-RECON-FAULT2-D916-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

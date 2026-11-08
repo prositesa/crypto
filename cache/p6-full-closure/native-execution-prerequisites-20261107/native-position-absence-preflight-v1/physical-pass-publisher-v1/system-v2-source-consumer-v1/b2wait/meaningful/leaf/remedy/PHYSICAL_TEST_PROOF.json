@@ -1,0 +1,18 @@
+{
+  "grade": "TEST_ONLY_EXACT_SOURCE_CAUSE_ORACLE_QUALIFICATION_NATIVE2_PENDING",
+  "base": "9c8975dc40210aeaac87cf1b3709fd6758f63dd1",
+  "test_sha256": "7994572d27d0d95f4ca50fe03f425d1eed77efc0df46eaf1f2f91914747ee6cc",
+  "whole_old_test_module_outside_one_test_and_needed_AuditWriteError_import_exact": true,
+  "ALL_original_assertion_ASTs_retained": true,
+  "old_assertion_count": 100,
+  "new_assertion_count": 123,
+  "entire_NONE_executable_path_AST_inverse_exact": true,
+  "all_product_src_blobs_unchanged": true,
+  "schema11_nativePASS_file_bytes_unchanged": true,
+  "only_native_failed_selectors": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "no_NONE_or_schema11_replay": true,
+  "native": "2 failed originaloracles retained; no new native until Root source review/currentPG/resource. No product debt/failure clear."
+}

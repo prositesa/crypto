@@ -1,0 +1,35 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-STATUS-ORACLE1-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-STATUS-ORACLE1-ARM",
+  "--",
+  "tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:36:39Z",
+  "head": "e2a934fa7ed4bfdd78852aae246d1eb7107860c2",
+  "tree": "20eab012015549738f6c427c827fc604bad78ead",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "c4027fcfe329250c68915b04cbbf6f5332284d9d3a3dac887444f29f8b960c28"
+ },
+ "after": {
+  "utc": "2026-11-08T19:37:10Z",
+  "head": "e2a934fa7ed4bfdd78852aae246d1eb7107860c2",
+  "tree": "20eab012015549738f6c427c827fc604bad78ead",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "c4027fcfe329250c68915b04cbbf6f5332284d9d3a3dac887444f29f8b960c28"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-STATUS-ORACLE1-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-STATUS-ORACLE1-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

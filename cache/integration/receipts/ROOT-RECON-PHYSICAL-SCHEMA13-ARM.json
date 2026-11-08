@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-RECON-PHYSICAL-SCHEMA13-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-RECON-PHYSICAL-SCHEMA13-ARM",
+  "--",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]",
+  "tests/unit/domain/test_native_recon_schema_adapter.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:27:26Z",
+  "head": "9c8975dc40210aeaac87cf1b3709fd6758f63dd1",
+  "tree": "ceaa7778b9923d8d1ca9ca940c72ba3075fadf13",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "fe5f65a0025f595f3f427fd1e647c0b9ccd72e6b2526994169db04e67ed53d46"
+ },
+ "after": {
+  "utc": "2026-11-08T19:31:12Z",
+  "head": "9c8975dc40210aeaac87cf1b3709fd6758f63dd1",
+  "tree": "ceaa7778b9923d8d1ca9ca940c72ba3075fadf13",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "fe5f65a0025f595f3f427fd1e647c0b9ccd72e6b2526994169db04e67ed53d46"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+  "RED ROOT-RECON-PHYSICAL-SCHEMA13-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 2, 'passed': 11}; .cache/linux-gate/ROOT-RECON-PHYSICAL-SCHEMA13-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

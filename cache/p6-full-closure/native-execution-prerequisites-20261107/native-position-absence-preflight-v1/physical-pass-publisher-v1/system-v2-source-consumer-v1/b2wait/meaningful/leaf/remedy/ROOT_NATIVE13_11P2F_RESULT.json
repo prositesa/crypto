@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-08T19:38:07.412587+00:00",
+  "head": "9c8975dc40210aeaac87cf1b3709fd6758f63dd1",
+  "grade": "ACTUAL_NATIVE11PASS2FAIL_CLEAN",
+  "outcomes": {
+    "passed": 11,
+    "failed": 2
+  },
+  "passed": "All11 native schema adapter controls",
+  "failed": [
+    "Original write-rollback expected RuntimeError but actual original boundary wraps AuditWriteError and rethrows in quiesce",
+    "Original postcommit-cancel expects cleared physical pointer; actual completed lease remains as sticky observer debt"
+  ],
+  "receipt_sha256": "d82633103879b9cc8c99ac281d58e28b060a8be274ca2f9cc313bb33a98ba486",
+  "raw_sha256": "0973cfa5d29b7032ac807a737fd521e5b0cbd88f995ef75bcc3d76a57a62d579",
+  "owner": "Recon SAME156 preserves original failures and proves exact test-only oracle/cleanup repair; Root reviews before failed2 rerun",
+  "retained": "Genuine original NONE actualPASS934107af, no replay;11currentnativePASS no replay",
+  "remaining": "Two fault cases stillRED; all SQL/financial/custody/physical oracles required after exact failure handling. Default/whole gates/phase acceptanceOPEN."
+}

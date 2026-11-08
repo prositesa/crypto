@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_initial_state.py:509:13
+    |
+507 |             assert encode_financial(original) == raw
+508 |             foreign = PaperFinancialPolicy.model_validate_json(raw, strict=True)
+509 |             assert foreign is not original and foreign is not producer
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+510 |             ports = case.paper._native_flat_ports
+511 |             assert ports is not None
+    |
+help: Break down assertion into multiple parts
+    |
+508 |             foreign = PaperFinancialPolicy.model_validate_json(raw, strict=True)
+    -             assert foreign is not original and foreign is not producer
+509 +             assert foreign is not original
+510 +             assert foreign is not producer
+511 |             ports = case.paper._native_flat_ports
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

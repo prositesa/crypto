@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-REMAIN6-808-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-REMAIN6-808-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+  "tests/unit/service/test_native_paper_initial_state.py::test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+  "tests/unit/service/test_native_paper_initial_state.py::test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[inplace]",
+  "tests/unit/service/test_native_paper_initial_state.py::test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:45:02Z",
+  "head": "8084dd6bcaf740887ffa4fda2965426ce954691d",
+  "tree": "1f32117b53df3fb3afd5f0391d8346f71caae1c2",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "64c2c5b152f9afce1fc6114278381c3d8d55f9f323b3eefbfe09b3089740f8d2"
+ },
+ "after": {
+  "utc": "2026-11-08T19:48:30Z",
+  "head": "8084dd6bcaf740887ffa4fda2965426ce954691d",
+  "tree": "1f32117b53df3fb3afd5f0391d8346f71caae1c2",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "64c2c5b152f9afce1fc6114278381c3d8d55f9f323b3eefbfe09b3089740f8d2"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+  "RED ROOT-S9-REMAIN6-808-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 2, 'passed': 4}; .cache/linux-gate/ROOT-S9-REMAIN6-808-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

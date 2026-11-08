@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-FINANCIAL-CONSUMERS6-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FINANCIAL-CONSUMERS6-ARM",
+  "--",
+  "-x",
+  "tests/unit/paper/test_financial_root.py",
+  "tests/unit/paper/test_financial_restart.py",
+  "tests/unit/paper/test_financial_guard.py",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_financial_read_wait.py",
+  "tests/unit/service/test_financial_owner.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T20:03:00Z",
+  "head": "e96c629ed168a72a05b081ddd284c8a07b1089f2",
+  "tree": "a327caa2f5e1a95069197615c2e2876778f1367a",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "01eb6d4a1f934c74dbd20898681c1a102b007906da61c2bb406161037ef3c3ec"
+ },
+ "after": {
+  "utc": "2026-11-08T20:08:40Z",
+  "head": "e96c629ed168a72a05b081ddd284c8a07b1089f2",
+  "tree": "a327caa2f5e1a95069197615c2e2876778f1367a",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "01eb6d4a1f934c74dbd20898681c1a102b007906da61c2bb406161037ef3c3ec"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-FINANCIAL-CONSUMERS6-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 82}; .cache/linux-gate/ROOT-FINANCIAL-CONSUMERS6-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

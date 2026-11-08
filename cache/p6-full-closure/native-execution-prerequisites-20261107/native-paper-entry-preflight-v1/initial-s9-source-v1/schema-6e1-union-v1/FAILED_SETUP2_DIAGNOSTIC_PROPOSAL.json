@@ -1,0 +1,124 @@
+{
+  "grade": "IGNORED_TEST_ONLY_OBSERVER_PROPOSAL_BEFORE_SOURCE_EDIT",
+  "head": "34b179ab033a3c03034e22abc4eb323248decb77",
+  "failed_targets_only": [
+    "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]"
+  ],
+  "before_native": "8084 4PASS2SETUPFAIL actual; failedsubjectsbeforefixtureyield/no targetcoverage",
+  "source_scope": "ONLY owned test_native_paper_initial_state.py diagnostichelper/imports/wrapgenuinefixture, no product/testbody/peer-emission/gate/deadline/guards change",
+  "fixed_original_codes": {
+    "BOOTSTRAP": {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "class": "NativePaperFinancialSource",
+      "function": "bootstrap",
+      "line": 488,
+      "ast_sha256": "4db326f9692553e551d3429527dd1aa10f99b918c6df57f4ef89b46b3a13b48d"
+    },
+    "FUNDING_REFRESH": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "refresh",
+      "line": 381,
+      "ast_sha256": "15b1b3604d2ab0c7d5f70a9b43e56d5f6084cc8c974147b3e5b0caa78263aa84"
+    },
+    "FUNDING_CAPTURE": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "capture",
+      "line": 433,
+      "ast_sha256": "f2f2d817b0f953b910ce6790ff2746c390b86133d40bceddb501d5ddf2e2c2ea"
+    },
+    "FUNDING_VALIDATE": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": "NativePaperFunding",
+      "function": "validate",
+      "line": 461,
+      "ast_sha256": "fcd2bc9e35ef77c6b569d548da50f584111546601aba3eb81892bf01492b2d92"
+    },
+    "OWNED_POINT": {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "class": null,
+      "function": "_point",
+      "line": 204,
+      "ast_sha256": "385c46cc729a5c8506d9f49950fdde77ccbfd9a31b03076e37fb53a810b809fa"
+    },
+    "HISTORY_IO": {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "class": "BinanceMarketClient",
+      "function": "fetch_usdm_funding_history_observed",
+      "line": 683,
+      "ast_sha256": "781eec906713445adce1e693cdc426063d667affb568f6e40934ca192fe2e41b"
+    },
+    "DRAIN": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "class": null,
+      "function": "_drain_original_peer",
+      "line": 652,
+      "ast_sha256": "fef58db1c2cb37c77945bece5c0b6d643f59213170ac4e48290f1e26633b8f21"
+    },
+    "MARK_READ": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "class": null,
+      "function": "_actual_native_mark",
+      "line": 636,
+      "ast_sha256": "a5e28e472935c55123855e108678759723e6ce845104152dd4e6eb61cc5e0bb3"
+    },
+    "FAKE_HISTORY_GATE": {
+      "path": "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "function": "_gate_original_history.reply",
+      "line": 674,
+      "ast_sha256": "a399193b6d5e3eadeeffb55a458f5c50a0be8a981fef0678bdad52be054b6e22"
+    }
+  },
+  "timing": "sys.monitoring PY_START/PY_RETURN/PY_UNWIND original9codeobjects, perthread+scalarrelativeMono; cap256events/32pointfailures, no hotfunction/allprofiler/arguments/locals/payload/Root dumps; print/addnote failureonly, SAME error raised",
+  "point_clause_lines": [
+    {
+      "line": 218,
+      "condition": "held.source is not VenueId.BINANCE"
+    },
+    {
+      "line": 219,
+      "condition": "not projected.selection_stable"
+    },
+    {
+      "line": 220,
+      "condition": "not projected.usable_membership_stable"
+    },
+    {
+      "line": 221,
+      "condition": "not projected.state_reasons_stable"
+    },
+    {
+      "line": 222,
+      "condition": "not before.usable_for_signing"
+    },
+    {
+      "line": 223,
+      "condition": "not after.usable_for_signing"
+    },
+    {
+      "line": 224,
+      "condition": "before.offset_ns is None"
+    },
+    {
+      "line": 225,
+      "condition": "before.offset_ns != after.offset_ns"
+    },
+    {
+      "line": 226,
+      "condition": "_CAPTURE(origin.reader._owner) != held"
+    },
+    {
+      "line": 227,
+      "condition": "_NQ_CONTROLLER_CAPTURE(origin.source._controller) is not root"
+    }
+  ],
+  "point_diagnostic": "LINE only for ORIGINAL _point code maps lastactuallyevaluated10guardclause lineno; eight stored projected/source/usability/offset booleans fromexactexceptionframe whitelist. Currentclock/source-root reread predicates are not guessed; lastclause evidence onlyafter stdlib line-semanticsprobe/markUNKNOWN ifambiguous. No posterrorguard reexecution.",
+  "HTTP_budget_facts": {
+    "source": "LoopbackRig.settings READ_MS1000/TOTAL_MS6000, productunchanged; fakegate/drain2period+1period0.6s sourceonly, nativeactualtimingunknown",
+    "measure": "actualHistoryIOstart/unwind vsfakegate entry/return anddrain markread/return; keep1000/6000/S9functional30s/original4s exactly"
+  },
+  "truthfulness": "overheadexplicit, diagnosticnotperfacceptance, overflow/missingevents/uncorrelatedframe UNKNOWN; nofakevalues/Sourceauthority",
+  "remaining": "Rootrelease beforetrackededit; source/static/defaultPG beforeRootonlynativeFAILED2; nofirstpositive/fourpassing replay"
+}

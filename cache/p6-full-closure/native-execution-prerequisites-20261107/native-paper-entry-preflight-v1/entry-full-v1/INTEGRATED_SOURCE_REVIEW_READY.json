@@ -1,0 +1,108 @@
+{
+  "head": "eb077f25f4bed01aeb1f636cd75e44d8ab20e293",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-plans",
+  "branch": "codex/p5-native-paper-plans",
+  "pr": 164,
+  "source_files": {
+    "src/trader/risk/native_paper.py": {
+      "sha256": "475ddea2f52b259b601103d7b05dec36b4fef49a05aaa3af79ab9454c5ff0069",
+      "changed_original_functions": [
+        "NativePaperPhysicalCommit.__init__",
+        "NativePaperWork.__init__",
+        "NativePaperWork._issued",
+        "NativePaperWork.unit",
+        "NativePaperWork.check",
+        "NativePaperRiskRepository._retire_accounted_work"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "sha256": "becaaf48d98ebc433c0f7e8fd5d4cdfe76ac9223ff2e5d49352362e2174c2f81",
+      "changed_original_functions": [],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e"
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "e5792003781ffad207cf07757cff3b78feaf7f5a75338bec2151539ba37a824d",
+      "changed_original_functions": [
+        "PaperRepository._verify_native_return",
+        "PaperRepository._publish_native_decision",
+        "PaperRepository._publish_native_decision.publish"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "47116517eeea506a036be9859f1a05561d2a1801fd390ee4169947aa523727ab",
+      "changed_original_functions": [
+        "NativePaperRuntime._observe",
+        "NativePaperRuntime._publish"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943"
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "6a4c08ca6ca48bcbb1bc0c9e400960c72b90dcdd195e4799768762e1ad372dc4",
+      "changed_original_functions": [],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba"
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "sha256": "600e1e38d9186b773249490b9942590a80f22adc48cf2d40869c50802f925d66",
+      "new_file": true
+    }
+  },
+  "tests": {
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "sha256": "564d4a3f211e7c84f26e47fe9a1812b7997267e1e13677c85129bf69ea333a88",
+      "new_file": true
+    },
+    "tests/unit/service/test_native_paper_entry_publication.py": {
+      "sha256": "196a33c16cc84113124fa161d9e43cc551fa9afe244fbc186a17dbaca437f6b3",
+      "new_file": true
+    }
+  },
+  "selectors": [
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id",
+    "tests/unit/service/test_native_paper_entry_publication.py::test_entry_publication_requires_a_completed_original_plan_owner",
+    "tests/unit/service/test_native_paper_entry_publication.py::test_entry_receiver_refuses_unissued_publication_before_engine_or_record_access",
+    "tests/unit/service/test_native_paper_entry_publication.py::test_actual_prepared_refusal_cannot_supply_an_unissued_final_stage",
+    "tests/unit/service/test_native_paper_entry_publication.py::test_actual_native_owner_rejects_unissued_entry_loan_before_writer_work"
+  ],
+  "expected_cases": 11,
+  "native": "ALL_UNRUN",
+  "source_statics": "Ruff/check/format/mypy8 GREEN; actual namespace import32 GREEN793files; current PG72173 pending",
+  "source_inverse": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\SOURCE_INVERSE_AND_SELECTORS.json",
+  "historical833_pg": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\PREGATE_RESULT_833C15.json",
+  "current_freeze": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\entry-full-v1\\FROZEN_HEAD_EB077.json",
+  "interfaces": {
+    "publication": "NativePaperEntryPublication(*,runtime:NativePaperRuntime,risk:RiskEngine,plans:NativePaperPlans)",
+    "receiver": "async commit_async(prepared:NativePaperPreparedEntry,engine:ExecEngine,record:DispatchRecord,*,deadline_ns:int)->EntryCommitted",
+    "stage": "_take_native_paper_entry_stage(plans,engine,approval,record,*,deadline_ns:int)->opaque _NativePaperEntryStage",
+    "claim": "_claim_native_paper_entry(prepared,stage)->private _EntryLoan",
+    "native": "NativePaperRiskRepository.commit_entry_async(loan)->EntryCommitted; consumes original Store return/FULL receipt on SAME Task"
+  },
+  "review_focus": [
+    "completed defining plan metadata origin and original field/function/code checks before callbacks",
+    "same original prepared/root/Task/Clock/config/backend/Writer/record stage custody before and across actual worker",
+    "immutable min of prepared, original planned and forwarded original Engine horizons; original read deadline still separate OPEN",
+    "pure retained lookup/H1 Dispatch original math; actual current Source2 revision/head/ledger and same economic predecessor; no new RISK_RECORD",
+    "same original 18-key ENTRY codec/E2 constructor/final-plan provenance; original FULL receipt/accounting independent observer",
+    "once successful return/physical reap retirement; uncertain work remains held",
+    "all existing public prepared/plans methods original AST exact; all unrelated old Store/Runtime/native methods original AST exact except declared additive joins"
+  ],
+  "open": [
+    "concrete PAPER admission/actual actor/machine/journal TX2/O2/default",
+    "source read horizon API lacks existing deadline keyword; real actor needs additive same-horizon port",
+    "plans.inputs runs before admission and needs current sameTask config/source observation; no fake ACTIVE view",
+    "genuine approved retained ADD lacks native position trade_ref source; DATA original H1 control is not approved ADD",
+    "ordinary coherent current149 S9/current155 dependencies before operational positive",
+    "official Root native11 and meaningful affected controls/review/full gates/verifiedmerge"
+  ],
+  "no_source_edits_by_reviewer": true
+}

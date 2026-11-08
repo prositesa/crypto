@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-08T19:33:07.152084+00:00",
+  "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+  "grade": "BOUNDED_LEG_A_INTERIM_NOT_WHOLE_TERMINAL_OR_MERGE_ACK",
+  "raw_sha256": "ede06c18c2e07376df84b0f9fa591e33f7e2e00da136bad1b21c25ca01130641",
+  "actual_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 56623,
+      "skipped": 1
+    },
+    "deselected": 1,
+    "failures": [],
+    "skips": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ]
+    }
+  },
+  "actual_leg_seconds": 8506.4,
+  "leg_B": "Claude reports STARTED19:27UTC, stillRUNNING; DockerEXCLUSIVE",
+  "phase_and_merge_acceptance": false
+}

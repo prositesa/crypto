@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-08T19:44:07.564186+00:00",
+  "executed_positive_head": "d03858a4134b510705600c91f5d9c4e149d6e8be",
+  "result_only_carrier": "8084dd6bcaf740887ffa4fda2965426ce954691d",
+  "only_changed_tracked_path": [
+    "docs/HANDOFF.md"
+  ],
+  "all_nonHF_tracked_bytes_exact": true,
+  "tracked_count": 2525,
+  "executed_index_sha256": "4ecfdd67c0154151e87379a43dbbc14c32c114499128136a63651377918bb1a8",
+  "native_result_sha256": "af315774aa07f13ad753a7f157c2fa1546ab85c2a3c03bd0251be2ae1b3e57fb",
+  "test_sha256": "3e78e9f20d456ddd78830b1c1443b5a9c753930ad0e51df51ab40bbe27925060",
+  "remaining_six_selectors": [
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "tests/unit/service/test_native_paper_initial_state.py::test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "tests/unit/service/test_native_paper_initial_state.py::test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]",
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[inplace]",
+    "tests/unit/service/test_native_paper_initial_state.py::test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+  ],
+  "first_positive_NOT_replayed": "tests/unit/service/test_native_paper_initial_state.py::test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+  "current_static_review_reuse": "HFonly, product/test/grant/config/plan/tool inputs unchanged; Rootreviewfb5abe+PGD038171 preserveactualexecutedsource",
+  "native_ownership": "Rootonly; remaining6UNRUN, no broadphase/S9default acceptance"
+}

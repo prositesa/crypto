@@ -1,0 +1,19 @@
+{
+  "grade": "FROZEN_TEST_ONLY_FIXED_DELTA_REVIEW_READY_CURRENT_PG_PENDING",
+  "head": "d916e8da688431c41d6c3944e9f5c0abd18e7fc3",
+  "test_sha256": "7994572d27d0d95f4ca50fe03f425d1eed77efc0df46eaf1f2f91914747ee6cc",
+  "product": "7f08ec0b009b7b2c4f02d80a7cce7e3b94af3beb",
+  "all_product_source_and_schema11_bytes_unchanged": true,
+  "artifacts": {
+    "PHYSICAL2_CAUSE_PROPOSAL.json": "097026b027287006e2fffe8d47c123c274ada5d0262c17bf183a4a0fc3a45030",
+    "PHYSICAL_PUBLISHER_SITE.json": "e135fef0487a7359aa33e75d6c17eff1c9465df7b3fbb6efb0405ee404eaefea",
+    "PHYSICAL_TEST_PROOF.json": "229b77c0078a90d8afe48590833da3176aeffa7977969a08225dff0384748513",
+    "PHYSICAL_CHECKS.json": "ea0b038e55d13d668de90f151b0186f0b6d1a199bd9fef5b6c4708d112e0d4c5"
+  },
+  "selectors": [
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[write-rollback]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[postcommit-cancel]"
+  ],
+  "no_PASS_scope_replay": true,
+  "limits": "Only test expectations changed to measured original contract; no product/debt/30s change; native2stillpending."
+}

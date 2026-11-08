@@ -1,0 +1,20 @@
+{
+  "grade": "FROZEN_LITERAL_AST_ONLY_PENDING_CURRENT_PG_AND_ROOT_REVIEW",
+  "head": "a7e1aa16eae32b35e69a0a1916bd63cf15f2ead8",
+  "test_sha256": "e360645d05feda5b5386ee79dd9eb778dbdb6918d74f2aec6c31332465e1fabb",
+  "first_positive_only": "tests/unit/service/test_native_paper_initial_state.py::test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+  "after_positive_remaining_original3": [
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "tests/unit/service/test_native_paper_initial_state.py::test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "tests/unit/service/test_native_paper_initial_state.py::test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack"
+  ],
+  "new_actual_tamper_controls": [
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[replacement]",
+    "tests/unit/service/test_native_paper_initial_state.py::test_actual_local_state_tamper_refuses_before_full_and_original_continues[inplace]"
+  ],
+  "total_cases": 6,
+  "expected_native_order": "ONE originalpositive FIRST, thenoriginal3+new2 ONLYiffirstpasses; no authornative",
+  "original_assertions": "allold4assertionASTEXACT; cancelonlyfailurecleanup preservesactualtaskerror",
+  "proof_sha256": "dd28c7e11754a3a4f3adcfc3a3a8f66f929b6779acfe0d282f4c58d62a39394b",
+  "native_before": "2a5 RED4/CLEAN retained; no a7nativeyet"
+}

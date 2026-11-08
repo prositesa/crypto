@@ -1,0 +1,64 @@
+{
+  "head": "833c15f5b387eb57189053ecbebef97007f09dc8",
+  "clean": true,
+  "files": {
+    "src/trader/risk/native_paper.py": {
+      "sha256": "8beb18886050cca7f0e05b4329859058c21590322348e5d47ac2a736fcfbc93d",
+      "changed_original_functions": [
+        "NativePaperPhysicalCommit.__init__",
+        "NativePaperWork.__init__",
+        "NativePaperWork._issued",
+        "NativePaperWork.unit",
+        "NativePaperWork.check",
+        "NativePaperRiskRepository._retire_accounted_work"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "sha256": "becaaf48d98ebc433c0f7e8fd5d4cdfe76ac9223ff2e5d49352362e2174c2f81",
+      "changed_original_functions": [],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e"
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "e5792003781ffad207cf07757cff3b78feaf7f5a75338bec2151539ba37a824d",
+      "changed_original_functions": [
+        "PaperRepository._verify_native_return",
+        "PaperRepository._publish_native_decision",
+        "PaperRepository._publish_native_decision.publish"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "47116517eeea506a036be9859f1a05561d2a1801fd390ee4169947aa523727ab",
+      "changed_original_functions": [
+        "NativePaperRuntime._observe",
+        "NativePaperRuntime._publish"
+      ],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943"
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "6a4c08ca6ca48bcbb1bc0c9e400960c72b90dcdd195e4799768762e1ad372dc4",
+      "changed_original_functions": [],
+      "all_other_original_functions_exact": true,
+      "before_sha256": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba"
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "sha256": "600e1e38d9186b773249490b9942590a80f22adc48cf2d40869c50802f925d66",
+      "new_file": true
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "sha256": "b4423deeca33b6318cfaa99ee3efe90a11382ad8cdefe7176737779149435eba",
+      "new_file": true
+    },
+    "tests/unit/service/test_native_paper_entry_publication.py": {
+      "sha256": "196a33c16cc84113124fa161d9e43cc551fa9afe244fbc186a17dbaca437f6b3",
+      "new_file": true
+    }
+  },
+  "native": "ALL10_UNRUN",
+  "started_utc": "2026-11-08T19:49:09.196444+00:00"
+}

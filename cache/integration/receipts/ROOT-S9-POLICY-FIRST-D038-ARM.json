@@ -1,0 +1,35 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-POLICY-FIRST-D038-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-POLICY-FIRST-D038-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:40:33Z",
+  "head": "d03858a4134b510705600c91f5d9c4e149d6e8be",
+  "tree": "b1b25cb1594cc23ab356b81e4e7c0d0749706932",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "4ecfdd67c0154151e87379a43dbbc14c32c114499128136a63651377918bb1a8"
+ },
+ "after": {
+  "utc": "2026-11-08T19:41:56Z",
+  "head": "d03858a4134b510705600c91f5d9c4e149d6e8be",
+  "tree": "b1b25cb1594cc23ab356b81e4e7c0d0749706932",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "4ecfdd67c0154151e87379a43dbbc14c32c114499128136a63651377918bb1a8"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-S9-POLICY-FIRST-D038-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-S9-POLICY-FIRST-D038-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

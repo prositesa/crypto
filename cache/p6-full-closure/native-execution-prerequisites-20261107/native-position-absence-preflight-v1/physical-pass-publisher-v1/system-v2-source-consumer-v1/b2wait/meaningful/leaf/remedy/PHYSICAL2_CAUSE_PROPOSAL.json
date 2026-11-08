@@ -1,0 +1,74 @@
+{
+  "grade": "ACTUAL_NATIVE13_CLEAN_RED2_SCHEMA11PASS_CAUSAL_SOURCE_TRACE_TEST_REMEDY_PROPOSAL",
+  "carrier": "9c8975dc40210aeaac87cf1b3709fd6758f63dd1",
+  "product": "7f08ec0b009b7b2c4f02d80a7cce7e3b94af3beb",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-RECON-PHYSICAL-SCHEMA13-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "0973cfa5d29b7032ac807a737fd521e5b0cbd88f995ef75bcc3d76a57a62d579",
+  "outcomes": {
+    "failed": 2,
+    "passed": 11
+  },
+  "actual_seconds": 207.36,
+  "nodes": [
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "node": "AuditWriteError",
+      "line": 79,
+      "AST_sha256": "24db6fe296971867e7859e5c43559110d7d5282e88df834f2cfeda7a7793541d"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_check",
+      "line": 728,
+      "AST_sha256": "4596662cf7d53fdc66d60c45a5849f69872346dda3beb2dc45fcba074b22584c"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "quiesce",
+      "line": 1499,
+      "AST_sha256": "6d42bcc9295e13c0df6342c8bb7e5f0b3cef27d822ef9734c94ed73dfdc612b1"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "retire_pass",
+      "line": 4126,
+      "AST_sha256": "0f6afcfbd662685c29e546662b37fd14bde439457232ca0fff811ed583851a59"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "_complete_native_algo_publication",
+      "line": 4874,
+      "AST_sha256": "29189994d85600524526a86d34db7ef1da7949685062b97ab76a48884c924de4"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "node": "publish_pass",
+      "line": 5030,
+      "AST_sha256": "6e2d844126309f4f638a94c75e8c117ed2dc26c7b1152f684c18eeb7df0bdab4"
+    },
+    {
+      "path": "src/trader/sys/service/runtime_inputs.py",
+      "node": "_quiesce",
+      "line": 1798,
+      "AST_sha256": "31c660d986f91a89b6719764f210f0ea2d9a1bba1d4be73922ed49f5469e1eac"
+    }
+  ],
+  "rollback": {
+    "first_fault": "actual monitored original _trade_fill_close_checkpoint_pending enters; RuntimeError declared B2 physical rollback test1487",
+    "existing_original_wrapper": "NativeReconOutcomeStore.publish catches Exception and wraps AuditWriteError from that exact original cause; AuditWriteError inherits Exception, not RuntimeError",
+    "invalid_test_oracle": "test1500 expects RuntimeError+raw sentinel message, so actual outer AuditWriteError escapes; original postfault SQL/financial/Cover rollback assertions were unexecuted",
+    "cleanup": "Source.quiesce1530/1555 rethrows actual retained completion error; RuntimeInputs1819 reports exactly that retained error in ExceptionGroup. Current finally fails to authenticate this expected debt, masking original raises mismatch. No retained failure may be cleared."
+  },
+  "postcommit_cancel": {
+    "actual_progress_before_failure": "real separate Writer observed COMMIT while original Coverlock held; observer cancelled, SAME shielded completion finishes; original CLOSED/quantity/first/deadline/pending B2 reference assertions passed before1577",
+    "invalid_test_oracle": "test1577 expects source._physical_pass None after logical observer already retired before the retained worker was released",
+    "existing_original_lifetime": "retire_pass4126 intentionally clears logical refs and only clears physical lease if finalized+installed+completiondone+jobscollected ALREADY true; cancellation invokes it while held completion pending. Completion later installs/retires real Cover+lock but never erases _observation_failed/retained lease. _check733 refuses READ_UNCONFIRMED. Physical quiescence is distinct from erasing observer debt."
+  },
+  "TEST_ONLY_exact_delta": {
+    "node": "test_actual_source_system_trade_fill_close_physical_custody whole existing test only; required imports/one same-fix lesson/HF",
+    "rollback": "retain original sentinel exception identity before callback; raises AuditWriteError exact wrapper message and __cause__ is sentinel; all existing SQL/financial/no-CLOSED/reduced0/observation_failed assertions unchanged. In finally authenticate exact retained ExceptionGroup message and sole leaf identity==observed AuditWriteError while preserving original owner/reap/close finally",
+    "cancel": "capture actual source._physical_pass identity at real postCOMMIT hold; after SAME completion assert lease unchanged, actual receipt/finalized/installed and installed.task==completion; completiondone/notcancelled and sticky READ_UNCONFIRMED. Keep common SQL/economic/lock/registry/jobs oracles; keep original NONE path physical_pass None",
+    "not_allowed": "no Source/Store/RuntimeInputs/Domain/retirement change, no debtclear/broad exception acceptance/no NONE or schema11 replay"
+  },
+  "native": "Only failed2 next after source/static/currentPG qualification/Root resource; schema11 and NONE1 current actualPASS retained. Historical preflight paused."
+}

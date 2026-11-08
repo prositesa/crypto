@@ -760,8 +760,41 @@ class PaperRiskRepository:
             writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
         )
 
+    def _check_journal_binding(self, value: PaperRiskEvent) -> None:
+        if (
+            value.operation != "JOURNAL"
+            or value.dispatch_json is None
+            or value.order_evidence_json is None
+        ):
+            return
+        dispatch = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+        evidence = _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
+        if (
+            dispatch.key.purpose is not DispatchPurpose.PRIMARY
+            or type(evidence) is not LocalEvidence
+            or evidence.action
+            not in {LocalAction.TX2_COMMITTED, LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
+        ):
+            return  # Original other-purpose/evidence codec behavior is unchanged.
+        publication, graph = self._publication, self._risk_graph
+        old = None if publication is None else dict(publication.machine.orders).get(dispatch.key)
+        if graph is None or old is None:
+            raise AuditIntegrityError("PAPER_NATIVE_JOURNAL_ORIGINAL_ORDER_REQUIRED")
+        if evidence.action is LocalAction.TX2_COMMITTED:
+            if value.risk_codec != "UNCHANGED":
+                raise AuditIntegrityError("PAPER_NATIVE_TX2_RISK_MUST_BE_UNCHANGED")
+        elif value.risk_codec != "STEP":
+            raise AuditIntegrityError("PAPER_NATIVE_O2_TERMINAL_STEP_REQUIRED")
+        graph.check_journal_step(
+            dispatch,
+            _ORDER.validate_json(old, strict=True),
+            evidence,
+            None if value.risk_json is None else value.risk_json.encode("ascii"),
+        )
+
     def _check_risk(self, value: PaperRiskEvent) -> None:
         try:
+            self._check_journal_binding(value)
             if value.risk_codec == "ROOT":
                 if self._risk_graph is not None or value.risk_json is None:
                     raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")

@@ -17,7 +17,7 @@ from functools import update_wrapper
 from operator import is_
 from threading import Lock, RLock, get_ident
 from types import FunctionType, MappingProxyType, MethodType, ModuleType
-from typing import TYPE_CHECKING, ClassVar, Final, Literal
+from typing import TYPE_CHECKING, ClassVar, Final, Literal, cast
 from weakref import ReferenceType, WeakKeyDictionary, ref
 
 from pydantic import ConfigDict, TypeAdapter
@@ -92,17 +92,30 @@ from trader.risk.paper_config import (
 )
 from trader.risk.prepared import EntryCommitted
 from trader.risk.replay_scope import _snapshot_replay_scope
-from trader.risk.reservations import Dispatch
+from trader.risk.reservations import Dispatch, Terminal
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exchange_models import OrderKind as JournalOrderKind
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord, note_payload
+from trader_domain.exec_machine import (
+    LocalAction,
+    LocalEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH, content_hash
 from trader_domain.risk_replay import DecisionContextV3
-from trader_domain.risk_reservations import ReservationEvent, ReservationEventKind, expire
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    expire,
+)
 from trader_domain.risk_state import RiskState
 
 if TYPE_CHECKING:
@@ -349,6 +362,39 @@ class PaperRiskGraph:
             raise InvalidCommit("native PAPER step parent changed")
         with _snapshot_replay_scope():
             return _prepare_book_step(self._head.base(), step)
+
+    def check_journal_step(
+        self,
+        record: DispatchRecord,
+        before: OrderRecord,
+        evidence: LocalEvidence,
+        data: bytes | None,
+    ) -> None:
+        """Cross-bind original O2/unchanged TX2 math to this exact E2 evidence."""
+        if evidence.action is LocalAction.TX2_COMMITTED:
+            if data is not None:
+                raise InvalidCommit("native PAPER TX2 cannot invent a risk STEP")
+            return
+        if evidence.action not in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}:
+            raise InvalidCommit("native PAPER journal lifecycle unavailable")
+        if data is None or before.state is not OrderState.CREATED:
+            raise InvalidCommit("native PAPER O2 original lifecycle STEP required")
+        after, _effects = apply_evidence(before, evidence)
+        reservation_id, event = _paper_terminal_event(self.ledger(), record, after, evidence)
+        expected = _transition(self.ledger(), _lifecycle(Terminal(reservation_id, event)))
+        prepared = self.prepare(data)
+        if (
+            expected.duplicate
+            or expected.faults
+            or not expected.changed
+            or not prepared.ledger_only
+            or prepared.contexts
+            or prepared.cash_holds
+            or prepared.head != self.audit_head
+            or prepared.revision != self.revision + 1
+            or prepared.ledger != expected.ledger
+        ):
+            raise InvalidCommit("native PAPER O2 order/reservation replay changed")
 
     def commit(self, prepared: PreparedStep, data: bytes) -> None:
         # The native journal calls this only for its already-verified committed row.
@@ -646,6 +692,192 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
     candidate, result = _decision_candidate(base, parts, state_copy=durable_state)
     step = None if candidate is None else encode_paper_step(base, candidate, parent)
     return PaperDecisionCalculation(base, candidate, result, step)
+
+
+def _paper_machine_rows(value: object) -> tuple[tuple[DispatchKey, str], ...]:
+    pair_size = len(("key", "value"))
+    if type(value) is not tuple or any(
+        type(row) is not tuple
+        or len(row) != pair_size
+        or type(row[0]) is not DispatchKey
+        or type(row[1]) is not str
+        for row in value
+    ):
+        raise InvalidCommit("native PAPER complete machine rows required")
+    checked = cast("tuple[tuple[DispatchKey, str], ...]", value)
+    if len(dict(checked)) != len(checked):
+        raise InvalidCommit("native PAPER duplicate machine key")
+    return checked
+
+
+@dataclass(frozen=True, slots=True)
+class NativePaperMachineSnapshot:
+    """Complete verified replay DATA; only an actual owner-issued checkpoint installs it."""
+
+    publication_id: str
+    risk_digest: str
+    dispatches: tuple[tuple[DispatchKey, str], ...]
+    orders: tuple[tuple[DispatchKey, str], ...]
+    dispatch_states: tuple[tuple[DispatchKey, str], ...]
+
+    def __post_init__(self) -> None:
+        if not _digest_text(self.publication_id) or not _digest_text(self.risk_digest):
+            raise InvalidCommit("native PAPER machine coordinates required")
+        for rows in (self.dispatches, self.orders, self.dispatch_states):
+            _paper_machine_rows(rows)
+        dispatches, orders, states = (
+            dict(self.dispatches),
+            dict(self.orders),
+            dict(self.dispatch_states),
+        )
+        if set(states) != set(dispatches) or not set(orders) <= set(dispatches):
+            raise InvalidCommit("native PAPER machine inventory changed")
+        for key, raw in dispatches.items():
+            record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
+            if (
+                record.key != key
+                or record.scope.book is not RiskBook.PAPER
+                or canonical_bytes(record.body()).decode("ascii") != raw
+            ):
+                raise InvalidCommit("native PAPER original machine dispatch required")
+            if states[key] not in {"CREATED", "SENT", "NOT_SENT"}:
+                raise InvalidCommit("native PAPER original machine state required")
+            if key.purpose is DispatchPurpose.PRIMARY and key not in orders:
+                raise InvalidCommit("native PAPER PRIMARY order inventory missing")
+        adapter = TypeAdapter(OrderRecord)
+        for key, raw in orders.items():
+            order = adapter.validate_json(raw, strict=True)
+            record = DispatchRecord.from_body(loads_strict(dispatches[key].encode("ascii")))
+            if canonical_bytes(loads_strict(adapter.dump_json(order))).decode("ascii") != raw or (
+                order.scope,
+                order.key,
+                order.family,
+                order.client_id,
+                order.quantity,
+            ) != (
+                record.scope,
+                record.instrument,
+                record.family,
+                record.client_id,
+                record.quantity,
+            ):
+                raise InvalidCommit("native PAPER machine order binding changed")
+
+
+@dataclass(frozen=True, slots=True)
+class PaperJournalCalculation:
+    """Original E2/lifecycle DATA; applied does not establish a native FULL."""
+
+    before: _Root
+    after: _Root | None
+    step: bytes | None
+    record: DispatchRecord
+    previous_order: OrderRecord
+    order: OrderRecord
+    evidence: LocalEvidence
+    applied: bool
+
+
+def _paper_terminal_event(
+    ledger: ReservationLedger, record: DispatchRecord, order: OrderRecord, evidence: LocalEvidence
+) -> tuple[str, ReservationEvent]:
+    # Same original OMS note/key codec and unique reservation binding; no Store import.
+    note = loads_strict(note_payload(record.key, evidence))
+    if type(note) is not dict or set(note) != {"key", "evidence"}:
+        raise InvalidCommit("native PAPER original O2 evidence required")
+    cause = content_hash({"dk": canonical_bytes(note["key"]).decode("ascii"), "evidence": note})
+    matches = tuple(
+        item
+        for item in ledger.items
+        if item.spec.original.intent_id == record.key.intent_id
+        and item.spec.original.key == order.key
+        and item.spec.original.quantity == Fraction(order.quantity)
+        and item.binding is not None
+        and item.binding.book is RiskBook.PAPER
+        and item.binding.key == order.key
+        and item.binding.client_order_id == order.client_id
+    )
+    if len(matches) != 1:
+        raise InvalidCommit("native PAPER unique original reservation required")
+    item = matches[0]
+    if item.conflicts or item.known_filled_units != Fraction(order.cumulative_quantity):
+        raise InvalidCommit("native PAPER O2 requires unique original fills")
+    return item.spec.original.reservation_id, ReservationEvent(
+        ReservationEventKind.TERMINAL,
+        cause,
+        OrderBinding(RiskBook.PAPER, order.key, item.spec.original.trade_ref, order.client_id),
+        Fraction(order.cumulative_quantity),
+        content_hash(note),
+    )
+
+
+def prepare_native_paper_journal(
+    base: _Root,
+    machine: NativePaperMachineSnapshot,
+    record: DispatchRecord,
+    evidence: LocalEvidence,
+    *,
+    parent: str,
+) -> PaperJournalCalculation:
+    """Derive one original TX2 or O2 transition; no invocation/commit permission."""
+    book = _paper_root_book(base)
+    if (
+        type(machine) is not NativePaperMachineSnapshot
+        or type(record) is not DispatchRecord
+        or type(evidence) is not LocalEvidence
+        or not _digest_text(parent)
+        or machine.risk_digest != parent
+    ):
+        raise InvalidCommit("native PAPER original journal inputs required")
+    if (
+        record.kind is not JournalOrderKind.ORDER
+        or record.key.purpose is not DispatchPurpose.PRIMARY
+        or record.scope.book is not RiskBook.PAPER
+        or record.reduce_only
+        or record.safety_exit
+        or record.client_id is None
+        or record.quantity is None
+    ):
+        raise InvalidCommit("native PAPER PRIMARY journal required")
+    raw = dict(machine.dispatches).get(record.key)
+    old_json = dict(machine.orders).get(record.key)
+    if raw != canonical_bytes(record.body()).decode("ascii") or old_json is None:
+        raise InvalidCommit("native PAPER journal original TX1 changed")
+    order = TypeAdapter(OrderRecord).validate_json(old_json, strict=True)
+    state = dict(machine.dispatch_states).get(record.key)
+    if evidence.action is LocalAction.TX2_COMMITTED and state != "CREATED":
+        return PaperJournalCalculation(
+            base, None, None, record, order, order, evidence, applied=False
+        )
+    if state != "CREATED" or order.state is not OrderState.CREATED:
+        raise InvalidCommit("native PAPER journal requires actual CREATED predecessor")
+    if evidence.action not in {
+        LocalAction.TX2_COMMITTED,
+        LocalAction.NOT_SENT,
+        LocalAction.RESTART_NO_TX2,
+    }:
+        raise InvalidCommit("native PAPER journal local action unavailable")
+    changed, _effects = apply_evidence(order, evidence)
+    if evidence.action is LocalAction.TX2_COMMITTED:
+        return PaperJournalCalculation(
+            base, None, None, record, order, changed, evidence, applied=True
+        )
+    reservation_id, terminal = _paper_terminal_event(book.ledger, record, changed, evidence)
+    transition = _transition(book.ledger, _lifecycle(Terminal(reservation_id, terminal)))
+    if transition.duplicate or transition.faults or not transition.changed:
+        raise InvalidCommit("native PAPER original O2 lifecycle refused")
+    expected = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original lifecycle coordinates, not a second derivation.
+    after, _result = _lifecycle_unit(base, expected, transition)
+    return PaperJournalCalculation(
+        base,
+        after,
+        encode_paper_step(base, after, parent),
+        record,
+        order,
+        changed,
+        evidence,
+        applied=True,
+    )
 
 
 @dataclass(frozen=True, slots=True)

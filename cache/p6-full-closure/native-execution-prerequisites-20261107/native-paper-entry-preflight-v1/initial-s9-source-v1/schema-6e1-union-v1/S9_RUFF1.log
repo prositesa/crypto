@@ -1,0 +1,42 @@
+unused-import: [*] `tests.unit.service.test_paper_runtime._started` imported but unused
+  --> tests\unit\service\test_native_paper_initial_state.py:34:51
+   |
+32 |     _start_with_original_peer_drain,
+33 | )
+34 | from tests.unit.service.test_paper_runtime import _started
+   |                                                   ^^^^^^^^
+35 | from trader.admin.ctl.clock_service import BinanceNativeClockParts
+36 | from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+   |
+help: Remove unused import: `tests.unit.service.test_paper_runtime._started`
+   |
+33 | )
+   - from tests.unit.service.test_paper_runtime import _started
+34 | from trader.admin.ctl.clock_service import BinanceNativeClockParts
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\unit\service\test_native_paper_initial_state.py:80:5
+   |
+78 |       # SAME original SystemClock/Core/Store constructors run outside asyncio.
+79 |       # The actual backend guard stays intact; no fixture supplies an owner flag.
+80 | /     with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+81 | |         with actual_core(tmp_path, rig.clock) as (settings, store, _core):
+   | |__________________________________________________________________________^
+82 |               store.open_paper(
+83 |                   paper_database_settings(
+   |
+help: Combine `with` statements
+
+too-many-branches: Too many branches (13 > 12)
+  --> tests\unit\service\test_native_paper_initial_state.py:92:11
+   |
+91 | @asynccontextmanager
+92 | async def actual_initial_case(  # noqa: PLR0915 -- One genuine wire/Core/once-open/clock cleanup scope.
+   |           ^^^^^^^^^^^^^^^^^^^
+93 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+94 | ) -> AsyncIterator[InitialCase]:
+   |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

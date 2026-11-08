@@ -1,0 +1,1935 @@
+{
+  "grade": "READONLY_STATIC_ORDER_QUALIFIED_ACTUAL146_CORROBORATED",
+  "frozen": "5437c465e8b5b1484961b0c4e30e4df57e73db63",
+  "current_head_before": "dda6e7c58003020bd349dedc0d17455247efb2c7",
+  "actual_prior": "6e1b68e2d439a8007af02ca58bce0a268c5bf784",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-FIN-AFFECTED-6E1-ARM.router.log",
+  "raw_sha256": "3c48bd997617f0f5a04eea0faa4ce15f7e159a7d1b5eab1e41ab5e334fc0efda",
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 146
+  },
+  "actual_original37argv_exact": true,
+  "prefix_cases": {
+    "test_ctl_risk_scope": 35,
+    "test_exec_static_before_failure": 111,
+    "total": 146
+  },
+  "prefix": [
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_risk_ctl_has_no_direct_credential_import_or_signed_read",
+      "cases": 1,
+      "line": 286,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_risk_ctl_dependency_closure_has_no_credential_capability",
+      "cases": 1,
+      "line": 293,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_no_ctl_module_persists_or_mutates_a_human_risk_ceiling",
+      "cases": 1,
+      "line": 298,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_seeded_credential_doors_fail_without_importing_them",
+      "cases": 8,
+      "line": 321,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_a_nonliteral_dynamic_import_cannot_hide_a_credential_target",
+      "cases": 1,
+      "line": 327,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_a_seeded_credential_behind_a_neutral_helper_fails_the_closure",
+      "cases": 1,
+      "line": 333,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_optional_signed_factories_and_type_only_imports_are_not_eager_dependencies",
+      "cases": 1,
+      "line": 345,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_each_seeded_ceiling_writer_fails",
+      "cases": 14,
+      "line": 397,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_readers_offline_overlays_and_unrelated_settings_are_not_ceiling_writes",
+      "cases": 1,
+      "line": 402,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_unsigned_public_wiring_is_allowed_when_its_closure_is_credential_free",
+      "cases": 1,
+      "line": 421,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_package_initializers_are_included_in_the_import_closure",
+      "cases": 1,
+      "line": 434,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_runtime_probe_sees_an_invoked_lazy_credential_but_not_an_unused_factory",
+      "cases": 2,
+      "line": 473,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_source_labels_are_relative_and_never_reach_generated_or_cache_copies",
+      "cases": 1,
+      "line": 492,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "cases": 1,
+      "line": 500,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed",
+      "cases": 4,
+      "line": 49,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_execution_uses_injected_time_and_deterministic_ids",
+      "cases": 9,
+      "line": 67,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_void_posture_and_bench_inputs_are_refused",
+      "cases": 8,
+      "line": 84,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_injected_sources_and_durable_authorization_are_allowed",
+      "cases": 5,
+      "line": 98,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_every_execution_package_is_covered",
+      "cases": 8,
+      "line": 103,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered",
+      "cases": 5,
+      "line": 119,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_future_module_rules_do_not_reclassify_other_phases",
+      "cases": 1,
+      "line": 123,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_venue_writes_are_confined_to_dispatch",
+      "cases": 7,
+      "line": 130,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_binding_a_write_to_a_local_name_does_not_hide_the_call",
+      "cases": 1,
+      "line": 136,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_capabilities_are_constructed_only_by_their_owner",
+      "cases": 8,
+      "line": 155,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_gate_client_takes_its_live_lock_only_from_the_licence",
+      "cases": 6,
+      "line": 199,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_gate_client_accepts_the_licence_lock_by_its_native_names",
+      "cases": 3,
+      "line": 211,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_gate_client_module_is_reached_only_by_the_face_and_the_service",
+      "cases": 7,
+      "line": 232,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_a_well_formed_gate_client_is_still_constructed_only_by_the_service",
+      "cases": 1,
+      "line": 250,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_base_adapter_package_alone_does_not_reach_the_gate_client",
+      "cases": 1,
+      "line": 269,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_dispatch_owner_is_an_exact_file",
+      "cases": 1,
+      "line": 274,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements",
+      "cases": 4,
+      "line": 290,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_native_live_lock_origin_is_the_independently_named_config_module",
+      "cases": 1,
+      "line": 296,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_live_lock_accepts_the_real_native_module_and_aliases",
+      "cases": 6,
+      "line": 316,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes",
+      "cases": 6,
+      "line": 338,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_only_authority_sets_live_authorized_true",
+      "cases": 3,
+      "line": 356,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_only_the_safe_box_signs_or_builds_secret_headers",
+      "cases": 15,
+      "line": 381,
+      "AST_exact_prior": true
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_scrubbing_header_names_does_not_construct_a_header",
+      "cases": 1,
+      "line": 386,
+      "AST_exact_prior": true
+    }
+  ],
+  "failed_selector": "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+  "failed_current": "Root separate ROOT-FIN-PIN1-5437-ARM PASS1; EXCLUDED from nextscope",
+  "pytest_order": {
+    "version": "9.1.1 locked+installed",
+    "source_sha256": {
+      "_version.py": "a92165fd7b0e147d0e1b873f42ebe87f108f1f3d56b1b53fe4ad352a27adec4a",
+      "main.py": "8ee2725057ff1811e2ae9ebdf1befb7518195f8f333f9f8ca024d76a4b80780e",
+      "pathlib.py": "c9fe77dccbf52afa1196ff92870ed919e09f254c082710a86ed417fd3ca90329",
+      "python.py": "b04488f5e46bf1ffe2e8344f81756e10b970dbfaf2f7f2f4d312becd6404df76"
+    },
+    "directory": "pathlib.scandir entry.name sort +main.Directory.collect",
+    "module": "python.PyCollector.collect definition-ordered __dict__; no high-scope/indirect prefix parametrization",
+    "project": "tests/conftest.py collection hook adds markers only/no reorder; no architecture custom collector/generate hook"
+  },
+  "remaining_counts": {
+    "exec_static_functions": 13,
+    "later_arch_files": 11,
+    "H1_H5_files": 30,
+    "financial_files": 6,
+    "arguments": 60
+  },
+  "remaining": [
+    "tests/architecture/test_exec_static.py::test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt",
+    "tests/architecture/test_exec_static.py::test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/architecture/test_exec_static.py::test_native_financial_store_construction_has_exact_owned_origins",
+    "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+    "tests/architecture/test_exec_static.py::test_native_prepared_entry_issuer_and_lifetime_have_exact_origins",
+    "tests/architecture/test_exec_static.py::test_real_native_prepared_entry_has_only_the_three_owned_origin_calls",
+    "tests/architecture/test_exec_static.py::test_native_fill_data_and_publication_have_exact_issuer_origins",
+    "tests/architecture/test_exec_static.py::test_real_native_fill_issuers_have_only_four_exact_owned_calls",
+    "tests/architecture/test_exec_static.py::test_native_order_outcome_data_and_binding_have_exact_issuer_origins",
+    "tests/architecture/test_exec_static.py::test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_status_current_scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/hardening/h1/test_concurrency.py",
+    "tests/hardening/h1/test_crash_matrix.py",
+    "tests/hardening/h1/test_gate_path.py",
+    "tests/hardening/h1/test_instances.py",
+    "tests/hardening/h1/test_mutations.py",
+    "tests/hardening/h1/test_paper.py",
+    "tests/hardening/h2/test_ejournal_tail.py",
+    "tests/hardening/h2/test_emergency_store.py",
+    "tests/hardening/h2/test_kill_loop.py",
+    "tests/hardening/h2/test_lying_flush.py",
+    "tests/hardening/h2/test_mutations.py",
+    "tests/hardening/h2/test_paper_gap.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/hardening/h2/test_safebox_boot.py",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_spies.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h4/test_divergences.py",
+    "tests/hardening/h4/test_drift_mutations.py",
+    "tests/hardening/h4/test_failed_reads.py",
+    "tests/hardening/h4/test_guard_backstop.py",
+    "tests/hardening/h5/test_assembly_kills.py",
+    "tests/hardening/h5/test_clock_cap_kills.py",
+    "tests/hardening/h5/test_exec_kills.py",
+    "tests/hardening/h5/test_hsuites_kills.py",
+    "tests/hardening/h5/test_patient_kills.py",
+    "tests/hardening/h5/test_protect_kills.py",
+    "tests/hardening/h5/test_recon_kills.py",
+    "tests/unit/paper/test_financial_root.py",
+    "tests/unit/paper/test_financial_restart.py",
+    "tests/unit/paper/test_financial_guard.py",
+    "tests/unit/service/test_native_paper_financial_source.py",
+    "tests/unit/service/test_financial_read_wait.py",
+    "tests/unit/service/test_financial_owner.py"
+  ],
+  "literal_parametrize_name_checks": [
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 37,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 53,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 71,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 88,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 102,
+      "names": [
+        "root"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 109,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 129,
+      "names": [
+        "method"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 142,
+      "names": [
+        "constructor",
+        "owner"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 179,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 203,
+      "names": [
+        "lock"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 220,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 278,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 305,
+      "names": [
+        "module_import",
+        "gate_name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 327,
+      "names": [
+        "module_import",
+        "gate_name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 348,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 361,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 432,
+      "names": [
+        "label",
+        "accepted_ast"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 564,
+      "names": [
+        "source",
+        "label",
+        "accepted"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 708,
+      "names": [
+        "source",
+        "label",
+        "accepted"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 850,
+      "names": [
+        "source",
+        "label",
+        "accepted"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "line": 989,
+      "names": [
+        "source",
+        "label",
+        "accepted"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 142,
+      "names": [
+        "spec"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 154,
+      "names": [
+        "spec"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 161,
+      "names": [
+        "spec"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 183,
+      "names": [
+        "spec"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 381,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 481,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 506,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 532,
+      "names": [
+        "package"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 588,
+      "names": [
+        "path",
+        "source",
+        "contract_id"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 617,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 762,
+      "names": [
+        "text"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 781,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 794,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 807,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 851,
+      "names": [
+        "text"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 874,
+      "names": [
+        "option",
+        "value"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 897,
+      "names": [
+        "option"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "line": 908,
+      "names": [
+        "missing"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts_mv.py",
+      "line": 156,
+      "names": [
+        "files",
+        "broken"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_import_contracts_sb.py",
+      "line": 149,
+      "names": [
+        "files",
+        "broken"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 38,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 57,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 73,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 93,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 110,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 118,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 134,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 139,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 159,
+      "names": [
+        "home"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 166,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 182,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 189,
+      "names": [
+        "prefix"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 190,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 196,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 221,
+      "names": [
+        "pin"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 243,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 251,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 281,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 282,
+      "names": [
+        "source",
+        "field",
+        "line"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 309,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 322,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 340,
+      "names": [
+        "extra"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 355,
+      "names": [
+        "mutation"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 386,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 418,
+      "names": [
+        "kind"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 449,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "line": 468,
+      "names": [
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_process_boundaries.py",
+      "line": 79,
+      "names": [
+        "package"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_process_boundaries.py",
+      "line": 124,
+      "names": [
+        "package"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_process_boundaries.py",
+      "line": 157,
+      "names": [
+        "package"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 504,
+      "names": [
+        "source",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 511,
+      "names": [
+        "source",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 533,
+      "names": [
+        "token"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 570,
+      "names": [
+        "module",
+        "names"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 955,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 973,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 990,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 1020,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 1047,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_risk_static.py",
+      "line": 1132,
+      "names": [
+        "body"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 848,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 1586,
+      "names": [
+        "formatting"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 1721,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 1772,
+      "names": [
+        "extra"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2030,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2221,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2449,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2848,
+      "names": [
+        "addition"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2865,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2891,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 2913,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3003,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3149,
+      "names": [
+        "replacement"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3179,
+      "names": [
+        "replacement"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3400,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3598,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "line": 3661,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 928,
+      "names": [
+        "label",
+        "source",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1000,
+      "names": [
+        "label",
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1005,
+      "names": [
+        "source",
+        "named"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1038,
+      "names": [
+        "source",
+        "named"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1106,
+      "names": [
+        "label",
+        "source"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1121,
+      "names": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1158,
+      "names": [
+        "late"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1180,
+      "names": [
+        "operand"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1192,
+      "names": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1274,
+      "names": [
+        "label",
+        "source",
+        "detail"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1317,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1340,
+      "names": [
+        "segment"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1384,
+      "names": [
+        "label",
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1520,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1542,
+      "names": [
+        "function"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "line": 1543,
+      "names": [
+        "mutation"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 842,
+      "names": [
+        "source",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 896,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 909,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 916,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 922,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 929,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 936,
+      "names": [
+        "name",
+        "maker",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 951,
+      "names": [
+        "cls"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 963,
+      "names": [
+        "name",
+        "rule"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 986,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 1018,
+      "names": [
+        "anchor",
+        "inserted",
+        "detail"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 1039,
+      "names": [
+        "source",
+        "detail"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 1111,
+      "names": [
+        "module"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 1172,
+      "names": [
+        "extra"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_working_limits_writers.py",
+      "line": 1196,
+      "names": [
+        "extra"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_concurrency.py",
+      "line": 211,
+      "names": [
+        "winner"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_crash_matrix.py",
+      "line": 247,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_crash_matrix.py",
+      "line": 248,
+      "names": [
+        "point"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_crash_matrix.py",
+      "line": 263,
+      "names": [
+        "point"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_crash_matrix.py",
+      "line": 375,
+      "names": [
+        "at"
+      ]
+    },
+    {
+      "path": "tests/hardening/h1/test_gate_path.py",
+      "line": 156,
+      "names": [
+        "answer"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 259,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 289,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 315,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 332,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 347,
+      "names": [
+        "target"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 407,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 416,
+      "names": [
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 458,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 494,
+      "names": [
+        "name",
+        "uid",
+        "pid"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 518,
+      "names": [
+        "role"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 562,
+      "names": [
+        "claimed"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "line": 661,
+      "names": [
+        "send_by",
+        "deadline"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "line": 301,
+      "names": [
+        "venue"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "line": 365,
+      "names": [
+        "case"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "line": 570,
+      "names": [
+        "answer"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "line": 690,
+      "names": [
+        "answer"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "line": 762,
+      "names": [
+        "command"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_spies.py",
+      "line": 199,
+      "names": [
+        "seam"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_spies.py",
+      "line": 224,
+      "names": [
+        "origin",
+        "route"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_spies.py",
+      "line": 244,
+      "names": [
+        "path",
+        "refused"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_spies.py",
+      "line": 267,
+      "names": [
+        "header"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_spies.py",
+      "line": 278,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 232,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 252,
+      "names": [
+        "table",
+        "guard_name"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 373,
+      "names": [
+        "mutant"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 454,
+      "names": [
+        "venue",
+        "template",
+        "row_id",
+        "method",
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 469,
+      "names": [
+        "template",
+        "row_id",
+        "method",
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 489,
+      "names": [
+        "venue",
+        "host",
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 503,
+      "names": [
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 542,
+      "names": [
+        "mutant"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 603,
+      "names": [
+        "mutant"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 752,
+      "names": [
+        "uid"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 801,
+      "names": [
+        "clause_removed"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "line": 973,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 353,
+      "names": [
+        "rogue"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 370,
+      "names": [
+        "method"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 422,
+      "names": [
+        "label"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 427,
+      "names": [
+        "header"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 689,
+      "names": [
+        "words"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 714,
+      "names": [
+        "words"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 1277,
+      "names": [
+        "command"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 1304,
+      "names": [
+        "line"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 1333,
+      "names": [
+        "label",
+        "old",
+        "new"
+      ]
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "line": 1352,
+      "names": [
+        "label",
+        "rogue"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_divergences.py",
+      "line": 60,
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_divergences.py",
+      "line": 65,
+      "names": [
+        "index"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_failed_reads.py",
+      "line": 119,
+      "names": [
+        "failure"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_failed_reads.py",
+      "line": 120,
+      "names": [
+        "read"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_failed_reads.py",
+      "line": 125,
+      "names": [
+        "read"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_failed_reads.py",
+      "line": 187,
+      "names": [
+        "failure"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "line": 157,
+      "names": [
+        "answer"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "line": 184,
+      "names": [
+        "journaled"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "line": 219,
+      "names": [
+        "trigger",
+        "kept_own"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "line": 258,
+      "names": [
+        "answer"
+      ]
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "line": 259,
+      "names": [
+        "shown",
+        "quantity"
+      ]
+    },
+    {
+      "path": "tests/hardening/h5/test_hsuites_kills.py",
+      "line": 58,
+      "names": [
+        "venue",
+        "template",
+        "row_id",
+        "method",
+        "path"
+      ]
+    },
+    {
+      "path": "tests/hardening/h5/test_patient_kills.py",
+      "line": 61,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_restart.py",
+      "line": 217,
+      "names": [
+        "kind"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_restart.py",
+      "line": 478,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 89,
+      "names": [
+        "next_event"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 189,
+      "names": [
+        "version"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 235,
+      "names": [
+        "inverse",
+        "side",
+        "entry",
+        "risk"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 311,
+      "names": [
+        "fault",
+        "reason"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 465,
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 529,
+      "names": [
+        "kind"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 554,
+      "names": [
+        "book"
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "line": 578,
+      "names": [
+        "field"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "line": 134,
+      "names": [
+        "method"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "line": 124,
+      "names": [
+        "kind"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "line": 158,
+      "names": [
+        "bad"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "line": 200,
+      "names": [
+        "drift"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "line": 288,
+      "names": [
+        "kind"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_owner.py",
+      "line": 62,
+      "names": [
+        "fault",
+        "action"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_owner.py",
+      "line": 207,
+      "names": [
+        "foreign"
+      ]
+    }
+  ],
+  "unknown_dynamic_parametrize_names": [],
+  "inputs_sha256": {
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "scripts/linux_gate.py": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+    "tests/architecture/rules/exec_static.py": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa",
+    "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+    "tests/architecture/test_exec_static.py": "da923719c41cb54e265709dcef2531d077bab4096df24c408165887dc4972dfd",
+    "tests/architecture/test_import_contracts.py": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+    "tests/architecture/test_import_contracts_mv.py": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+    "tests/architecture/test_import_contracts_sb.py": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9",
+    "tests/architecture/test_plans_static.py": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+    "tests/architecture/test_process_boundaries.py": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "tests/architecture/test_source_text.py": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+    "tests/architecture/test_status_current_scope.py": "c668e5977695ec0dc41768633de466423d08aad785f6790a8efcf9385226d5e3",
+    "tests/architecture/test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+    "tests/architecture/test_venue_static.py": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+    "tests/architecture/test_working_limits_writers.py": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/hardening/h1/test_concurrency.py": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+    "tests/hardening/h1/test_crash_matrix.py": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+    "tests/hardening/h1/test_gate_path.py": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+    "tests/hardening/h1/test_instances.py": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+    "tests/hardening/h1/test_mutations.py": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+    "tests/hardening/h1/test_paper.py": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+    "tests/hardening/h2/test_ejournal_tail.py": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+    "tests/hardening/h2/test_emergency_store.py": "ddebb10fdb95e7ea6f26b32f6558e29abed038590b4288b2942827fcce68003e",
+    "tests/hardening/h2/test_kill_loop.py": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467",
+    "tests/hardening/h2/test_lying_flush.py": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+    "tests/hardening/h2/test_mutations.py": "96acb4599918b3e376318af39df80bdc4e398ced91675e8c58a0a94a795608a0",
+    "tests/hardening/h2/test_paper_gap.py": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+    "tests/hardening/h2/test_power_cut.py": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+    "tests/hardening/h2/test_safebox_boot.py": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+    "tests/hardening/h3/test_gate_adversary.py": "ea5baad09a7e5d308bba9b120654c721b24c7d89f665e813821d76ad8e5e5848",
+    "tests/hardening/h3/test_secret_canary.py": "354e65f591cad025fdb66ac27cbd873a1eea3f8e22ae2731f251947c88d925d5",
+    "tests/hardening/h3/test_spies.py": "51b1844dca2909b4e5618a2eea2280df69c6437d892cdca38b03f41491fa24f7",
+    "tests/hardening/h3/test_tripwire_mutations.py": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2",
+    "tests/hardening/h3/test_write_paths.py": "fd964361f0809a383b71864b93586eb400050d9490a0b7bb7f23abc33b05b10b",
+    "tests/hardening/h4/test_divergences.py": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+    "tests/hardening/h4/test_drift_mutations.py": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+    "tests/hardening/h4/test_failed_reads.py": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+    "tests/hardening/h4/test_guard_backstop.py": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+    "tests/hardening/h5/test_assembly_kills.py": "6a6e495af3e5a54515f818e15e89860fbecd89eb40bb661a1ac790b30ad3d8e5",
+    "tests/hardening/h5/test_clock_cap_kills.py": "ce4864956c396a5523d21bc6a4ad401c13050a05f6e7a7a24a6db15defe2c0da",
+    "tests/hardening/h5/test_exec_kills.py": "cc6cf1d031b2fda6fd5f1233c59d22d3813767a1246346e6bc693a849bd77815",
+    "tests/hardening/h5/test_hsuites_kills.py": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+    "tests/hardening/h5/test_patient_kills.py": "81aab79abcfa44baf1164568b4941ec9b5a9e79d915c8416fdbb6876442f355e",
+    "tests/hardening/h5/test_protect_kills.py": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+    "tests/hardening/h5/test_recon_kills.py": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+    "tests/unit/paper/test_financial_guard.py": "4a9dc7111ec447d15460c651af55045d838b05db93048acd7a6246854344d2df",
+    "tests/unit/paper/test_financial_restart.py": "2ea4c2a962d5c92e8d3bac6d7bf79fd1e27be690ec3f9e9a5909cf11c78e32d9",
+    "tests/unit/paper/test_financial_root.py": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb",
+    "tests/unit/service/test_financial_owner.py": "8b40108f5822dfa5f257d6e7108252060c66cd5c608ad98dbd64a698e98a135b",
+    "tests/unit/service/test_financial_read_wait.py": "275be63655a52ec787b851f50abd94faba083658258f97c7aa4ecc35c58be737",
+    "tests/unit/service/test_native_paper_financial_source.py": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00"
+  },
+  "only_differences_vs_actual_prior": [
+    "two original clientpin literal files (Root SOURCE_PROOF)"
+  ],
+  "limits": [
+    "Quiet raw contains aggregate passed count, not all passed IDs; exact frozen/locked ordering reconstruction corroborates exact146 then namedfailure. Not a separate native ID trace.",
+    "No tests imported, no collect-only/test/native launch. Prior collection successful/no collectionerror; current only two clientpin literals changed.",
+    "60 is selector ARGUMENT count, not claimed parametrized testcase total; whole functions/files retain all original dynamic expansion.",
+    "Original146 +separatepassedpin1 EXCLUDED. No new GREEN/phase/fullgate claim."
+  ],
+  "prep_preserved": [
+    "Read-only broad filename search stopped; bounded known dossier used.",
+    "Guessed uv.lock absent, actual requirements-dev.lock pytest9.1.1 verified.",
+    "Nested remaining-scope-readonly-v1 mkdir stopped Win206 beforewrites; short R60 filenames in existing pin-reuse chosen, no path bypass/no source changes."
+  ],
+  "current_head_after": "dda6e7c58003020bd349dedc0d17455247efb2c7",
+  "current_diff_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "input_hashes_held_before_after": true
+}

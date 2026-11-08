@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-S9-FOUR-2A5-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S9-FOUR-2A5-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+  "tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+  "tests/unit/service/test_native_paper_initial_state.py::test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+  "tests/unit/service/test_native_paper_initial_state.py::test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:49:42Z",
+  "head": "2a5caeff47a8f323cd4cf3a3c488c0d512f24260",
+  "tree": "c153dd1cdd42a403e7d7ede110fdf7d6c49fe7d5",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "033166586a640d11b9a26afa089f718281e61b0c9ff6edc82d9f09c7e21957cf"
+ },
+ "after": {
+  "utc": "2026-11-08T18:53:26Z",
+  "head": "2a5caeff47a8f323cd4cf3a3c488c0d512f24260",
+  "tree": "c153dd1cdd42a403e7d7ede110fdf7d6c49fe7d5",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "033166586a640d11b9a26afa089f718281e61b0c9ff6edc82d9f09c7e21957cf"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+  "RED ROOT-S9-FOUR-2A5-ARM: router pytest-A: 5 strict finding(s); pytest-A {'failed': 4}; .cache/linux-gate/ROOT-S9-FOUR-2A5-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

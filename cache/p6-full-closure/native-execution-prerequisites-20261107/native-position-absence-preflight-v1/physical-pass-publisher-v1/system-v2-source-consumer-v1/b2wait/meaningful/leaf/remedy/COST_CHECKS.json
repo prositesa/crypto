@@ -1,0 +1,28 @@
+{
+  "grade": "ACTUAL_SOURCE_PREPARATION_ONLY_NATIVE_PRIMARY_B2_UNRUN_AFTER_DELTA",
+  "source_sha256": "adbe3c94de07540f7bd36ec1fffe3627eeab0a118a306fdfd36c6c918f8a0b12",
+  "test_sha256": "4dc3ecb40e1290e38ece9e2f3eb8b73734e78d5b42d108e243af3b06d09e86d2",
+  "actual_tool_results": [
+    {
+      "chunk": "7ebb0a",
+      "operation": "full project Ruff format",
+      "exit": 0,
+      "stdout": "2 files left unchanged\n"
+    },
+    {
+      "chunk": "41f9f1",
+      "operation": "full project Ruff check two affected files",
+      "exit": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "chunk": "738c32",
+      "operation": "mypy two affected files",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n"
+    }
+  ],
+  "HOST11": "COST_AFTER_RESULT.json exact source/test hashes matched by COST_INVERSE",
+  "imports": "Source import AST unchanged versus9f; existing actualtask32KEPT boundary evidence reused, not rerun",
+  "cofactor": "FRACTION_COFACTOR actual deepcopy namespace unchanged/fixedadapterstillcached; hypothesis refuted, no priming added"
+}

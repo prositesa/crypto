@@ -1,0 +1,67 @@
+{
+  "utc": "2026-11-08T19:08:52.921839+00:00",
+  "grade": "ACTUAL_REMAINING60_NATIVE_5PASS1ARCHFAIL_CLEAN",
+  "head": "dda6e7c58003020bd349dedc0d17455247efb2c7",
+  "receipt_sha256": "778e7287329d0a4e7691d377ba968ef024bc6e514ad0735ab3f8fa9723e3a729",
+  "raw_sha256": "9bd78c34541073d5f9053fb448b845c8a70f4af368f148d3107ea007d60ea33f",
+  "outcomes": {
+    "passed": 5,
+    "failed": 1
+  },
+  "known_actual_failure": "3 inherited BaseException handlers Engine851/Protection666/691 in isolated oldsource. SAMEPR134 source2ef/dadcb already fixes them and separate actualARCH44 nativePASS. NOT applied in this isolated branch; no fullARCHGREEN claim.",
+  "accepted_fix_proof": {
+    "utc": "2026-11-08T16:38:16.128804+00:00",
+    "head": "dadcb7c34577dd24e8459b6f4ff6afbfd0c2418e",
+    "clean": true,
+    "actual_src_exact": "2ef alreadySOURCE_CLOSED0/nativeSYS38 qualified; originalARCH handler/test hashes exacte1e frozen reviewed batch; no journal replay",
+    "source": {
+      "src/trader/execution/engine.py": {
+        "changed_nodes": [
+          "_schedule"
+        ],
+        "whole_module_inverse": true,
+        "sha256": "f7e3f1962f7625ca1917d9e5189ba4ef1e6a4afaa41faaf94e6d4fba25f4672e"
+      },
+      "src/trader/execution/protection.py": {
+        "changed_nodes": [
+          "_checkpoint",
+          "_checkpoint_adjustment",
+          "_prepare_native_recon_absence",
+          "_prepare_native_recon_algo",
+          "_prepare_native_recon_algo_chain",
+          "_prepare_native_recon_algo_group"
+        ],
+        "whole_module_inverse": true,
+        "sha256": "c14ff02c56b4be355c3cb3a29d12a12bb305822b732599dca121b94beca9503f"
+      }
+    },
+    "selectors": [
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "tests/unit/execution/test_native_crash_propagation.py",
+      "tests/unit/execution/test_native_trade_close.py::test_original_close_fsm_composes_model_data_without_reacquiring_cover",
+      "tests/unit/execution/test_execution_tools.py::test_engine_slices_a_large_entry_and_sends_a_small_one_whole"
+    ],
+    "case_count": 44,
+    "excluded": "SYSfirst1 alreadyqualified actual38, do NOT replay",
+    "test_hashes": {
+      "tests/architecture/test_exec_static.py": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+      "tests/unit/execution/test_native_crash_propagation.py": "75dfa7ba9197416ce6982c4a2d91734d84a6ea90c8e265a3dadf58617dd9909c",
+      "tests/unit/execution/test_native_trade_close.py": "bf14673beba0138e1e4566e1aa085bf0e4e106cc3f5fb359611b86e7539f81e7",
+      "tests/unit/execution/test_execution_tools.py": "46ae1fdad5ccb27947677ba0cb26ae0ada303bd1984e201b055042f0bf049cc5"
+    },
+    "current_static_default_pg": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-close-supplier-v1\\system-query-v1\\per-record-origin-v2\\stp-fixture-remedy-v1\\earlier-guard-oracle-v1\\PREGATE_DADCB_EARLIER_GUARD.log",
+      "sha256": "362afc19509403e072bf1206c18854d48ca00fcaab97ced5fd20d7964363e6ca",
+      "exit_code": 0,
+      "session": 40695,
+      "affected_paths": 159
+    },
+    "canonical_plan_hashes": {
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+    },
+    "review": "E11 SOURCE_CLOSED0 e92c4381",
+    "dispatch": "Root officialONLY afterB2diag terminal; actual44UNRUN; architectureFIRST beforeexpensivewholegate; no Docker/wholeacceptance"
+  },
+  "remaining": "Preserve failedARCH/partialpasses; use existing accepted source during ordinary coherent PR134 union. Meanwhile onlypreviouslyuncollected55 selector arguments may execute. Wholefinancial/hardening/architecture/currentunion/fullgate/phaseOPEN."
+}

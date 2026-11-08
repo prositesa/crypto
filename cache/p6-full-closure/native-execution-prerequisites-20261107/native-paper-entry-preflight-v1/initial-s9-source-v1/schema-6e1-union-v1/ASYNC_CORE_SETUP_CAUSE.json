@@ -1,0 +1,22 @@
+{
+  "grade": "ACTUAL_SOURCE_AST_AND_STDLIB_SCHEDULING_CONTROL_ONLY_NO_NATIVE_STORE_EXECUTION",
+  "source_before": "7311e56fa9318c26cc62b83803b5a88d7017ea5a",
+  "chain": [
+    "async actual_initial_case inside run_async",
+    "actual_core supplies TWO registered real config rows",
+    "_core rows truthy ->store.startup_call(seed)",
+    "original _require_off_loop explicitly refuses activeasyncio loop BEFORE Writer"
+  ],
+  "guard_actual_ast_sha256": "0639435fb51f00dc2b54d4330912482c735db1b6c2199991eb5b6b3b68469dd1",
+  "outside_loop": "RETURNS None",
+  "inside_loop": "STORE_STARTUP_CALL_ON_EVENT_LOOP_REFUSED",
+  "exception_control": "stand-in exceptionclass for stdlib control only, NOT actual WriterClosedError/native authority",
+  "file_sha256": {
+    "tests/unit/service/test_native_paper_initial_state.py": "8a081a9ab2244971f1aa0c84be31334acf00935a8a2ff5e96162a893bbd6b616",
+    "tests/unit/service/test_native_paper_financial_source.py": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00",
+    "tests/unit/service/test_paper_profiles.py": "475408b05c9b72a9c793ab484fa19a540b4ab3e4f564c8869961d1c00e77dfbc",
+    "src/trader/store/runtime.py": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031"
+  },
+  "remedy": "synchronous pytestfixture retains SAME actual loopbackrig/SystemClock/Streams/Core/Store/paper throughout all run_async scenarios; existing asynchelper consumes actualfixture, original fourcase bodyoracles exact after explicit setup-argument normalization",
+  "no_product_change": true
+}

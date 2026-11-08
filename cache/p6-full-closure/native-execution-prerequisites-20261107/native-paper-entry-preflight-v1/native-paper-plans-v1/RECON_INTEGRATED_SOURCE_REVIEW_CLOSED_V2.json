@@ -1,0 +1,50 @@
+{
+  "reviewer": "recon_takeover independent SAMEbatch fixed-delta",
+  "grade": "CLOSED0_SOURCE_ONLY_NATIVE10_UNRUN",
+  "original_finding": "PAPER-PLAN-PREIMPORT-RUNTIME-01 originalOPEN1/sourceprobe retained",
+  "original_source": "f26f415210119abc548a24bfb13decb18df9fc38",
+  "fixed_source": "b471c2a00b404c6d7385418b983628754253508b",
+  "carrier": "b8843f67a08ddc098dd7564d5f60a16cb371d0d1",
+  "source_hashes": {
+    "src/trader/sys/service/paper_plans.py": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba",
+    "tests/unit/service/test_native_paper_plans.py": "92cc2e950a1f3e42a4ec1af0c7adebb82880f959f7eeee6a4f1ec31a87665d38"
+  },
+  "fixed_cause": "At moduleload validate exact defining Runtime completedmetadata type+actualissuer before fields; reuse definingoriginal Runtime/Settings surfaces/store/started/get refs. Atconstructor/percall original_runtime_storage enforces canonicalownership before getter. ActualRisk metadata original_ENGINE_METADATA_CHECK before Riskfields; no neworiginregistry.",
+  "new_control": "Exact sourcefile isolated import with genuine existing Runtime/Store; preimport Runtimefunction donor givesoriginalguard refusal+donor0; finally restoresclass andmodule; SAMEactualowner lawfulanddeclaredfinancialinputstill refuses. TestNOTnative-run here.",
+  "independent_checks": {
+    "only_changed_old_module_function_AST": [
+      "NativePaperPlans.__init__",
+      "_check_owners"
+    ],
+    "only_added_modulefunction": "_check_risk",
+    "all_data_math_deadline_plan_provenance_methods_AST_exact": true,
+    "whole_original_test_functions_helpers_AST_exact": true,
+    "source_class_method_before_getter_order": "Exact_RuntimeMetadata.check first; RuntimeoriginalStorage before _RUNTIME_STORE; completedRiskmetadata before Riskread.",
+    "no_native_or_speed_claim": true,
+    "original149_Runtime_Engine_FinancialSource_and_all_other_src_tests_blobs_exact_excluding_reviewed_plans_two_files": true
+  },
+  "source_review_findings": [],
+  "limits": [
+    "ALL10nativeUNRUN/currentG1/S9/ACTIVE/approvedplanpositive required",
+    "Exports+final-planDATA are NOT sealed PAPERactor/machine/TX1 authority; future receiver originalmethod census before getters remainsrequired",
+    "Currentmarket/finalclock economic Root/acceptedENTRY/default/fullgates/merge/release/phase5+6 stillOPEN",
+    "This sourcefixed-delta closes only originalsourcefinding; no measurednativefirstimportfix acceptance yet"
+  ],
+  "no_edits_tests_native_or_sourcehead_mutation": true,
+  "evidence_correction": {
+    "original_artifact_sha256": "ec0f345655fcede3b7f35bd072938fc70fb627d51322a9d551ca02173afe1c16",
+    "original_bool_false_reason": "Mis-scoped file-path subset check included legitimate AGENTS.md lesson, labelled as oldproduct unchanged; boolfalse retained original, not a source finding.",
+    "actual_diff_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "src/trader/sys/service/paper_plans.py",
+      "tests/unit/service/test_native_paper_plans.py"
+    ],
+    "all_original_src_tests_blobs_except_the_reviewed_new_plans_two_files_exact": true,
+    "only_changed_src_tests_blobs": [
+      "src/trader/sys/service/paper_plans.py",
+      "tests/unit/service/test_native_paper_plans.py"
+    ],
+    "no_code_review_or_native_replay": true
+  }
+}

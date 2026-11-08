@@ -1,0 +1,28 @@
+{
+  "grade": "SOURCE_AST_AND_HOST_METADATA_ONLY_NOT_NATIVE",
+  "before_sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214",
+  "source_sha256": "b0fa628a746370c7f5b27882920b58d65699e6d1de4f20833e18ab372a779b68",
+  "test_sha256": "2dc8787e19cbd42c53badc531a887f55f67365b5c776c4bb2f4f0d66415d3ed5",
+  "whole_old_module_inverse": true,
+  "exact_constructor_operands": 2,
+  "all_old_models_layouts_methods_checks_exact": true,
+  "original_before_control_and_helpers_ast_exact": true,
+  "frozen_original_B2_service_test_sha256": "ee03ab51a190351d5866e22d8f21a8aa6c076e696b6ffc758d98ecc277e6a5b8",
+  "declared_domain_classes": 109,
+  "additional_actual_compiled_stdlib_class": "fractions.Fraction",
+  "fixed_actual_dependency_entries": 110,
+  "no_value_result_or_permission_cache": true,
+  "selectors": [
+    "test_fixed_recon_codec_does_not_rebuild_schema_for_same_declaration",
+    "test_prepared_copy_keeps_original_strict_roundtrip_without_schema_construction",
+    "test_each_value_is_encoded_and_existing_preparation_guards_still_refuse",
+    "test_cached_validation_matches_original_fresh_refusals",
+    "test_dependent_model_rebuild_uses_fresh_compiler_without_registration",
+    "test_new_model_schema_hook_refuses_even_when_compiled_model_refs_are_unchanged",
+    "test_dataclass_declaration_changes_use_fresh_compiler_and_restore",
+    "test_unknown_declaration_never_becomes_a_cached_entry",
+    "test_mutated_cached_adapter_is_not_used_for_values",
+    "test_changed_factory_uses_original_fresh_constructor_path"
+  ],
+  "limits": "Native B2 positive remains RED pending actual Root dispatch; original30s/every original value check unchanged."
+}

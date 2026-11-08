@@ -1,0 +1,56 @@
+{
+  "grade": "SOURCE_DELTA_ONLY_NATIVE_AFTER_UNRUN",
+  "before_product": "81f2af639 resultcarrier/sourceexecuted2a5",
+  "claim": "0d987aebcfcfe2c44f560763fc6d148ca5ad4f1c",
+  "domain": {
+    "path": "src/trader_domain/paper_ports.py",
+    "whole_old_BYTE_PREFIX_EXACT": true,
+    "all_old_AST_EXACT": true,
+    "only_EOF": "original PaperState/encoder/decoder refs+functionCode+3compiledmodelrefs, no values/cache/newcodec",
+    "sha256": "af217a010e4b804aa1dafb9e3b737c262af5ccdf6245b147a938802866118396"
+  },
+  "source": {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "changed_named_nodes": [
+      "NativePaperFinancialSource",
+      "NativePaperFinancialSource.initial_state_unit",
+      "NativePaperFinancialSource.restore_initial_state",
+      "_initial_venue_inputs"
+    ],
+    "new_helper": "_initial_local_state",
+    "ALLotheroldnamednodesEXACT": true,
+    "sha256": "78eadbbc72cf1e4588691d72025aaae4c4dabd1ca6e7221e6ed57e5e854faba4",
+    "semantics": "actualactorfielddescriptor-first; currentSaved/history/type/scope/codecbytes; capturedactualsaved/stateobjectsunderlocks +same refs/contentbeforeFULL; allcore/clock/custody/math retained"
+  },
+  "test": {
+    "path": "tests/unit/service/test_native_paper_initial_state.py",
+    "sha256": "e360645d05feda5b5386ee79dd9eb778dbdb6918d74f2aec6c31332465e1fabb",
+    "old4wholefunction_inverse": "EXACT; only cancelwait failure release+awaitTask wrapper normalized, preservingactualexception",
+    "ALLold4assertion_AST_EXACT": true,
+    "all_other_old_nodes_EXACT": true,
+    "new_literal_controls": 2,
+    "payloads": [
+      "replacement actorstate counter1 ->ACTOR_CHANGED writerrefusal",
+      "sameobjectinplace counter1 ->LOCAL_RECONCILIATION_CHANGED writerrefusal"
+    ],
+    "precut_negative": "actualchangedcanonicalstate rejected/no physicaleffects; originalrestored",
+    "original_continuation": "restore original state/refs thenrelease SAME originalworker, RESTORED oracle; no fakeack/grant"
+  },
+  "cause": "HOST_INSTALL_CODEC_CAUSE.json originalroundtrip2publicDATAcontrols +nativeRED4 retained",
+  "native_required": "RootONEreview/currentdefaultPG/sourcefreeze; FIRST unchangedoriginalpositiveONLY; other3+new2 afterpass, no30s/guardwaiver",
+  "head": "25256c0ceed3afa464b9358430013d840753081f",
+  "tree": "8f5c6ddb26ca88199887d03a50d459ae91f2ae5e",
+  "clean_pushed": true,
+  "statics": {
+    "STATE_FORMAT1.log": "38709ca69fc8eb8e0d3500d8f88f847bb6e9c5e3842d8a04708b86a6d5516501",
+    "STATE_RUFF1.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "STATE_MYPY1.log": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+  },
+  "physical_anchor_supplement": {
+    "before252": "PG_STATE_CODEC_CURRENT_RECEIPT.json GREEN171 STATIC/CLEAN historical/noNative",
+    "whole_module_inverse_252": "EXACT after ONLY encode argument saved.transition.state ->local_saved.transition.state normalized",
+    "current": "Local installed bytes compare DIRECTLY with actual original physical history saved state; existing_saved/currenthistory check and installedreference+content fence remain",
+    "source_sha256": "78eadbbc72cf1e4588691d72025aaae4c4dabd1ca6e7221e6ed57e5e854faba4",
+    "statics": "ANCHOR_FORMAT1/RUFF1/MYPY1 GREEN1; unchangedDomain/test previous3 GREEN reused exactbytes"
+  }
+}

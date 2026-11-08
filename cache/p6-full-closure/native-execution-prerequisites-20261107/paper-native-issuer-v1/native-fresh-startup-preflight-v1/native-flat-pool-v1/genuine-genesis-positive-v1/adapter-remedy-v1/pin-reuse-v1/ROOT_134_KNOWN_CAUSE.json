@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-08T19:09:28.885476+00:00",
+  "actual_old_source": "dda6e7c58003020bd349dedc0d17455247efb2c7",
+  "accepted_fix_carrier": "dadcb7c34577dd24e8459b6f4ff6afbfd0c2418e",
+  "independent_source_checks": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "node": "_schedule",
+      "exact_after_only_catch_type_substitution": true,
+      "old_ast_sha256": "0aa261e0f0e910d3c1129c814b99b4a64aed980665072960dfe63759c47222e1",
+      "accepted_ast_sha256": "1d8139dc6a64a020f8b3b64e4012df3a995ccbf1b438c9b162feeea7e84bac7b"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "node": "_checkpoint",
+      "exact_after_only_catch_type_substitution": false,
+      "old_ast_sha256": "ea330c3523e4cdf8442356276d5da71a33550d45837f43f4e1d45d9745a70e61",
+      "accepted_ast_sha256": "6775eeed29fe80be13ea02f11ac6fcc33667ddd3ac7f7b675372474d802bf37c"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "node": "_checkpoint_adjustment",
+      "exact_after_only_catch_type_substitution": false,
+      "old_ast_sha256": "8f80971c087719e613083a1af73aa1f12d3ba2ee8f79faec9a2fdba447752c7a",
+      "accepted_ast_sha256": "9b7351fde3e50a752aed5b508d08572eb4cb02c2b8e796a629f9642430966ea2"
+    }
+  ],
+  "actual_accepted_native": "Separate originalARCH44 PASS/CLEAN source2ef/dadcb; not acceptance of oldsource",
+  "remaining": "Ordinaryqualifiedcurrent134 union before whole acceptance; no new product patch/claimed GREEN"
+}

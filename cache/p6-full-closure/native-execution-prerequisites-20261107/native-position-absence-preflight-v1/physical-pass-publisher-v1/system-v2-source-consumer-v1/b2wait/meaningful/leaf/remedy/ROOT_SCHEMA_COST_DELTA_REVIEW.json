@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-08T19:18:31.399804+00:00",
+  "reviewer": "Root independent of source author; same integrated source batch fixed delta",
+  "head": "7f08ec0b009b7b2c4f02d80a7cce7e3b94af3beb",
+  "grade": "CLOSED0_SOURCE_FIXED_DELTA",
+  "prior_review": "ROOT_INTEGRATED_SCHEMA_REVIEW.json 66742704; original9f nativeRED preserved/no acceptance",
+  "scope": "Full 9f\u21927f source +one whole late-layout negative test",
+  "verified": [
+    "Original ten whole test ASTs independently exact",
+    "Original110 declarations+23026definition evaluations unchanged; only metadata-class repeated layout scans coalesced before any field getter and rechecked before cachedreturn",
+    "No persistent layout/declaration/value/result memo/registration",
+    "Original strict JSON and seal/owner/hash/Source/Store/30s unchanged",
+    "Late metadata class drift AFTER last declaration causes fresh original compilation, original state restored",
+    "HOST guard cost comparisons and Fraction deepcopy hypothesis refutation saved; no native timing claim"
+  ],
+  "product_sha256": "adbe3c94de07540f7bd36ec1fffe3627eeab0a118a306fdfd36c6c918f8a0b12",
+  "test_sha256": "4dc3ecb40e1290e38ece9e2f3eb8b73734e78d5b42d108e243af3b06d09e86d2",
+  "current_pg": "GREEN159/CLEAN beforeafter all inputs identical",
+  "native": "UNRUN exact original genuine test NONE FIRST; physical2HOLD until actualPASS"
+}

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-plans",
+ "label": "ROOT-PAPER-PLANS10-B471-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PAPER-PLANS10-B471-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_real_started_owner_requires_genuine_financial_source",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_exact_financial_class_shell_has_no_issued_source",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_copied_runtime_cannot_borrow_actual_store_origin",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_runtime_descriptor_refused_before_binding",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_source_canonical_guard_precedes_changed_descriptor",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[inputs]",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[retain]",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_unissued_shell_never_inspects_donated_values[take]",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_failed_original_constructor_cannot_retry_or_retain_shell",
+  "tests/unit/service/test_native_paper_plans.py::test_paper_plans_defining_runtime_metadata_refuses_preimport_getter_donor"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:31:19Z",
+  "head": "768b72d8a08cc10abbd9ebaae3dcc5613697b4b3",
+  "tree": "918388b9219ac49235673abffa70cbfe666291f6",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "1d324168be851f61e54544c4fb893d68f694da4e4c67c1d5d8546b331f1940c1"
+ },
+ "after": {
+  "utc": "2026-11-08T18:32:52Z",
+  "head": "768b72d8a08cc10abbd9ebaae3dcc5613697b4b3",
+  "tree": "918388b9219ac49235673abffa70cbfe666291f6",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "1d324168be851f61e54544c4fb893d68f694da4e4c67c1d5d8546b331f1940c1"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-PAPER-PLANS10-B471-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 10}; .cache/linux-gate/ROOT-PAPER-PLANS10-B471-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

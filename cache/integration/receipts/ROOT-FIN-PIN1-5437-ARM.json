@@ -1,0 +1,35 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\root-g1-funddiag201",
+ "label": "ROOT-FIN-PIN1-5437-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-FIN-PIN1-5437-ARM",
+  "--",
+  "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt"
+ ],
+ "before": {
+  "utc": "2026-11-08T18:54:46Z",
+  "head": "5437c465e8b5b1484961b0c4e30e4df57e73db63",
+  "tree": "3dbb945f0181c77fb6bb521573bb4de8fd3bf819",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "82862a55239c9afd6cbee189bc3c11668525af8683baf84251514505ef40cfa1"
+ },
+ "after": {
+  "utc": "2026-11-08T18:55:13Z",
+  "head": "5437c465e8b5b1484961b0c4e30e4df57e73db63",
+  "tree": "3dbb945f0181c77fb6bb521573bb4de8fd3bf819",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "82862a55239c9afd6cbee189bc3c11668525af8683baf84251514505ef40cfa1"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-FIN-PIN1-5437-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-FIN-PIN1-5437-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

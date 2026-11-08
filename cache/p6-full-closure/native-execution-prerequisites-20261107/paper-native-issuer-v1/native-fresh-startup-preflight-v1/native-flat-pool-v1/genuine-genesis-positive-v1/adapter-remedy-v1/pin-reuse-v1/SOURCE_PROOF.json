@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "whole2files_exactaccepted549": true,
+  "allactualproduct_and_oldunit_tests_exact6e1": true,
+  "changed": "Only2clientpinliterals; actualsigning/request/ClassScope/math unchanged",
+  "newnative": "failedarchitecture1+remaininguncollectedscope pending; original146retained/no broadreplay"
+}

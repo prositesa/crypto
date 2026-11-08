@@ -1,0 +1,98 @@
+{
+  "grade": "SOURCE_STATIC_AND_PURE_L0_HOST_ONLY_NATIVE_UNRUN",
+  "results": [
+    {
+      "name": "proof",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\system-v2-source-consumer-v1\\b2wait\\meaningful\\leaf\\remedy\\proof.py"
+      ],
+      "exit": 0,
+      "log_sha256": "e5523278698119e07978379ab88fb66871be629651992c800dc2d6dae84b4bd6"
+    },
+    {
+      "name": "host",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\system-v2-source-consumer-v1\\b2wait\\meaningful\\leaf\\remedy\\after.py"
+      ],
+      "exit": 0,
+      "log_sha256": "b9bc44eda6c174f02529eae3d73e89212b5731450db7fe0c0059d15548bbaecb"
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/exec_publication.py",
+        "tests/unit/domain/test_native_recon_schema_adapter.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/exec_publication.py",
+        "tests/unit/domain/test_native_recon_schema_adapter.py"
+      ],
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "src/trader_domain/exec_publication.py",
+        "tests/unit/domain/test_native_recon_schema_adapter.py"
+      ],
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "name": "imports",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\IMPORTS_ACTUAL_SYSTEM_UNION.py"
+      ],
+      "exit": 0,
+      "log_sha256": "d0b84662975b27362f0044d4b732b089ff366d673f0b3715a67e29b1e5c08dda"
+    }
+  ],
+  "source_sha256": "b0fa628a746370c7f5b27882920b58d65699e6d1de4f20833e18ab372a779b68",
+  "test_sha256": "2dc8787e19cbd42c53badc531a887f55f67365b5c776c4bb2f4f0d66415d3ed5",
+  "prep_correction": "Only nonexistent helper path parent index5->4; original before-target failure preserved. Five completed unchanged source checks reused, not replayed."
+}

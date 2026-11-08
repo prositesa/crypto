@@ -1,0 +1,164 @@
+{
+  "grade": "READONLY_FIVE_FILE_ENTRY_SUPPLIER_REFRESH_NO_NEW_MAPPING",
+  "original_packet_sha256": "a095518cfe90526a069593fc04dbccad86041ff53621dad97f5fb629c49fd0a7",
+  "resolved_heads": {
+    "prepared_d073": "d0732634d820a8a3cdc2f6c9ad759bc5a70d566b",
+    "plans_b471": "b471c2a00b404c6d7385418b983628754253508b",
+    "plans_current": "ac73fd20589b6b3e3befac2cbe05529c331f83e6",
+    "issuer_81f2": "81f2af639f4cf83019fa95097942ddac80c55cd1",
+    "clock_product153": "15327970d9564d8e69f8acd859e09013bfefe690"
+  },
+  "exact_files": [
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "src/trader/sys/service/paper_entry_publication.py",
+    "src/trader/sys/service/paper_plans.py"
+  ],
+  "sha_matrix": {
+    "src/trader/risk/paper_prepared.py": {
+      "prepared_d073": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
+      "plans_b471": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e",
+      "plans_current": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e",
+      "issuer_81f2": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e",
+      "clock_product153": "ABSENT"
+    },
+    "src/trader/risk/native_paper.py": {
+      "prepared_d073": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "plans_b471": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "plans_current": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "issuer_81f2": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+      "clock_product153": "f8b3e40b519cc72f21709ab0ddf0763ee8ecab6936ab8d0ca69ecd68700ec1ef"
+    },
+    "src/trader/store/repos/paper.py": {
+      "prepared_d073": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "plans_b471": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "plans_current": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "issuer_81f2": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+      "clock_product153": "f360d0ac7d0cdf4a94d906b38daa9876352ff6fc52a378a2413f42b7ffa04687"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "prepared_d073": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+      "plans_b471": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+      "plans_current": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+      "issuer_81f2": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+      "clock_product153": "b3f76fe684e4afdbe5fb469959722780d5b15509bc6a3bdf4bdd4e02eaab1863"
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "prepared_d073": "ABSENT",
+      "plans_b471": "ABSENT",
+      "plans_current": "ABSENT",
+      "issuer_81f2": "ABSENT",
+      "clock_product153": "ABSENT"
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "prepared_d073": "ABSENT",
+      "plans_b471": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba",
+      "plans_current": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba",
+      "issuer_81f2": "ABSENT",
+      "clock_product153": "ABSENT"
+    }
+  },
+  "only_differences_since_d073": {
+    "plans_b471": {
+      "src/trader/risk/paper_prepared.py": {
+        "old_sha256": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
+        "new_sha256": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e",
+        "changed_functions": [],
+        "added_functions": [],
+        "removed_functions": [],
+        "changed_class_data": [
+          "_Surface"
+        ],
+        "added_class_data": []
+      },
+      "src/trader/sys/service/paper_runtime.py": {
+        "old_sha256": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+        "new_sha256": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+        "changed_functions": [
+          "NativePaperRuntime.restore_initial_risk"
+        ],
+        "added_functions": [],
+        "removed_functions": [],
+        "changed_class_data": [],
+        "added_class_data": []
+      },
+      "src/trader/sys/service/paper_plans.py": {
+        "old_sha256": null,
+        "new_sha256": "78dc50984e52eaeb7949413a6ac8292ea18f53ad7127a8d657b70afd973783ba",
+        "changed_functions": [],
+        "added_functions": [
+          "NativePaperPlans.__init__",
+          "NativePaperPlans._owned",
+          "NativePaperPlans.inputs",
+          "NativePaperPlans.retain_dispatch",
+          "NativePaperPlans.take_dispatch_origin",
+          "_active",
+          "_build_planned",
+          "_check_owners",
+          "_check_risk",
+          "_current_plan",
+          "_engine",
+          "_held",
+          "_json",
+          "_original",
+          "_prices",
+          "_profile_matches",
+          "_venue_inputs",
+          "_venue_scope"
+        ],
+        "removed_functions": [],
+        "changed_class_data": [],
+        "added_class_data": [
+          "NativePaperPlanUnavailableError",
+          "NativePaperPlans",
+          "_Final",
+          "_Owners",
+          "_Planned",
+          "_Prices",
+          "_State"
+        ]
+      }
+    },
+    "issuer_81f2": {
+      "src/trader/risk/paper_prepared.py": {
+        "old_sha256": "5ed07d0757155dbaa675337438aa682f58ddfbeeaccbbaf0981c613f0545c028",
+        "new_sha256": "c730af4210301063a7ebbb2671fa08b55e3ab2c007ffc2808a82fda5b8664e9e",
+        "changed_functions": [],
+        "added_functions": [],
+        "removed_functions": [],
+        "changed_class_data": [
+          "_Surface"
+        ],
+        "added_class_data": []
+      },
+      "src/trader/sys/service/paper_runtime.py": {
+        "old_sha256": "c9f9249ae412ab4ee56b668af27e9f2650faa77a8021b78eccbaaf0d5930dfbe",
+        "new_sha256": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943",
+        "changed_functions": [
+          "NativePaperRuntime.restore_initial_risk"
+        ],
+        "added_functions": [],
+        "removed_functions": [],
+        "changed_class_data": [],
+        "added_class_data": []
+      }
+    }
+  },
+  "149_live_head": "0d987aebcfcfe2c44f560763fc6d148ca5ad4f1c",
+  "149_restricted_status": "",
+  "paper_ports_declared_by_parent": {
+    "path": "src/trader/store/repos/paper_ports.py",
+    "present_at81f2": false,
+    "sha256": null
+  },
+  "ownership": "Parent explicit E11 owns only financial_source +paper_ports EOF +whole S9test. No source edits by UID in this refresh. Physical path conflict must be dispositioned before new ENTRY code if paper.py is active; distinct paper_ports.py EOF is disjoint.",
+  "existing_debts": [
+    "actual G1/S9/ACTIVE coherent-current positive before plan ctor/input approval credit",
+    "actual sealed PAPER machine/actor +ENTRY FULL/default remains OPEN",
+    "known134 crashprop ordinaryunion needed (R60 actual inheritedOLD ARCH failure, not newfinance regression; no fix/replay here)",
+    "current155 product153 dependency qualification, no later42 transfer tooldclock"
+  ],
+  "no_source_HF_tests_native_edits": true
+}

@@ -1,0 +1,60 @@
+{
+  "grade": "PURE_L0_HOST_CODEC_METADATA_NOT_NATIVE_RUNTIME",
+  "results": [
+    {
+      "selector": "test_fixed_recon_codec_does_not_rebuild_schema_for_same_declaration",
+      "status": "PASS",
+      "elapsed_ns": 311497400
+    },
+    {
+      "selector": "test_prepared_copy_keeps_original_strict_roundtrip_without_schema_construction",
+      "status": "PASS",
+      "elapsed_ns": 978356500
+    },
+    {
+      "selector": "test_each_value_is_encoded_and_existing_preparation_guards_still_refuse",
+      "status": "PASS",
+      "elapsed_ns": 299971900
+    },
+    {
+      "selector": "test_cached_validation_matches_original_fresh_refusals",
+      "status": "PASS",
+      "elapsed_ns": 198173600
+    },
+    {
+      "selector": "test_dependent_model_rebuild_uses_fresh_compiler_without_registration",
+      "status": "PASS",
+      "elapsed_ns": 324903100
+    },
+    {
+      "selector": "test_new_model_schema_hook_refuses_even_when_compiled_model_refs_are_unchanged",
+      "status": "PASS",
+      "elapsed_ns": 191694600
+    },
+    {
+      "selector": "test_dataclass_declaration_changes_use_fresh_compiler_and_restore",
+      "status": "PASS",
+      "elapsed_ns": 238612700
+    },
+    {
+      "selector": "test_unknown_declaration_never_becomes_a_cached_entry",
+      "status": "PASS",
+      "elapsed_ns": 125049100
+    },
+    {
+      "selector": "test_mutated_cached_adapter_is_not_used_for_values",
+      "status": "PASS",
+      "elapsed_ns": 109517600
+    },
+    {
+      "selector": "test_changed_factory_uses_original_fresh_constructor_path",
+      "status": "PASS",
+      "elapsed_ns": 138618600
+    }
+  ],
+  "source_sha256": "b0fa628a746370c7f5b27882920b58d65699e6d1de4f20833e18ab372a779b68",
+  "test_sha256": "2dc8787e19cbd42c53badc531a887f55f67365b5c776c4bb2f4f0d66415d3ed5",
+  "runtime_imports": false,
+  "dependency_entries": 110,
+  "limit": "No Source/Writer/Root/factory/financial/native/B2/phase acceptance or runtime speed claim."
+}

@@ -1,0 +1,65 @@
+{
+  "grade": "PURE_L0_HOST_CODEC_METADATA_NOT_NATIVE_RUNTIME",
+  "results": [
+    {
+      "selector": "test_fixed_recon_codec_does_not_rebuild_schema_for_same_declaration",
+      "status": "PASS",
+      "elapsed_ns": 153851700
+    },
+    {
+      "selector": "test_prepared_copy_keeps_original_strict_roundtrip_without_schema_construction",
+      "status": "PASS",
+      "elapsed_ns": 385690300
+    },
+    {
+      "selector": "test_each_value_is_encoded_and_existing_preparation_guards_still_refuse",
+      "status": "PASS",
+      "elapsed_ns": 96393700
+    },
+    {
+      "selector": "test_cached_validation_matches_original_fresh_refusals",
+      "status": "PASS",
+      "elapsed_ns": 99865100
+    },
+    {
+      "selector": "test_dependent_model_rebuild_uses_fresh_compiler_without_registration",
+      "status": "PASS",
+      "elapsed_ns": 192750300
+    },
+    {
+      "selector": "test_new_model_schema_hook_refuses_even_when_compiled_model_refs_are_unchanged",
+      "status": "PASS",
+      "elapsed_ns": 78507400
+    },
+    {
+      "selector": "test_dataclass_declaration_changes_use_fresh_compiler_and_restore",
+      "status": "PASS",
+      "elapsed_ns": 191084700
+    },
+    {
+      "selector": "test_unknown_declaration_never_becomes_a_cached_entry",
+      "status": "PASS",
+      "elapsed_ns": 83976000
+    },
+    {
+      "selector": "test_mutated_cached_adapter_is_not_used_for_values",
+      "status": "PASS",
+      "elapsed_ns": 72901000
+    },
+    {
+      "selector": "test_changed_factory_uses_original_fresh_constructor_path",
+      "status": "PASS",
+      "elapsed_ns": 73251900
+    },
+    {
+      "selector": "test_metadata_layout_drift_after_last_declaration_forces_fresh_compilation",
+      "status": "PASS",
+      "elapsed_ns": 112764600
+    }
+  ],
+  "source_sha256": "adbe3c94de07540f7bd36ec1fffe3627eeab0a118a306fdfd36c6c918f8a0b12",
+  "test_sha256": "4dc3ecb40e1290e38ece9e2f3eb8b73734e78d5b42d108e243af3b06d09e86d2",
+  "runtime_imports": false,
+  "dependency_entries": 110,
+  "limit": "No Source/Writer/Root/factory/financial/native/B2/phase acceptance or runtime speed claim."
+}

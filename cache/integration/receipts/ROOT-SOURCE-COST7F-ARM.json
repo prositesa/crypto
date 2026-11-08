@@ -1,0 +1,35 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-SOURCE-COST7F-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SOURCE-COST7F-ARM",
+  "--",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_system_trade_fill_close_physical_custody[none]"
+ ],
+ "before": {
+  "utc": "2026-11-08T19:18:31Z",
+  "head": "7f08ec0b009b7b2c4f02d80a7cce7e3b94af3beb",
+  "tree": "227e0069e70158eb13deca57f158e740cdfb823b",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "5b570a26ce5f26293d629492dbc33d8ad084dabe79d123e6550e1677dabb4d3d"
+ },
+ "after": {
+  "utc": "2026-11-08T19:20:48Z",
+  "head": "7f08ec0b009b7b2c4f02d80a7cce7e3b94af3beb",
+  "tree": "227e0069e70158eb13deca57f158e740cdfb823b",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "5b570a26ce5f26293d629492dbc33d8ad084dabe79d123e6550e1677dabb4d3d"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-SOURCE-COST7F-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-SOURCE-COST7F-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

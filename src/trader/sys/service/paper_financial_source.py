@@ -1014,7 +1014,7 @@ def _initial_local_state(venue: PaperVenue, saved: PaperSaved | None) -> None:
         or type(local_state) is not kind
         or local_saved != saved
         or local_state.scope != venue.scope
-        or encoder[0](local_state) != encoder[0](local_saved.transition.state)
+        or encoder[0](local_state) != encoder[0](saved.transition.state)
     ):
         raise NativePaperFinancialUnavailableError(
             "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"

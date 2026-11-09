@@ -1,0 +1,237 @@
+{
+  "status": "READONLY_INTERFACE_REVIEW_SOURCE_ONLY_NO_IMPLEMENTATION_LEASE",
+  "reviewed_contract_sha256": "59b54619841eee73683a2ac0a591249c591875e609972d8aa902cf8ca667481e",
+  "current_UID_source": "9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1",
+  "author_worktree": "FROZEN/UNCHANGED after repair packet",
+  "anchors": {
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+      "nodes": {
+        "PaperVenue.refresh": [
+          685,
+          722
+        ],
+        "PaperVenue._clock": [
+          220,
+          221
+        ],
+        "_economic_lock": [
+          125,
+          134
+        ],
+        "PaperVenue._persist": [
+          563,
+          631
+        ],
+        "PaperVenue._primary_events": [
+          1520,
+          1575
+        ],
+        "PaperVenue.events": [
+          1577,
+          1621
+        ]
+      }
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "17eec90e0d3bff978058445c027465f9cf6b65b2995130a55cd226158d54b799",
+      "nodes": {
+        "NativePaperFinancialSource.latest": [
+          2805,
+          2849
+        ],
+        "NativePaperFinancialSource._economic_contract_price": [
+          1005,
+          1013
+        ],
+        "NativePaperFinancialSource.enroll_economic": [
+          2135,
+          2150
+        ],
+        "NativePaperFinancialSource.prepare_commit": [
+          2894,
+          2947
+        ],
+        "NativePaperFinancialSource.capture": [
+          2270,
+          2288
+        ],
+        "NativePaperFinancialSource.before_full": [
+          2949,
+          2973
+        ],
+        "NativePaperFinancialSource.after_full": [
+          2975,
+          2991
+        ],
+        "NativePaperFinancialSource.finish_commit": [
+          2993,
+          2998
+        ],
+        "NativePaperFinancialSource.economic_predecessor": [
+          1027,
+          1034
+        ],
+        "NativePaperFinancialSource.account_economic_commit": [
+          1056,
+          1091
+        ],
+        "NativePaperFinancialSource.economic_install_clock": [
+          1093,
+          1120
+        ],
+        "NativePaperFinancialSource.economic_installed": [
+          1122,
+          1147
+        ],
+        "NativePaperFinancialSource.check_economic_retirement": [
+          1046,
+          1054
+        ],
+        "NativePaperFinancialSource.quiesce_economic": [
+          3255,
+          3268
+        ],
+        "_economic_actor": [
+          3759,
+          3804
+        ],
+        "_economic_issued": [
+          3934,
+          3964
+        ]
+      }
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "cd2a17051ff979542ebb96b75880222038fa1dfc8b219ebbb175a0c3c2c55bb3",
+      "nodes": {
+        "PaperRepository.commit": [
+          3026,
+          3149
+        ],
+        "PaperRepository.verify_economic_commit": [
+          2935,
+          3024
+        ]
+      }
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "e2d3cb6c735286f96060d6621990da822e80e8398e387cf9182bdae2b00c04ad",
+      "nodes": {
+        "NativePaperRiskRepository._account_economic_physical": [
+          3101,
+          3222
+        ]
+      }
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+      "nodes": {
+        "NativePaperRuntime._retire": [
+          712,
+          735
+        ],
+        "NativePaperRuntime.close": [
+          737,
+          743
+        ]
+      }
+    }
+  },
+  "disposition": "V2 original refresh/clock/physical-flow reuse sound in direction. Narrow clock AND retained-lock cofactors are required; event delivery/effects are a separate leaf. Existing G/P identity repair9f is prerequisite, not a new MARKET algorithm.",
+  "preferred_minimum_public_API": {
+    "source": "async NativePaperFinancialSource.refresh_market(runtime: NativePaperRuntime, *, deadline_ns: int) -> PaperSaved",
+    "return": "EXACT actual original Saved after real MARKET FULL/account/install/barrier. Saved/events remain DATA, no caller receipt/grant/done flag. No new NativePaperMarketCommit wrapper needed for first leaf.",
+    "runtime": "A Runtime convenience wrapper is OPTIONAL. Prefer Source entry first, because Source already owns retained economic Task census/quiesce. Do not expose Runtime wrapper until its Source-task retirement/physical-accounting lifetime is explicitly joined.",
+    "records": "NO new records send/claim/TX1/TX2/O2/observed method required for one refresh. Use existing completed Source.economic actual actor/venue/prices only for identity/current installed machine. Never call _task or fake an Engine caller lease."
+  },
+  "concrete_context": {
+    "kind": "NEW private exact _MarketOperation, not old _EconomicOperation with record/token/setting=None aliases",
+    "captures": [
+      "actual Source/runtime/Store/backend/Actor+Engine identity from existing genuine bind_entry",
+      "actual caller Task before any await and actual retained Source Task before effect",
+      "actual before Root +G0 +installed complete machine(P0,G0) +actual sameWriter source/history/latestSaved member refs",
+      "actual config owner/epoch/settings/profile/Clock/current bound price source",
+      "one original FundingCut and PaperOperationClock(cut.utc_ns,cut.mono_ns)",
+      "once effective caller/report bound, original actual admission+Venue lock resources, original phase physical/install/reaped/revoked state"
+    ],
+    "issuance": "Closed Source-only exact-type constructor/weak-origin membership and canonical defining metadata BEFORE fields/hash/getters. Extend actual existing Source operation/issued census with concrete variant branches, no generic register(type,callbacks), callback protocol, ready flag or fake record."
+  },
+  "clock_cofactor": {
+    "venue_node": "PaperVenue._clock ONLY: ask canonical original Source.market_operation_clock(venue)->PaperOperationClock|None; None follows literal original market.capture_clock().",
+    "source_node": "NEW market_operation_clock validates exact active issued MARKET SourceTask/venue/currentness and returns ONLY its once actual FundingCut-derived frozen Clock. No old P4/entry window grant.",
+    "why": "refresh calls _clock directly; independent market.capture_clock and Funding.capture sample distinct UTC. Existing financial input requires exact transition.utc_ns==captured funding cut UTC.",
+    "preserved": "No host clock/advance/new timestamp on price or history, no new horizon, same actual owned corrected Clock/Funding observations and existing age/future/regression/quality guards."
+  },
+  "lock_cofactor": {
+    "venue_node": "PaperVenue.refresh ONLY lock expression: existing _economic_lock(self) borrows actual retained native lock; legacy branch still original asyncio Lock acquire/release. Original refresh body/matching/_prepare/advance/MARKET ID/inputdigest/events/math unchanged.",
+    "source_nodes": "Concrete MARKET branch of existing check_economic_lock; Source holds actual admission+Venue lock in existing AsyncExitStack before retained Task, releases ONLY after original sameWriter barrier/physical return/account/install.",
+    "why": "Preholding Venue lock then calling unchanged refresh deadlocks. Letting unchanged refresh own/release lock can unwind on owner.run observation timeout before queued Writer physically reaps. No wrapper lock, reacquire gap, second pool or double release."
+  },
+  "source_hook_inventory": [
+    {
+      "nodes": [
+        "NEW refresh_market",
+        "NEW _market_operation_current/_market_worker_current/_market_issued",
+        "NEW _run_market"
+      ],
+      "purpose": "One non-send retained operation, actual active owner/lifetime/current Root/machine/history/cut/config checks, cancellation revocation before effect, physical truth/account/install/reap after FULL."
+    },
+    {
+      "nodes": [
+        "latest",
+        "_economic_contract_price"
+      ],
+      "purpose": "Exact new MARKET-context branches before old bootstrap/economic/settings branches. Original once actual Store worker latest read and real NativePaperContractPrices per-use source/Clock provenance; no bootstrap Task or PRIMARY alias."
+    },
+    {
+      "nodes": [
+        "enroll_economic",
+        "economic_commit_operation",
+        "prepare_commit",
+        "capture",
+        "before_full",
+        "after_full",
+        "finish_commit"
+      ],
+      "purpose": "Exact Source-issued MARKET transition path with original before-state digest/revision/scope and captured UTC; old PRIMARY/SETTING/GENESIS branches literal. NEW _prepare_market_commit reuses actual prior financial inputs, complete current H1 ledger and original Funding, without _economic_known/old approval, new intent or new H1."
+    },
+    {
+      "nodes": [
+        "economic_predecessor",
+        "check_economic_operation",
+        "account_economic_commit",
+        "economic_install_clock",
+        "economic_installed",
+        "check_economic_retirement"
+      ],
+      "purpose": "Concrete private MARKET variant may supply common actual Root/G0/backend/machine/phase physical metadata. Preserve exact actual existing Store FULL registry/8tuple, new-root identity, install and original barrier. No field absence/operation string as grant."
+    },
+    {
+      "nodes": [
+        "quiesce_economic",
+        "close"
+      ],
+      "purpose": "Existing actual Task/debt census must include new concrete MARKET variant, retain on failure and revoke preeffect on close. No false successful physical retirement."
+    }
+  ],
+  "financial_input_rule": "Reuse exact verified prior inputs.intents, flows, day_openings and registered_authorities; use actual current read_source risk ledger and original captured Funding forecasts. Reuse the existing legitimate policy pool-price construction (USD unit observation where policy defines it); no mark proxy/new economic prices/fees/PnL/old budget refill or P4 evaluation. Original propose/_commit_pending/publish_economic_pending reducers and dedupe IDs unchanged.",
+  "no_necessary_Store_Risk_records_edits_expected": "After9f G/P repair, existing _NativeEconomicFull.operation is opaque object and original Store commit Source callbacks +actual receipt registries/Source-account/Risk-account already expose all common physical fields. Qualify concrete Source variant routing first; do not add MARKET to an operation string allowlist or touch SQL/reducers just to get past old Source exact type.",
+  "delivery_boundary": "Do NOT invoke a119 _complete_primary_observed by pretending MARKET is old PRIMARY operation. First leaf returns actual stored scheduled events only; no STREAM, cursor ACK, E2/H1 completion or effect completion. A later exact MARKET reception variant can reuse real native cursor/batches/original events flow, with complete event coverage before ACK.",
+  "lifetime_boundary": "Existing Source economic Tasks are separately retained from Runtime._job. First leaf must reuse Source.quiesce_economic and an owner must drain it before Runtime/prices/admission teardown. An optional Runtime public wrapper requires an explicit same-actual Source Task census/retirement join or precise supervisor sequencing; do not claim Runtime.physical_reaped covers these Tasks merely because _job is empty. No new queue/pool proposed.",
+  "meaningful_controls": [
+    "Actual original approved PRIMARY accepted with positive measured latency: assert saved Core ready_ns>captured entryUTC, Venue status NEW /original E2 ACKED. Later real owned cut ONE original refresh matures/matches using true native book/mark/raw price and emits actual MARKET FULL/fill IDs/fee-PnL/cash conservation; no second dispatch or approval.",
+    "Repeated original refresh on same book cannot replenish original consumed budget/rebook old fill/fee IDs; no artificial clock.advance/forcedzeroRTT/restamped prints.",
+    "Actual queued-before-FULL observer timeout/cancel keeps genuine original lock/admission until actual sameWriter barrier and worker return; no effect when revoked before effect.",
+    "Actual postFULL observer loss retains account/install/real Saved despite expiration, and Source census/lock remains held until physical reap.",
+    "Copied/unissued/foreign/retired context/currentness/Task/Writer/Code/getter donors refuse before callback; old branches unchanged.",
+    "Current allscope/native machine +full ENTRY/Core projection lineage; unknown ALGO/unjoined active rows held, never filtered out or fake empty. SameSQLite/newSource generalized price/actor rebinding remains separate OPEN cofactor."
+  ],
+  "explicit_debt": [
+    "MARKET interface only, no code/native/currentPG",
+    "scalar MARKET reception/VERIFY/PROTECT_FILL receivers",
+    "nonempty operating S9/module501/hook integration",
+    "generalized reopened graph price/actor binding",
+    "production keyless PAPER factory/default flow"
+  ]
+}

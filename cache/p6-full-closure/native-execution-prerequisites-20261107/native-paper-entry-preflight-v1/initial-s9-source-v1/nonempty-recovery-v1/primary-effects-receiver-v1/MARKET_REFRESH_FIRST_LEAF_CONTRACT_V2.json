@@ -1,0 +1,113 @@
+{
+  "status": "READONLY_NATIVE_MARKET_REFRESH_SOURCE_CONTRACT_NOT_IMPLEMENTED",
+  "source": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+  "inputs": {
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+    "src/trader/adapters/paper/state.py": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+    "src/trader/adapters/paper/market.py": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "src/trader/adapters/paper/wire.py": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360",
+    "src/trader_domain/venue_core.py": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+    "src/trader/sys/service/paper_financial_source.py": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+    "src/trader/sys/service/paper_runtime.py": "7befca474d69f3bf784b413bc318a180578bab828f302b017cb608779fe155cf"
+  },
+  "corrects_prior_receiver244": "Original public PaperVenue.refresh685 exists and executes MARKET. Prior method-name search omitted refresh; any suggestion no original matching mechanism exists is withdrawn. Original source observation/verification read still does not fill. No native failure was attributed to this preflight.",
+  "time_proof": [
+    {
+      "anchor": "state.py17-29 PaperOperationClock",
+      "fact": "Stores utc_ns/mono_ns and returns same constants on each call; not dynamic wall-clock."
+    },
+    {
+      "anchor": "market.py36-41 capture_clock",
+      "fact": "One actual owned corrected UTC and native monotonic observation captured; unavailable correction refuses, no fallback."
+    },
+    {
+      "anchor": "venue.py242-251 _restore ->state.restore_engine76-118",
+      "fact": "Original restored Core gets that exact operation Clock and original prior state/profile; permitted measured latency is only changing profile fact."
+    },
+    {
+      "anchor": "venue_core.py545-548 _now;665-690 accept;1238-1252 advance",
+      "fact": "accept ready_ns=captured now+profile latency and immediate advance sees same captured UTC. With strictly positive original measured planRTT, newly accepted row is not yet ready. Zero measured RTT conditional remains original behavior, no claim actual run RTT measured here."
+    },
+    {
+      "anchor": "venue.py950-968 _response",
+      "fact": "Actual waiter uses captured mono+rtt but returns committed original reply; does not take new Core time/advance/persist."
+    },
+    {
+      "anchor": "venue.py685-722 refresh;633-654 _prepare;state.py121-126 apply_observation;Core.observe1254/observe_mark1546",
+      "fact": "Takes NEW actual captured clock, restores existing Core, applies real new_book or mark-only frame, advances, commits original MARKET Saved/financial FULL/events. Original algorithms complete and should be invoked unchanged."
+    }
+  ],
+  "caller_qualification": {
+    "method": "Exact fixed9a git grep whole src refresh name and .refresh attributes, followed receiver classification; static references/closed method declarations are not driver calls. Logs retained. Test calls examined as legacy helpers only, not authority.",
+    "actual_product_callers": "No PaperVenue.refresh call, bound PaperVenue.refresh callback, or literal dynamic refresh operation exposed by actual product code. Other matches are Brain identity, public clock/listing/book refresh and _FUNDING[refresh]. Whole-src added matches are SafeBox sender-pool refresh and Guard backstop position refresh, not PaperVenue; all logs inspected.",
+    "legacy_test_drivers": "tests/unit/paper/test_venue/test_wire/test_restart/test_financial_root/test_financial_restart/test_durable_before_reply/test_delta_storage call r.venue.refresh explicitly with original legacy fixture/clock/store. They show original mechanism, not actual NativePaperFinancialSource lifetime/permission/runtime driver.",
+    "native_fact_stronger_than_absence": "Even an external caller cannot use an existing qualified native MARKET path: Source.latest fallback->_venue->_task requires original bootstrap Task; active economic clock/transition proof only PRIMARY SUBMIT_ORDER or SETTING LEVERAGE. enroll_economic1347 strictly rejects MARKET. No current native Source variant can account/install this original MARKET FULL.",
+    "limits": "This is source qualification of repository product references and current native closed contexts; unknown external caller is not claimed impossible, but it has no original issued MARKET context in fixed source."
+  },
+  "exact_missing_seams": [
+    {
+      "anchor": "Source.latest2016-2060 /_venue2678 /_task2665",
+      "missing": "Fresh actual Source-owned non-entry MARKET operation/lifetime can read current complete Saved after bootstrap, without borrowing bootstrap/PRIMARY/SETTING Task."
+    },
+    {
+      "anchor": "Source._economic_contract_price851-859;bind_entry672-734",
+      "missing": "Native contract price wrapper requires actual current economic operation; binding currently joins actual entry plans/actor/prices. MARKET/recovery needs actual alreadyconstructed price/Clock owners and scoped read context, not fake plans/entry or old P4 permission."
+    },
+    {
+      "anchor": "Source.capture_economic_clock778-796 +Venue._clock220/_local_clock751",
+      "missing": "Original refresh calls _clock directly, not _local_clock/setting capturedClock. Exact original funding capture chooses own corrected UTC/MONO; original financial inputs require exact UTC equality. Need narrow source-issued MARKET clock seam, not restamping cut/history or second clock."
+    },
+    {
+      "anchor": "Source.enroll_economic1347;capture1481;economic_install_clock939",
+      "missing": "Distinct exact issued MARKET transition/input/physical installation path using same native Store original economic publisher; cannot append MARKET to original entry/setting allowlist or invent dispatch."
+    },
+    {
+      "anchor": "Venue.events1503-1536",
+      "missing": "Original produces actual stored at-least-once events, but synchronous cursor/batches reads and no actual native Source/actor delivery/reconcile context. Original Saved.transition.events can be returned as stored DATA first; do not ACK cursor or effects without real downstream receiver FULL."
+    }
+  ],
+  "recommended_first_leaf": {
+    "goal": "ONE authenticated invocation of ORIGINAL PaperVenue.refresh over complete existing approved native machine; original MARKET FULL +stored actual events, no new order/send/SystemDispatch. Earlier than VERIFY/fill/protect receivers.",
+    "public_entry_proposal": "NativePaperRuntime.refresh_market(*,deadline_ns:int) -> actual Source-issued NativePaperMarketCommit; Source.refresh_market(runtime,*,deadline_ns) performs one operation only. No background cadence chosen here.",
+    "new_disjoint_module_option": "src/trader/sys/service/paper_market_refresh.py +whole tests/unit/service/test_native_paper_market_refresh.py; orchestration only after precise Root lease, existing UID hooks/algorithm nodes owned UID.",
+    "authority_basis": [
+      "Actual Source/runtime/Store/Core-config/Clock/closed actor+venue census, exact installed machine and verified paired saved/financial/root/economic history read on SAME Writer; current original native runtime lifecycle/deadline.",
+      "Every stored active Core order/Algo must join original authenticated dispatch/ENTRY canonical full request and exact Source-produced envelopeNone localCore DATA projection (all other fields identical). No caller supplied order, old weak proof or reconstructed current P4.",
+      "Do not require or refresh old entry approval for accepted-order matching; old P4/wire is persisted ancestry DATA, not permission for a new entry. Source controls a distinct non-send actual MARKET operation, no token/record/LocalAction fake.",
+      "Fresh actual owned source/funding/price/market observations and one corrected clock cut for operation. Preserve original currentness/age/book/quality/contract-price guards; if root/selection changes, refuse, never rebase or quiet internal jobs."
+    ],
+    "flow": [
+      "Capture/verify actual sameWriter complete prior Saved/machine/fullwire/CoreDATA lineage under original currentness/actor locks; no missing history -> GENESIS.",
+      "Create completed private source-owned MARKET operation in existing lifetime/custody mechanism (not caller flags); retain actual Task +original pending job/Future/Writer provenance.",
+      "Select one actual Source FundingCut UTC/MONO from genuine owned Clock. Named cofactor needed: Venue._clock consults only exact active Source-issued MARKET clock, otherwise original return self.market.capture_clock(). Original refresh/Domain math unchanged. Alternative exact original clock-to-input seam must be source-qualified first; no synthetic host advance.",
+      "Allow actual native price/read/financial input capture for this MARKET operation only. Reuse actual persisted original intents/H1/economic terms and current Ledger; no new approval/evaluation/portfolio allocation.",
+      "Invoke actual defining ORIGINAL refresh exactly once; it acquires own Venue lock, performs _prepare/apply_observation/advance and constructs original MARKET ID/inputdigest/context. No copied matching algorithm or injected frame.",
+      "Source admits only exact registered transition with operation MARKET, correct previous Saved revision/full before-state digest, same actual captured time/owners/context; same PAPER original economic FULL/account/install/reap, actual new financial+risk paired publication.",
+      "Return actual Saved and actual stored events/physical receipt. Caller may inspect original data; event delivery/observed/effect completion remain pending until actual receiver. Original no-new-book budget and fee/fill/funding IDs enforce no replay."
+    ],
+    "UID_hook_nodes": [
+      "Source NEW refresh_market/_market_operation_current/market_operation_clock; exact branch in latest/price/capture/enroll_economic/install-clock for distinct issued MARKET only",
+      "Venue._clock narrow active-MARKET originalSource clock getter cofactor (original refresh/_prepare/_response/Core unchanged)",
+      "Source/Risk/Store actual original economic publication checks admit exact source-issued MARKET/no-dispatch variant and physical return/retire; preserve original PRIMARY/SETTING branches",
+      "Runtime NEW one-call refresh_market plus finite defining original entry; no self-start/pool/guessed scheduler"
+    ],
+    "must_keep_open": [
+      "VERIFY_ORDER reader/result acknowledgment",
+      "Actual event delivery/cursor receiver",
+      "PROTECT_FILL native trade/checkpoint and protected SYSTEM operations",
+      "Nonempty operating S9 and sameSQLite restart acceptance; module501/11 unchanged"
+    ],
+    "first_scope": "One post-entry original refresh on same actual bound Runtime/Source/actor/prices after genuine approved PRIMARY was sent/committed. Existing entry binding is owner/price metadata only; do not require old approval still valid or issue a new one. A generalized pre-S9 reopen MARKET price binding is a separate explicit OPEN cofactor, not silently claimed by this first leaf.",
+    "scope_minimization": "Reuse genuine existing prices/Hub/Clock binding from Source.economic, with new exact MARKET context branch for price access. Do not invent fake plan/entry binding merely to call refresh. Older-source no current economic context remains refusal."
+  },
+  "meaningful_first_controls": [
+    "Genuine original PRIMARY TX1/TX2/economic/scalar state; assert actual positive recorded RTT and original initial NEW when conditional holds; after original wait/new owned cut ONE real refresh produces matching state/fill/events and exact financial FULL, no second dispatch/send/approval. No artificial clock.advance/synthetic fill.",
+    "Observe original refresh call once without replacement; original fee/PnL/fill IDs/cash conservation/market budget original data. Repeated later real operation never rebooks old fill/fee or replenishes same book.",
+    "Copied/unissued/foreign/retired MARKET lease, Task/Writer/context/type/Code/property donation reject before getters; healthy original invocation continues.",
+    "Actual suffix/market/currentness/clock missing/stale before FULL holds and preserves original exception; no time/budget/source guard relaxation.",
+    "Post-FULL observer cancellation retains actual accounting/install/strong job/reap and actual Stored events, no fake rollback or event/effect ack.",
+    "SameSQLite new graph joins original fullwire/CoreDATA/current physical history; no old proof/grant reused, no GENESIS/reset."
+  ],
+  "ownership": "Read-only; no code edit until exact Root lease. Proposals supersede receiver-first sequence; code501/module11/bridge ABI frozen.",
+  "revision": "V2: inspected all50 refresh-word and34 refresh-attribute matches across ALL src, including SafeBox non-PAPER refresh; first leaf uses already genuine post-entry actor/price binding, not new early startup composition."
+}

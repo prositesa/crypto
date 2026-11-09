@@ -1,0 +1,33 @@
+{
+  "status": "REPAIR_UNION_SOURCE_ONLY",
+  "repair": "9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1",
+  "base_union": "31693555dce7e73b8dc65c13d5ae57b30710cb94",
+  "whole4_module_inverse": {
+    "src/trader/store/repos/paper.py": {
+      "whole_module_AST_inverse": true,
+      "only_node": "PaperRepository.verify_economic_commit",
+      "supplier_blob_exact": true
+    },
+    "src/trader/risk/native_paper.py": {
+      "whole_module_AST_inverse": true,
+      "only_node": "NativePaperRiskRepository._account_economic_physical",
+      "supplier_blob_exact": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "whole_module_AST_inverse": true,
+      "only_node": "NativePaperFinancialSource.primary_order_data",
+      "supplier_blob_exact": true
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "whole_module_AST_inverse": true,
+      "only_node": "PaperRiskRepository.check_primary_core_projection",
+      "supplier_blob_exact": true
+    }
+  },
+  "non_HF_expected_ordinary_union_tree_exact": true,
+  "guard35_new8_pin2_full61_and_package_inputs_preserved": true,
+  "source_semantic_delta_outside_suppliers": 0,
+  "old554_23inverse531exact": "prior proof reused; these4 modules inverse exactly to its a119 inputs",
+  "new12_native": "ALLUNRUN",
+  "PG_native": "HELD Root actual H3"
+}

@@ -1,0 +1,71 @@
+{
+ "machine": "aarch64",
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0
+  },
+  "venv": {
+   "exit": 0
+  },
+  "tree-A": {
+   "exit": 0
+  },
+  "install-A": {
+   "exit": 0
+  },
+  "pytest-A": {
+   "exit": 1,
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "passed": 3
+    },
+    "failures": [
+     {
+      "id": "t.py::x",
+      "kind": "failed",
+      "lines": [
+       "E x"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ },
+ "router": {
+  "run": "/data/test-runs/L1-20261029T101500Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.3",
+  "removed": true
+ },
+ "label": "L1",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "A",
+  "args": [
+   "tests/x.py"
+  ],
+  "floor": 1
+ },
+ "pack": {
+  "files": 2,
+  "directories": 1,
+  "skipped": 0,
+  "refused": {
+   "secret directory": 1,
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: t.py::x"
+ ]
+}

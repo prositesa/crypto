@@ -1,0 +1,126 @@
+{
+ "format": "claude.si9-cofactor-impl-review.v1",
+ "base": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+ "implementation_commit": "87a3fb34c846840e43e6cf05cf1e53397afcd7f4",
+ "port_fix_merge": "fa106bced (ordinary merge of 8768c2ca34ae0a523248902c43343dc42617b263)",
+ "review_notes_commit": "8e96edfe40701ad4d4504073d46d5d563a830023",
+ "implementation": {
+  "commit": "87a3fb34c846840e43e6cf05cf1e53397afcd7f4 (\"SI9 adv12 cofactor: uncapped absence before the drop, measured capped words, child unwind\"). Parent: dfdd0edb4. It is a local commit on a DETACHED HEAD in this session's own worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd. Branch claude/p6-si9-init in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f is still at dfdd0edb4 and unchanged. Nothing was pushed. Both worktrees are clean.",
+  "files": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd/tests/unit/deploy/test_si9_native_controls.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd/scripts/linux_si9_root_control.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd/scripts/linux_gate.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd/tests/unit/scaffold/test_linux_si9_root_control.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd/tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "pins": "ADV12_ORACLE_NAMES: 25 -> 29 names. Added _adv12_failed, _adv12_mounts, _adv12_parent and _adv12_unwind.\nADV12_ORACLE_AST_SHA256: ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f -> 130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf. Computed with the scaffold's _ast_digest method on host Python 3.14.6. The same method reproduces the old pin on the base file.\nADV12_NATIVE_ASSERTIONS: 51 -> 53. One assert is new in _adv12_parent and one is the uncapped absence assert. No assert was removed.\nNew constants: ADV12_LAYOUT_FORMAT = \"linux-gate.role-adv12-layout.v1\" and ADV12_PRODUCTION = (\"/data/sb\", \"/data/si\", \"/data/si-out\").\nlinux_gate.py root_role_findings now expects oracle_ast_sha256 = 130f619d..., oracle_assertions = 53, the new C-SB-ADV12-2 and C-WS-ADV12-5 literals, and literal_data_uncapped_after_oracle = [\"ABSENT\", \"ABSENT\", \"ABSENT\"]. AST comparison shows root_role_findings is the only top-level node of linux_gate.py that changed, so the retirement program is byte-identical.\nCanonical receipt size, measured from the oracle's own literals: 3872 bytes with root_initial_dac_caps PRESENT and 3871 with ABSENT. It was 3549 / 3548 at base, the cap is 4096, so 224 bytes remain. The F_GETPIPE_SZ >= ADV12_RECEIPT_LIMIT check is unchanged.\nNo literal whole-file sha256 pin of any of the 5 changed files exists in the repository.",
+  "local_checks": "ruff check: all 5 files pass. ruff format --check: 5 files already formatted. mypy --strict on the 5 changed files: no issues. lint-imports: 32 contracts kept, 0 broken.\n\nHost pytest (C:/Python314 -I, venv site-packages added, --basetemp under C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/pt-tmp/cofactor), compared with a git-archive export of dfdd0edb4 in the session scratchpad:\n(a) The 3 changed test files: new 64 failed / 369 passed, base 66 failed / 323 passed.\n(b) The pregate affected set without tests/safebox/gate/test_si5c_system.py, which imports the Linux-only module resource and fails collection on Windows on both sides: new 231 failed / 1915 passed / 3 skipped, base 233 failed / 1869 passed / 3 skipped.\nIn both comparisons the only new-only failure is the new test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout. It fails on Windows with AttributeError os.O_DIRECTORY, the same Linux-only limitation as its existing sibling test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one, which also fails at base.\nBase-only failures: 3 git-dependent router tests (\"installed-role Git input unavailable\"). They fail only because the exported base has no .git, and they pass on the new tree.\nAll other new tests pass on the host: 29 oracle DATA tests in test_si9_native_controls.py, 8 harness tests in test_linux_si9_root_control.py, and the 37 parametrized rows of test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b.\nNot run: the Docker x86 focused leg, the router and any native run. No native result is claimed.",
+  "pregate": "Command: GIT_OPTIONAL_LOCKS=0 C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd --base dfdd0edb4 (exit 0).\nHeader: \"base dfdd0edb4 merge-base dfdd0edb4, HEAD 87a3fb34c, 5 changed files (5 .py)\".\nVerdict: \"PREGATE GREEN (static)\".\nPREGATE-AFFECTED (10 paths): tests/architecture, tests/safebox/gate/test_si5c_system.py, tests/unit/deploy/test_si9_native_controls.py, tests/unit/scaffold/test_linux_gate.py, tests/unit/scaffold/test_linux_gate_retire.py, tests/unit/scaffold/test_linux_gate_retire_program.py, tests/unit/scaffold/test_linux_gate_router.py, tests/unit/scaffold/test_linux_gate_serial.py, tests/unit/scaffold/test_linux_si9_root_control.py, tests/unit/scaffold/test_root_namespace_view.py.\nThe focused leg it prints (run_with_receipt.py --leg A from a dedicated detached worktree of 87a3fb34c) has NOT been run, because Docker was out of scope for this step.",
+  "deviations": [
+   "Worktree: the harness refused every edit in project-status-remaining-dd262f ('This session is running in an isolated git worktree at c85-si9-dfdd ... Do not write to other worktrees' files'). The work and commit are therefore in this session's own worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-dfdd, which was at the identical clean head dfdd0edb4 with byte-identical target files (detached HEAD). Branch claude/p6-si9-init was not moved. Its owner can fast-forward it with `git -C <project-status-remaining-dd262f> merge --ff-only 87a3fb34c`.",
+   "_adv12_failed takes the oracle source path from `_adv12_failed.__code__.co_filename` instead of rebuilding `str(ROOT / 'tests/unit/deploy/test_si9_native_controls.py')`. Under the harness's compile(module, str(work / ADV12_SOURCE)) the two strings are identical; the code-object form also works under pytest, so it can be tested.",
+   "The except handler nests the calls: _adv12_failed runs, then _adv12_unwind in a finally, then the UNWIND step line in a finally, then a bare raise. The unwind therefore still runs if writing the diagnostic line fails. In the proposal the unwind would be skipped in that case. Behaviour is otherwise the same.",
+   "Rows are recorded as early as possible, per Root Q4 ('record rows as soon as known'). /data/si is recorded right after its own mkdir, not after the /data/si-out mkdir. The bench stats and plan rows are taken before the two public identity reads, mirroring the proposal's sbgk move. Only stat calls move ahead of reads, and reads do not change the compared mtime/ctime, so the recorded identities are the same.",
+   "The ROOT_UNCAPPED step line also prints os.getgroups(). This is evidence only and not pinned. It is the other input of the cofactor derivation, and Root Q2 names groups. The proposal printed only literals, data_parent [word, uid, gid, mode] and mount_census.",
+   "The harness writes the layout record through a small helper, _adv12_layout_record(layout). It is built from layout.identity, refuses an uncreated layout, and adds require((made.st_dev, made.st_ino) == layout.identity) before the record is written. Content matches the proposal: canonical {format, dev, ino}, 0444, written before the child.",
+   "No ACL-xattr presence word was added. The proposal's exact code has none: it relies on the cofactor-versus-EACCES literal mismatch to expose an LSM or ACL cause. The /data ACL metadata Root authorized in Q2 belongs to the governed phase-1 census in linux_gate, which was kept byte-identical here.",
+   "Extra DATA tests beyond the proposal: _adv12_unwind order and retention, _adv12_failed boundedness and innermost-frame line, the _adv12_parent owner/group/other order, _adv12_mounts REFUSED vs UNMOUNTED plus whole-table read and propagation of unknown errors, static ordering of preconditions before the drop and of the except handler, harness errno words (EACCES never ABSENT), the layout record, and the static run_installed_role order (birth record < child < uncapped check < require < layout retire). The router refusal rows were extended to the old list shape, mount_table TRADER_TEST_ACTUAL or CHANGED, REFUSED census words, a missing data_parent, an EACCES uncapped word and literal_data_uncapped_after_oracle variants."
+  ],
+  "open_items": [
+   "Move claude/p6-si9-init to 87a3fb34c (ff-only) in the owning worktree; this step could not write there.",
+   "x86 focused leg on the 10 PREGATE-AFFECTED paths from a dedicated detached worktree of 87a3fb34c with a receipt (lesson 73/74). The new layout-record test and the existing Linux-only tests run only there.",
+   "The capped literals ('EACCES' x2 per path, data_parent 'DENIED') and the census words ('UNMOUNTED') follow the proposal and Root Q1. Only the /data/sb EACCES was measured natively. DENIED, the /data/si and /data/si-out EACCES, the census words and mount_table UNCHANGED are first measured by the next governed run. A contradicting answer stays RED and is not tuned afterwards (Root Q2).",
+   "The new head invalidates the d856 packet and producer binding. Per Root Q10, Root prepares a fresh source-bound 7-artifact packet from the final frozen source before any governed installed run.",
+   "trader-test stays blocked by the retained d856 marker and layout until the governed router-role-retire disposition: phase-1 census, Root's explicit census-sha ACK, then phase 2. Nothing here changes that.",
+   "The receipt has 224 bytes of headroom, so further observation fields are tightly bounded.",
+   "HANDOFF (Now, board row, summary) was not updated, per this step's scope. The owner records commit 87a3fb34c, the pregate line and the next step.",
+   "Pre-try failures (the uncapped assert, _adv12_drop_dac, the LAYOUT open) print no FAILED line. ROOT_UNCAPPED is printed before its assert, and there is nothing recorded to unwind at that point."
+  ]
+ },
+ "review": {
+  "verdict": "PASS",
+  "findings": [
+   {
+    "severity": "note",
+    "file": "scripts/linux_si9_root_control.py",
+    "claim": "The pins match the committed oracle exactly: 29 names, AST sha256 130f619d...64bf and 53 assertions.",
+    "evidence": "I recomputed the digest the way _adv12_oracle (lines 1426-1442) does: FunctionDef nodes in ADV12_ORACLE_NAMES, then ast.Module, then ast.dump(include_attributes=False), then sha256. On new_test_si9_native_controls.py it gives 130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf with 53 Assert nodes. The two new asserts are _adv12_parent (1) and _root_adv12_controls (16 -> 17); none were removed. The old file with the old pins gives ca00ad8d.../51. linux_gate.py:6615-6616 has the same digest and 53. Every top-level _adv12_* function is pinned and none is extra. A symtable free-name check against ADV12_NAMESPACE, the builtins and the pinned names found nothing unresolved. No stale sha256 pin of any changed file is left in the tree."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "Only FileNotFoundError is ever read as ABSENT. Each capped /data observation after the drop has an uncapped counterpart from before the drop. _adv12_drop_dac and _adv12_absent are byte-identical to the parent.",
+    "evidence": "An AST diff of old vs new changes only _adv12_sbgk, _adv12_bench, _root_adv12_controls and one DATA test; _adv12_drop_dac, _adv12_absent and _adv12_retire are unchanged. The uncapped words and the cofactor (lines 820-822) and the uncapped assert (line 834) all come before the drop at line 835. The capped observations at lines 914/927 (/data/sb) and 1050/1070/1074 (/data/si, /data/si-out) are paired with uncapped[0..2]. The capped mount census and table at lines 917/1064 are paired with the pre-drop mounts at line 822. The harness function _adv12_production_words (linux_si9_root_control.py:1504-1516) maps only FileNotFoundError to ABSENT; EACCES, ENOTDIR and errno 0 keep their own words, and run_installed_role requires ABSENT x3 at line 1782."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "REFUSED is not folded into UNMOUNTED, and mount_table is now a real byte comparison instead of a constant.",
+    "evidence": "_adv12_mounts (lines 171-188) turns OSError or kernel.SupervisorError into REFUSED; any other error propagates. kernel.sbox_mount_observation and workshop_mount_observation exist and return bool (supervisor.py:4161, 4197). mount_table compares the /proc/self/mountinfo bytes read before the drop with those read after the serve or workshop runs (lines 935 and 1077). _prepare_role does not mount anything, so the comparison is not perturbed by the IMAGE CLI."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "The unwind removes only recorded rows, through the held parent fds and the unchanged identity guards. It reads no key byte and pops a row only after its retirement returned.",
+    "evidence": "_adv12_unwind (lines 564-568) calls the unchanged _adv12_retire, which does a no-follow stat compare (all 9 fields for files, [:5] for directories), then unlink or rmdir, then fsync; rmdir refuses non-empty directories. The newest-first order is the same as the old reversed(plan) order. In C-WS-ADV12-3 (lines 783-785) each row is removed only after it was retired. Rows are recorded before the first _adv12_bytes read (lines 607-619 and 697-712). Moving the stats earlier does not change their values, because only reads, stats and listdirs happen in between. The except handler (lines 1111-1121) runs before the finally that closes the held fds. Unrecorded entries left after a partial mkdir or owner step make the parent rmdir fail with ENOTEMPTY, so they are retained."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "The canonical receipt is 3872 bytes, under the 4096 cap. The pinned DENIED cofactor matches the /data metadata measured in the phase-1 census.",
+    "evidence": "I serialized the seven observations[...] == literals exactly like the receipt (sort_keys, compact): 3872 bytes with PRESENT and 3871 with ABSENT; the old file gave 3549. The receipt is written only after every literal assert, so it equals these bytes. The census retire-census.json measured /data as uid 1000, gid 1000, mode 0o750, both ACLs ABSENT, root_groups [0]. Under the owner/group/other rule that gives DENIED for uid 0 without the DAC capabilities, which is the pinned word at lines 959 and 6688."
+   },
+   {
+    "severity": "note",
+    "file": "scripts/linux_gate.py",
+    "claim": "linux_gate.py changes only the adv12 expected literal in root_role_findings. The retirement program, _ROOT_ROLE_CLEAN and the other code are byte-identical, and the gate literal equals the oracle literals.",
+    "evidence": "The AST diff of linux_gate.py shows only root_role_findings changed. An AST comparison of the observations= keyword at lines 6612-6796 with the oracle's seven asserted literals is equal. adv12-layout.json is a root 0444 regular file, so the generic namespace census and the clean capture sweep it; no closed run-directory name list exists."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "The FAILED word filter at line 581 uses str.isupper(), which is not a closed word set. Today it is safe only because every .word producer clamps to fixed WORDS.",
+    "evidence": "isupper() accepts strings like 'SBOX /DATA/SB' or a 64-character uppercase hex string that contains a letter. KeyOwnerHold (adv12_keyowner.py:130-137) and PinsHold (adv12_pins.py:81) coerce any word into their WORDS set, so no current path can print a non-fixed word. A regex such as [A-Z0-9_]{1,64} would make the filter itself closed. This is not a defect today."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "Weak test coverage: the 'record rows as soon as known' reordering in _adv12_sbgk and _adv12_bench is protected only by the AST digest pin, not by a semantic test.",
+    "evidence": "test_native_entry_proves_uncapped_absence_before_the_drop_and_unwinds_before_exit checks the order inside _root_adv12_controls only. Moving plan.extend back after _adv12_bytes at lines 607-619 or 697-712 would fail only the digest test (test_adv12_oracle_pin_covers_the_complete_native_source_and_old_oracles_stay_exact), not a test that names Q4."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/deploy/test_si9_native_controls.py",
+    "claim": "Small inconsistencies: the module docstring (line 8) still says the oracle runs with the DAC capabilities dropped, although the first observations are now uncapped. The field name uncapped_before_drop is only literally true when root_initial_dac_caps is PRESENT.",
+    "evidence": "With root_initial_dac_caps ABSENT, the pre-drop lstat is already capped. It would read EACCES and fail the assert at line 834, so the ABSENT branch that root_role_findings still accepts (lines 6550-6553) can no longer reach GREEN. This fails closed and is not a correctness defect."
+   },
+   {
+    "severity": "note",
+    "file": "scripts/linux_si9_root_control.py",
+    "claim": "The after-oracle uncapped absence is recorded only when the oracle child succeeds. A failed run leaves no uncapped after-absence evidence for Root.",
+    "evidence": "after_oracle is set at line 1781, only after _adv12_oracle returned. On a child failure, ControlError propagates from _adv12_oracle at line 1491 and no report is produced. Q3 ACKed the check after the child and asked for nothing on the failure path, so this is a possible future refinement, not a defect."
+   },
+   {
+    "severity": "note",
+    "file": "scripts/linux_gate.py",
+    "claim": "Integration and process debt, not a defect of this diff: 87a3fb34c is based on dfdd0edb4 and does not contain 8768c2ca3, which is on the separate branch claude/p6-si9-retire-port and changes _retire_link in the same file. The 7-artifact packet is also stale.",
+    "evidence": "The two commits touch disjoint parts of linux_gate.py and need an ordinary merge. Because root_control_source pins hash linux_gate.py and linux_si9_root_control.py live, the fresh source-bound 7-artifact packet (Root ACK Q10) must be built from the final integrated source. Several values are still predictions, not native measurements: UNMOUNTED x6, mount_table UNCHANGED, the uncapped ABSENT words and the C-WS-ADV12-5 capped EACCES words. A contradictory native result stays RED (Q2)."
+   }
+  ]
+ },
+ "disposition": {
+  "verdict": "PASS",
+  "closed_in_8e96edfe4": [
+   "FAILED word filter: closed alphabet [A-Z0-9_] 1..64 instead of str.isupper(); DATA rows added",
+   "module docstring states uncapped-first order",
+   "Q4 order: new static DATA test; both order mutants measured RED, healthy GREEN",
+   "ADV12_ORACLE_AST_SHA256 -> 5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0 (29 names, 53 asserts)"
+  ],
+  "kept_as_stated": [
+   "no after-child uncapped evidence on the failure path (Root Q3 asked for the success path)",
+   "uncapped_before_drop with root_initial_dac_caps ABSENT fails closed (cannot reach GREEN)",
+   "predicted words (UNMOUNTED x6, mount_table UNCHANGED, si/si-out EACCES, DENIED) are first measured by the next governed run; a contradiction stays RED"
+  ],
+  "process": "implementer committed in frozen W c85-si9-dfdd (coordinator cwd); commit anchored on the branch, W returned to dfdd0edb4 clean; AGENTS lesson 78"
+ }
+}

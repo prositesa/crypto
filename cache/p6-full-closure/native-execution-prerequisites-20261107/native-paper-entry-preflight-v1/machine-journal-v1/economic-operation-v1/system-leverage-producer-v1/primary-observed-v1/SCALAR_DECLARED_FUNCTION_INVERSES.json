@@ -1,0 +1,159 @@
+{
+  "scope": "SOURCE-only declared function inverses; no native/whole-module acceptance",
+  "base": "b707423af",
+  "files": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+      "old_function_count": 106,
+      "unchanged_old": 102,
+      "declared_inverses": {
+        "NativePaperFinancialSource._run_economic": true,
+        "NativePaperFinancialSource.enroll_economic": true,
+        "_economic_worker_current": true,
+        "_economic_operation_current": true
+      },
+      "new_functions": [
+        "NativePaperFinancialSource._check_primary_completion",
+        "NativePaperFinancialSource._check_primary_core_data",
+        "NativePaperFinancialSource._check_primary_reception",
+        "NativePaperFinancialSource._complete_primary_observed",
+        "NativePaperFinancialSource._primary_completion",
+        "NativePaperFinancialSource._retire_primary_completion",
+        "NativePaperFinancialSource.check_primary_delivery",
+        "NativePaperFinancialSource.check_primary_observed_capture",
+        "NativePaperFinancialSource.primary_batch_completed",
+        "NativePaperFinancialSource.primary_delivery_owner",
+        "NativePaperFinancialSource.primary_effect_debts",
+        "NativePaperFinancialSource.primary_event_cursor",
+        "NativePaperFinancialSource.primary_event_received",
+        "NativePaperFinancialSource.primary_event_window",
+        "NativePaperFinancialSource.primary_event_window_parts",
+        "NativePaperFinancialSource.primary_observation_capture",
+        "NativePaperFinancialSource.primary_observation_saved",
+        "NativePaperFinancialSource.primary_observed_state",
+        "NativePaperFinancialSource.primary_order_data",
+        "NativePaperFinancialSource.require_primary_envelope",
+        "_primary_delivery_hash",
+        "_primary_events_hash"
+      ]
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+      "old_function_count": 98,
+      "unchanged_old": 93,
+      "declared_inverses": {
+        "PaperRepository._check_native_restored_history": true,
+        "PaperRepository._verify_native_return": true,
+        "PaperRepository._publish_native_journal": true,
+        "PaperRepository._publish_native_decision": true,
+        "PaperRepository._consume": true
+      },
+      "new_functions": [
+        "PaperRepository._check_native_event_window",
+        "PaperRepository._native_event_cursor",
+        "PaperRepository._native_event_cursor.read",
+        "PaperRepository._native_event_window",
+        "PaperRepository._native_event_window.read",
+        "PaperRepository._native_primary_effects",
+        "PaperRepository._primary_observed_saved",
+        "PaperRepository._publish_native_primary_observed",
+        "PaperRepository._publish_native_primary_observed.publish",
+        "_native_event_cursor_pending",
+        "_native_event_window_bytes",
+        "_native_event_window_originals",
+        "_native_primary_observed_value"
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+      "old_function_count": 49,
+      "unchanged_old": 45,
+      "declared_inverses": {
+        "PaperRiskEvent.origin_bindings": true,
+        "PaperRiskRepository.verify": true,
+        "PaperRiskRepository.publish_pending": true,
+        "PaperRiskRepository._check_journal_binding": true
+      },
+      "new_functions": [
+        "PaperRiskRepository._check_primary_observed_economic",
+        "PaperRiskRepository._check_primary_observed_prefix",
+        "PaperRiskRepository.check_primary_core_projection",
+        "PaperRiskRepository.primary_effects_pending",
+        "_check_primary_observed_fill",
+        "_is_primary_observed",
+        "_native_primary_observed_origin",
+        "_primary_event_data"
+      ]
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+      "old_function_count": 83,
+      "unchanged_old": 80,
+      "declared_inverses": {
+        "PaperVenue._write": true,
+        "PaperVenue.submit_order": true,
+        "PaperVenue.events": true
+      },
+      "new_functions": [
+        "PaperVenue._primary_events"
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+      "old_function_count": 134,
+      "unchanged_old": 129,
+      "declared_inverses": {
+        "NativePaperJournalPhysicalCommit.__init__": true,
+        "_make_native_paper_issuer": true,
+        "_check_native_paper_journal": true,
+        "_finish_native_paper_journal": true,
+        "_issue_native_paper_journal_commit": true
+      },
+      "new_functions": [
+        "NativePaperRiskRepository.commit_primary_observed_async",
+        "PaperRiskGraph.check_primary_observed_step",
+        "_check_native_paper_observed",
+        "_observed_source",
+        "_primary_observed_data",
+        "_primary_observed_lifecycle",
+        "_primary_observed_terminal",
+        "_primary_reservation",
+        "native_paper_observed_input_type",
+        "prepare_native_paper_observed"
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+      "old_function_count": 26,
+      "unchanged_old": 25,
+      "declared_inverses": {
+        "NativePaperRuntime._publish": true
+      },
+      "new_functions": []
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+      "old_function_count": 58,
+      "unchanged_old": 57,
+      "declared_inverses": {
+        "NativePaperOrderRecords.observed": true
+      },
+      "new_functions": [
+        "NativePaperOrderRecords.pending_primary_effects"
+      ]
+    }
+  },
+  "old_ledger_tests": {
+    "all_old_functions": 53,
+    "inverse_exact": true,
+    "only_cofactor": "expected_operation default literal LEVERAGE; PRIMARY caller explicitly SUBMIT_ORDER"
+  },
+  "new_test_selectors_ast_only": [
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix"
+  ],
+  "new_test_sha256": "7408e5fbd63064cf737919a50ce2d598f0410cc0beeafa13e06c6b964af9d32c",
+  "status": "SOURCE_WIP; no actual first PRIMARY PASS/currentPG/review/native; fault/cancel controls still OPEN"
+}

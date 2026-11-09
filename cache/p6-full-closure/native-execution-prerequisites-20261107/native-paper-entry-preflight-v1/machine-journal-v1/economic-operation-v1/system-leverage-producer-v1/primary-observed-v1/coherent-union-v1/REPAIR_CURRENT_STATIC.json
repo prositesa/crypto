@@ -1,0 +1,55 @@
+{
+  "status": "REPAIR_STATIC_GREEN_PG_HELD_H3",
+  "results": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_primary_observed.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4547430998645723,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_primary_observed.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8733540000393987,
+      "log_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "output": "5 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--follow-imports=silent",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_primary_observed.py"
+      ],
+      "exit_code": 0,
+      "seconds": 11.52124059991911,
+      "log_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "output": "Success: no issues found in 5 source files\r\n"
+    }
+  },
+  "source_bytes_held": true,
+  "known_actual_H3": "Root-owned funding/transport repair pending; no PG/native"
+}

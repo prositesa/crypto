@@ -1,0 +1,41 @@
+{
+ "label": "L7",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/t.py::broken",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "lines": [
+    "E x"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "skip_ids": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 0,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

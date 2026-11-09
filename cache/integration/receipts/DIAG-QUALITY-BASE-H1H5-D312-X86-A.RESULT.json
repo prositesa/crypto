@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-QUALITY-BASE-H1H5-D312-X86-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site"
+ ],
+ "started_utc": "2026-11-09T18:00:13.489079+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 333908,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.0,
+   "tail": "{\"files\": 2547, \"directories\": 203, \"skipped\": 0}",
+   "files": 2547,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2320.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1329
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+      "kind": "failed",
+      "fingerprint": "f738003aad1f0675bd1fd9bca6b172321233b09b363fa2ab5969a614b43c6bbf",
+      "lines": [
+       "E       AssertionError: assert {'src/trader/sys/service/paper_funding.py'} == set()",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'src/trader/sys/service/paper_funding.py'",
+       "E",
+       "E         Full diff:",
+       "E         - set()",
+       "E         + {",
+       "E         +     'src/trader/sys/service/paper_funding.py',",
+       "E         + }"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

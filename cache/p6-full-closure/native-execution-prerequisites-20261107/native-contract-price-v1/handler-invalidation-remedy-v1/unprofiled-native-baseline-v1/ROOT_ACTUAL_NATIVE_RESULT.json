@@ -1,0 +1,66 @@
+{
+  "grade": "ACTUAL_NATIVE_BOUNDED_DIAGNOSTIC_NOT_FULL_QUALIFICATION",
+  "label": "DIAG-PRICE-NOPROFILE-T2-ARM-A",
+  "head": "54cc3696355a89df9f935e22ae0c6dd1e3d78e2c",
+  "source_held": true,
+  "removed": true,
+  "seconds": 94.1,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "verdict": "RED",
+  "raw_sha256": "d28f01be23c1646fdde76c9671fe3b4534d74a094e872570de6a7e2c596f4ced",
+  "observations": {
+    "book": {
+      "actual_rest_depth_requests": 0,
+      "books": [
+        {
+          "buffered": 119,
+          "building": true,
+          "last_anomaly": null,
+          "last_update_id": null,
+          "state": "BUFFERING"
+        }
+      ],
+      "closed_transport_rules": [
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired"
+      ],
+      "counters": {
+        "attach_refused": 0,
+        "builds_completed": 0,
+        "builds_failed": 0,
+        "builds_started": 1,
+        "depth_events": 119,
+        "depth_frames_lost": 0,
+        "depth_unwatched": 0,
+        "depth_venue_mismatches": 0,
+        "events_applied": 0,
+        "links_lost": 0,
+        "snapshots_failed": 3,
+        "snapshots_loaded": 0,
+        "snapshots_requested": 4,
+        "snapshots_stale": 0
+      },
+      "grade": "COUNTER_METADATA_ONLY",
+      "loop_lag": {
+        "p99_ms": 1494.566716,
+        "samples": 33
+      },
+      "request_deadlines_ms": {
+        "connect_ms": 2000,
+        "read_ms": 1000,
+        "total_ms": 6000,
+        "write_ms": 2000
+      },
+      "same_expected_futures_origin": true,
+      "snapshot_faults": {
+        "TIMEOUT": 3
+      },
+      "snapshot_faults_truncated": false
+    }
+  },
+  "limit": "callback cProfile disabled ONLY; weak transport diagnostics STILL active. Same connection failure persists, no sole cProfile cause; no fully uninstrumented baseline/performance/TCP remedy claim"
+}

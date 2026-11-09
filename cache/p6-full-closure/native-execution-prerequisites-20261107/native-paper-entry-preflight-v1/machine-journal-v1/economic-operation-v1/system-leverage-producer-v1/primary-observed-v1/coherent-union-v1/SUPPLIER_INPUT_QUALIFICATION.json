@@ -1,0 +1,116 @@
+{
+  "status": "COHERENT_SOURCE_UNION_ONLY_NOT_READY",
+  "union_tree": "f22a3132ed94efdae4458ea406dc44bf9287e807",
+  "parents": {
+    "base": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+    "guard": "3271adaf567556d217bd6ab241cda1e857411226",
+    "scalar": "a119bc98bf81673427c5124189ab92399d525611"
+  },
+  "guard35_exact": [
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/test_existing_state_startup.py",
+    "tests/unit/brain/test_runner_startup.py",
+    "tests/unit/deploy/test_brain_offline_release.py",
+    "tests/unit/deploy/test_brain_runner_release_access.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/deploy/test_image_registry_metadata.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_safebox_role.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/scaffold/test_hypothesis.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_brain_status_listener.py",
+    "tests/unit/service/test_brain_status_listener_recovery.py",
+    "tests/unit/service/test_brain_status_rpc.py",
+    "tests/unit/service/test_brain_status_rpc_admission.py",
+    "tests/unit/service/test_control_fallback.py",
+    "tests/unit/service/test_control_fallback_files.py",
+    "tests/unit/service/test_control_runtime.py",
+    "tests/unit/service/test_core_shutdown_owner.py",
+    "tests/unit/service/test_financial_read_wait.py",
+    "tests/unit/service/test_native_paper_economic_operation.py",
+    "tests/unit/service/test_native_recon_adoption.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/service/test_safety_boot.py",
+    "tests/unit/service/test_safety_provision_entry.py",
+    "tests/unit/service/test_safety_runtime.py",
+    "tests/unit/service/test_safety_shutdown_deadline.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_order_machine.py",
+    "tests/unit/store/test_paper_startup_repository.py"
+  ],
+  "pin2_exact": true,
+  "guard_new8_sha256": "b3f59be9b8714f016d48f7a82054fafb6d20e49c9439155cd0d85092f8a26127",
+  "scalar9_byteexact": {
+    "src/trader/sys/service/paper_financial_source.py": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+    "src/trader/store/repos/paper.py": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+    "src/trader/store/repos/paper_risk.py": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+    "src/trader/adapters/paper/venue.py": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+    "src/trader/risk/native_paper.py": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+    "src/trader/sys/service/paper_runtime.py": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+    "src/trader/sys/service/paper_order_records.py": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+    "tests/unit/service/test_native_paper_primary_observed.py": "7408e5fbd63064cf737919a50ce2d598f0410cc0beeafa13e06c6b964af9d32c",
+    "tests/unit/service/test_native_paper_system_journal.py": "c65585d9d1b7fbc6d3b74218c4a2e4b9d71d3225d9b48aab13d8c3d2e0fce91c"
+  },
+  "scalar_declared_function_inverses": {
+    "old": 554,
+    "declared_inverse": 23,
+    "other_exact": 531
+  },
+  "complete_non_HF_expected_tree_exact": true,
+  "all_Domain_bytes_unchanged9a": true,
+  "all_scripts_deploy_bytes_unchanged9a": true,
+  "package_fixture_config": {
+    "pyproject.toml": {
+      "unchanged9a": true,
+      "blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "requirements.lock": {
+      "unchanged9a": true,
+      "blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "unchanged9a": true,
+      "blob": "0d2a2934dfb5df5c01579c9e1e50b4e97cccbaaf",
+      "sha256": "0cbb25b1b6cd76ce5c28bd5969befcf115068d4d0fc37154705df8be6adee06e"
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "unchanged9a": true,
+      "blob": "e8705bccc7ba085127e3cf02a29a21677a2dc7ba",
+      "sha256": "28f50c1ddb2c1393df220f61cb7254d38755a0906d70d5e7a8584a841e8620c6"
+    },
+    "src/trader_domain/venue_gap.py": {
+      "unchanged9a": true,
+      "blob": "a7d31c4a34dd6481d761b349569e0c33eda1f6d0",
+      "sha256": "4df07d3ee4ddf5515cd2376d3ca46755210cee7d348a5daa839084d756846580"
+    },
+    "scripts/linux_gate.py": {
+      "unchanged9a": true,
+      "blob": "f90f3b7d2f3026c2207d04e4d7d6376e576aeeb8",
+      "sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8"
+    }
+  },
+  "tracked_files": 2552,
+  "tracked_python": 2060,
+  "src_python": 726,
+  "guard_new_cases": 8,
+  "scalar_new_cases": 12,
+  "all_new_native": "UNRUN",
+  "known_source_blockers": [
+    "economic graph digest/publication ID conflation: Root exact UID repair successor pending",
+    "primary_order_data strict reconstruction typed dataclass flattening: UID exact successor pending"
+  ],
+  "pregate_native": "HELD; do not replay known83 RED or change delta-base",
+  "normal_sync": "99616 running/pending; no duplicate or lock override",
+  "preparatory_proof_failures": [
+    "Windows206 nested archive path resolved with extended canonical path; all stages then readback exact",
+    "initial fixed cofactor path used adapters/paper/venue_gap.py; actual defining path trader_domain/venue_gap.py checked; no source mutation or ready fallthrough",
+    "SOURCE_PROOF new8 hash predates final formatter: used qualified SOURCE_FINAL final hash b3f59be9, actual physical bytes and immutable3271 blob independently exact; no author metadata altered"
+  ]
+}

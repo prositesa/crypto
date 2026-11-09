@@ -1,0 +1,155 @@
+{
+  "status": "SOURCE_OPEN1_BLOCKING_BEFORE_FIRST_PRIMARY_NOT_NATIVE_CAUSE",
+  "source": "a119bc98bf81673427c5124189ab92399d525611",
+  "all_ten_relevant_function_AST_exact_9a": true,
+  "anchors": {
+    "producer": {
+      "file": "src/trader/store/repos/paper.py",
+      "function": "PaperRepository.commit.apply",
+      "lines": [
+        3049,
+        3130
+      ],
+      "source_sha256": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+      "same_function_AST_as_9a": true
+    },
+    "store_verify": {
+      "file": "src/trader/store/repos/paper.py",
+      "function": "PaperRepository.verify_economic_commit",
+      "lines": [
+        2935,
+        3015
+      ],
+      "source_sha256": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+      "same_function_AST_as_9a": true
+    },
+    "machine_capture": {
+      "file": "src/trader/store/repos/paper.py",
+      "function": "PaperRepository._capture_machine_pending",
+      "lines": [
+        1087,
+        1104
+      ],
+      "source_sha256": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+      "same_function_AST_as_9a": true
+    },
+    "source_predecessor": {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "function": "NativePaperFinancialSource.economic_predecessor",
+      "lines": [
+        1023,
+        1030
+      ],
+      "source_sha256": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+      "same_function_AST_as_9a": true
+    },
+    "source_account": {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "function": "NativePaperFinancialSource.account_economic_commit",
+      "lines": [
+        1052,
+        1087
+      ],
+      "source_sha256": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+      "same_function_AST_as_9a": true
+    },
+    "risk_account": {
+      "file": "src/trader/risk/native_paper.py",
+      "function": "NativePaperRiskRepository._account_economic_physical",
+      "lines": [
+        3101,
+        3219
+      ],
+      "source_sha256": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+      "same_function_AST_as_9a": true
+    },
+    "next_capture": {
+      "file": "src/trader/risk/native_paper.py",
+      "function": "NativePaperWork.__init__",
+      "lines": [
+        2479,
+        2655
+      ],
+      "source_sha256": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+      "same_function_AST_as_9a": true
+    },
+    "graph_digest": {
+      "file": "src/trader/store/repos/paper_risk.py",
+      "function": "PaperRiskRepository.current_digest",
+      "lines": [
+        1573,
+        1579
+      ],
+      "source_sha256": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+      "same_function_AST_as_9a": true
+    },
+    "unchanged_event": {
+      "file": "src/trader/store/repos/paper_risk.py",
+      "function": "PaperRiskRepository.publish_economic_pending",
+      "lines": [
+        1622,
+        1655
+      ],
+      "source_sha256": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+      "same_function_AST_as_9a": true
+    },
+    "graph_advance": {
+      "file": "src/trader/store/repos/paper_risk.py",
+      "function": "PaperRiskRepository._advance_risk",
+      "lines": [
+        1470,
+        1486
+      ],
+      "source_sha256": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+      "same_function_AST_as_9a": true
+    }
+  },
+  "independent_identifiers": {
+    "G0": "full.previous_digest == full.machine_before.risk_digest: actual prior verified risk graph SHA captured by original NativeRisk owner",
+    "P0": "full.machine_before.publication_id: actual prior current outbox risk publication ID",
+    "G1": "receipt.machine.risk_digest: actual successor risk graph SHA captured by journal.current_digest(writer)",
+    "P1": "receipt.publication.event_id == receipt.machine.publication_id == receipt.source.risk_publication_id: actual ECONOMIC successor publication ID",
+    "unchanged_relation": "For original risk_codec UNCHANGED, G1==G0; value.parent_publication_id==P0. Publication identity advances independently; no G/P alias or equality requirement."
+  },
+  "actual_source_chain": [
+    "Original Source.economic_predecessor returns actual before Root, owner graph _digest G0, backend and actual installed prior machine(P0,G0).",
+    "Original commit/apply records actual _NativeEconomicFull immediately after successful transaction exit; then original _sync verifies paired ECONOMIC risk publication(UNCHANGED).",
+    "Actual _capture_machine_pending(writer,journal.current_digest(writer)) produces machine(P1,G1=G0). This recent correct producer call must NOT be reverted to P1.",
+    "Store.verify_economic_commit currently compares parent_publication_id==G0 and machine.risk_digest==P1, despite original produced parent P0 and machine digest G1.",
+    "Risk._account_economic_physical currently rejects previous==digest, demands P1==G1 and installs P1 in self._digest. Even if prior guard were weakened, next original native capture would conflict with journal.current_digest G1."
+  ],
+  "preferred_minimum_lease": {
+    "product_nodes_only": [
+      "src/trader/store/repos/paper.py::PaperRepository.verify_economic_commit",
+      "src/trader/risk/native_paper.py::NativePaperRiskRepository._account_economic_physical"
+    ],
+    "store_changes": [
+      "Keep exact type/defining class/weak registry/FULL/Writer/backend/member/body witnesses FIRST and all original operation/risk_codec restrictions.",
+      "Compare parent_publication_id to full.machine_before.publication_id P0. Require full.machine_before.risk_digest==G0 and receipt.machine.risk_digest==G0 for UNCHANGED.",
+      "Keep P1 checks against actual receipt.publication.event_id, Source.risk_publication_id and machine.publication_id.",
+      "Preserve exact existing eight-member verifier ABI. Third member remains graph digest G1 (from actual captured machine), never P1. No SQL query/currentness revalidation after FULL that could erase committed truth."
+    ],
+    "risk_changes": [
+      "Same actual Source/Store verifier/canonical owner/physical registry before member access; retain exact eight-field shape and original Writer/backend, Root and machine tuple/ledger checks.",
+      "Require G1==G0, prior_machine.risk_digest==G0, machine.risk_digest==G1. Join Source.risk_publication_id to machine.publication_id P1, separately from G1.",
+      "Keep original current predecessor self._digest==G0 and exact installed prior machine/member witness; exact unchanged Risk book/head/ledger/receipts/contexts/records.",
+      "Install original NEW Root identity and Source/actual machine as before; self._digest=G1 remains graph SHA. Keep actual counted physical receipt/idempotence semantics; no freshness/send checks after FULL."
+    ],
+    "no_other_product_changes": [
+      "No change to correct machine producer/current_digest",
+      "No schema/new fields/new pool/new authority",
+      "No changes to economic reducer/fees/PnL/Graph replay/expiry/limits",
+      "No new marker as permission; Root identity invalidation/source association remains original"
+    ]
+  },
+  "meaningful_controls": [
+    "Genuine original MANUAL H5 -> original SettingsWriter -> actual SYSTEM/TX1/TX2 -> actual LEVERAGE economic FULL -> original readback/audit/OUTCOME. Capture G0/P0 before physical effect; assert G1==G0 while actual P1 is joined separately to Source/machine.",
+    "After actual successful FULL install, perform ORIGINAL capture_source_async with actual current AdmissionStamp on same native owner. It must reach original sameWriter _capture_machine_pending and preserve G1, Source publication/current machine P1; no fake receipt or schema row.",
+    "Same actual registered physical receipt: copied/unissued/wrong predecessor graph or publication, wrong Source/machine/Writer/backend/member tamper must refuse before field donor; original restoration continues.",
+    "Actual post-FULL observer cancellation retains physical accounting/new Root/source/machine and real reaped job; no rollback/expired-send renewal. Existing genuine test reused rather than replayed without new affected-scope qualification.",
+    "New paired-history SQLite reopen uses actual graph snapshot G1 plus actual publication/source/machine P1; preserves saved UTC/current original graph, no new GENESIS or P4."
+  ],
+  "test_scope_proposal": "Append exact independent G/P oracles+next genuine read in OWN new test_native_paper_primary_observed.py (or new whole focused physical-ID test); existing SYSTEM controls/body/oracles remain literal unless Root explicitly grants additive targeted affected assertion.",
+  "evidence_limits": "Source/AST only, no imports/native/pytest. Prior actual TCP/preP4 failures not attributed to this defect. All prior receipts retained with original bounded interpretation, no retroactive label change.",
+  "author_worktree": "UNCHANGED/FROZEN a119; Root/E11 union no PG/native until disposition"
+}

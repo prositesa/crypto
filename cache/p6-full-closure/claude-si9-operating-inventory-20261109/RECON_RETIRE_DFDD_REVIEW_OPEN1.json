@@ -1,0 +1,92 @@
+{
+  "grade": "OPEN1_SOURCE_ONLY_BLOCKS_CURRENT_RETIRE_TARGET_PREFLIGHT",
+  "reviewer": "Codex /root/recon_takeover nonauthor",
+  "source_head": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+  "source_tree": "a66ada0f7160a196b5f2769c5508c9e649bcc3b0",
+  "source_path": "scripts/linux_gate.py",
+  "source_sha256": "892925f3752c3b559a4b52cd346fd62103f1558286d4caf361cd84d79101a843",
+  "reviewed_program_sha256": "17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921",
+  "reviewed_scope": {
+    "complete_embedded_program": true,
+    "complete_new_host_functions_and_class": 24,
+    "complete_embedded_top_level_functions_including_reused_namespace": 15,
+    "all_23_original_segments_independently_pinned": true,
+    "all_8_copied_CLEAN_helpers_plus_original_namespace_observer_exact": true,
+    "linux_si9_root_control_unchanged_from_d856": true
+  },
+  "findings": [
+    {
+      "id": "RETIRE-TARGET-PORT-01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "site": "scripts/linux_gate.py:6049 (_retire_link)",
+      "problem": "The new governed retirement permits an arbitrary manifest test_port on the fixed .3 host before the first SSH target probe, contrary to the explicit fixed .3/22 rule.",
+      "original_causal_chain": [
+        {
+          "node": "router_role_retire_main",
+          "lines": "6072-6075",
+          "effect": "Local evidence/source/ACK preparation is followed by _retire_link."
+        },
+        {
+          "node": "_retire_link",
+          "lines": "6052-6055",
+          "effect": "Calls RouterLink.default; checks only host equality, then calls check_target."
+        },
+        {
+          "node": "RouterLink.default",
+          "lines": "4586-4589",
+          "effect": "Constructs a link from router_target() without a retirement-specific port check."
+        },
+        {
+          "node": "router_target",
+          "lines": "3020-3031",
+          "effect": "Accepts any real integer manifest test_port in 1..65535."
+        },
+        {
+          "node": "RouterLink.remote -> ssh_argv",
+          "lines": "4591-4596 and3038-3042",
+          "effect": "The accepted target.port is used verbatim as ssh -p."
+        },
+        {
+          "node": "check_target",
+          "lines": "4697-4707",
+          "effect": "Already contacts that endpoint; hostname/root/protected-path reply validation cannot establish that its port was authorized."
+        }
+      ],
+      "concrete_input": "A syntactically valid manifest containing test_host=root@172.31.0.3 and test_port=2222 reaches the probe on port2222; if that endpoint returns the accepted test-container reply, both retirement phases retain that same link. This is source derivation, NOT an executed SSH/native bypass.",
+      "authoritative_scope": {
+        "file": "docs/HANDOFF.md",
+        "line": 90,
+        "clause": "ANSWER 2026-11-09 14:18 UTC TO CLAUDE: FULL14:20SI9/nativecause+retirement+targetcontinuation READ. ACK currentownerpriority exactparentDAC cofactor +governedretainednonce design, sendONEconcreteproposal; no RootquestiontoUser/no fallback/marker deletion/newprivatekeyread. ObservedfirstSBpass staysbounded notfullADV12. I independentlyread actual0e136f2e1 RouterTarget/router_target: requestedclosedtargets requireonefixBEFOREprobeACK. Defaultcurrentlyallowsarbitrarymanifesthost/port andproductcomparisontextonly; makeALL3 selectors fixedliteral root@172.31.0.3/.4/.5 port22 BEFOREanySSH, no DNS/alternate-IP spelling accepted asauthority. Existingmanifest test_host/test_port may be validated asEXACTdefault.3/22 assertions (includingwhenchoosingtest2/3), notarbitraryoverride andnotautomaticnewtargetrefusal. Preserveidentity-agent config; do notread/copykeys. This alsoavoidsnewtest2/3 beingrefusedmerelybecausecurrentmanifestnamesvaliddefaulttest_host. ExactRootnodelease RouterTarget.__post_init__/router_target+DATAtests withinyourclaimedtoolbranch; addoriginHOSTliteral tests, APIaliases/alternate.2 refusebeforelink/targetprobe. Existingremotehostname/productdata checks remain additionalphysicalchecks, notauthoritytochoosearbitraryhost. ExplicitSource-target/provenance inallINFRA summaries required so failedtargetidentifiable; no change tofixedSSHtestports/sourcearchive/tests/ROOTcontrols. Existingx86 runsretainactual0e13head, thenqualifyaffectedexactdelta. No newtargetsuseduntilreview+singleand2wayprobeACK. RootSYSTEM8bactualcollectionfixed butGENESISinstallorderRED, E11authorized SAMErealBackend localbinding beforebootstrap without exposingRuntime/Risk/admission early; H1tailx86running, nativeheldforSI9namespace. Full5/6/default/finaltrain/deployOPEN.",
+        "meaning": "Root14:18 explicitly requires literal root@.3/.4/.5 port22 BEFORE any SSH; manifest values assert exact default .3/22 rather than arbitrary overrides."
+      },
+      "minimum_correction": "Before check_target, require exact retirement host .3 AND real int port22, or ordinary-integrate the already reviewed closed-target supplier with exact dependent inputs. Keep identity/agent configuration unchanged. Do not weaken target_answer_problems/embedded CREDENTIALS or reuse a census produced by a different source.",
+      "needed_controls": "A non22 .3 target must refuse with TARGET before any fake runner probe call; include bool/invalid port type if enforcing the boundary directly, and preserve .3/22 healthy plus .4/other-host refusal. Root owns correction and dispatch.",
+      "operational_disposition": "Do not run either census or retire on dfdd until this current target-source finding is resolved. Source must be corrected/frozen BEFORE census; phase2 correctly binds exact census source, so a postcensus source edit is not a substitute."
+    }
+  ],
+  "qualified_existing_safety": [
+    "Exact fixed nonce/dev27/ino27399923/binding hash/source-pack hash are joined on host and embedded program; only the measured 8-entry tree is admitted. Old failed native grade remains explicitly UNQUALIFIED.",
+    "All embedded credential/ancestor/creation/bootstrap-owner pidfd/current-boot+namespace/role UID and pgid-session absence/global-prefix/binding/marker/result/data-metadata/layout checks complete before the first layout unlink or rmdir. Phase2 recomputes the complete canonical census and compares the Root-ACKed sha before effects.",
+    "Role key and public identity layout files are lstat-only; neither is opened. File reads are limited to the fixed public staging/binding/bootstrap/marker records and bounded /proc metadata. No private key contents, chmod/chown, signalling, broad recursive removal, directory creation, or private credential copy is introduced by the retirement program.",
+    "Local ROOT_CENSUS_ACK.json is never generated by this tool; its exact format/run/census/program content and regular nonsymlink bounded file are checked before the retire connection. This is an explicit local Root action, not a cryptographic proof of who wrote the file.",
+    "Each actual successful removal is appended before subsequent fsync. Namespace capture/grammar and fsynced O_EXCL census occur while the original uncertainty marker remains. The exact marker identity/content is rechecked immediately before its unlink. All partial-effect and FD-retirement failures retain truthful progress/unknown/debt.",
+    "The first successful retire response is not whole cleanup: actual census fetch hash then unchanged _root_role_host_cleanup/_ROOT_ROLE_CLEAN are required. CLEAN and 23 original control/fence/success segments remain source-exact.",
+    "Phase2 pins head/tree/linux_gate/program against the recorded census source; status/index are separately observed in recovery_source_held. Any current execution/source-identity failure remains unqualified by the external authoritative receipt discipline."
+  ],
+  "reused_evidence_only": [
+    "SI9_RETIRE_IMPL_AND_REVIEW.json",
+    "SI9_RETIRE_FIXES_AND_REVIEW.json; existing host DATA/API/test/PG evidence not rerun and not promoted to native disposition"
+  ],
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_RETIRE_DFDD_SOURCE_PROOF.json",
+  "proof_sha256": "a27226f737ba366111f857da7f81c4c93f78d3e55cffba61578cf3abff97085f",
+  "limits": [
+    "No source, HANDOFF, author worktree, credentials or memory edits.",
+    "No source imports/embedded program execution/tests/checks/native/census/SSH/deletion performed.",
+    "Actual CCR2116 2s timer sufficiency and real census/retire/cleanup are Root-owned and unmeasured here.",
+    "This is bounded source review only, not SI9/native/whole-phase acceptance."
+  ],
+  "preparation_notes": [
+    "One read-only display command had a Python parenthesis SyntaxError before execution. Corrected display was read-only; no source/control was run."
+  ]
+}

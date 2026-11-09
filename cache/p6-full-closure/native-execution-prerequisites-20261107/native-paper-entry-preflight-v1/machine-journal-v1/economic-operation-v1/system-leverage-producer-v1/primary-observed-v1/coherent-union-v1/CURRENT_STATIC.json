@@ -1,0 +1,68 @@
+{
+  "head": "55e4e1f1fc4f0da0d3f0bbd7d7b939c89b30fd9b",
+  "status": "STATIC_GREEN_SOURCE_BLOCKED",
+  "results": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_system_journal.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9302982999943197,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_system_journal.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9049901999533176,
+      "log_sha256": "2ce9758b9f8abd876ec3e76c589e099e8b05377b1e7ea2331e81ee80f07bdff8",
+      "output": "9 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--follow-imports=silent",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_system_journal.py"
+      ],
+      "exit_code": 0,
+      "seconds": 33.70479129999876,
+      "log_sha256": "f645b10e21546f038559fbaaffb91f957d61ada15bed410cfd1fd85e15524598",
+      "output": "Success: no issues found in 9 source files\r\n"
+    }
+  },
+  "source_bytes_held": true,
+  "pregate_native": "HELD pending UID exact repair successor; no acceptance"
+}

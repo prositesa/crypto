@@ -1,0 +1,41 @@
+{
+  "grade": "ACTUAL_RETAINED_LAYOUT_MARKER_NAMESPACE_RETIRED_NOT_NATIVE_CASE_ACCEPTANCE",
+  "head": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "receipt": "ROOT-SI9-RETIRE-ACTUAL-8768",
+  "source_held": true,
+  "census_sha256": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4",
+  "phase2": {
+    "exit": 0,
+    "layout": "ABSENT",
+    "marker": "REMOVED",
+    "namespace_census_sha256": "77c4998a79bc794d96ed48cf152e4a6e54c00dacd8729f9e5a0c93494826539a",
+    "removed": [
+      "adv12/data/sb/keys/sbgk/sbgk.key",
+      "adv12/data/sb/keys/sbgk",
+      "adv12/data/sb/trust/sbgk.identity",
+      "adv12/data/sb/keys",
+      "adv12/data/sb/trust",
+      "adv12/data/sb",
+      "adv12/data",
+      "adv12"
+    ]
+  },
+  "clean": {
+    "removed": true,
+    "word": "ROOT-ROLE-NAMESPACE-REMOVED"
+  },
+  "retained": [],
+  "evidence": {
+    "census-report.json": "48a8ad141b3d4e2dac9a2a5753583c13269891426ad84246ac4d7f6c2d077f1a",
+    "census.log": "f83dedc0ab6d0c3b28196818b0834d7d1e738d8e6757e3697a1bdc306ba96a6d",
+    "namespace-census.json": "77c4998a79bc794d96ed48cf152e4a6e54c00dacd8729f9e5a0c93494826539a",
+    "retire-census.json": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4",
+    "retire-report.json": "bc8e57062a98ca6e8dc113133d61adf00b1f4a95cf2f2d86ddd404564d533659",
+    "retire.log": "069eea8669e63646079bbb866b1080b239900540d9c5b5a534777eb61c44512d",
+    "root-role-cleanup.log": "8b937278d9ca23ed665833c3a96df2681c9f59e0f3d316f9c54f9d612e2a7d7b",
+    "ROOT_CENSUS_ACK.json": "89c4caad4347327bf18dc13ec675b417a09c4eef9611d9d8f273597ef768722b"
+  },
+  "d856_grade_unchanged": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+  "capacity": "Original .3 no longer blocked by this retained layout. Total at most TWO simultaneous ordinary router jobs; no third-job release.",
+  "next": "Claude frozen actual EACCES/uncapped ABSENT cofactor -> reviewed source/current seven-artifact packet -> installed ADV12 native retry. RouteB/default/release/full phases remain open."
+}

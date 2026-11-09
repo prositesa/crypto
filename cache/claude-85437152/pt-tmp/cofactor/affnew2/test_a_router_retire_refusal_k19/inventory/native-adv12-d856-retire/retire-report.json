@@ -1,0 +1,60 @@
+{
+ "census_is_birth_proof": false,
+ "clean": null,
+ "creation": {
+  "dev": 27,
+  "ino": 27399923
+ },
+ "d856_grade_unchanged": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+ "failed_run": {
+  "binding_sha256": "a768e55ed7e9a89e6c960ec65aa7cbcc000296a5c35cd17258497913b518e483",
+  "evidence_sha256": {
+   "creation.json": "f3ced5d642363249f07b6a591dddcf3e3ef846132fc79d3da94678582ac6e612",
+   "root-role-cleanup.log": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+   "root-role.log": "cfc1ce7037454189a3fe688f63b052f0ed8b53e9bcf1ee1b7d2d6f7e17736a6f",
+   "source-guard.json": "4eea9eedc7c678184c04fc68f42504bb50a2a5c5558f908ff51ababedcd4fd24",
+   "summary.json": "d58d640b665a37bce49b8c2f8da4ba4dc3c35394a1c9c622be6c2905b868fc03"
+  },
+  "grade": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "native_case": "sbox-installed-adv12",
+  "raw_log_sha256": "cfc1ce7037454189a3fe688f63b052f0ed8b53e9bcf1ee1b7d2d6f7e17736a6f",
+  "source_pack_sha256": "e6c1523be0550d70ee6a54a334659286de65cfbc250eb72ec8e0c21fd6d81d69"
+ },
+ "format": "linux-gate.role-retire-report.v1",
+ "layout_regular_files_opened": 0,
+ "phase": "retire",
+ "phase1": null,
+ "phase2": {
+  "exit": 1,
+  "marker": "UNKNOWN",
+  "namespace_census": "UNKNOWN",
+  "removed": [
+   "UNKNOWN"
+  ]
+ },
+ "qualification": "DISPOSITION_ONLY_NO_NATIVE_ACCEPTANCE",
+ "recovery_source": {
+  "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "index_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "linux_gate_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "program_sha256": "17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921",
+  "status_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ },
+ "recovery_source_held": true,
+ "refusal": "OUTPUT",
+ "retained": [
+  "LAYOUT",
+  "MARKER",
+  "NAMESPACE"
+ ],
+ "root_census_ack_record": {
+  "name": "ROOT_CENSUS_ACK.json",
+  "sha256": "ea928cb044bb8e0d971f438b04043e0342d14a9aacf5215978dfee22ceb72d0b"
+ },
+ "root_census_ack_sha256": "5792ecf0c92ed33650028217a85ce82403262ccc90037c49e6f92e57bb66abc6",
+ "run": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb",
+ "runtime_authority": false,
+ "verdict": "RETAINED"
+}

@@ -1,0 +1,61 @@
+{
+ "machine": "aarch64",
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0
+  },
+  "venv": {
+   "exit": 0
+  },
+  "tree-B": {
+   "exit": 0
+  },
+  "install-B": {
+   "exit": 0
+  },
+  "pytest-B": {
+   "exit": 0,
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "failures": [],
+    "skips": {}
+   }
+  }
+ },
+ "router": {
+  "run": "/data/test-runs/L1-20261029T101500Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.3",
+  "removed": true
+ },
+ "label": "L1",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+  ],
+  "floor": 1
+ },
+ "pack": {
+  "files": 2,
+  "directories": 1,
+  "skipped": 0,
+  "refused": {
+   "secret directory": 1,
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "GREEN",
+ "findings": []
+}

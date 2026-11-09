@@ -1,0 +1,50 @@
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/adapters/paper/venue.py:685:    async def refresh(self) -> PaperSaved:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/adapters/paper/venue.py:688:        A no-op refresh (no financial owner bound, only the observation instant moved and
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/adapters/paper/venue.py:690:        stays with the next committed operation. With a financial owner every refresh still
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_plan.py:59:"""The trading schedule is read again every 30 minutes (``refresh.SCHEDULE_REFRESH_NS``)."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_source.py:82:from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_source.py:914:            raise ValueError("an actual risk read begins with its fixed refresh close")
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/__init__.py:26:costs), ``clock_sync`` (the offset to the exchange clock), ``refresh`` (the listing, the trading
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/book_sync.py:160:(a refresh costs a snapshot, 20 weight at the default depth)."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/book_sync.py:1157:        stuck seeded book and for erosion (a proactive refresh), give up requests that were never
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/candle_store.py:713:                    sym, candle.open_time_ms, mono_ns, refresh=kind is PutKind.REPLACED
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/candle_store.py:788:    def _aggregate_from(self, sym: _Sym, open_1m_ms: int, mono_ns: int, *, refresh: bool) -> None:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/candle_store.py:796:                refresh and frame.series.source_at(held) is CandleSource.AGGREGATED
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/candle_store.py:1099:                            sym, candle.open_time_ms, mono, refresh=kind is PutKind.REPLACED
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/clock_sync.py:246:                raise TypeError("unknown owned clock refresh result")
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/refresh.py:22:Owner document: MARKET_INTELLIGENCE.md section 4 (the universe, the refresh of ``exchangeInfo``)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/refresh.py:24:    BX-CFG-17 (the refresh of ``exchangeInfo``); the Phase 3 design of 2026-10-10 (decisions D15,
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/session.py:91:from trader.marketdata.refresh import (
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/settings.py:10:Owner document: MARKET_INTELLIGENCE.md section 4 and section 11 (the universe refresh, the
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/settings.py:11:    ``data.*`` keys); research/binance.md BX-CFG-09 (the 23 hour rotation), BX-CFG-17 (the refresh
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/state.py:409:        """Actual descriptor difference, separate from an equal metadata refresh."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/topcheck.py:29:proactive refresh of the snapshot are the guards.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/universe.py:13:Owner document: MARKET_INTELLIGENCE.md section 4 (the universe, the refresh of ``exchangeInfo``) and
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/universe.py:430:        """The age beyond which a listing admits nothing: three times the configured refresh."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/risk/engine.py:188:    No clock refresh, IDs, expiry or lifecycle ingestion. Reductions deliberately
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/risk/inputs.py:1100:    """KR12 original settlement facts; no refresh, account mutation or credential path."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/risk/inputs.py:2112:    scope is closed (a refresh in flight or failed) answers None, unlike the historical
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/risk/native_paper.py:490:    No evaluation, record append, economic valuation or clock refresh occurs.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:227:        await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:229:    async def refresh(self) -> bool:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:288:        await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:294:            await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_financial_source.py:1085:                await _FUNDING["refresh"](
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_financial_source.py:1227:                await _FUNDING["refresh"](
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_financial_source.py:1564:                await _FUNDING["refresh"](
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_financial_source.py:1646:            await _FUNDING["refresh"](
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_funding.py:385:    async def refresh(self, key: InstrumentKey, *, deadline_ns: int, max_age_ns: int) -> None:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_funding.py:506:        "refresh",
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/brain_identity.py:110:    """Trusted opaque scope; generation advances on refresh/invalidation.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/brain_identity.py:114:    One in-flight refresh per scope and generation belongs to that future owner.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/brain_identity.py:389:    """Drop stale scope/generation/time or failed refresh; never reuse other identity.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/clock_service.py:1:"""L0 read/refresh ports for an owned clock, not source or ENTRY authority.
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/risk_book.py:359:    """Exact sources selected by coin_prices; reading does not refresh their maps."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/gate/senders.py:325:        self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/gate/senders.py:334:            self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/gate/senders.py:344:    def refresh(self) -> None:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/backstops.py:423:    def refresh(self, key: Key, position: HeldPosition) -> None:
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/funding.py:6:    every guard margin-view refresh while a Kraken position is open), section 6.D (B3, F_next
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/funding.py:47:    hourly publication and per margin-view refresh while a position is open."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/shell.py:984:                    self.b1.refresh(key, position)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/view.py:1728:        # Each state's age is that of its own newest refresh: a poll, or a stream push that

@@ -1,0 +1,25 @@
+{
+  "grade": "TEST_OBSERVERS_OFF_BASELINE_ONLY_NOT_QUALIFYING",
+  "head": "6ec005064bf1388c579b337208975ae72b5b6136",
+  "base": "54cc3696355a89df9f935e22ae0c6dd1e3d78e2c",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-price-plain-target2-native",
+  "only_remaining_weak_context_disabled": true,
+  "callback_profile_already_off": true,
+  "wholemodule_AST_inverse": true,
+  "original_run_async_strict_warnings_GC_oracles_product_peer_timers_held": true,
+  "static1": "GREEN",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--target",
+    "test2",
+    "--label",
+    "DIAG-PRICE-PLAIN-T2-ARM-A",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ],
+  "test_sha256": "5b13d63fdcc6f740b04da52087c1e0e428623ff6cc7d54cc7c69904efa621a79"
+}

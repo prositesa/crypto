@@ -1,0 +1,7 @@
+{
+  "grade": "SOURCE_REVIEW_OPEN_ONE_NO_ROUTER_CONTACT",
+  "head": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+  "finding": "_retire_link checks host only, but RouterLink.default -> router_target accepts any integer TCP port from manifest before check_target opens SSH.",
+  "required_change": "Before check_target, require type(link.target.port) is int and link.target.port == ROUTER_DEFAULT_PORT (22), in addition to literal .3 host. Add no-contact refusal controls for non22 and bool ports. Keep all other source/program/CLEAN exact; no unrelated tool port required.",
+  "basis": "Root 2026-11-09 14:18 fixed literal target/22 disposition; actual default callable path inspected from frozen dfdd."
+}

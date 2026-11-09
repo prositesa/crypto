@@ -1,0 +1,66 @@
+{
+  "grade": "ACTUAL_NATIVE_DIAGNOSTIC_NOT_QUALIFYING",
+  "label": "DIAG-PRICE-PLAIN-T2-ARM-A",
+  "head": "6ec005064bf1388c579b337208975ae72b5b6136",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "seconds": 90.5,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "removed": true,
+  "raw_sha256": "dcf30d542322a0c9af996f3a178855f1fdc25908b8716c05d15c04ac551bd093",
+  "book": [
+    {
+      "actual_rest_depth_requests": 0,
+      "books": [
+        {
+          "buffered": 117,
+          "building": true,
+          "last_anomaly": null,
+          "last_update_id": null,
+          "state": "BUFFERING"
+        }
+      ],
+      "closed_transport_rules": [
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired"
+      ],
+      "counters": {
+        "attach_refused": 0,
+        "builds_completed": 0,
+        "builds_failed": 0,
+        "builds_started": 1,
+        "depth_events": 117,
+        "depth_frames_lost": 0,
+        "depth_unwatched": 0,
+        "depth_venue_mismatches": 0,
+        "events_applied": 0,
+        "links_lost": 0,
+        "snapshots_failed": 4,
+        "snapshots_loaded": 0,
+        "snapshots_requested": 4,
+        "snapshots_stale": 0
+      },
+      "grade": "COUNTER_METADATA_ONLY",
+      "loop_lag": {
+        "p99_ms": 1646.591878,
+        "samples": 34
+      },
+      "request_deadlines_ms": {
+        "connect_ms": 2000,
+        "read_ms": 1000,
+        "total_ms": 6000,
+        "write_ms": 2000
+      },
+      "same_expected_futures_origin": true,
+      "snapshot_faults": {
+        "TIMEOUT": 4
+      },
+      "snapshot_faults_truncated": false
+    }
+  ],
+  "both_test_observers_disabled": true,
+  "limit": "Same connection and strict resource teardown failures persist; observers are not the sole cause. No performance, TCP remedy, source-ready or whole-phase acceptance."
+}

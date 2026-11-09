@@ -1,0 +1,67 @@
+{
+ "label": "L7",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "img-amd64",
+  "id": "sha256:0"
+ },
+ "locks": {
+  "requirements.lock": "",
+  "requirements-dev.lock": ""
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "schedule": "parallel",
+ "job_order": [
+  "tools",
+  "pytest-A",
+  "pytest-B"
+ ],
+ "containers": {
+  "tools": {
+   "durations": {
+    "snapshot": null,
+    "install": null,
+    "ruff-check": null,
+    "ruff-format": null,
+    "mypy": null,
+    "lint-imports": null,
+    "lock-verify": null
+   }
+  },
+  "pytest-A": {
+   "durations": {
+    "snapshot": null,
+    "install": null,
+    "pytest-A": null
+   }
+  },
+  "pytest-B": {
+   "durations": {
+    "snapshot": null,
+    "install": null,
+    "pytest-B": null
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "passed": 15800
+  },
+  "pytest-B": {
+   "passed": 15800
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/t.py::broken"
+ ],
+ "notes": []
+}

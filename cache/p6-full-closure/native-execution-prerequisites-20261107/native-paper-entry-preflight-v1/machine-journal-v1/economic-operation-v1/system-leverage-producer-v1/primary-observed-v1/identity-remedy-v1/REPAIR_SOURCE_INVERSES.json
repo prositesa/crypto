@@ -1,0 +1,36 @@
+{
+  "base": "a119bc98bf81673427c5124189ab92399d525611",
+  "scope": "exact FOUR product-node repair inverses, source-only; no native/PG",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "sha256": "cd2a17051ff979542ebb96b75880222038fa1dfc8b219ebbb175a0c3c2c55bb3",
+      "changed_only": "PaperRepository.verify_economic_commit",
+      "old_function_count": 111,
+      "all_other_old_functions_exact": true,
+      "whole_module_AST_inverse_exact": true
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "e2d3cb6c735286f96060d6621990da822e80e8398e387cf9182bdae2b00c04ad",
+      "changed_only": "NativePaperRiskRepository._account_economic_physical",
+      "old_function_count": 144,
+      "all_other_old_functions_exact": true,
+      "whole_module_AST_inverse_exact": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "17eec90e0d3bff978058445c027465f9cf6b65b2995130a55cd226158d54b799",
+      "changed_only": "NativePaperFinancialSource.primary_order_data",
+      "old_function_count": 128,
+      "all_other_old_functions_exact": true,
+      "whole_module_AST_inverse_exact": true
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "b7498090bae90bee3ab26eb00af87a8e772428817fde4c1bf12ff77efd8a90c2",
+      "changed_only": "PaperRiskRepository.check_primary_core_projection",
+      "old_function_count": 57,
+      "all_other_old_functions_exact": true,
+      "whole_module_AST_inverse_exact": true
+    }
+  },
+  "all_other_product_and_old_SYSTEM_test_bytes_exact": true,
+  "tests": "new genuine controls/source-only authored, all 12 still UNRUN; old SYSTEM assertions held"
+}

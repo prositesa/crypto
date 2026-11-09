@@ -1,0 +1,42 @@
+{
+ "complete": false,
+ "steps": {
+  "snapshot": {
+   "exit": 0
+  },
+  "venv": {
+   "exit": 1,
+   "tail": "pip failed"
+  }
+ },
+ "label": "L1",
+ "head": "unknown",
+ "job": {
+  "mode": "legs",
+  "leg": "",
+  "args": [],
+  "floor": 15800
+ },
+ "router": {
+  "host": "root@172.31.0.3",
+  "run": "/data/test-runs/L1-20261029T101500Z",
+  "removed": true
+ },
+ "pack": {
+  "files": 2,
+  "directories": 1,
+  "skipped": 0,
+  "refused": {
+   "secret directory": 1,
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "step venv failed with exit 1: pip failed"
+ ]
+}

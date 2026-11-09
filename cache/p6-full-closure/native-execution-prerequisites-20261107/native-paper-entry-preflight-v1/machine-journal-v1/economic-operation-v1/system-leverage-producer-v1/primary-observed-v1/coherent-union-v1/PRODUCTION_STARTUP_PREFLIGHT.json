@@ -1,0 +1,129 @@
+{
+  "status": "READONLY_PRODUCTION_PAPER_STARTUP_CONTRACT_NOT_IMPLEMENTED_NOT_READY",
+  "source": "31693555dce7e73b8dc65c13d5ae57b30710cb94",
+  "source_union": "55e4e1f1fc4f0da0d3f0bbd7d7b939c89b30fd9b",
+  "source_and_HF_frozen": true,
+  "inputs_sha256": {
+    "deploy/router/supervisor.py": "66c98e2c5b6f1defdb35925070a2c866aa86065033b30127425d09dd48784db5",
+    "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+    "src/trader/sys/service/app.py": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+    "src/trader/sys/service/execution_bootstrap.py": "eecb0ea9d143d36833437a9dc4e0cfdd08df86d3de8dd26aa84e1066fa8b0d32",
+    "src/trader/sys/service/runtime_inputs.py": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d",
+    "src/trader/sys/service/paper_runtime.py": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+    "src/trader/sys/service/paper_financial_source.py": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+    "src/trader/sys/service/paper_profiles.py": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+    "src/trader/sys/service/paper_plans.py": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+    "src/trader/sys/service/paper_settings.py": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+    "src/trader/sys/service/paper_contract_prices.py": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367",
+    "src/trader/sys/service/operating_reader.py": "0dd6941c4f67c643071d602fa7e39b35dd6b113c57c5c97f837dbdc18edb632e",
+    "src/trader/admin/ctl/market_real_wiring.py": "a0cc327d66562f5b16b33af26c4e7b66d41aa901d9f135b25c6ae8c668a8f97d",
+    "src/trader/admin/vault/production.py": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "src/trader/admin/vault/commands.py": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778",
+    "src/trader/store/runtime.py": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/repos/configuration.py": "410b75b1db4080a47a9cef1bf02f8476ef2a4fb050f8786c12ad8cca16bee30a",
+    "tests/unit/service/test_native_paper_initial_state.py": "28f50c1ddb2c1393df220f61cb7254d38755a0906d70d5e7a8584a841e8620c6",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "tests/unit/service/test_native_paper_order_records.py": "0cbb25b1b6cd76ce5c28bd5969befcf115068d4d0fc37154705df8be6adee06e",
+    "tests/unit/service/test_native_paper_economic_operation.py": "5075bcfca1991684f4e3e57b098711a733339feec762deac20df1f12cc85df08",
+    "tests/unit/service/test_native_paper_system_journal.py": "c65585d9d1b7fbc6d3b74218c4a2e4b9d71d3225d9b48aab13d8c3d2e0fce91c"
+  },
+  "canonical_phase_inputs_sha256": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/mv-design/PLAN.md": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "21621c1844e56b319fa2d197a11bebe506fd2ff7158b9243605d9e8b8dfc8e19"
+  },
+  "scope": {
+    "P5": "E15 section8 lines956-985; E17 lines1682-1713; S9 line911; AMENDMENT5 line2121+; keyless PAPER explicit963",
+    "MV": "MV20/21 existing original profile/registry lifetime ownership; no LIVE source alias",
+    "user_decisions": "USD10000 already approved; original Core seed/config compiler supplies configured amount. Program-selected leverage/margin originalRisk; no new user decision. KeyManager retained scope until SI9, no new permission or signer in PAPER. AAL Phase9 not invented as new Phase5 task."
+  },
+  "actual_default_callgraph": [
+    [
+      "deploy/router/supervisor.py318-335",
+      "core_service invokes release/venv/bin/python -I -B -m trader.sys.service --bootstrap --vault-key-fd; existing Linux entry/SI9 Root image remains Claude-owned"
+    ],
+    [
+      "service/__main__.py9-18",
+      "guard_process BEFORE production imports; then app.main"
+    ],
+    [
+      "app.py835-858 ->203-221",
+      "load Settings; actual SystemClock +ExecutionStoreRuntime +ProductionExecutionBootstrap +NativeVault +AdminServerFactory/ExecutionFactory"
+    ],
+    [
+      "execution_bootstrap.py216-260",
+      "retained original prepare opens ONLY core.db through open_writer then actual grade/vault assessment"
+    ],
+    [
+      "execution_bootstrap.py273-394",
+      "actual HTTPX2/WS/public budgets; attempts DurableRiskPublication from core native LIVE financial snapshot. Missing typed publication ->None ->original BinanceClockBundle public DATA, NOT PAPER financial Root"
+    ],
+    [
+      "execution_bootstrap.py369-383/446-471",
+      "RuntimeInputs constructed ONLY when old Durable LIVE financial exists, with configuration/registry metadata/operating but no connected registry, venues or VenueStart"
+    ],
+    [
+      "app.py675-715 ->bootstrap.open_inputs495-501",
+      "actual public Hub/server/Brain can start. If fresh DB self.inputs remainsNone ->EXISTING_NATIVE_FINANCIAL_INPUTS_REQUIRED; app logs UNCOMPOSED"
+    ],
+    [
+      "runtime_inputs.py1243-1290",
+      "with old LIVE financial, execution_inputs still requires actual registry+venues+startup+scope/writes and scope.book LIVE. This is not a NativePaperRuntime factory and must not be widened by aliasing Root types"
+    ]
+  ],
+  "exact_earliest_missing_production_leaf": {
+    "name": "owned keyless PAPER factory and actual service lifetime, independent of old LIVE financial restoration",
+    "blocking_old_behavior": "fresh core with no LIVE publication never constructs self.inputs and never invokes the genuine existing PAPER loader/runtime. No existing default call opens paper.db.",
+    "paper_open_dependency": "Store.open_paper_repository264-305 requires already opened SAME paper Writer or PAPER_STORE_NOT_OPEN281. Runtime._OPEN_FROM_STORE105 merely calls it. Fixture initial_inputs276-282 explicitly calls Store.open_paper(paper_database_settings(actualdata,busy_timeout_ms=...)). Production factory must call ORIGINAL off-loop open_paper once with registered product settings, never fixture functional override.",
+    "fresh_core_config_is_already_supported": "paper_profiles185-210 handles no config capture by verified empty rows/audit +ORIGINAL compiler/seed; configuration rows/versions/current generation must match. No fabricated Core config or capital producer needed."
+  },
+  "existing_product_APIs_to_reuse": [
+    "BinanceMarketWiring.production(actualSettings) / actual original public runtime(clock): real public Source/HTTPX2/WS/budgets; zero exchange writes",
+    "ExecutionStoreRuntime.open_paper(paper_database_settings(data_dir:Path,*,busy_timeout_ms:int)) offloop after original Core open",
+    "load_native_flat_financial_source(settings:Settings,store:ExecutionStoreRuntime,market:BinanceMarketSource,keys:tuple[InstrumentKey,...],*,deadline_ns:int) -> NativePaperFinancialSource (Source module3382-3402)",
+    "BinanceNativeClockParts(settings=actual_read,transport=actual_HTTP,clock=SAME_SystemClock,budgets=SAME_original_budgets); actual constructor inputs retained by factory, no donated private DTO",
+    "NativePaperRuntime(settings,store,parts.clock_config,financial_policy=financial.policy,financial_source=financial); await runtime.start() (None pending is NOT readiness)",
+    "NativePaperClockBundle(parts=parts,runtime=runtime) only after observed original runtime/repository; await actual service calibration",
+    "BinanceMarketWiring.paper_runtime(native_clock) -> real sameRoot native market Source/Hub; borrows Runtime/Store/HTTP, owns only new Hub/stream transport",
+    "runtime.restore_initial_risk() ONLY genuine pristine original current cut; configuration=repository.paper_configuration(PAPER); await configuration.activate_initial_async() ONLY original state/config checks",
+    "NativePaperContractPrices(native_market_source,clock_bundle=native_clock) actual raw1m lineage, original4s currentness, no mark/closedbar proxy",
+    "NativePaperPlans(runtime=runtime,financial=financial,clock_bundle=native_clock,market=native_market_source,intake=actualIntake,scope=actualPAPERscope); NativePaperEntryPublication/Admission; NativePaperOrderRecords; original ExecEngine+records.system_ledger; actual records/Engine binding before financial.bind_entry(records,plans,prices); NativePaperSettings(runtime,records,plans)"
+  ],
+  "minimal_args_and_owner_contract": {
+    "settings": "actual boot Settings +native original Core load/compiler/current generation; configured fee/risk/seed, no rewritten defaults",
+    "store": "SAME original ExecutionStoreRuntime/Clock, original already-open core Writer and exactly once original paper Writer; source/runtime borrow until physical reap",
+    "keys": "nonempty genuine configured supported USD-M crypto-perpetual InstrumentKey tuple from original owned listing/config selection. Do not hardcode fixture BTC or silently narrow declared universe. Original loader verifies actual specs/profile/LOT+MARKET fields.",
+    "public_graph": "actual public Source/Hub +owned correctedClock/HTTPX2/budget refs; original calibration/risk listing before Hub start, actual accepted watch and measured REST RTT; genuine funding after real streams, original currentness/4s/deadline unchanged",
+    "two_graphs": "Bootstrap public Source/funding and post-start nativeRoot Source are genuinely distinct owners on same physicalClock/transports, not interchangeable. Source.bind_entry760-822 retains origin.funding while replacing original Venue view/reader/RTT with actual Plans nativeRoot owners. Retain bootstrap Hub/Source/funding/HTTP until all physical users retire; no early close or Root clone.",
+    "caller": "one actual service async Task/loop owns factory startup and current observations; synchronous Store/compiler construction in retained original worker, not loop SQL; cancelled observer does not abandon physical jobs",
+    "return": "actual runtime/repository/current configuration/lifetime references with exact original fences; no ready/started/reconciled boolean grants or RuntimeInputs LIVE root adaptation"
+  },
+  "new_vs_existing_database": {
+    "new": "original Core/Paper open and migration/audit checks; original compiled seed/config; same Source prepare_runtime->metadata-only backend->original GENESIS physical FULL/install->original nativeRisk initialization/final join; pristine current S9 ->original activation only if all genuine guards qualify. No production test peer quiet/drain or changed waits.",
+    "existing": "same original open; Source.bootstrap existing-history branch +issued sameWriter paired Saved/financial/risk/machine/full request lineage and final restored_runtime check BEFORE Runtime exposure. Never rerun GENESIS/reset fees/PnL/cash/day or regenerate approval; current suffix/change/copy refuses.",
+    "nonempty_S9": "current Source.restore_initial_state/_pristine_history is not a general recovery producer; new501 module/hooks/effect closure still open. Existing stored RESTORED/ACTIVE rows are historical DATA, not fresh recovery permission. Hold admission/operating startup truthfully until Source-issued complete current cut and original restore_book physical STATE exist."
+  },
+  "fixture_only_not_production_owners": {
+    "active_case": "test_native_paper_read_data48-63 ->actual_initial_case287-497 manually constructs public Source, original funding, Source loader, NativeRuntime, native clock, pristine S9/activation; no app/production bootstrap call",
+    "entry_composition": "test_native_paper_order_records1366-1435 supplies RiskCollector/Intake/Plans/Admission/Records/Engine using TEST _NativeHubReads/_ActualPaperOccupancy/_ControlledVenueStatus/_ScriptedOperatingPort/_NoLegacyAccount; source products exist but no actual product PAPER assembly counterpart in default path. UID confirmed bounded known integration debt, not exhaustive absence claim.",
+    "needed_real_adapters": "actual native PAPER read/cut/market/config-derived VenueSources+occupancy/status and authentic lifecycle facts must be composed in product, using current issued Source2/repository/records/public sources. No test import, None-account authority, fake SAFEBOX/READY or LIVE AccountReader alias.",
+    "operating": "NativeOperatingReader.operating35-37 intentionally returnsNone in this frozen source. Actual Store health PR165 is a delivered separate dependency to integrate/reuse, not globally absent or replayed. Scripted MANUAL cycle DATA is a bounded controlled harness, not default production lifecycle. Unknown facts stay restrictive; AAL9 remains Phase9 rather than new P5 permission."
+  },
+  "lifetime_contract": [
+    "claim/register actual owner before each startup await; fail closed on Store/config/source/Clock/task revocation, startup timeout remains pending with physical owner retained",
+    "quiesce economic/actor receivers and native Clock loans, close Admission, close original NativePaperRuntime and confirm retained job physical reap BEFORE releasing borrowed public/native market hubs/HTTP/Store",
+    "paper_runtime owns only Hub/stream transport; actual public bootstrap retains borrowed HTTP and original funding. Factory cleanup must attempt independent retirement while preserving actual errors, no warning filters or fake rollback",
+    "existing _ResourceClose431-512 owns AsyncOmsRuntime/Bootstrap/market/Core/vault only; no PAPER owner is currently registered. Root additive factory lifetime must join this borrower-before-Store path without pretending PaperRuntime is AsyncOmsRuntime",
+    "NativeVault153-166 lazily assesses original FileVault using passed descriptor; KeyManager is constructed in vault CommandContext.create132-152 for original admin commands, not a PAPER factory requirement. PAPER section8.963 explicitly works KEY_MISSING; do not obtain signing/LIVE permission to launch PAPER. Claude retains Root image/init/SI9."
+  ],
+  "smallest_next_source_lease_proposal": {
+    "Root_owned_new_module": "NEW trader/sys/service/paper_service.py (name proposal only): one typed owned PAPER startup/close orchestration using above genuine APIs; no money/matching/authority implementation",
+    "Root_owned_consumers": "app ServicePorts/start_owned/_ResourceClose exact additive PAPER owner registration; ProductionExecutionBootstrap retain actual public Source/constructor refs and invoke PAPER branch after original public readiness, independent from existing LIVE-only factory. Preserve original public/Brain/LIVE paths and keyless absence behavior.",
+    "UID_boundaries": "No existing Source/Store/Risk/Runtime/records/Plans hooks edited by E11/Root without exact coordinated node lease. Reuse UID immutable fixed scalar/identity/projection successor once source qualified; incomplete nonempty S9/effects/MARKET remain explicit.",
+    "first_target": "actual production factory consumer fresh GR1+original pristine S9/activation, and existing-history reopen hold/retirement with original settings/deadlines; actual ENTRY only after real data-adapter/lifecycle composition, no constructor-success-as-acceptance"
+  },
+  "no_actions": "NO code/HF/test/native/credential/env/secret reading; own316 source/status unchanged; no new scope or task takeover",
+  "existing_known_blockers": "UID graphSHA/publicationID +typed request successor pending; no PG/native on this source. No claim current 12 scalar cases or whole5/6 accepted."
+}

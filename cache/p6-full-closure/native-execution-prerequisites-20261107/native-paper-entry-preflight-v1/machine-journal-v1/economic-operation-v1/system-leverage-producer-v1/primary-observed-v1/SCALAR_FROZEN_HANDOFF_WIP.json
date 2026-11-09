@@ -1,0 +1,75 @@
+{
+  "status": "SOURCE_IMPLEMENTATION_WIP_REVIEW_PENDING_NOT_READY",
+  "owner": "UID /root/uid_peer_causal_repair SAME codex/p5-paper-system-journal",
+  "base": "b707423af",
+  "source_checkpoint_historical": "2e2f91e0f263c7300c175d76d0c744afedc21a87",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "scope": "P5 AMENDMENT5 local PAPER only; original scalar OrderEvidence FULLs, actual Venue.events reception",
+  "source_test_hashes": {
+    "src/trader/sys/service/paper_financial_source.py": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+    "src/trader/store/repos/paper.py": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+    "src/trader/store/repos/paper_risk.py": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+    "src/trader/adapters/paper/venue.py": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+    "src/trader/risk/native_paper.py": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+    "src/trader/sys/service/paper_runtime.py": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+    "src/trader/sys/service/paper_order_records.py": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+    "tests/unit/service/test_native_paper_primary_observed.py": "7408e5fbd63064cf737919a50ce2d598f0410cc0beeafa13e06c6b964af9d32c",
+    "tests/unit/service/test_native_paper_system_journal.py": "c65585d9d1b7fbc6d3b74218c4a2e4b9d71d3225d9b48aab13d8c3d2e0fce91c"
+  },
+  "source_old_functions": 554,
+  "source_changed_declared_inverses": 23,
+  "all_other_old_functions_exact": true,
+  "original_outer18_effects_max_length0": true,
+  "all_Domain_bytes_unchanged": true,
+  "statics": "Ruff/check+format+mypy9 GREEN; source/test hashes held",
+  "pregate": "NOT RUN: Root written disposition requires coherent devunion9a + toolguard3271 inputs; no delta-base escape",
+  "official_pregate_tool": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py",
+  "official_pregate_tool_sha256": "89cf17391b5eeea56fe4048ea70eb0e6573f6a5931ac1d6677b5d24cafa6da3b",
+  "test_functions": [
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix"
+  ],
+  "case_expansion_ast": {
+    "test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt": 1,
+    "test_real_source_refuses_unissued_primary_holder_before_fields": 2,
+    "test_real_source_primary_holder_definition_refuses_before_donor": 8,
+    "test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix": 1
+  },
+  "expected_cases": 12,
+  "native_component_cases": 11,
+  "MODEL_cases": 1,
+  "first_actual_selector": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "tests_native": "ALL UNRUN; Root queue only; no product imports/pytest/Docker by author",
+  "earliest_operational_goal": "actual approved MANUAL -> setting -> PRIMARY TX1/TX2 -> economic FULL -> original received Venue NEW / original E2 ACKED -> scalar JOURNAL FULL -> truthful VERIFY debt -> actual sameSQLite paired-history reopen",
+  "not_claimed": [
+    "operational FILL",
+    "new MARKET enrollment/advancement",
+    "effect receiver/PROTECT_FILL",
+    "nonempty S9/ACTIVE",
+    "default service wiring",
+    "currentPG",
+    "integrated review closure",
+    "native/whole-gates/merge/phase5-6 completion"
+  ],
+  "known_debt": [
+    "actual native helper still old502 inputs until Root coherent9a union/full61 fixture/toolguard; no import/case proof",
+    "fault/drop/delay/observer-cancel cases remain OPEN",
+    "pre-economic-FULL rejected result conservatively UNKNOWN/SENT, no invented terminal",
+    "existing Source recovery501 bridge not consumed; actual pending effects remain nonempty/held"
+  ],
+  "same_fix_lessons": [
+    "Core retains DATA only: full authoritative request/envelope remains exact in Source operation, actual machine/ENTRY origin and original Saved inputdigest; projected Core differs only envelope=None",
+    "Stored deliveries are not STREAM; actual original due/reception/yield/cursor CAS is mandatory",
+    "Authenticate defining holder/binding after each new await before callbacks/weak-map/data access",
+    "Venue NEW is mapped by original E2 to ACKED; no invented OrderState.NEW enum and no operational FILL claim"
+  ],
+  "sync": "normal canonical sync LOCK_HELD; no override; Git pushes normal",
+  "git_fsmonitor_note": "one Git diff returned0 with IPC stderr; rechecked same scope using per-command core.fsmonitor=false, no persistent config change",
+  "prep_failures_preserved": [
+    "STATICS_SCALAR9_PREP_NEW_ENUM_RED.log: new test used absent OrderState.NEW; corrected only to original Venue NEW -> E2 ACKED mapping, Domain unchanged",
+    "initial Ruff complexity/statement errors: factored ONLY new helpers and relocated original existing noqa, no new exception/threshold waiver",
+    "initial inverse annotation normalizer mismatch retained in session; fixed proof normalizer only"
+  ]
+}

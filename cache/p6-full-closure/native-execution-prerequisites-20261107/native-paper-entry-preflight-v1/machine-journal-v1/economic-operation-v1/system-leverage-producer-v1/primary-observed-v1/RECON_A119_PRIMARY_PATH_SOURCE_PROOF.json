@@ -1,0 +1,301 @@
+{
+  "grade": "READONLY_IMMUTABLE_GIT_AST_FIRST_PRIMARY_PATH_NO_IMPORTS_OR_EXECUTION",
+  "head": "a119bc98bf81673427c5124189ab92399d525611",
+  "tree": "0832e9331cfbee4b1ca516c2d106b821a94223d2",
+  "packet_sha256": "c8b6d8e61348e84a645d4c05bfb0d0a9f21497ee24c12a66bb6a7af237c0c3ee",
+  "all9_packet_source_test_hashes_exact": true,
+  "file_sha256": {
+    "src/trader/sys/service/paper_financial_source.py": "990b595ecdd3d9fec0237901c09e0858fa2fcd038969ad8ddac41b039087154b",
+    "src/trader/store/repos/paper.py": "8b047ed748f8d488160a2ad2fd523f9434a68367bebfb9cac0e26bf4c6960ed2",
+    "src/trader/store/repos/paper_risk.py": "39ba605eed9be21e3d267bdbdfc861e33dd07b3b1eb3f3c4da81ee973ad4ea96",
+    "src/trader/adapters/paper/venue.py": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+    "src/trader/risk/native_paper.py": "176cee3e2438a8cf7bda6ba989783fa7f71055df8959fcbd0530852d78b4c805",
+    "src/trader/sys/service/paper_runtime.py": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+    "src/trader/sys/service/paper_order_records.py": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+    "tests/unit/service/test_native_paper_primary_observed.py": "7408e5fbd63064cf737919a50ce2d598f0410cc0beeafa13e06c6b964af9d32c",
+    "tests/unit/service/test_native_paper_system_journal.py": "c65585d9d1b7fbc6d3b74218c4a2e4b9d71d3225d9b48aab13d8c3d2e0fce91c",
+    "src/trader/execution/engine.py": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+    "src/trader/execution/dispatch.py": "04e1e404e493e5ce4323dafda2cfbf6c9d41063d9887de5ddddd0548d1dd258a",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "tests/unit/service/test_native_paper_order_records.py": "57b6d13a90d0df1d05a659bb477cbb8f1c6a906a6d1091164cec64dc68615bb1"
+  },
+  "reviewed_path_nodes": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "require_primary_envelope",
+      "line": 848,
+      "end": 884,
+      "AST_sha256": "9521071538b222c0f04a7c06a3480b214752f9306f4991f925ae702d144744e3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "primary_order_data",
+      "line": 886,
+      "end": 908,
+      "AST_sha256": "24f1b0836b6adfa0f4b5730c649ad373eac8cfa8e3044d3021862f95da4e8f92"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "submit_economic",
+      "line": 1145,
+      "end": 1293,
+      "AST_sha256": "ed1bb9c6cf22ca93b7a7677a761cdeb88a31f26d23ab2a506b27bed6ccf9a48a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_run_economic",
+      "line": 2039,
+      "end": 2102,
+      "AST_sha256": "2504ddb6a3b650fb16a8d98ba620d3498afaa117866c5448fa69a5fec171f725"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_primary_completion",
+      "line": 1439,
+      "end": 1485,
+      "AST_sha256": "cbc5279a681f33e7cc7b0f118b48182540b50b613938a5eef41d861c2c6b6b3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_check_primary_completion",
+      "line": 1487,
+      "end": 1510,
+      "AST_sha256": "4ee4ad234b01ae6cd5016d013a4e287da006c7df3f7854d0074b35c38118820a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "primary_delivery_owner",
+      "line": 1512,
+      "end": 1528,
+      "AST_sha256": "83da7effb606b3d10f52ec8de4ad481943035f1d16ce452ca7407c6fad93b03c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "primary_event_received",
+      "line": 1611,
+      "end": 1672,
+      "AST_sha256": "852c22309bb8146b6ff7bbfb1022be146bf43882d3e351226169201e0568912d"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "primary_observation_capture",
+      "line": 1727,
+      "end": 1828,
+      "AST_sha256": "70aa3e1374623e5618c773ed53778cf67fa3e635d7cdf0257f616997d735f185"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "check_primary_observed_capture",
+      "line": 1830,
+      "end": 1878,
+      "AST_sha256": "7273ddc33961ceda2f39a7351e14c265581b1f477c55ba4861943e72fb868100"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_complete_primary_observed",
+      "line": 1880,
+      "end": 1943,
+      "AST_sha256": "306f9e054fbd91e18183afb7536d657b2d06b1dea993eb732ab511493a0fedc7"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "primary_observed_state",
+      "line": 1974,
+      "end": 2025,
+      "AST_sha256": "25c64984fd783e9d82e6b4d0887881ea2f4fccf4cff64ccccd58a10ac4e60f7f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_retire_primary_completion",
+      "line": 2027,
+      "end": 2037,
+      "AST_sha256": "13068f3faf49655388ba8a83f286dff309dab0cba41e760d969cca06c21b6468"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "node": "_check_primary_core_data",
+      "line": 2104,
+      "end": 2129,
+      "AST_sha256": "c67717b2563c6bc2769f0973d932112f6b32a25046363f065d47be1db8469a19"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "node": "submit_order",
+      "line": 973,
+      "end": 1007,
+      "AST_sha256": "4124c1d89ea3c4e177617bdc3002a74f520d7e1172bff3b651e16f3909d241aa"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "node": "_write",
+      "line": 845,
+      "end": 951,
+      "AST_sha256": "2d3de829fb3d1abb82a0f867550b4d720a8a831a3193ea354e59ed46f0e19582"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "node": "_persist",
+      "line": 563,
+      "end": 631,
+      "AST_sha256": "69b826eb015582637b1e25fd4e98823f4d05a388c67a209151ddbaa51999b177"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "node": "_primary_events",
+      "line": 1520,
+      "end": 1575,
+      "AST_sha256": "16dd1565a7d74208bf08bd4001a980ee58b1f19705db4e00777e7890cfd33e42"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "node": "events",
+      "line": 1577,
+      "end": 1621,
+      "AST_sha256": "ddba1e3e1d6da89e5d14609bb4a18ad4c07be79eae673431330c907a73a6cf91"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "node": "_handoff",
+      "line": 1088,
+      "end": 1125,
+      "AST_sha256": "bcfb8b32d4e47b9432cdb0ccb856d4b582fcfef51b71b9b278990284977d611e"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "node": "_settle_observed",
+      "line": 1486,
+      "end": 1511,
+      "AST_sha256": "8084c49ec8bd80efd7af69ff87881e1c3eab84ae53e30bd86e71ea6f39cd0d4f"
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "node": "dispatch",
+      "line": 255,
+      "end": 340,
+      "AST_sha256": "66675aa950e88f03464716ab79652988b05d52a6f509976944234774fd4be35d"
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "node": "_write",
+      "line": 231,
+      "end": 252,
+      "AST_sha256": "c2a1b34e2e38860987980cbfff66035b34e661aab109513aabcf8c51233a07d5"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "node": "observed",
+      "line": 582,
+      "end": 595,
+      "AST_sha256": "46daa6bc47e60cedba728a5d4931796daa07165a87bff6f6a8e8ffde4060b484"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_native_event_window",
+      "line": 3142,
+      "end": 3177,
+      "AST_sha256": "5ddbc2055d4ec37319ed014b9d938ff9c9383a04a67287ca670dd80f5a350333"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_check_native_event_window",
+      "line": 3192,
+      "end": 3215,
+      "AST_sha256": "90361d5b3f9f936ae0cc15a9c37c3536c622ee8927050cc62aa1d199ab2b7017"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_publish_native_primary_observed",
+      "line": 1501,
+      "end": 1601,
+      "AST_sha256": "02b92ef143dc2b81ae08a3b099d59bb0fda550f618a5fc09c5f2fa7cf09e4030"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "node": "_actual_primary_scenario",
+      "line": 286,
+      "end": 353,
+      "AST_sha256": "5254fc70efa4c65e3ce92c6439c74cae180e76a1eda378708c648f401c56e483"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "node": "_assert_authoritative_core_projection",
+      "line": 97,
+      "end": 132,
+      "AST_sha256": "6eb2577c5b7c107f7ba64e1108adfdca5af34ae3d4f8f9568d57108791a8ddcf"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "node": "_assert_primary_reopen",
+      "line": 356,
+      "end": 385,
+      "AST_sha256": "3ef600d2e8c2d1299e58f24002a2ed5463269daed6972f82488f4f702e6cb620"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_read_data.py",
+      "node": "_active_case",
+      "line": 48,
+      "end": 67,
+      "AST_sha256": "fb7a5f1bd45f6165e28900b2f7d613486005f66d6fcaea9279cedd4827c0fc26"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "node": "_controlled_manual_chain",
+      "line": 845,
+      "end": 1130,
+      "AST_sha256": "5a43e6310090882b8ff73c087fa89f209b3a8f54c41918b9074b890ed5d56ffc"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "node": "_actual_setting_chain",
+      "line": 508,
+      "end": 551,
+      "AST_sha256": "4e60f7a27e098042b276cc3973a6d6782e5b56c6a2bb988b50fa67c035b326cd"
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "node": "_Record",
+      "line": 187,
+      "end": 190,
+      "AST_sha256": "f55359c4380952f90690e34587e724b610db3bf8f6ac4f6efedddca186f3bc88"
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "node": "_ScopedInstrument",
+      "line": 207,
+      "end": 220,
+      "AST_sha256": "c8498637d57104311ae6564ca9d50993759625d1151deab1dc27a22aabdd0ce2"
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "node": "_DispatchRequest",
+      "line": 256,
+      "end": 262,
+      "AST_sha256": "dd45067ddcb2825f70cf2520e9bfb8bc6dde812c77d78d4cb1414d2961f10e9a"
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "node": "OrderRequest",
+      "line": 288,
+      "end": 307,
+      "AST_sha256": "6157dc9d5ee9025dddedc5d4bacc3e111dba02cd448492ff83f65c38a168b356"
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "node": "InstrumentKey",
+      "line": 181,
+      "end": 237,
+      "AST_sha256": "97b3619c1c78c59d37a0d5f2228566f025debcc3b6edb88a9752d674985ac657"
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "node": "DispatchKey",
+      "line": 104,
+      "end": 122,
+      "AST_sha256": "bc65340d6c3407eea74047af429776618665b38961979ddf472f75b26068408f"
+    }
+  ],
+  "actual_native_cases": "all12 UNRUN, including11native/1MODEL; source path inspection never supplies positive permission"
+}

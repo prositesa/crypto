@@ -1,0 +1,33 @@
+{
+  "grade": "ACTUAL_CURRENT_WHOLE_BASELINE_RED_NOT_ACCEPTANCE",
+  "label": "DIAG-QUALITY-BASE-H1H5-D312-X86-A",
+  "head": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "source_held": true,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1329
+  },
+  "seconds": 2320.6,
+  "new_five_copy_controls": "All executed/passed; original real Store-to-Root interval exactly TWO full copies, actual financial winner/copy isolation/foreign getter0 controls held.",
+  "actual_failure": {
+    "id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+    "kind": "failed",
+    "fingerprint": "f738003aad1f0675bd1fd9bca6b172321233b09b363fa2ab5969a614b43c6bbf",
+    "lines": [
+      "E       AssertionError: assert {'src/trader/sys/service/paper_funding.py'} == set()",
+      "E",
+      "E         Extra items in the left set:",
+      "E         'src/trader/sys/service/paper_funding.py'",
+      "E",
+      "E         Full diff:",
+      "E         - set()",
+      "E         + {",
+      "E         +     'src/trader/sys/service/paper_funding.py',",
+      "E         + }"
+    ]
+  },
+  "cause_scope": "Only concrete transport type reference outside factory package is current paper_funding.py. This is NOT the older SystemOrders identifier failure; SystemOrders is absent in fcb.",
+  "copy_product_changed": false,
+  "next": "Root owns exact original transport-provenance source remedy under existing PR162/final train; preserve H3 oracle, no allowlist/guard waiver. Only new/changed/failed affected controls next, no1329 replay absent new affected inputs.",
+  "raw_sha256": "4275c554e30ea196f0bd07429768d83d9d9bcbf32938f51022dbd95e1c4470db"
+}

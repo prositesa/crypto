@@ -1,0 +1,33 @@
+typing-only-first-party-import: Move application import `trader_domain.market_quality.SymbolVerdict` into a type-checking block
+  --> tests\unit\risk\test_market_source_quality_copy.py:26:42
+   |
+24 | from trader_domain import quality_publication as quality
+25 | from trader_domain.contract_family import ContractRecord, ContractVenue
+26 | from trader_domain.market_quality import SymbolVerdict
+   |                                          ^^^^^^^^^^^^^
+27 | from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
+   |
+help: Move into type-checking block
+
+complex-structure: `_watch_copies` is too complex (19 > 12)
+  --> tests\unit\risk\test_market_source_quality_copy.py:52:5
+   |
+51 | @contextmanager
+52 | def _watch_copies(on_start: Callable[[], None] | None = None) -> Iterator[_Copies]:
+   |     ^^^^^^^^^^^^^
+53 |     """Count only the actual synchronous quality-update -> publish interval."""
+54 |     monitor = sys.monitoring
+   |
+
+too-many-statements: Too many statements (53 > 50)
+  --> tests\unit\risk\test_market_source_quality_copy.py:52:5
+   |
+51 | @contextmanager
+52 | def _watch_copies(on_start: Callable[[], None] | None = None) -> Iterator[_Copies]:
+   |     ^^^^^^^^^^^^^
+53 |     """Count only the actual synchronous quality-update -> publish interval."""
+54 |     monitor = sys.monitoring
+   |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

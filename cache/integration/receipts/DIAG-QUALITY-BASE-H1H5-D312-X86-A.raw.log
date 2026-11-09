@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_market_source_quality_copy.py tests/hardening
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 27%]
+.......................F................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____ test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site ____
+
+    def test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site() -> None:
+        """A producer that built a transport elsewhere would escape every spy of this file."""
+        assert _calls_of(FACTORY_NAMES) == {
+            "src/trader/admin/ctl/real_wiring.py",
+            "src/trader/admin/ctl/market_real_wiring.py",
+            "src/trader/admin/ctl/risk_wiring.py",
+            "src/trader/sys/service/execution_bootstrap.py",
+        }
+        assert _calls_of(TRANSPORT_NAMES) == {FACTORY_LABEL}
+>       assert_factory_pinned()
+
+tests/hardening/h3/test_write_paths.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mutants = None
+
+    def assert_factory_pinned(mutants: Mapping[str, str] | None = None) -> None:
+        """Only the spied sites name the factory (an alias or an import-time binding included), and
+        no file outside the transport package names a real transport class at all."""
+        assert _references(FACTORY_NAMES, mutants) - {FACTORY_LABEL} == FACTORY_REFERENCES
+        outside = {
+            label
+            for label in _references(TRANSPORT_NAMES, mutants)
+            if not label.startswith(TRANSPORT_PACKAGE)
+        }
+>       assert outside == set()
+E       AssertionError: assert {'src/trader/sys/service/paper_funding.py'} == set()
+E         
+E         Extra items in the left set:
+E         'src/trader/sys/service/paper_funding.py'
+E         
+E         Full diff:
+E         - set()
+E         + {
+E         +     'src/trader/sys/service/paper_funding.py',
+E         + }
+
+tests/hardening/h3/test_write_paths.py:301: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site
+1 failed, 1329 passed in 2317.53s (0:38:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T18:00:13.489079+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 333908, "steps": {"snapshot": {"exit": 0, "seconds": 75.0, "tail": "{\"files\": 2547, \"directories\": 203, \"skipped\": 0}", "files": 2547, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2320.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1329}, "deselected": 0, "failures": [{"id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site", "kind": "failed", "fingerprint": "f738003aad1f0675bd1fd9bca6b172321233b09b363fa2ab5969a614b43c6bbf", "lines": ["E       AssertionError: assert {'src/trader/sys/service/paper_funding.py'} == set()", "E", "E         Extra items in the left set:", "E         'src/trader/sys/service/paper_funding.py'", "E", "E         Full diff:", "E         - set()", "E         + {", "E         +     'src/trader/sys/service/paper_funding.py',", "E         + }"]}], "skips": {}, "skip_ids": {}}}}}

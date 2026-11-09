@@ -1,0 +1,27 @@
+{
+ "label": "L1",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [],
+ "mypy": [],
+ "skips": {
+  "B": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  }
+ },
+ "skip_ids": {
+  "B": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 0,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

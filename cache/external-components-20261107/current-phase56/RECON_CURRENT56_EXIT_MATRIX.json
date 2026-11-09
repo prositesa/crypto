@@ -1,0 +1,804 @@
+{
+  "grade": "READONLY_CURRENT_P5_P6_EFFECTIVE_ACCEPTANCE_MATRIX_EXISTING_EVIDENCE_ONLY_PHASES_OPEN",
+  "owner": "Codex /root/recon_takeover audit; all original source/native owners unchanged",
+  "date": "2026-11-09",
+  "effective_input_snapshot": {
+    "docs/spec/master-prompt.md": {
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "bytes": 31215
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "21621c1844e56b319fa2d197a11bebe506fd2ff7158b9243605d9e8b8dfc8e19",
+      "bytes": 313877
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "bytes": 208390
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "bytes": 190158
+    },
+    ".cache/mv-design/PLAN.md": {
+      "sha256": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08",
+      "bytes": 174529
+    },
+    ".cache/fv-design/PLAN.md": {
+      "sha256": "31f7584f3b67b81df79b1f84bfc298559d8d9ac22a4509e3547027750e6ebef8",
+      "bytes": 281989
+    },
+    ".cache/kr-design/PLAN.md": {
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+      "bytes": 425810
+    },
+    ".cache/ROADMAP.md": {
+      "sha256": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      "bytes": 93281
+    },
+    "AGENTS.md": {
+      "sha256": "fd66045a83ee16f7ab45eb9eefa2aea8d04b27e34c02597fdbf9bd10421d31bd",
+      "bytes": 84122
+    },
+    "docs/HANDOFF.md": {
+      "sha256": "ebc4e9371ee816f6ffc52142439d2978ec26eaccb5be5657d8ae869962500a8b",
+      "bytes": 897518
+    }
+  },
+  "authority_anchors": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "lines": [
+        89,
+        95,
+        103,
+        107
+      ],
+      "scope": "External11, Hummingbot12, four17, mandatory per-phase exit; original phase/file/one-authority/licensing rules remain."
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "lines": [
+        1738,
+        1742,
+        1743,
+        1744,
+        1754,
+        1756,
+        1764,
+        1768,
+        1772,
+        1782,
+        1794,
+        1811,
+        1815,
+        1816,
+        1817,
+        1818,
+        1828,
+        1830,
+        1832,
+        1834,
+        1836
+      ],
+      "scope": "Actual current5/6 additions, explicit allocation/rebalance, seventeen candidates, useful accepted per-phase dispositions; future allocations do not block earlier phases."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2440,
+        2442,
+        2444,
+        2446,
+        2448,
+        2452,
+        2454,
+        2456,
+        2458,
+        2462,
+        2464,
+        2470,
+        2472,
+        2474,
+        2476
+      ],
+      "scope": "CCXT/Hummingbot/Nautilus P5 obligations and exact evidence/consumption/acceptance rule."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1834,
+        1836,
+        1838,
+        1840,
+        1842,
+        1848,
+        1850,
+        1856,
+        1858,
+        1860,
+        1862,
+        1866
+      ],
+      "scope": "OpenMaus current provider/no-tools/network references; debate/agent/React later phases excluded."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        1687,
+        1711,
+        1716,
+        1721,
+        1722,
+        1723,
+        1724,
+        1732,
+        1737,
+        1751,
+        1753,
+        1757,
+        1759,
+        1765,
+        1810,
+        1812,
+        1815,
+        1820,
+        1821,
+        1828,
+        1837,
+        1839,
+        1841,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027,
+        2028,
+        2078,
+        2083,
+        2121,
+        2276,
+        2342,
+        2343,
+        2346,
+        2347
+      ],
+      "scope": "Original service/intake/order/recovery/gates/protected default/hand-offs; FV futures handoffs and AM5 SafeBox custody preserved."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        508,
+        509,
+        510,
+        859,
+        876,
+        877,
+        1096,
+        1115,
+        1116,
+        1120,
+        1122,
+        1123,
+        1125,
+        1132,
+        1202,
+        1230,
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236,
+        1279,
+        1303,
+        1316,
+        1325,
+        1327,
+        1329,
+        1567,
+        1568,
+        1569,
+        1570
+      ],
+      "scope": "Actual trusted CLI/attestd/UID/image/link/rollout acceptance, separate later automatic multi-AI P4/PAPER handoffs."
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "lines": [
+        1893,
+        1897,
+        1905,
+        1909,
+        1917
+      ],
+      "scope": "One final carrier, strict eligible delta after fullRED, own frozen runs/full affected scope/AUTOguards, native E2E axis. These supersede old per-piece whole-gate repetition and emulated ARM text."
+    }
+  ],
+  "all17_project_phase_matrix": [
+    {
+      "project": "CCXT",
+      "allocated_owning_phases_or_tasks": "5 adapters/recon;12 BT5-6",
+      "current56_obligation": "P5_DIRECT",
+      "effective_existing_owner": "Root + existing venue/Recon/MV-KR-FV consumers",
+      "bounded_disposition_status": "REFERENCE_ONLY_DELIVERED60",
+      "completed_useful_delivery": "Pinned4.5.92 source/license/dependency inventory;60 product-operation rows and exact native-control/design conclusions. No copied runtime/private transport.",
+      "remaining_before_current56_exit": [
+        "Actual original consumer capabilities/custody/timeout-after-send/no duplicate/reconciliation/risk ceilings and current gates remain acceptance work; five old readiness categories map to current owner work, not five new CCXT implementations.",
+        "Private CCXT signer/executor NOT_SELECTED; no forced install/backfill just to satisfy component exit."
+      ],
+      "existing_evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/NATIVE_PRODUCT_OPERATION_MATRIX.json",
+          "sha256": "184bee82e0277c8594c5202c4b819913ef389f8c302eadf036efe7124e9a373c"
+        },
+        {
+          "path": ".cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/REFERENCE_DELIVERY_CHECKS.json",
+          "sha256": "19148296daa5d7ba9732b3a82de5a5da70b48de3f9b867506e564e09e511b98b"
+        }
+      ],
+      "frozen_upstream_pin": "4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082",
+      "license_boundary": "MIT; no code incorporation/transitive runtime acceptance claimed"
+    },
+    {
+      "project": "Cryptofeed",
+      "allocated_owning_phases_or_tasks": "MV/KR/FV consumed market prerequisites;12/13 replay/BT",
+      "current56_obligation": "P5_P6_CONSUMED_PREREQUISITE",
+      "effective_existing_owner": "Existing MV/KR/FV feed owners + Root coordination",
+      "bounded_disposition_status": "REFERENCE_ONLY_DELIVERED20CHANNELS12CASES",
+      "completed_useful_delivery": "16 primary source files/20channel rows/12 concrete same-input/resource/unit/continuity reference conclusions.",
+      "remaining_before_current56_exit": [
+        "Qualify only the current actually consumed native market/venue prerequisites and consumer graph; actual book/gap/resync/receipt/Clock/UNKNOWN/capability acceptance stays original.",
+        "No external source installed, duplicate channel owner or acceptedP1-3 replay; later BT/replay remains later."
+      ],
+      "existing_evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json",
+          "sha256": "af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9"
+        }
+      ],
+      "frozen_upstream_pin": "f3e9096d4606656474f9dce6cf730e6ba7bf680e",
+      "license_boundary": "AGPL-3.0-or-later metadata retained; no code/runtime adoption"
+    },
+    {
+      "project": "OpenMausBot",
+      "allocated_owning_phases_or_tasks": "6-8 B5-7/B12-14;9 B4/B9;17 UI",
+      "current56_obligation": "P6_DIRECT_BOUNDED_PROVIDER_REFERENCE",
+      "effective_existing_owner": "Root + E11 existing P6/provider/SafeBox integration owners",
+      "bounded_disposition_status": "REFERENCE_ONLY_DELIVERED14",
+      "completed_useful_delivery": "14 pinned source/control cases,16 existing selectors,28 retained capture digest-prefix qualifications; exact own CAPTURED/SYNTHETIC/UNVERIFIED grades preserved.",
+      "remaining_before_current56_exit": [
+        "Current P6 actual pinned CLI provenance/no-tools/schema/quota/auth/error/UID/attestd/network/image/default startup and release consumption requires its own accepted source/current native evidence.",
+        "Existing future-provider ACP/transport, warm agent, enterprise, credential reader and Phase9/UI work are NOT mandatory P6 runtime adoption. New parser semantics need OUR actual pin data only if selected as a measured gap."
+      ],
+      "existing_evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json",
+          "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+        }
+      ],
+      "frozen_upstream_pin": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+      "license_boundary": "Apache2 outside enterprise; enterprise/credential/warmtool runtime NOT_SELECTED"
+    },
+    {
+      "project": "TA-Lib Python",
+      "allocated_owning_phases_or_tasks": "10;12;15",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "Existing P10/BT/LE12 owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "BSD2 wrapper; native notices at later adoption"
+    },
+    {
+      "project": "DuckDB",
+      "allocated_owning_phases_or_tasks": "12;14-16",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "BT/LE10-13 owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "MIT; offline analytics only"
+    },
+    {
+      "project": "Freqtrade",
+      "allocated_owning_phases_or_tasks": "12;13;15",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "BT11-13/17-22 andLE12 owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "GPL3 selected-file disposition later"
+    },
+    {
+      "project": "VectorBT",
+      "allocated_owning_phases_or_tasks": "15;16",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "LE12/13 owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "Apache2 plus Commons Clause; not unrestricted"
+    },
+    {
+      "project": "skfolio",
+      "allocated_owning_phases_or_tasks": "15;16",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "LE12/13 owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "BSD3"
+    },
+    {
+      "project": "QuantStats",
+      "allocated_owning_phases_or_tasks": "12;13;16;17",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "BT/report/LE13/portal owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "Apache2"
+    },
+    {
+      "project": "APScheduler",
+      "allocated_owning_phases_or_tasks": "14;15;17",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "LE11/12/status owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "MIT; stable release; no trading-clock owner"
+    },
+    {
+      "project": "Lightweight Charts",
+      "allocated_owning_phases_or_tasks": "17",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "P17 market/chart owner",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "Apache2 plus required NOTICE/attribution/link"
+    },
+    {
+      "project": "Hummingbot",
+      "allocated_owning_phases_or_tasks": "5;10;11;12;13;15;16",
+      "current56_obligation": "P5_DIRECT",
+      "effective_existing_owner": "E11 reference author / Root independent reviewer / original OMS+MV owners",
+      "bounded_disposition_status": "REFERENCE_DELIVERY_AND_REVIEW_CLOSED0",
+      "completed_useful_delivery": "14 concrete source/control comparisons,5 rejected alternatives; Root independently checked26files/103nodes/49test bodies; later5module reuse assessment selectedZERO direct P5 code.",
+      "remaining_before_current56_exit": [
+        "Keep the useful native control/design conclusions consumed under original owners; any actual current native/default/ARM/consumer/deploy gap remains original acceptance.",
+        "Do not reopen comparison or invent a feature merely because0packages were installed."
+      ],
+      "existing_evidence": [
+        {
+          "path": ".cache/external-components-20261107/hummingbot-20261108/current-p5/INDEPENDENT_ROOT_REFERENCE_REVIEW.json",
+          "sha256": "83b2289b967cad53fda983eb8b2b5509cac73efe88b103a687298981a839bee9"
+        },
+        {
+          "path": ".cache/external-components-20261107/hummingbot-20261108/current-p5/reuse-assessment-v1/CONCRETE_REUSE_DISPOSITION.json",
+          "sha256": "9a6e29fe69a0ea53a16e55f7f148ce94e03f5c7d36b17d40ef854bb08ae226d3"
+        }
+      ],
+      "frozen_upstream_pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "license_boundary": "Apache2 root pinned; no copied code/runtime adoption"
+    },
+    {
+      "project": "Jesse",
+      "allocated_owning_phases_or_tasks": "12;13;14;15;16;17",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "BT/LE/portal owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "Decision explicitly adds no5/6 scope.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "MIT source; no premium extraction/runtime authority"
+    },
+    {
+      "project": "TradingAgents",
+      "allocated_owning_phases_or_tasks": "9;12;14-16",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "B4/B8/B9 andBT/LE owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "Apache2; no tool-using brain authority"
+    },
+    {
+      "project": "AI Hedge Fund",
+      "allocated_owning_phases_or_tasks": "9;12;15-16",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "B4/B8/B9 andBT/LE owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE",
+      "completed_useful_delivery": "No current5/6 allocated delivery.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "MIT educational reference; no executing risk authority"
+    },
+    {
+      "project": "NautilusTrader",
+      "allocated_owning_phases_or_tasks": "5;12;13;15;16",
+      "current56_obligation": "P5_DIRECT",
+      "effective_existing_owner": "Claude reference author / E11 review / Root final / existing OMS-Recon consumers",
+      "bounded_disposition_status": "REFERENCE_DELIVERY_REVIEW_FINAL_DISPOSITION_COMPLETE",
+      "completed_useful_delivery": "39 concrete comparisons:30REFERENCE_ONLY+9NOT_SELECTED,0ADOPTED;15 current-owner overlays and seven manifest-verified primary files; historical source-absence statements reconciled, timeout-only terminal inference rejected.",
+      "remaining_before_current56_exit": [
+        "Current native producer/default/custody/STREAM/absence/cursor/ARM/full-gate/release gaps remain existing source acceptance; old15 POSSIBLE_GAP rows are not15 new defects/tasks.",
+        "No Rust/external engine/package adoption or new feature allocation required by final reference disposition."
+      ],
+      "existing_evidence": [
+        {
+          "path": ".cache/external-components-20261107/nautilus-20261108/current-p5/ROOT_FINAL_REFERENCE_DISPOSITION.json",
+          "sha256": "f9485c98cefa21dcbb8f3940e811003ea15cebe5931c2c28341fba98e96f0b2b"
+        }
+      ],
+      "frozen_upstream_pin": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+      "license_boundary": "LGPL3-or-later/rootNOTICE boundary pinned; no integration/license clearance beyond references"
+    },
+    {
+      "project": "HKUDS AI-Trader",
+      "allocated_owning_phases_or_tasks": "9;14-16;17",
+      "current56_obligation": "LATER_NOT_A_56_BLOCKER",
+      "effective_existing_owner": "B4/B9 andLE/portal owners",
+      "bounded_disposition_status": "DEFERRED_TO_ALLOCATED_PHASE_COPYING_BLOCKED",
+      "completed_useful_delivery": "No current5/6 allocated delivery; actual license-copying debt stays explicit in later owning phases.",
+      "remaining_before_current56_exit": [],
+      "existing_evidence": [],
+      "frozen_upstream_pin": null,
+      "license_boundary": "Actual license grant pending; no code copying/derivation based on README badge"
+    }
+  ],
+  "current_obligation_counts": {
+    "P5_direct_reference_projects": 3,
+    "P6_direct_reference_projects": 1,
+    "consumed_MV_KR_FV_prerequisite_project": 1,
+    "later_projects_not_a56_blocker": 12,
+    "total_candidates": 17,
+    "runtime_frameworks_adopted_by_these_reference_deliveries": 0
+  },
+  "current_exit_requirement_matrix": [
+    {
+      "id": "P56-AXIS",
+      "requirement": "Native router start -> one genuine PAPER order -> durable result -> restart -> correct recovery",
+      "owner": "Root axis/dispatch; UID economic+PRIMARY; E11 operating/recovery consumer; Claude physical SI9 prerequisites",
+      "status": "OPEN_CRITICAL",
+      "bounded_completed": {
+        "head": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-N1-UNPROFILED-8D7-ARM.json",
+        "proved": "originalnative startup and P4APPROVED; firstorderREFUSED beforeacceptedorder/TX1 withNTC.STALE_MARKET_DATA; order_state null",
+        "limit": "bounded older dependency composition, not current9a union qualification; order remained refused"
+      },
+      "missing_now": "No accepted native current order/durable observed outcome/restart recovery has yet been proved. Current successor failed original REST server_time beforeP4; current Source fixes/individual cases do not advance this step.",
+      "next_existing_deliverable": "Fix current measured connection/runtime source cause and the two known PRIMARY source blockers in the coherent supplier; run one real original positive, then sameSQLite nonempty restart/recovery.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        },
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/RECON_A119_PRIMARY_PATH_REVIEW_OPEN1.json",
+          "sha256": "01042b511f831d7163f3525727d3574eef25eddbf4cb781fe8b909301e7e3284"
+        }
+      ]
+    },
+    {
+      "id": "P5-PRIMARY-CONSUMER",
+      "requirement": "Original authoritative wire/Task/lease -> local Core DATA projection -> actual moneyFULL/install/barrier -> original Venue receptions -> scalar originalE2/H1 publication, effect debt retained",
+      "owner": "UID existing PRIMARY/economic source; Root fixed-delta review and native queue; E11 coherent union",
+      "status": "OPEN_SOURCE_FIXES_AND_FIRST_POSITIVE",
+      "bounded_completed": "Frozen a119 packet has source/static/inverse only;12new cases are nativeUNRUN. Full authoritative envelope remains mandatory; local Core may remove only envelope after authentication.",
+      "missing_now": "Known physical graph digest vs outbox publicationID distinction and independently found recursivePython dump/native typed projection are under UID/Root repair. New path must actually pass before any result/state claim.",
+      "next_existing_deliverable": "Existing scoped fixes -> coherent9a+3271+correctedUID inputs -> current defaultPG/fullaffected controls -> original healthy first; no new schema/Domain or approval waiver.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/RECON_A119_PRIMARY_PATH_REVIEW_OPEN1.json",
+          "sha256": "01042b511f831d7163f3525727d3574eef25eddbf4cb781fe8b909301e7e3284"
+        }
+      ]
+    },
+    {
+      "id": "P5-RESTART-OPERATING",
+      "requirement": "SameSQLite complete financial/risk/machine/history and obligations restore through original operating/S9/Guard/Recon; no fresh GENESIS or copied approval",
+      "owner": "UID existing postGENESIS/PRIMARY publishers + E11 actual operating/effect receiver + Root composition",
+      "status": "OPEN",
+      "bounded_completed": "Many original Store/Source/Guard/replay controls and source reviews retained; fresh/empty/model/constructor passes remain bounded and are not default nonempty recovery.",
+      "missing_now": "Actual accepted order creates the prerequisite nonempty graph. Its real effect/cash/H1/reconcile debt and operating state must be recovered, with unknown/boot/foreign/missing evidence held.",
+      "next_existing_deliverable": "Original current Source/native envelope -> actual operating/effect pipeline -> controlled reopen of the first genuine outcome without resetting data/state.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        }
+      ]
+    },
+    {
+      "id": "P5-DEFAULT-AND-INTAKE",
+      "requirement": "E17 real Linux PAPER service composes Engine/OMS/Guard/Recon/Intake/Timers/Bus and protected default; E18 controlled M78/P4 intake and duplicate-safe order/report",
+      "owner": "Root default/runtime service composition; UID/E11 actual producer consumers; Recon actual native Source",
+      "status": "OPEN",
+      "bounded_completed": "Protected refusal paths and native component producer controls retained. Current SOURCE constructors/held unsupported branches are not deployed default acceptance.",
+      "missing_now": "Full real caller/factory/default startup, controlled genuine decision/intake/FULL/order/fill path, decision linkage, no duplicate/retry, and actual protected/no-LIVE default proof.",
+      "next_existing_deliverable": "Consume the accepted minimal order/recovery path in the original service factory and socket/intake boundary, preserving all original peer/config/freshness/financial checks.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        }
+      ],
+      "scope_exclusion": "Production AAL-backed favorable ENTRY is Phase9 (P5 HO9-05 line1841); it must NOT be invented as a P5 blocker. P5 controlled genuine decision/FULL and HOLD_PROTECTED remain required."
+    },
+    {
+      "id": "P5-NATIVE-RECON-AND-MV",
+      "requirement": "E13 original sameFULL/financial/cover/reconciliation/UNKNOWN recovery plus actual consumed MV/KR/FV capability/current-data scope",
+      "owner": "Existing Recon/Root/UID and MV/KR/FV owners",
+      "status": "OPEN_INTEGRATED_ACCEPTANCE",
+      "bounded_completed": "CCXT60, Cryptofeed20channel/12cases, Hummingbot14 and Nautilus39 useful reference deliveries are retained, with extensive bounded original source/control results.",
+      "missing_now": "Current own producers and integrated default consumption must meet original exact reception/cut/census/capability/effect/absence/recovery rules and actual task-specific authoritative acceptance; references cannot supply missing origin or exchange absence.",
+      "next_existing_deliverable": "Only concrete current producer/consumer gaps in existing owner dossiers; qualify changed sources and carry current integrated evidence. Do not replay historical passed comparisons or resurrect disproven constructor absence.",
+      "evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/NATIVE_PRODUCT_OPERATION_MATRIX.json",
+          "sha256": "184bee82e0277c8594c5202c4b819913ef389f8c302eadf036efe7124e9a373c"
+        },
+        {
+          "path": ".cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json",
+          "sha256": "af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9"
+        },
+        {
+          "path": ".cache/external-components-20261107/hummingbot-20261108/current-p5/INDEPENDENT_ROOT_REFERENCE_REVIEW.json",
+          "sha256": "83b2289b967cad53fda983eb8b2b5509cac73efe88b103a687298981a839bee9"
+        },
+        {
+          "path": ".cache/external-components-20261107/nautilus-20261108/current-p5/ROOT_FINAL_REFERENCE_DISPOSITION.json",
+          "sha256": "f9485c98cefa21dcbb8f3940e811003ea15cebe5931c2c28341fba98e96f0b2b"
+        }
+      ]
+    },
+    {
+      "id": "P6-SI9-RETAINED-DISPOSITION",
+      "requirement": "Governed exact retained .3 layout/marker/namespace retirement before new native use",
+      "owner": "Root actual disposition/ACK; Claude source",
+      "status": "BOUNDED_COMPLETE_NOT_A_CURRENT_BLOCKER",
+      "bounded_completed": {
+        "grade": "ACTUAL_RETAINED_LAYOUT_MARKER_NAMESPACE_RETIRED_NOT_NATIVE_CASE_ACCEPTANCE",
+        "head": "8768c2ca34ae0a523248902c43343dc42617b263",
+        "receipt": "ROOT-SI9-RETIRE-ACTUAL-8768",
+        "source_held": true,
+        "census_sha256": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4",
+        "phase2": {
+          "exit": 0,
+          "layout": "ABSENT",
+          "marker": "REMOVED",
+          "namespace_census_sha256": "77c4998a79bc794d96ed48cf152e4a6e54c00dacd8729f9e5a0c93494826539a",
+          "removed": [
+            "adv12/data/sb/keys/sbgk/sbgk.key",
+            "adv12/data/sb/keys/sbgk",
+            "adv12/data/sb/trust/sbgk.identity",
+            "adv12/data/sb/keys",
+            "adv12/data/sb/trust",
+            "adv12/data/sb",
+            "adv12/data",
+            "adv12"
+          ]
+        },
+        "clean": {
+          "removed": true,
+          "word": "ROOT-ROLE-NAMESPACE-REMOVED"
+        },
+        "retained": [],
+        "evidence": {
+          "census-report.json": "48a8ad141b3d4e2dac9a2a5753583c13269891426ad84246ac4d7f6c2d077f1a",
+          "census.log": "f83dedc0ab6d0c3b28196818b0834d7d1e738d8e6757e3697a1bdc306ba96a6d",
+          "namespace-census.json": "77c4998a79bc794d96ed48cf152e4a6e54c00dacd8729f9e5a0c93494826539a",
+          "retire-census.json": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4",
+          "retire-report.json": "bc8e57062a98ca6e8dc113133d61adf00b1f4a95cf2f2d86ddd404564d533659",
+          "retire.log": "069eea8669e63646079bbb866b1080b239900540d9c5b5a534777eb61c44512d",
+          "root-role-cleanup.log": "8b937278d9ca23ed665833c3a96df2681c9f59e0f3d316f9c54f9d612e2a7d7b",
+          "ROOT_CENSUS_ACK.json": "89c4caad4347327bf18dc13ec675b417a09c4eef9611d9d8f273597ef768722b"
+        },
+        "d856_grade_unchanged": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+        "capacity": "Original .3 no longer blocked by this retained layout. Total at most TWO simultaneous ordinary router jobs; no third-job release.",
+        "next": "Claude frozen actual EACCES/uncapped ABSENT cofactor -> reviewed source/current seven-artifact packet -> installed ADV12 native retry. RouteB/default/release/full phases remain open."
+      },
+      "missing_now": "None for this recorded retained layout. Original d856 failed installedADV12 remains INFRA/UNQUALIFIED.",
+      "next_existing_deliverable": "Do not repeat retirement; use source-bound ordinary capacity under max2. Continue the distinct installed image/init/role acceptance.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        }
+      ]
+    },
+    {
+      "id": "P6-SI9-OPERATING",
+      "requirement": "Actual native installed SafeBox/brain role image, UID/mount/init/capability/attestation custody and lifecycle; current RouteA/RouteB/full operating composition",
+      "owner": "Claude existing SI9 owner; Root reviews/actual dispatch/operating acceptance",
+      "status": "OPEN_CRITICAL_P6_PHYSICAL_DEPENDENCY",
+      "bounded_completed": {
+        "base_native": {
+          "source_head": "3a377af5f1b431ae1a7df01b0e7745e31a9e7810",
+          "grade": "BOUNDED_COHERENT_25_MODULE_NATIVE_A_B_GREEN_CLEAN",
+          "A_distinct": 1513,
+          "A_retained_cd7": 52,
+          "A_new_3a": 1461,
+          "B_new_3a": 1513,
+          "parts": {
+            "A": {
+              "receipt_sha256": "6c12d77afdb003a7b1b1afac0754bbd681b6de03b87245b8a204ffb339724961",
+              "raw_sha256": "0c27a38fcaa50ef7f6315bf0af90b483ac2b0538f3a27818e2f180faf9a8429b",
+              "outcomes": {
+                "passed": 1461
+              }
+            },
+            "B": {
+              "receipt_sha256": "03a45e7a69796caea4415567db1ca52f7f37fa717f9ac244369d79c212207d68",
+              "raw_sha256": "381d36c16d2af1db6cd133c3e919518119b4c39bd2383fd59d0c27f8edbdac49",
+              "outcomes": {
+                "passed": 1513
+              }
+            }
+          },
+          "remaining": "Actual image native C-SB-ADV12-1..4/C-WS-ADV12-1..6/Rootinit, integrated gates/review/verified merge/deploy/fullphase OPEN. Native units do not authorize RouterOS/keymove/init on production."
+        },
+        "changed_consent": {
+          "grade": "ACTUAL_NATIVE_CHANGED_CONSENT_FILE_A_B_GREEN_CLEAN",
+          "head": "b34786de5bd9f754de841901d290829eb8bfb784",
+          "legs": [
+            {
+              "leg": "A",
+              "passed": 11,
+              "receipt_sha256": "d7a1695a7478b713f56310f686a28e16761034ed23b12bec10c99ee09a0f3da1",
+              "raw_sha256": "af1392cf632ea6436eb003f3ca54de1af02146655a548366de213f89a4512bef"
+            },
+            {
+              "leg": "B",
+              "passed": 11,
+              "receipt_sha256": "d23d2e9f659793fa1a8ad8d9646188df09219ce594b294dbdcd8cc81b02aa430",
+              "raw_sha256": "a9bc148e73aa3dc5f3596c5868942b8bd5e2057b87e48c04b1726a8164b007bb"
+            }
+          ],
+          "scope": "tests/safebox/consent/test_sbx_si7.py",
+          "reuse": "3a1513 each bounded native held; changed test subset requalified11 each, no double count",
+          "limits": "actual image/UID/mount/init controls, final carrier/review/gates/deployment and full5/6 still OPEN"
+        }
+      },
+      "missing_now": "Installed ADV12 real image/native C-SB/C-WS/Rootinit controls and full RouteB/default deployment remain separate from unit1513/changed11 and completed layout retirement. Current exact EACCES vs uncappedABSENT cofactor/source/current7artifact provenance must hold before installed retry.",
+      "next_existing_deliverable": "Claude existing frozen cofactor + reviewed source + exact fresh7artifact packet -> Root actual installed retry; then current native full role/startup/operating release evidence, without mapping denied to absence.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/ROOT_3A_NATIVE_ACCEPTANCE.json",
+          "sha256": "742d1cb5092dcdc98ef63c9a456272aec0a3dead680e80775b08d438c7f26c12"
+        },
+        {
+          "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/ROOT_B347_NATIVE_DELTA_ACCEPTANCE.json",
+          "sha256": "24c9c732908d2ca9439024a973a4e32c44340e4285cf3203e877c3889b17749f"
+        },
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        }
+      ]
+    },
+    {
+      "id": "P6-PROVIDER-AND-NETWORK",
+      "requirement": "Original pinned official CLI/attestd producer and authenticated result consumer with no-tools/schema/quota/error/current UID/account/HELLO/cancel/cleanup/outbound policy under current P6 scope",
+      "owner": "Existing P6 provider/foundation/SafeBox consumers; Root/Claude coordination",
+      "status": "OPEN_CURRENT_RUNTIME_ACCEPTANCE",
+      "bounded_completed": "OpenMaus14source/control comparisons,16selectors,28retainedcaptureprefixes; historical ROOT offline and attestation component native receipts retained. No new provider call/capture was performed by this audit.",
+      "missing_now": "Current actual trusted tree/version and original own pin provenance, UID/Task/lease/physical result consumer, IMAGE/startup/network/Q8 and required release/deployment acceptance, using changed-input qualification.",
+      "next_existing_deliverable": "Consume original current SafeBox/IMAGE/runtime and actual captured own pin receipts under the existing provider owner, close selected real gaps only.",
+      "evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json",
+          "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+        }
+      ],
+      "scope_exclusion": "ACP runtime, warm agents, imported sign-ins, new quota semantics without own data, later provider waves/Phase9 ensemble/UI are not forced P6 capabilities."
+    },
+    {
+      "id": "P56-COMPONENT-EXIT",
+      "requirement": "All allocated current (phase,project,scope) useful reviewed dispositions and any real consumed implementation acceptance",
+      "owner": "Root responsible phase owner + one integrated reviewer",
+      "status": "BOUNDED_REFERENCES_COMPLETE_DOWNSTREAM_ACCEPTANCE_OPEN",
+      "bounded_completed": "3directP5 reference obligations +1directP6 reference obligation +Cryptofeed consumed-prerequisite assessment delivered;0external runtime frameworks adopted. All17 allocated without silent omission.",
+      "missing_now": "Current own native/default/deploy acceptance recorded above; final checklist must link exact accepted source/data/config/consumer and compatible license disposition.",
+      "next_existing_deliverable": "Reuse existing reference files/hashes; update the final accepted consumed-path evidence under original owners, not new comparisons/downloads/installs.",
+      "evidence": [
+        {
+          "path": ".cache/external-components-20261107/current-phase56/ACCEPTANCE.json",
+          "sha256": "58f5630c2c0135c4c23087cf312fca79d42b5ba899927df5c7bacce3c07b1830"
+        },
+        {
+          "path": ".cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/NATIVE_PRODUCT_OPERATION_MATRIX.json",
+          "sha256": "184bee82e0277c8594c5202c4b819913ef389f8c302eadf036efe7124e9a373c"
+        },
+        {
+          "path": ".cache/external-components-20261107/hummingbot-20261108/current-p5/INDEPENDENT_ROOT_REFERENCE_REVIEW.json",
+          "sha256": "83b2289b967cad53fda983eb8b2b5509cac73efe88b103a687298981a839bee9"
+        },
+        {
+          "path": ".cache/external-components-20261107/nautilus-20261108/current-p5/ROOT_FINAL_REFERENCE_DISPOSITION.json",
+          "sha256": "f9485c98cefa21dcbb8f3940e811003ea15cebe5931c2c28341fba98e96f0b2b"
+        },
+        {
+          "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json",
+          "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+        },
+        {
+          "path": ".cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json",
+          "sha256": "af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9"
+        }
+      ]
+    },
+    {
+      "id": "P56-FINAL-TRAIN",
+      "requirement": "One coherent ready carrier, current fullaffectedPG/focused receipts, one integrated batchreview, required serial x86full/routerA-B/container/thorough/mutation acceptance, verified merges and required release/deploy",
+      "owner": "Root priority merge/acceptance queue + Claude final carrier/gates + responsible source owners",
+      "status": "OPEN_AFTER_PATH_READY",
+      "bounded_completed": "Old final/component/full-gate evidence remains historical source-qualified; current d312 new5+H1H5 is an explicitly diagnostic before-product baseline, not phase acceptance.",
+      "missing_now": "No final coherent accepted current E2E carrier, no final wholephase current acceptance/review/verified deployment. Green scopes must be reused only with actual unchanged inputs.",
+      "next_existing_deliverable": "Finish actual minimal native path and required pieces first, then ONE-FINAL-TRAIN-20261109; use FINAL-TRAIN-DELTA only if every strict condition holds, otherwise whole gate required.",
+      "evidence": [
+        {
+          "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/ROOT_E2E_PATH_STATUS.json",
+          "sha256": "50ab45a52e443f80a5033cc2083311132dcf473f595b8462f63d6340d0566457"
+        }
+      ],
+      "law_anchors": "readme1893/1897/1905/1909; current AGENTS authoritative receipt/gate/review/verified-merge rules"
+    }
+  ],
+  "furthest_native_step": {
+    "head": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-N1-UNPROFILED-8D7-ARM.json",
+    "proved": "originalnative startup and P4APPROVED; firstorderREFUSED beforeacceptedorder/TX1 withNTC.STALE_MARKET_DATA; order_state null",
+    "limit": "bounded older dependency composition, not current9a union qualification; order remained refused"
+  },
+  "current_successor": {
+    "head": "eb70670651985b9da3091f2c2ba2191a89330421",
+    "source_base": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+    "native_actual": "DIAG-SYSTEM-9A-T3-ARM-A RED/CLEAN; startup+initialpristineS9+configACTIVE then original meteredREST server_time connect timeout BEFOREP4/globalqualitygrade",
+    "no_order_proof": true
+  },
+  "precise_top_remaining_blockers": [
+    "Current original publicREST/loop responsiveness and actual P4 -> first PRIMARY PAPER acceptance/durable observed result; no guessed network/clock/timeouts.",
+    "UID existing typed localCore projection and graph/publicationID remedies -> genuine first scalar publication; then actual sameSQLite nonempty recovery/operating/effect pipeline and default caller wiring.",
+    "Claude current installed SI9 image/UID/mount/init/custody +required RouteB/P6 operating runtime acceptance; completed8768 retirement is not still blocking.",
+    "One final coherent source/current gates/integratedreview/verified merges/release/deploy after the path is actually complete; references and old/component passes are not wholephase acceptance."
+  ],
+  "not_new_blockers": [
+    "No production AAL favorable AI flag needed to close P5; HO9-05 assigns AAL toPhase9. Genuine controlled P4/M78/FULL and protected default stayrequired.",
+    "No requirement to install all17 projects, add another OMS/financial/risk owner, select ACP/warm agents, or move12later candidate obligations into5/6.",
+    "No re-running CCXT60/Hummingbot14/Nautilus39/OpenMaus14 or28retainedcapture qualification just to refresh this matrix.",
+    "No repeated8768 layout retirement; original failed d856 case remains retained/unqualified.",
+    "No new API-key/sign-in/credential/paid/LIVE/router permission from this audit."
+  ],
+  "evidence_scope_handling": "Existing artifacts retain their original source hashes, historical plan hashes and failure grades. This current d89/0b scope matrix qualifies allocation and interpretation only; it does not retroactively requalify their tests/native/merge/deployment or erase their OPEN consumer debt.",
+  "actions": "Read existing canonical plans/decisions/HANDOFF and JSON evidence; save this ONE ignored cache artifact only. No source/HF/plan/research changes, browsing/cloning/product imports/tests/CLI-run/native/census/deletion/active-owner takeover.",
+  "phase5_complete": false,
+  "phase6_complete": false
+}

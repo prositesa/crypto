@@ -1,0 +1,34 @@
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_plan.py:15:* the listing of each host at the start and again every ``data.exchange_info.refresh_s``;
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_source.py:82:from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/market_wiring.py:61:    ``settings`` are the ``stream.*``, ``book.*`` and ``data.exchange_info.refresh_s`` keys of the
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/risk_wiring.py:347:    await runtime.clock_bundle.service.refresh_once()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/admin/ctl/virtual_account.py:2147:        refreshed = await bundle.service.refresh_once()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/config/keys.py:11:    added ``PHASE_3_HUB_KEYS`` (``data.exchange_info.refresh_s``; task T11 added the nine
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/config/keys.py:1079:    "data.exchange_info.refresh_s",
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/config/keys.py:1084:        "BX-CFG-17 (900, named exchange_info.refresh_s, a name that GL 2.14 never had), amended "
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/book_sync.py:812:            self._store.refresh_book(entry.target.symbol)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/book_sync.py:895:            self._counters.refresh_failures += 1
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/clock_sync.py:198:        report = await self._clock_service.refresh_round()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/clock_sync.py:227:            result = await self._clock_service.refresh_once()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/refresh.py:8:  ``data.exchange_info.refresh_s`` (300 s; 60 s around a quarterly delivery, which the tracker
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/refresh.py:172:            if not waiting and self._tracker.refresh_due(venue, now_mono_ns, utc_ns):
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/session.py:23:``data.exchange_info.refresh_s``; it also starts the connections after the first listing, so that no
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/session.py:91:from trader.marketdata.refresh import (
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/settings.py:17:The keys of this class today: ``data.exchange_info.refresh_s`` (task T10), the nine ``stream.*``
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/settings.py:54:        "data.exchange_info.refresh_s": "exchange_info_refresh_s",
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/settings.py:116:    ``exchange_info_refresh_s`` is ``data.exchange_info.refresh_s``: how often the listing of each
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/state.py:785:            self.refresh_book(symbol)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/universe.py:59:interval ``data.exchange_info.refresh_s`` when that is shorter)."""
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/universe.py:62:"""Phase 3 rule MD-16: a listing older than three times ``data.exchange_info.refresh_s`` admits no
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/marketdata/universe.py:426:        return now_mono_ns - fetched >= self.refresh_interval_s(now_utc_ns) * NS_PER_S
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:227:        await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:288:        await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/brain.py:294:            await self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_clock.py:224:        return await self._bundle._invoke(self._original.refresh_once)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader/sys/service/paper_clock.py:227:        return await self._bundle._invoke(self._original.refresh_round)
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/brain_identity.py:350:            or type(self.refresh_state) is not RefreshState
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/brain_identity.py:360:            or self.refresh_state is RefreshState.FAILED
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_domain/market_quality.py:1929:    ``data.exchange_info.refresh_s``) cannot admit anything: LISTING_UNKNOWN. A status other than
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/gate/senders.py:325:        self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/gate/senders.py:334:            self.refresh()
+9a851567fd2be5fe2038e27aaeff842671a833cb:src/trader_safebox/guard/shell.py:984:                    self.b1.refresh(key, position)

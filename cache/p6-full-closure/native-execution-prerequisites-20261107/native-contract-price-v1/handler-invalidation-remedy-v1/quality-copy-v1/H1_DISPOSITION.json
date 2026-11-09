@@ -1,0 +1,123 @@
+{
+  "grade": "BOUNDED_SOURCE_BASELINE_DISPOSITION_NOT_NATIVE_REPLAY",
+  "input_audit_sha256": "ca5739165df61f6e6a84550561e98b73205eb06fee98e18de419a4d5ab908b61",
+  "copy_nodes": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "_quality_updates",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "_source_complete",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "_consume",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "node": "_publish",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "node": "_changed",
+      "AST_equal": false,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "node": "_public",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "node": "_clone",
+      "AST_equal": false,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "node": "_typed",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "node": "_copy_market_value",
+      "AST_equal": true,
+      "meaning": "Node AST evidence only; current package/helper/grant/config changes still forbid wholesale behavioral-baseline reuse."
+    }
+  ],
+  "actual_lock_config_grant_files": [
+    {
+      "path": "deps/locks/core.lock",
+      "baseline_blob": "4a405b63b9802373433d12060c78a2775551abb4",
+      "current_blob": "4a405b63b9802373433d12060c78a2775551abb4",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/ctl.lock",
+      "baseline_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d",
+      "current_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/dash.lock",
+      "baseline_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d",
+      "current_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/harness.lock",
+      "baseline_blob": "f816303403beb263ddc594ba64da2af8a42f25e1",
+      "current_blob": "f816303403beb263ddc594ba64da2af8a42f25e1",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/lab.lock",
+      "baseline_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d",
+      "current_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/safebox.lock",
+      "baseline_blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+      "current_blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+      "equal": true
+    },
+    {
+      "path": "deps/locks/shim.lock",
+      "baseline_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80",
+      "current_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80",
+      "equal": true
+    },
+    {
+      "path": "pyproject.toml",
+      "baseline_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "current_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "equal": true
+    }
+  ],
+  "valid_retained_scope": [
+    "All original1324 PASS remain valid historical acceptance of exact6cf source/inputs in the two clean x86 receipts, not currentfcb.",
+    "All50 hardening Python modules retain exact bytes.",
+    "quality_publication.py,MarketStateStore,legacyVerdictPublisher whole files exact; originalcopy codecs/math and Store association algorithms source-qualified unchanged.",
+    "Actual package/dependency lock and explicit grant-file equality is enumerated, not assumed."
+  ],
+  "unresolved_current_scope": [
+    "Three market-copy module containers changed and runtime/helper import closures differ, including Engine/risk/Store/clock inputs; no wholesale currentH1-H5 acceptance can be derived from unchangedtestAST.",
+    "H3 whole source/rule corpus differs, with old SystemOrders source ABSENT in fcb. Do not label originalm04failure fixed onfcb or4e.",
+    "H5exec/protect catalogue source data changed despite identicalh5Python; real mutation/anchor/traced-source inputs need current qualification.",
+    "CanonicalP5/brainPLAN hashes match the qualified807\u21926cf witness; current userdecision docs differ and effective amendment ownership staysd89/AM5/currentcanonical law."
+  ],
+  "before_product_action": "Root queues genuinely affected current baseline after reviewing these explicit changed-input lists; no product node move/branch update is authorized by old1324. The new actualcopy-count/financialwinner/detachment controls provide direct leaf coverage that old genericH1-H5 did not promise. No broad rerun merely because tests wereadded; changed package/source/rule/catalogue inputs are the concrete justification."
+}

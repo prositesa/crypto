@@ -1,0 +1,89 @@
+{
+  "grade": "OPEN1_SOURCE_ONLY_BEFORE_FIRST_GENUINE_PRIMARY_POSITIVE",
+  "reviewer": "Codex /root/recon_takeover independent nonauthor",
+  "head": "a119bc98bf81673427c5124189ab92399d525611",
+  "packet_sha256": "c8b6d8e61348e84a645d4c05bfb0d0a9f21497ee24c12a66bb6a7af237c0c3ee",
+  "source_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\RECON_A119_PRIMARY_PATH_SOURCE_PROOF.json",
+  "source_proof_sha256": "1310de423cd8d478da5574e8980760f6fd40add7685e7574c5de2189773f4378",
+  "findings": [
+    {
+      "id": "PRIMARY-CORE-PROJECTION-NATIVE-FIELDS-01",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "source_site": "src/trader/sys/service/paper_financial_source.py:893",
+      "related_test_site": "tests/unit/service/test_native_paper_primary_observed.py:112",
+      "problem": "The new local Core projection reconstructs a strict Python OrderRequest from model_dump(mode=python). That recursive Pydantic dump converts the original native dataclass key/dispatch_key into dictionaries, so original strict Python validation refuses the healthy request before Core.accept.",
+      "causal_source": [
+        {
+          "site": "paper_financial_source.py:889-907",
+          "fact": "Authenticated full request -> model_dump(mode=python) -> only envelope=None -> OrderRequest.model_validate(expected,strict=True). No native-object reconstruction occurs."
+        },
+        {
+          "site": "venue_models.py:187-190",
+          "fact": "_Record requires extra=forbid, frozen=True, strict=True, revalidate_instances=always."
+        },
+        {
+          "site": "venue_models.py:207-214 and256-262",
+          "fact": "key is InstrumentKey and dispatch_key is DispatchKey; detach validators are after-validation, so they cannot convert dict inputs before strict dataclass admission."
+        },
+        {
+          "site": "venues.py:180-203 / exec_ids.py:103-122",
+          "fact": "InstrumentKey and DispatchKey are stdlib frozen native dataclasses, not BaseModel dictionaries. No custom python dump/rebuild hook in these definitions changes the normal recursive dump contract."
+        },
+        {
+          "site": "adapters/paper/venue.py:987-998, 923-935",
+          "fact": "primary_order_data is called in the Core action. Its strict ValidationError is a ValueError, caught as an invalid-request venue result; no successful Core transition/economic FULL follows."
+        },
+        {
+          "site": "tests/unit/service/test_native_paper_primary_observed.py:110-125",
+          "fact": "The positive assertion independently repeats the same recursive dump/strict revalidation and expected field-object equality, so a product-only repair would still leave the positive assertion faulty."
+        }
+      ],
+      "consequence": "The intended approved PRIMARY cannot reach the new native healthy scalar path under the current projection, independently of the known later economic physical-ID defect. This is a source/API finding, not an executed native failure.",
+      "minimal_remedy": "Keep the authenticated authoritative wire request/record exactly unchanged. Form an exact declared-field shallow mapping retaining original native field objects, set ONLY envelope=None, then run the same original strict OrderRequest validator and canonical equality checks. Apply the corresponding native-object expectation in the already-new positive assertion. Do not use model_construct, unchecked model_copy, a generic permissive serializer, or change Domain/Core/Guard policy.",
+      "acceptance_conditions": "Original typed key/dispatch and every other field value must be retained and strict-validated; only local Core envelope is None. Keep original request canonical bytes and transition input_digest joins. A genuine original typed OrderRequest projection control should reach Core.accept; corruption, copied authority, and extra-field refusals remain strict."
+    }
+  ],
+  "coherent_positive_path_source_only": [
+    {
+      "phase": "Original live-data preparation and P4",
+      "anchors": "test_native_paper_read_data.py:_active_case; test_native_paper_order_records.py:_controlled_manual_chain; test_native_paper_system_journal.py:_actual_setting_chain; new test286-308",
+      "flow": "Original initial-case/Clock/public peer -> pristine restore/ACTIVE config -> original metered public market/history and MANUAL M78 parse -> original Risk/Intake/plans/admission/records/Engine -> actual first P4 answer+original settings coordinator. Current full61/coherent union/latency remains native-unqualified; no fixture DATA or prior source review implies success."
+    },
+    {
+      "phase": "ENTRY/TX1/TX2 and authoritative envelope",
+      "anchors": "engine.py original plan/handoff1029-1125; dispatch.py255-340; Source.submit_economic1145-1293",
+      "flow": "Original plan builds full wire+gate envelope and retained origin -> actual entry/records TX1/TX2 -> command bind, native token and one Venue submit. Source checks actual registered actor/caller lease, SENT machine, canonical record/request, original financial root/receipt, READ, funding, actual Venue lock; the independent retained Task inherits resources through physical completion."
+    },
+    {
+      "phase": "Local Core DATA and financial FULL",
+      "anchors": "PaperVenue.submit_order973-1007/_write845-951/_persist563-631; Source.require_primary_envelope848-884/primary_order_data886-908/enroll_economic2131-2146",
+      "flow": "Authoritative request remains full; only authenticated local Core DATA may remove its envelope. Original Core accept/export/native events feed the original transition, whose digest is still the full authoritative input. This path is blocked by the finding above. The independently known Store.verify_economic_commit/NativeRisk accounting graph-vs-publication-ID defect is explicitly excluded and remains UID/Root-owned."
+    },
+    {
+      "phase": "Post-FULL physical observation",
+      "anchors": "Source._run_economic2039-2102/_primary_completion1439-1485; PaperVenue.events1577/_primary_events1520; PaperRepository._native_event_window3142",
+      "flow": "Original Store financial FULL/physical accounting and install precede same Writer barrier. Completion is issued only from actual installed/reaped receipt; actual original async generator, registered retained Task, finite report observation deadline and same owned Writer event window survive yield/await checks. The old send horizon is not renewed."
+    },
+    {
+      "phase": "Sequential original scalar E2 and effects",
+      "anchors": "Source.primary_event_received1611-1672/primary_observation_capture1727-1828/_complete_primary_observed1880-1943; Store._publish_native_primary_observed1501-1601",
+      "flow": "Original due delivery stamps actual reception; closed original event body/sequence/ordinal/window are retained. Each received OrderEvent is fed once through original apply_evidence and the actual scalar journal FULL/H1 prefix, machine/current Root/financial predecessor CAS. Original account events are validated in the committed financial batch; actual cursor only acknowledges after all events. Effects remain debt, and no second PnL is applied."
+    },
+    {
+      "phase": "Return and retirement",
+      "anchors": "dispatch.py327-340; engine.py1492-1506; Source.primary_observed_state1974-2025/_retire_primary_completion2027-2037",
+      "flow": "Dispatch keeps the actual VenueResult. Engine wraps the SAME outcome/snapshot references into observation evidence; the Source completed outcome compares these original refs and actual record/machine state. So that particular identity join is consistent source-only. Source retains operation/lock/physical receipt until observation completion; failure remains failures/debt and cannot become a healthy ACK."
+    }
+  ],
+  "explicitly_not_reviewed_as_new_findings": [
+    "Known Source OPEN1 physical graph SHA vs outbox publication-ID mismatch in Store.verify_economic_commit / NativeRisk._account_economic_physical (UID+Root owns remedy).",
+    "No expansion to FILL/nonempty S9/effect receiver/ACTIVE restoration/default service/new MARKET enrollment.",
+    "No operational timing or TCP performance conclusions from static source. Coherent9a+3271+a119 supplier/input and current PG/native are still required."
+  ],
+  "limits": [
+    "No source/HANDOFF/author-W edits, imports, mocks, CLI execution, tests/native/census, or receipt relabeling.",
+    "All12 new cases remain UNRUN. Original Domain guards/math/codecs remain unchanged.",
+    "Original full authoritative envelope is required; local Core DATA envelopeNone never grants new authority."
+  ]
+}

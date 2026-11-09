@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-retire-port-frozen",
+ "label": "PRE-rport-8768-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-rport-8768-A",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T18:20:08Z",
+  "head": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "tree": "1ba1c003ef45055cab1ecf6619844843df8b6005",
+  "status_porcelain": [],
+  "tracked_files": 2506,
+  "tracked_index_sha256": "cc22ebe7ddf185da1beefd49e16f579abd8539bdfab430a509bb4fb8856471a2"
+ },
+ "after": {
+  "utc": "2026-11-09T18:30:05Z",
+  "head": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "tree": "1ba1c003ef45055cab1ecf6619844843df8b6005",
+  "status_porcelain": [],
+  "tracked_files": 2506,
+  "tracked_index_sha256": "cc22ebe7ddf185da1beefd49e16f579abd8539bdfab430a509bb4fb8856471a2"
+ },
+ "scope": {
+  "base": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-rport-8768-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

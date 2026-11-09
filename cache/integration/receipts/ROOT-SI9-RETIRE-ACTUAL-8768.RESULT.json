@@ -1,0 +1,67 @@
+{
+ "census_is_birth_proof": false,
+ "clean": {
+  "removed": true,
+  "word": "ROOT-ROLE-NAMESPACE-REMOVED"
+ },
+ "creation": {
+  "dev": 27,
+  "ino": 27399923
+ },
+ "d856_grade_unchanged": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+ "failed_run": {
+  "binding_sha256": "a768e55ed7e9a89e6c960ec65aa7cbcc000296a5c35cd17258497913b518e483",
+  "evidence_sha256": {
+   "creation.json": "f3ced5d642363249f07b6a591dddcf3e3ef846132fc79d3da94678582ac6e612",
+   "root-role-cleanup.log": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+   "root-role.log": "881d206004eb450672801805cc498dfaea11c4e4e16952a257a561c20ae60bf5",
+   "source-guard.json": "42100fdb4268d7b18b78cbbc398931958b5b2f65050df000931d498042616907",
+   "summary.json": "d58d640b665a37bce49b8c2f8da4ba4dc3c35394a1c9c622be6c2905b868fc03"
+  },
+  "grade": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "native_case": "sbox-installed-adv12",
+  "raw_log_sha256": "881d206004eb450672801805cc498dfaea11c4e4e16952a257a561c20ae60bf5",
+  "source_pack_sha256": "e6c1523be0550d70ee6a54a334659286de65cfbc250eb72ec8e0c21fd6d81d69"
+ },
+ "format": "linux-gate.role-retire-report.v1",
+ "layout_regular_files_opened": 0,
+ "phase": "retire",
+ "phase1": null,
+ "phase2": {
+  "exit": 0,
+  "layout": "ABSENT",
+  "marker": "REMOVED",
+  "namespace_census_sha256": "77c4998a79bc794d96ed48cf152e4a6e54c00dacd8729f9e5a0c93494826539a",
+  "removed": [
+   "adv12/data/sb/keys/sbgk/sbgk.key",
+   "adv12/data/sb/keys/sbgk",
+   "adv12/data/sb/trust/sbgk.identity",
+   "adv12/data/sb/keys",
+   "adv12/data/sb/trust",
+   "adv12/data/sb",
+   "adv12/data",
+   "adv12"
+  ]
+ },
+ "qualification": "DISPOSITION_ONLY_NO_NATIVE_ACCEPTANCE",
+ "recovery_source": {
+  "head": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "index_sha256": "d28983a4124ba3ae325505132e0d2e92a3707398d7b9d65fd15e4c8239a9474a",
+  "linux_gate_sha256": "50291abd30d763db7b02c9a7533e9f42c714d56fa50bd04c63c2f7629baf25f5",
+  "program_sha256": "17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921",
+  "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tree": "1ba1c003ef45055cab1ecf6619844843df8b6005"
+ },
+ "recovery_source_held": true,
+ "refusal": null,
+ "retained": [],
+ "root_census_ack_record": {
+  "name": "ROOT_CENSUS_ACK.json",
+  "sha256": "89c4caad4347327bf18dc13ec675b417a09c4eef9611d9d8f273597ef768722b"
+ },
+ "root_census_ack_sha256": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4",
+ "run": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb",
+ "runtime_authority": false,
+ "verdict": "RETIRED"
+}

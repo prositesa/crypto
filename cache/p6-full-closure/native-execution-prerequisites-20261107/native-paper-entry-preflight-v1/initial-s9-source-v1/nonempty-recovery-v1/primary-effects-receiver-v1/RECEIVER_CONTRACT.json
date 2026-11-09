@@ -1,0 +1,133 @@
+{
+  "status": "BOUNDED_READONLY_CONTRACT_SOURCE_ONLY_NOT_IMPLEMENTED",
+  "source": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+  "frozen_inputs_sha256": {
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/execution/engine.py": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+    "src/trader/execution/oms.py": "0fcb653d3a2275fbdc420be07f9d01ab39afb0014562c44d9347ca7d28918464",
+    "src/trader/execution/protection.py": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9",
+    "src/trader/execution/guard.py": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+    "src/trader/sys/service/recon_runtime.py": "b5ce003f4e7761c7b10d1fa5aa9ba2de55bc7d0fa99e5e9e9508204a16583e8b",
+    "src/trader/sys/service/runtime_inputs.py": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d",
+    "src/trader/sys/service/paper_runtime.py": "7befca474d69f3bf784b413bc318a180578bab828f302b017cb608779fe155cf",
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+    "src/trader/sys/service/paper_financial_source.py": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+    "src/trader/risk/native_paper.py": "27a547b5de028eeda350392871b51247cf3dca6032279da942f562a9a8a98b33"
+  },
+  "compare_to_UID": "Agreed scalar publisher/debt read contract ONLY, not moving UID implementation. records.pending_primary_effects(deadline) -> Source.primary_effect_debts(actor,deadline) -> durable original OrderEffect tuples; no receiver/ack/complete flag. All nonempty effects remain pending.",
+  "main_conclusion": "No fully qualified native-PAPER OrderEffect receiver currently exists in the fixed source. Original E2/E8/Guard/lifecycle algorithms exist, but Engine scalar return is not delivery and legacy physical checkpoint identity cannot be copied to PAPER. Keep debt/S9 held until actual receiver output and same-PAPER FULL/replay are authenticated.",
+  "original_seams": [
+    {
+      "node": "exec_machine.py:880 apply_evidence",
+      "contract": "Pure original table reduction -> OrderRecord plus tuple[OrderEffect,...]. Never sends or acknowledges effects."
+    },
+    {
+      "node": "engine.py:1486 _settle_observed",
+      "contract": "Calls settlement.observed(record,evidence), receives OrderState and reports RECORDED/UNKNOWN; no OrderEffect dispatcher/receiver exists at this boundary."
+    },
+    {
+      "node": "oms.py:543 publish_financial_fill and779 publish_financial_order_outcome",
+      "contract": "Existing original one-FULL H1/financial/order reducers and immutable prepared result comparisons. LIVE/Durable owned writer/journal/RiskPublication identities; reuse algorithms/contracts, not this owner or its receipt as native PAPER."
+    },
+    {
+      "node": "protection.py:721 protect /769 _position /806 _place_stop_once /1014 _join /1054 _verify /1397 on_fills",
+      "contract": "Original protective plan/trade/algo math and actual read/system-write orchestration. Binding requires actual TradeRecord/spec/capabilities/RISK_REDUCING GateEnvelope, real fills and first-fill deadline, not prospective P4 plan deadline."
+    },
+    {
+      "node": "guard.py:280 run_due /320 _run",
+      "contract": "Original protective-first work/failure custody; PROTECT calls actual ProtectionDesk.protect. A queued job or GuardResult alone is not a durable effect completion."
+    },
+    {
+      "node": "protection.py:658 _checkpoint",
+      "contract": "Owner=None returns for original memory/sim path. Native PAPER cannot use that successful return as persistent protection. Cancellation/failure makes checkpoint_failed sticky."
+    },
+    {
+      "node": "recon_runtime.py:196 /477 bind_desk /734 checkpoint_protection",
+      "contract": "Existing durable protection source requires exact DurableRiskRepository and AsyncOmsRuntime/actual Desk/owned native image; not NativePaperRiskRepository/NativePaperRuntime. No actual PAPER alias or copied completion."
+    },
+    {
+      "node": "runtime_inputs.py:1260+ live scope factory /1380 _start_execution",
+      "contract": "Factory scoped LIVE trade faces+NativeOrderRecords, binds desks to NativeLocalStateSource. Not a native PAPER protection factory."
+    },
+    {
+      "node": "paper_runtime.py and paper_order_records.py fixed9a",
+      "contract": "Native PAPER physical owner/scalar/machine exists, but no actual trade/desk native protection checkpoint/effect completion producer."
+    }
+  ],
+  "receiver_matrix": [
+    {
+      "effect": "VERIFY_ORDER",
+      "actual_receiver": "Original PaperVenue.order_by_client_id1218 -> _read1182, then original E2 apply_evidence through actual scalar publisher",
+      "missing": "Source-owned post-entry/recovery read lease plus actor non-send settlement lease; actual issued read result ancestry, durable typed effect-result FULL/replay. Current Source permits bootstrap/economic/settings read scopes only.",
+      "completion": "Exact current actor/key/client/order/source/Task/clock/history read proof + original E2 result, same-PAPER physical publication and replay linkage to debt pub/saved seq/ordinal. Unknown/missing/failed read stays debt, not terminal absence or ack."
+    },
+    {
+      "effect": "PROTECT_FILL",
+      "actual_receiver": "Original ProtectionDesk.protect/on_fills, Guard PROTECT priority, protection_read/trade_step/plan_protection; actual positions/orders/algos read and verified stop/flat outcome",
+      "missing": "Genuine native PAPER TradeBinding/fill attribution/actual first-fill deadline; same-PAPER trade/protection checkpoint owner; genuine trade-bound SYSTEM protective Algo/reducing-order economic producer. Existing setting-only SYSTEM/noOrder and Source PRIMARYOrder-only economic path do not supply these.",
+      "completion": "Actual VERIFIED protection or genuinely verified FLAT plus original cleanup/incident semantics; original accepted/query protection result and authoritative current position/working orders/algos; native PAPER FULL checkpoint receipt binds same original effect and cover/trade before recording resolution. Sending/accepted stop/Cover.status alone insufficient."
+    },
+    {
+      "effect": "RELEASE_RESERVATION / RELEASE_UNFILLED",
+      "actual_receiver": "Original reservation lifecycle/H1 reducers paired with actual order terminal/full financial result",
+      "missing": "Qualify native scalar calculation actually applying exact original reducer and physical H1 successor to this effect; any result/progress recorder must bind original before/after ledger and same audited FULL. Do not infer from terminal enum, flat quantity or delivered tuple.",
+      "completion": "Actual same-PAPER FULL receipt +verified original reducer delta/retained filled coverage and exact target reservation. No repeat money or ad-hoc release."
+    },
+    {
+      "effect": "KEEP_RESERVATION / HOLD_SYMBOL_LOCK / FREEZE_ENTRY / QUARANTINE_ENTRY",
+      "actual_receiver": "Original real reservation retention, scoped occupancy/actor lock and operating/lifecycle constraints",
+      "missing": "Actual native receiver binding/progress witness for each obligation; memory queue/flags or historical P4 do not prove current lease/custody.",
+      "completion": "Concrete original owner result and durable contextual checkpoint if required. Preserve conservative holds; no general mark-done or caller bool."
+    },
+    {
+      "effect": "TWO_STABLE_READS / ADOPT / CHECK_EXCESS",
+      "actual_receiver": "Original E2 absence/reconciliation/trade rules with complete scoped reads",
+      "missing": "Actual Source-owned multi-read/current-cut producer and original adoption/excess lifecycle bridge; cannot count repeated DTO or a single not-found result.",
+      "completion": "Original table prerequisites met on genuine observed reads, canonical same-owner physical result; unknown new suffix remains held."
+    },
+    {
+      "effect": "INCIDENT / INTENT_FAILED / CLOCK_RESYNC",
+      "actual_receiver": "Original incident/intent lifecycle/owned-clock producer respectively",
+      "missing": "Native owner-linked durable receiver result where not already contained in the original scalar FULL; status code/list mutation not delivery.",
+      "completion": "Actual original receiver record/clock outcome, audited physical ancestry; failure/unknown keeps unresolved obligations."
+    }
+  ],
+  "first_leaf": {
+    "goal": "A real VERIFY_ORDER-only receiver with durable typed original result, not whole effect closure/protection.",
+    "new_module": "src/trader/sys/service/paper_effects.py",
+    "new_test": "tests/unit/service/test_native_paper_primary_effects.py",
+    "implementation_boundary": "NEW module orchestrates only exact actual Source/actor/Runtime original interfaces captured through existing defining completion. No registry/framework/pool or standalone completion setter. Existing Source/Store/Risk/records hooks remain UID.",
+    "entry_proposal": "NativePaperPrimaryEffects.verify_pending(*,deadline_ns:int) on actual original runtime/source/actor. Once original deadline; no fresh approval, no entry/admission reentry, no resend/fee/fill replay.",
+    "flow": [
+      "Read actual original durable pending effects via Source, reauthenticate exact stored tag/body/current owner and complete machine before any debt fields/getters; DATA reader alone not claim/permission.",
+      "Source issues distinct original non-send effect-read/settlement lease for exact debt/key/current Task/Clock/Runtime and same actual pending physical job; actor reserve/claim/send refuse that lease.",
+      "Invoke original PaperVenue.order_by_client_id under that closed read context. Its _read is committed DATA only and acquires its own Venue lock; coordinator must not preacquire/reenter it. Original clock/latest/install getters need this exact DATA-only context.",
+      "Original E2 reduction/scalar observation publication consumes exact issued query result. No unknown/not-found -> terminal shortcut; new protection/verification effects remain new debt.",
+      "Publish typed effect result in same paper.db FULL after actual result; original debt coordinates +original read/evidence/after-order/current-cut/parent fingerprint and actual physical receipt. Selector resolves only replay-verified matching result, no done flag or copied callback.",
+      "Cancel before completed result leaves debt. Cancel after FULL retains/accounts/reaps actual resolution before close. Replay verifies actual prior physical result but is never a new current read/entry grant."
+    ],
+    "protect_first": "If same scope has PROTECT_FILL/urgent protection unhandled, keep scope held and do not let VERIFY-only loop delay original protection deadline or report complete. No unsupported write fallback.",
+    "UID_hook_proposals": [
+      "Source.require/claim actual effect read +observe_primary_order_for_effect(actor,debt,*,deadline_ns) returning opaque issued observation",
+      "records original non-send effect settlement lease/actual scalar consumption path",
+      "Source/Store/Risk commit_primary_effect_result typed observed-result publication/physical receipt +verified replay selector",
+      "existing native factory binds actual receiver to original Source/runtime/actor; no new runtime loop/pool"
+    ],
+    "durable_grammar_boundary": "Needs precise Root/UID closed typed effect-result event/variant on existing audited native publication envelope. Never invent LocalAction.OUTCOME/ACK or fake OrderRecord. Reuse actual original one-FULL journal/account/return/reap; unknown grammar or no actual issuer stays held."
+  },
+  "additional_basic_on_path_gap": {
+    "node": "PaperVenue._read1182 vs _prepare633/_write and events1503",
+    "fact": "Original committed read does not call _prepare/advance/persist. events yields old committed batches and synchronously calls cursor/batches. Therefore verification cannot be assumed to advance matching/fills. With positive measured latency, initial accept may commit NEW; waiting _response does not advance Core again. A genuine native matching/committed event-delivery producer is separate from debt reader and not supplied by scalar original-return publication.",
+    "boundary": "No new advance/write lease or event cursor delivery code authorized here; no ACK of future fill/protection inferred from read."
+  },
+  "causal_controls_required": [
+    "Real stored VERIFY debt -> original owned local query -> original scalar/E2 output -> actual typed same-PAPER FULL result; precise debt retires, old financial/cash/fills/fees unchanged.",
+    "Copied/unissued debt/read claim or foreign Source/actor/Task/Writer/property/code replacement refuses before getter; genuine original restored.",
+    "Not-found/unknown/read failure/timeout and no receiver result leave debt; no absent/fill/ack fabrication.",
+    "New suffix/machine/effect progress between read and FULL refuses or retains new debt under original rules; no after-effect rebase.",
+    "Real post-FULL observer cancel retains actual commit/cleanup truth; sameSQLite new graph derives only validated historical resolution and fresh S9 remains separate.",
+    "PROTECT_FILL sibling with absent real protective SYSTEM/checkpoint remains pending, no fake VERIFIED/flat/default clock/unsupported Algo send."
+  ],
+  "ownership": "Read-only completed contract; no module/hook/native edit until exact Root lease. Own501/module11/ABI unchanged. UID seven files still exclusive; propose NEW module/test only after source signature coordination.",
+  "acceptance": "Source-only producer plan. No genuine current PRIMARY accepted order/fill/effect closure/restart claimed; final5/6 remains open."
+}

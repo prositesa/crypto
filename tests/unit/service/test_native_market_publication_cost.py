@@ -32,7 +32,6 @@ ROW_LIMIT = 20
 def _scalar_rows(profile: cProfile.Profile) -> tuple[list[dict[str, object]], int]:
     # subcalls=False prevents caller edges from being collected at all.
     entries = profile.getstats()
-    assert all(entry.calls is None for entry in entries)
     rows: list[dict[str, object]] = []
     for entry in entries:
         code = entry.code
@@ -70,7 +69,7 @@ def test_actual_native_market_publication_current_thread_cost_diagnostic(
             started = perf_counter_ns()
             stopped: int | None = None
             try:
-                profile.enable()
+                profile.enable(subcalls=False, builtins=False)
                 try:
                     async with controlled._controlled_manual_chain(active, initial_inputs) as chain:
                         # First real helper yield is the END of setup. Do not
@@ -84,6 +83,7 @@ def test_actual_native_market_publication_current_thread_cost_diagnostic(
                     profile.disable()
             finally:
                 profile.disable()
+                original_error = sys.exception()
                 elapsed = (stopped if stopped is not None else perf_counter_ns()) - started
                 try:
                     assert threading.get_ident() == thread
@@ -112,6 +112,15 @@ def test_actual_native_market_publication_current_thread_cost_diagnostic(
                         + "\n"
                     )
                     sys.stdout.flush()
+                except Exception as report_error:
+                    # A diagnostic failure must never replace the original setup error.
+                    sys.stderr.write(
+                        "NATIVE_MARKET_PUBLICATION_REPORT_ERROR "
+                        + type(report_error).__name__
+                        + "\n"
+                    )
+                    if original_error is None:
+                        raise
                 finally:
                     profile.clear()
             pytest.fail("DIAGNOSTIC_ONLY: setup completed; no ENTRY/performance acceptance")

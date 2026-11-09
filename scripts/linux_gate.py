@@ -6047,10 +6047,17 @@ def _retire_prior(
 
 
 def _retire_link(cwd: Path) -> RouterLink:
-    """The default link, only to the fixed trader-test .3 that answers the target check."""
+    """The default link, only to the fixed trader-test .3 on the int port 22 (never a bool or
+    another port, whatever the deploy manifest names), refused before any contact; then the
+    container must answer the target check."""
     try:
         link = RouterLink.default()
-        if link.target.host != ROUTER_TEST_HOST:
+        port = link.target.port
+        if (
+            link.target.host != ROUTER_TEST_HOST
+            or type(port) is not int
+            or port != ROUTER_DEFAULT_PORT
+        ):
             raise _RetireRefusedError("TARGET")
         check_target(link, cwd)
     except InfraError as error:

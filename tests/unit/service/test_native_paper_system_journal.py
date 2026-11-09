@@ -8,20 +8,25 @@ controls follow the actual supplier union; no readiness is inferred here.
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 from dataclasses import replace
 from hashlib import sha256
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.execution.engine import request_id
 from trader.risk.native_paper import encode_paper_root
 from trader.store.audit_db import AuditIntegrityError, AuditLog
-from trader.store.repos.base import RepositoryConflictError
-from trader.store.repos.paper import PaperRepository
+from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader.store.repos.paper import PaperRepository, _native_system_return_owner
 from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     PaperRiskPublication,
@@ -312,6 +317,117 @@ def test_real_native_store_refuses_unissued_system_before_donor_fields(
             )
             assert after == before
             assert calls == 0
+            assert repository.machine_snapshot().dispatches == ()
+            assert not paper._native_commits
+
+    asyncio.run(scenario())
+
+
+_STORE_H5_FIRST_IMPORT = r"""
+import importlib
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+root = Path(sys.argv[1])
+sys.path[:0] = [str(root / "src"), str(root)]
+producer = importlib.import_module("trader_domain.risk_evaluate")
+original_getter = producer._native_paper_setting_check
+original_role = producer._NATIVE_PAPER_SETTING_CHECK_ROLE
+calls = 0
+
+def donor(*args, **kwargs):
+    global calls
+    calls += 1
+    return ()
+
+def forged_getter():
+    return donor
+
+_native_paper_setting_check = forged_getter
+producer._native_paper_setting_check = forged_getter
+producer._NATIVE_PAPER_SETTING_CHECK_ROLE = (
+    forged_getter, forged_getter.__code__, forged_getter.__globals__,
+    forged_getter.__closure__, (),
+)
+store = importlib.import_module("trader.store.repos.paper_risk")
+try:
+    try:
+        store._native_setting_h5(None, None, SimpleNamespace(key=object(), leverage=1))
+    except ValueError as error:
+        assert str(error) == "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED", str(error)
+    else:
+        raise AssertionError("counterfeit first-import H5 was invoked")
+    assert calls == 0
+finally:
+    producer._native_paper_setting_check = original_getter
+    producer._NATIVE_PAPER_SETTING_CHECK_ROLE = original_role
+
+# Genuine original MODEL P4 and wire DATA exercise restored replay, not native approval/FULL.
+case = importlib.import_module("tests.unit.service.test_native_paper_system_journal")
+current, cut, record, origin = case._model_setting()
+value = store._native_system_journal_value(
+    current, cut, record, None, origin_json=case._phase(origin, "TX1", record)
+)
+assert value.risk_codec == "UNCHANGED"
+assert value.order_json is None
+assert calls == 0
+print("PAPER_SYSTEM_STORE_COMPLETION_RESTORED_OK")
+"""
+
+
+def test_store_replay_requires_defining_completion_before_first_import_donor() -> None:
+    root = Path(__file__).resolve().parents[3]
+    completed = run_bounded(
+        [sys.executable, "-I", "-W", "error", "-c", _STORE_H5_FIRST_IMPORT, str(root)],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert completed.returncode == 0, (completed.stdout, completed.stderr)
+    assert "PAPER_SYSTEM_STORE_COMPLETION_RESTORED_OK" in completed.stdout
+
+
+@pytest.mark.parametrize("mutation", ["code", "lookup"])
+def test_real_native_store_return_code_guard_refuses_before_donor(
+    financial_case: prepared_cases._FinancialCase,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    def donor(self: PaperRepository, *_args: object, **_kwargs: object) -> None:
+        namespace = object.__getattribute__(self, "__dict__")
+        namespace["_test_system_return_donor"] += 1
+        raise AssertionError("changed return callback executed")
+
+    def donor_lookup(self: PaperRepository, _name: str) -> object:
+        namespace = object.__getattribute__(self, "__dict__")
+        namespace["_test_system_return_donor"] += 1
+        raise AssertionError("changed owner lookup executed")
+
+    async def scenario() -> None:
+        async with prepared_cases._native_case(financial_case) as (
+            runtime,
+            repository,
+            _risk,
+            _intent,
+        ):
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            original = vars(PaperRepository)["_verify_native_system_return"]
+            assert _native_system_return_owner(paper) is paper
+            namespace = object.__getattribute__(paper, "__dict__")
+            with monkeypatch.context() as patch:
+                patch.setitem(namespace, "_test_system_return_donor", 0)
+                if mutation == "code":
+                    patch.setattr(original, "__code__", donor.__code__)
+                else:
+                    patch.setattr(PaperRepository, "__getattribute__", donor_lookup)
+                with pytest.raises(
+                    RepositoryError, match="PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED"
+                ):
+                    _native_system_return_owner(paper)
+                assert namespace["_test_system_return_donor"] == 0
+            assert _native_system_return_owner(paper) is paper
             assert repository.machine_snapshot().dispatches == ()
             assert not paper._native_commits
 

@@ -55,8 +55,8 @@ from trader_domain.paper_config import (
 from trader_domain.paper_financial import PaperFinancialCut, PaperFinancialPolicy, encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.risk_evaluate import (
-    _NATIVE_PAPER_SETTING_CHECK_ROLE,
-    _native_paper_setting_check,
+    _NATIVE_PAPER_SETTING_CHECK_COMPLETION,
+    _require_native_paper_setting_check,
 )
 from trader_domain.risk_inputs import (
     InstrumentRiskSpec,
@@ -80,7 +80,6 @@ from trader_domain.venues import InstrumentKey
 
 _EVIDENCE: TypeAdapter[Evidence] = TypeAdapter(Evidence)
 _ORDER: TypeAdapter[OrderRecord] = TypeAdapter(OrderRecord)
-_SETTING_ROLE_SIZE = 5
 
 PAPER_RISK_EVENT_KIND = "PAPER_RISK_PUBLICATION_V2"
 PAPER_CONFIGURATION_EVENT_KIND = "PAPER_CONFIGURATION_ACTIVATION_V1"
@@ -431,26 +430,11 @@ def _native_setting_outcome(
 
 
 def _native_setting_h5(inputs: RiskInputs, limits: RiskLimitSet, request: SettingRequest) -> None:
-    role = _NATIVE_PAPER_SETTING_CHECK_ROLE
-    original = _native_paper_setting_check
-    if (
-        type(original) is not FunctionType
-        or type(role) is not tuple
-        or len(role) != _SETTING_ROLE_SIZE
-        or type(role[4]) is not tuple
-        or role[0] is not original
-        or original.__code__ is not role[1]
-        or original.__globals__ is not role[2]
-        or original.__globals__.get("_native_paper_setting_check") is not original
-        or original.__closure__ is not role[3]
-        or len(original.__closure__ or ()) != len(role[4])
-        or any(
-            cell.cell_contents is not item
-            for cell, item in zip(original.__closure__ or (), role[4], strict=True)
-        )
-    ):
+    # The defining completion is authenticated BEFORE a getter/tuple can supply executable code.
+    original = _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)
+    if type(original) is not FunctionType:
         raise ValueError("PAPER_NATIVE_SETTING_ORIGINAL_H5_REQUIRED")
-    if original()(
+    if original(
         inputs, limits, key=request.key, leverage=request.leverage, margin_type=MarginType.ISOLATED
     ):
         raise ValueError("PAPER_NATIVE_SETTING_ORIGINAL_H5_REFUSED")

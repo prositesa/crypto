@@ -906,7 +906,7 @@ class PaperRepository:
             or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
-        _PAPER_SYSTEM_RETURN(self, work, result)
+        _PAPER_SYSTEM_RETURN(_native_system_return_owner(self), work, result)
         if type(result) is PaperJournalCalculation and result.applied:
             journal_receipt = self._native_commits.get(work)
             if (
@@ -939,18 +939,13 @@ class PaperRepository:
         work: NativePaperWork,
         result: NativePaperPublicationResult | NativePaperSourceV2,
     ) -> None:
-        if (
-            PaperRepository is not _PAPER_JOURNAL_CLASS
-            or vars(_PAPER_JOURNAL_CLASS).get("_verify_native_system_return")
-            is not _PAPER_SYSTEM_RETURN
-            or _PAPER_SYSTEM_RETURN.__code__ is not _PAPER_SYSTEM_RETURN_CODE
-            or _PAPER_SYSTEM_RETURN.__globals__ is not _PAPER_SYSTEM_RETURN_GLOBALS
-            or "_verify_native_system_return" in object.__getattribute__(self, "__dict__")
-        ):
-            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED")
+        if work._kind is not NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Existing actual work registry selected this return.
+            return
         if native_paper_system_calculation_type() is not PaperSystemCalculation:
             raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CALCULATION_REQUIRED")
-        if type(result) is PaperSystemCalculation and result.applied:
+        if type(result) is not PaperSystemCalculation:
+            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CALCULATION_REQUIRED")
+        if result.applied:
             system_receipt = self._native_commits.get(work)
             if (
                 type(system_receipt) is not NativePaperSystemCommitReceipt
@@ -2868,3 +2863,30 @@ _PAPER_SYSTEM_GLOBALS = _PAPER_SYSTEM_PUBLISH.__globals__
 _PAPER_SYSTEM_RETURN = PaperRepository._verify_native_system_return  # noqa: SLF001 -- Original defining verifier, no dynamic method callback.
 _PAPER_SYSTEM_RETURN_CODE = _PAPER_SYSTEM_RETURN.__code__
 _PAPER_SYSTEM_RETURN_GLOBALS = _PAPER_SYSTEM_RETURN.__globals__
+
+_PAPER_SYSTEM_SOURCE_MRO = _PAPER_JOURNAL_CLASS.__mro__
+_PAPER_SYSTEM_SOURCE_LOOKUPS = tuple(
+    (base, name, vars(base).get(name))
+    for base in _PAPER_SYSTEM_SOURCE_MRO
+    for name in ("__getattribute__", "__getattr__", "__dict__")
+)
+
+
+def _native_system_return_owner(value: PaperRepository) -> PaperRepository:
+    """Fixed defining fence BEFORE the new return callback; identity only, not permission."""
+    if (
+        type(value) is not _PAPER_JOURNAL_CLASS
+        or PaperRepository is not _PAPER_JOURNAL_CLASS
+        or _PAPER_JOURNAL_CLASS.__mro__ != _PAPER_SYSTEM_SOURCE_MRO
+        or any(
+            vars(base).get(name) is not original
+            for base, name, original in _PAPER_SYSTEM_SOURCE_LOOKUPS
+        )
+        or vars(_PAPER_JOURNAL_CLASS).get("_verify_native_system_return")
+        is not _PAPER_SYSTEM_RETURN
+        or _PAPER_SYSTEM_RETURN.__code__ is not _PAPER_SYSTEM_RETURN_CODE
+        or _PAPER_SYSTEM_RETURN.__globals__ is not _PAPER_SYSTEM_RETURN_GLOBALS
+        or "_verify_native_system_return" in object.__getattribute__(value, "__dict__")
+    ):
+        raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED")
+    return value

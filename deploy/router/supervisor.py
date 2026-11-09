@@ -131,6 +131,7 @@ _UIDS: Final = {
     "core": CORE_UID,
     "sbox": 1010,
     "sbgk": 1011,
+    "bench": 1210,
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
@@ -257,7 +258,7 @@ class ServiceSpec:
     nproc: int = 512
     listener_fd: int | None = None
 
-    def __post_init__(self) -> None:
+    def __post_init__(self) -> None:  # noqa: C901 -- One closed declaration table; each service keeps its fixed refusal.
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
             raise SupervisorError("service declaration refused")
         if not self.cwd.is_absolute() or any(
@@ -274,6 +275,8 @@ class ServiceSpec:
             raise SupervisorError("sbox groups refused")
         if self.name == "sbgk" and self.supplementary_groups:
             raise SupervisorError("sbgk groups refused")
+        if self.name == "bench" and self.supplementary_groups:
+            raise SupervisorError("bench groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
@@ -290,7 +293,7 @@ class ServiceSpec:
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
-        elif self.name in {"sshd", "brain-helper", "sbox", "sbgk"}:
+        elif self.name in {"sshd", "brain-helper", "sbox", "sbgk", "bench"}:
             home = "/"
         else:
             home = f"/home/{self.name}"
@@ -4168,6 +4171,72 @@ def sbox_mount_observation() -> bool:
                 records.append(fields)
         view.check()
         return len(records) == 1
+    finally:
+        view.close()
+
+
+_WORKSHOP_MOUNTS: Final = (b"/data/si", b"/data/si-out")
+_WORKSHOP_DATA: Final = (b"data",)
+
+
+def _mount_components(path: bytes) -> tuple[bytes, ...]:
+    """The components of one decoded absolute mountinfo path (``/`` is none), never a prefix."""
+    if path == b"/":
+        return ()
+    parts = path.split(b"/")
+    if len(parts) < 2 or parts[0] or any(part in {b"", b".", b".."} for part in parts[1:]):  # noqa: PLR2004 -- "/" plus at least one component.
+        raise SupervisorError("workshop mount path refused")
+    return tuple(parts[1:])
+
+
+def _mount_within(outer: tuple[bytes, ...], inner: tuple[bytes, ...]) -> bool:
+    """``inner`` is ``outer`` itself or lies below it, by whole components."""
+    return inner[: len(outer)] == outer
+
+
+def workshop_mount_observation() -> bool:
+    """ROLE=workshop: exactly one rw /data/si and one rw /data/si-out, SEPARATE, nothing else.
+
+    Actual guarded procfs census and literal paths only (ROOT_BENCH_LEAF_ACK Q-B9), never a
+    caller flag or a filesystem scan. No other mount may lie below /data: the known foreign
+    private paths (/data/sb, /data/state, /data/vault), a nested alias under /data/si or
+    /data/si-out, or any other one (/data itself, the image directory or Docker's volume, may be
+    its own mount). Separate: when both are one filesystem (mountinfo field 3, major:minor),
+    neither root (field 4, decoded, compared by whole components in EITHER direction) may equal
+    or contain the other, else bench.key (root 0400 under /data/si) would show through the
+    si-out transport that trader-sbox and later trader-vps mount, or si-out would lie inside the
+    private mount. Sibling roots on one device stay valid. Refused, never repaired.
+    """
+    if os.geteuid() != 0:
+        raise SupervisorError("workshop mount observer root required")
+    view = _ProcCensus()
+    try:
+        found: dict[bytes, list[list[bytes]]] = {name: [] for name in _WORKSHOP_MOUNTS}
+        foreign = False
+        for line in view.mounts.splitlines():
+            fields = line.split()
+            if len(fields) < _PROC_MOUNT_FIELDS:
+                continue
+            path = _proc_mount_path(fields[4])
+            if path in found:
+                found[path].append(fields)
+                continue
+            components = _mount_components(path)
+            if _mount_within(_WORKSHOP_DATA, components) and components != _WORKSHOP_DATA:
+                foreign = True  # below /data: a foreign private path or a nested alias
+        view.check()
+        if foreign or any(len(rows) != 1 for rows in found.values()):
+            return False
+        si, si_out = (found[name][0] for name in _WORKSHOP_MOUNTS)
+        if si[2] == si_out[2]:  # one filesystem: the two roots must be disjoint
+            si_root = _mount_components(_proc_mount_path(si[3]))
+            out_root = _mount_components(_proc_mount_path(si_out[3]))
+            if _mount_within(si_root, out_root) or _mount_within(out_root, si_root):
+                return False
+        return all(
+            b"rw" in found[name][0][5].split(b",") and not os.statvfs(name).f_flag & os.ST_RDONLY
+            for name in _WORKSHOP_MOUNTS
+        )
     finally:
         view.close()
 

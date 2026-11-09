@@ -257,6 +257,27 @@ def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_gl
     assert wildcard_sources == ["safe-box-wheels/*.whl"]
 
 
+def test_image_declares_the_bench_1210_user_without_home_or_password() -> None:
+    """ROOT_BENCH_LEAF_ACK S2.2/Q-B6: bench 1210 only, HOME "/", no home, no password."""
+    docker = source("Dockerfile")
+    lines = (
+        "    groupadd --gid 1210 bench; \\",
+        (
+            "    useradd --uid 1210 --gid 1210 --home-dir / --no-create-home"
+            " --shell /usr/sbin/nologin bench; \\"
+        ),
+        "    usermod --password '*' bench; \\",
+    )
+    block = "\n".join(lines) + "\n"
+    assert docker.count(block) == 1
+    assert (docker.count("--uid 1210"), docker.count("--gid 1210")) == (1, 2)  # this block only
+    assert docker.index("usermod --password '*' sbgk;") < docker.index(block)
+    assert docker.index(block) < docker.index("python3 -I -B -m venv --copies")
+    assert "--create-home --shell /usr/sbin/nologin bench" not in docker
+    for uid in (*range(1201, 1207), *range(1211, 1215), *range(1221, 1227)):
+        assert f"--uid {uid}" not in docker  # every other workshop uid belongs to SI14
+
+
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
     text = source("sshd_config")
     assert "AllowUsers trader deploy\n" in text

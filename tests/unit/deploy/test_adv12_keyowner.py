@@ -522,7 +522,7 @@ def test_module_imports_no_trader_package_and_no_pa2_generator() -> None:
         assert "print(" not in program  # one fixed stdout line written explicitly
 
 
-# --- the real kernel: the sbgk row and the FD7 private-read seam (S1); no bench row yet (S2) ---
+# --- the real kernel: the sbgk and bench rows (S2) and the FD7 private-read seam (S1) -----------
 
 
 def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
@@ -534,7 +534,25 @@ def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
     with pytest.raises(sup.SupervisorError, match=r"^sbgk groups refused$"):
         sup.ServiceSpec("sbgk", ("/bin/true",), Path("/"), supplementary_groups=(1010,))
     with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
-        sup.ServiceSpec("bench", ("/bin/true",), Path("/"))  # no bench uid row until S2
+        sup.ServiceSpec("bench2", ("/bin/true",), Path("/"))  # bench's row: the test below
+
+
+@pytest.mark.parametrize("groups", [(1210,), (0,), (1011,)])
+def test_the_kernel_declares_the_literal_bench_service_row(groups: tuple[int, ...]) -> None:
+    """ROOT_BENCH_LEAF_ACK S2: bench is the literal 1210 row, no groups, HOME "/"."""
+    spec = sup.ServiceSpec("bench", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+    command = spec.command()
+    assert command[:3] == ("/usr/bin/setpriv", "--reuid=1210", "--regid=1210")
+    assert "--clear-groups" in command
+    assert not any(word.startswith("--groups=") for word in command)
+    assert {"--no-new-privs", "--bounding-set=-all", "--ambient-caps=-all"} <= set(command)
+    assert spec.environment()["HOME"] == "/"  # no home is created, no writable fallback
+    assert keyowner.owner("bench").uid == keyowner.BENCH_UID == 1210 == sup._UIDS["bench"]
+    with pytest.raises(sup.SupervisorError, match=r"^bench groups refused$"):
+        sup.ServiceSpec("bench", ("/bin/true",), Path("/"), supplementary_groups=groups)
+    for name in ("bench2", "workshop", "bench@1210"):
+        with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
+            sup.ServiceSpec(name, ("/bin/true",), Path("/"))
 
 
 def test_the_kernel_declares_the_literal_private_read_slot_apart_from_every_other_slot() -> None:
@@ -835,30 +853,39 @@ def _tree(root: Path) -> list[tuple[str, int]]:
 
 @pytest.mark.parametrize("layout", ["keys-absent", "keys-present"])
 def test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover(
-    world: World, tmp_path: Path, layout: str
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
 ) -> None:
     """Review S1 A1: the real kernel's bench refusal comes BEFORE the first filesystem effect.
 
-    keys-absent: before the keys publication; keys-present: before the staging directory.
+    keys-absent: before the keys publication; keys-present: before the staging directory. The
+    real ``ServiceSpec`` refuses with the bench ``_UIDS`` row removed (the pre-S2 kernel); with
+    S2's real row the very same declaring kernel then starts the same tree cleanly.
     """
     _bench_base(world)
     if layout == "keys-present":
         (world.si / "keys").mkdir()
         (world.si / "keys").chmod(0o700)
     before = _tree(tmp_path)
-    for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
-        kernel = DeclaringKernel()
-        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-            keyowner.ensure_identity(kernel, state, "bench", generate=True)
-        assert excinfo.value.word == keyowner.HELD_CUSTODY
-        assert (kernel.spawned, kernel.forks) == ([], [])
-        assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
-    public = _bench_start()  # once bench is declared (S2), the same tree starts cleanly
+    with monkeypatch.context() as pre_s2:
+        pre_s2.delitem(sup._UIDS, "bench")
+        for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
+            kernel = DeclaringKernel()
+            with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+                keyowner.ensure_identity(kernel, state, "bench", generate=True)
+            assert excinfo.value.word == keyowner.HELD_CUSTODY
+            assert (kernel.spawned, kernel.forks) == ([], [])
+            assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
+    declared = DeclaringKernel()  # S2: the real kernel now declares the literal bench row
+    public = keyowner.ensure_identity(declared, state, "bench", generate=True)
     assert public == public_of((world.si / "keys" / "bench" / "bench.key").read_bytes())
+    assert [(name, kind) for name, kind, _cwd in declared.spawned] == [
+        ("bench", "keygen"),
+        ("bench", "derive"),
+    ]
 
 
 def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(world: World) -> None:
-    """Control: the same DATA kernel accepts sbgk, so only the missing bench row refuses."""
+    """Control: the same DATA kernel accepts sbgk (and, since S2, bench)."""
     kernel = DeclaringKernel()
     public = ensure(kernel)
     assert public == public_of(world.key.read_bytes())

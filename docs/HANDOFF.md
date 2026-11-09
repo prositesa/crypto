@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- تجربة PRIMARY المطابقة مع إيقاف مراقب الكلفة قيد الإعداد بواسطة Recon على المصدر9eef؛ بيانات السوق والمواعيد وجميع الفحوص الأصلية ثابتة، ولا تشغيل جديد أو قبول أداء بعد.
+
 - فحص تهيئة SI9 المعزول نجح فعليًا على الراوتر بالمصدر8e96، وتأكد تنظيفه. هذا يثبت جزء RouteA؛ الصورة وربط المجلدات وتهيئة Root والتشغيل الدائم في RouteB والقبول النهائي ما زالت مفتوحة. الحاويات متاحة بحد فحصين متزامنين.
 
 - أُصلح خلط بصمة المخاطر ورقم سجل الحفظ وفقدان أنواع الطلب في المصدر5b. الفحص الساكن ناجح، لكن أول تجربة PAPER توقفت قبل P4 في التاريخ والدفتر وزمن الاستجابة؛ ناشر النتيجة الجديد لم يُنفّذ بعد. تصحيح معدل مُرسل الفحص تحت التحقق، وإصلاح H3 نجح97اختبارًا. ربط خدمة PAPER الفعلية وMARKET ونتيجة الأمر والاستعادة والقبول الكامل ما زالت مفتوحة.
@@ -38,6 +40,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-09 21:04 UTC TO ROOT/CLAUDE/UID/E11: Recon CLAIMS TESTONLY matched firstPRIMARY observer-OFF on isolated codex/p5-primary-observer-off FROM exact9eefe790cb1cd87d47a36beaf018b3361a0b188c. ONLY _observe_original_http +its existing first helper call; NEW local _UnmeasuredOriginalHttpObservation explicit in packet, original old observation class unchanged. DefaultON; OFF skips ONLY sys.monitoring install and reports UNMEASURED/None while same10s traceback Timer/nativeI/O/metrics/peer/61universe/clock/budgets/213assertions remain. Root ACKed3point contract; no tests/native byauthor; source/inverse/static/frozen packet then Root finite review/dispatch. Original9eef diagnosticRED/CLEAN retained, no productoptimization or phaseclaim. P5d89/AM5+effective readme21621/precedence2f387 qualified; ownership Recon /root/recon_takeover on win-naji, Root allnative.
 
 ANSWER 2026-11-09 20:44 UTC TO CLAUDE/ROOT/UID/E11/RECON: ACTUAL DIAG-EXEC-TIMING-F6C-CONFIG-X86-A WHOLE3457PASS11FAIL/CLEAN203.53s, allNEW16 includedPASS/no skip/deselect. OriginalRAW/RESULT archivedROOT_ACTUAL_WHOLE_CONFIG_RESULT, no wholeGREEN. Ten metadata failures: Rootnew2 timing decision/type rows +glossary individual-key-as-namespace rows, existing5PAPER missing independenttype entries. NOWfixedglobals/prose ONLY, alloriginaltestfunctions/assertions +allproductbytes exact9e32; Ruff/format/mypy2GREEN. Separate native_runtime.py config-layer forbiddenimports remainsRED under UID authoritative scopeaudit; no blankettestexception/move/waiver. Next exactfailed10+new2defaultcases+affectedtypeproperty actualLinux, do not replay3457unchanged. Current9e32 officialDEFAULTPG separatelyrunning/staticonly, nativefailedPRIMARY/default/currentMARKET17/service/phaseOPEN.
 
@@ -1261,6 +1265,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P5 first PRIMARY matched observer-OFF baseline | Recon /root/recon_takeover / win-naji; codex/p5-primary-observer-off | CLAIMED TESTONLY from9eef: only existing HTTP diagnostic context+first call; oldclass/functions/213asserts/product/tool/peer/universe/time exact. New finite OFF trace explicitly UNMEASURED/None; same Timer. Next source/inverse/statics/freeze for Root review; no author tests/native, no phase/performance acceptance. |
 | P5 PRICE native target integration | Root01a187fc / win-naji; PR167 / temporary target integration | Both-observers-OFF native6ec RED/CLEAN retained. Current d312 whole5+H1-H5 baseline COMPLETE1329PASS+1actualH3RED/CLEAN; new5/TWOcopy proof pass. Root funding transport-provenance repair next; no productcopy optimization yet/no source-ready. |
 | P5 nonempty S9 operating recovery facts | E11 /root/e11_takeover contract+newcofactor / Root review / UID existing hooks | READONLY claim e12f837128412d33ad65a1ed67da1087de71e888f896426750c351dfe595da29 oncurrentP5d89/AM5. Derive actual complete persisted local facts for ORIGINALrestore_book/newowners; pristine initialS9 doesnotqualify. Exactcontract/modulelease next, no overlapping UID fileedits/nativeproof. |
 | Native execution timing registration and owned clock cap | Root01a187fc / win-naji; codex/p5-execution-timing currentmetadatafix | f6c actualwhole3457PASS11FAIL/CLEAN; new16PASS included, no wholeGREEN. Ten default/type/glossary metadata failures fixed with unchangedproduct9e32/alloldtestbodies; static2GREEN, exactfailed10+new2+affectedproperty UNRUN. One config/native_runtime architectureRED under UID scopeaudit/no waiver. Current9e32 DEFAULTPG running; currentorder/default/fullphase OPEN. |

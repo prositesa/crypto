@@ -921,7 +921,7 @@ _SYSTEM_ORIGIN_EMITTER_CONSTRUCTOR = SystemDispatchEmitter.__init__
 _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR = SystemOrderSnapshots.__init__
 
 
-def new_system_order_snapshots(machine: OrderMachineRepository) -> SystemOrderSnapshots:
+def system_order_snapshots_for(machine: OrderMachineRepository) -> SystemOrderSnapshots:
     """Fixed native construction, not a supplied factory/type registration."""
     if SystemOrderSnapshots.__init__ is not _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR:
         raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_SNAPSHOT_CONSTRUCTOR_REQUIRED")

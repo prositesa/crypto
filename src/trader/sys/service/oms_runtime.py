@@ -40,7 +40,7 @@ from trader.store.repos.system_orders import (
     _SYSTEM_ORIGIN_PHYSICAL_WORK,
     _SYSTEM_ORIGIN_REAP,
     SystemOrderSnapshots,
-    new_system_order_snapshots,
+    system_order_snapshots_for,
 )
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
@@ -631,7 +631,7 @@ class AsyncOmsRuntime:
             if snapshots is None:
                 if system_orders_for(database) is not None:
                     raise ValueError("ASYNC_OMS_SYSTEM_SNAPSHOT_PREEMPTION_REFUSED")
-                snapshots = new_system_order_snapshots(engine._orders._machine)
+                snapshots = system_order_snapshots_for(engine._orders._machine)
                 database.bind_system_orders(snapshots)
                 self._system_snapshots = self._original_system_snapshots = snapshots
             elif (

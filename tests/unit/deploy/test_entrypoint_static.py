@@ -4,14 +4,17 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import shlex
+import string
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from scripts.deploy import build_image_context as build
 
 ROOT = Path(__file__).resolve().parents[3]
 DEPLOY = ROOT / "deploy/router"
@@ -119,6 +122,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "brain_startup.py",
         "brain_startup_coordinator.py",
         "brain_runtime_policy.py",
+        "brain_account_operations.py",
+        "safebox_state.py",
+        "release_manifest.py",
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",
@@ -141,6 +147,65 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
     )
+
+
+def _dockerignore_excludes(name: str) -> bool:
+    """Docker's patternmatcher on this file's literal/slash/star subset (last match wins)."""
+    patterns = [
+        line.strip()
+        for line in source(".dockerignore").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    for raw in patterns:  # no "?", "[", "**" or escapes: the subset evaluated below
+        assert set(raw) <= set(string.ascii_letters + string.digits + "!*./_-"), raw
+        assert "**" not in raw, raw
+    parts = name.split("/")
+    candidates = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
+    excluded = False
+    for raw in patterns:
+        globs = raw.removeprefix("!").rstrip("/").split("/")
+        if any(
+            len(candidate.split("/")) == len(globs)
+            and all(
+                fnmatch.fnmatchcase(part, glob)
+                for part, glob in zip(candidate.split("/"), globs, strict=True)
+            )
+            for candidate in candidates
+        ):
+            excluded = not raw.startswith("!")
+    return excluded
+
+
+def _copy_sources() -> list[str]:
+    """Every local source operand of the Dockerfile's COPY instructions (one line each here)."""
+    found = []
+    for line in source("Dockerfile").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        parts = shlex.split(line)
+        assert not line.rstrip().endswith("\\")
+        assert not any(part.startswith("--from") for part in parts)
+        found.extend(part for part in parts[1:-1] if not part.startswith("--"))
+    return found
+
+
+def test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore() -> None:
+    """A tracked router input the build COPYs must reach the context (review R8 class).
+
+    ``brain_account_operations.py`` and ``safebox_state.py`` were COPYed while ``*`` excluded
+    them; a build that honours .dockerignore stopped at those COPY lines.
+    """
+    copied = _copy_sources()
+    assert {"brain_account_operations.py", "safebox_state.py", "adv12_pins.py"} <= set(copied)
+    for operand in copied:
+        sample = operand.replace("*", "sample")  # the one glob operand: safe-box-wheels/*.whl
+        assert not _dockerignore_excludes(sample), operand
+    router = set(build.ROUTER_FILES) - {"Dockerfile", ".dockerignore"}
+    assert {"brain_account_operations.py", "safebox_state.py", "release_manifest.py"} <= router
+    for name in sorted(router):  # every generated router context input, copied or not
+        assert not _dockerignore_excludes(name), name
+    for name in ("release_manifest.py.bak", ".env", "keys/sbgk.key", "Dockerfile.local"):
+        assert _dockerignore_excludes(name), name
 
 
 def test_sbox_health_is_baked_executable_beside_the_one_unchanged_healthcheck() -> None:

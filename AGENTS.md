@@ -794,3 +794,8 @@ Authenticate the actual issued defining completion before reading its fields
 or executing its getter, including a replacement before first consumer import.
 Preserve the measured counterfeit and keep source unready until donor-zero
 and genuine restoration qualify; typed JSON alone never proves a FULL.
+
+For the existing defining-origin rule, authenticate the opaque issued defining
+completion before reading the getter or role declaration; a mutually replaced
+getter and matching tuple are not origin. HOST metadata parity is not native
+SYSTEM authority or proof of an economic/outcome FULL.

@@ -13,8 +13,8 @@ from types import FunctionType
 from typing import TYPE_CHECKING, cast
 
 from trader.execution.settings_writes import (
-    _NATIVE_PAPER_SETTINGS_WRITER_ROLE,
-    _native_paper_settings_writer,
+    _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION,
+    _require_native_paper_settings_writer,
 )
 from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CHECK,
@@ -25,25 +25,19 @@ from trader.risk.paper_prepared import _ENTRY_PLAN_METADATA_SURFACE, _surface
 from trader.sys.service.paper_order_records import _NATIVE_PAPER_JOURNAL_ISSUER
 from trader.sys.service.paper_plans import _NATIVE_PAPER_ENTRY_STAGE_METADATA
 from trader_domain.exec_plan import (
-    _NATIVE_PAPER_SETTING_ENVELOPE_ROLE,
-    _native_paper_setting_envelope,
+    _NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION,
+    _require_native_paper_setting_envelope,
 )
 from trader_domain.risk_evaluate import (
-    _NATIVE_PAPER_SETTING_CHECK_ROLE,
-    _native_paper_setting_check,
+    _NATIVE_PAPER_SETTING_CHECK_COMPLETION,
+    _require_native_paper_setting_check,
 )
 
 if TYPE_CHECKING:
-    from types import CellType, CodeType
-
     from trader.sys.service.paper_order_records import NativePaperOrderRecords, _ActorOwner
     from trader.sys.service.paper_plans import NativePaperPlans
     from trader.sys.service.paper_plans import _Owners as _PlanOwners
     from trader.sys.service.paper_runtime import NativePaperRuntime
-
-    type _DefinitionRole = tuple[
-        FunctionType, CodeType, dict[str, object], tuple[CellType, ...] | None, tuple[object, ...]
-    ]
 
 
 class NativePaperSettingsUnavailableError(ValueError):
@@ -60,58 +54,18 @@ class _Owners:
     loop: asyncio.AbstractEventLoop
 
 
-_DEFINITION_ROLE_SIZE = 5
-
 _CONSTRUCTED: weakref.WeakSet[NativePaperSettings] = weakref.WeakSet()
 _ISSUED: weakref.WeakKeyDictionary[NativePaperSettings, weakref.ReferenceType[_Owners]] = (
     weakref.WeakKeyDictionary()
 )
 
 
-def _definition(name: str, operation: FunctionType, role: tuple[object, ...]) -> object:
-    if (
-        type(role) is not tuple
-        or len(role) != _DEFINITION_ROLE_SIZE
-        or type(role[0]) is not FunctionType
-    ):
-        raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_DEFINING_ORIGINAL_REQUIRED")
-    original, code, namespace, closure, contents = cast("_DefinitionRole", role)
-    if (
-        operation is not original
-        or original.__code__ is not code
-        or original.__globals__ is not namespace
-        or namespace.get(name) is not original
-        or original.__closure__ is not closure
-        or len(closure or ()) != len(contents)
-        or any(
-            cell.cell_contents is not value
-            for cell, value in zip(closure or (), contents, strict=True)
-        )
-    ):
-        raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_DEFINING_ORIGINAL_REQUIRED")
-    return original()
-
-
 def _definitions() -> None:
-    # A replacement made before this consumer's import cannot define an original.
-    for name, operation, role in (
-        (
-            "_native_paper_setting_envelope",
-            _native_paper_setting_envelope,
-            _NATIVE_PAPER_SETTING_ENVELOPE_ROLE,
-        ),
-        (
-            "_native_paper_setting_check",
-            _native_paper_setting_check,
-            _NATIVE_PAPER_SETTING_CHECK_ROLE,
-        ),
-        (
-            "_native_paper_settings_writer",
-            _native_paper_settings_writer,
-            _NATIVE_PAPER_SETTINGS_WRITER_ROLE,
-        ),
-    ):
-        _definition(name, cast("FunctionType", operation), cast("_DefinitionRole", role))
+    # These fixed defining checkers authenticate their opaque original issuance
+    # before touching the mutable public getter/declaration. No tuple is origin.
+    _require_native_paper_setting_envelope(_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION)
+    _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)
+    _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)
 
 
 def _planning_owner(plans: NativePaperPlans) -> _PlanOwners:
@@ -273,7 +227,6 @@ _OWNERS_STORAGE = vars(NativePaperSettings)["_owners"]
 _COORDINATOR_FUNCTIONS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
     for name in (
-        "_definition",
         "_definitions",
         "_planning_owner",
         "_actor_owner",

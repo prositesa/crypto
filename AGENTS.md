@@ -672,6 +672,10 @@ they stay where Claude Code keeps them and on claude.ai.
   (79) A source-identity probe never writes: run every git call of a before/after identity with GIT_OPTIONAL_LOCKS=0.
   A plain `git status` refreshes and rewrites the index stat cache, so the index digest changes with no source change
   (measured on the SI9 route B image build 2026-11-09: run 1 kept UNQUALIFIED, run 2 lock-free and unchanged).
+  (80) A Windows host pass does not qualify a fixture for the Linux legs. A test that calls a real runner function
+  stubs its git inputs (the leg runs a snapshot without .git), and a fake filesystem creates the ancestors of a tmp
+  path (/scratch/basetemp/... on Linux, C:/... on Windows). Measured on PRE-precond-a1a9-A/B 2026-11-09 (23 errors
+  'installed-role Git input unavailable' + 28 KeyError 'basetemp', host 295 passed).
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

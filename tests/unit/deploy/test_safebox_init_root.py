@@ -310,6 +310,45 @@ def test_init_client_holds_before_any_init_record_without_genuine_pins(
     assert capsys.readouterr().err == "SBOX_INIT_PINS_" + word + "\n"
 
 
+class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
+    """A kernel SupervisorError outside OSError/ValueError/RuntimeError."""
+
+
+@pytest.mark.parametrize(
+    "raised",
+    [
+        OSError(5, "native text"),
+        ValueError("parser text"),
+        RuntimeError("probe text"),
+        _KernelRefused("kernel text"),
+    ],
+)
+def test_init_client_maps_any_other_step_zero_failure_to_the_generic_hold(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], raised: Exception
+) -> None:
+    """Review R5: no HOLD word, no native text, no INIT_BASIS/INIT_INTENT after step 0 fails."""
+
+    def failing(_kernel: object, **_kwargs: object) -> bytes:
+        raise raised
+
+    def forbidden(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("no INIT_BASIS/INIT_INTENT after a failed step 0")
+
+    monkeypatch.setattr(
+        image,
+        "load_kernel",
+        lambda: SimpleNamespace(NativeClock=object, SupervisorError=_KernelRefused),
+    )
+    monkeypatch.setattr(image, "_sbox_live_role", lambda _k: dict)
+    monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
+    monkeypatch.setattr(image, "_image_module", _modules(forbidden, failing))
+    with pytest.raises(image.ImageError, match=r"^IMAGE sbox init held$") as excinfo:
+        image._sbox_init(("init",))
+    assert excinfo.value.__cause__ is None
+    assert excinfo.value.__suppress_context__  # raised from None: the native text never travels
+    assert capsys.readouterr().err == ""  # a generic failure prints no owner word
+
+
 def test_ordinary_sbox_start_holds_on_the_sbgk_word_before_taking_fd3(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

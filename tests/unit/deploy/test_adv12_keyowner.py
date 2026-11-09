@@ -27,6 +27,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from deploy.router import adv12_keyowner as keyowner
 from deploy.router import safebox_state as state
 from deploy.router import supervisor as sup
+from deploy.router import supervisor_image as image
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -584,3 +585,348 @@ def test_bench_with_an_fd7_seam_adopts_root_0400_and_derives_through_fd7(world: 
     restart.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]
     assert keyowner.ensure_identity(restart, state, "bench", generate=True) == public
     assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+
+
+# --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
+
+
+def _route_image_modules(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:
+    """Route DATA: the IMAGE loader hands back these very modules (no held bytes executed)."""
+    loaded: list[tuple[Path, str]] = []
+
+    def route(path: Path, name: str) -> object:
+        loaded.append((path, name))
+        return {"_trader_sbox_state": state, "_trader_adv12_keyowner": keyowner}[name]
+
+    monkeypatch.setattr(image, "_image_module", route)
+    return loaded
+
+
+def test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The real _sbgk_identity and the real owner: ``generate=True`` is the first-start creation."""
+    loaded = _route_image_modules(monkeypatch)
+    first = Kernel()
+    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.
+    assert loaded == [
+        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
+        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
+    ]
+    assert [(name, kind) for name, kind, _cwd in first.spawned] == [
+        ("sbgk", "keygen"),
+        ("sbgk", "derive"),
+    ]
+    raw = world.key.read_bytes()
+    recorded = keyowner.parse_identity(world.identity.read_bytes(), keyowner.owner("sbgk"))
+    assert recorded == public_of(raw)
+    restart = Kernel()
+    assert image._sbgk_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert world.key.read_bytes() == raw
+
+
+class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
+    """A kernel SupervisorError outside OSError/ValueError/RuntimeError."""
+
+
+@pytest.mark.parametrize(
+    ("raised", "word"),
+    [
+        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
+        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
+        (ValueError("parser text"), keyowner.HELD_CUSTODY),
+        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
+        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
+    ],
+)
+def test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure(
+    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
+) -> None:
+    _route_image_modules(monkeypatch)
+    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
+    calls: list[tuple[object, ...]] = []
+
+    def owner_start(k: object, module: object, peer: str, *, generate: bool) -> str:
+        calls.append((k, module, peer, generate))
+        raise raised
+
+    monkeypatch.setattr(keyowner, "ensure_identity", owner_start)
+    assert image._sbgk_identity(kernel) == word
+    assert calls == [(kernel, state, "sbgk", True)]
+
+
+# --- review R2: a generator that exits 0 with a valid line but leaves bad custody ----------------
+
+
+class OsView:
+    """keyowner's own view of ``os`` (DATA): every name is the real one unless overridden."""
+
+    def __init__(self, **override: object) -> None:
+        self.__dict__.update(override)
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(os, name)
+
+
+@dataclass(frozen=True)
+class Leftover:
+    """One generator outcome: ``body`` runs after the key file is written (cwd = staging)."""
+
+    peer: str
+    size: int = 32
+    mode: int = 0o600
+    body: str = ""
+    faked: str = ""  # "st_uid"/"st_gid": Root's stat of the key reports another owner (DATA)
+    swapped: bool = False  # the staging name is replaced between Root's mkdir and open
+
+
+GENERATED = {
+    "staging-replaced-before-the-generator": Leftover("sbgk", swapped=True),
+    "extra-entry": Leftover("bench", body="open('stray', 'wb').close()\n"),
+    "key-uid": Leftover("bench", faked="st_uid"),
+    "key-gid": Leftover("bench", faked="st_gid"),
+    "key-mode": Leftover("bench", mode=0o640),
+    "key-nlink": Leftover("bench", body="os.link(NAME, ALIAS)\n"),
+    "key-size": Leftover("bench", size=31),
+    "held-directory-replaced": Leftover(
+        "sbgk", body="os.rename('../' + STAGING, '../.moved')\nos.mkdir('../' + STAGING, 0o750)\n"
+    ),
+    "no-replace-rename": Leftover("sbgk", body="os.mkdir('../' + DIRECTORY, 0o750)\n"),
+}
+
+
+def _generator(row: keyowner.Owner, outcome: Leftover, alias: Path) -> str:
+    return (
+        "import os, sys\n"
+        "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey\n"
+        "from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat\n"
+        f"NAME, STAGING, DIRECTORY = {row.key_name!r}, {row.staging!r}, {row.directory!r}\n"
+        f"ALIAS = {str(alias)!r}\n"
+        "key = Ed25519PrivateKey.generate()\n"
+        "fd = os.open(NAME, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)\n"
+        f"os.write(fd, key.private_bytes_raw()[:{outcome.size}])\n"
+        "os.close(fd)\n"
+        f"os.chmod(NAME, {oct(outcome.mode)})\n"
+        f"{outcome.body}"
+        "public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)\n"
+        "sys.stdout.write(public.hex() + chr(10))\n"
+    )
+
+
+def _faked_stat(name: str, field: str) -> Callable[..., object]:
+    def faked(path: str, *, dir_fd: int | None = None, follow_symlinks: bool = True) -> object:
+        info = os.stat(path, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
+        if path != name:
+            return info
+        fields = {item: getattr(info, item) for item in dir(info) if item.startswith("st_")}
+        fields[field] += 1
+        return SimpleNamespace(**fields)
+
+    return faked
+
+
+def _swapping_open(staging: str) -> Callable[..., int]:
+    swapped: list[str] = []
+
+    def opened(name: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        fd = os.open(name, flags, mode, dir_fd=dir_fd)
+        parent = dir_fd
+        if name == staging and parent is not None and not swapped:
+            swapped.append(staging)
+            os.rename(staging, ".moved", src_dir_fd=parent, dst_dir_fd=parent)
+            os.mkdir(staging, 0o700, dir_fd=parent)
+        return fd
+
+    return opened
+
+
+@pytest.mark.parametrize("leftover", sorted(GENERATED))
+def test_a_generator_exiting_0_with_valid_output_but_bad_custody_is_held(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, leftover: str
+) -> None:
+    """Every post-generator check of _generate HOLDs before adoption or publication (Q5/Q13)."""
+    del world  # the projected uids and paths only
+    outcome = GENERATED[leftover]
+    row = keyowner.owner(outcome.peer)
+    keys = row.base / row.keys
+    row.base.mkdir(exist_ok=True)
+    row.base.chmod(0o755)
+    keys.mkdir()
+    keys.chmod(row.keys_mode)
+    program = _generator(row, outcome, tmp_path / "alias.key")
+    monkeypatch.setattr(keyowner, "keygen_program", lambda _row: program)
+    chowned: list[object] = []
+
+    def chown(
+        path: str, uid: int, gid: int, *, dir_fd: int | None = None, follow_symlinks: bool = True
+    ) -> None:
+        chowned.append(path)
+        os.chown(path, uid, gid, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
+
+    override: dict[str, object] = {"chown": chown}
+    if outcome.faked:
+        override["stat"] = _faked_stat(row.key_name, outcome.faked)
+    if outcome.swapped:
+        override["open"] = _swapping_open(row.staging)
+    monkeypatch.setattr(keyowner, "os", OsView(**override))
+    kernel = Kernel()
+    descriptor = os.open(keys, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner._generate(kernel, state, descriptor, row)
+    finally:
+        os.close(descriptor)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+    assert chowned == []  # Root never adopted (chowned, then chmodded 0400) the refused file
+    names = sorted(item.name for item in keys.iterdir())
+    if outcome.swapped:
+        assert kernel.spawned == []  # held before the owner ran at all
+        assert names == [".moved", row.staging]
+        return
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["keygen"]
+    if leftover == "held-directory-replaced":
+        assert names == [".moved", row.staging]  # never renamed onto the published name
+        kept = keys / ".moved" / row.key_name
+    elif leftover == "no-replace-rename":
+        assert names == [row.staging, row.directory]
+        assert sorted((keys / row.directory).iterdir()) == []  # the existing name is untouched
+        kept = keys / row.staging / row.key_name
+    else:
+        assert names == [row.staging]  # preserved for explicit recovery (Q5), never published
+        kept = keys / row.staging / row.key_name
+    assert mode(kept) == outcome.mode  # never made Root 0400
+    assert kept.stat().st_size == outcome.size
+
+
+# --- review R5: the smaller refusal branches of the owner -----------------------------------------
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        b"{",
+        b'{"format": 1, "pins": {}, "seq": 1}',
+        b'{"format":1,"pins":{},"seq":1}',
+        b'{"format":1,"pins":{"sbgk":{"container":"trader-sbox","key":"'
+        + b"ab" * 32
+        + b'"}},"seq":1}',
+    ],
+    ids=["malformed", "non-canonical", "empty", "incomplete"],
+)
+def test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten(
+    world: World, table: bytes
+) -> None:
+    ensure(Kernel())
+    record = world.identity.read_bytes()
+    path = world.sb / "trust" / "pins.json"
+    path.write_bytes(table)
+    path.chmod(0o400)
+    held(Kernel(), keyowner.HELD_CUSTODY)
+    assert path.read_bytes() == table
+    assert world.identity.read_bytes() == record
+
+
+@pytest.mark.parametrize(
+    ("name", "wanted"), [("keys", 0o711), ("keys/sbgk", 0o750), ("trust", 0o700)]
+)
+def test_a_symlinked_owner_directory_is_held_and_never_followed(
+    world: World, tmp_path: Path, name: str, wanted: int
+) -> None:
+    ensure(Kernel())
+    target = world.sb / name
+    real = tmp_path / "real"
+    target.rename(real)
+    target.symlink_to(real)
+    before = sorted(item.name for item in real.iterdir())
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)  # never MISSING_IDENTITY: a symlink is not an absence
+    assert kernel.spawned == []
+    assert target.readlink() == real
+    assert sorted(item.name for item in real.iterdir()) == before
+    parent = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner._hold_dir(parent, target.name, (os.getuid(), os.getuid()), wanted)
+    finally:
+        os.close(parent)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+
+
+@pytest.mark.parametrize("damage", ["second-link", "symlink"])
+def test_an_identity_record_with_a_second_link_or_as_a_symlink_is_held(
+    world: World, tmp_path: Path, damage: str
+) -> None:
+    ensure(Kernel())
+    record = world.identity.read_bytes()
+    kept = tmp_path / "kept.identity"
+    if damage == "second-link":
+        os.link(world.identity, kept)
+    else:
+        world.identity.rename(kept)
+        world.identity.symlink_to(kept)
+    held(Kernel(), keyowner.HELD_CUSTODY)
+    assert kept.read_bytes() == record
+    assert world.identity.is_symlink() == (damage == "symlink")
+    trust = os.open(world.sb / "trust", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner._read_record(trust, "sbgk.identity", keyowner.IDENTITY_LIMIT)
+    finally:
+        os.close(trust)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+
+
+@pytest.mark.parametrize("damage", ["second-link", "short", "not-regular"])
+def test_bench_adoption_refuses_a_file_root_would_not_hold(
+    world: World, tmp_path: Path, damage: str
+) -> None:
+    del world  # the projected uids only
+    directory = tmp_path / "bench"
+    directory.mkdir()
+    key = directory / "bench.key"
+    if damage == "not-regular":
+        os.mkfifo(key, 0o600)
+    else:
+        key.write_bytes(b"\x01" * (31 if damage == "short" else 32))
+    key.chmod(0o600)
+    if damage == "second-link":
+        os.link(key, tmp_path / "alias.key")
+    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner._adopt_private(descriptor, keyowner.owner("bench"))
+    finally:
+        os.close(descriptor)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+    assert mode(key) == 0o600  # never made Root 0400
+
+
+def test_bench_private_descriptor_refuses_a_key_replaced_after_its_open(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del world  # the projected uids only
+    directory = tmp_path / "bench"
+    directory.mkdir()
+    key = directory / "bench.key"
+    key.write_bytes(b"\x01" * 32)
+    key.chmod(0o400)
+
+    def replacing(name: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        fd = os.open(name, flags, mode, dir_fd=dir_fd)
+        if name == "bench.key":
+            key.rename(tmp_path / "opened.key")
+            key.write_bytes(b"\x02" * 32)
+        return fd
+
+    monkeypatch.setattr(keyowner, "os", OsView(open=replacing))
+    before = sorted(entry.name for entry in Path("/proc/self/fd").iterdir())
+    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner._private_fd(descriptor, keyowner.owner("bench"))
+    finally:
+        os.close(descriptor)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+    after = sorted(entry.name for entry in Path("/proc/self/fd").iterdir())
+    assert after == before  # the refused descriptor was closed

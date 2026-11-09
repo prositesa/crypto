@@ -711,6 +711,14 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             if resources.stopping_now():
                 return
             if ports.bootstrap is not None:
+                # Independent keyless PAPER initialization does not borrow a
+                # missing Core LIVE root or change ExecutionFactory's contract.
+                paper_runtime = await ports.bootstrap.start_paper()
+                ports.log.emit(
+                    "paper", state="STARTING" if paper_runtime is None else "INITIALIZED"
+                )
+                if resources.stopping_now():
+                    return
                 try:
                     await _start_execution(settings, ports, resources)
                 except RuntimeInputsPendingError:

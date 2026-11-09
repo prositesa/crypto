@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
 from trader.adapters.base.transport import (
@@ -25,6 +25,7 @@ from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
+from trader.admin.ctl import paper_clock_binding
 from trader.admin.ctl.clock_service import (
     BinanceClockBundle,
     BinanceNativeClockParts,
@@ -54,6 +55,7 @@ from trader.risk.durable_state import decode_state
 from trader.store import SqliteGradeRecord, core_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_service  # noqa: TC001 -- Complete the actual declaring module before the closed binding bridge; a TYPE-only import would leave a healthy factory unavailable.
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.operating_reader import NativeOperatingReader
@@ -72,7 +74,9 @@ from trader.sys.service.sbox_channel import (
     NativeImageRegistry,
     NativeReadOpener,
 )
-from trader_domain.venues import VenueId
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.market_models import Listing
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping
@@ -82,6 +86,8 @@ if TYPE_CHECKING:
     from trader.adapters.binance.settings import BinanceReadSettings
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.paper_service import NativePaperService
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
     from trader_domain.stream_seam import StreamTransport
@@ -159,6 +165,36 @@ class NativePreflight:
     vault_state: str
 
 
+def _paper_service_operations() -> paper_service.NativePaperServiceOperations:
+    """Consume the defining-issued service completion before any constructor/call."""
+    return cast(
+        "paper_service.NativePaperServiceOperations",
+        paper_clock_binding._require_paper_service_completion(),  # noqa: SLF001 -- Fixed defining bridge validates original service require before invocation.
+    )
+
+
+def _observe_paper_start(task: asyncio.Task[NativePaperRuntime | None]) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
+def _paper_keys(listing: Listing) -> tuple[InstrumentKey, ...]:
+    """All actually listed contracts in the existing funded native profile scope."""
+    if type(listing) is not Listing or listing.venue is not ContractVenue.USD_M:
+        raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
+    keys = tuple(
+        InstrumentKey(record.venue, record.symbol)
+        for record in listing.records
+        if record.is_trading
+        and record.family is ContractFamily.CRYPTO_PERPETUAL
+        and record.quote_asset == "USDT"
+        and record.margin_asset == "USDT"
+    )
+    if not keys:
+        raise RuntimeInputsUnavailableError("PAPER_SUPPORTED_FUNDED_UNIVERSE_REQUIRED")
+    return keys
+
+
 class ProductionExecutionBootstrap:
     """Actual default factory and market owner; absence stays explicitly unavailable.
 
@@ -170,6 +206,7 @@ class ProductionExecutionBootstrap:
     def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:
         if type(settings) is not Settings or type(store) is not ExecutionStoreRuntime:
             raise TypeError("NATIVE_EXECUTION_BOOTSTRAP_OWNERS_REQUIRED")
+        _paper_service_operations()  # Defining metadata only; no Store/network I/O.
         self._settings, self._store, self._clock = settings, store, store.clock
         self._public = BinanceMarketWiring.production(settings)
         self._config = self._public.market_settings()
@@ -209,6 +246,100 @@ class ProductionExecutionBootstrap:
         self._http: HttpTransport | None = None
         self._streams: StreamTransport | None = None
         self._hub: MarketHub | None = None
+        # These are actual constructor-owned public inputs, not a PAPER root.
+        self._paper_public_bundle: BinanceClockBundle | DurableBinanceClockBundle | None = None
+        self._paper_public_source: BinanceMarketSource | None = None
+        self._paper_public_parts: BinanceNativeClockParts | None = None
+        self._paper_budgets: Mapping[HostKind, WeightBudget] | None = None
+        self._paper_waiter: AsyncioWaiter | None = None
+        self._paper_startup: asyncio.Task[NativePaperRuntime | None] | None = None
+        self._paper_service: NativePaperService | None = None
+        self._paper_close: asyncio.Task[None] | None = None
+
+    async def start_paper(self) -> NativePaperRuntime | None:
+        """Observe ONE independent keyless PAPER startup; None never grants ENTRY."""
+        if self._closed or self._hub is None or self._paper_public_source is None:
+            raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
+        if self._paper_startup is None:
+            # Register the retained owner before the first readiness/financial await.
+            task = asyncio.create_task(self._start_paper())
+            self._paper_startup = task
+            task.add_done_callback(_observe_paper_start)
+        task = self._paper_startup
+        try:
+            async with asyncio.timeout(_startup_wait(self._settings) / 1000):
+                return await asyncio.shield(task)
+        except TimeoutError:
+            if task.done():
+                return task.result()
+            return None
+
+    async def _start_paper(self) -> NativePaperRuntime | None:
+        hub, bundle, source = self._hub, self._paper_public_bundle, self._paper_public_source
+        waiter = self._paper_waiter
+        if hub is None or bundle is None or source is None or waiter is None:
+            raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
+        wait = _startup_wait(self._settings)
+        while not self.closed_now():
+            readiness = await hub.wait_until_ready(wait / 1000)
+            if self.closed_now():
+                return None
+            if readiness.ready:
+                break
+        if self.closed_now():
+            return None
+        listing = hub.listing(ContractVenue.USD_M)
+        if listing is None:
+            raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
+        keys = _paper_keys(listing)
+        # Hub listing defines the universe; this separate original native read
+        # publishes the strict risk filters consumed by the existing profile loader.
+        await bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+        if self.closed_now():
+            return None
+        if hub.listing(ContractVenue.USD_M) is not listing:
+            raise RuntimeInputsUnavailableError("PAPER_STARTUP_LISTING_CHANGED")
+        operations = _paper_service_operations()
+        parts = self._paper_public_parts
+        if parts is None:
+            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_PUBLIC_PARTS_REQUIRED")
+        service = operations.kind(
+            self._settings,
+            self._store,
+            public_source=source,
+            public_parts=parts,
+            wiring=self._public,
+            keys=keys,
+        )
+        self._paper_service = service  # Before the first Service.start await.
+        return await self._observe_paper_service(service, waiter, wait)
+
+    async def _observe_paper_service(
+        self, service: NativePaperService, waiter: AsyncioWaiter, wait: int
+    ) -> NativePaperRuntime | None:
+        while not self.closed_now():
+            operations = _paper_service_operations()
+            runtime = await operations.start(service)
+            if self.closed_now():
+                return None
+            if runtime is not None:
+                return runtime
+            # This is an observation cadence only. The same Service/Runtime and
+            # original retained jobs keep their original physical deadlines.
+            await waiter.wait_until(self._clock.monotonic_ns() + wait * 1_000_000)
+        return None
+
+    async def _retire_paper(self) -> None:
+        service = self._paper_service
+        if service is not None:
+            operations = _paper_service_operations()
+            if self._paper_close is None:
+                self._paper_close = asyncio.create_task(operations.close(service))
+                self._paper_close.add_done_callback(_observe_close)
+            await asyncio.shield(self._paper_close)
+        startup = self._paper_startup
+        if startup is not None:
+            await asyncio.shield(startup)
 
     def _known_preflight(self) -> NativePreflight | None:
         return self._preflight_result
@@ -300,6 +431,11 @@ class ProductionExecutionBootstrap:
             )
             self._streams = streams
             budgets = default_budgets(self._read, clock)
+            self._paper_budgets = budgets
+            operations = _paper_service_operations()
+            self._paper_public_parts = operations.construct_parts(
+                settings=self._read, transport=http, clock=clock, budgets=budgets
+            )
             wait = _startup_wait(self._settings)
             deadline = clock.monotonic_ns() + wait * 1_000_000
             job = RetainedJob[DurableBinanceClockBundle | None](clock, wait_ms=wait)
@@ -340,9 +476,12 @@ class ProductionExecutionBootstrap:
                     ledgers=(),
                 )
             )
+            self._paper_public_bundle = bundle
             source = build_binance_market_source(bundle)
+            self._paper_public_source = source
             pool = budgets[HostKind.FUTURES]
             waiter = AsyncioWaiter(clock)
+            self._paper_waiter = waiter
             hub = MarketHub(
                 HubParts(
                     transport=streams,
@@ -521,6 +660,8 @@ class ProductionExecutionBootstrap:
     async def _reap(self) -> None:
         self.revoke()
         failures: list[BaseException] = []
+        # A failed PAPER drain must stop before borrowed graph/HTTP/Store disposal.
+        await self._retire_paper()
         try:
             await self.quiesce_reconciliation()
         except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.
@@ -557,8 +698,18 @@ class ProductionExecutionBootstrap:
 
     @property
     def workers_retired(self) -> bool:
+        paper_retired = (self._paper_startup is None or self._paper_startup.done()) and (
+            self._paper_service is None
+            or (
+                self._paper_close is not None
+                and self._paper_close.done()
+                and not self._paper_close.cancelled()
+                and self._paper_close.exception() is None
+            )
+        )
         return (
-            all(
+            paper_retired
+            and all(
                 job is None or job.physical_reaped
                 for job in (self._restore, self._inputs_job, self._preflight_job)
             )

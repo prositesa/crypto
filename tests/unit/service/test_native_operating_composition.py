@@ -37,6 +37,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.market_quality import GlobalState
 from trader_domain.risk_inputs import GlobalQuality
+from trader_domain.risk_intent import RiskBook
 
 
 @dataclass(frozen=True)
@@ -272,3 +273,107 @@ def test_runtime_refuses_a_native_reader_from_changed_owners(tmp_path: Path, par
                 operating=reader,
             )
         assert case.bundle.repository.financial_snapshot() == before
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "instance_operating",
+        "instance_quality",
+        "class_operating",
+        "class_quality",
+        "clock_instance",
+        "clock_class",
+        "class_hub_property",
+        "reader_replaced",
+        "owner_changed",
+    ],
+)
+def test_actual_collector_rechecks_reader_before_each_later_consumption(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
+) -> None:
+    called: list[str] = []
+
+    def donor(*_args: object, **_kwargs: object) -> None:
+        called.append(part)
+        pytest.fail("a later donated source must not be consumed")
+
+    with _actual_case(tmp_path) as case:
+        reader = NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
+        inputs = RuntimeInputs(
+            case.settings, case.store, case.bundle, case.source, case.hub, operating=reader
+        )
+        collector = inputs.risk._source
+        assert type(collector) is RiskCollector
+        # This is the actual global-fact consumption node, not an account census or admission.
+        first = asyncio.run(collector._read(RiskBook.LIVE, (), ()))
+        assert first.operating is None
+        before = case.bundle.repository.financial_snapshot()
+        targets = {
+            "instance_operating": (reader, "operating", donor),
+            "instance_quality": (reader, "global_quality", donor),
+            "class_operating": (NativeOperatingReader, "operating", donor),
+            "class_quality": (NativeOperatingReader, "global_quality", donor),
+            "clock_instance": (reader._owned, "now_utc_ns", donor),
+            "clock_class": (RepositoryClock, "now_utc_ns", donor),
+            "class_hub_property": (NativeOperatingReader, "hub", property(donor)),
+            "reader_replaced": (
+                collector,
+                "_operating",
+                NativeOperatingReader(case.hub, case.clock, case.bundle.repository),
+            ),
+            "owner_changed": (reader, "repository", native_world().bundle.repository),
+        }
+        try:
+            with monkeypatch.context() as patch:
+                target, name, value = targets[part]
+                original_namespace = None if isinstance(target, type) else vars(target).copy()
+                if original_namespace is None:
+                    patch.setattr(target, name, value, raising=False)
+                else:
+                    patch.setitem(vars(target), name, value)
+                with pytest.raises(ValueError, match="NATIVE_OPERATING_"):
+                    asyncio.run(collector._read(RiskBook.LIVE, (), ()))
+                assert called == []
+            if original_namespace is not None:
+                assert vars(target).keys() == original_namespace.keys()
+                assert all(vars(target)[key] is value for key, value in original_namespace.items())
+            restored = asyncio.run(collector._read(RiskBook.LIVE, (), ()))
+            assert restored.operating is None
+            assert case.bundle.repository.financial_snapshot() == before
+        finally:
+            asyncio.run(inputs.quiesce())
+
+
+@pytest.mark.parametrize("operation", ["operating", "global_quality"])
+def test_actual_absent_source_stays_unknown_after_a_later_shadow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    called: list[str] = []
+
+    def donor() -> None:
+        called.append(operation)
+        pytest.fail("the absent producer cannot acquire a favourable implementation")
+
+    with _actual_case(tmp_path) as case:
+        inputs = RuntimeInputs(case.settings, case.store, case.bundle, case.source, case.hub)
+        collector = inputs.risk._source
+        assert type(collector) is RiskCollector
+        assert asyncio.run(collector._read(RiskBook.LIVE, (), ())).operating is None
+        try:
+            with monkeypatch.context() as patch:
+                original_namespace = vars(collector._operating).copy()
+                patch.setitem(vars(collector._operating), operation, donor)
+                with pytest.raises(
+                    ValueError, match="NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED"
+                ):
+                    asyncio.run(collector._read(RiskBook.LIVE, (), ()))
+                assert called == []
+            assert vars(collector._operating).keys() == original_namespace.keys()
+            assert all(
+                vars(collector._operating)[key] is value
+                for key, value in original_namespace.items()
+            )
+            assert asyncio.run(collector._read(RiskBook.LIVE, (), ())).operating is None
+        finally:
+            asyncio.run(inputs.quiesce())

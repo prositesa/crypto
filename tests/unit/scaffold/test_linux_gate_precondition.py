@@ -177,6 +177,18 @@ class FakeLinux:
     def file(self, path: str, data: bytes, mode: int = 0o444, **kw: Any) -> Node:
         return self.add(path, Node("f", mode, data=data, **kw))
 
+    def directories(self, path: str, mode: int) -> Node:
+        """mkdir -p: missing ancestors of a fixture path (on Linux the S3 run root is
+        tmp_path, /scratch/basetemp/<test>/runs) become root-owned 0755 directories; the leaf
+        keeps its own mode. Existing ancestors are left unchanged."""
+        parts = [part for part in path.split("/") if part]
+        node = self.root
+        for index, part in enumerate(parts[:-1], 1):
+            if part not in node.children:
+                self.directory("/" + "/".join(parts[:index]))
+            node = node.children[part]
+        return self.directory(path, mode)
+
     def node(self, path: str) -> Node:
         node = self.root
         for part in [part for part in path.split("/") if part]:
@@ -192,7 +204,7 @@ class FakeLinux:
             self.directory(path)
         self.directory("/data", 0o750, uid=1000, gid=1000)
         self.directory("/scratch")
-        self.directory(gate.ROOT_ROLE_RUNS, 0o700)
+        self.directories(gate.ROOT_ROLE_RUNS, 0o700)
         proc = {"dev": 3, "fs": PROC_MAGIC}
         self.directory("/proc", 0o555, **proc)
         self.directory("/proc/self", 0o555, **proc)
@@ -1206,10 +1218,22 @@ class _S2:
 @pytest.fixture
 def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
     """The real _router_role_run and router_role_main with the pack of the two control files;
-    the courier payload, upload, fetch and CLEAN are recorded fakes."""
+    the courier payload, upload, fetch and CLEAN are recorded fakes, and the host Git inputs
+    are closed DATA (the router tests' seam): a Docker leg runs on a snapshot without .git."""
     run_dir = tmp_path / "run"
     run_dir.mkdir()
-    head = gate._role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    head = "a" * 40
+    git: dict[tuple[str, ...], bytes] = {
+        ("rev-parse", "HEAD"): (head + "\n").encode("ascii"),
+        ("ls-files", "--stage", "-z"): b"DATA index\0",
+        ("rev-parse", head + "^{tree}"): ("b" * 40 + "\n").encode("ascii"),
+    }
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+            raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+        return git[arguments]
+
     router = _Router((0, "Warning: notice\n" + run_program(FakeLinux())[0]))
 
     def courier(
@@ -1234,6 +1258,7 @@ def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
         router.kinds.append("clean")
         return True
 
+    monkeypatch.setattr(gate, "_role_git_bytes", git_data)
     monkeypatch.setattr(gate, "snapshot_files", lambda _root: list(PACKED))
     monkeypatch.setattr(gate, "venv_key", lambda _root: KEY)
     monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path / "cache")

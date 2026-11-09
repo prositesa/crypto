@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
@@ -81,6 +82,7 @@ if TYPE_CHECKING:
     from types import CodeType
     from typing import NoReturn
 
+    from tests.contract.stream.scripted_server import ScriptedPeer
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.engine import AdmittedEntry
     from trader.marketdata.session import MarketHub
@@ -630,6 +632,13 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
             assert type(source) is original_market_source.BinanceMarketSource
             assert source._controller is case.owner.market_source()
             await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+            streams = initial[1]
+            prior_peers = tuple(
+                peer
+                for server in (streams.fstream, streams.dstream)
+                if server is not None
+                for peer in server.peers
+            )
             await market.hub.start()
             try:
                 await case.clock.metered_rest.fetch_server_time()
@@ -658,7 +667,45 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         break
                     if market.clock.monotonic_ns() >= cutoff:
                         verdict = market.hub.view.verdict(intent.symbol)
-                        keeper = market.hub.diagnostics().keeper
+                        diagnostics = market.hub.diagnostics()
+                        keeper = diagnostics.keeper
+                        frame_coverage = tuple(
+                            (
+                                frame.value,
+                                None
+                                if candles is None
+                                or (covered := candles.coverage(intent.symbol, frame)) is None
+                                else (covered.count, covered.incomplete, len(covered.gaps)),
+                            )
+                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                        )
+                        books = tuple(
+                            (
+                                book.state.value,
+                                book.last_update_id,
+                                book.buffered_events,
+                                book.building,
+                            )
+                            for book in diagnostics.books
+                            if book.symbol == intent.symbol
+                        )
+                        peers = tuple(
+                            peer
+                            for server in (streams.fstream, streams.dstream)
+                            if server is not None
+                            for peer in server.peers
+                            if peer not in prior_peers
+                        )
+                        subscribed = {
+                            name: sum(
+                                name in json.loads(message).get("params", ())
+                                for peer in peers
+                                for message in peer.received[:100]
+                                if isinstance(message, str)
+                                and json.loads(message).get("method") == "SUBSCRIBE"
+                            )
+                            for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                        }
                         pytest.fail(
                             "actual native history/quality unavailable; "
                             f"coverage_count={None if coverage is None else coverage.count}; "
@@ -685,6 +732,12 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
                             f"plan_refused={None if keeper is None else keeper.plan_refused}; "
                             f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                            f"; critical={frame_coverage}; books={books[:8]}; "
+                            f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                            f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                            f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                            f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                            f"peer_ports={tuple(peer.connection.local_address for peer in peers)}"
                         )
                     await asyncio.sleep(0.002)
                 assert pages, "history must have crossed the real HTTP peer"
@@ -804,10 +857,40 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                 finally:
                     funding.close()
             finally:
-                await market.hub.stop()
-                assert not market.hub.running
-                assert market.hub.live_tasks == 0
+                try:
+                    await market.hub.stop()
+                    assert not market.hub.running
+                    assert market.hub.live_tasks == 0
+                finally:
+                    await _reap_new_market_peers(streams, prior_peers)
     cycle.finish()
+
+
+async def _reap_new_market_peers(
+    streams: controlled_peer.LoopbackStreams, prior: tuple[ScriptedPeer, ...]
+) -> None:
+    """Close only this helper's accepted peers on their actual original server loop."""
+    peers = tuple(
+        peer
+        for server in (streams.fstream, streams.dstream)
+        if server is not None
+        for peer in server.peers
+        if peer not in prior
+    )
+    loop = streams._loop
+    assert loop is not None
+
+    async def close_owned() -> None:
+        for peer in peers:
+            if not peer.finished.is_set():
+                peer.abort()
+        await asyncio.gather(*(peer.connection.wait_closed() for peer in peers))
+        assert all(peer.finished.is_set() for peer in peers)
+
+    physical = asyncio.run_coroutine_threadsafe(close_owned(), loop)
+    await asyncio.wait_for(
+        asyncio.shield(asyncio.wrap_future(physical)), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    )
 
 
 @dataclass

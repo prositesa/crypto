@@ -455,11 +455,25 @@ def _venue_scope(venue: PaperVenue) -> VenueScope:
 
 
 def _venue_inputs(binding: _RuntimeBinding, venue: PaperVenue) -> bool:
+    _original(venue, _VENUE)
     originals = binding.venue_inputs.get(id(venue))
-    actuals = (venue.settings, venue.market, venue.wire)
+    namespace = object.__getattribute__(venue, "__dict__")
+    names = (
+        "settings",
+        "market",
+        "wire",
+        "store",
+        "intents",
+        "waiter",
+        "financial_store",
+        "_lock",
+    )
+    if any(name not in namespace for name in names):
+        return False
+    actuals = tuple(namespace[name] for name in names)
     return (
         type(originals) is tuple
-        and len(originals) == len(actuals)
+        and len(originals) == len(names)
         and all(actual is original for actual, original in zip(actuals, originals, strict=True))
     )
 

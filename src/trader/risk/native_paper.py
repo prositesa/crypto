@@ -2827,6 +2827,13 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
     economic: list[tuple[str, FunctionType, object, object, bool]] = []
     for name, method in (
         ("verify_economic_commit", True),
+        ("native_economic_operation", True),
+        ("economic_full_pending", True),
+        ("retire_economic_operation", True),
+        ("commit", True),
+        ("latest", True),
+        ("operation", True),
+        ("_home", True),
         ("_native_economic_source_for", False),
         ("_economic_receipt_originals", False),
         ("_NATIVE_FLAT_PORTS_CANONICAL", False),
@@ -3020,6 +3027,10 @@ def _economic_backend_originals() -> None:
 
 def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[str, FunctionType]]:
     """Closed original Store access for the keyless adapter, with no Sys import."""
+    # Generic legacy PaperStore implementations need not load the concrete
+    # native Store module. Absence here grants no native financial capability.
+    if sys.modules.get("trader.store.repos.paper") is None:
+        return None, {}
     _economic_backend_originals()
     issuer = _native_paper_issuer()
     if type(paper) is not issuer.kind:

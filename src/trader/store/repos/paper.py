@@ -2602,7 +2602,7 @@ def _native_economic_source_for(
     source = financial.source
     methods = dict(tuple.__getitem__(ports, 3))
     methods["_economic_metadata_check"](source)
-    tuple.__getitem__(ports, 1)(source)
+    tuple.__getitem__(ports, 1)(source, allow_closed=True)
     methods["check_economic_store"](source, paper)
     return source, methods
 

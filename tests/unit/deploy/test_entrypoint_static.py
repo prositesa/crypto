@@ -178,7 +178,7 @@ def _dockerignore_excludes(name: str) -> bool:
 
 def _copy_sources() -> list[str]:
     """Every local source operand of the Dockerfile's COPY instructions (one line each here)."""
-    found = []
+    found: list[str] = []
     for line in source("Dockerfile").splitlines():
         if not line.startswith("COPY "):
             continue

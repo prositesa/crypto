@@ -1096,7 +1096,7 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
 
     watch = _TransportWatch()
     try:
-        with _transport_diagnostics(watch):
+        with nullcontext(watch):
             run_async(scenario())
     finally:
         with capsys.disabled():

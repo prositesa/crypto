@@ -1,0 +1,20 @@
+{
+  "grade": "SOURCE_ONLY_NO_NATIVE_CAUSE_CLAIM",
+  "before_source": "7496a219d2d4f35ed4262c749dfb1e3142a56f2a",
+  "delta": {
+    "src/trader/sys/service/paper_contract_prices.py": {
+      "changed_only": [
+        "_price_scope"
+      ],
+      "all_other_function_AST_exact7496": true
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "changed_only": [
+        "_closed_reader_controls"
+      ],
+      "all_other_function_AST_exact7496": true
+    }
+  },
+  "cause": "SERIES_SLOT_SELF_REVIEW_E11.json in parent",
+  "code": "defining original descriptor/type/class slot check before __get__; no donated property executes; same real-owner restoration"
+}

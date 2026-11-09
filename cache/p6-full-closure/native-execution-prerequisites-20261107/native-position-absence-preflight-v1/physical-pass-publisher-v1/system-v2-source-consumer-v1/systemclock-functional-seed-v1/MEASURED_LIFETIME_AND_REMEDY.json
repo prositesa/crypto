@@ -1,0 +1,142 @@
+{
+  "grade": "ACTUAL_NATIVE_EXPIRED_FUNCTIONAL_CALLER_CONTEXT_WITH_ALL_OTHER_INVARIANTS_VALID",
+  "head": "af7a5eda20363e3aa0df5684fb0d99dfb0e5e5dc",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-BOOL-AF7-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "f527e7ec72b8f8ffe7d1d3821c72eb2589cfa5d612ccad5190473bf56b107af2",
+  "actual_flags": {
+    "boot_equal": true,
+    "context_exact_type": true,
+    "context_identity": true,
+    "diagnostic_complete": true,
+    "fills_hash_equal": true,
+    "fills_identity": true,
+    "fills_received_in_original_deadline": false,
+    "fills_snapshot_identity": true,
+    "generation_identity": true,
+    "key_equal": true,
+    "origin_present": true,
+    "owner_same": true,
+    "position_element_identity": true,
+    "position_snapshot_identity": true,
+    "position_tuple_equal": true,
+    "positions_hash_equal": true,
+    "positions_identity": true,
+    "reader_identity": true,
+    "record_boot_equal": true,
+    "registered_present": true,
+    "scope_equal": true,
+    "seal_equal": true,
+    "store_owner_identity": true,
+    "task_same": true
+  },
+  "measured": "RootN1BoolAF7 actualRED1/CLEAN32.02s, onlyhardtimepredicateFalse/all23othersTrue. GenuineEngine andnativeadmission reachedcommit; Source/B3 subjectnotyetreached.",
+  "causal_lifetime": [
+    "NEWfunctional seed imports DEADLINE12e9-START_MONO11e9 from oldManualClock executionfixture: exactly1e9ns at originalsubmitissuance.",
+    "ExecEngine._stored passes that exactdeadline to NativeMarketPlans.inputs; _capture_dispatch_reads stores exactsameabsolute deadline in immutablecontext. No producer renewal.",
+    "NativeMarketPlans.retain_dispatch\u2192read_context.document validates the exactcontext duringstoredrequest/sourceorigin creation BEFORE NativeEntryAdmission.admit, so contextwas initiallyvalid.",
+    "ExecEngine._submit then awaits originalNativeEntryAdmission.admit/_prepare before _commit. NativeOrderRecords.commit calls take_dispatch_read_context withsameorigincontext; exactcurrentguard refusesonlytime, other23refs/seal/hash/boot/owner/generation/scope/key valid.",
+    "Therefore elapsedtime in the actualpostissuance Engine/admission path exhausted the caller1s; this is not pre-submitgraphsetup time and not a stale/corrupt/foreignreadcontext. No fine-grained walltime/uniqueperformance hotspot inferred."
+  ],
+  "contract_disposition": "OriginalEngine contract accepts caller lastmonotonic handoff; contextguard correctly refuses pastthatdeadline. No sourcecontract permits extending a capturedcontext or ignoringexpiry, and no productrepair proposed. N1 isfunctional originalP4\u2192TX1/TX2 seed for Sourcehistory/custody, not a1s latency acceptance test. Production1s latency is not established by thiscontrol.",
+  "rule4_exact": "Any real-clock caller deadline in a functional test that is not the test subject ... uses FUNCTIONAL_JOURNAL_WAIT_MS (AGENTS348-350). The currentN1 explicitlease retained1s; requires Root boundedcofactorrelease beforeedit, notautomaticwaiver.",
+  "minimal_proposed_delta": {
+    "ownedfile": "tests/unit/service/test_native_system_history_real_clock.py",
+    "node": "_seed_system_clock_primary_history",
+    "old": "submit_deadline = submit_mono + (DEADLINE - START_MONO)",
+    "new": "submit_deadline = submit_mono + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000",
+    "meaning": "Shared30s functional testcaller allowance issuedONCE fromoriginalcurrentMono at submit BEFORE originalreadcontext capture; no contextrenewal/oldtimestampedit. Rootold1s refusal retainedasactualguard evidence.",
+    "cofactors": "Remove ONLY now-unused oldManualClock DEADLINE/START_MONO import; correct module docstring describingfunctional seed allowance; HF samecommit. All116testbody/effect/cancel/Source30s3s/5sverdict60sintent/productcontextguard/root/clock/rows/receipts exact. Temporaryfailurediagnostics retaineduntilfirstpositive thenremove asapproved.",
+    "not_claimed": "No productdeadline increase, sourceP0 latency fix, generic30s productionallowance, nativeSourcepositive/default/phase/gates/scale/hostile4."
+  },
+  "next": "Root exactfixture allowance disposition\u2192claim/sourceinverse/statics/currentPG\u2192onlyfailedN1 native byRoot. No extra diagnostic needed tojustify functional-budget rule; detailed performance hotspot remainsunmeasured ifseparatelyrequired.",
+  "anchors": {
+    "src/trader/sys/service/runtime_inputs.py": {
+      "sha256": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+      "nodes": [
+        {
+          "name": "document",
+          "line": 198,
+          "end_line": 221,
+          "ast_sha256": "a0530f1ca6febc2ec9cc23d3ebc01de0395492d86559ff747ad58fccf50cf301"
+        },
+        {
+          "name": "_capture_dispatch_reads",
+          "line": 391,
+          "end_line": 466,
+          "ast_sha256": "e0060ce3b5ede6e1e8a7e971ba723b75d4757efdceb75f432e38a3be6b579895"
+        },
+        {
+          "name": "_check_dispatch_reads",
+          "line": 475,
+          "end_line": 508,
+          "ast_sha256": "6814b7c6cbbc9ae991925e96de3335a011e6688e3a20eb05745f70e8e0f8895e"
+        },
+        {
+          "name": "retain_dispatch",
+          "line": 708,
+          "end_line": 760,
+          "ast_sha256": "c58b6a70919d6892360e90598a40cfcb11eebc5f259512c2cafa82a411dc4650"
+        },
+        {
+          "name": "take_dispatch_read_context",
+          "line": 762,
+          "end_line": 777,
+          "ast_sha256": "5e492f9fcbe357eb73fb3f5a03471e852dceb2930751727237cb3a34e8ef3257"
+        }
+      ]
+    },
+    "src/trader/execution/engine.py": {
+      "sha256": "2c494bdf12a0be27f96ec3902edc4ee96835bec3c27bb978fb081ad408cb3381",
+      "nodes": [
+        {
+          "name": "_submit",
+          "line": 658,
+          "end_line": 731,
+          "ast_sha256": "38ea98b1f0b3608e7c830abc6ee5da518b852b8c9c5bc0e44deed568c7930402"
+        },
+        {
+          "name": "_commit",
+          "line": 745,
+          "end_line": 775,
+          "ast_sha256": "f891f6d657ee87f57a473b59aac5261f34a88e4aface4276515be3bbe6fc1dc9"
+        },
+        {
+          "name": "_stored",
+          "line": 951,
+          "end_line": 1028,
+          "ast_sha256": "6c22558c1085c6f57ca12f3e4f850c29f5860d595586f05678662d75ecb48d96"
+        }
+      ]
+    },
+    "src/trader/sys/service/order_records.py": {
+      "sha256": "355460405d9e7d1bc2a213b737728ace6e45422c2100f882e04ed60d1dbdc540",
+      "nodes": [
+        {
+          "name": "commit",
+          "line": 531,
+          "end_line": 615,
+          "ast_sha256": "f0ee3e81b202ae420503802902c500c2ae7ad684d5be8dcf17c9addb09bcb60f"
+        }
+      ]
+    },
+    "src/trader/sys/service/entry_admission.py": {
+      "sha256": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+      "nodes": [
+        {
+          "name": "admit",
+          "line": 205,
+          "end_line": 215,
+          "ast_sha256": "aa7cfc41dd865f6690dfa3a68de73bea1b40ede83e4724d08c2f11f6b460b179"
+        }
+      ]
+    },
+    "tests/unit/execution/test_engine.py": {
+      "sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "nodes": []
+    },
+    "tests/support/journal_wait.py": {
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "nodes": []
+    }
+  }
+}

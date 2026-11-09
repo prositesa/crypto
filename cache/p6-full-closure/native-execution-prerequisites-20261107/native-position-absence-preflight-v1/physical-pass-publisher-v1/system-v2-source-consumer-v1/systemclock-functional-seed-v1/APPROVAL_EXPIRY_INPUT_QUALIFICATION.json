@@ -1,0 +1,91 @@
+{
+  "grade": "READONLY_EXACT_DEPENDENCY_AND_SOURCE_CALLPATH_NOT_PERFORMANCE_CAUSE",
+  "head": "229365144508b5e010d242933d8404a978b78ef6",
+  "accepted_supplier": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "accepted_financial_schema": "6e1b68e2d439a8007af02ca58bce0a268c5bf784",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-FUNCTIONAL-229-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "bdbb7e0cfa873c3bf48ce35a2d51217417a309bfd06b48c8349583fbd6aca9b6",
+  "actual_result": "RED1 CLEAN complete33.25s APPROVAL_EXPIRED at IntentRepository.tx1_pending execution.py2459; Source/B3 subject not reached",
+  "comparisons": [
+    {
+      "path": "src/trader_domain/risk_records.py",
+      "current_sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "accepted_sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "equal": true
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "current_sha256": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+      "accepted_sha256": "f3c1fc147bee277d2a2120f4037e2939befef9396c5bb72875e0e333afcfa9aa",
+      "equal": false
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "current_sha256": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+      "accepted_sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "equal": false
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "current_sha256": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+      "accepted_sha256": "c9cb9a9a97919c95ec7a4cde3dcb71fcd27ebf416a86b197f4541d615e0d3b59",
+      "equal": false
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "current_sha256": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+      "accepted_sha256": "953a1d4fdc61bd99b4c62ff1b3222704a8ab2a57f5b55f87ce28203f5ffbd619",
+      "equal": false
+    },
+    {
+      "path": "src/trader/store/repos/risk.py",
+      "current_sha256": "39aa58649e34a57c1ff874b224020d219524d98629c4c0002bc2ea9c6168ee5f",
+      "accepted_sha256": "39aa58649e34a57c1ff874b224020d219524d98629c4c0002bc2ea9c6168ee5f",
+      "equal": true
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "current_sha256": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83",
+      "accepted_sha256": "025f128233c74decde06031454d6c48204a36fa955383915e3a671197c41fd70",
+      "equal": false
+    },
+    {
+      "path": "src/trader/sys/service/entry_admission.py",
+      "current_sha256": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+      "accepted_sha256": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/entry_publication.py",
+      "current_sha256": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+      "accepted_sha256": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+      "equal": true
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "current_sha256": "19e0825e1cd9a62243129a23fa174ad1a0eaacdc0232675df69110a6a70f8748",
+      "accepted_sha256": "0febf178f84419834d45ad06a0c13931eb48797d64677fa768c7184b76800c8e",
+      "equal": false
+    }
+  ],
+  "scalar_8ce_is_ancestor": true,
+  "actual_path": [
+    "NEW seed declared_world_at current SystemClock -> LIVE HandoffSource",
+    "compose_records original intake.evaluate before ExecutionFactory.start",
+    "ExecEngine._submit/_preconditions/_stored -> NativeMarketPlans",
+    "NativeEntryAdmission.admit -> RiskEngine.prepare_entry -> _retained_entry_root (same retained approval, no re-evaluation)",
+    "NativeOrderRecords.commit -> NativeEntryPublication.commit -> DurableRiskRepository._commit_known_entry",
+    "RiskPublicationRepository.publish_entry -> SAME actual Writer FULL -> IntentRepository.tx1_pending exact original expiry guard"
+  ],
+  "paper_financial_disposition": "6e1 optimization and nativeflat additions absent; no NativePaperSource/repository/codec in actual LIVE dependency callpath. Missing PAPER codec is not this actual cause and does not justify blind supplier merge. Original LIVE durable_state._step_adapter constructs FinancialStep TypeAdapter unchanged at accepted773.",
+  "actual_source_hypothesis": "Approval valid_until derives ORIGINAL inputs.now_utc_ns+policy.verdict_max_age_ns. LIVE HandoffSource retains declared static inputs; compose_records evaluates before Factory.start. Time may be consumed before submit or during original current-input/financial codec/Writer checks; not separated yet.",
+  "next_measured_step": "Bounded test-only original approval numeric lifetime and fixed original phase/leaf code timings, no approval renewal/re-evaluation/productbudget increase. Need Root release before diagnostic edit.",
+  "preserved": [
+    "all116 assertions",
+    "original5s verdict",
+    "Source30s/freshness3s",
+    "intent60s",
+    "sharedfunctionalcaller30s issuedonce",
+    "noPaper/LIVE alias or new dependency import"
+  ]
+}

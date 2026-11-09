@@ -1,0 +1,18 @@
+from pathlib import Path
+from datetime import UTC,datetime
+import hashlib,json,subprocess
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p5-paper-journal-controlled';D=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/http-phase-diagnostic-v1'
+def git(w,*a):return subprocess.run(['git',*a],cwd=w,check=True,capture_output=True,text=True,encoding='utf-8').stdout.strip()
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+rp=R/'.cache/integration/receipts/ROOT-HTTP-LOCAL-07CC-ARM.json';rec=json.loads(rp.read_text(encoding='utf-8'));assert rec['exit']!=0 and rec['identity']=='PROVEN_CLEAN_AND_UNCHANGED'
+raw=W/'.cache/linux-gate/ROOT-HTTP-LOCAL-07CC-ARM/run-0001/router-pytest-A.log';copy=rp.with_suffix('.router.log');copy.write_bytes(raw.read_bytes())
+text=raw.read_text(encoding='utf-8');line=next(s for s in text.splitlines() if s.startswith('E ') and 'original_http_trace=' in s);trace=json.JSONDecoder().raw_decode(line.split('original_http_trace=',1)[1])[0]
+assert trace['overflow'] and {x[1] for x in trace['faults']}=={'CONNECT'}
+packet={'grade':'ACTUAL_HTTP_DIAGNOSTIC_PARTIAL_NOT_UNIQUE_CAUSE','head':rec['before']['head'],'receipt_sha256':sha(rp),'raw_sha256':sha(copy),'http':trace,'actual':'REDcall+teardown/CLEAN100.23s. EarlyHTTP completed; retainedCONNECT TIMEOUT deadline_expired faults, snapshot3TIMEOUT, one1h page499. One10s allthread stack shows mainThread in quality_publication.copy_quality_pass via Domain_clone→Risk_publish→Admin_consume→VerdictPublisher.run_pass; HTTPserver threads waitingfirstrequestline.','limits':'HTTPeventcap128 overflow means trace incomplete, uniquecausenotproved. No resourcewarning suppression/GC/producttimeout/fakequality bypass.','next':'Add ONLY bounded nonrecursive elapsed counters on original defining CodeObjects VerdictPublisher.run_pass, OwnedMarketController._publish and Domain_copy_market_value to existing NEWtest diagnostic. No monkeypatch/productcapture/clock edits. Same originalHTTP mask, same fixeddump. Classify overlap/incomplete asunknown. OriginalcoarseHTTPtrace retained. Actual aggregatecost needed before any productrepair.'}
+(D/'ROOT_HTTP_LOCAL_RESULT.json').write_text(json.dumps(packet,indent=2)+'\n',encoding='utf-8')
+stamp=datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')
+for base in (W,R):
+    h=base/'docs/HANDOFF.md';old=h.read_text(encoding='utf-8')
+    msg=f'ANSWER {stamp} TO CLAUDE/UID/RECON/ROOT: ActualHTTP07cc REDcall+teardown100.23s/CLEAN; retainedoriginalCONNECT/TIMEOUT/deadline_expired, trace128overflowPARTIAL, uniquecauseUNKNOWN. One10s mainThread stack isactualqualitycopy→Riskpublish→Adminconsume→publisherpass, notprovenhotspot yet. ROOT_HTTP_LOCAL_RESULT SHA{sha(D/"ROOT_HTTP_LOCAL_RESULT.json")}. RootCLAIMS onlyNEW diagnostic in samecontrolledtest: add3originaldefiningCode duration/count/max aggregates, no wraps/product/guard/deadline change, incomplete/overlapUNKNOWN. ExistingHTTPmask/10sdump held; localAPIpreflight/static/currentPG thenonlyfailedMANUAL1. Recon exactRule4 functionalcaller30s allowance issuedONCEbeforecapture authorized; original1sREDexpiry/Sourceages/productionlatencydebt retained. Nativequeue currentlyfree; failedN1 nextaftercurrentPG.'
+    new=old.replace('## Now (current entries only)\n','## Now (current entries only)\n\n'+msg+'\n',1);assert h.read_text(encoding='utf-8')==old;h.write_text(new,encoding='utf-8',newline='\n')
+    git(base,'add','docs/HANDOFF.md');print(git(base,'commit','-m','Preserve partial HTTP trace and claim bounded source-cost counters'),flush=True);print(git(base,'push','origin','HEAD'),flush=True)

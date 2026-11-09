@@ -1,0 +1,78 @@
+{
+  "grade": "STATIC_GREEN8_ONLY",
+  "checks": [
+    {
+      "label": "SOURCE_TEST_RUFF8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\admin-clock-alias-remedy-v1\\SOURCE_TEST_RUFF8.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "SOURCE_TEST_FORMAT8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\admin-clock-alias-remedy-v1\\SOURCE_TEST_FORMAT8.log",
+      "sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985"
+    },
+    {
+      "label": "SOURCE_TEST_MYPY8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--strict",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\admin-clock-alias-remedy-v1\\SOURCE_TEST_MYPY8.log",
+      "sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6"
+    }
+  ],
+  "native": "ALL8_UNRUN"
+}

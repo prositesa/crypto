@@ -1,0 +1,254 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/safebox/vault/test_init_owner.py tests/safebox/test_bound_start.py tests/safebox/test_ledger_genesis.py tests/safebox/gate/test_held_pins.py tests/safebox/gate/test_root_init_frame.py tests/safebox/vault/test_state_binding.py tests/safebox/vault/test_state_binding_custody.py tests/safebox/test_root_initialization_transport.py tests/safebox/test_unrestored_root_runtime.py tests/safebox/frozen/test_boundary.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/deploy/test_safebox_init_root.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_safebox_role.py tests/unit/deploy/test_sbox_health.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_entrypoint_static.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_supervisor.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_clock_daemon_relay.py tests/unit/deploy/test_wrappers_static.py tests/unit/scaffold/test_linux_si9_root_control.py
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+..............................................F......................... [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+....................F................................................... [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+.....................................................................F.. [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+.........................................................F.............. [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+..................................................................F..... [ 96%]
+........................................................................ [ 98%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["tests/unit/deploy/test_image_supervisor.py:959 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E         
+E         Left contains one more item: "tests/unit/deploy/test_image_supervisor.py:959 [ENC-3] .read_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/deploy/test_image_supervisor.py:959 [ENC-3] .read_text(): '
+E         +     "encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:316: AssertionError
+_______________ test_held_records_of_another_intent_are_refused ________________
+
+world = World(state=PosixPath('/scratch/basetemp/test_held_records_of_another_i0/state'), material=***, paths=('/scratch/baset...nother_i0/trust/pins.json', '/scratch/basetemp/test_held_records_of_another_i0/releases/INIT_BASIS'), fds=(11, 12, 13))
+tmp_path = PosixPath('/scratch/basetemp/test_held_records_of_another_i0')
+
+    def test_held_records_of_another_intent_are_refused(world: World, tmp_path: Path) -> None:
+        initialized(world)
+        other_root = tmp_path / "other"
+>       paths, fds = held_records(other_root, OTHER)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/test_bound_start.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/test_bound_start.py:109: in held_records
+    record(root / "releases" / "INIT_INTENT", encode_intent(intent)),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/test_bound_start.py:101: in record
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_held_records_of_another_i0/other/releases')
+mode = 448, parents = False, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_held_records_of_another_i0/other/releases'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___________ test_a_leftover_staging_directory_holds_and_is_preserved ___________
+
+world = World(sb=PosixPath('/scratch/basetemp/test_a_leftover_staging_direct0/sb'), si=PosixPath('/scratch/basetemp/test_a_leftover_staging_direct0/si'))
+
+    def test_a_leftover_staging_directory_holds_and_is_preserved(world: World) -> None:
+        (world.sb / "keys").mkdir()
+        (world.sb / "keys").chmod(0o711)
+        staging = world.keys / ".sbgk.new"
+        staging.mkdir()
+        (staging / "sbgk.key").write_bytes(b"\x01" * 32)
+        kernel = Kernel()
+        held(kernel, keyowner.HELD_LEFTOVER)
+>       assert kernel.spawned == []
+E       AssertionError: assert [('sbgk', 'keygen', '/scratch/basetemp/test_a_leftover_staging_direct0/sb/keys/.sbgk.new'), ('sbgk', 'derive', '/scratch/basetemp/test_a_leftover_staging_direct0/sb/keys/sbgk')] == []
+E         
+E         Left contains 2 more items, first extra item: ('sbgk', 'keygen', '/scratch/basetemp/test_a_leftover_staging_direct0/sb/keys/.sbgk.new')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (
+E         +         'sbgk',
+E         +         'keygen',
+E         +         '/scratch/basetemp/test_a_leftover_staging_direct0/sb/keys/.sbgk.new',
+E         +     ),
+E         +     (
+E         +         'sbgk',
+E         +         'derive',
+E         +         '/scratch/basetemp/test_a_leftover_staging_direct0/sb/keys/sbgk',
+E         +     ),
+E         + ]
+
+tests/unit/deploy/test_adv12_keyowner.py:365: AssertionError
+____________ test_workshop_idle_returns_0_on_term_without_any_child ____________
+
+    def test_workshop_idle_returns_0_on_term_without_any_child() -> None:
+        """A real TERM to a real idle process: TERM, INT and HUP are blocked, then waited for."""
+        root = Path(__file__).resolve().parents[3]
+        code = (
+            "import os, sys\n"
+            f"sys.path[:0] = [{str(root / 'src')!r}, {str(root)!r}]\n"
+            "from deploy.router import supervisor_image as image\n"
+            "sys.stdout.write('ready\\n')\n"
+            "sys.stdout.flush()\n"
+            "result = image._workshop_idle()\n"
+            "try:\n"
+            "    os.waitpid(-1, os.WNOHANG)\n"
+            "except ChildProcessError:\n"
+            "    sys.stdout.write('no-child\\n')\n"
+            "raise SystemExit(result)\n"
+        )
+        child = subprocess.Popen(
+            [sys.executable, "-I", "-B", "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+        wanted = sum(1 << (number - 1) for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP))
+        try:
+            assert child.stdout is not None
+            assert child.stdout.readline() == b"ready\n"
+            status = Path(f"/proc/{child.pid}/status")
+            for _attempt in range(1000):
+                masks = [line for line in status.read_text("ascii").splitlines() if "SigBlk:" in line]
+                if int(masks[0].split()[1], 16) & wanted == wanted:
+                    break
+                select.select([], [], [], 0.01)
+            else:
+>               pytest.fail("the idle never blocked TERM, INT and HUP")
+E               Failed: the idle never blocked TERM, INT and HUP
+
+tests/unit/deploy/test_image_supervisor.py:964: Failed
+____ test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe _____
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py", line 787, in helper
+    |     return ast.Call(attr, list(args), [])
+    |            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed file <_io.BufferedReader name=11>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py", line 787, in helper
+    |     return ast.Call(attr, list(args), [])
+    |            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed file <_io.BufferedReader name=13>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=13 mode='rb' closefd=True>: None
+    | 
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_leftover_staging_directory_holds_and_is_preserved
+FAILED tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child
+FAILED tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe
+5 failed, 2916 passed in 463.03s (0:07:43)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T06:55:07.596403+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 347352, "steps": {"snapshot": {"exit": 0, "seconds": 58.2, "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}", "files": 2505, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 465.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 2916}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "59783cf2401f6f8018a87c8c188171c02ac7f6325907bb84e3f11aeac5f3e071", "lines": ["E       assert [\"tests/unit/deploy/test_image_supervisor.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"tests/unit/deploy/test_image_supervisor.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/deploy/test_image_supervisor.py:N [ENC-3] .read_text(): '", "E         +     \"encoding 'ascii'\",", "E         + ]"]}, {"id": "tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused", "kind": "failed", "fingerprint": "3fd11e1ef8fe4fc66eff1a2432ff2f5d0bb042173730e62138bed55a26be11d0", "lines": ["E           FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_leftover_staging_directory_holds_and_is_preserved", "kind": "failed", "fingerprint": "d85acbc3dd0ecbc54838bc94d4ba9309dfe22e01ee13ce1b87b07a3717a3cc20", "lines": ["E       AssertionError: assert [('sbgk', 'keygen', '<tmp>'), ('sbgk', 'derive', '<tmp>')] == []", "E", "E         Left contains 2 more items, first extra item: ('sbgk', 'keygen', '<tmp>')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     (", "E         +         'sbgk',", "E         +         'keygen',", "E         +         '<tmp>',", "E         +     ),", "E         +     (", "E         +         'sbgk',", "E         +         'derive',", "E         +         '<tmp>',", "E         +     ),", "E         + ]"]}, {"id": "tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child", "kind": "failed", "fingerprint": "37b2797fd20f38889d7be6e26b555ac5daac80eb3e76bbed782dd78899f408df", "lines": ["E               Failed: the idle never blocked TERM, INT and HUP"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe", "kind": "failed", "fingerprint": "272e039dd96cf478e2ee02546d2a3cb639c0c7ed3621643a9a2407447015bfae", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py\", line N, in helper", "    |     return ast.Call(attr, list(args), [])", "    |            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed file <_io.BufferedReader name=11>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py\", line N, in helper", "    |     return ast.Call(attr, list(args), [])", "    |            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed file <_io.BufferedReader name=13>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=13 mode='rb' closefd=True>: None"]}], "skips": {}, "skip_ids": {}}}}}

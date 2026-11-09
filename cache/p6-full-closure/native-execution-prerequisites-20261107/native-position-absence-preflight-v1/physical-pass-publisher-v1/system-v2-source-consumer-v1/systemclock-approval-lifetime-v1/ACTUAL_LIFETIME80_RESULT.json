@@ -1,0 +1,32 @@
+{
+  "grade": "ACTUAL_NATIVE_FIXED_LIFETIME_MEASUREMENT_NOT_HOTSPOT_PROOF",
+  "head": "80b6634f5b3eacd4b7c74584db4b7f573f39587e",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-LIFETIME80-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "7150c95ab4d827503586eea51bb31f57b860cbab3efa5571375821f2fa8475aa",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-N1-LIFETIME80-ARM.json",
+  "receipt_sha256": "1f8f4b953f6ad892e3f286ad2f1b70fc47f3fb35a2114b9b3fb2ebf99d70a152",
+  "diagnostic": {
+    "audit_failure_utc_ns": 1794209083504926523,
+    "before_submit_utc_ns": 1794209081722555136,
+    "clock_same_actual_store": true,
+    "compose_yield_utc_ns": 1794209081712450713,
+    "diagnostic_complete": true,
+    "latest_approval_is_original": true,
+    "latest_approval_valid_until_utc_ns": 1794209082920504289,
+    "original_approval_valid_until_utc_ns": 1794209082920504289,
+    "original_inputs_utc_ns": 1794209077920504289,
+    "original_policy_verdict_max_age_ns": 5000000000,
+    "source_world_same": true
+  },
+  "derived_nanoseconds": {
+    "declared_policy_ns": 5000000000,
+    "input_to_compose_yield_ns": 3791946424,
+    "remaining_at_compose_yield_ns": 1208053576,
+    "input_to_submit_ns": 3802050847,
+    "remaining_at_submit_ns": 1197949153,
+    "submit_to_failure_ns": 1782371387,
+    "late_by_failure_ns": 584422234
+  },
+  "result": "RED1 actual APPROVAL_EXPIRED; original5sguard correct; Source/B3 stillunreached",
+  "limits": "3.802s alreadyconsumed before submit, remaining1.198s; actualsubmit-tofailure1.782s. Does not isolate original P4 eval from other cold setup, does not establish a unique performance hotspot or authorize renewal. Need precise NEW first-source observation/setup ordering remedy, no old approval/inputs mutation."
+}

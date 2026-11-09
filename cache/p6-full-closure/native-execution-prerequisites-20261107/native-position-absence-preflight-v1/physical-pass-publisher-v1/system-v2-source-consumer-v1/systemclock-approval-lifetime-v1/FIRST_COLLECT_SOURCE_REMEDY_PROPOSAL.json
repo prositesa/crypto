@@ -1,0 +1,38 @@
+{
+  "grade": "PROPOSED_TEST_ONLY_FIRST_OBSERVATION_ORDERING_NOT_PRODUCT_REPAIR",
+  "base": "80b6634f5b3eacd4b7c74584db4b7f573f39587e",
+  "actual_cause_packet": "ACTUAL_LIFETIME80_RESULT.json",
+  "actual_cause_sha256": "aa846628ee89c84c7c78c672dbaacf34f9e88b3559dcddb7ce76a15175fc766a",
+  "only_tracked_file": "tests/unit/service/test_native_system_history_real_clock.py",
+  "owned_nodes": [
+    "NEW _seed_system_clock_primary_history only; local named first-observation HandoffSource subclass +seed sequencing",
+    "module-local/TYPE_CHECKING imports only if needed"
+  ],
+  "shared_helpers_changed": false,
+  "old_flow": [
+    "declared_world_at before constructing actual risk engine, projection and records graph",
+    "original compose_records(evaluate=True) commits first P4 approval before ExecutionFactory.start",
+    "new synthetic market/Guard publication, submit original retained approval with only1.198s remaining"
+  ],
+  "new_flow": [
+    "Keep SAME actual RiskEngine/Store/Clock/Intake/Source instance and existing original collector semantics; bind a NEW local concrete _FirstSystemClockHandoffSource(HandoffSource) to that RiskEngine from construction. This remains explicit TEST PreviewPacket DATA, never runtime readiness/approval authority.",
+    "Call existing shared compose_records(...evaluate=False) optional seam unchanged, so actor/projection/real start completes with no P4 answer/approval yet.",
+    "Keep existing original-port fresh synthetic top/mark and explicit Guard/Leverage observations unchanged.",
+    "Invoke original intake.evaluate(intent, OccupiedInstruments({})) ONCE at the legitimate original API after graph setup, assert its original approval exactly as the original shared helper did.",
+    "At this Source first collect only, require no previous intake answer/calls, issue NEW declared_world_at(SAME original SystemClock,state=original preserved initialstate) observation using existing qualified typed34-field constructor; preserve exact original intent tuple/createdUTC and actual original native_spec object via a shallow strict RiskInputs constructor, retain all numeric/business values. Store this new World only as Source latest observation; old World/RiskInputs objects remain unchanged. Original HandoffSource.collect executes unchanged on that newly observed World and actual repository snapshot.",
+    "Every later collect delegates to original HandoffSource.collect with this SAME first observation: no refresh/re-evaluation/approval renewal after first decision.",
+    "Continue unchanged original Engine.submit/actual TX1/TX2 cancellation/later Source113+3 assertions. Return actual first Source-observed World as test DATA for sameDB reopen.",
+    "Keep original lifetime diagnostic DATA bound to actual Source-observed World and original approval after first evaluation; compose-yield Clock sample remains before evaluation. No new profiler or native scope."
+  ],
+  "closed_field_preservation": [
+    "current owned Clock object identical from initial Writer",
+    "old World/old RiskInputs/intent/receipt/context/Root objects untouched",
+    "original native_spec physical listing object unchanged, never restamped",
+    "existing declared_world_at field census503e77 reused; no recursive walker/model_construct/unchecked money copy",
+    "first observation is prior to FIRST original P4 decision only; no previously issued approval/context replaced",
+    "original policy verdict5s/Source30s/freshness3s/intent60s/shared submitcaller30s and original116 test body/effect/cancel assertions byte/AST exact"
+  ],
+  "new_controls": "source-first-observation count/old-object identity guards in NEW helper only; no new native testcase/scale/hostile scope",
+  "later_actual_check": "Root only originally failed N1 after wholemodule inverse/sourcechecks/currentPG; Source/B3 remains unqualified until pass",
+  "lease_request": "Exact NEW seed function plus imports in same already-new testfile only; no shared fixture/product/Source/RiskEngine/Domain/API file changes."
+}

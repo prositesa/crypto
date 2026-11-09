@@ -1,0 +1,86 @@
+{
+  "source": "ffdb11a267e0905a844d4bf5b2753cc0ed4ca574",
+  "base": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "current_head": "dc75a5b43b395b678cd5497e48f80a4e54271786",
+  "carrier_changed_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "source_files": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "working_sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "working_sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "working_sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "working_sha256": "07cc3b66320cba08d45b4f124ae5899f72db0f7592353518d72efbb2028679ff",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "07cc3b66320cba08d45b4f124ae5899f72db0f7592353518d72efbb2028679ff"
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "working_sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "working_sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "working_sha256": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "working_sha256": "78f1dfacbeceffcaeea283245b2fa9fa39bc12c9686ec2ffd21e56da7449d16e",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "78f1dfacbeceffcaeea283245b2fa9fa39bc12c9686ec2ffd21e56da7449d16e"
+    }
+  ],
+  "old_AST": {
+    "changed": [
+      "src/trader_domain/market_source.py:_clone",
+      "src/trader/marketdata/candle_store.py:CandleStore.__init__",
+      "src/trader/marketdata/candle_store.py:CandleStore.track",
+      "src/trader/marketdata/candle_store.py:CandleStore.on_kline",
+      "src/trader/marketdata/candle_store.py:CandleStore._take_closed",
+      "src/trader/marketdata/candle_store.py:CandleStore.add_history",
+      "src/trader/marketdata/candle_store.py:CandleStore.request_recheck",
+      "src/trader/marketdata/candle_store.py:CandleStore.complete",
+      "src/trader/marketdata/ingest.py:FrameIngest.__init__",
+      "src/trader/marketdata/ingest.py:FrameIngest.handle",
+      "src/trader/admin/ctl/market_source.py:_scope_valid",
+      "src/trader/admin/ctl/market_source.py:BinanceMarketSource._series",
+      "src/trader/admin/ctl/market_source.py:BinanceMarketSource._series_updates",
+      "src/trader/risk/market_source.py:_changed"
+    ],
+    "original_clock_file_byte_prefix_exact": true,
+    "unchanged_class_or_function_nodes": 315
+  }
+}

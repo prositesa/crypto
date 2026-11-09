@@ -1,0 +1,29 @@
+{
+  "grade": "PRICE_IR_01_FIXED_SOURCE_ONLY",
+  "original_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\INTEGRATED_REVIEW_FFDB_OPEN1_SOURCE_ONLY.json",
+  "review_sha256": "a0a5dea23debe05e4e041e93bf3918f3836b5c934f702e9b7c95eae7cc8ec5e7",
+  "before_head": "dc75a5b43b395b678cd5497e48f80a4e54271786",
+  "delta": {
+    "src/trader/admin/ctl/market_source.py": {
+      "old_nodes_changed_only": [
+        "_make_contract_source_context",
+        "_make_contract_source_context.context"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "added_functions": []
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "old_nodes_changed_only": [
+        "_closed_reader_controls"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "added_functions": [
+        "_admin_alias_controls",
+        "test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph"
+      ]
+    }
+  },
+  "old_helpers_and_ABI": "original native-values/root-context/current helper AST exact; no body edits",
+  "controls": "Each actual admin alias changed before first price consumer import on genuine original SystemClock/Core/GR1/nativeClock/Source; original healthy owner binding restored. Same real-price control covers each alias after binding, donor delegates valid original DATA but must never execute. Whole original6 retained +new2 =8ALLUNRUN. New children reuse existing whole-process600s bound; all original Writer/async30s/price4s remain exact.",
+  "native": "ALL8_UNRUN_NO_PRE_FIX_NATIVE_RED"
+}

@@ -1,0 +1,101 @@
+{
+  "utc": "2026-11-09T06:39:43.369048+00:00",
+  "grade": "EXACT_HEAD_COMPONENT_TRAIN_MERGE_ACK_NOT_PHASE_ACCEPTANCE",
+  "carrier": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+  "main": "8446fea2d8969909845068f343e9faf829461992",
+  "main_changes": [
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+  ],
+  "full_receipt_sha256": "4a2e3f41a3389e9c9b622cf0d908a4530d19f253ae8bd1416c02ffbb8b1a9caf",
+  "full_summary_sha256": "305a6433b06c971ff904a604fab6523df8bb2947c62129baf44b6796e2e1dec3",
+  "review_sha256": "b7e5dec612056fb5aa2ce683d6620d93ca7ba8e55358a5660312b1c6324e9f0b",
+  "target_sha256": "3f70120801176d141bc001bffa581152d434ebc97ba62ed0bfa6af642e547736",
+  "heads": [
+    {
+      "headRefOid": "9df9162e5d1907c9a7ba9b8b6f9d1ecdfedf2085",
+      "number": 25,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+      "number": 48,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "c7fb61eb914f900e0cf87d8c7e1c53efbc09da1c",
+      "number": 51,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "1628d98756ae01b3600d4b037b0afe7ce279582f",
+      "number": 68,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "943ba460c1f5b9e4dea921a0b73dd13faf692cf1",
+      "number": 106,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
+      "number": 124,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "7d2dbf42042bc11b166b0cb981290f02bea5535c",
+      "number": 128,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "8bc0a96ed397ee34605542d6b701c1c892122429",
+      "number": 131,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "number": 135,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+      "number": 136,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "number": 140,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "597c6f19d3315420134a96bffdcdb6caf6ebeeb4",
+      "number": 142,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "518926fcf23d31f9c267866704c57ad7276529b3",
+      "number": 158,
+      "state": "OPEN"
+    },
+    {
+      "headRefOid": "60b12447fc47e264f640fdd815648b2acbe9f352",
+      "number": 163,
+      "state": "OPEN"
+    }
+  ],
+  "extra_sources": [
+    {
+      "branch": "claude/p6-proc-nlink",
+      "head": "12e7dec0f23668e5a60b60ca8e10c395161294dd"
+    },
+    {
+      "branch": "claude/p6-static5",
+      "head": "a8b2d688bbabd46e1c944dd23967b2807e9b8826"
+    },
+    {
+      "branch": "claude/p5-stop-decode-once",
+      "head": "432b63dfec696abed258b0fd975fc09132eecc74"
+    }
+  ],
+  "conditions": "Claude owns ordinary doc reconciliation and carrier PR; prove all non-doc blobs equal d518 immediately before exact-head merge and after main merge. Verify actual contained PR states. Existing component review evidence reused. No full5/6, SI9 keymove, LIVE or RouterOS authorization."
+}

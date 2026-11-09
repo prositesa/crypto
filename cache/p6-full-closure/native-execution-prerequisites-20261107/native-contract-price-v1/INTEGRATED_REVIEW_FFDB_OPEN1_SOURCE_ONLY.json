@@ -1,0 +1,190 @@
+{
+  "grade": "OPEN1_SOURCE_ONLY",
+  "reviewer": "/root/price_integrated_review, independent nonauthor",
+  "utc": "2026-11-09T06:40:16.746960+00:00",
+  "pr": "https://github.com/prositesa/crypto/pull/167",
+  "pr_status_observed": {
+    "state": "OPEN",
+    "draft": true,
+    "head": "dc75a5b43b395b678cd5497e48f80a4e54271786",
+    "base_at_read": "b60d8b7e5b3450af3ddd4b43cd72ca0c4dfc21b3"
+  },
+  "base": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "source_head": "ffdb11a267e0905a844d4bf5b2753cc0ed4ca574",
+  "carrier_head": "dc75a5b43b395b678cd5497e48f80a4e54271786",
+  "carrier_delta": "docs/HANDOFF.md only; all eight production/test files working bytes match frozen source blobs and author proof hashes",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price",
+  "source_and_test_identities": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "working_sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "working_sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "working_sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "working_sha256": "07cc3b66320cba08d45b4f124ae5899f72db0f7592353518d72efbb2028679ff",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "07cc3b66320cba08d45b4f124ae5899f72db0f7592353518d72efbb2028679ff"
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "working_sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "working_sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "working_sha256": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "working_sha256": "78f1dfacbeceffcaeea283245b2fa9fa39bc12c9686ec2ffd21e56da7449d16e",
+      "author_sha256_match": true,
+      "working_git_blob_byte_exact": true,
+      "frozen_blob_sha256": "78f1dfacbeceffcaeea283245b2fa9fa39bc12c9686ec2ffd21e56da7449d16e"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\ROOT_SOURCE_LEASE.json",
+      "sha256": "22daa538462cd5ac2f3f9b7a61fc876ab1944b99c117c78541d705120f3c9d3e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\ROOT_INGEST_COFACTOR.json",
+      "sha256": "00c855605b4ab6bc9bcfbfddbe3d2f7aac8a0bd7b9e1da46606f178c2f24b433"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\ROOT_CLOCK_BINDING_COFACTOR.json",
+      "sha256": "e9c7228c7533170e69f266da12e3fc5cfb2e107ed1eb310d9d4766db0b25792c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\HANDLER_TO_SOURCE_PREFLIGHT_E11.json",
+      "sha256": "7833d78bcef8ab63f04e7fc23fad8322ed521a1a44d3109f1672bd6360aef64c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\CURRENT_REVIEW_READY_E11.json",
+      "sha256": "60c582d60ff92d7db662127a2f6d58636933cfd250494477f94dcb31f929a2bf"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\SOURCE_AND_TEST_PROOF_E11.json",
+      "sha256": "9abbea59be225b10dc7b8116e0acb06e9c53c47d8e88e2c7e143c0bd0ba783fb"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\FIXED_DELTA_INVERSE.json",
+      "sha256": "50b63a70647d0f727f6605c76f5ed741f3fe2237cb5de08a1d003af786f76069"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\PG_PRICE_SLOT_FFDB_RECEIPT.json",
+      "sha256": "69c85b3f71812064163aba14ffe2df687af833bc6c1e7f738f707c8f111dccbe"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\INTEGRATED_REVIEW_INPUT_IDENTITIES.json",
+      "sha256": "218b7f36e216b89992a02c92b6294da8fe62122c781261a04dfb1c78ba43b929"
+    }
+  ],
+  "review_method": "Read complete base-to-source diffs for seven production modules and whole 633-line test module, defining original helpers and upstream ingest/state/clock call sites. Independent git/blob/AST static identity comparison only. Saved 268 unchanged old function and 16 changed-node/field inverses and byte-exact clock prefix were read as inputs, not substituted for review. No imports, test execution, native, Docker, source edit or gate rerun.",
+  "preparation_history": "The initial report was emitted at 06:39 UTC. Correcting its first location from 3074 to 3079 hit a report-writer-only KeyError on a previously renamed identity field before any report rewrite. The writer now preserves already-normalized identities on repeat; this preparation refusal is retained here. No product or test source changed. Lesson: report field migrations must be idempotent when evidence is updated.",
+  "finding_count": 1,
+  "findings": [
+    {
+      "id": "PRICE-IR-01",
+      "severity": "Medium (P2)",
+      "status": "OPEN",
+      "title": "New contract-price context calls unguarded mutable clock aliases",
+      "locations": [
+        {
+          "path": "src/trader/admin/ctl/market_source.py",
+          "line": 3079,
+          "symbol": "_make_contract_source_context.context",
+          "role": "Calls captured original _native_bundle_values after checking only the defining paper_clock_binding namespace"
+        },
+        {
+          "path": "src/trader/admin/ctl/market_source.py",
+          "line": 2041,
+          "symbol": "_native_bundle_values",
+          "role": "Looks up is_native_paper_market_bundle and native_paper_market_bundle_values dynamically in this module namespace"
+        },
+        {
+          "path": "src/trader/admin/ctl/market_source.py",
+          "line": 2484,
+          "symbol": "_nq_paper_bundle_current",
+          "role": "The subsequently consumed original root context/current closure uses the same two unchecked aliases"
+        },
+        {
+          "path": "tests/unit/service/test_native_paper_contract_prices.py",
+          "line": 122,
+          "symbol": "_closed_reader_controls",
+          "role": "Mutates defining binding namespace wrapper exports only, leaving consumer alias replacements untested"
+        }
+      ],
+      "cause": "The new context freezes the original helper function objects, their Code/globals identity and the binding module's four defining wrapper/current roles. Neither check constrains the values of market_source.is_native_paper_market_bundle or market_source.native_paper_market_bundle_values. Those aliases are the globals actually dispatched by _native_bundle_values and _nq_paper_bundle_current. Replacing either alias leaves every preceding check true while prices.latest on a genuine original owner calls the donor. Freezing helper Code does not freeze its dynamic global operands.",
+      "static_reproduction": [
+        "Use the genuine native owner from the current positive test; keep binding module and all original function Code/closures unchanged.",
+        "Replace one of the two names in trader.admin.ctl.market_source with a counting donor that delegates to its saved original and returns the same valid result.",
+        "Call prices.latest(BTC). _clock_binding and context metadata checks pass, then the donor executes via _native_bundle_values or _nq_paper_bundle_current. The delegated DATA can still produce a normal print.",
+        "This trace is derived from the frozen source; no runtime execution was performed by this reviewer."
+      ],
+      "impact": "A changed callback can execute and supply apparently valid native clock/repository DATA at an explicitly closed call boundary. This violates the required before-call donor0/source provenance contract of the new reader even if the donor returns the genuine values.",
+      "required_remedy": "Within the new context's finite pre-call guard, compare BOTH actual market_source namespace aliases to the defining original wrapper references already available in _CONTRACT_CLOCK_ROLES before invoking native_values/root_context/current. Alternatively use exact defining operations throughout this bounded path while ensuring no old helper/current call can dispatch those mutable aliases. Preserve every existing function body/ABI and all public/durable behavior; no new registration or authority is needed.",
+      "required_controls": "Cover each alias replacement before first price consumer import and after real owner binding, require zero donor calls, and restore a successful genuine read after restoration. Extend the existing whole test/helpers; preserve original six cases and their oracles. Run only changed/new and concretely affected scope after the same review closes and current source qualification. Do not replay prior GREEN or claim native acceptance from this source review."
+    }
+  ],
+  "reviewed_without_other_blocking_source_findings": [
+    "Actual ingress ephemeral same decoded event/Receipt/frame/IngestSource join, original handler and serving name/generation/frame sequence checks, original source operation stage/claim/CAS.",
+    "Forming raw close remains only explicit scalar PRICE; accepted closed histories, aggregation, ATR/decision inputs and recheck fences remain distinct. Original stage rejects non-increasing raw event/receipt chronology; naked event/Receipt cannot issue a CAS witness.",
+    "One explicit scalar-only SERIES branch reuses existing immutable closed history through defining original slots. No new SQL/history serialization or history deep clone per raw price tick is introduced.",
+    "Reader uses original native Clock/Source/Hub/Repository lifetime and same constructor issuance. Post-CAS scalar identity/body and CANDLE_BINDING stamp protect copied scalar, mutated counter, changed class property and handler ABA. Own reader copy/unissued/closed/reconstruction controls remain strict.",
+    "Defining clock private wrapper/current Code, globals and closure metadata is frozen before consumer import; five current fresh-import controls cover those defining bindings. The finding concerns the separate module aliases still dispatched by old helper bodies.",
+    "Whole new test uses one actual GR1/native PaperClock/SystemClock/source/HTTP-WS lifecycle with 1500 closed bars plus five fresh native interpreter cases. External peer contributes DATA only; original 4s age/future refusal and financial/physical no-effect witnesses remain. Actual test execution is still required.",
+    "Original public/durable nonnative candle path is gated away from native-only scalar completion. Original clock file prefix remains byte exact; saved old-node inverses are preserved."
+  ],
+  "existing_results_reused": "Author's source static checks and exact ffdb current pregate GREEN171/CLEAN are read as existing evidence only. This review ran none of them and upgrades no gate.",
+  "native": "ALL6_UNRUN",
+  "open_separate_acceptance": [
+    "Remedy PRICE-IR-01 and SAME reviewer follow-up",
+    "Changed-source statics/current pregate",
+    "Actual native six and changed controls plus affected original architecture/callees",
+    "Current coherent full gates and integration",
+    "Actual economic PAPER/SYSTEM/LEVERAGE/default prerequisites",
+    "Independent union review and verified merges",
+    "Required release/deployment/final Phase5/6 acceptance"
+  ],
+  "no_new_defect_from": "Phase9 AAL, SYSTEM/default/economic/release/full-phase items were not demanded as new defects in this bounded PR.",
+  "next_owner": "E11 author exact remedy under Root's lease, then this SAME review is resumed; Root retains native and merge queue."
+}

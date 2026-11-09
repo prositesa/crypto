@@ -1,0 +1,24 @@
+{
+  "head": "229365144508b5e010d242933d8404a978b78ef6",
+  "checks": [
+    {
+      "command": "ruff check tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "command": "ruff format --check tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "1 file already formatted"
+    },
+    {
+      "command": "mypy tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file"
+    }
+  ],
+  "test_sha256": "790e4c123e5f9c7517b9ca738e7c4d7145dae09e714bfcf4f7f7e98623484d09",
+  "whole116testfunction_bytes_exact": true,
+  "scope": "OnlyRule4functionaltestcaller allowance atissuance, no capturedcontextrenewal/productionbudgetchange",
+  "native": "UNRUN/Root only; no scale/hostile4"
+}

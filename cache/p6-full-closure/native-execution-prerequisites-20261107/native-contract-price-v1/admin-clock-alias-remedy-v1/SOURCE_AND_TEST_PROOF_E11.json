@@ -1,0 +1,191 @@
+{
+  "grade": "SOURCE_AND_TEST_STATIC_PREPARATION_ONLY",
+  "base": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "files": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "baseline_sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939",
+      "baseline_sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+      "baseline_sha256": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "712c0fe6779d69ee0cb49a932d080af7f22ef188327bfbd7a64959d4307d9f19",
+      "baseline_sha256": "5b45732b5648c00a1d1236922b39d58e086ea077d027a6b6bf1d8fd93caaa9d0"
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160",
+      "original_whole_byte_prefix_exact": true,
+      "baseline_sha256": "4bce7758712f374a8b6126b513e4546c73b67dd2d44b0f6c035be85adcf39bf9"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "baseline_sha256": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8"
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "sha256": "dd63e0862bb6061428648abc492e4bbdac6687253c95d56481d274e7f291c367"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "sha256": "9d60947e48a269719cc103b859bb795545678278569a69e888606990c3d5c013"
+    }
+  ],
+  "changed_nodes": [
+    "src/trader_domain/market_source.py:_clone",
+    "src/trader_domain/market_source.py:OwnedSeries",
+    "src/trader/marketdata/candle_store.py:_Frame",
+    "src/trader/marketdata/candle_store.py:CandleStore.__init__",
+    "src/trader/marketdata/candle_store.py:CandleStore.track",
+    "src/trader/marketdata/candle_store.py:CandleStore.on_kline",
+    "src/trader/marketdata/candle_store.py:CandleStore._take_closed",
+    "src/trader/marketdata/candle_store.py:CandleStore.add_history",
+    "src/trader/marketdata/candle_store.py:CandleStore.request_recheck",
+    "src/trader/marketdata/candle_store.py:CandleStore.complete",
+    "src/trader/marketdata/ingest.py:FrameIngest.__init__",
+    "src/trader/marketdata/ingest.py:FrameIngest.handle",
+    "src/trader/admin/ctl/market_source.py:_scope_valid",
+    "src/trader/admin/ctl/market_source.py:BinanceMarketSource._series",
+    "src/trader/admin/ctl/market_source.py:BinanceMarketSource._series_updates",
+    "src/trader/risk/market_source.py:_changed"
+  ],
+  "inverses": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "node": "_clone",
+      "restored_AST_sha256": "af591ad74de58457d02c6c674d4a02c0f39f1f8c8410fb4e9e336e40fb469300",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "node": "OwnedSeries",
+      "restored_AST_sha256": "58643538cd6cd7a7eef86f32cd7af9998151a542662410d0aa9f5b288701bbc8",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "_Frame",
+      "restored_AST_sha256": "d9bc6bfb3b93f6b867765868f3ddc8ad84ba57e16445e803227149f68a2403cd",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.__init__",
+      "restored_AST_sha256": "f4a2e1d36e7fd2d1e1e9958f1ed744e20c42da8681c28db13e0b15af4a2359b3",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.track",
+      "restored_AST_sha256": "a4f573c5666ca8a453b7a2b1b50d18f5b7f6f8f0d0d445327be120c5d340bf35",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.on_kline",
+      "restored_AST_sha256": "0d99605120724e2c6f8bc1623013c645894a02514d1c0f90f68d689758e24c66",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore._take_closed",
+      "restored_AST_sha256": "2ed4ed400cdf66bdfff2191e4f92ad1759ddb6dee5db6eb5704f6c58db04be90",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.add_history",
+      "restored_AST_sha256": "b5ef54c66cfa3a3d03b325b55dda3cac3f09721b4ba71630aecdd2638dda0469",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.request_recheck",
+      "restored_AST_sha256": "50f21cbe75518262b0349984a745b576b857342fe70d0dc4007c799963cf9cd0",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "node": "CandleStore.complete",
+      "restored_AST_sha256": "f725aa1766e85b04320868adeb640b4f19610ea61b294cbb4536dc257410a997",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "node": "FrameIngest.__init__",
+      "restored_AST_sha256": "57c91cf690e30e52ea24ec8770a051dd35947a1519bd49a6d8ef75e73e99c7b5",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "node": "FrameIngest.handle",
+      "restored_AST_sha256": "847c2d956e4b8c3f5061bf11ce73e38f01d8f1f3ea47cdf4f140eddd8867e5c6",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "_scope_valid",
+      "restored_AST_sha256": "7e142fc43bf04b1b7855ac6d530982ee9425da3e37cfdf115cd4d2e647252e48",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "BinanceMarketSource._series",
+      "restored_AST_sha256": "4a376d85f28f2175490f4278da8b927a45ef57d030d5ff3086db9aa3f422dfd3",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "BinanceMarketSource._series_updates",
+      "restored_AST_sha256": "a37c60f7572f2bc2014dccd1f627490d0a8c864b85917a4f7e3cc820dd49d9d5",
+      "original_AST_exact": true
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "node": "_changed",
+      "restored_AST_sha256": "0933193c4ef54cb88a8d81fd00e4cba666cf9667f6bc688fdf5ed42a3af1f38f",
+      "original_AST_exact": true
+    }
+  ],
+  "native": "ALL8_UNRUN",
+  "cache_owner": "C:\\Users\\NSDAA\\CRYPTO",
+  "unchanged_old_function_nodes": 268,
+  "literal_selectors": [
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_defining_private_clock_operations_refuse_changes_before_first_price_import",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph"
+  ],
+  "parameters": [
+    {
+      "names": "replacement",
+      "values": [
+        "_original_is_native_paper_market_bundle",
+        "_original_native_paper_market_bundle_values",
+        "_original_native_paper_market_owned_reader",
+        "shared_code",
+        "shared_cell"
+      ]
+    },
+    {
+      "names": "replacement",
+      "values": [
+        "is_native_paper_market_bundle",
+        "native_paper_market_bundle_values"
+      ]
+    }
+  ],
+  "case_count": 8,
+  "raw_read_contract": "Original same decoder event/Receipt/frame/active IngestSource; distinct scalar scope. Witness retains original price identity/body and existing CANDLE_BINDING fence stamp, not unrelated governing/Root pointer. No history-copy/tick, no price restamp, age/default/math/grant change.",
+  "test_limits": "Actual SystemClock/real GR1/native PaperClock/Source and max1500 closed-history scenario; synthetic external peer DATA only. Five isolated native interpreter controls import real packages and preserve original unissued-owner refusal. ALL native8 UNRUN; no timing/priceProtect/whole phase acceptance."
+}

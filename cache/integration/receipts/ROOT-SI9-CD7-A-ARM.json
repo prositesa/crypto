@@ -1,0 +1,61 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f",
+ "label": "ROOT-SI9-CD7-A-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SI9-CD7-A-ARM",
+  "--",
+  "-x",
+  "tests/safebox/vault/test_init_owner.py",
+  "tests/safebox/test_bound_start.py",
+  "tests/safebox/test_ledger_genesis.py",
+  "tests/safebox/gate/test_held_pins.py",
+  "tests/safebox/gate/test_root_init_frame.py",
+  "tests/safebox/vault/test_state_binding.py",
+  "tests/safebox/vault/test_state_binding_custody.py",
+  "tests/safebox/test_root_initialization_transport.py",
+  "tests/safebox/test_unrestored_root_runtime.py",
+  "tests/safebox/frozen/test_boundary.py",
+  "tests/unit/deploy/test_safebox_init_custody.py",
+  "tests/unit/deploy/test_safebox_init_root.py",
+  "tests/unit/deploy/test_adv12_keyowner.py",
+  "tests/unit/deploy/test_adv12_pins.py",
+  "tests/unit/deploy/test_safebox_role.py",
+  "tests/unit/deploy/test_sbox_health.py",
+  "tests/unit/deploy/test_image_context.py",
+  "tests/unit/deploy/test_container_checks.py",
+  "tests/unit/deploy/test_entrypoint_static.py",
+  "tests/unit/deploy/test_image_supervisor.py",
+  "tests/unit/deploy/test_supervisor.py",
+  "tests/unit/deploy/test_brain_image.py",
+  "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T07:10:47Z",
+  "head": "cd7b6c4bbe54bfff99f44b56b1a57d35b2d8ce97",
+  "tree": "9afdc84aa2ee67af8403926a8fce73e4f7858460",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "8f9e50e66fb28deee99b377ea22aea4d6466e7781241db8f0e431c038bf210f4"
+ },
+ "after": {
+  "utc": "2026-11-09T07:11:32Z",
+  "head": "cd7b6c4bbe54bfff99f44b56b1a57d35b2d8ce97",
+  "tree": "9afdc84aa2ee67af8403926a8fce73e4f7858460",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "8f9e50e66fb28deee99b377ea22aea4d6466e7781241db8f0e431c038bf210f4"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused",
+  "RED ROOT-SI9-CD7-A-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 52}; .cache/linux-gate/ROOT-SI9-CD7-A-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

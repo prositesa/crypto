@@ -1,0 +1,63 @@
+{
+  "grade": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "/root/price_integrated_review, SAME independent nonauthor integrated reviewer",
+  "utc": "2026-11-09T06:59:00+00:00",
+  "pr": "https://github.com/prositesa/crypto/pull/167",
+  "source_head": "734895543212553118961928b045df0ea58f6141",
+  "previous_source_head": "ffdb11a267e0905a844d4bf5b2753cc0ed4ca574",
+  "previous_carrier_head": "dc75a5b43b395b678cd5497e48f80a4e54271786",
+  "previous_integrated_review": {
+    "path": "INTEGRATED_REVIEW_FFDB_OPEN1_SOURCE_ONLY.json",
+    "sha256": "a0a5dea23debe05e4e041e93bf3918f3836b5c934f702e9b7c95eae7cc8ec5e7",
+    "result": "OPEN1_SOURCE_ONLY retained as historical original finding"
+  },
+  "remedy_packet": {
+    "path": "admin-clock-alias-remedy-v1/REVIEW_READY_E11.json",
+    "sha256": "2e6e49043cec4c6d7ac88c468dc83c2d3d24897bc866b6d77b15bac20866a0c6"
+  },
+  "remedy_proof": {
+    "path": "admin-clock-alias-remedy-v1/SOURCE_AND_TEST_PROOF_E11.json",
+    "sha256": "2892925f365be2552dd77a12afbf28588c04c33e3c9b45cc99e2fbdb0ed8a90a"
+  },
+  "fixed_delta_proof": {
+    "path": "admin-clock-alias-remedy-v1/FIXED_DELTA_PROOF_E11.json",
+    "sha256": "700cffa8e571b9b7cad2c04c2ccee7a114b6550bf131b87cbce786805242e26c"
+  },
+  "actual_identity_read": {
+    "head": "734895543212553118961928b045df0ea58f6141",
+    "working_status": [],
+    "files": [
+      {
+        "path": "src/trader/admin/ctl/market_source.py",
+        "sha256": "712c0fe6779d69ee0cb49a932d080af7f22ef188327bfbd7a64959d4307d9f19",
+        "working_bytes_equal_frozen_blob": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_contract_prices.py",
+        "sha256": "9d60947e48a269719cc103b859bb795545678278569a69e888606990c3d5c013",
+        "working_bytes_equal_frozen_blob": true
+      }
+    ]
+  },
+  "scope": "Follow-up of PRICE-IR-01 only. Read actual frozen remedy delta, current namespace/defining role joins and both new genuine native graph controls. Prior complete integrated review remains reused; no new review or inventory of unchanged scope.",
+  "disposition": {
+    "id": "PRICE-IR-01",
+    "status": "CLOSED_SOURCE_ONLY",
+    "open_blocking_findings": 0,
+    "reason": "The new closure captures exactly the two defining original clock wrappers from _CONTRACT_CLOCK_ROLES, never from the mutable admin aliases. context now compares both actual values in its defining admin namespace at line3037 before native_values, root_context or their current helper can dispatch either alias. Existing wrapper Code/globals/closure provenance checks still precede that check. Original three helper bodies and ABI remain unchanged.",
+    "controls_reviewed": [
+      "The genuine existing positive price lifecycle now replaces each admin alias separately with a counting donor that delegates to its original and would return valid DATA. prices.latest must refuse with the original-source error before donor execution; restoration must return the same genuine original print.",
+      "Two fresh native interpreter cases construct the existing actual SystemClock/Core/GR1/nativeClock/Source graph before first price consumer import, mutate one admin alias at a time, and assert that the first NativePaperContractPrices construction refuses while donor calls stay zero. Restoring each alias permits the same real graph to construct, require_source, read its honestly unavailable no-price state and close.",
+      "The original six cases and existing oracles remain retained. New nested processes use the existing 600s whole-process setup bound; original writer/async functional waits, source age4s and price policies are unchanged."
+    ]
+  },
+  "execution": "No project imports, source edits, checks, Docker or native runs performed by this reviewer. All8 native cases remain UNRUN. Current static8 GREEN is existing author evidence only. Current pregate session30255 is owned and consumed by Root; its receipt did not yet exist at this review's read.",
+  "remaining": [
+    "Root qualification of current pregate terminal receipt/source inputs",
+    "Actual native8, changed controls and concretely affected original architecture/callees",
+    "Coherent dependency integration and full authoritative gates",
+    "Economic PAPER/SYSTEM/LEVERAGE/default prerequisites, independently owned",
+    "Verified merges and required release/deployment/final Phase5/6 acceptance"
+  ],
+  "limits": "CLOSED0_SOURCE_ONLY closes this source finding only, never a native, full PR, economic or phase acceptance. No unchanged GREEN scope rerun was requested or performed."
+}

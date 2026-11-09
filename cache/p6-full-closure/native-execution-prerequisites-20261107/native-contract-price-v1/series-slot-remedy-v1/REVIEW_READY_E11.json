@@ -1,0 +1,89 @@
+{
+  "grade": "SOURCE_STATIC_FROZEN_NATIVE_UNRUN",
+  "head": "ffdb11a267e0905a844d4bf5b2753cc0ed4ca574",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price",
+  "source_scope": "Same7source+whole NEWtest; sole delta versus7496 _price_scope+new defining-descriptor metadata and same-owner property helper; AGENTS/HF only otherwise",
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\SOURCE_AND_TEST_PROOF_E11.json",
+  "proof_sha256": "9abbea59be225b10dc7b8116e0acb06e9c53c47d8e88e2c7e143c0bd0ba783fb",
+  "checks": [
+    {
+      "label": "SOURCE_TEST_RUFF8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\SOURCE_TEST_RUFF8.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "SOURCE_TEST_FORMAT8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\SOURCE_TEST_FORMAT8.log",
+      "sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985"
+    },
+    {
+      "label": "SOURCE_TEST_MYPY8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--strict",
+        "src/trader_domain/market_source.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_contract_prices.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\SOURCE_TEST_MYPY8.log",
+      "sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6"
+    }
+  ],
+  "fixed_delta": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\series-slot-remedy-v1\\FIXED_DELTA_INVERSE.json",
+  "case_count": 6,
+  "native": "ALL6_UNRUN",
+  "current_pregate": "NEXT",
+  "review": "Root ONE integrated SOURCE pending",
+  "pr": "https://github.com/prositesa/crypto/pull/167",
+  "remaining": "CurrentPG/Root source review/native6+affected original architecture/callees/fullgates/integration/phase5/6 acceptance OPEN"
+}

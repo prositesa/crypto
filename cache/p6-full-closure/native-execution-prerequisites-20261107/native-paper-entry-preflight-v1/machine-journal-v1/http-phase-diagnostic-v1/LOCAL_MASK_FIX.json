@@ -1,0 +1,14 @@
+{
+  "grade": "LOCAL_EVENT_MASK_FIX_STATIC_PREFLIGHT_NOT_NATIVE",
+  "old_head": "374e868811bb8242f3a3170fc41bc78f69b37b11",
+  "preserved_native_red_receipt_sha256": "b8afc4d17a3bd3d251ebc0e3d198f7fd6988d3c74ace180fc7403efed147cc21",
+  "raw_sha256": "912a6a3b2f929ffbac0a564481e790eaea1fbc0405d989d42ba3a03234931b60",
+  "exact_delta": "Only remove new unwound method/callback and replace invalid sum mask with explicit START|RETURN. Product/oldtestoracles/othernewdiagnosticcode exact.",
+  "api": "https://docs.python.org/3.14/library/sys.monitoring.html#local-events",
+  "standalone_sample": [
+    "start",
+    "return"
+  ],
+  "cleanup": true,
+  "test_sha256": "a29f2d4d3f04ab41cb8054546f41652bfc13a81ce8b3bb4c488c0f5273ab32c0"
+}

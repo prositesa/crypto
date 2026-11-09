@@ -1,0 +1,29 @@
+{
+  "grade": "TEST_ONLY_FIXED11_NUMERIC_BOOL_LIFETIME_DIAGNOSTIC",
+  "base": "229365144508b5e010d242933d8404a978b78ef6",
+  "claim": "130c8ceb4ef5d192ca897e2fdceab748ea9c5179",
+  "test_sha256": "6a3e1c3d8587d226eab03064b444a9e56927f17b80b5924efb7a3f2bb7087fb5",
+  "whole_module_byte_inverse_exact": true,
+  "all_original_assertions_ordered_AST_exact": true,
+  "original_test116_AST_exact": true,
+  "product_src_diff_empty": true,
+  "keys": [
+    "original_inputs_utc_ns",
+    "original_policy_verdict_max_age_ns",
+    "original_approval_valid_until_utc_ns",
+    "compose_yield_utc_ns",
+    "before_submit_utc_ns",
+    "audit_failure_utc_ns",
+    "latest_approval_valid_until_utc_ns",
+    "latest_approval_is_original",
+    "source_world_same",
+    "clock_same_actual_store",
+    "diagnostic_complete"
+  ],
+  "units": "all *_ns fields integer nanoseconds; remaining fields boolean; zero time with diagnostic_complete false denotes unknown",
+  "approval_provenance": "direct original SAME IntentIntake.latest(intent).answer.approval after original compose_records evaluation; originalSource HandoffSource.world identity and SAME actual StoreClock checked as DATA; no clone/model_copy/renewal/re-evaluation",
+  "catch": "original AuditWriteError only; actual Clock sampled before metadata lookup/cleanup, original exception bare reraised",
+  "selector": "tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once",
+  "old_source_budgets_guards_assertions_unchanged": true,
+  "native": "UNRUN Root only failedN1, no scale/hostile"
+}

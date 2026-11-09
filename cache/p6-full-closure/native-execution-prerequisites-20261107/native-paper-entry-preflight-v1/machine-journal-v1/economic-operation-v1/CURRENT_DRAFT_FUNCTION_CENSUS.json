@@ -1,0 +1,129 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "base": "e2a1bcd2e136cef0cd0a168842c7f8861acdede8",
+  "files": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "64e18003d4d91a0f9d74f23bb4952e08487d475b3cfbf20bec830c4b6d6d7280",
+      "original_functions": 39,
+      "changed_original_functions": [
+        "NativePaperFinancialSource.capture",
+        "NativePaperFinancialSource.bootstrap",
+        "NativePaperFinancialSource.bootstrap.construct",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.prepare_commit",
+        "NativePaperFinancialSource.before_full",
+        "NativePaperFinancialSource.after_full",
+        "NativePaperFinancialSource.close"
+      ],
+      "missing_original_functions": [],
+      "new_functions": [
+        "_EconomicBinding.records",
+        "_EconomicBinding.plans",
+        "_EconomicBinding.prices",
+        "_EconomicContractPrices.latest",
+        "NativePaperFinancialSource._economic_metadata_check",
+        "NativePaperFinancialSource.check_economic_store",
+        "NativePaperFinancialSource.bind_entry",
+        "NativePaperFinancialSource.economic_in_task",
+        "NativePaperFinancialSource.check_economic_lock",
+        "NativePaperFinancialSource.capture_economic_clock",
+        "NativePaperFinancialSource.context",
+        "NativePaperFinancialSource._economic_contract_price",
+        "NativePaperFinancialSource.check_economic_operation",
+        "NativePaperFinancialSource.economic_predecessor",
+        "NativePaperFinancialSource.economic_operation",
+        "NativePaperFinancialSource.check_economic_retirement",
+        "NativePaperFinancialSource.account_economic_commit",
+        "NativePaperFinancialSource.economic_install_clock",
+        "NativePaperFinancialSource.economic_installed",
+        "NativePaperFinancialSource.submit_economic",
+        "NativePaperFinancialSource._run_economic",
+        "NativePaperFinancialSource.enroll_economic",
+        "NativePaperFinancialSource.economic_commit_operation",
+        "NativePaperFinancialSource._prepare_economic_commit",
+        "NativePaperFinancialSource.latest.read",
+        "NativePaperFinancialSource.quiesce_economic",
+        "_economic_bound",
+        "_economic_borrow",
+        "_economic_originals",
+        "_economic_prices",
+        "_economic_actor",
+        "_economic_task_operation",
+        "_economic_transition_operation",
+        "_economic_store_method",
+        "_economic_barrier",
+        "_economic_issued",
+        "_economic_worker_current",
+        "_economic_operation_current",
+        "_economic_known"
+      ]
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "4f68c0a1e70d2da4dbf527ec4840e58984fb4a44bde0eccf5fabf9fccd8d0155",
+      "original_functions": 81,
+      "changed_original_functions": [
+        "PaperVenue._install",
+        "PaperVenue._persist",
+        "PaperVenue._write",
+        "PaperVenue.submit_order"
+      ],
+      "missing_original_functions": [],
+      "new_functions": [
+        "_economic_access",
+        "_economic_lock"
+      ]
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "264a1f160f8d94d3c36bfc23eb9165ac4bab086da9217f4fd7954b62f5fa17f4",
+      "original_functions": 82,
+      "changed_original_functions": [
+        "_make_native_flat_declaration_factory",
+        "_make_native_flat_declaration_factory.declare",
+        "PaperRepository.commit",
+        "PaperRepository.commit.apply"
+      ],
+      "missing_original_functions": [],
+      "new_functions": [
+        "PaperRepository.native_economic_operation",
+        "PaperRepository.native_economic_operation.read",
+        "PaperRepository.economic_full_pending",
+        "PaperRepository.retire_economic_operation",
+        "PaperRepository.verify_economic_commit",
+        "_native_economic_source_for",
+        "_economic_receipt_originals"
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "a5b223d3c2f218e576bfe7e6697f0bf36b5603996f797c046a355dc87e84617f",
+      "original_functions": 108,
+      "changed_original_functions": [
+        "_NativePaperIssuer.canonical",
+        "_make_native_paper_issuer"
+      ],
+      "missing_original_functions": [],
+      "new_functions": [
+        "NativePaperRiskRepository._account_economic_physical",
+        "_economic_backend_originals",
+        "_native_paper_economic_access"
+      ]
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "03b2833d27bc494396bc39e1d483d8b1dc9e686bc6eac03ef3fcf5e5a4a0535b",
+      "original_functions": 22,
+      "changed_original_functions": [
+        "_venue_inputs"
+      ],
+      "missing_original_functions": [],
+      "new_functions": []
+    },
+    "src/trader/sys/service/paper_entry.py": {
+      "sha256": "2778f4830cbdde69392b721ba1cca6dd2ccf253476aca12cea5b7da5ec46113e",
+      "original_functions": 12,
+      "changed_original_functions": [],
+      "missing_original_functions": [],
+      "new_functions": [
+        "_venue_handoff_owner"
+      ]
+    }
+  }
+}

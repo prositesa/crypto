@@ -1,0 +1,8 @@
+{
+  "ruff_check": "PASS",
+  "format_check": "one missing blank line before NEW localclass",
+  "mypy": "NEW localclass closure sees original runtime.clock as Clock, not outer assert narrowing SystemClock",
+  "remedy": "Use original real_clock=SystemClock() object, proven identical to actual Store.clock by existing original assertions137-138; no cast/widening/clock replacement. Add blankline only.",
+  "classification": "static test preparation only, no native/product failure",
+  "original_clock_identity_proof_retained": true
+}

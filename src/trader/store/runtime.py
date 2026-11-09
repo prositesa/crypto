@@ -451,12 +451,13 @@ _NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # n
 
 
 class _PaperServiceProviderDeclaration(tuple[object, ...]):
-    """One of three fixed defining completions; no instance or permission."""
+    """One of four fixed defining completions; no instance or permission."""
 
     __slots__ = ()
 
 
-def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 -- Three fixed zero-argument defining completions share one private issued-origin boundary; no caller registration.
+def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 -- Four fixed zero-argument defining completions share one private issued-origin boundary; no caller registration.
+    Callable[[], _PaperServiceProviderDeclaration],
     Callable[[], _PaperServiceProviderDeclaration],
     Callable[[], _PaperServiceProviderDeclaration],
     Callable[[], _PaperServiceProviderDeclaration],
@@ -651,13 +652,24 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
                 raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_REQUIRED")
             return getter(owner), storage.__get__(owner, owner_kind)
 
+        def construct(
+            declaration: _PaperServiceProviderDeclaration,
+            *,
+            settings: object,
+            transport: object,
+            clock: object,
+            budgets: object,
+        ) -> object:
+            canonical(declaration)
+            return owner_kind(settings=settings, transport=transport, clock=clock, budgets=budgets)
+
         return complete(
             "PARTS",
             namespace,
             "_PAPER_SERVICE_PARTS_ORIGINALS",
             image,
             (function_role(constructor), function_role(getter)),
-            (("parts", function_role(parts)),),
+            (("parts", function_role(parts)), ("construct", function_role(construct))),
         )
 
     def declare_wiring() -> _PaperServiceProviderDeclaration:
@@ -708,13 +720,54 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             (("fields", function_role(fields)), ("market", function_role(market))),
         )
 
-    return declare_open, declare_parts, declare_wiring, canonical
+    def declare_service_bridge() -> _PaperServiceProviderDeclaration:
+        module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+        if type(module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_BRIDGE_DEFINING_MODULE_REQUIRED")
+        namespace = vars(module)
+        owner_kind = namespace.get("_PaperServiceCompletionBridge")
+        bridge = namespace.get("_require_paper_service_completion")
+        declaring = namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION")
+        if (
+            type(owner_kind) is not type
+            or type(bridge) is not FunctionType
+            or type(declaring) is not FunctionType
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED")
+
+        def current(declaration: _PaperServiceProviderDeclaration) -> None:
+            canonical(declaration)
+            if (
+                namespace.get("_require_paper_service_completion") is not bridge
+                or namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION") is not declaring
+            ):
+                raise ValueError("PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED")
+
+        def require(declaration: _PaperServiceProviderDeclaration) -> object:
+            current(declaration)
+            return bridge()
+
+        def declare(declaration: _PaperServiceProviderDeclaration) -> None:
+            current(declaration)
+            declaring()
+
+        return complete(
+            "SERVICE_BRIDGE",
+            namespace,
+            "_PAPER_SERVICE_BRIDGE_ORIGINALS",
+            class_image(owner_kind, ()),
+            (function_role(bridge), function_role(declaring), function_role(current)),
+            (("require", function_role(require)), ("declare", function_role(declare))),
+        )
+
+    return declare_open, declare_parts, declare_wiring, declare_service_bridge, canonical
 
 
 (
     _DECLARE_PAPER_SERVICE_OPEN,
     _DECLARE_PAPER_SERVICE_PARTS,
     _DECLARE_PAPER_SERVICE_WIRING,
+    _DECLARE_PAPER_SERVICE_BRIDGE,
     _PAPER_SERVICE_PROVIDER_CANONICAL,
 ) = _make_paper_service_provider_completions()
 _PAPER_SERVICE_OPEN_ORIGINALS = _DECLARE_PAPER_SERVICE_OPEN()

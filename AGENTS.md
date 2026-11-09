@@ -782,6 +782,9 @@ Metadata-only ports getters and retirement callbacks need their own defining
 originals before invocation. A genuine returned capsule does not authenticate a
 donated getter. Import the actual declaring module on the product path; a type-only
 import does not run its defining completion. Check C descriptor kind before its fields.
+A service consumer must authenticate its defining bridge before calling the bridge,
+not only a require function reached inside it. Reuse the fixed issued completion;
+construct Parts through its captured original constructor after that same check.
 A constructor provenance check is not a lease across later startup. Recheck the
 finite consumed definitions before starting preparation or physical effects, including
 post-construction mutation controls; preserve passed cold controls separately.

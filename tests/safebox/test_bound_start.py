@@ -22,7 +22,8 @@ import pytest
 from tests.safebox.vault.writer_support import ManualClock
 from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
-from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
+from trader_safebox.vault import init_owner as owner_module
 from trader_safebox.vault.filekeys import FileKeys
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.import_legacy import ImportOwner
@@ -283,6 +284,120 @@ def test_the_verifier_takes_only_actual_file_keys(world: World) -> None:
             owner=OWNER,
             paths=world.paths,
         )
+
+
+# --- review round 3 finding 3: the verifier opens only the existing sbox.db (create=False) -------
+
+
+def _without_ledger(state: Path) -> None:
+    for name in ("sbox.db", "sbox.db-wal", "sbox.db-shm"):
+        (state / name).unlink(missing_ok=True)
+
+
+def _all_names(state: Path) -> list[str]:
+    return sorted(item.name for item in state.iterdir())
+
+
+def _ledger_names(state: Path) -> list[str]:
+    # SQLite's operational WAL/SHM sidecars are not ledger state.
+    return sorted(i.name for i in state.iterdir() if not i.name.endswith(("-wal", "-shm")))
+
+
+def _no_ledger_open(*_args: object, **_kwargs: object) -> Ledger:
+    raise AssertionError("no SQLite open of an empty sbox.db")
+
+
+def test_an_empty_sbox_db_is_refused_before_any_sqlite_open(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initialized(world)
+    _without_ledger(world.state)
+    path = world.state / "sbox.db"
+    path.write_bytes(b"")
+    names = _all_names(world.state)
+    monkeypatch.setattr(owner_module, "Ledger", _no_ledger_open)
+    with pytest.raises(InitRefusedError, match=r"^bound ledger refused$"):
+        verify(world)
+    assert path.read_bytes() == b""  # no WAL switch, no CREATE TABLE written into it
+    assert _all_names(world.state) == names  # nothing created, not even a sidecar
+
+
+def _foreign_sqlite(path: Path, journal: str) -> None:
+    import sqlite3  # noqa: PLC0415 -- Test-only outside SQLite file, never the Ledger owner.
+    from contextlib import closing  # noqa: PLC0415
+
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        assert db.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+        db.execute("CREATE TABLE notes (body TEXT)")
+        db.execute("INSERT INTO notes VALUES ('foreign')")
+
+
+def _sqlite_tables(path: Path) -> list[str]:
+    import sqlite3  # noqa: PLC0415
+    from contextlib import closing  # noqa: PLC0415
+
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        return sorted(name for (name,) in db.execute("SELECT name FROM sqlite_master"))
+
+
+@pytest.mark.parametrize("journal", ["delete", "wal"])
+def test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file(
+    world: World, journal: str
+) -> None:
+    initialized(world)
+    _without_ledger(world.state)
+    path = world.state / "sbox.db"
+    _foreign_sqlite(path, journal)
+    image, names = path.read_bytes(), _ledger_names(world.state)
+    assert _sqlite_tables(path) == ["notes"]
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        verify(world)
+    assert path.read_bytes() == image
+    assert _sqlite_tables(path) == ["notes"]
+    assert _ledger_names(world.state) == names
+
+
+def test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initialized(world)
+    real = Ledger
+
+    def vanishing(target: Path, *, clock: ManualClock, create: bool = True) -> Ledger:
+        _without_ledger(world.state)  # unlinked after the verifier's lstat, before the connect
+        return real(target, clock=clock, create=create)
+
+    monkeypatch.setattr(owner_module, "Ledger", vanishing)
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        verify(world)
+    assert not any(item.name.startswith("sbox.db") for item in world.state.iterdir())
+
+
+@pytest.mark.parametrize("damage", ["replaced", "second-link", "unlinked"])
+def test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    """_same_ledger after the open: a new inode, a second link or a vanished name is refused."""
+    initialized(world)
+    path = world.state / "sbox.db"
+    image = path.read_bytes()
+
+    def changing(target: Path, *, clock: ManualClock, create: bool = True) -> Ledger:
+        assert (target, create) == (path, False)
+        ledger = Ledger(target, clock=clock, create=create)
+        if damage == "replaced":
+            target.rename(tmp_path / "opened.db")  # an exact byte copy takes the name
+            target.write_bytes(image)
+        elif damage == "second-link":
+            os.link(target, tmp_path / "alias.db")
+        else:
+            target.unlink()  # never a raw FileNotFoundError
+        return ledger
+
+    monkeypatch.setattr(owner_module, "Ledger", changing)
+    with pytest.raises(InitRefusedError, match=r"^init ledger refused$"):
+        verify(world)
+    assert path.exists() == (damage != "unlinked")  # a vanished sbox.db is never recreated
 
 
 # --- the selector ---------------------------------------------------------------------------------

@@ -338,6 +338,10 @@ def verify_bound_state(
     authenticates) and the EXISTING sbox.db (never created: its whole chain verifies) must agree:
     binding genesis = the actual first SBOX_INIT row hash, pins = the held pin table's hash,
     state_id = INIT_INTENT's. Any difference is a refusal (STUCK), never a re-initialisation.
+    sbox.db is opened existing-only (``create=False``: SQLite ``mode=rw``, no WAL switch, no
+    CREATE TABLE), so an empty or foreign SQLite file, or one unlinked after the lstat, is
+    refused with its bytes unchanged and nothing created; after the open the name must still be
+    the lstat'ed single-link regular file of ``uid`` (``_same_ledger``).
     """
     if type(keys) is not FileKeys:
         raise InitRefusedError("bound inputs refused")
@@ -348,8 +352,11 @@ def verify_bound_state(
     info = path.lstat()  # An absent sbox.db is a refusal, never a created ledger.
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
         raise InitRefusedError("bound ledger refused")
-    ledger = Ledger(path, clock=clock)
+    if info.st_size <= 0:
+        raise InitRefusedError("bound ledger refused")  # never an SQLite file created here
+    ledger = Ledger(path, clock=clock, create=False)
     try:
+        _same_ledger(path, info, uid=uid)
         binding = bound_state(vault, ledger, held.intent, held.pins)
     finally:
         ledger.close()

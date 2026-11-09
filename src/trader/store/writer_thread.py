@@ -17,10 +17,14 @@ from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
 from trader.store.connection import (
     _NATIVE_STORE_CONNECTION_HEALTH,
+    _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION,
     _NATIVE_STORE_HEALTH_CONNECTION,
+    _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION,
     _NATIVE_STORE_HEALTH_ERROR,
+    _NATIVE_STORE_HEALTH_ERROR_DEFINITION,
     _NATIVE_STORE_IO_CODES,
     _NATIVE_STORE_QUICK_CHECK,
+    _NATIVE_STORE_QUICK_CHECK_DEFINITION,
 )
 from trader.store.database_file import resolve_database_file
 from trader.store.errors import StoreError
@@ -107,7 +111,7 @@ class WriterThread:
         store = Store(self.clock) if self._factory is None else self._factory()
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
-            if any(
+            if _NATIVE_STORE_QUICK_CHECK is not _NATIVE_STORE_QUICK_CHECK_DEFINITION[0] or any(
                 method.__code__ is not code or method.__globals__ is not globals_
                 for method, code, globals_ in _NATIVE_STORE_IO_CODES
             ):
@@ -127,9 +131,13 @@ class WriterThread:
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
-        if any(
-            method.__code__ is not code or method.__globals__ is not globals_
-            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        if (
+            _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]
+            or _NATIVE_STORE_HEALTH_ERROR is not _NATIVE_STORE_HEALTH_ERROR_DEFINITION[0]
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
         ):
             raise WriterClosedError("STORE_HEALTH_ORIGINAL_DEFINITION_REQUIRED")
         _NATIVE_STORE_HEALTH_CONNECTION(self._writer)
@@ -202,7 +210,9 @@ class WriterThread:
             or writer is not namespace.get("_health_writer")
         ):
             return None, None
-        if any(
+        if _NATIVE_STORE_CONNECTION_HEALTH is not _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION[
+            0
+        ] or any(
             method.__code__ is not code or method.__globals__ is not globals_
             for method, code, globals_ in _NATIVE_STORE_IO_CODES
         ):

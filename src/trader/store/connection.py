@@ -327,6 +327,8 @@ class WriterConnection:
             for method, code, globals_ in _NATIVE_STORE_IO_CODES
         ):
             return None, None
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            return None, None
         try:
             _NATIVE_STORE_HEALTH_CONNECTION(self)
         except StoreError:
@@ -358,6 +360,8 @@ class WriterConnection:
 
     def _quick_check(self) -> None:
         """S1 on the original writer thread, before migrations and exposure."""
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health receiver changed")
         _NATIVE_STORE_HEALTH_CONNECTION(self)
         if _NATIVE_STORE_QUERY(self, "PRAGMA quick_check") != [("ok",)]:
             with self._health_lock:
@@ -369,6 +373,8 @@ class WriterConnection:
                 self._health_integrity = True
 
     def _append_audit(self, params: Params) -> WriteResult:
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health receiver changed")
         connection = _NATIVE_STORE_HEALTH_CONNECTION(self)
         try:
             result = _NATIVE_STORE_EXECUTE(
@@ -405,6 +411,16 @@ class WriterConnection:
             or any(
                 name in namespace or vars(WriterConnection).get(name) is not method
                 for name, method in definitions
+            )
+            or any(
+                current is not definition[0]
+                for current, definition in (
+                    (_NATIVE_STORE_CONNECTION_HEALTH, _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION),
+                    (_NATIVE_STORE_QUICK_CHECK, _NATIVE_STORE_QUICK_CHECK_DEFINITION),
+                    (_NATIVE_STORE_APPEND_AUDIT, _NATIVE_STORE_APPEND_AUDIT_DEFINITION),
+                    (_NATIVE_STORE_HEALTH_ERROR, _NATIVE_STORE_HEALTH_ERROR_DEFINITION),
+                    (_NATIVE_STORE_CHAIN_FAILURE, _NATIVE_STORE_CHAIN_FAILURE_DEFINITION),
+                )
             )
             or any(
                 method.__code__ is not code or method.__globals__ is not globals_
@@ -926,4 +942,34 @@ _NATIVE_STORE_IO_CODES = tuple(
         _NATIVE_STORE_HEALTH_ERROR,
         _NATIVE_STORE_CHAIN_FAILURE,
     )
+)
+_NATIVE_STORE_CONNECTION_HEALTH_DEFINITION = (
+    _NATIVE_STORE_CONNECTION_HEALTH,
+    _NATIVE_STORE_CONNECTION_HEALTH.__code__,
+    _NATIVE_STORE_CONNECTION_HEALTH.__globals__,
+)
+_NATIVE_STORE_QUICK_CHECK_DEFINITION = (
+    _NATIVE_STORE_QUICK_CHECK,
+    _NATIVE_STORE_QUICK_CHECK.__code__,
+    _NATIVE_STORE_QUICK_CHECK.__globals__,
+)
+_NATIVE_STORE_APPEND_AUDIT_DEFINITION = (
+    _NATIVE_STORE_APPEND_AUDIT,
+    _NATIVE_STORE_APPEND_AUDIT.__code__,
+    _NATIVE_STORE_APPEND_AUDIT.__globals__,
+)
+_NATIVE_STORE_HEALTH_CONNECTION_DEFINITION = (
+    _NATIVE_STORE_HEALTH_CONNECTION,
+    _NATIVE_STORE_HEALTH_CONNECTION.__code__,
+    _NATIVE_STORE_HEALTH_CONNECTION.__globals__,
+)
+_NATIVE_STORE_HEALTH_ERROR_DEFINITION = (
+    _NATIVE_STORE_HEALTH_ERROR,
+    _NATIVE_STORE_HEALTH_ERROR.__code__,
+    _NATIVE_STORE_HEALTH_ERROR.__globals__,
+)
+_NATIVE_STORE_CHAIN_FAILURE_DEFINITION = (
+    _NATIVE_STORE_CHAIN_FAILURE,
+    _NATIVE_STORE_CHAIN_FAILURE.__code__,
+    _NATIVE_STORE_CHAIN_FAILURE.__globals__,
 )

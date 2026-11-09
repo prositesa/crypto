@@ -15,7 +15,9 @@ from weakref import WeakKeyDictionary
 
 from trader.store.connection import (
     _NATIVE_STORE_APPEND_AUDIT,
+    _NATIVE_STORE_APPEND_AUDIT_DEFINITION,
     _NATIVE_STORE_CHAIN_FAILURE,
+    _NATIVE_STORE_CHAIN_FAILURE_DEFINITION,
     _NATIVE_STORE_IO_CODES,
     ReaderConnection,
     WriterConnection,
@@ -177,7 +179,7 @@ class AuditLog:
         row_hash = hashlib.sha256(
             bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")
         ).hexdigest()
-        if any(
+        if _NATIVE_STORE_APPEND_AUDIT is not _NATIVE_STORE_APPEND_AUDIT_DEFINITION[0] or any(
             method.__code__ is not code or method.__globals__ is not globals_
             for method, code, globals_ in _NATIVE_STORE_IO_CODES
         ):
@@ -267,9 +269,12 @@ class AuditLog:
         return head
 
     def _verify_after(self, expected: AuditHead, *, anchor: AuditHead | None = None) -> AuditHead:
-        if type(self.handle) is WriterConnection and any(
-            method.__code__ is not code or method.__globals__ is not globals_
-            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        if type(self.handle) is WriterConnection and (
+            _NATIVE_STORE_CHAIN_FAILURE is not _NATIVE_STORE_CHAIN_FAILURE_DEFINITION[0]
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
         ):
             raise AuditIntegrityError("AUDIT_NATIVE_HEALTH_DEFINITION_CHANGED")
         while True:

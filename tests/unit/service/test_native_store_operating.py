@@ -339,7 +339,7 @@ def test_missing_store_observation_never_consults_an_owned_clock_getter(
         assert called == []
 
 
-@pytest.mark.parametrize("node", ["runtime", "writer", "connection", "binding"])
+@pytest.mark.parametrize("node", ["runtime", "writer", "connection", "binding", "connection-alias"])
 def test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, node: str
 ) -> None:
@@ -365,12 +365,17 @@ def test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor(
                     "writer": writer_module._NATIVE_STORE_WRITER_HEALTH,
                     "connection": connection_module._NATIVE_STORE_CONNECTION_HEALTH,
                     "binding": operating_module._NATIVE_OPERATING_STORE_BINDING,
+                    "connection-alias": connection_module._NATIVE_STORE_CONNECTION_HEALTH,
                 }[node],
             )
             calls: list[str] = []
             with monkeypatch.context() as patch:
-                patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
-                patch.setattr(target, "__code__", _snapshot_donor.__code__)
+                if node == "connection-alias":
+                    patch.setitem(_snapshot_donor.__globals__, "_store_health_donor_calls", calls)
+                    patch.setattr(writer_module, "_NATIVE_STORE_CONNECTION_HEALTH", _snapshot_donor)
+                else:
+                    patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
+                    patch.setattr(target, "__code__", _snapshot_donor.__code__)
                 refusal = (
                     "ORIGINAL_DEFINITION_REQUIRED" if node == "binding" else "STORE_OWNER_CHANGED"
                 )

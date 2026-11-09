@@ -65,6 +65,7 @@ if TYPE_CHECKING:
     from types import CodeType, FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.admin.ctl.market_wiring import MarketRuntime
     from trader_domain.paper_ports import PaperContractPrint
 
 __all__ = ["initial_inputs"]
@@ -211,6 +212,15 @@ class _PeerPrice:
         )
 
 
+def _protocol_metadata(value: object) -> dict[str, str]:
+    """Protocol class words from the original transport, never an ownership join."""
+    kind = type(vars(value).get("_protocol"))
+    module, name = kind.__module__, kind.__qualname__
+    if any(len(word) > 128 or "://" in word or "\n" in word for word in (module, name)):
+        return {"module": "UNKNOWN", "class": "UNKNOWN"}
+    return {"module": module, "class": name}
+
+
 class _TransportWatch:
     """Two original stdlib Code events; all retained object links are weak."""
 
@@ -282,6 +292,7 @@ class _TransportWatch:
             {
                 "event": event,
                 "state": observed,
+                "original_transport_protocol": _protocol_metadata(value),
                 "event_thread": threading.get_ident(),
                 "allocation_linked": linked,
                 "allocation_thread": None if entry is None else entry[2],
@@ -586,6 +597,46 @@ def _align_peer_book_tops(frames: list[str], counters: dict[str, int]) -> list[s
     return aligned
 
 
+def _book_wait_report(runtime: MarketRuntime) -> dict[str, object]:
+    """Bounded original book counters; no market values or authority are inferred."""
+    sync = runtime.hub._sync
+    counters = sync.counters
+    names = (
+        "depth_events",
+        "depth_unwatched",
+        "depth_venue_mismatches",
+        "events_applied",
+        "snapshots_requested",
+        "snapshots_loaded",
+        "snapshots_failed",
+        "snapshots_stale",
+        "builds_started",
+        "builds_completed",
+        "builds_failed",
+        "attach_refused",
+        "depth_frames_lost",
+        "links_lost",
+    )
+    faults = dict(sorted(counters.snapshot_faults.items())[:8])
+    return {
+        "grade": "COUNTER_METADATA_ONLY",
+        "counters": {name: getattr(counters, name) for name in names},
+        "snapshot_faults": faults,
+        "snapshot_faults_truncated": len(counters.snapshot_faults) > 8,
+        "books": [
+            {
+                "state": row.state.value,
+                "building": row.building,
+                "buffered": row.buffered_events,
+                "last_update_id": row.last_update_id,
+                "last_anomaly": row.last_anomaly,
+            }
+            for row in sync.health(runtime.clock.monotonic_ns())
+            if row.symbol == BTC.symbol
+        ][:4],
+    }
+
+
 def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -637,6 +688,15 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert not watched.over_limit
                     book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
                     while runtime.hub.view.book(BTC.symbol, None) is None:
+                        if runtime.clock.monotonic_ns() >= book_deadline:
+                            report = _book_wait_report(runtime)
+                            report["actual_rest_depth_requests"] = len(
+                                initial_inputs[0].futures.requests_for("/fapi/v1/depth")
+                            )
+                            with capsys.disabled():
+                                print(  # noqa: T201 -- Fixed book counters and protocol words only.
+                                    "NATIVE_BOOK_WAIT_DIAG " + json.dumps(report, sort_keys=True)
+                                )
                         assert runtime.clock.monotonic_ns() < book_deadline
                         await asyncio.sleep(0.02)
                     candles = runtime.hub._candle_store

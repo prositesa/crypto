@@ -70,6 +70,8 @@ if TYPE_CHECKING:
 __all__ = ["initial_inputs"]
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 KLINE = "btcusdt@kline_1m"
+DEPTH = "btcusdt@depth@100ms"
+BOOK_BASE = 10_000
 MINUTE_MS = Timeframe.M1.milliseconds
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 _DONATIONS: list[bool] = []
@@ -357,6 +359,14 @@ class _TransportWatch:
         open_loop_excluded = 0
         with self.lock:
             self.retired = True
+            sites: dict[tuple[tuple[str, str, int], ...], int] = {}
+            for _reference, frames, _thread, _fd, _server in self.contexts:
+                if frames in sites:
+                    sites[frames] += 1
+                elif len(sites) < 8:
+                    sites[frames] = 1
+                else:
+                    self.overflow = True
             for reference, _frames, thread, _fd, server_accepted in self.contexts:
                 value = reference()
                 if value is None:
@@ -384,6 +394,18 @@ class _TransportWatch:
                 "overflow": self.overflow,
                 "incomplete": self.incomplete,
                 "tools_restored": restored,
+                "allocation_sites": [
+                    {
+                        "count": count,
+                        "frames": [
+                            {"filename": filename, "function": function, "line": line}
+                            for filename, function, line in frames
+                        ],
+                    }
+                    for frames, count in sites.items()
+                ],
+                "allocation_sites_limit": 8,
+                "allocation_sites_are_not_unclosed_object_identity": True,
             }
             self.contexts.clear()
             self.rows.clear()
@@ -518,6 +540,52 @@ async def _fresh(
     raise AssertionError("genuine original raw1m publication did not arrive")
 
 
+def _depth_snapshot(now_ms: int) -> dict[str, object]:
+    """Synthetic external DATA: full sides agree with the existing peer's ticker."""
+    bids = [[str(Decimal("82784.30") - Decimal("0.10") * step), "2.000"] for step in range(100)]
+    asks = [[str(Decimal("82784.40") + Decimal("0.10") * step), "2.000"] for step in range(100)]
+    bids[0][1], asks[0][1] = "6.401", "5.654"
+    return {"lastUpdateId": BOOK_BASE, "E": now_ms, "T": now_ms, "bids": bids, "asks": asks}
+
+
+def _depth_frame(now_ms: int, counter: int) -> str:
+    """Each peer's existing counter drives a contiguous, unchanged synthetic book."""
+    sequence = BOOK_BASE + counter
+    return json.dumps(
+        {
+            "stream": DEPTH,
+            "data": {
+                "e": "depthUpdate",
+                "E": now_ms,
+                "T": now_ms,
+                "s": BTC.symbol,
+                "ps": BTC.symbol,
+                "U": sequence,
+                "u": sequence,
+                "pu": sequence - 1,
+                "b": [],
+                "a": [],
+                "st": 1,
+            },
+        }
+    )
+
+
+def _align_peer_book_tops(frames: list[str], counters: dict[str, int]) -> list[str]:
+    """Keep each external connection's ticker at its own emitted depth sequence."""
+    if DEPTH not in counters:
+        return frames
+    aligned: list[str] = []
+    for raw in frames:
+        document = json.loads(raw)
+        output = raw
+        if document["stream"] == "!bookTicker":
+            document["data"]["u"] = BOOK_BASE + counters[DEPTH]
+            output = json.dumps(document)
+        aligned.append(output)
+    return aligned
+
+
 def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -529,14 +597,27 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
             before_physical = await physical_census(case)
             peer = _PeerPrice()
             original_peer = exchange_peer.synthetic_frame
+            original_frames = exchange_peer.synthetic_frames
 
             def external_frame(name: str, now_ms: int, counter: int) -> str | None:
                 if name == KLINE:
                     return peer.frame(now_ms)
+                if name == DEPTH:
+                    return _depth_frame(now_ms, counter)
                 return original_peer(name, now_ms, counter)
+
+            def external_frames(
+                names: list[str], now_ms: int, counters: dict[str, int]
+            ) -> list[str]:
+                return _align_peer_book_tops(original_frames(names, now_ms, counters), counters)
 
             with monkeypatch.context() as external:
                 external.setattr(exchange_peer, "synthetic_frame", external_frame)
+                external.setattr(exchange_peer, "synthetic_frames", external_frames)
+                initial_inputs[0].futures.respond(
+                    "/fapi/v1/depth",
+                    _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                )
                 case.peer_quiet[0] = False
                 case.peer_emitting[0] = True
                 async with case.wiring.paper_runtime(case.clock) as runtime:
@@ -554,6 +635,10 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert not watched.unknown
                     assert not watched.not_trading
                     assert not watched.over_limit
+                    book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    while runtime.hub.view.book(BTC.symbol, None) is None:
+                        assert runtime.clock.monotonic_ns() < book_deadline
+                        await asyncio.sleep(0.02)
                     candles = runtime.hub._candle_store
                     assert type(candles) is CandleStore
                     assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M

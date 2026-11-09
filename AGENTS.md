@@ -699,6 +699,8 @@ they stay where Claude Code keeps them and on claude.ai.
   succeed. Discover concrete paths before multi-file reads and select exact HANDOFF rows; a missing
   path or truncated broad query is a preparation failure, never a product result.
 
+- Before asserting an age/future refusal in a real PaperMarket lifecycle, establish every earlier exact listing/book prerequisite through the genuine external REST/WS producers. Keep snapshot/depth/ticker counters coherent per connection; a missing-book refusal does not prove the intended age rule. Preserve the original freshness limit, raw price lineage, and negative oracle.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

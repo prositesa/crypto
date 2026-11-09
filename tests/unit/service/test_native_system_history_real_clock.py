@@ -17,7 +17,6 @@ import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256
-from time import perf_counter_ns
 from types import CodeType
 from typing import TYPE_CHECKING
 
@@ -477,7 +476,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                             ("PLAN_INPUTS", NativeMarketPlans.inputs.__code__),
                         )
                         phase_returns: list[tuple[str, int, str, str | None]] = []
-                        phase_origin = perf_counter_ns()
+                        phase_origin = clock.monotonic_ns()
                         phase_overflow = False
 
                         def phase_return(
@@ -495,7 +494,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                             if type(value) is RiskCode:
                                 kind, risk_code = "RISK_CODE", value.value
                             phase_returns.append(
-                                (label, perf_counter_ns() - phase_origin, kind, risk_code)
+                                (label, clock.monotonic_ns() - phase_origin, kind, risk_code)
                             )
 
                         def lose_observer(actual_code: CodeType, _offset: int) -> None:
@@ -522,7 +521,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                     tool, original_code, sys.monitoring.events.PY_RETURN
                                 )
                             with pytest.raises(asyncio.CancelledError):  # noqa: PT012 -- Preserve the original raises predicate and diagnose only an unexpected return.
-                                submit_started = perf_counter_ns()
+                                submit_started = clock.monotonic_ns()
                                 submit_mono = clock.monotonic_ns()
                                 submit_deadline = (
                                     submit_mono + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -719,7 +718,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                     )
                                     raise
                                 if not reached:
-                                    submit_elapsed = perf_counter_ns() - submit_started
+                                    submit_elapsed = clock.monotonic_ns() - submit_started
                                     submit_after = clock.monotonic_ns()
                                     corrected_after = RepositoryClock(
                                         financial.repository
@@ -1194,12 +1193,12 @@ def test_actual_system_clock_source_adopts_prior_and_current_system_fills_once( 
                 signed_quantity[0] = (
                     remaining_quantity if record.side is Side.BUY else -remaining_quantity
                 )
-                prior_started, prior_mono = perf_counter_ns(), clock.monotonic_ns()
+                prior_started, prior_mono = clock.monotonic_ns(), clock.monotonic_ns()
                 prior_pass = await recon.full(
                     "SYSTEM_SOURCE_GENUINE_PARTIAL_PRIOR_FULL", boot=True, execute=False
                 )
                 assert prior_pass is not None
-                prior_elapsed = perf_counter_ns() - prior_started
+                prior_elapsed = clock.monotonic_ns() - prior_started
                 assert clock.monotonic_ns() > prior_mono
                 prior_trade = cover.trade
                 assert prior_trade.state is not TradeState.CLOSED
@@ -1269,12 +1268,12 @@ def test_actual_system_clock_source_adopts_prior_and_current_system_fills_once( 
                 )
                 signed_quantity[0] = Decimal(0)
                 assert original_fill["time"] == original_fill_time
-                final_started, final_mono = perf_counter_ns(), clock.monotonic_ns()
+                final_started, final_mono = clock.monotonic_ns(), clock.monotonic_ns()
                 final_pass = await recon.full(
                     "SYSTEM_SOURCE_CLOSE_WITH_GENUINE_PRIOR_FULL_FILL", boot=True, execute=False
                 )
                 assert final_pass is not None
-                final_elapsed = perf_counter_ns() - final_started
+                final_elapsed = clock.monotonic_ns() - final_started
                 final_real_elapsed = clock.monotonic_ns() - final_mono
                 assert final_real_elapsed > 0
                 with capsys.disabled():

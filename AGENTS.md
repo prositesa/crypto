@@ -740,6 +740,11 @@ they stay where Claude Code keeps them and on claude.ai.
   checkpoint await returns. Preserve one lock release, cancellation propagation and
   sticky uncertainty debt; never weaken a control to accept cleanup syntax.
 
+- Diagnostics follow the original Clock API too: reuse the case's actual SystemClock for elapsed
+  measurements. If a functional case uses ManualClock, capture one explicitly separate SystemClock
+  observer for diagnostic timings only; never pass it to product ports, contexts or deadlines,
+  replace the product clock, or call the host time module directly.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
-from time import perf_counter_ns
 from typing import TYPE_CHECKING, NoReturn
 
 import pytest
@@ -157,10 +156,10 @@ def test_actual_system_fill_history_retains_only_original_nonempty_cause_at_prod
                         owner.call(append, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
                 await asyncio.to_thread(seed)
-                started, real_started = perf_counter_ns(), clock.monotonic_ns()
+                started, real_started = clock.monotonic_ns(), clock.monotonic_ns()
                 after = await asyncio.to_thread(_causes, risk)
                 elapsed, real_elapsed = (
-                    perf_counter_ns() - started,
+                    clock.monotonic_ns() - started,
                     clock.monotonic_ns() - real_started,
                 )
                 assert 0 < elapsed < FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000

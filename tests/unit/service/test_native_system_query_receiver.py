@@ -27,7 +27,7 @@ from tests.unit.store.test_system_order_snapshots import issued_system_actors, s
 from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal, system_orders_for
 from trader.store.repos.recon_runtime import NativeReconRepository
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.exec_journal import JournalConflictError
 from trader_domain.exec_machine import OrderState
 from trader_domain.risk_intent import RiskBook
@@ -864,7 +864,6 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
     import json  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
     from threading import Lock, get_ident  # noqa: PLC0415
-    from time import perf_counter_ns  # noqa: PLC0415
     from types import CodeType  # noqa: PLC0415
 
     import pydantic  # noqa: PLC0415
@@ -909,7 +908,9 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
     assert len(aliases) == 16
     trace: list[tuple[str, str, int, str, int]] = []
     trace_lock = Lock()
-    started_ns = perf_counter_ns()
+    # Separate observer only; the actual case/product ManualClock is unchanged.
+    diagnostic_clock = SystemClock()
+    started_ns = diagnostic_clock.monotonic_ns()
     overflow = False
     snapshot: dict[str, object] = {}
     prepared_data = vars(exec_publication.PreparedReconPublication)["data"]
@@ -990,7 +991,7 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
             if len(state.stack) >= 128:
                 state.invalid = leaf_overflow = True
                 return
-            state.stack.append((code, perf_counter_ns()))
+            state.stack.append((code, diagnostic_clock.monotonic_ns()))
             if code is root_code:
                 state.root_depth += 1
 
@@ -1009,7 +1010,7 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
                 state.invalid = leaf_overflow = True
                 return
             _original, begin = state.stack.pop()
-            elapsed = perf_counter_ns() - begin
+            elapsed = diagnostic_clock.monotonic_ns() - begin
             error_type = None if failure is None else type(failure).__name__
             if code is root_code:
                 state.root_depth -= 1
@@ -1041,7 +1042,13 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
                     0,
                 )
                 trace.append(
-                    (aliases[code], event, source_line, detail, perf_counter_ns() - started_ns)
+                    (
+                        aliases[code],
+                        event,
+                        source_line,
+                        detail,
+                        diagnostic_clock.monotonic_ns() - started_ns,
+                    )
                 )
             else:
                 overflow = True
@@ -1152,7 +1159,7 @@ def _native_close_publication_diagnostic(  # noqa: C901, PLR0912, PLR0915 -- One
         snapshot.update(
             events=trace,
             event_columns=("original_code", "phase", "source_line", "detail", "elapsed_ns"),
-            elapsed_ns=perf_counter_ns() - started_ns,
+            elapsed_ns=diagnostic_clock.monotonic_ns() - started_ns,
             sample_phase="AFTER_ORIGINAL_RECON_FULL_EXIT",
             overflow=overflow,
             retired=True,

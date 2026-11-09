@@ -1,0 +1,103 @@
+{
+  "results": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/store/runtime.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/sys/service/paper_clock.py",
+        "tests/unit/service/test_native_paper_service.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "seconds": 0.4953264999203384
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/store/runtime.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/sys/service/paper_clock.py",
+        "tests/unit/service/test_native_paper_service.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit": 0,
+      "stdout": "12 files already formatted\n",
+      "stderr": "",
+      "seconds": 0.5564597002230585
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--follow-imports=silent",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/store/runtime.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/sys/service/paper_clock.py",
+        "tests/unit/service/test_native_paper_service.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 12 source files\n",
+      "stderr": "",
+      "seconds": 2.1653934998903424
+    }
+  ],
+  "source_before": {
+    "src/trader/sys/service/paper_service.py": "0f7692600c29052222f309e86af5425d17eecf8da77b458b857b6d5fdaf41c33",
+    "src/trader/store/runtime.py": "4b42241e67993102e96eaae093164de999f059dd26c18a9c96f1dc546b43652c",
+    "src/trader/admin/ctl/paper_clock_binding.py": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+    "src/trader/admin/ctl/clock_service.py": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+    "src/trader/admin/ctl/market_real_wiring.py": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4",
+    "src/trader/sys/service/paper_clock.py": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+    "tests/unit/service/test_native_paper_service.py": "6f9ac0a32e47bb0ad2c0c339083e6d9587095654cf770fb4563b81fa72ae274e",
+    "src/trader/marketdata/session.py": "99f6982e208fd2186ea3443c6794f948fb0f448fec94044891dfa29e01e9515f",
+    "src/trader/marketdata/universe.py": "a9bef958348576e6771c69bfc68c2fa56de7c5fa3d23cd63f6cd7076a2c47c27",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/execution_bootstrap.py": "a64f3a2b9168ef2eb8405c8971cde958c4da23ad5310f77c05e63094f905564c",
+    "tests/unit/service/test_default_paper_bootstrap.py": "0e7b286161c6c77c6d277a334d742447b0f263172b42106364ac4bc3b5ab1636"
+  },
+  "source_after": {
+    "src/trader/sys/service/paper_service.py": "0f7692600c29052222f309e86af5425d17eecf8da77b458b857b6d5fdaf41c33",
+    "src/trader/store/runtime.py": "4b42241e67993102e96eaae093164de999f059dd26c18a9c96f1dc546b43652c",
+    "src/trader/admin/ctl/paper_clock_binding.py": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+    "src/trader/admin/ctl/clock_service.py": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+    "src/trader/admin/ctl/market_real_wiring.py": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4",
+    "src/trader/sys/service/paper_clock.py": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+    "tests/unit/service/test_native_paper_service.py": "6f9ac0a32e47bb0ad2c0c339083e6d9587095654cf770fb4563b81fa72ae274e",
+    "src/trader/marketdata/session.py": "99f6982e208fd2186ea3443c6794f948fb0f448fec94044891dfa29e01e9515f",
+    "src/trader/marketdata/universe.py": "a9bef958348576e6771c69bfc68c2fa56de7c5fa3d23cd63f6cd7076a2c47c27",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/execution_bootstrap.py": "a64f3a2b9168ef2eb8405c8971cde958c4da23ad5310f77c05e63094f905564c",
+    "tests/unit/service/test_default_paper_bootstrap.py": "0e7b286161c6c77c6d277a334d742447b0f263172b42106364ac4bc3b5ab1636"
+  },
+  "identity": "UNCHANGED",
+  "status": "GREEN12_FOCUSED_STATIC_ONLY_NOT_PG_NATIVE_OR_ACCEPTANCE"
+}

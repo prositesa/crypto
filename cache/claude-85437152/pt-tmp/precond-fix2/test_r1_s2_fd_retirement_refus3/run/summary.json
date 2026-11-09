@@ -1,0 +1,21 @@
+{
+ "verdict": "INFRA",
+ "qualification": "UNQUALIFIED",
+ "error_class": "PreconditionRefusedError",
+ "native_case": "sbox-installed-role",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "precondition_census_before_mkrun": {
+  "file": "precondition-census.json",
+  "sha256": "a7946846dd6a1392edacc1e994316de47713d63a0570c92f03b95a909c3d5608",
+  "mode": "RECORD_ONLY",
+  "verdict": "REFUSED",
+  "refusals": [
+   "FD_RETIREMENT"
+  ],
+  "recorded_refusals": []
+ },
+ "precondition_refusals": [
+  "FD_RETIREMENT"
+ ]
+}

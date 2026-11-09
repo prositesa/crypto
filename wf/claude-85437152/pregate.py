@@ -185,7 +185,47 @@ def async_loop_findings(paths, tracked, text, depth_cap=8):
     return findings
 
 
+# Lesson 81 (Claude 2026-11-09, CENSUS-S1 controls): a control row is produced by running its subject on an
+# input; a literal success word assigned into a results/checks map, or `assert True`, is a control that
+# cannot fail. Flags ADDED lines of tracked tests here, and whole files with --check-controls FILE...
+PASS_WORDS = {"ok", "pass", "passed", "green", "success"}
+
+
+def literal_pass_findings(tree, lines, where_prefix, wanted=None):
+    found = []
+    in_try_body = set()  # a success word on the success path of an attempted operation is an outcome
+    for outer in ast.walk(tree):
+        if isinstance(outer, ast.Try):
+            for stmt in outer.body:
+                for inner in ast.walk(stmt):
+                    in_try_body.add(id(inner))
+    for node in ast.walk(tree):
+        if id(node) in in_try_body:
+            continue
+        line = getattr(node, "lineno", 0)
+        if wanted is not None and line not in wanted:
+            continue
+        if line and "guard-ok:" in lines[line - 1]:
+            continue
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Subscript) for t in node.targets):
+            v = node.value
+            if isinstance(v, ast.Constant) and isinstance(v.value, str) and v.value.strip().lower() in PASS_WORDS:  # not True: flags are ordinary
+                found.append(f"guard (lesson 81): {where_prefix}:{line} assigns a literal pass {v.value!r} to a control row; run the subject and compare its actual output")
+        if isinstance(node, ast.Assert) and isinstance(node.test, ast.Constant) and node.test.value:
+            found.append(f"guard (lesson 81): {where_prefix}:{line} assert of a constant true value cannot fail")
+    return found
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
+        bad = []
+        for name in sys.argv[2:]:
+            source = open(name, encoding="utf-8").read()
+            bad += literal_pass_findings(ast.parse(source), source.splitlines(), name)
+        for b in bad:
+            print(" -", b)
+        print("CONTROLS-CHECK", "RED" if bad else "GREEN", len(bad))
+        sys.exit(1 if bad else 0)
     wt = sys.argv[1]
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "origin/main"
     failures, notes = [], []
@@ -372,6 +412,7 @@ def main():
                 current = parents.get(current)
             return False
 
+        failures.extend(literal_pass_findings(tree, lines, f, added))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or getattr(node, "lineno", 0) not in added:
                 continue

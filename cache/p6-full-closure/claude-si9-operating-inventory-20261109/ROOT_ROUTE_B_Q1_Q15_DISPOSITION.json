@@ -1,0 +1,72 @@
+{
+  "format": "ROOT_SI9_ROUTE_B_Q1_Q15_DISPOSITION_V1",
+  "time_utc": "2026-11-09 22:28 UTC",
+  "design_sha256": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821",
+  "grade": "DESIGN_PREPARATION_LEASE_ANSWERS_ALL15_NOT_NATIVE_OR_PHASE_ACCEPTANCE",
+  "answers": [
+    {
+      "question": "Q1 Image source: build the Route B IMAGE now from 8e96edfe4 (image inputs frozen; harness commits do not change them) as trader-vps:0.2.1-si9b-<h8>, or from a later SI9 candidate head you name?",
+      "answer": "ACK build from frozen 8e96edfe40701ad4d4504073d46d5d563a830023; reuse the already built exact tar52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6 /168735744 bytes, no rebuild. A later harness-only head may reuse only with independently held complete image-input digest equality; no source-image acceptance inferred."
+    },
+    {
+      "question": "Q2 If the laptop buildx cache no longer holds the reviewed package layer (diff_id 606321e1), confirm STOP with a static dpkg census for you and no current-package substitute.",
+      "answer": "ACK STOP on missing/different reviewed package layer diff_id606321e1; retain static dpkg census and ask Root for concrete disposition. No silent current-package substitution. Current recorded matching layer needs no rebuild."
+    },
+    {
+      "question": "Q3 (prefix-parent, explicit) The layout lives under trader-test's /data, which is uid 1000 0750 and therefore lets a uid-1000 process rename /data/si9b. Accept the window rule (no other native job of any uid on .3 from the observe before a user act to the observe after it; an extra observe if you interleave) plus ID5 /data and ID9 /data/si9b and /data/si9b-xfer continuity in every observe, knowingly not following production SF-P (test-only)?",
+      "answer": "ACK explicitly TEST ONLY prefix-parent exception: original/data uid1000 mode0750 is not production SF-P. Exclusive .3 window from observe-before through user act to observe-after; no other native job of any uid there. ID5/data and ID9/si9b+/si9b-xfer continuity mandatory each observe. Interleaving invalidates window until fresh before-observe, never reuse prior observation as authority."
+    },
+    {
+      "question": "Q4 ACK the positive mount roots prepared root:root 0755 by the native si9b-prepare as a test fixture only, while the production custody step for fresh 0777 roots (Q-B1) stays yours to name?",
+      "answer": "ACK root:root0755 positive roots made by governed si9b-prepare as TEST FIXTURE ONLY. Actual user-created0777-root HOLD remains required. Production custody Q-B1 stays a separate Root delivery; fixture does not close it."
+    },
+    {
+      "question": "Q5 PLAN 4.1 (PLAN.md:352-353) names only the writer of link/sbox and link/attest ('rw sbox'). ACK 1010:1010 0755 for the test sources (the uid-1010 server creates its sockets, other containers need search only), or name another owner/mode?",
+      "answer": "ACK test link/sbox and link/attest sources uid1010 gid1010 mode0755; writer remains sbox, other containers search-only through actual mounts. Probe actual owner/mode per list, no inferred custody."
+    },
+    {
+      "question": "Q6 ACK three closed cases: si9b-prepare (effects + final gather = O0; the only tar hash, under a measured projection guard; budget 600 s), si9b-observe (stage-free, no tar hash, 90 s), si9b-retire (180 s), plus the laptop judge over archived reports and transcripts?",
+      "answer": "ACK three closed cases and stated600/90/180s budgets: prepare includes final O0 and only tar hash under measured projection guard; observe stage-free/no tar hash; retire exact-owned scope. Laptop judge binds actual archived reports/transcript hashes, with missing evidence UNQUALIFIED."
+    },
+    {
+      "question": "Q7 ACK the ro tool mount /mnt/si9b-tool (four read-only scripts written by prepare from source-pinned bytes) in EVERY Route B mount list, role lists included, so each probe measures exactly the list its role uses; the probe as entrypoint=/bin/sh cmd=/mnt/si9b-tool/probe.sh; the RouterOS healthcheck only on the probe (U26 measurement) and none on the sbox?",
+      "answer": "ACK ro/mnt/si9b-tool with four source-pinned scripts in EVERY actual mount list, probe entrypoint/bin/sh and literal script; per-list probe before role, RouterOS healthcheck only probe for U26 measurement and none on sbox. No precondition promotion from status words."
+    },
+    {
+      "question": "Q8 ACK the public KAT tvk1 as TRADER_VAULT_KEY in env list si9b-sbox, the KAT empty-index file as the 1001-owned legacy source, and 'PUBLIC-SI9-ROUTE-B-NOT-A-KEY' as the workshop placeholder, all removed in U9?",
+      "answer": "ACK PUBLIC KAT tvk1 only, KAT empty-index legacy fixture1001-owned and literal workshop placeholder. No real vault/operator/user credential. Remove all test env/data in exact identity-checked U9/retire; KAT is no production custody evidence."
+    },
+    {
+      "question": "Q9 ACK the P0 transport (scp as trader into /data/si9b-xfer, native sha256 in prepare, the user's /file/copy guarded by the exact size, the in-container SI9B-SHA lines against the build record) with an unreadable tar as a STOP; and the user's verbatim log/shell transcripts (sha256-indexed) together with the native census as the evidence of the real containers' words and exits?",
+      "answer": "ACK existing governed P0 test-only transport and exact-size user file/copy, prepare native SHA plus actual in-container SI9B-SHA bound to record. Unreadable/mismatched tar STOP. Actual verbatim user transcripts sha-indexed plus native census required; no fabricated shell exits. No transfer/user kit until source/step4/census/kit review is closed."
+    },
+    {
+      "question": "Q10 If O1 shows that the U1 /file/add also changed /data/si9b or trader-test's /data (P0 saw the parent become 0777 and Claude restored /data to 0750 by hand twice): STOP and you restore through your governed path (recommended), or the owner uid 1000 restores mode 0750 as in P0?",
+      "answer": "STOP on any unexpected parent/data mode/identity change; preserve actual census and Root restores only through reviewed governed path. No ad hoc uid1000 chmod and no blind second attempt. Continuity must be re-established before restart."
+    },
+    {
+      "question": "Q11 If the step-4 x86 DATA qualification shows that the ORIGINAL bootstrap_bound serve ends before its first status (for example CONSENT_UNATTESTED), confirm it is a product defect fixed under the SI9 lease before any router act, with no narrowed restart oracle; and that W_BOUND is pinned from that qualification (KEY_MISSING expected for the empty KAT vault), reported as an observation and never as READY?",
+      "answer": "ACK premature original bootstrap_bound serve termination is real SI9 product defect under existing lease; fix and qualify before router act, never narrow restart oracle. Pin W_BOUND from actual step4 x86 DATA qualification; expected KEY_MISSING for empty KAT must be observed, never called READY. No new status or custody permission."
+    },
+    {
+      "question": "Q12 ACK unbridged veths on 172.31.8.0/24 with no firewall change (the P0 form) for these test containers?",
+      "answer": "ACK unbridged172.31.8.0/24 test veths/no firewall change as P0. Source-pinned collision guard; user alone performs RouterOS acts after kit review. No production/LAN network change."
+    },
+    {
+      "question": "Q13 ACK memory 1G max for ws, wsx and sbox and 256M for the probe with at most one trader-si9b container running at a time; may .4/.5 native jobs run during the role runs within your at-most-2 total?",
+      "answer": "ACK ws/wsx/sbox1G and probe256M, at most ONE trader-si9b container running at a time. NO .4/.5 native jobs during role runs or protected observe/user-act windows; reserve queue until sequence boundary and Root release. Overall existing two-job cap is not permission to weaken this isolation."
+    },
+    {
+      "question": "Q14 linux_gate.py: the Route B nodes on PR166 while claude/p6-router-targets carries the target selector; which merges first?",
+      "answer": "PR166 first when its own actual scope/review/gates/source identity permit; then ordinary merge into router-targets, preserve histories and qualify affected linux_gate inputs. No rebase/force push, no merge merely to unblock testing, no reuse old receipt on changed harness. Final coherent source pin explicit."
+    },
+    {
+      "question": "Q15 ACK retention: the RouterOS tar copy and the run directory are removed in U9 (10-files.rsc, exact names) only after your native acceptance disposition; the data side only by si9b-retire?",
+      "answer": "ACK RouterOS tar copy/run directory removed by exact identity-checked U9/10-files.rsc only AFTER Root actual native acceptance disposition; data only governed si9b-retire. On refusal keep evidence and report retained paths, no broad cleanup or production deletion."
+    }
+  ],
+  "actual_build_record_sha256": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720",
+  "reported_static_census_sha256_verified": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+  "independent_review": "Recon running full v2/image review; concrete findings to resolve in same source before kit/transport. Source gate/review/step4/image census actual static verification and user kit review remain explicit prerequisites.",
+  "next_owner": "Claude current claim: proceed source/harness/step4/kit preparation and freeze exact packet, do not wait for further design answers. Root owns independent disposition/native queue. STOP98 same exact wrapup takeover."
+}

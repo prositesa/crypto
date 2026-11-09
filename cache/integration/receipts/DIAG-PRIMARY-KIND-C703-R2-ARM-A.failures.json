@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-PRIMARY-KIND-C703-R2-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "398d9b6e6065c6879d5cd7f38438d5f1fcc5cd263d31d2d9fd88b37588c03dc1",
+   "lines": [
+    "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+    "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":7544482110,\"events\":[[\"DRAIN\",\"START\",281474842444992,632795],[\"BOOTSTRAP\",\"START\",281474842444992,4545199203],[\"FUNDING_REFRESH\",\"START\",281474842444992,4594110380],[\"OWNED_POINT\",\"START\",281474842444992,4594373912],[\"OWNED_POINT\",\"RETURN\",281474842444992,4595789595],[\"HISTORY_IO\""
+   ]
+  }
+ ]
+}

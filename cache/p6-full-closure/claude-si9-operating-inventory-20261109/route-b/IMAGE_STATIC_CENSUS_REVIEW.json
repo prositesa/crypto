@@ -1,0 +1,189 @@
+{
+ "format": "claude.si9b-image-census-review.v1",
+ "census": {
+  "producer": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_image_census.py",
+  "producer_sha256": "79935cc2d7e84e12946c14f572d1384c607ba67cc9da107a128f16591120b235",
+  "output": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS.json",
+  "output_sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+  "verdict": "CENSUS_GREEN",
+  "checks": [
+   {
+    "name": "inputs_pinned (beyond design)",
+    "result": "PASS",
+    "detail": "Design V2 (3c437230...), IMAGE_BUILD_RECORD.json (5ea58fd7...) and KAT fixture linux_vault_v1.json (e96062b0...) all match their pinned sha256."
+   },
+   {
+    "name": "tar_sha256_size",
+    "result": "PASS",
+    "detail": "Tar sha256 52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6, 168735744 bytes. Both equal the record's 7_export values, and R8 is 52a28134."
+   },
+   {
+    "name": "upload_copy_identical (beyond design)",
+    "result": "PASS",
+    "detail": "si9b-upload/trader-vps-si9b-arm64.tar has the same sha256 and size as the tar."
+   },
+   {
+    "name": "manifest_config_platform",
+    "result": "PASS",
+    "detail": "index.json leads to manifest 1c1df600 (equals the record image_id), then to config c896324f, each checked by sha256 with router_test_image.read_blob. Docker manifest.json has the same Config, Layers and RepoTags. Config is linux/arm64 with no variant. All 31 layers are OCI tar+gzip."
+   },
+   {
+    "name": "oci_binding_existing_reader (beyond design)",
+    "result": "PASS",
+    "detail": "container_checks.scan_image_archive, given the exact KAT needle, returned complete=True, config_bound=True and no_key_in_image=True."
+   },
+   {
+    "name": "config_entrypoint",
+    "result": "PASS",
+    "detail": "Entrypoint is [/usr/local/sbin/trader-vps-entrypoint], matching the Dockerfile and the record. Cmd is absent."
+   },
+   {
+    "name": "config_env_names",
+    "result": "PASS",
+    "detail": "Env names: PATH, PYTHON_VERSION, PYTHON_SHA256, TZ, LANG, PYTHONUTF8. No TRADER_* name and no duplicates."
+   },
+   {
+    "name": "config_volumes",
+    "result": "PASS",
+    "detail": "Exactly the 5 volumes /data, /etc/ssh/keys, /home/ai, /home/brn, /home/trader, matching the Dockerfile VOLUME line and the record."
+   },
+   {
+    "name": "config_healthcheck",
+    "result": "PASS",
+    "detail": "Exactly {Test:[CMD,/usr/local/bin/trader-vps-health], Interval 10s, Timeout 5s, Retries 3}."
+   },
+   {
+    "name": "config_stopsignal",
+    "result": "PASS",
+    "detail": "SIGTERM."
+   },
+   {
+    "name": "config_labels",
+    "result": "PASS",
+    "detail": "The 5 labels exactly equal the Dockerfile LABEL set: title trader-vps, version 0.2.1, description, base.name, and base.digest 7f47c8ff."
+   },
+   {
+    "name": "diff_ids",
+    "result": "PASS",
+    "detail": "For all 31 layers, each gzip blob matches its descriptor sha256 and size, and each decoded tar's sha256 equals its config diff_id. diff_ids[4] is the reviewed sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63. The diff_ids equal the record's 6_build.layers."
+   },
+   {
+    "name": "context_inputs (beyond design)",
+    "result": "PASS",
+    "detail": "Read 33 context files with container_checks._context_tree. Each matches its context-manifest.json sha256 and size, with no drift. The manifest sha256 equals the record (63d57273). The file names equal the record, the 4 wheels equal the record, and context/Dockerfile equals the frozen deploy/router/Dockerfile (bbe6a7b0)."
+   },
+   {
+    "name": "baked_paths_merged_view",
+    "result": "PASS",
+    "detail": "container_checks._context_baked returns 33 paths. In the merged view (31 layers applied in order, whiteouts honoured), all 33 are regular files whose bytes equal the context sha256."
+   },
+   {
+    "name": "sbox_bootstrap_modes",
+    "result": "PASS",
+    "detail": "/opt/sbox-bootstrap: all 60 directories are 0555. All 419 regular files are 0444, except venv/bin/python, python3 and python3.14, which are regular files at 0555. No violations. The only symlink is venv/lib64 -> lib, which has no mode rule."
+   },
+   {
+    "name": "site_packages_wheel_records",
+    "result": "PASS",
+    "detail": "Every hashed RECORD row of the 4 context wheels matches the installed bytes under venv/lib/python3.14/site-packages, by sha256 and size: cffi 30/30, cryptography 119/119, pycparser 12/12, websockets 61/61. Each wheel's own RECORD was first validated with release_manifest.wheel_contents and _wheel_record. Files in site-packages not listed in any RECORD are only pip's INSTALLER and REQUESTED files, plus the bootstrap's direct_url.json."
+   },
+   {
+    "name": "site_packages_bootstrap_wheel_record (beyond design)",
+    "result": "PASS",
+    "detail": "trader_safebox_bootstrap-0 wheel: 167 of 167 RECORD hashes match the installed bytes."
+   },
+   {
+    "name": "no_ssh_host_keys",
+    "result": "PASS",
+    "detail": "No /etc/ssh/ssh_host_* path in the merged view, and no ssh_host_* entry or whiteout in any of the 31 layers."
+   },
+   {
+    "name": "no_setuid_setgid_files",
+    "result": "PASS",
+    "detail": "The merged view has no regular file with mode & 06000. For information: base layer 0 has 11 set-id entries (su, passwd, mount and others); all are shadowed by the layer-4 chmod copy-up. /var/mail is a 2775 setgid directory, not a file. No security.capability xattrs."
+   },
+   {
+    "name": "no_kat_tvk1_text",
+    "result": "PASS",
+    "detail": "The exact 55-character tvk1.text from the KAT fixture does not occur in the raw outer tar bytes or in any decoded layer byte (all headers, names and contents). container_checks.scan_image_archive agrees (no_key_in_image True)."
+   },
+   {
+    "name": "passwd_rows",
+    "result": "PASS",
+    "detail": "The final /etc/passwd is the 20 rows of layer 4 (606321e1), byte-equal and in order, ending with trader:x:1000:1000::/home/trader:/bin/bash. They are followed by exactly the 23 Dockerfile rows in command order and nothing else: core, portal, deploy, attestd, ai-/brn- pairs for the 8 loop rows, then sbox, sbgk, bench."
+   },
+   {
+    "name": "group_rows",
+    "result": "PASS",
+    "detail": "The final /etc/group is the 40 rows of layer 4, byte-equal and in order, ending with trader:x:1000:. They are followed by exactly the 26 Dockerfile rows: core, portal, deploy, coresock (members core,portal,deploy), supctl (member deploy), brainrun 1110 (attestd, core, then ai-/brn- per row), attestd, the ai-/brn- groups, then sbox, sbgk, bench. Nothing else."
+   },
+   {
+    "name": "frozen_source_identity (beyond design)",
+    "result": "PASS",
+    "detail": "Frozen worktree probed with GIT_OPTIONAL_LOCKS=0 before and after the run: head 8e96edfe4, tree 348a3c40, clean, 2506 tracked files, index sha256 7992815d. Identical before and after, and equal to the record's w_after."
+   }
+  ],
+  "deviations": [
+   "LOCATION: this session's PreToolUse hook refused writes into the canonical checkout's .cache (C:/Users/NSDAA/CRYPTO/.cache/...), and I did not get around it. Both files are therefore at the matching git-ignored path in the session worktree: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\{si9b_image_census.py, IMAGE_STATIC_CENSUS.json}. Under AGENTS lesson 15, the coordinator must copy both, unchanged, to C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ and announce them with these sha256 values. The output does not contain the producer's location and the producer writes its output next to itself, so the copied bytes stay valid there.",
+   "ADDED CHECKS (marked design:false in the output; all PASS and counted in the verdict): inputs_pinned, upload_copy_identical, oci_binding_existing_reader (the existing container_checks.scan_image_archive), context_inputs (context bytes against context-manifest.json and the record), site_packages_bootstrap_wheel_record (the trader_safebox bootstrap wheel's RECORD against site-packages), and frozen_source_identity (receipt before and after).",
+   "SETUID/SETGID READING: judged on regular files in the merged filesystem view, the same rule as the container_checks ROOT_PROBE runtime check (no_setuid) and the Dockerfile's `find -perm /6000 -type f`. Listed but not judged: the 11 set-id entries inside base layer 0, all shadowed by the layer-4 chmod copy-up, and the setgid directory /var/mail (2775).",
+   "SSH HOST KEYS checked more strictly than the design's merged view: every layer's entries and whiteouts were also checked, and none were found.",
+   "KAT: judged on the exact tvk1.text the design names, in the raw outer tar, in every decoded layer byte, and through the existing reader. Raw, hex and base64 forms of the KAT master were not scanned: the master is the public sequential bytes 00..1f, so those forms are not specific to the KAT.",
+   "PASSWD/GROUP: the expected later rows are literals taken from the design text. The AI account rows are bound to the context Dockerfile by parsing its `for row in ...` loop; a changed loop makes the check UNMEASURED instead of PASS.",
+   "Readers were imported from the frozen worktree (container_checks, router_test_image, release_manifest, build_image_context, build_sbox_bootstrap; sha256 recorded in the output). sys.pycache_prefix pointed at an empty temp directory and dont_write_bytecode was set, so no bytecode was read from or written into the worktree. Its existing __pycache__ files date from the build (00:47).",
+   "The output has no timing field, so reruns are byte-identical: two runs both gave d67d2678.... An earlier run of an earlier producer version, which had a 'seconds' field, was overwritten.",
+   "NOT DONE IN THIS STEP: IMAGE_BUILD_RECORD.json does not yet carry the producer sha256 the design asks for (the record was not modified), and the design's one independent review of the producer is still open.",
+   "CONTROLS (scratchpad census_controls.py, not part of the producer), all OK: synthetic whiteout, opaque and replace semantics; KAT scan finding needles across read boundaries with exact offsets; a real-image positive needle found in /etc/passwd; su set-id in layer 0 and shadowed by layer 4; passwd/group checks FAIL on reordered, missing, extra or rotated rows and PASS on the expected rows; UNMEASURED on a changed Dockerfile loop."
+  ]
+ },
+ "review": {
+  "verdict": "PASS",
+  "findings": [
+   {
+    "severity": "note",
+    "claim": "My own stdlib recomputation from the tar matches every fact the census reports.",
+    "evidence": "Script C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/indep_census.py, output indep_out.json next to it. It does not use the producer's readers. Results: tar sha256 52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6, 168735744 bytes. One index manifest, manifest sha256:1c1df600..., config sha256:c896324f..., both bound by sha256. Config arm64/linux with no variant. Entrypoint ['/usr/local/sbin/trader-vps-entrypoint'], Cmd null. Volumes /data, /etc/ssh/keys, /home/ai, /home/brn, /home/trader, all {}. Env names PATH, PYTHON_VERSION, PYTHON_SHA256, TZ, LANG, PYTHONUTF8 (no TRADER_*). Healthcheck, StopSignal SIGTERM and the 5 labels are equal. layer[4] recomputed diff_id is sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63, equal to the config. All 31 gzip blobs match their descriptor sha256/size, and every decoded tar matches its diff_id. No etc/ssh/ssh_host_* entry or whiteout in any layer, and none in the merged view. The merged view has 0 setuid/setgid regular files or hardlinks. RECORD equality holds for all 5 wheels with my own csv+zipfile code: cffi 30/30, cryptography 119/119, pycparser 12/12, websockets 61/61, trader_safebox_bootstrap 167/167. Every RECORD hash also equals its zip member's own bytes. /opt/sbox-bootstrap has 0 mode violations, and venv/bin/python, python3 and python3.14 are regular files at 0555. In a separate script, baked_check.py, I parsed the Dockerfile COPY lines myself. All 33 targets are equal in bytes and --chmod mode in my merged view, with owner 0:0. /etc/passwd and /etc/group (final layer 19) start with the layer-4 bytes and continue with exactly the 23 and 26 design rows in order. Final sha256s are 9f30820b... and 55461046..., equal to the census. The layer-4 last rows are trader 1000."
+   },
+   {
+    "severity": "non-blocking",
+    "claim": "The producer and its output are not at the canonical path the task names. They exist only in this session worktree's .cache (lesson 15).",
+    "evidence": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ holds only IMAGE_BUILD_RECORD*.json, IMAGE_BUILD_RUN1_NOTE.txt and si9b_build.py. The pinned bytes (si9b_image_census.py 79935cc2..., IMAGE_STATIC_CENSUS.json d67d2678...) exist only under C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/. The producer writes OUTPUT = Path(__file__).parent, while its docstring names the canonical .cache as its home. The coordinator must copy both files to the canonical route-b, check the sha256s, and announce the path and sha256 in HANDOFF before Root or Codex consume them. The content is unaffected."
+   },
+   {
+    "severity": "note",
+    "claim": "The producer is strictly static. It never runs, loads, imports or emulates image code.",
+    "evidence": "There is no docker, QEMU, pip or extraction to disk. The tar is read with tarfile 'r:' and per-layer 'r|' streaming, and the bytes go through extractfile only. The only subprocess is read-only git on the frozen worktree run-si9b-image-8e96edfe with GIT_OPTIONAL_LOCKS=0. That worktree is at HEAD 8e96edfe4, tree 348a3c40, and clean. The imported laptop readers resolve to the frozen worktree, and their sha256s match the census 'readers' field: router_test_image 934e1068, container_checks 9fce01d8, release_manifest 6cda1dd2, build_image_context 3967bad3, build_sbox_bootstrap 2dd0b66c. dont_write_bytecode is set, and pycache_prefix points to a temp dir. None of the reader functions it calls contains a subprocess: rti._layer_stream/read_blob/_open_member/_normal/blob_path, cc.scan_image_archive/_context_tree/_context_baked, rm.wheel_contents/_wheel_record. The container_checks docker/subprocess paths are not reached. release_manifest.py is also baked into the image, but the imported copy is the laptop worktree source, not image bytes."
+   },
+   {
+    "severity": "note",
+    "claim": "Every design image.static_census item has a design=True row. No path turns a FAIL or UNMEASURED into a PASS.",
+    "evidence": "Design items map to rows as follows: arm64/linux to manifest_config_platform. Entrypoint, Env names, Volumes, Healthcheck, StopSignal and labels each have their config_* row. diff_id binding to diff_ids. _context_baked merged view to baked_paths_merged_view. Dirs 0555, files 0444 and venv python 0555 to sbox_bootstrap_modes. RECORD equality to site_packages_wheel_records. ssh_host to no_ssh_host_keys. Setuid/setgid to no_setuid_setgid_files. KAT text to no_kat_tvk1_text. Tar sha/size to tar_sha256_size. passwd and group to passwd_rows and group_rows. Census.add accepts only PASS, FAIL and UNMEASURED. Any FAIL gives CENSUS_RED and any UNMEASURED gives INCOMPLETE, and the exit code is 0 only on GREEN. A guarded exception gives UNMEASURED. The KAT row is UNMEASURED when the existing reader result is missing. record_check needs a non-empty result and len(per)==len(wheels). A refusal by the existing strict reader gives UNMEASURED, which blocks GREEN. The output reproduces as canonical JSON: 23 PASS, 0 FAIL, 0 UNMEASURED. Minor: if context_and_baked raises, its nested rows (context_inputs, sbox_bootstrap_modes, site_packages_*) are missing rather than individually UNMEASURED. One UNMEASURED row still makes the run INCOMPLETE, so this cannot produce a false GREEN."
+   },
+   {
+    "severity": "note",
+    "claim": "Whiteout handling in the merged view is correct. This image exercises only plain whiteouts in layer 4; the opaque branch is checked by code reading only.",
+    "evidence": "apply_layer works as follows. A whiteout removes the lower target and its subtree. An opaque marker removes lower descendants and keeps the directory. A root opaque ('' in opaque) removes all lower entries. A non-directory entry replaces a lower subtree. Entries in the same layer are applied after the removals, so whiteouts affect lower layers only, as OCI requires. Measured: across all 31 layers there are 0 opaque markers. Layer 4 has 7 whiteouts: etc/alternatives/pager.1.gz and var/lib/apt/lists/{auxfiles, lock, partial, and 3 *_InRelease files}. Every target existed in a lower layer and none is re-added in layer 4. My separately written merge gives the same passwd, group, setid and site-packages results."
+   },
+   {
+    "severity": "note",
+    "claim": "The setid PASS is real. The 11 base set-id binaries are overwritten in layer 4 without the bits. One setgid directory is reported as information only.",
+    "evidence": "Layer 0 has chage, chfn, chsh, expiry, gpasswd, mount, newgrp, passwd, su, umount and unix_chkpwd at 04755 or 02755. Each one is re-entered in layer 4 at 0755, from Dockerfile line 51: find / -xdev -perm /6000 -type f -exec chmod a-s. The merged view has no set-id file or hardlink. /var/mail is a 02775 directory. The design says 'no setuid/setgid file', so leaving the directory as information is consistent."
+   },
+   {
+    "severity": "note",
+    "claim": "The KAT scan covers the raw archive and decoded layer bytes. Compressed members inside layers are not decoded by the producer, and my own decoding finds no hit.",
+    "evidence": "Neither the producer nor container_checks decodes zip, gz or xz members. I decoded the 9 zip/gzip members and the 4 var/log/apt/eipp.log.xz copies (layers 0, 1, 2 and 4) with zipfile, gzip and lzma: 0 occurrences of the 55-character tvk1 text. Also, every hashed member of the copied wheels is installed raw under site-packages with RECORD equality, so the raw scan covers their contents."
+   },
+   {
+    "severity": "note",
+    "claim": "The design asks for the producer sha256 'in the record'. IMAGE_BUILD_RECORD.json does not hold it, and cannot without breaking the producer's own pin.",
+    "evidence": "IMAGE_BUILD_RECORD.json has sha256 5ea58fd7, mtime 00:52, and keys format/head/result/run/run1/scope/steps/tag/w_after/w_unchanged. The producer pins RECORD_SHA256=5ea58fd7 and was written at 01:10. The producer sha256 79935cc2 is in IMAGE_STATIC_CENSUS.json's 'producer' field. Record it alongside the output path in HANDOFF when this review is filed."
+   },
+   {
+    "severity": "note",
+    "claim": "Env and ports checks follow the design wording, which is narrow.",
+    "evidence": "config_env_names checks for no TRADER_*, unique names and '=' present. It does not compare against a closed expected name set, which is what the design asks. The config also has ExposedPorts {'22/tcp': {}}, which the design's static list does not mention. Neither is a defect."
+   }
+  ]
+ }
+}

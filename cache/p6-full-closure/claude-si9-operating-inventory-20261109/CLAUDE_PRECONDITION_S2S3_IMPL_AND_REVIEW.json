@@ -1,0 +1,101 @@
+{
+ "format": "claude.precondition-s2s3-impl-review.v1",
+ "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+ "commit": "5036a7ce7d3bed637825dace424e48cff70f4002",
+ "branch": "claude/p6-precond-s2s3",
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_80a734bd-fdf-1",
+ "implementation": {
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_80a734bd-fdf-1",
+  "branch": "claude/p6-precond-s2s3",
+  "commit": "5036a7ce7d3bed637825dace424e48cff70f4002 (tree d6d3ecefb7f6f1fe3f8ca49355c2892cb9fa0bb2, parent 8e96edfe40701ad4d4504073d46d5d563a830023; local only, not pushed; status clean)",
+  "addendum_path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/CLAUDE_NATIVE_PRECONDITION_CENSUS_V2_R1R2.json",
+  "addendum_sha256": "743e7b8706ec9eec27236479dc21da757a97e25d653284cded1feb34fe15f6c6",
+  "files": [
+   "scripts/linux_gate.py (sha256 f55d5c99f31e4107b901fc744388259363687b8d8a6e5e938a28b5d32f50d2cc): new census block before _router_role_run, holding the PRECONDITION_*/_PRECONDITION_* constants, _PRECONDITION_CENSUS_SOURCE/_TEXT/_PROGRAM, PRECONDITION_CENSUS_SHA256 9a3f02a58549170ca09efbc31aa434b984d52d4dca9f57df60456716a3b632ed, PreconditionRefusedError and the S2/S3 helpers. Changed nodes are only _InstalledRoleControl (Protocol members), _router_role_run (the S2 call after validate_root_role_run and outside the try), router_role_inner_main (module load moved above the census, S3 runs between RouterLock.acquire and _RootRoleFence, new result key precondition_census) and router_role_main (summary DATA keys only, no finding). Imports ast and errno added.",
+   "scripts/linux_si9_root_control.py (sha256 a1e7a464651463970a17fca1b750cc56b099b768f6a1f9704a987c96c4851edb): only ROLE_PRECONDITIONS, pure DATA after ADV12_NAMESPACE. Declaration sha256 is 82434ad6ca6bda27bcbbb1db8920b4d09205a000cc8a970462eb6af0d1e62eb8 (equal from the packed AST read and from the loaded module).",
+   "tests/unit/scaffold/test_linux_gate_retire.py (sha256 68bc006a74fb17da9bd4e33eb7a8fde58f8d6d778fb29f9db4d22fe526fe47fe): only the two UNCHANGED digests.",
+   "tests/unit/scaffold/test_linux_gate_precondition.py (new, sha256 df3cdae1085401fb49909d961a35f6ce7dce244e96d691dc109fe321c0ebe1e8, 115 host DATA tests). The exact census text runs against an in-memory FakeLinux (fake os/select/time/ctypes/sys). The real _router_role_run and router_role_main run with a fake ssh runner, and the real router_role_inner_main with recorded bookkeeping fakes. It also runs the real control._role_parent/_role_close against the fake os."
+  ],
+  "pins": "Only tests/unit/scaffold/test_linux_gate_retire.py UNCHANGED was edited: _router_role_run df4c518be13fb3fb5571dfafa86dba7fb838d00171b98e7737568e20dcf73c71 -> bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96, and router_role_inner_main de89abb4997f8e074cff7ab76f5a3bd2fcc9df2de49ddc923308143fcf36458f -> f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a. Every other UNCHANGED entry still matches, check_target e07d34fb... included. The new test file adds base-identity pins showing S1 is untouched, all equal to 8e96: _router_run b7113ca5..., router_main 496c5d10..., target_command 13ee5a0d..., target_answer_problems a70b7ee6..., check_target e07d34fb.... The adv12 oracle tests/unit/deploy/test_si9_native_controls.py and its pins are untouched. No safe-box MANIFEST row is involved.",
+  "local_checks": "ruff check: all 4 changed files pass. ruff format --check: 4 files already formatted. mypy --strict on the 4 files: no issues. lint-imports: 32 kept, 0 broken.\n\nHost pytest, compared with the base (C:/Python314 -I, venv site-packages added, sys.path src and ., basetemp .cache/claude-85437152/pt-tmp/precond), on the six scaffold files plus the new file (retire, retire_program, router, si9_root_control, root_namespace_view, serial, precondition):\n- Base 8e96: 94 failed, 517 passed, 1 skipped.\n- HEAD: 94 failed, 632 passed, 1 skipped.\n- The failure set is identical by name. All 94 are Linux-only APIs that fail on Windows on both sides (os.getresuid, os.getpgrp, timerfd, O_NOFOLLOW, the resource module, POSIX modes): 33 in router, 31 in si9_root_control, 30 in root_namespace_view.\n- test_linux_gate_retire.py and test_linux_gate_retire_program.py pass in full on both sides. The 115 new tests all pass, with zero new failures.\n\nInformation only, not compared with the base:\n- test_linux_gate.py + deploy/test_si9_native_controls.py: 135 passed, 2 skipped, 4 failed. The 4 are host-harness artifacts in code this change does not touch: POSIX modes, the resource module, and nested sys.executable without pytest.\n- tests/architecture: 133 failed, 1275 passed. It imports neither changed script (it only names linux_gate in a docstring), so its inputs are byte-identical to the base.\n- tests/safebox/gate/test_si5c_system.py: fails to collect on Windows (import resource).\n\nMutation probes (lesson 46, in memory, no file change); each mutant turned its tests RED:\n- v2 close_owned: 13 R1 failures.\n- v2 sampling without the Q4 rule: 2.\n- namespace observer close folded into REFUSED: 3.\n- S2 records FD_RETIREMENT instead of refusing: 7.\n- S3 records FD_RETIREMENT instead of refusing: 5.\n- S2 sends to any target: 4.\n\nNo Docker, ssh, router or linux_gate leg was run.",
+  "pregate": "GIT_OPTIONAL_LOCKS=0 C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree> --base 8e96edfe4... exited 0: 'PREGATE GREEN (static)'. merge-base 8e96edfe4, HEAD 5036a7ce7, 4 changed .py files. PREGATE-AFFECTED (10 paths): tests/architecture, tests/safebox/gate/test_si5c_system.py, and tests/unit/scaffold/ test_linux_gate.py, test_linux_gate_precondition.py, test_linux_gate_retire.py, test_linux_gate_retire_program.py, test_linux_gate_router.py, test_linux_gate_serial.py, test_linux_si9_root_control.py, test_root_namespace_view.py. Under lesson 73, the focused x86 leg must run from a dedicated detached worktree through run_with_receipt.py. It was NOT run here.",
+  "deviations": [
+   "The census program has only the purposes role (S2, ssh) and control (S3, in-process); run is refused as ARGUMENTS. target_census_command accepts only role. S1 is not part of the lease and Q3 asks for its own target qualification, so no _RUN_PRECONDITIONS, _precondition_binding_run or router_main summary key was added.",
+   "_PRECONDITION_ENFORCED is an empty frozenset of (purpose, case, field) triples, not of purposes as in v2. This follows Root Q5 ('explicitly reviewed purpose/site/case/current-target fields'). A triple refuses its field only after a separate reviewed change. Tests exercise it only by patching, under their own label.",
+   "Following R1 and Root's child/base injection list, FD_RETIREMENT is hard at both sites even in RECORD_ONLY. S2 refuses before mkrun when the remote program reports it; S3 refuses before the fence. The child and base closes exist only in the role purpose, so they can only be reached in S2. S2 also hard-refuses TARGET (Q3) before the census is sent. Both are listed explicitly in the addendum as the complete hard list, not as a hidden gate.",
+   "v2 _precondition_findings is replaced by _precondition_comparison. Its state is UNQUALIFIED or CONSISTENT_FOR_ROOT_REVIEW, with closed reasons. It is a summary DATA key only and never a finding (R2). The INFRA summary gains keys only when a record or S3 line exists, so an INFRA without one is byte-identical to today's.",
+   "The namespace observer reports its own close failure as ValueError NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED. The census maps exactly that word to FD_RETIREMENT; v2 folded it into container REFUSED. The observer text itself is unchanged.",
+   "S3 extras: any unexpected exception before the fence prints the record and refuses REFUSED, and the S3 source-sha binding is record-only (BINDING). The record and summary readers also catch RecursionError, so a hostile, deeply nested log line cannot crash router_role_main.",
+   "Q4: role_runs counts gain an explicit residue field (marker-free nonces). A closed literal is sampled only when every proper ancestor except the parent is root:root without group/other write and the parent is a measured directory; otherwise its row is UNSAMPLED (unmeasured).",
+   "router_role_inner_main needed '# noqa: PLR0915' (51 statements after one added line). Four control-reader calls carry '# noqa: SLF001'."
+  ],
+  "open_items": [
+   "The focused x86 leg on the 10 pre-gate-affected paths was not run. It must run from a dedicated detached worktree with run_with_receipt.py (lesson 73), then Recon/Root source review of 5036a7ce7 and the addendum.",
+   "No native run. Using the census on .3 needs a fresh source-bound packet on the new head. The added S2 ssh round trip is unqualified latency (Q2) and must not be inserted silently into current 8e96 reruns.",
+   "Any promotion of a field to enforcement needs Root's review of a native record and a separate reviewed change to _PRECONDITION_ENFORCED with hostile controls (Q5).",
+   "Not committed to HANDOFF and not pushed. The coordinator owns the HANDOFF notice, the parallel-law rule-4 notice for linux_gate.py, and publication.",
+   "The module's own _role_uid_preabsence (pathlib) can still surface a close failure as an OSError errno word. It still refuses before the fence as UNMEASURED:<uids field>; the reader is unchanged by design. This is recorded as a limit in the addendum.",
+   "S1 (ordinary router runs, Q3 target qualification for .4/.5) and the fd3 census (Q7) remain separately leased follow-ups."
+  ]
+ },
+ "review": {
+  "verdict": "BLOCKING",
+  "findings": [
+   {
+    "severity": "blocking",
+    "file": "scripts/linux_gate.py",
+    "claim": "R1 is not closed in S3: a close failure inside the extra _role_uid_preabsence call becomes an errno word on a field the case does not declare, and the fence then runs.",
+    "evidence": "_root_role_native_words (scripts/linux_gate.py:6907-6918) calls module._role_uid_preabsence twice in every case: {ROLE_UID} for uids_role and ADV12_UIDS for uids_adv12. Any OSError is stored as an errno word (6915-6916). Only declared native fields can refuse (7025-7031). ROLE_PRECONDITIONS (scripts/linux_si9_root_control.py:233-263) declares only uids_role for role and metadata, and only uids_adv12 for adv12. The reader reads /proc/<pid>/status with Path.read_bytes (control 1613-1625). In CPython 3.14 that is `with self.open(...) as f: return f.read()` (C:/Python314/Lib/pathlib/__init__.py:777-778), so a FileIO close failure (EIO) is raised as an OSError. Concrete case: sbox-installed-role, where the cross-case _role_uid_preabsence(ADV12_UIDS) hits an EIO on close. The result is uids_adv12='EIO', no refusal, verdict ADMITTED, then _RootRoleFence and run_installed_role run (linux_gate.py:7468-7476). The adv12 case has the same gap through the uids_role call. After the fence, run_installed_role calls only one of the two readers (control 1763-1766), so this second call exists only in S3 and nothing protects its close. The addendum's R1 limit says such a failure 'still refuses before the fence as UNMEASURED:<uids field> because that reader is mandatory'. That is false here, because this call is not mandatory for the case. No test covers it: the S3 R1 rows cover only census-program fds, and the _module() fake reader never fails on close. Fix: call only the reader of the declared uid field, as the post-fence path does, or treat any OSError from a native reader as a refusal before the fence."
+   },
+   {
+    "severity": "blocking",
+    "file": "scripts/linux_gate.py",
+    "claim": "R1 is not closed in the new S3 BINDING read: a close failure while reading the source becomes the recorded-only word BINDING, and the fence then runs.",
+    "evidence": "_root_role_precondition_census (scripts/linux_gate.py:7008-7016) reads both files with (ROOT / 'scripts/linux_gate.py').read_bytes() and (ROOT / 'scripts/linux_si9_root_control.py').read_bytes(), then maps every OSError to recorded.append('BINDING'). Because Path.read_bytes raises a close failure as an OSError (pathlib/__init__.py:777-778), an EIO on close is recorded as BINDING, which is not a refusal. The verdict stays ADMITTED, the function returns, and _RootRoleFence and module.run_installed_role follow (7470-7476). This is new code, not a byte-identical module reader, so the addendum's limit does not apply. It is a close failure folded into a record-only word that lets the fence run. R2 is right that a READ failure here is optional and record-only; the close outcome needs its own handling. Fix: read with os.open/os.read and an explicit os.close; a close failure becomes FD_RETIREMENT, a read failure stays BINDING. Add a control that injects a close fault and asserts that no fence or prefix is reached."
+   },
+   {
+    "severity": "non-blocking",
+    "file": "scripts/linux_gate.py",
+    "claim": "For a declared uid field, a reader close failure still refuses before the fence, but as UNMEASURED:<field>. The FD_RETIREMENT word and the original OSError are lost.",
+    "evidence": "linux_gate.py:6915-6916 stores errno.errorcode[...] as a word. The refusal at 7051 is `raise PreconditionRefusedError(tuple(refusals), where) from failure` with failure=None for native-word refusals, so no OSError ends up in the chain. Root's R1 asks to 'retain distinct error'. The addendum lists this as an accepted limit and the run does stop before effects, so this is a note."
+   },
+   {
+    "severity": "non-blocking",
+    "file": "scripts/linux_gate.py",
+    "claim": "Some descriptor closes stay invisible: CPython's listdir(fd), listdir(path) and scandir ignore a closedir() failure.",
+    "evidence": "In the census program, scan() calls os.listdir(base) at 6340 and the uid walk calls os.listdir('/proc') at 6491. In S3, _role_uid_preabsence uses Path('/proc').iterdir(). CPython's _posix_listdir dups the fd and calls closedir() without checking the result. No closed handler can fold these failures, but they are also never reported. This is inherent to the stdlib (Linux always releases the fd), and the base design was reviewed with it. Residual; worth one line in the record."
+   },
+   {
+    "severity": "non-blocking",
+    "file": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "claim": "Role and metadata runs can be hard-REFUSED in S3 by an unexpected exception from readers their own post-fence path never calls.",
+    "evidence": "_root_role_native_words always calls _adv12_production_words and _role_uid_preabsence(ADV12_UIDS), at linux_gate.py:6907-6921. Any unexpected exception reaches `except Exception` and becomes a hard REFUSED (7042-7044). The test encodes this for ROLE_CASE in the 'unexpected' row (test_linux_gate_precondition.py:1664). This conflicts with the addendum's 'Each refuses only a state the unchanged post-fence call of the same reader would fail later', although the same addendum also lists REFUSED for any unexpected exception. In practice the readers catch only OSError, so this is not reachable. Restricting S3 to the declared readers would fix this and the first blocking finding together."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/scaffold/test_linux_gate_retire.py",
+    "claim": "UNCHANGED pins match the committed functions. Only _router_role_run and router_role_inner_main differ from 8e96, and everything else in the lease is byte-identical.",
+    "evidence": "I recomputed the hashes the way the test does (ast.get_source_segment sha256 over git show 5036a7ce7:scripts/linux_gate.py): all 23 UNCHANGED entries match their pins, and 21 equal their 8e96 values. Comparing every top-level node of 8e96 and 5036: only _InstalledRoleControl, _router_role_run, router_role_inner_main and router_role_main changed, plus new PRECONDITION_* nodes and the ast/errno imports. These are unchanged: _router_run, router_main, target_command, target_answer_problems, check_target, _ROOT_ROLE_CLEAN/_RETIRE/_START/_MKRUN, _RootRoleFence, _RootRoleScope, RouterLock, validate_root_role_run, _root_role_module, root_role_findings and _retire_link. In linux_si9_root_control.py the only addition is ROLE_PRECONDITIONS; run_installed_role, the readers and the adv12 oracle are untouched. The S1 literals in the new test equal the base digests, and PRECONDITION_CENSUS_SHA256 recomputes to 9a3f02a5..., matching the addendum. The file hashes f55d5c99.../a1e7a464... match. The addendum's sha256 (743e7b87...) matches."
+   },
+   {
+    "severity": "note",
+    "file": "scripts/linux_gate.py",
+    "claim": "Verified correct: the S2 target literal, the packed declaration, the O_EXCL bounded record, S3 placement, the empty switch, R2 handling after effects, and closure of R1 inside the census program.",
+    "evidence": "S2 at 6834 sends the census only when host == 'root@172.31.0.3' and type(port) is int and port == 22; otherwise TARGET is a hard refusal before mkrun. The declaration is read by AST from `source`, which _role_pack_inputs builds from the pack bytes (7192, 7204). The record is written by _retire_write ('xb', O_EXCL) and capped at 8192 by dropping the census. _PRECONDITION_ENFORCED = frozenset() and nothing writes to it. S3 runs after RouterLock.acquire and before _RootRoleFence, with fence=None released by the unchanged finally. router_role_main adds only DATA keys (7988-7992); root_role_findings ignores the new result key; _precondition_summary, _comparison and _infra never raise. In the census program, close_owned removes the fd before os.close and raises CensusUnretired, which no (OSError, ValueError) handler catches; the final finally closes each remaining fd once and gives FD_RETIREMENT priority; the observer's NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED maps to retired. S2 merges stderr into the output (_router_process: stdout+stderr), so the FD_RETIREMENT word is seen. Only ABSENT comes from FileNotFoundError, and UNSAMPLED/errno words are never in a field's vocabulary."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "claim": "Only two new tests pass on base, and both are deliberate invariance guards. Every behaviour test needs the new code.",
+    "evidence": "test_unchanged_host_cleanup_sends_no_census routes only the probe and CLEAN through base symbols. test_control_module_top_level_is_definitions_only gives the same result on the base control. All R1, R2, S2 and S3 tests use new symbols (_PRECONDITION_CENSUS_PROGRAM, remote_precondition_census, _root_role_precondition_census) and would fail on 8e96. Missing controls: an S3 close fault in the BINDING read and in the cross-case _role_uid_preabsence (see the blocking findings). There is also no test that edits the working-tree control after packing to prove S2 reads the packed bytes; the code path does read the pack."
+   },
+   {
+    "severity": "note",
+    "file": "tests/unit/scaffold/test_linux_gate_retire.py",
+    "claim": "Two small consequences outside the lease code.",
+    "evidence": "(1) The UNCHANGED header comment at line 64 still says 'Source segments at d85690a4d ... none of these may change here', but two pins have now moved; a line was added explaining that. (2) Any change to linux_gate.py changes its file sha256, which the d856 RETIRE recovery binding includes (_RETIRE_SOURCE_BINDING contains linux_gate_sha256). A census recorded on 8e96 therefore cannot pair with a retire run on this head: it is refused safely, and both phases must run on one head if that disposition is still open."
+   }
+  ]
+ },
+ "disposition": "review BLOCKING (2: undeclared-field reader close failure and BINDING read close failure folded before the fence); fix in progress on the same branch"
+}

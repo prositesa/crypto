@@ -1,0 +1,47 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_default_paper_bootstrap.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "seconds": 0.49462360003963113
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_default_paper_bootstrap.py"
+    ],
+    "exit": 1,
+    "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\sys\\service\\paper_service.py:935:8\n    |\n934 |     declaration = binding_namespace.get(\"_PAPER_SERVICE_BRIDGE_ORIGINALS\")\n    -     if (\n    -         type(declaration) is not store_namespace.get(\"_PaperServiceProviderDeclaration\")\n    -         or tuple.__len__(declaration)\n    -         != len((\"tag\", \"namespace\", \"exported\", \"image\", \"definitions\", \"operations\", \"checker\"))\n935 +     if type(declaration) is not store_namespace.get(\n936 +         \"_PaperServiceProviderDeclaration\"\n937 +     ) or tuple.__len__(declaration) != len(\n938 +         (\"tag\", \"namespace\", \"exported\", \"image\", \"definitions\", \"operations\", \"checker\")\n939 |     ):\n    |\n\n1 file would be reformatted, 11 files already formatted\n",
+    "stderr": "",
+    "seconds": 0.049514199839904904
+  }
+]

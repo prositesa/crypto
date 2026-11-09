@@ -1,0 +1,66 @@
+{
+  "format": "recon.si9b-static-census-source-review.v1",
+  "status": "CURRENT_PINNED_STATIC_IMAGE_EVIDENCE_QUALIFIED_SOURCE_OPEN1_NONBLOCKING_TO_PREPARATION",
+  "reviewer": "Recon /root/recon_takeover (nonauthor)",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_image_census.py",
+    "sha256": "79935cc2d7e84e12946c14f572d1384c607ba67cc9da107a128f16591120b235",
+    "all883lines_read": true,
+    "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS.json",
+    "output_sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+    "peer_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS_REVIEW.json",
+    "peer_review_sha256": "9e6a5afe57ee1b63765ca514bb832426117bde688b7f31935d29b25e75b968e8"
+  },
+  "current_artifact_disposition": "No new discrepancy in the fixed 8e96/52a28134 artifact. Current23 static PASS facts are supported by exact output/pins, reused independent recomputation9e6a and this review's independent tar/index/manifest/config/package-layer digest checks. Not image/runtime/native/phase acceptance.",
+  "independent_current_checks": {
+    "tar_bytes": 168735744,
+    "tar_sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+    "index_manifest_digest": "1c1df600865d4244fbf0c7d9676a1a91700eb4b0942209ed9c4f511a9fb23964",
+    "config_digest": "c896324f7fe0aed5c19b22678f8f484ea75dc355a08174e61c463143e5a78a55",
+    "manifest_not_config_is_Docker_record_image_id": "Matched actual OCI index, not a mismatch",
+    "decoded_package_layer4_diff_id": "606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63",
+    "all5reader_hashes_equal_actual8e96Gitblobs": {
+      "deploy.router.release_manifest": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "scripts.container_checks": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+      "scripts.deploy.build_image_context": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+      "scripts.deploy.build_sbox_bootstrap": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "scripts.router_test_image": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+    },
+    "actual_context32file_hash_size_rows_equal": true,
+    "context_manifest_sha256": "63d572737d5896a52e9d50acc84901fc9c2b5de5f4fa222c613e158be5bd2bd9",
+    "new_canonical_copy_matches_old_peer_review": true
+  },
+  "source_finding": [
+    {
+      "id": "CENSUS-S1",
+      "priority": "SOURCE_CORRECTION_BEFORE_GENERAL_REUSE_NONBLOCKING_CURRENT_IMAGE_FACTS",
+      "path": "route-b/si9b_image_census.py",
+      "lines": [
+        100,
+        116
+      ],
+      "cause": "The local git helper returns CompletedProcess without checking returncode. HEAD/tree/ls-files/status/rev-parse consumers use stdout directly. In particular a failed git status with empty stdout is represented as clean status, and a failed ls-files can be represented as an empty inventory rather than an explicit infrastructure refusal. Other fields often force a rejection, but status failure itself is not a checked precondition. This conflicts with the project fail-fast/unreadable-is-not-empty rule.",
+      "current_limit": "No actual Git failure is asserted in the retained run. The current immutable image facts were independently recomputed; do not relabel the existing d67d census RED because of an unobserved counterfactual.",
+      "minimal_fix": "Make the read-only git helper check returncode before consuming stdout. Treat diff-index --quiet exit0 as equal, exit1 as dirty, >1 as infrastructure failure. Preserve the existing output/producer and record a linked successor if changed; no image rebuild or native replay follows from this helper fix.",
+      "control": "A bounded stdlib fake CompletedProcess for nonzero status/ls-files must not become an empty/clean field; successful exact current inputs remain unchanged. No live Git failure injection needed."
+    }
+  ],
+  "bookkeeping_conditions": [
+    "Preserve immutable build record5ea58fd7: the census pins it. Bind producer79935/outputd67/review9e6a plus the build record in a sidecar/index/HANDOFF rather than rewriting the original record merely to add its producer field.",
+    "Image-input reuse after harness-only source changes requires equality of the actual context file table excluding context-manifest itself; the current record contains context manifest digest but not a separately defined image-input digest. Record the algorithm/equality evidence in the sidecar, do not invent a historical supplied field.",
+    "Env checks intentionally mean no TRADER_* and unique names, not arbitrary-config allowlisting. ExposedPorts22 is present and outside the stated list. Current unlisted wheel files are the reported benign INSTALLER/REQUESTED/direct_url metadata, not a new general exemption."
+  ],
+  "scope_reused": [
+    "Peer9e6a own stdlib recomputation covers all31 blobs/diff_ids, merged whiteouts,33 baked paths, five wheel RECORDs, passwd/group and mode rows. This reviewer did not rerun that whole producer.",
+    "Original run1 index-rewrite UNQUALIFIED bytes retained; run2/index7992815d/source held evidence used.",
+    "No private-key file opened by reviewer, no image code executed or imported. Tar hash and known public source/config metadata only."
+  ],
+  "operations": {
+    "source_edits": 0,
+    "producer_runs": 0,
+    "project_imports": 0,
+    "native_runs": 0,
+    "Docker": 0,
+    "router_acts": 0
+  }
+}

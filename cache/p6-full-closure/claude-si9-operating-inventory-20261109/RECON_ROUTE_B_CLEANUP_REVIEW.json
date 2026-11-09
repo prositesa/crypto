@@ -1,0 +1,95 @@
+{
+  "format": "recon.si9b-cleanup-design-supplement.v1",
+  "status": "PREPARATION_MAY_CONTINUE_CLEANUP_CORRECTIONS_REQUIRED_BEFORE_USER_KIT",
+  "reviewer": "Recon /root/recon_takeover (nonauthor)",
+  "design": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_SI9_ROUTE_B_DESIGN_V2.json",
+    "sha256": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821",
+    "all_v2_sections_and_original_critique_read": true
+  },
+  "scope": "Only concrete 09/10 cleanup template omissions. Root has already published all15 answers in322d2e20b/ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json948ffcbc; this report does not repeat or replace them. No source/kit/router/native edits or execution.",
+  "findings": [
+    {
+      "id": "B2-CLEAN1",
+      "priority": "HIGH_BEFORE_DIRECTORY_REMOVAL",
+      "pointer": "/routeros_kit/files/10-files.rsc (U9 second file, only after 09 printed SI9B_OWN_CONFIG_REMOVED)",
+      "template_lines": [
+        2,
+        5,
+        6,
+        7,
+        8
+      ],
+      "json_lines": [
+        549,
+        554
+      ],
+      "cause": "10-files excludes only containers whose NAME starts trader-si9b-, then removes nvme1/test/si9b-{R8} by name. A differently named container can still reference the same root-dir or shared layer-dir (or a mount source inside it). Those references are never checked. The path string/R8 and absence of the four names do not prove the whole current directory tree is still this recorded cohort's property. Do not rely on RouterOS refusing a nonempty directory.",
+      "minimal_disposition": "Keep whole-directory removal explicitly HOLD/retain until a complete current reference census across ALL containers and mount sources plus the recorded creation/ownership identity authorizes that exact tree. Treat leading-slash equivalents component-wise; never a prefix regex cleanup. Recheck before effect. Retaining the directory is the safe current option and an explicit cleanup debt, not a reason to stop source/kit PREPARATION.",
+      "controls": [
+        "Foreign non-si9b container with root-dir equal/under the run tree: no directory remove.",
+        "Foreign layer-dir or mount source intersecting the run tree: refuse/retain.",
+        "Changed/replaced object at the recorded run-dir name: refuse/retain.",
+        "Exact authorized cohort only is eligible; absence of a container NAME alone is insufficient."
+      ]
+    },
+    {
+      "id": "B2-CLEAN2",
+      "priority": "MEDIUM_BEFORE_RENDERED_KIT_ACK",
+      "pointer": "/routeros_kit/files/09-rollback.rsc (U9, after Root's disposition; also the rollback at any point once evidence is saved)",
+      "template_lines": [
+        49
+      ],
+      "json_lines": [
+        542
+      ],
+      "cause": "The five env entries are selected by list+key and removed without comparing the expected value. A changed ROLE or TRADER_VAULT_KEY row is silently adopted as owned and deleted, contradicting the promised unknown-changed-entry retention.",
+      "minimal_disposition": "Use the finite known tuple list,key,expected-value for the five created rows and refuse/retain a changed value before removing it. Compare without logging the value; print only the fixed refusal/list/key. This does not add a new env authority or expose a key.",
+      "controls": [
+        "Change one ROLE value or one public placeholder/KAT value with list/key held: no remove, unknown preserved and no value printed.",
+        "Healthy exact five rows retain existing removal semantics."
+      ]
+    },
+    {
+      "id": "B2-CLEAN3",
+      "priority": "MEDIUM_BEFORE_RENDERED_KIT_ACK",
+      "pointer": "/routeros_kit/files/09-rollback.rsc (U9, after Root's disposition; also the rollback at any point once evidence is saved)",
+      "template_lines": [
+        7,
+        47
+      ],
+      "json_lines": [
+        536
+      ],
+      "cause": "All41 mount removal blocks check list+dst uniqueness and src, but none checks mode. For example si9b-sb /data/si-out is required ro; a later rw row with the same src/dst is removed as owned. The design calls this identity-checked cleanup but omits an explicitly meaningful created field.",
+      "minimal_disposition": "Compare the exact expected mode (rw/ro) as well as src/dst/list before removal; unknown mode or changed mode is retained/refused. Keep source path normalization restricted to the already measured leading slash form.",
+      "controls": [
+        "Flip only mode ro->rw or rw->ro: no remove.",
+        "Exact created41 src/dst/list/mode rows preserve existing healthy behavior."
+      ]
+    }
+  ],
+  "implementation_conditions": [
+    "Native si9b-retire must join its current classified entries to the SAME recorded prepare/accepted transition ownership identities before deletion; a freshly shape-compatible tree must not become a new ownership baseline. Reuse the existing owned-record pattern, not a readiness boolean.",
+    "Directory identities change as this retirement itself unlinks children: validate/rebase only against actual owned causal mutations; do not compare a parent's stale ID9 after deleting its own children and report a false healthy cleanup. ID5/remaining-entry checks and explicit tracked updates may implement the same requirement.",
+    "Reopen/retain the exclusive .3 window through U9 and native retirement, or obtain a fresh original ownership/reference census at that boundary; the text currently closes its main window after O6.",
+    "Render all macros/VERIFY tokens away, and Root reviews the exact rendered kit. Preparation permission is not permission for user/router acts or full acceptance."
+  ],
+  "image_evidence_reused": {
+    "build_record_sha256": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720",
+    "actual_tar_sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+    "actual_tar_bytes": 168735744,
+    "independent_tar_index_manifest_config_package_diff_checked": true,
+    "package_diff_id": "606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63",
+    "new_census_sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+    "new_census_producer_sha256": "79935cc2d7e84e12946c14f572d1384c607ba67cc9da107a128f16591120b235",
+    "new_census_rows": "23PASS/0FAIL/0UNMEASURED STATIC only",
+    "peer_review_sha256": "9e6a5afe57ee1b63765ca514bb832426117bde688b7f31935d29b25e75b968e8",
+    "location_note": "Canonical producer/output now exist with matching SHA; old peer location note resolved by actual byte checks."
+  },
+  "not_acceptance": [
+    "No RouterOS command executed, no transport/kit release.",
+    "Source harness/step4 genuine bound serve, exact rendered kit/U0 and actual RouteB native controls remain prerequisites.",
+    "RouteA8e96 success reused, not repeated; build/static census do not close RouteB/full5/6."
+  ]
+}

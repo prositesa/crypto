@@ -1,0 +1,71 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-precond-a1a9",
+ "label": "PRE-precond-a1a9-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-precond-a1a9-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T22:30:41Z",
+  "head": "a1a9f7147923b2edf994c7de3966ff7345110eb7",
+  "tree": "24c6fc73a901e4160f71daa2661ebafa0b491c08",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "441eb8fe2c8028ca19abc95e3ee8956d378a806df49f91481b8819b7427f13f7"
+ },
+ "after": {
+  "utc": "2026-11-09T22:39:02Z",
+  "head": "a1a9f7147923b2edf994c7de3966ff7345110eb7",
+  "tree": "24c6fc73a901e4160f71daa2661ebafa0b491c08",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "441eb8fe2c8028ca19abc95e3ee8956d378a806df49f91481b8819b7427f13f7"
+ },
+ "scope": {
+  "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_binding_reads_each_source_through_one_owned_descriptor",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]",
+  "RED PRE-precond-a1a9-B: pytest-B: 52 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

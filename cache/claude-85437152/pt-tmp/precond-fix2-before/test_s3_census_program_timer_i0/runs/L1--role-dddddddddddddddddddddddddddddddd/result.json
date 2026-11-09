@@ -1,0 +1,77 @@
+{
+ "machine": "aarch64",
+ "root_control": {
+  "kwargs": {}
+ },
+ "root_control_source": {
+  "linux_gate.py": "03b8f08ec5ca07e51b351854c463c099f06bbd78489501170be6b78d2fd85187",
+  "linux_si9_root_control.py": "a1e7a464651463970a17fca1b750cc56b099b768f6a1f9704a987c96c4851edb"
+ },
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "files": 2
+  },
+  "root-control": {
+   "exit": 0
+  },
+  "snapshot-after": {
+   "exit": 0,
+   "files": 2
+  }
+ },
+ "router": {
+  "run": "L1--role-dddddddddddddddddddddddddddddddd",
+  "stale_lock": false
+ },
+ "precondition_census": {
+  "format": "linux-gate.precondition-record.v1",
+  "site": "control-before-fence",
+  "purpose": "control",
+  "mode": "RECORD_ONLY",
+  "enforced": [],
+  "run": "L1--role-dddddddddddddddddddddddddddddddd",
+  "case": "sbox-installed-role",
+  "program_sha256": "9a3f02a58549170ca09efbc31aa434b984d52d4dca9f57df60456716a3b632ed",
+  "linux_gate_sha256": "03b8f08ec5ca07e51b351854c463c099f06bbd78489501170be6b78d2fd85187",
+  "control_sha256": "a1e7a464651463970a17fca1b750cc56b099b768f6a1f9704a987c96c4851edb",
+  "declaration_sha256": "82434ad6ca6bda27bcbbb1db8920b4d09205a000cc8a970462eb6af0d1e62eb8",
+  "declared": {
+   "caps_drop": [
+    "PRESENT"
+   ],
+   "caps_required": [
+    "PRESENT"
+   ],
+   "container": [
+    "TRADER_TEST"
+   ],
+   "credentials": [
+    "ROOT"
+   ],
+   "prefix_parents": [
+    "ROOT_SAFE"
+   ],
+   "prefixes": [
+    "ABSENT"
+   ],
+   "uids_role": [
+    "ABSENT"
+   ]
+  },
+  "native": {
+   "adv12_production": "UNSAMPLED",
+   "prefix_parents": "ROOT_SAFE",
+   "uids_adv12": "UNSAMPLED",
+   "uids_role": "ABSENT"
+  },
+  "census_sha256": null,
+  "census": null,
+  "refusals": [],
+  "recorded_refusals": [
+   "TIMER"
+  ],
+  "verdict": "ADMITTED"
+ }
+}

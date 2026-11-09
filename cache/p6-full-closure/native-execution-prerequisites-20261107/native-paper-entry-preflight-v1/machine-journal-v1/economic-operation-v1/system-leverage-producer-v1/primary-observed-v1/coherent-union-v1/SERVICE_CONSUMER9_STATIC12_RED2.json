@@ -1,0 +1,71 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_default_paper_bootstrap.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "seconds": 0.04521979996934533
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_default_paper_bootstrap.py"
+    ],
+    "exit": 0,
+    "stdout": "12 files already formatted\n",
+    "stderr": "",
+    "seconds": 0.03656290005892515
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--config-file",
+      "pyproject.toml",
+      "--follow-imports=silent",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "src/trader/marketdata/session.py",
+      "src/trader/marketdata/universe.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_default_paper_bootstrap.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\sys\\service\\paper_service.py:937: error: Argument 1 to \"__len__\" of \"tuple\" has incompatible type \"Any | None\"; expected \"tuple[Any, ...]\"  [arg-type]\nsrc\\trader\\sys\\service\\paper_service.py:941: error: Invalid index type \"Any | None\" for \"type[tuple[_T_co, ...]]\"; expected type \"tuple[Any, ...]\"  [index]\nsrc\\trader\\sys\\service\\paper_service.py:944: error: Invalid index type \"Any | None\" for \"type[tuple[_T_co, ...]]\"; expected type \"tuple[Any, ...]\"  [index]\nFound 3 errors in 1 file (checked 12 source files)\n",
+    "stderr": "",
+    "seconds": 1.8872513000387698
+  }
+]

@@ -18,11 +18,14 @@ from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
+    _JOURNAL_ISSUER_CHECK,
+    _JOURNAL_ISSUER_CLASS,
     _NATIVE_PAPER_JOURNAL_CLASS,
     _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_READ_ORIGINALS,
     _complete_native_paper_journal_issuer,
     _issue_native_paper_journal,
+    _journal_issuer_definition,
     _journal_repository_definition,
     native_paper_journal_input_type,
 )
@@ -241,9 +244,21 @@ class NativePaperOrderRecords:
         return record.scope == owner.state.scope
 
     def load_keys(self) -> tuple[DispatchKey, ...]:
+        _journal_issuer_definition()
+        if type(_NATIVE_PAPER_JOURNAL_ISSUER) is not _JOURNAL_ISSUER_CLASS or (
+            _JOURNAL_ISSUER_CHECK is not vars(_JOURNAL_ISSUER_CLASS).get("check")
+        ):
+            raise InvalidCommit("PAPER_JOURNAL_CANONICAL_SNAPSHOT_ISSUER_REQUIRED")
+        _JOURNAL_ISSUER_CHECK(_NATIVE_PAPER_JOURNAL_ISSUER)
         return tuple(key for key, _body in _snapshot(self).dispatches)
 
     def record(self, key: DispatchKey) -> DispatchRecord | None:
+        _journal_issuer_definition()
+        if type(_NATIVE_PAPER_JOURNAL_ISSUER) is not _JOURNAL_ISSUER_CLASS or (
+            _JOURNAL_ISSUER_CHECK is not vars(_JOURNAL_ISSUER_CLASS).get("check")
+        ):
+            raise InvalidCommit("PAPER_JOURNAL_CANONICAL_SNAPSHOT_ISSUER_REQUIRED")
+        _JOURNAL_ISSUER_CHECK(_NATIVE_PAPER_JOURNAL_ISSUER)
         if type(key) is not DispatchKey:
             raise InvalidCommit("PAPER_RECORDS_EXACT_KEY_REQUIRED")
         for original, body in _snapshot(self).dispatches:
@@ -252,6 +267,12 @@ class NativePaperOrderRecords:
         return None
 
     def order(self, key: DispatchKey) -> OrderRecord | None:
+        _journal_issuer_definition()
+        if type(_NATIVE_PAPER_JOURNAL_ISSUER) is not _JOURNAL_ISSUER_CLASS or (
+            _JOURNAL_ISSUER_CHECK is not vars(_JOURNAL_ISSUER_CLASS).get("check")
+        ):
+            raise InvalidCommit("PAPER_JOURNAL_CANONICAL_SNAPSHOT_ISSUER_REQUIRED")
+        _JOURNAL_ISSUER_CHECK(_NATIVE_PAPER_JOURNAL_ISSUER)
         if type(key) is not DispatchKey:
             raise InvalidCommit("PAPER_RECORDS_EXACT_KEY_REQUIRED")
         for original, body in _snapshot(self).orders:
@@ -260,6 +281,12 @@ class NativePaperOrderRecords:
         return None
 
     def dispatch_state(self, key: DispatchKey) -> str | None:
+        _journal_issuer_definition()
+        if type(_NATIVE_PAPER_JOURNAL_ISSUER) is not _JOURNAL_ISSUER_CLASS or (
+            _JOURNAL_ISSUER_CHECK is not vars(_JOURNAL_ISSUER_CLASS).get("check")
+        ):
+            raise InvalidCommit("PAPER_JOURNAL_CANONICAL_SNAPSHOT_ISSUER_REQUIRED")
+        _JOURNAL_ISSUER_CHECK(_NATIVE_PAPER_JOURNAL_ISSUER)
         if type(key) is not DispatchKey:
             raise InvalidCommit("PAPER_RECORDS_EXACT_KEY_REQUIRED")
         return dict(_snapshot(self).dispatch_states).get(key)

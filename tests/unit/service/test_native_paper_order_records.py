@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import sys
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -778,7 +778,7 @@ class _ActualUncertainty:
         return estimate.uncertainty_ns if estimate.usable_for_signing else None
 
 
-def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(
+def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep real FULL, observer loss, installed witness and once-only recovery together.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -808,6 +808,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
+            _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
             assert not active.case.owner._works
             repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
             assert repeated.status is ExecStatus.DUPLICATE
@@ -1004,3 +1005,46 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
             assert await _actual_paper_risk_events(active) == events
 
     asyncio.run(scenario())
+
+
+def _assert_installed_checkpoint_origin(
+    chain: _ControlledManualChain,
+    checkpoint: native_module.NativePaperMachineSnapshot,
+    key: DispatchKey,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    order = chain.records.order(key)
+    assert order is not None
+    assert order.state is OrderState.SENT
+    # Actual SENT already exists. These detached/corrupted DATA values
+    # must never hide its inventory merely because TX2 kept risk_digest.
+    root = chain.active.case.owner._capture_root()
+    for detached in (
+        replace(checkpoint),
+        replace(checkpoint, dispatches=(), orders=(), dispatch_states=()),
+    ):
+        assert detached is not checkpoint
+        assert detached.risk_digest == checkpoint.risk_digest
+        with monkeypatch.context() as patch:
+            patch.setattr(chain.active.case.owner, "_machine_snapshot", detached)
+            with pytest.raises(InvalidCommit):
+                chain.active.case.owner.machine_snapshot()
+            with pytest.raises(InvalidCommit):
+                chain.records.load_keys()
+        assert chain.active.case.owner.machine_snapshot() is checkpoint
+        assert chain.records.dispatch_state(key) == "SENT"
+        assert chain.records.order(key) == order
+        assert chain.active.case.owner._capture_root() is root
+    original_dispatches = checkpoint.dispatches
+    try:
+        object.__setattr__(checkpoint, "dispatches", ())
+        with pytest.raises(InvalidCommit):
+            chain.active.case.owner.machine_snapshot()
+        with pytest.raises(InvalidCommit):
+            chain.records.load_keys()
+    finally:
+        object.__setattr__(checkpoint, "dispatches", original_dispatches)
+    assert chain.active.case.owner.machine_snapshot() is checkpoint
+    assert chain.records.dispatch_state(key) == "SENT"
+    assert chain.records.order(key) == order
+    assert chain.active.case.owner._capture_root() is root

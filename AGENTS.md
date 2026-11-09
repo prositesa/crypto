@@ -288,6 +288,13 @@ they stay where Claude Code keeps them and on claude.ai.
     with no arm64 code run), root-dir `nvme1/test/root2`, layers `nvme1/test/layers2`, mounts
     nvme1/test/{home,data,sshkeys}, memory-max 6 GiB, start-on-boot=no; holds only `/data/test-runs` and
     `/data/test-venv`. Use it as the bullet "Testing on the router" above says.
+  - `trader-test2` (172.31.0.4) and `trader-test3` (172.31.0.5), created by the user 2026-11-09 from the same TEST-ONLY image file
+    `nvme1/trader-test-0.1.3-arm64.tar`: root-dir `/nvme1/test2|3/root`, layer-dir `/nvme1/test2|3/layers`, mounts
+    `/nvme1/test2|3/{home,data,sshkeys}`, envlists test2|test3 (AUTHORIZED_KEY copied from list test, HOSTNAME
+    trader-test2|3), memory-high 3584M, memory-max 4G, start-on-boot=no; the forward rule 'VPS: SSH from the laptop
+    only' now accepts 192.168.0.100 -> 172.31.0.2-172.31.0.5 tcp/22. Not usable until scripts/linux_gate.py has the
+    closed target selector (test/test2/test3); at most 2 simultaneous native jobs until a measured parallel probe
+    (Root, 2026-11-09). Exact commands: .cache/claude-85437152/router-test-containers/KIT-EXECUTED.md.
 
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
   Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.

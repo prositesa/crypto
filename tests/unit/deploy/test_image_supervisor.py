@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import select
 import signal
 import subprocess
@@ -931,16 +932,30 @@ def test_serve_workshop_order_is_mount_census_identity_then_idle(
     assert "READY" not in err
 
 
+_RT_SIGTIMEDWAIT = {"x86_64": 128, "aarch64": 137}  # the 64-bit syscall numbers
+
+
 def test_workshop_idle_returns_0_on_term_without_any_child() -> None:
-    """A real TERM to a real idle process: TERM, INT and HUP are blocked, then waited for."""
+    """A real TERM to a real idle process: TERM, INT and HUP are blocked, then waited for.
+
+    While a thread sleeps in rt_sigtimedwait the kernel removes the awaited signals from the
+    mask /proc reports as SigBlk (measured: SigBlk 0 with wchan do_sigtimedwait), so the wait
+    is recognised by its syscall number and the block by the mask the child reads back after
+    the wait returned.
+    """
+    number = _RT_SIGTIMEDWAIT.get(platform.machine())
+    if number is None:
+        pytest.fail(f"no rt_sigtimedwait number for {platform.machine()}")
     root = Path(__file__).resolve().parents[3]
     code = (
-        "import os, sys\n"
+        "import os, signal, sys\n"
         f"sys.path[:0] = [{str(root / 'src')!r}, {str(root)!r}]\n"
         "from deploy.router import supervisor_image as image\n"
         "sys.stdout.write('ready\\n')\n"
         "sys.stdout.flush()\n"
         "result = image._workshop_idle()\n"
+        "mask = sorted(int(s) for s in signal.pthread_sigmask(signal.SIG_BLOCK, ()))\n"
+        "sys.stdout.write('mask %r\\n' % (mask,))\n"
         "try:\n"
         "    os.waitpid(-1, os.WNOHANG)\n"
         "except ChildProcessError:\n"
@@ -950,26 +965,28 @@ def test_workshop_idle_returns_0_on_term_without_any_child() -> None:
     child = subprocess.Popen(
         [sys.executable, "-I", "-B", "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
-    wanted = sum(1 << (number - 1) for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP))
     try:
         assert child.stdout is not None
         assert child.stdout.readline() == b"ready\n"
-        status = Path(f"/proc/{child.pid}/status")
+        syscall = Path(f"/proc/{child.pid}/syscall")
         for _attempt in range(1000):
-            masks = [line for line in status.read_text("ascii").splitlines() if "SigBlk:" in line]
-            if int(masks[0].split()[1], 16) & wanted == wanted:
+            if syscall.read_text(encoding="utf-8").split()[0] == str(number):
                 break
             select.select([], [], [], 0.01)
         else:
-            pytest.fail("the idle never blocked TERM, INT and HUP")
+            pytest.fail("the idle never waited in rt_sigtimedwait")
         child.send_signal(signal.SIGTERM)
         out, err = child.communicate(timeout=10)
     finally:
         if child.poll() is None:
             child.kill()
             child.wait()
+        for stream in (child.stdout, child.stderr):
+            if stream is not None:
+                stream.close()  # never leave a pipe for a later test's garbage collection
+    blocked = sorted(int(s) for s in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM))
     assert child.returncode == 0
-    assert out == b"no-child\n"
+    assert out == f"mask {blocked!r}\nno-child\n".encode()
     assert err == b""
 
 

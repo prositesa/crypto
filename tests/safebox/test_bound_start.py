@@ -207,6 +207,7 @@ def test_a_binding_of_another_genesis_is_refused(world: World) -> None:
 def test_held_records_of_another_intent_are_refused(world: World, tmp_path: Path) -> None:
     initialized(world)
     other_root = tmp_path / "other"
+    other_root.mkdir(mode=0o700)  # record() makes only the leaf directories
     paths, fds = held_records(other_root, OTHER)
     try:
         with pytest.raises(StateBindingError, match=r"^state binding genesis refused$"):

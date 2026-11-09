@@ -362,7 +362,13 @@ def test_a_leftover_staging_directory_holds_and_is_preserved(world: World) -> No
     (staging / "sbgk.key").write_bytes(b"\x01" * 32)
     kernel = Kernel()
     held(kernel, keyowner.HELD_LEFTOVER)
-    assert kernel.spawned == []
+    assert kernel.forks == []  # no process ran
+    # Only the start's declarations (review S1 A1): the absent trust directory is this start's
+    # first effect, so both probes are declared before it and the staging HOLD comes after.
+    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
+        ("sbgk", "keygen"),
+        ("sbgk", "derive"),
+    ]
     assert (staging / "sbgk.key").read_bytes() == b"\x01" * 32  # preserved for recovery
 
 

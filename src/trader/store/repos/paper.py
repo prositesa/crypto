@@ -78,6 +78,7 @@ from trader.risk.native_paper import (
     encode_native_paper_genesis,
     native_paper_machine_snapshot_type,
     native_paper_system_calculation_type,
+    native_paper_system_commit_type,
     prepare_native_paper_decision,
     prepare_native_paper_entry,
     prepare_native_paper_expiry,
@@ -572,6 +573,7 @@ class PaperRepository:
         self._chains: dict[str, _Chain] = {}
         self._after = 0
         self._financial_cut: PaperFinancialCut | None = None
+        self._financial_saved: PaperSaved | None = None
         self._unpublished: dict[int, PaperSaved] = {}
         self._known: dict[str, _Known] = {}
         self._risk: PaperRiskRepository | None = None
@@ -800,6 +802,9 @@ class PaperRepository:
             return
         if type(receipt) is NativePaperSystemCommitReceipt:
             _system_receipt_originals()
+            if type(work) is not NativePaperWork:
+                raise RepositoryError("PAPER_NATIVE_SYSTEM_ACTUAL_FULL_RECEIPT_REQUIRED")
+            native_paper_system_commit_type().check(receipt, work)
             if (
                 type(self) is not PaperRepository
                 or type(work) is not NativePaperWork
@@ -943,7 +948,9 @@ class PaperRepository:
             or "_verify_native_system_return" in object.__getattribute__(self, "__dict__")
         ):
             raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED")
-        if type(result) is native_paper_system_calculation_type() and result.applied:
+        if native_paper_system_calculation_type() is not PaperSystemCalculation:
+            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CALCULATION_REQUIRED")
+        if type(result) is PaperSystemCalculation and result.applied:
             system_receipt = self._native_commits.get(work)
             if (
                 type(system_receipt) is not NativePaperSystemCommitReceipt
@@ -1306,14 +1313,33 @@ class PaperRepository:
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_FINANCIAL_PREDECESSOR_CHANGED")
             calculated = prepare_native_paper_system(captured, machine, parent=digest)
+            if (
+                type(calculated) is not native_paper_system_calculation_type()
+                or calculated.before is not captured.root
+                or calculated.after is not None
+                or calculated.step is not None
+                or calculated.record is not captured.record
+                or calculated.phase is not captured.phase
+                or calculated.evidence is not captured.evidence
+            ):
+                raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED")
             if not calculated.applied:
                 if self._fingerprint(writer) != before:
                     raise RepositoryConflictError("PAPER_SYSTEM_NO_EFFECT_CAPTURE_CHANGED")
                 work._publication, work._cut = current, cut  # noqa: SLF001 -- Actual original same-Writer no-effect observation.
                 return calculated
-            if captured.phase is NativePaperSystemPhase.SETTING_OUTCOME:
-                raise RepositoryConflictError("PAPER_SYSTEM_OUTCOME_GRAMMAR_NOT_INSTALLED")
-            value = _native_system_journal_value(current, cut, captured.record, captured.evidence)
+            value = _native_system_journal_value(
+                current, cut, captured.record, captured.evidence, origin_json=calculated.origin_json
+            )
+            origin = (
+                loads_strict(calculated.origin_json) if calculated.origin_json is not None else None
+            )
+            if (
+                not isinstance(origin, dict)
+                or origin.get("phase") != calculated.phase.value
+                or origin.get("outcome_json") != calculated.outcome_json
+            ):
+                raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -1327,7 +1353,9 @@ class PaperRepository:
                     raise RepositoryConflictError("PAPER_SYSTEM_CAPTURE_CHANGED_BEFORE_EFFECT")
                 if journal.append_records_pending(writer, value):
                     raise RepositoryConflictError("PAPER_SYSTEM_CANNOT_APPEND_RISK_RECORD")
-                publication_id = journal.publish_pending(writer, value, cut)
+                publication_id = journal.publish_pending(
+                    writer, value, cut, economic_saved=self._financial_saved
+                )
                 machine_after = journal.preview_machine(value)
                 checkpoint = native_paper_machine_snapshot_type()(
                     publication_id,
@@ -1744,6 +1772,7 @@ class PaperRepository:
         self._chains = {}
         self._after = 0
         self._financial_cut = None
+        self._financial_saved = None
         self._unpublished = {}
         self._known = {}
         self._risk_publication = None
@@ -1803,7 +1832,11 @@ class PaperRepository:
                     if self._risk is None or self._financial_cut is None:
                         raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
                     self._risk_publication = self._risk.verify(
-                        writer, event, self._financial_cut, self._risk_publication
+                        writer,
+                        event,
+                        self._financial_cut,
+                        self._risk_publication,
+                        economic_saved=self._financial_saved,
                     )
                 elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
                     self._configuration_event(writer, event)
@@ -1928,10 +1961,12 @@ class PaperRepository:
         known = self._known.pop(event.event_id, None)
         if known is not None and known.cut is not None and known.text == canonical_json(payload):
             self._financial_cut = known.cut
+            self._financial_saved = saved
             return
         self._financial_cut = self.financial.verify(
             writer, payload, saved, self._financial_cut, event.audit_sequence
         )
+        self._financial_saved = saved
 
     def _replay_mirrors(self, chain: _Chain, transition: PaperTransition) -> None:
         """Native row revisions, advanced only for the facts this transition changed."""

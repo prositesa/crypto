@@ -8,9 +8,10 @@ sources; a Binance public hub never stands in for another venue or active accoun
 from __future__ import annotations
 
 import asyncio
+import sys
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from types import FunctionType
+from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
@@ -197,6 +198,13 @@ def _paper_service_role(role: object) -> FunctionType:
 
 def _paper_service_operations() -> paper_service.NativePaperServiceOperations:
     """Authenticate the existing issued declaration BEFORE any bridge callback."""
+    if (
+        type(paper_clock_binding) is not ModuleType
+        or type(store_runtime) is not ModuleType
+        or sys.modules.get("trader.admin.ctl.paper_clock_binding") is not paper_clock_binding
+        or sys.modules.get("trader.store.runtime") is not store_runtime
+    ):
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
     declaration = paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS  # noqa: SLF001 -- Defining-issued fourth fixed Store capsule, no current-consumer snapshot.
     kind = store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
     if type(declaration) is not kind or tuple.__len__(declaration) != len(

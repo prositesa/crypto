@@ -961,6 +961,91 @@ def _service_bridge_operation(selected: str) -> Callable[..., object]:
     return lambda: operation(declaration)
 
 
+def _service_read_origin(operation: str) -> tuple[object, ...]:
+    import sys  # noqa: PLC0415 -- Fixed own-package defining origin only.
+    from types import FunctionType, ModuleType  # noqa: PLC0415 -- Builtin types before module fields.
+    from typing import cast  # noqa: PLC0415 -- Typed fixed metadata after original guards.
+
+    from trader import marketdata as parent  # noqa: PLC0415 -- Same-package lower origin; no Core backedge.
+
+    if type(parent) is not ModuleType or sys.modules.get("trader.marketdata") is not parent:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    home = vars(parent)
+    rows = home.get("_NATIVE_PAPER_READ_ORIGIN_OPERATIONS")
+    definitions = home.get("_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS")
+    if type(rows) is not tuple or type(definitions) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    expected = {
+        "_declare_native_paper_universe_read_origin",
+        "_declare_native_paper_hub_read_origin",
+        "_require_native_paper_universe_read_origin",
+        "_require_native_paper_hub_read_origin",
+    }
+    operations: dict[str, FunctionType] = {}
+    helpers = set()
+    absent = object()
+    for table, exported in ((rows, True), (definitions, False)):
+        for row in table:
+            if (
+                type(row) is not tuple
+                or len(row) != len(("name", "role"))
+                or type(row[0]) is not str
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            name, role = row
+            if type(role) is not tuple or len(role) != len(
+                (
+                    "function",
+                    "code",
+                    "namespace",
+                    "cells",
+                    "values",
+                    "defaults",
+                    "kwdefaults",
+                    "kwitems",
+                )
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            fn, code, namespace, cells, values, defaults, kwdefaults, kwitems = role
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or namespace is not home
+                or fn.__closure__ is not cells
+                or type(values) is not tuple
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or type(kwitems) is not tuple
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+                or home.get(name) is not fn
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            if exported:
+                if name in operations:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                operations[name] = cast("FunctionType", fn)
+            else:
+                if name in helpers:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                helpers.add(name)
+    if operations.keys() != expected or helpers != {
+        "_paper_read_function_role",
+        "_paper_read_check_role",
+        "_paper_read_parent_current",
+        "_paper_read_declare",
+        "_paper_read_require",
+    }:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return cast("tuple[object, ...]", operations[operation]())
+
+
 def _complete_service_hub_reads() -> Callable[[MarketHub], NativePaperHubReads]:
     import sys  # noqa: PLC0415 -- Actual defining module identity at this Service completion.
     from types import ModuleType  # noqa: PLC0415
@@ -969,13 +1054,10 @@ def _complete_service_hub_reads() -> Callable[[MarketHub], NativePaperHubReads]:
 
     if type(session) is not ModuleType:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
+    origin = _service_read_origin("_require_native_paper_hub_read_origin")
     namespace = vars(session)
-    original = namespace.get("_require_native_paper_hub_reads")
-    completion = namespace.get("_NATIVE_PAPER_HUB_READ_COMPLETION")
-    holder = namespace.get("NativePaperHubReads")
-    if type(original) is not FunctionType or type(holder) is not type:
-        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
-    defining: FunctionType = original
+    completion, holder = origin[6], origin[7]
+    defining = cast("FunctionType", cast("tuple[object, ...]", origin[8])[0])
     role = (
         defining,
         defining.__code__,
@@ -984,7 +1066,18 @@ def _complete_service_hub_reads() -> Callable[[MarketHub], NativePaperHubReads]:
         tuple(cell.cell_contents for cell in defining.__closure__ or ()),
     )
 
+    origin_role = (
+        _service_read_origin,
+        _service_read_origin.__code__,
+        _service_read_origin.__globals__,
+        _service_read_origin.__closure__,
+        tuple(c.cell_contents for c in _service_read_origin.__closure__ or ()),
+    )
+
     def reads(hub: MarketHub) -> NativePaperHubReads:
+        _check_function_role(origin_role)
+        if _service_read_origin("_require_native_paper_hub_read_origin") is not origin:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
         if (
             sys.modules.get("trader.marketdata.session") is not session
             or namespace.get("_require_native_paper_hub_reads") is not defining
@@ -1056,6 +1149,7 @@ def _complete_native_paper_service() -> tuple[
         ("_construct_original_parts", _construct_original_parts),
         ("_service_bridge_operation", _service_bridge_operation),
         ("_service_hub_reads", _service_hub_reads),
+        ("_service_read_origin", _service_read_origin),
     )
     functions = (
         *(cast("FunctionType", fn) for fn in methods),

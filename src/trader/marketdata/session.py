@@ -1426,13 +1426,104 @@ def _native_paper_hub_operation_owner(
     return values.get("_sink")
 
 
+def _paper_hub_origin(operation: str) -> tuple[object, ...]:
+    import sys  # noqa: PLC0415 -- Fixed own-package defining origin only.
+    from types import FunctionType, ModuleType  # noqa: PLC0415 -- Builtin types before module fields.
+    from typing import cast  # noqa: PLC0415 -- Typed fixed metadata after original guards.
+
+    from trader import marketdata as parent  # noqa: PLC0415 -- Same-package lower origin; no Core backedge.
+
+    if type(parent) is not ModuleType or sys.modules.get("trader.marketdata") is not parent:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    home = vars(parent)
+    rows = home.get("_NATIVE_PAPER_READ_ORIGIN_OPERATIONS")
+    definitions = home.get("_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS")
+    if type(rows) is not tuple or type(definitions) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    expected = {
+        "_declare_native_paper_universe_read_origin",
+        "_declare_native_paper_hub_read_origin",
+        "_require_native_paper_universe_read_origin",
+        "_require_native_paper_hub_read_origin",
+    }
+    operations: dict[str, FunctionType] = {}
+    helpers = set()
+    absent = object()
+    for table, exported in ((rows, True), (definitions, False)):
+        for row in table:
+            if (
+                type(row) is not tuple
+                or len(row) != len(("name", "role"))
+                or type(row[0]) is not str
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            name, role = row
+            if type(role) is not tuple or len(role) != len(
+                (
+                    "function",
+                    "code",
+                    "namespace",
+                    "cells",
+                    "values",
+                    "defaults",
+                    "kwdefaults",
+                    "kwitems",
+                )
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            fn, code, namespace, cells, values, defaults, kwdefaults, kwitems = role
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or namespace is not home
+                or fn.__closure__ is not cells
+                or type(values) is not tuple
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or type(kwitems) is not tuple
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+                or home.get(name) is not fn
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            if exported:
+                if name in operations:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                operations[name] = cast("FunctionType", fn)
+            else:
+                if name in helpers:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                helpers.add(name)
+    if operations.keys() != expected or helpers != {
+        "_paper_read_function_role",
+        "_paper_read_check_role",
+        "_paper_read_parent_current",
+        "_paper_read_declare",
+        "_paper_read_require",
+    }:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return cast("tuple[object, ...]", operations[operation]())
+
+
+def _paper_hub_universe_originals() -> tuple[tuple[object, ...], object, Any, Any]:
+    origin = _paper_hub_origin("_require_native_paper_universe_read_origin")
+    role = origin[8]
+    if type(role) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return origin, origin[6], role[0], origin[2]
+
+
 def _complete_native_paper_hub_reads() -> tuple[
     object, Callable[[object, MarketHub], NativePaperHubReads]
 ]:
     from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF completion only.
     from typing import cast  # noqa: PLC0415 -- Typed finite originals after defining identity checks.
-
-    from trader.marketdata import universe as original_universe  # noqa: PLC0415 -- The original declaring sibling, no resolver or consumer snapshot.
 
     namespace = globals()
     kind, holder, completion_kind = MarketHub, NativePaperHubReads, _NativePaperHubReadCompletion
@@ -1449,10 +1540,8 @@ def _complete_native_paper_hub_reads() -> tuple[
     ):
         raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
     listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
-    universe_completion, universe_require, universe_namespace = (
-        original_universe._NATIVE_PAPER_UNIVERSE_READ_COMPLETION,  # noqa: SLF001
-        original_universe._require_native_paper_universe_reads,  # noqa: SLF001
-        vars(original_universe),
+    universe_origin, universe_completion, universe_require, universe_namespace = (
+        _paper_hub_universe_originals()
     )
     binder = _bind_native_paper_hub_reads
     operation_owner = _native_paper_hub_operation_owner
@@ -1462,6 +1551,8 @@ def _complete_native_paper_hub_reads() -> tuple[
         universe_require,
         binder,
         operation_owner,
+        _paper_hub_origin,
+        _paper_hub_universe_originals,
         *(fn for fn in vars(holder).values() if type(fn) is FunctionType),
     )
     roles = tuple(
@@ -1486,6 +1577,8 @@ def _complete_native_paper_hub_reads() -> tuple[
         ("_native_paper_hub_operation_owner", operation_owner),
         ("UniverseTracker", UniverseTracker),
         ("_SourceOperations", _SourceOperations),
+        ("_paper_hub_origin", _paper_hub_origin),
+        ("_paper_hub_universe_originals", _paper_hub_universe_originals),
     )
 
     def current(hub: MarketHub) -> UniverseTracker:
@@ -1501,6 +1594,8 @@ def _complete_native_paper_hub_reads() -> tuple[
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
         if (
             type(hub) is not kind
+            or _paper_hub_origin("_require_native_paper_universe_read_origin")
+            is not universe_origin
             or universe_namespace.get("_NATIVE_PAPER_UNIVERSE_READ_COMPLETION")
             is not universe_completion
             or universe_namespace.get("_require_native_paper_universe_reads")
@@ -1572,3 +1667,5 @@ def _complete_native_paper_hub_reads() -> tuple[
 _NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = (
     _complete_native_paper_hub_reads()
 )
+
+_paper_hub_origin("_declare_native_paper_hub_read_origin")

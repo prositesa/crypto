@@ -917,3 +917,6 @@ rows; do not conflate a connection counter with the market version. Advance it
 only when the original emitter actually produced the relevant business frame.
 
 Default PAPER composition (2026-11-09): public Hub readiness is DATA, not MD16 freshness or financial admission. Use the original linked Hub/Tracker read definitions at one actual SystemClock mono, retain ALL supported listed members, and hold the entire startup on stale/unknown facts. Authenticate the defining Service/Store bridge before every constructor/getter/callback; preserve one startup/service and join actual Source/Hub/Clock/Runtime retirement before borrowed HTTP/Store. Keep original unsigned warm-up task/errors visible and distinct from unchanged LIVE execution. No fixture status/account adapter or None result becomes production readiness.
+
+
+Defining read origins (2026-11-10, same-fix prevention): validate original defining completion before a cold downstream import can adopt current exported functions. Keep marketdata provenance inside its lawful lower layer; never repair origin with a forbidden Store/Core backedge or a disguised sys.modules lookup. Check exact module kind before fields, and assert cold-module absence before importing it. Metadata gives no financial/readiness grant.

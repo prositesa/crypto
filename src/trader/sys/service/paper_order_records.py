@@ -1,7 +1,7 @@
 """Concrete PAPER actor custody and the physically installed journal projection.
 
-Only original admission publication creates TX1. Synchronous metadata accesses
-never query SQLite or manufacture an empty journal from unavailable state.
+Original PRIMARY admission or the distinct native setting stage creates its
+own TX1. Metadata accesses never query SQLite or invent an unavailable journal.
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ class _ActorTask:
     system: bool = False
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, weakref_slot=True, eq=False)
 class _SystemStage:
     actor: weakref.ReferenceType[NativePaperOrderRecords]
     engine: weakref.ReferenceType[ExecEngine]
@@ -122,6 +122,7 @@ class _SystemStage:
     finished: weakref.WeakSet[_NativePaperSystemInput] = field(default_factory=weakref.WeakSet)
     outcome: object | None = None
     outcome_json: str | None = None
+    revoked: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,6 +251,7 @@ class NativePaperOrderRecords:
         stage = _SystemStage(
             weakref.ref(self), weakref.ref(engine), weakref.ref(task), inputs, inputs.deadline_ns
         )
+        _SYSTEM_STAGES[stage] = (stage.actor, stage.engine, stage.task, inputs, inputs.deadline_ns)
         owner.state.settings[task] = stage
         _system_stage(self, owner, task)
         return inputs
@@ -260,17 +262,25 @@ class NativePaperOrderRecords:
         if task is None:
             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_TASK_REQUIRED")
         stage = owner.state.settings.get(task)
-        if type(stage) is not _SystemStage or stage.captures or task in owner.state.tasks:
-            raise InvalidCommit("PAPER_SYSTEM_SETTINGS_PHYSICAL_WORK_UNCONFIRMED")
+        if type(stage) is not _SystemStage:
+            raise InvalidCommit("PAPER_SYSTEM_SETTINGS_STAGE_REQUIRED")
+        if stage.captures or task in owner.state.tasks:
+            # Withdraw permission without discarding the original physical loan
+            # or masking its caller's cancellation/exception during finally.
+            stage.revoked = True
+            return
         del owner.state.settings[task]
 
     def enter_system(self, engine: ExecEngine) -> None:
         owner = _owned(self)
+        port = owner.state.system
         if (
             _engine(self, owner) is not engine
-            or cast("object", engine._system) is not owner.state.system
+            or port is None
+            or cast("object", engine._system) is not port
         ):
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_ENGINE_LEDGER_REQUIRED")
+        _system_ledger_owner(port)
         task = asyncio.current_task()
         if task is None:
             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_TASK_REQUIRED")
@@ -332,6 +342,29 @@ class NativePaperOrderRecords:
                 or self.dispatch_state(key) != "NOT_SENT"
             ):
                 raise InvalidCommit("PAPER_SYSTEM_ACTUAL_O2_FULL_REQUIRED")
+
+    async def record_setting_outcome(self, proof: object) -> None:
+        """Publish only the original Source's actual setting FULL/readback/audit."""
+        owner = _owned(self)
+        engine = _engine(self, owner)
+        task = asyncio.current_task()
+        if task is None or task in owner.state.tasks:
+            raise InvalidCommit("PAPER_SYSTEM_OUTCOME_COORDINATOR_TASK_REQUIRED")
+        stage = _system_stage(self, owner, task)
+        source, method = _setting_source_method(owner, "setting_outcome_details")
+        record, payload = method(source, proof)
+        if type(record) is not DispatchRecord or type(payload) is not str:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_OUTCOME_DETAILS_REQUIRED")
+        stage.outcome, stage.outcome_json = proof, payload
+        self.enter_system(engine)
+        try:
+            capture = _system_request(self, record, NativePaperSystemPhase.SETTING_OUTCOME, None)
+            async with owner.repository.admission(RiskBook.PAPER):
+                await owner.repository.commit_system_async(capture)
+                if self.dispatch_state(record.key) != "OUTCOME":
+                    raise InvalidCommit("PAPER_SYSTEM_ACTUAL_OUTCOME_FULL_REQUIRED")
+        finally:
+            self.leave(engine)
 
     def leave(self, engine: ExecEngine) -> None:
         owner = _retiring_owned(self)
@@ -926,6 +959,16 @@ def _system_stage(
         or stage.engine() is not engine()
     ):
         raise InvalidCommit("PAPER_SYSTEM_UNISSUED_SETTINGS_STAGE")
+    witness = _SYSTEM_STAGES.get(stage)
+    if witness is None or any(
+        actual is not original
+        for actual, original in zip(
+            (stage.actor, stage.engine, stage.task, stage.inputs, stage.deadline_ns),
+            witness,
+            strict=True,
+        )
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_SETTINGS_STAGE_ISSUANCE_CHANGED")
     _setting_plan_methods(owner)
     from trader.sys.service.paper_plans import _held  # noqa: PLC0415 -- Actual latest native intake, not a copied pre-entry receipt.
 
@@ -936,11 +979,36 @@ def _system_stage(
     if (
         approval is None
         or _held(planned, approval) is not held
+        or held.answer is None
+        or held.answer.verdict.policy_hash != stage.inputs.inputs.policy_hash
+        or (not cleanup and stage.revoked)
         or type(now) is not int
         or now < 0
         or (not cleanup and now >= stage.deadline_ns)
     ):
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED")
+    if not cleanup:
+        snapshot = owner.repository.read(RiskBook.PAPER)
+        if snapshot is None or snapshot.stamp != stage.inputs.inputs.expected:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_H5_FINANCIAL_STAMP_CHANGED")
+        from trader_domain.exchange_models import MarginType  # noqa: PLC0415 -- Original H5 checker, no financial effect.
+        from trader_domain.risk_evaluate import (  # noqa: PLC0415
+            _NATIVE_PAPER_SETTING_CHECK_COMPLETION,
+            _require_native_paper_setting_check,
+        )
+
+        check = _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)
+        if type(check) is not FunctionType:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_H5_CHECK_REQUIRED")
+        codes = check(
+            stage.inputs.inputs.inputs,
+            stage.inputs.inputs.limits,
+            key=stage.inputs.spec.key,
+            leverage=approval.target_leverage,
+            margin_type=MarginType.ISOLATED,
+        )
+        if codes:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_H5_REFUSED")
     return stage
 
 
@@ -1110,7 +1178,33 @@ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
         or type(stage.outcome_json) is not str
     ):
         raise InvalidCommit("PAPER_SYSTEM_ACTUAL_OUTCOME_PROOF_REQUIRED")
-    return stage.outcome_json
+    source, method = _setting_source_method(_cleanup_owned(actor), "setting_outcome_details")
+    record, payload = method(source, stage.outcome)
+    if type(payload) is not str or record != captured.record or payload != stage.outcome_json:
+        raise InvalidCommit("PAPER_SYSTEM_SOURCE_OUTCOME_CHANGED")
+    return payload
+
+
+def _setting_source_method(owner: _ActorOwner, name: str) -> tuple[object, FunctionType]:
+    from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL, PaperRepository  # noqa: PLC0415 -- Only original closed source declaration is used; no Store work here.
+
+    storage = _runtime_storage(owner.metadata, owner.runtime)
+    if storage is not owner.storage:
+        raise InvalidCommit("PAPER_SYSTEM_SOURCE_RUNTIME_CHANGED")
+    paper, source = storage.get("_paper"), storage.get("_open_source")
+    if type(paper) is not PaperRepository:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PAPER_REQUIRED")
+    ports = paper._native_flat_ports
+    if ports is None:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_SOURCE_PORTS_REQUIRED")
+    _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    if type(source) is not tuple.__getitem__(ports, 0):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_SOURCE_REQUIRED")
+    tuple.__getitem__(ports, 1)(source)
+    method = dict(tuple.__getitem__(ports, 3)).get(name)
+    if type(method) is not FunctionType:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_SOURCE_OPERATION_REQUIRED")
+    return source, method
 
 
 def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
@@ -1128,6 +1222,9 @@ def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
 
 
 _SYSTEM_STAGE_SURFACE = _surface(_SystemStage)
+_SYSTEM_STAGES: weakref.WeakKeyDictionary[_SystemStage, tuple[object, ...]] = (
+    weakref.WeakKeyDictionary()
+)
 _SYSTEM_LEDGER_SURFACE = _surface(_SystemLedger)
 _SYSTEM_LEDGER_ACTOR = vars(_SystemLedger)["actor"]
 _SYSTEM_PORTS: weakref.WeakKeyDictionary[

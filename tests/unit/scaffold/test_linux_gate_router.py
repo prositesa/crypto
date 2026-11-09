@@ -2798,6 +2798,7 @@ def _adv12_data_report(dac: str = "PRESENT") -> tuple[dict[str, Any], dict[str, 
         root_init_end_to_end="ROUTE_B_ONLY",
         root_initial_dac_caps=dac,
         observations=_adv12_oracle_observations(),
+        literal_data_uncapped_after_oracle=["ABSENT", "ABSENT", "ABSENT"],
     )
     return result, inputs
 
@@ -2826,11 +2827,45 @@ _ABSENT_FIELD = object()
         (("approved",), True),
         (("observations", "C-SB-ADV12-3", "sbgk_key_open"), "OK"),
         (("observations", "C-SB-ADV12-1", "observers", "1010"), ["OK", "OK", "EACCES", "EACCES"]),
-        (("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb"), ["ABSENT", "PRESENT"]),
+        # A capped refusal word is never absence, and absence never replaces the measured word.
+        (("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb"), ["ABSENT", "ABSENT"]),
+        (
+            (
+                "observations",
+                "C-SB-ADV12-2",
+                "serve_sbox",
+                "literal_data_sb",
+                "uncapped_before_drop",
+            ),
+            "EACCES",
+        ),
+        (
+            ("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb", "capped"),
+            ["ABSENT", "ABSENT"],
+        ),
+        (("observations", "C-SB-ADV12-2", "mount_table"), "TRADER_TEST_ACTUAL"),
+        (("observations", "C-SB-ADV12-2", "mount_table"), "CHANGED"),
+        (
+            ("observations", "C-SB-ADV12-2", "mount_census", "uncapped_before_drop"),
+            ["REFUSED", "UNMOUNTED"],
+        ),
+        (
+            ("observations", "C-SB-ADV12-2", "mount_census", "capped_after_serve"),
+            ["REFUSED", "UNMOUNTED"],
+        ),
+        (("observations", "C-SB-ADV12-2", "data_parent"), "GRANTED"),
+        (("observations", "C-SB-ADV12-2", "data_parent"), _ABSENT_FIELD),
         (("observations", "C-SB-ADV12-4", "fd7_observer", "fds"), [0, 1, 2, 3, 7]),
         (("observations", "C-WS-ADV12-1", "grade"), "C-WS-ADV12-1_PRODUCTION_ACCEPTED"),
         (("observations", "C-WS-ADV12-5", "placeholder_reported"), True),
+        (("observations", "C-WS-ADV12-5", "literal_data_si", "uncapped_before_drop"), "EACCES"),
+        (("observations", "C-WS-ADV12-5", "literal_data_si_out", "capped"), ["ABSENT", "ABSENT"]),
+        (("observations", "C-WS-ADV12-5", "mount_census"), ["UNMOUNTED", "REFUSED"]),
+        (("observations", "C-WS-ADV12-5", "mount_table"), "CHANGED"),
         (("observations", "ROOT-INIT-E2E"), {"word": "ROUTE_A_ACCEPTED"}),
+        (("literal_data_uncapped_after_oracle",), ["ABSENT", "EACCES", "ABSENT"]),
+        (("literal_data_uncapped_after_oracle",), ["ABSENT", "ABSENT"]),
+        (("literal_data_uncapped_after_oracle",), _ABSENT_FIELD),
     ],
 )
 def test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b(

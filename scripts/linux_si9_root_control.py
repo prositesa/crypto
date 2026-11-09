@@ -164,12 +164,15 @@ ADV12_ORACLE_NAMES = frozenset(
         "_adv12_drop_dac",
         "_adv12_entries",
         "_adv12_exec",
+        "_adv12_failed",
         "_adv12_fd7",
         "_adv12_image",
         "_adv12_mkdir",
+        "_adv12_mounts",
         "_adv12_observe",
         "_adv12_open",
         "_adv12_owner",
+        "_adv12_parent",
         "_adv12_paths",
         "_adv12_public",
         "_adv12_recorder",
@@ -177,14 +180,18 @@ ADV12_ORACLE_NAMES = frozenset(
         "_adv12_sbgk",
         "_adv12_stat",
         "_adv12_step",
+        "_adv12_unwind",
         "_root_adv12_controls",
     }
 )
-ADV12_ORACLE_AST_SHA256 = "ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f"
-ADV12_NATIVE_ASSERTIONS = 51
+ADV12_ORACLE_AST_SHA256 = "130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf"
+ADV12_NATIVE_ASSERTIONS = 53
 # One canonical receipt write; F_GETPIPE_SZ is checked against it before the child is awaited.
 ADV12_RECEIPT_LIMIT = 4096
 ADV12_LAYOUT = "adv12"
+ADV12_LAYOUT_FORMAT = "linux-gate.role-adv12-layout.v1"
+# The literal production paths the oracle redirects; the uncapped harness proves them absent.
+ADV12_PRODUCTION = ("/data/sb", "/data/si", "/data/si-out")
 # Live-UID preabsence (Q12): the sbox/sbgk/bench rows and the SI uids, never the runner 1000.
 ADV12_UIDS = frozenset({1010, 1011, 1012, 1013, 1210, *range(1201, 1207), *range(1221, 1227)})
 ADV12_CONTROLS = (
@@ -1494,6 +1501,33 @@ def _adv12_oracle(work: Path, timer: int, layout: _OwnedPrefix) -> dict[str, Any
         _role_close((reader, writer))
 
 
+def _adv12_production_words() -> list[str]:
+    """Uncapped Root lstat of the literal production paths; an errno word is never absence."""
+    words: list[str] = []
+    for raw in ADV12_PRODUCTION:
+        try:
+            Path(raw).lstat()
+        except FileNotFoundError:
+            words.append("ABSENT")
+        except OSError as error:
+            words.append(errno.errorcode.get(error.errno or 0, "UNKNOWN"))
+        else:
+            words.append("PRESENT")
+    return words
+
+
+def _adv12_layout_record(layout: _OwnedPrefix) -> bytes:
+    """The layout's creation identity, canonical DATA, recorded in the run before the child."""
+    if not layout.created or layout.identity is None:
+        raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+    dev, ino = layout.identity
+    return json.dumps(
+        {"format": ADV12_LAYOUT_FORMAT, "dev": dev, "ino": ino},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+
+
 def _adv12_layout_retire(layout: _OwnedPrefix, timer: int) -> None:
     """Remove only the empty owned layout; a non-empty one is never walked, read or adopted."""
     layout.check_root()
@@ -1654,6 +1688,7 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
     owner: _RoleChildren | None = None
     layout: _OwnedPrefix | None = None
     receipt: dict[str, Any] = {}
+    after_oracle: list[str] = []
     source: dict[str, bytes] = {}
     document: dict[str, Any] = {}
     package_files = 0
@@ -1737,7 +1772,14 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
             os.fchmod(layout.fd, 0o700)
             made = os.fstat(layout.fd)
             require((made.st_uid, made.st_gid, stat.S_IMODE(made.st_mode)) == (0, 0, 0o700))
+            require((made.st_dev, made.st_ino) == layout.identity)
+            # The creation identity is recorded in the run BEFORE the child: a retained layout
+            # is always bound to a recorded birth, never adopted from a later observation.
+            _role_write(directory, "adv12-layout.json", _adv12_layout_record(layout), 0o444, timer)
             receipt = _adv12_oracle(work, timer, layout)
+            # Uncapped Root after the capped child exited: genuine absence, never a capped EACCES.
+            after_oracle = _adv12_production_words()
+            require(after_oracle == ["ABSENT", "ABSENT", "ABSENT"])
             _adv12_layout_retire(layout, timer)
         else:
             _role_oracle(work, timer)
@@ -1803,6 +1845,7 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
             root_init_end_to_end="ROUTE_B_ONLY",
             root_initial_dac_caps=receipt["root_initial_dac_caps"],
             observations=receipt["observations"],
+            literal_data_uncapped_after_oracle=after_oracle,
         )
     return report
 

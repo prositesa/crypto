@@ -6612,8 +6612,8 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
         expected.update(
             format="linux-gate.root-control.sbox-installed-adv12.v1",
             case="sbox-installed-adv12",
-            oracle_ast_sha256="ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f",
-            oracle_assertions=51,
+            oracle_ast_sha256="130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf",
+            oracle_assertions=53,
             layout_removed=True,
             route="A",
             route_b_claimed=False,
@@ -6681,9 +6681,17 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
                         "exit": 78,
                         "stderr": ["SBOX_UNRESTORED_MOUNT", "IMAGE operation refused"],
                         "fd3": "DEV_NULL_RDONLY",
-                        "literal_data_sb": ["ABSENT", "ABSENT"],
+                        "literal_data_sb": {
+                            "uncapped_before_drop": "ABSENT",
+                            "capped": ["EACCES", "EACCES"],
+                        },
                     },
-                    "mount_table": "TRADER_TEST_ACTUAL",
+                    "data_parent": "DENIED",
+                    "mount_census": {
+                        "uncapped_before_drop": ["UNMOUNTED", "UNMOUNTED"],
+                        "capped_after_serve": ["UNMOUNTED", "UNMOUNTED"],
+                    },
+                    "mount_table": "UNCHANGED",
                     "route_b_mounted_contrast": "OPEN",
                 },
                 "C-SB-ADV12-4": {
@@ -6765,8 +6773,16 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
                     "vault_key_next": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
                     "no_key_counter": [78, ["WORKSHOP_UNRESTORED_MOUNT"]],
                     "prepare_exits": [0, 0, 0],
-                    "literal_data_si": ["ABSENT", "ABSENT"],
-                    "literal_data_si_out": ["ABSENT", "ABSENT"],
+                    "literal_data_si": {
+                        "uncapped_before_drop": "ABSENT",
+                        "capped": ["EACCES", "EACCES"],
+                    },
+                    "literal_data_si_out": {
+                        "uncapped_before_drop": "ABSENT",
+                        "capped": ["EACCES", "EACCES"],
+                    },
+                    "mount_census": ["UNMOUNTED", "UNMOUNTED"],
+                    "mount_table": "UNCHANGED",
                     "placeholder_reported": False,
                 },
                 "C-SB-ADV12-3": {
@@ -6776,6 +6792,8 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
                     "sbgk_key_open": "EACCES",
                 },
             },
+            # Uncapped Root after the capped child exited: genuine absence, never an EACCES.
+            literal_data_uncapped_after_oracle=["ABSENT", "ABSENT", "ABSENT"],
         )
     if _role_canonical(report) != _role_canonical(expected):
         return failure

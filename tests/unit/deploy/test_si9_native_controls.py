@@ -26,7 +26,9 @@ import stat
 import sys
 import types
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 # DATA placeholders only: the governed Root harness replaces both in its closed exec namespace
@@ -146,6 +148,44 @@ def _adv12_absent(path: Path) -> str:
     except OSError as error:
         return errno.errorcode.get(error.errno or 0, "UNKNOWN")
     return "PRESENT"
+
+
+def _adv12_parent(path: Path) -> tuple[str, list[int]]:
+    """The literal production parent's DAC cofactor, by its own lstat metadata only.
+
+    The search answer of this process's ids WITHOUT the two DAC capabilities, in the kernel's
+    owner, group, other order, and the measured [uid, gid, mode] row (printed, never pinned).
+    """
+    info = path.lstat()
+    assert stat.S_ISDIR(info.st_mode)
+    if info.st_uid == os.geteuid():
+        bit = stat.S_IXUSR
+    elif info.st_gid == os.getegid() or info.st_gid in os.getgroups():
+        bit = stat.S_IXGRP
+    else:
+        bit = stat.S_IXOTH
+    word = "GRANTED" if info.st_mode & bit else "DENIED"
+    return word, [info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)]
+
+
+def _adv12_mounts(kernel: types.ModuleType) -> tuple[bytes, list[str]]:
+    """This process's whole mount table and the installed kernel's own sbox/workshop census.
+
+    The IMAGE folds an OSError or SupervisorError of either census into UNRESTORED; here it is
+    the separate word REFUSED, so an unmounted answer is never inferred from a refusal.
+    """
+    fd = os.open("/proc/self/mountinfo", os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        table = _adv12_drain(fd, 1 << 20)
+    finally:
+        os.close(fd)
+    words: list[str] = []
+    for census in (kernel.sbox_mount_observation, kernel.workshop_mount_observation):
+        try:
+            words.append("MOUNTED" if census() else "UNMOUNTED")
+        except (OSError, kernel.SupervisorError):
+            words.append("REFUSED")
+    return table, words
 
 
 def _adv12_public(value: object) -> str:
@@ -521,6 +561,27 @@ def _adv12_retire(directory: int, name: str, expected: tuple[int, ...]) -> None:
     os.fsync(directory)
 
 
+def _adv12_unwind(plan: list[tuple[int, str, tuple[int, ...]]]) -> None:
+    """Exact recorded names only, newest first; the first refusal keeps the rest retained."""
+    while plan:
+        _adv12_retire(*plan[-1])
+        plan.pop()
+
+
+def _adv12_failed(kernel: types.ModuleType, origin: int, error: BaseException) -> None:
+    """One bounded line: error class, failing oracle line, fixed owner word; never args/paths."""
+    source = _adv12_failed.__code__.co_filename  # The compiled oracle source, never a caller path.
+    line = 0
+    trace = error.__traceback__
+    while trace is not None:
+        if trace.tb_frame.f_code.co_filename == source:
+            line = trace.tb_lineno
+        trace = trace.tb_next
+    word = getattr(error, "word", "")
+    fixed = word if type(word) is str and len(word) <= 64 and word.isupper() else ""
+    _adv12_step(kernel, origin, "FAILED", [type(error).__name__, line, fixed])
+
+
 def _adv12_sbgk(
     image: types.ModuleType,
     kernel: types.ModuleType,
@@ -543,6 +604,19 @@ def _adv12_sbgk(
     held.append(directory)
     trust = _adv12_open(sb, "trust")
     held.append(trust)
+    # Recorded as soon as known, before any read: a later failure unwinds exactly these names.
+    key = _adv12_stat(directory, "sbgk.key")
+    entry = _adv12_stat(trust, "sbgk.identity")
+    folder = _adv12_stat(keys, "sbgk")
+    plan.extend(
+        (
+            (sb, "keys", _adv12_stat(sb, "keys")),
+            (keys, "sbgk", folder),
+            (directory, "sbgk.key", key),
+            (sb, "trust", _adv12_stat(sb, "trust")),
+            (trust, "sbgk.identity", entry),
+        )
+    )
     record = _adv12_bytes(trust, "sbgk.identity")
     encoded = owner.encode_identity(owner.owner("sbgk"), public)
     custody = {
@@ -556,18 +630,6 @@ def _adv12_sbgk(
             "ENCODED" if record == encoded else "DIFFERS",
         ],
     }
-    key = _adv12_stat(directory, "sbgk.key")
-    entry = _adv12_stat(trust, "sbgk.identity")
-    folder = _adv12_stat(keys, "sbgk")
-    plan.extend(
-        (
-            (sb, "keys", _adv12_stat(sb, "keys")),
-            (keys, "sbgk", folder),
-            (directory, "sbgk.key", key),
-            (sb, "trust", _adv12_stat(sb, "trust")),
-            (trust, "sbgk.identity", entry),
-        )
-    )
     try:
         opened = os.open(
             "sbgk.key", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory
@@ -621,11 +683,10 @@ def _adv12_bench(  # noqa: PLR0915 -- One fixed workshop owner lifetime in the l
     """C-SB-ADV12-4 FD7 custody, C-WS-ADV12-1 first start/export/restart, C-WS-ADV12-3."""
     si = _adv12_mkdir(data, "si")
     held.append(si)
+    plan.append((data, "si", _adv12_stat(data, "si")))
     si_out = _adv12_mkdir(data, "si-out")
     held.append(si_out)
-    plan.extend(
-        ((data, "si", _adv12_stat(data, "si")), (data, "si-out", _adv12_stat(data, "si-out")))
-    )
+    plan.append((data, "si-out", _adv12_stat(data, "si-out")))
     owner = _adv12_owner(image)
     recorder = _adv12_recorder(kernel)
     public = owner.workshop_first_start(recorder, state)
@@ -633,14 +694,22 @@ def _adv12_bench(  # noqa: PLR0915 -- One fixed workshop owner lifetime in the l
     held.append(keys)
     directory = _adv12_open(keys, "bench")
     held.append(directory)
-    record = _adv12_bytes(keys, "bench.identity")
-    export = _adv12_bytes(si_out, "bench.identity")
+    # Recorded as soon as known, before any read: a later failure unwinds exactly these names.
     key = _adv12_stat(directory, "bench.key")
     entry = _adv12_stat(keys, "bench.identity")
     exported = _adv12_stat(si_out, "bench.identity")
     bench = _adv12_stat(keys, "bench")
     owned = _adv12_stat(si, "keys")
     plan.append((si_out, "bench.identity", exported))
+    rows = [
+        (directory, "bench.key", key),
+        (keys, "bench", bench),
+        (keys, "bench.identity", entry),
+        (si, "keys", owned),
+    ]
+    plan.extend(reversed(rows))  # A failure before C-WS-ADV12-3 unwinds them, leaves first.
+    record = _adv12_bytes(keys, "bench.identity")
+    export = _adv12_bytes(si_out, "bench.identity")
     encoded = owner.encode_identity(owner.owner("bench"), public)
     custody = {
         "keys": _adv12_custody(si, "keys"),
@@ -711,10 +780,9 @@ def _adv12_bench(  # noqa: PLR0915 -- One fixed workshop owner lifetime in the l
         "restart": restart,
     }
     # C-WS-ADV12-3: an emptied plain si directory stands for an emptied mount root.
-    _adv12_retire(directory, "bench.key", key)
-    _adv12_retire(keys, "bench", bench)
-    _adv12_retire(keys, "bench.identity", entry)
-    _adv12_retire(si, "keys", owned)
+    for row in rows:  # The original order; each leaves the unwind plan once known retired.
+        _adv12_retire(*row)
+        plan.remove(row)
     owner = _adv12_owner(image)
     recorder = _adv12_recorder(kernel)
     word = "NO_HOLD"
@@ -746,11 +814,30 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
     origin = kernel.NativeClock.mono_ns()
     initial = _adv12_caps()
     dac = "PRESENT" if (initial["CapBnd"] | initial["CapEff"]) & 0b110 else "ABSENT"
+    production = (Path("/data/sb"), Path("/data/si"), Path("/data/si-out"))
+    # Uncapped Root, before the drop and before every effect: genuine metadata absence of the
+    # literal production paths, the /data parent's DAC cofactor and the actual mount census.
+    uncapped = [_adv12_absent(path) for path in production]
+    cofactor, parent_row = _adv12_parent(Path("/data"))
+    mounts = _adv12_mounts(kernel)
+    _adv12_step(
+        kernel,
+        origin,
+        "ROOT_UNCAPPED",
+        {
+            "literals": uncapped,
+            "data_parent": [cofactor, *parent_row],
+            "groups": os.getgroups(),
+            "mount_census": mounts[1],
+        },
+    )
+    assert uncapped == ["ABSENT", "ABSENT", "ABSENT"]  # FileNotFoundError only, never EACCES.
     after_drop = _adv12_drop_dac()
     _adv12_step(kernel, origin, "ROOT_DAC", {"initial": dac, "after_drop": after_drop})
     layout = _adv12_open(None, str(LAYOUT))
     held = [layout]
     observations: dict[str, object] = {}
+    plan: list[tuple[int, str, tuple[int, ...]]] = []
     try:
         meta = os.fstat(layout)
         assert (meta.st_dev, meta.st_ino) == LAYOUT_IDENTITY
@@ -759,7 +846,7 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
         data = _adv12_mkdir(layout, "data")
         held.append(data)
         before = _adv12_stat(layout, "data")
-        plan: list[tuple[int, str, tuple[int, ...]]] = [(layout, "data", before)]
+        plan.append((layout, "data", before))
         # C-SB-ADV12-2 (2a): no base directory is a missing identity before any effect.
         owner = _adv12_owner(image)
         recorder = _adv12_recorder(kernel)
@@ -827,6 +914,7 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
         literal = _adv12_absent(Path("/data/sb"))
         prepared = _adv12_exec(("--prepare-role", "sbox"), environment, fd3=False)
         served = _adv12_exec(("--serve-sbox",), environment, fd3=True)
+        served_mounts = _adv12_mounts(kernel)
         observations["C-SB-ADV12-2"] = {
             "owner_level": owner_level,
             "serve_sbox": {
@@ -834,12 +922,22 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
                 "exit": served[0],
                 "stderr": served[1],
                 "fd3": "DEV_NULL_RDONLY",
-                "literal_data_sb": [literal, _adv12_absent(Path("/data/sb"))],
+                "literal_data_sb": {
+                    "uncapped_before_drop": uncapped[0],
+                    "capped": [literal, _adv12_absent(Path("/data/sb"))],
+                },
             },
-            "mount_table": "TRADER_TEST_ACTUAL",
+            "data_parent": cofactor,
+            "mount_census": {
+                "uncapped_before_drop": mounts[1],
+                "capped_after_serve": served_mounts[1],
+            },
+            "mount_table": "UNCHANGED" if served_mounts[0] == mounts[0] else "CHANGED",
             "route_b_mounted_contrast": "OPEN",
         }
         _adv12_step(kernel, origin, "C-SB-ADV12-2", observations["C-SB-ADV12-2"])
+        # The capped words are the measured trader-test answers under a parent that capped Root
+        # cannot search (EACCES, DENIED); absence is proven only by the uncapped words.
         assert observations["C-SB-ADV12-2"] == {
             "owner_level": {
                 "word": "MISSING_IDENTITY",
@@ -853,9 +951,17 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
                 "exit": 78,
                 "stderr": ["SBOX_UNRESTORED_MOUNT", "IMAGE operation refused"],
                 "fd3": "DEV_NULL_RDONLY",
-                "literal_data_sb": ["ABSENT", "ABSENT"],
+                "literal_data_sb": {
+                    "uncapped_before_drop": "ABSENT",
+                    "capped": ["EACCES", "EACCES"],
+                },
             },
-            "mount_table": "TRADER_TEST_ACTUAL",
+            "data_parent": "DENIED",
+            "mount_census": {
+                "uncapped_before_drop": ["UNMOUNTED", "UNMOUNTED"],
+                "capped_after_serve": ["UNMOUNTED", "UNMOUNTED"],
+            },
+            "mount_table": "UNCHANGED",
             "route_b_mounted_contrast": "OPEN",
         }
         custodian, setup, frozen = _adv12_bench(image, kernel, state, data, held, plan)
@@ -955,11 +1061,20 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
             code, output = _adv12_exec(("--serve-workshop",), environment | extra, fd3=False)
             runs[label] = [code, output]
             lines.extend(output)
+        workshop_mounts = _adv12_mounts(kernel)
         observations["C-WS-ADV12-5"] = {
             **runs,
             "prepare_exits": prepares,
-            "literal_data_si": [literals[0], _adv12_absent(Path("/data/si"))],
-            "literal_data_si_out": [literals[1], _adv12_absent(Path("/data/si-out"))],
+            "literal_data_si": {
+                "uncapped_before_drop": uncapped[1],
+                "capped": [literals[0], _adv12_absent(Path("/data/si"))],
+            },
+            "literal_data_si_out": {
+                "uncapped_before_drop": uncapped[2],
+                "capped": [literals[1], _adv12_absent(Path("/data/si-out"))],
+            },
+            "mount_census": workshop_mounts[1],
+            "mount_table": "UNCHANGED" if workshop_mounts[0] == mounts[0] else "CHANGED",
             "placeholder_reported": any(placeholder in line for line in lines),
         }
         _adv12_step(kernel, origin, "C-WS-ADV12-5", observations["C-WS-ADV12-5"])
@@ -968,13 +1083,17 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
             "vault_key_next": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
             "no_key_counter": [78, ["WORKSHOP_UNRESTORED_MOUNT"]],
             "prepare_exits": [0, 0, 0],
-            "literal_data_si": ["ABSENT", "ABSENT"],
-            "literal_data_si_out": ["ABSENT", "ABSENT"],
+            "literal_data_si": {"uncapped_before_drop": "ABSENT", "capped": ["EACCES", "EACCES"]},
+            "literal_data_si_out": {
+                "uncapped_before_drop": "ABSENT",
+                "capped": ["EACCES", "EACCES"],
+            },
+            "mount_census": ["UNMOUNTED", "UNMOUNTED"],
+            "mount_table": "UNCHANGED",
             "placeholder_reported": False,
         }
         # Exact recorded names only, leaves first; any foreign or changed entry stays retained.
-        for directory, name, expected in reversed(plan):
-            _adv12_retire(directory, name, expected)
+        _adv12_unwind(plan)
         assert _adv12_entries(layout) == []
         observations["C-SB-ADV12-3"] = {
             "dropped": ["CAP_DAC_OVERRIDE", "CAP_DAC_READ_SEARCH"],
@@ -989,6 +1108,17 @@ def _root_adv12_controls(report_fd: int) -> None:  # noqa: PLR0915 -- One fixed 
             "at_end": [0, 0, 0, 0, 0],
             "sbgk_key_open": "EACCES",
         }
+    except BaseException as error:
+        # Before os._exit: one bounded diagnostic, then this child's own recorded names only,
+        # through the still-held parent fds; an unrecorded or changed entry stays retained.
+        try:
+            _adv12_failed(kernel, origin, error)
+        finally:
+            try:
+                _adv12_unwind(plan)
+            finally:
+                _adv12_step(kernel, origin, "UNWIND", {"retained_rows": len(plan)})
+        raise
     finally:
         for fd in reversed(held):
             os.close(fd)
@@ -1084,6 +1214,25 @@ def test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bo
         str(uid) for uid in (*range(1201, 1207), *range(1221, 1227), 1210)
     }
     assert observations["C-SB-ADV12-4"]["fd7_observer"]["fds"] == [0, 1, 2, 7]
+    # Q1: absence only from the uncapped words; a capped word is pinned as measured and is
+    # never ABSENT under the DENIED cofactor; a REFUSED census never stands for UNMOUNTED.
+    sbox, workshop = observations["C-SB-ADV12-2"], observations["C-WS-ADV12-5"]
+    literals = (
+        sbox["serve_sbox"]["literal_data_sb"],
+        workshop["literal_data_si"],
+        workshop["literal_data_si_out"],
+    )
+    for row in literals:
+        assert set(row) == {"uncapped_before_drop", "capped"}
+        assert row["uncapped_before_drop"] == "ABSENT"
+        assert row["capped"] == ["EACCES", "EACCES"]
+    assert sbox["data_parent"] == "DENIED"
+    census = [
+        *sbox["mount_census"]["uncapped_before_drop"],
+        *sbox["mount_census"]["capped_after_serve"],
+    ]
+    assert census + workshop["mount_census"] == ["UNMOUNTED"] * 6
+    assert sbox["mount_table"] == workshop["mount_table"] == "UNCHANGED"
     for dac in ("PRESENT", "ABSENT"):
         receipt = {
             "format": "linux-gate.adv12-observations.v1",
@@ -1119,3 +1268,250 @@ def test_native_oracle_functions_are_plain_uncollected_and_have_no_entry() -> No
     # The FD7 observer only fstat()s and fcntl()s its descriptors: it never reads a key byte.
     assert "read(" not in observer.value
     assert "fcntl.F_GETFL" in observer.value
+
+
+def _native_entry() -> ast.FunctionDef:
+    return next(
+        node
+        for node in _oracle_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name == "_root_adv12_controls"
+    )
+
+
+def test_native_entry_proves_uncapped_absence_before_the_drop_and_unwinds_before_exit() -> None:
+    """Static DATA (lesson 75, Q3/Q4): preconditions first, own exact names unwound on failure."""
+    entry = _native_entry()
+    body = [ast.unparse(node) for node in entry.body]
+    drop = body.index("after_drop = _adv12_drop_dac()")
+    for statement in (
+        "uncapped = [_adv12_absent(path) for path in production]",
+        "cofactor, parent_row = _adv12_parent(Path('/data'))",
+        "mounts = _adv12_mounts(kernel)",
+        "assert uncapped == ['ABSENT', 'ABSENT', 'ABSENT']",
+        "plan: list[tuple[int, str, tuple[int, ...]]] = []",
+    ):
+        assert statement in body
+    first = min(
+        body.index(statement)
+        for statement in body
+        if statement.startswith(("uncapped =", "cofactor,", "mounts ="))
+    )
+    assert first < body.index("assert uncapped == ['ABSENT', 'ABSENT', 'ABSENT']") < drop
+    assert body.index("layout = _adv12_open(None, str(LAYOUT))") > drop
+    (trial,) = [node for node in entry.body if isinstance(node, ast.Try)]
+    # The plan exists before the first recorded effect, so the handler can always unwind it.
+    assert drop < body.index("plan: list[tuple[int, str, tuple[int, ...]]] = []")
+    assert body.index("plan: list[tuple[int, str, tuple[int, ...]]] = []") < entry.body.index(trial)
+    (handler,) = trial.handlers
+    assert handler.type is not None
+    assert ast.unparse(handler.type) == "BaseException"
+    last = handler.body[-1]
+    assert isinstance(last, ast.Raise)
+    assert last.exc is None  # The original failure still ends the child nonzero.
+    calls = sorted(
+        (node for node in ast.walk(handler) if isinstance(node, ast.Call)),
+        key=lambda node: (node.lineno, node.col_offset),
+    )
+    names = [ast.unparse(node.func) for node in calls]
+    assert [name for name in names if name.startswith("_adv12_")] == [
+        "_adv12_failed",
+        "_adv12_unwind",
+        "_adv12_step",
+    ]
+    assert [ast.unparse(node) for node in trial.finalbody] == [
+        "for fd in reversed(held):\n    os.close(fd)"
+    ]
+
+
+def test_unwind_retires_newest_first_and_keeps_every_row_from_the_first_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DATA rows only: a row leaves the plan after its retirement returned, never before."""
+    retired: list[tuple[int, str, tuple[int, ...]]] = []
+
+    def retire(directory: int, name: str, expected: tuple[int, ...]) -> None:
+        if name == "changed":
+            raise AssertionError  # DATA stand-in for a changed recorded identity.
+        retired.append((directory, name, expected))
+
+    monkeypatch.setitem(globals(), "_adv12_retire", retire)
+    plan: list[tuple[int, str, tuple[int, ...]]] = [
+        (3, "data", (1,)),
+        (4, "changed", (2,)),
+        (5, "keys", (3,)),
+        (6, "leaf", (4,)),
+    ]
+    with pytest.raises(AssertionError):
+        _adv12_unwind(plan)
+    assert retired == [(6, "leaf", (4,)), (5, "keys", (3,))]
+    assert plan == [(3, "data", (1,)), (4, "changed", (2,))]  # Retained, never skipped past.
+    plan.pop()
+    _adv12_unwind(plan)
+    assert retired == [(6, "leaf", (4,)), (5, "keys", (3,)), (3, "data", (1,))]
+    assert plan == []
+
+
+class _DataHoldError(Exception):
+    """DATA stand-in for an owner refusal: a word plus a payload that must never be printed."""
+
+    def __init__(self, word: object) -> None:
+        super().__init__("PRIVATE PAYLOAD /data/sb")
+        self.word = word
+
+
+def _data_kernel() -> types.ModuleType:
+    clock = types.SimpleNamespace(mono_ns=lambda: 7_000_000)
+    return cast("types.ModuleType", types.SimpleNamespace(NativeClock=clock))
+
+
+def _data_hold(word: object) -> None:
+    raise _DataHoldError(word)
+
+
+@pytest.mark.parametrize(
+    ("word", "fixed"),
+    [
+        ("MISSING_IDENTITY", "MISSING_IDENTITY"),
+        ("lower_case", ""),
+        ("A" * 65, ""),
+        (7, ""),
+        (None, ""),
+    ],
+)
+def test_failed_line_carries_only_class_oracle_line_and_a_closed_word(
+    capsys: pytest.CaptureFixture[str], word: object, fixed: str
+) -> None:
+    caught: BaseException | None = None
+    try:
+        _data_hold(word)
+    except _DataHoldError as error:
+        caught = error
+    assert caught is not None
+    trace = caught.__traceback__
+    assert trace is not None
+    while trace.tb_next is not None:  # The innermost frame of this one source file.
+        trace = trace.tb_next
+    line = trace.tb_lineno
+    source = Path(__file__).read_text(encoding="utf-8").splitlines()
+    assert source[line - 1].strip() == "raise _DataHoldError(word)"
+    _adv12_failed(_data_kernel(), 2_000_000, caught)
+    printed = capsys.readouterr().out
+    expected = json.dumps(["_DataHoldError", line, fixed], separators=(",", ":"))
+    assert printed == "ADV12-OBSERVED FAILED 5ms " + expected + "\n"
+    assert "PRIVATE" not in printed
+    assert "/data" not in printed
+
+
+def test_failed_line_names_the_innermost_oracle_frame(capsys: pytest.CaptureFixture[str]) -> None:
+    info = types.SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=0, st_gid=0)
+    caught: BaseException | None = None
+    try:
+        _adv12_parent(cast("Path", types.SimpleNamespace(lstat=lambda: info)))
+    except AssertionError as error:
+        caught = error
+    assert caught is not None
+    _adv12_failed(_data_kernel(), 0, caught)
+    kind, line, fixed = json.loads(capsys.readouterr().out.split(" ", 3)[3])
+    assert (kind, fixed) == ("AssertionError", "")
+    source = Path(__file__).read_text(encoding="utf-8").splitlines()
+    assert source[line - 1].strip() == "assert stat.S_ISDIR(info.st_mode)"
+
+
+@pytest.mark.parametrize(
+    ("owner", "group", "groups", "mode", "word"),
+    [
+        (0, 0, [], 0o700, "GRANTED"),
+        (1000, 0, [], 0o750, "GRANTED"),
+        (1000, 1000, [1000], 0o710, "GRANTED"),
+        (1000, 1000, [], 0o701, "GRANTED"),
+        (1000, 1000, [], 0o770, "DENIED"),
+        (0, 1000, [], 0o077, "DENIED"),
+        (1000, 0, [], 0o707, "DENIED"),
+    ],
+)
+def test_parent_cofactor_follows_the_kernel_owner_group_other_order(
+    monkeypatch: pytest.MonkeyPatch,
+    owner: int,
+    group: int,
+    groups: list[int],
+    mode: int,
+    word: str,
+) -> None:
+    """DATA ids and metadata only (Root 0/0 without DAC caps); never a native /data fact."""
+    ids = types.SimpleNamespace(geteuid=lambda: 0, getegid=lambda: 0, getgroups=lambda: groups)
+    monkeypatch.setitem(globals(), "os", ids)
+    info = types.SimpleNamespace(st_mode=stat.S_IFDIR | mode, st_uid=owner, st_gid=group)
+    path = cast("Path", types.SimpleNamespace(lstat=lambda: info))
+    assert _adv12_parent(path) == (word, [owner, group, mode])
+
+
+class _DataRefusalError(Exception):
+    """DATA stand-in for the kernel's SupervisorError."""
+
+
+def _data_census(outcome: bool | BaseException) -> Any:
+    def observe() -> bool:
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
+
+    return observe
+
+
+@pytest.mark.parametrize(
+    ("sbox", "workshop", "words"),
+    [
+        (True, False, ["MOUNTED", "UNMOUNTED"]),
+        (False, False, ["UNMOUNTED", "UNMOUNTED"]),
+        (OSError(errno.EACCES, "DATA"), False, ["REFUSED", "UNMOUNTED"]),
+        (False, _DataRefusalError("DATA"), ["UNMOUNTED", "REFUSED"]),
+    ],
+)
+def test_mount_census_reads_the_whole_table_and_keeps_refused_distinct_from_unmounted(
+    monkeypatch: pytest.MonkeyPatch,
+    sbox: bool | BaseException,
+    workshop: bool | BaseException,
+    words: list[str],
+) -> None:
+    """Q3: the IMAGE's UNRESTORED folding is split; REFUSED never qualifies as UNMOUNTED."""
+    events: list[tuple[object, ...]] = []
+
+    def opened(path: str, flags: int) -> int:
+        events.append(("open", path, flags))
+        return 41
+
+    def drained(fd: int, limit: int) -> bytes:
+        events.append(("drain", fd, limit))
+        return b"DATA MOUNT TABLE"
+
+    def closed(fd: int) -> None:
+        events.append(("close", fd))
+
+    fake = types.SimpleNamespace(O_RDONLY=1, O_CLOEXEC=2, open=opened, close=closed)
+    monkeypatch.setitem(globals(), "os", fake)
+    monkeypatch.setitem(globals(), "_adv12_drain", drained)
+    kernel = types.SimpleNamespace(
+        SupervisorError=_DataRefusalError,
+        sbox_mount_observation=_data_census(sbox),
+        workshop_mount_observation=_data_census(workshop),
+    )
+    table, census = _adv12_mounts(cast("types.ModuleType", kernel))
+    assert (table, census) == (b"DATA MOUNT TABLE", words)
+    assert events == [
+        ("open", "/proc/self/mountinfo", 3),
+        ("drain", 41, 1 << 20),
+        ("close", 41),
+    ]
+
+
+def test_mount_census_never_folds_an_unknown_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = types.SimpleNamespace(O_RDONLY=0, O_CLOEXEC=0, open=lambda *_: 41, close=lambda _: None)
+    monkeypatch.setitem(globals(), "os", fake)
+    monkeypatch.setitem(globals(), "_adv12_drain", lambda *_: b"DATA")
+    kernel = types.SimpleNamespace(
+        SupervisorError=_DataRefusalError,
+        sbox_mount_observation=_data_census(RuntimeError("DATA")),
+        workshop_mount_observation=_data_census(outcome=False),
+    )
+    with pytest.raises(RuntimeError):
+        _adv12_mounts(cast("types.ModuleType", kernel))

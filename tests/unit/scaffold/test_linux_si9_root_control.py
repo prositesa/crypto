@@ -13,7 +13,7 @@ import signal
 import symtable
 from contextlib import suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 from scripts import linux_gate as gate
@@ -1041,3 +1041,113 @@ def test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_on
         layout.close()
         for fd in (parent, timer, writer):
             os.close(fd)
+
+
+class _LiteralProbe:
+    """DATA stand-in for one literal path's lstat outcome; never a native Root observation."""
+
+    outcomes: ClassVar[dict[str, BaseException | None]] = {}
+
+    def __init__(self, raw: str) -> None:
+        self.raw = raw
+
+    def lstat(self) -> object:
+        outcome = self.outcomes[self.raw]
+        if outcome is not None:
+            raise outcome
+        return object()
+
+
+@pytest.mark.parametrize(
+    ("failure", "word"),
+    [
+        (FileNotFoundError(errno.ENOENT, "DATA"), "ABSENT"),
+        (None, "PRESENT"),
+        (PermissionError(errno.EACCES, "DATA"), "EACCES"),
+        (PermissionError(errno.EPERM, "DATA"), "EPERM"),
+        (NotADirectoryError(errno.ENOTDIR, "DATA"), "ENOTDIR"),
+        (OSError(0, "DATA"), "UNKNOWN"),
+    ],
+)
+def test_adv12_uncapped_after_oracle_words_name_only_file_not_found_as_absence(
+    monkeypatch: pytest.MonkeyPatch, failure: BaseException | None, word: str
+) -> None:
+    """Q1/Q3: an errno word (EACCES above all) is never relabeled ABSENT; no other mapping."""
+    assert control.ADV12_PRODUCTION == ("/data/sb", "/data/si", "/data/si-out")
+    outcomes: dict[str, BaseException | None] = {
+        "/data/sb": FileNotFoundError(errno.ENOENT, "DATA"),
+        "/data/si": failure,
+        "/data/si-out": FileNotFoundError(errno.ENOENT, "DATA"),
+    }
+    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
+    monkeypatch.setattr(control, "Path", _LiteralProbe)
+    assert control._adv12_production_words() == ["ABSENT", word, "ABSENT"]
+
+
+def test_adv12_uncapped_after_oracle_words_propagate_a_non_os_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outcomes: dict[str, BaseException | None] = dict.fromkeys(
+        control.ADV12_PRODUCTION, RuntimeError("DATA")
+    )
+    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
+    monkeypatch.setattr(control, "Path", _LiteralProbe)
+    with pytest.raises(RuntimeError):
+        control._adv12_production_words()
+
+
+def test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout(
+    tmp_path: Path,
+) -> None:
+    """Real same-uid local directory; the record carries only the birth (dev, ino)."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
+    try:
+        with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+            control._adv12_layout_record(layout)
+        layout.create()
+        assert layout.identity is not None
+        named = (tmp_path / control.ADV12_LAYOUT).lstat()
+        record = control._adv12_layout_record(layout)
+        assert json.loads(record) == {
+            "format": "linux-gate.role-adv12-layout.v1",
+            "dev": named.st_dev,
+            "ino": named.st_ino,
+        }
+        assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
+        canonical = json.dumps(json.loads(record), sort_keys=True, separators=(",", ":"))
+        assert record == canonical.encode("ascii")
+    finally:
+        layout.close()
+        os.close(parent)
+
+
+def _run_installed_role_calls() -> list[str]:
+    """The call names of run_installed_role in source order (static DATA, never executed)."""
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_installed_role"
+    )
+    calls = [node for node in ast.walk(entry) if isinstance(node, ast.Call)]
+    calls.sort(key=lambda node: (node.lineno, node.col_offset))
+    return [ast.unparse(node) for node in calls]
+
+
+def test_adv12_harness_records_the_layout_birth_before_the_child_and_checks_absence_after_it() -> (
+    None
+):
+    """Static order: birth record, capped child, uncapped absence, layout retirement, report."""
+    calls = _run_installed_role_calls()
+    record = calls.index(
+        "_role_write(directory, 'adv12-layout.json', _adv12_layout_record(layout), 292, timer)"
+    )
+    oracle = calls.index("_adv12_oracle(work, timer, layout)")
+    after = calls.index("_adv12_production_words()")
+    required = calls.index("require(after_oracle == ['ABSENT', 'ABSENT', 'ABSENT'])")
+    retire = calls.index("_adv12_layout_retire(layout, timer)")
+    assert record < oracle < after < required < retire
+    assert sum(call.startswith("_adv12_production_words(") for call in calls) == 1
+    report = next(call for call in calls if call.startswith("report.update("))
+    assert "literal_data_uncapped_after_oracle=after_oracle" in report

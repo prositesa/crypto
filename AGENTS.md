@@ -825,3 +825,7 @@ A recovery boolean never creates an actor role: keep original issued recovery
 Task/lease provenance separate from send custody and refuse reserve/claim even
 if flags are tampered. Read actual stored origin on the original Writer under
 one captured deadline; only RESTART_NO_TX2 can consume it, never reconstructed P4.
+
+A new stored-origin reader belongs to the existing concrete issuer's fixed
+method census. Qualify the actual incoming Store/helper bytes first, then bind
+the original before invocation; a tuple captured by its consumer is not origin.

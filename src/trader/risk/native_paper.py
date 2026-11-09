@@ -18,7 +18,7 @@ from operator import is_
 from threading import Lock, RLock, get_ident
 from types import FunctionType, MappingProxyType, MethodType, ModuleType
 from typing import TYPE_CHECKING, ClassVar, Final, Literal, cast
-from weakref import ReferenceType, WeakKeyDictionary, ref
+from weakref import ReferenceType, WeakKeyDictionary, WeakSet, ref
 
 from pydantic import ConfigDict, TypeAdapter
 
@@ -2156,6 +2156,112 @@ class NativePaperRiskRepository:
             )
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
+    def _account_economic_physical(self, receipt: object) -> None:
+        """Install only an original Store ECONOMIC FULL, without renewing permission."""
+        _journal_repository_definition(self)
+        _economic_backend_originals()
+        backend = self._store
+        if type(backend) is not NativePaperBackend:
+            raise InvalidCommit("native PAPER economic original backend required")
+        issuer = backend._issuer  # noqa: SLF001 -- Existing closed physical issuer, no caller callback.
+        issuer.canonical(current=False)
+        issuer._authenticate(backend._source, backend, _OriginCheck.PHYSICAL)  # noqa: SLF001 -- Original actual constructor/backend origin independent of observer lifetime.
+        verify = next(
+            operation
+            for name, operation, _code, _globals, _method in issuer.economic
+            if name == "verify_economic_commit"
+        )
+        # The closed concrete Store registry rejects foreign/copy/descriptor
+        # receipts BEFORE this receiver ever reads a receipt member.
+        values = verify(backend._source, receipt)  # noqa: SLF001 -- Exact registered Store receipt verifier.
+        _journal_repository_definition(self)
+        expected_fields = (
+            "before",
+            "previous",
+            "digest",
+            "source",
+            "prior_machine",
+            "machine",
+            "writer",
+            "backend",
+        )
+        if type(values) is not tuple or len(values) != len(expected_fields):
+            raise InvalidCommit("native PAPER economic actual physical result required")
+        before, previous, digest, source, prior_machine, machine, writer, original_backend = values
+        machine_kind = native_paper_machine_snapshot_type()
+        if (
+            type(before) is not _Root
+            or type(source) is not NativePaperSourceV2
+            or type(prior_machine) is not machine_kind
+            or type(machine) is not machine_kind
+            or type(previous) is not str
+            or type(digest) is not str
+        ):
+            raise InvalidCommit("native PAPER economic exact accounting data required")
+        machine = cast("NativePaperMachineSnapshot", machine)
+        if (
+            original_backend is not backend
+            or writer is not backend._writer  # noqa: SLF001 -- Same original committed Writer.
+            or not _digest_text(previous)
+            or not _digest_text(digest)
+            or previous == digest
+            or source.risk_publication_id != digest
+            or machine.publication_id != digest
+            or machine.risk_digest != digest
+            or machine.dispatches != prior_machine.dispatches
+            or machine.orders != prior_machine.orders
+            or machine.dispatch_states != prior_machine.dispatch_states
+        ):
+            raise InvalidCommit("native PAPER economic physical joins changed")
+        book = _paper_root_book(before)
+        if (
+            source.risk_revision != book.revision
+            or source.risk_audit_head != before.head
+            or source.reservation_ledger != book.ledger
+        ):
+            raise InvalidCommit("native PAPER economic changed its original risk graph")
+        with self._publication:
+            accounted = _NATIVE_PAPER_ECONOMIC_ACCOUNTED.setdefault(self, WeakSet())
+            if receipt in accounted:
+                if self._digest != digest or self._machine_snapshot is not machine:
+                    raise InvalidCommit("native PAPER accounted economic successor changed")
+                return
+            latest = self._root
+            installed_machine = _NATIVE_PAPER_MACHINE_INSTALLATIONS.get(self)
+            if (
+                self._digest != previous
+                or installed_machine is None
+                or installed_machine[0] is not prior_machine
+                or latest.head != before.head
+                or latest.books is not before.books
+                or latest.receipts is not before.receipts
+                or latest.contexts is not before.contexts
+                or latest.records is not before.records
+            ):
+                raise InvalidCommit("native PAPER economic physical predecessor changed")
+            # A NEW Root identity invalidates old task-scoped READ/configuration
+            # associations even though the audited financial risk graph is unchanged.
+            installed = _Root(
+                before.head,
+                before.books,
+                before.receipts,
+                before.contexts,
+                before.records,
+                latest.clock,
+                latest.market,
+            )
+            self._root, self._digest, self._source = installed, digest, source
+            self._machine_snapshot = machine
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+                machine,
+                machine.publication_id,
+                machine.risk_digest,
+                machine.dispatches,
+                machine.orders,
+                machine.dispatch_states,
+            )
+            accounted.add(receipt)
+
     def _account_journal_physical(
         self, work: NativePaperWork, receipt: NativePaperJournalPhysicalCommit
     ) -> None:
@@ -2630,6 +2736,7 @@ class _NativePaperIssuer:
         [object, object, NativePaperBackend], tuple[tuple[MethodType, ...], _ConstructorOrigin]
     ]
     _authenticate: Callable[[object, NativePaperBackend, _OriginCheck], None]
+    economic: tuple[tuple[str, FunctionType, object, object, bool], ...]
 
     def canonical(self, *, current: bool = True) -> None:
         module = _paper_source_module()
@@ -2651,6 +2758,18 @@ class _NativePaperIssuer:
             )
         ):
             raise InvalidCommit("native PAPER original concrete source methods changed")
+        # These new physical/access callees are executable even after observer
+        # withdrawal, so their defining code is checked in BOTH lifetime modes.
+        for name, operation, code, globals_, method in self.economic:
+            actual = vars(self.kind).get(name) if method else namespace.get(name)
+            if (
+                type(operation) is not FunctionType
+                or operation.__code__ is not code
+                or operation.__globals__ is not globals_
+                or globals_ is not namespace
+                or actual is not operation
+            ):
+                raise InvalidCommit("native PAPER original economic operation changed")
 
 
 def _paper_source_module() -> ModuleType:
@@ -2705,6 +2824,17 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
     ):
         raise InvalidCommit("native PAPER source declaration is not original")
     originals = tuple(operation for operation in operations if isinstance(operation, FunctionType))
+    economic: list[tuple[str, FunctionType, object, object, bool]] = []
+    for name, method in (
+        ("verify_economic_commit", True),
+        ("_native_economic_source_for", False),
+        ("_economic_receipt_originals", False),
+        ("_NATIVE_FLAT_PORTS_CANONICAL", False),
+    ):
+        operation = vars(kind).get(name) if method else namespace.get(name)
+        if type(operation) is not FunctionType or operation.__globals__ is not namespace:
+            raise InvalidCommit("native PAPER concrete economic declaration required")
+        economic.append((name, operation, operation.__code__, operation.__globals__, method))
     lock = RLock()
     completed: WeakKeyDictionary[
         object, tuple[ReferenceType[_ConstructorOrigin], ReferenceType[NativePaperBackend] | None]
@@ -2818,7 +2948,16 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
                 raise InvalidCommit("native PAPER actual original backend issuance required")
 
     issuer = _NativePaperIssuer(
-        kind, constructor, binding, originals, construct, bind, issue, materialize, authenticate
+        kind,
+        constructor,
+        binding,
+        originals,
+        construct,
+        bind,
+        issue,
+        materialize,
+        authenticate,
+        tuple(economic),
     )
     # Explicit trusted declaration installs only the two ownership wrappers;
     # original constructor/binding algorithms above remain unchanged and captured.
@@ -2833,6 +2972,90 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
 # Consumers verify these class slots BEFORE lookup/binding and never adopt a
 # replacement made before their own import. No callback registration or authority.
 _NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
+_NATIVE_PAPER_ECONOMIC_ACCOUNTED: WeakKeyDictionary[NativePaperRiskRepository, WeakSet[object]] = (
+    WeakKeyDictionary()
+)
+_ECONOMIC_BACKEND_LAYOUTS = tuple(
+    (
+        kind,
+        kind.__mro__,
+        tuple(vars(kind).items()),
+        tuple(
+            (method, method.__code__, method.__globals__)
+            for method in vars(kind).values()
+            if type(method) is FunctionType
+        ),
+    )
+    for kind in (NativePaperBackend, _NativePaperIssuer)
+)
+
+
+def _economic_backend_originals() -> None:
+    for current, captured in zip(
+        (NativePaperBackend, _NativePaperIssuer), _ECONOMIC_BACKEND_LAYOUTS, strict=True
+    ):
+        kind, mro, namespace, methods = captured
+        actual, expected = vars(kind), dict(namespace)
+        if (
+            current is not kind
+            or kind.__mro__ != mro
+            or any(actual.get(name) is not value for name, value in namespace)
+            or any(
+                name not in expected
+                and not (
+                    name == "__slotnames__"
+                    and type(value) is list
+                    and all(type(item) is str for item in value)
+                    and tuple(value) == tuple(expected["__slots__"])
+                )
+                for name, value in actual.items()
+            )
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in methods
+            )
+        ):
+            raise InvalidCommit("native PAPER original economic backend definition required")
+
+
+def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[str, FunctionType]]:
+    """Closed original Store access for the keyless adapter, with no Sys import."""
+    _economic_backend_originals()
+    issuer = _native_paper_issuer()
+    if type(paper) is not issuer.kind:
+        return None, {}
+    namespace = object.__getattribute__(paper, "__dict__")
+    if namespace.get("_native_flat_ports") is None:
+        return None, {}
+    backend = namespace.get("_native_backend")
+    if type(backend) is not NativePaperBackend:
+        raise InvalidCommit("native PAPER economic actual backend required")
+    NativePaperBackend.check_metadata(backend)
+    accessor = next(
+        method
+        for name, method, _code, _globals, _bound in issuer.economic
+        if name == "_native_economic_source_for"
+    )
+    result = accessor(paper)
+    if (
+        type(result) is not tuple
+        or len(result) != len(("source", "methods"))
+        or type(result[1]) is not dict
+    ):
+        raise InvalidCommit("native PAPER economic concrete source result required")
+    if any(
+        type(name) is not str or type(method) is not FunctionType
+        for name, method in result[1].items()
+    ):
+        raise InvalidCommit("native PAPER economic original source methods required")
+    return result
+
+
+_NATIVE_PAPER_ECONOMIC_ACCESS = (
+    _native_paper_economic_access,
+    _native_paper_economic_access.__code__,
+    _native_paper_economic_access.__globals__,
+)
 # The values are pure immutable machine DATA, with no owner/Task back-reference.
 # Only actual restore/READ/FULL installation sites above write this witness.
 _NATIVE_PAPER_MACHINE_INSTALLATIONS: WeakKeyDictionary[
@@ -2848,7 +3071,14 @@ _NATIVE_PAPER_MACHINE_INSTALLATIONS: WeakKeyDictionary[
 ] = WeakKeyDictionary()
 _NATIVE_PAPER_READ_ORIGINALS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
-    for name in ("read", "capture_source_async", "_capture_root", "__init__", "_account_physical")
+    for name in (
+        "read",
+        "capture_source_async",
+        "_capture_root",
+        "__init__",
+        "_account_physical",
+        "_account_economic_physical",
+    )
     if type(operation := vars(NativePaperRiskRepository).get(name)) is FunctionType
 )
 if tuple(row[0] for row in _NATIVE_PAPER_READ_ORIGINALS) != (
@@ -2857,6 +3087,7 @@ if tuple(row[0] for row in _NATIVE_PAPER_READ_ORIGINALS) != (
     "_capture_root",
     "__init__",
     "_account_physical",
+    "_account_economic_physical",
 ):
     raise InvalidCommit("native PAPER original READ definitions required")
 

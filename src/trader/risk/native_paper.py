@@ -3146,9 +3146,12 @@ class NativePaperRiskRepository:
             or writer is not backend._writer  # noqa: SLF001 -- Same original committed Writer.
             or not _digest_text(previous)
             or not _digest_text(digest)
-            or previous == digest
-            or source.risk_publication_id != digest
-            or machine.publication_id != digest
+            or previous != digest
+            or prior_machine.risk_digest != previous
+            or not _digest_text(prior_machine.publication_id)
+            or not _digest_text(machine.publication_id)
+            or machine.publication_id == prior_machine.publication_id
+            or source.risk_publication_id != machine.publication_id
             or machine.risk_digest != digest
             or machine.dispatches != prior_machine.dispatches
             or machine.orders != prior_machine.orders

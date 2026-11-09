@@ -369,6 +369,37 @@ class _NativeFlatSourcePorts(tuple[Any, ...]):
     __slots__ = ()
 
 
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativeEconomicFull:
+    """Issued immediately after the original transaction exits, before replay/install."""
+
+    paper: weakref.ReferenceType[PaperRepository]
+    operation: object
+    saved: PaperSaved
+    previous_digest: str
+    writer: WriterConnection
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativeEconomicCommit:
+    """Verified successor of an actual registered FULL; never a caller-made grant."""
+
+    full: _NativeEconomicFull
+    publication: object
+    source: NativePaperSourceV2
+    machine: NativePaperMachineSnapshot
+
+
+# These entries are deliberate physical debt while an operation is retained.
+# The original Store removes them only after accounting, install and Writer reap.
+_ECONOMIC_FULLS: weakref.WeakKeyDictionary[
+    PaperRepository, dict[int, tuple[object, _NativeEconomicFull]]
+] = weakref.WeakKeyDictionary()
+_ECONOMIC_COMMITS: weakref.WeakKeyDictionary[
+    PaperRepository, dict[int, tuple[object, _NativeEconomicCommit]]
+] = weakref.WeakKeyDictionary()
+
+
 _NATIVE_FLAT_PORTS_KIND = _NativeFlatSourcePorts
 # This finite module declaration retains no Source instance, Runtime, Task or
 # resource. Instance issuance stays in the Source's original weak registry.
@@ -2261,12 +2292,56 @@ class PaperRepository:
             self._pair_native_economic(writer, financial_cut, published)
         return saved, known
 
+    async def native_economic_operation(
+        self, venue: object, identity: str, operation: object
+    ) -> PaperSaved | None:
+        """Read the original duplicate on this SAME Writer, never on the Core loop."""
+        source, methods = _native_economic_source_for(self)
+        if source is None:
+            raise RepositoryError("PAPER_ECONOMIC_NATIVE_SOURCE_REQUIRED")
+
+        def read(writer: WriterConnection) -> PaperSaved | None:
+            self._home(writer)
+            methods["check_economic_operation"](source, self, venue, operation, writer)
+            # operation() re-enters the actual Writer inline; no second queue/pool.
+            return self.operation(venue.scope, identity)
+
+        return await self.owner.run(read)
+
+    def verify_economic_commit(self, receipt: object) -> _NativeEconomicCommit:
+        """Authenticate the immutable actual transaction result, independent of its observer."""
+        _economic_receipt_originals()
+        if type(receipt) is not _NativeEconomicCommit:
+            raise RepositoryError("PAPER_ECONOMIC_ACTUAL_COMMIT_REQUIRED")
+        full = receipt.full
+        if type(full) is not _NativeEconomicFull:
+            raise RepositoryError("PAPER_ECONOMIC_ACTUAL_FULL_REQUIRED")
+        registered = _ECONOMIC_FULLS.get(self, {}).get(id(full.operation))
+        completed = _ECONOMIC_COMMITS.get(self, {}).get(id(full.operation))
+        if (
+            registered is None
+            or registered[0] is not full.operation
+            or registered[1] is not full
+            or completed is None
+            or completed[0] is not full.operation
+            or completed[1] is not receipt
+            or full.paper() is not self
+            or full.writer is not self._native_backend._writer
+        ):
+            raise RepositoryError("PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT")
+        return receipt
+
     async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901 -- Keep the original FULL/accounting algorithm in its original method.
         proposed = decode_transition(encode_transition(transition))
         financial_inputs = None
         ports = self._native_flat_ports
         source = None if self.financial is None else self.financial.source
         methods = {} if ports is None else dict(tuple.__getitem__(ports, 3))
+        economic = (
+            None
+            if ports is None or proposed.operation == "GENESIS"
+            else methods["economic_commit_operation"](source, self, transition, proposed)
+        )
         if self.financial is not None:
             if ports is None:
                 known = self.operation(proposed.scope, proposed.operation_id)
@@ -2299,10 +2374,28 @@ class PaperRepository:
             except BaseException:
                 self._trust = None
                 raise
+            if economic is not None:
+                # No await, observation/currentness check, or replay precedes
+                # this witness of the original successful transaction exit.
+                _economic_receipt_originals()
+                full = _NativeEconomicFull(
+                    weakref.ref(self), economic, saved, economic.previous_digest, writer
+                )
+                _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = economic, full
             if self._trust is not None:
                 # The replay plus this commit's own rows, verified incrementally next read.
                 self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
                 self._known.update(known)
+            if economic is not None:
+                self._sync(writer, self._financial_scopes)
+                journal, cut, publication = self._risk, self._financial_cut, self._risk_publication
+                if journal is None or cut is None or publication is None:
+                    raise RepositoryError("PAPER_ECONOMIC_ACTUAL_SUCCESSOR_PAIR_REQUIRED")
+                captured = journal.capture_source(writer, cut)
+                machine = self._capture_machine_pending(writer, publication.event_id)
+                receipt = _NativeEconomicCommit(full, publication, captured, machine)
+                _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = economic, receipt
+                methods["account_economic_commit"](source, self, economic, receipt, writer)
             return saved
 
         # WriterThread delivers only after the original FULL transaction exits.
@@ -2333,6 +2426,61 @@ class PaperRepository:
                 self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
 
         await self.owner.run(apply)
+
+
+def _native_economic_source_for(
+    paper: object,
+) -> tuple[object | None, dict[str, Any]]:
+    """Closed concrete Store/source join; a generic PaperStore remains legacy."""
+    if type(paper) is not PaperRepository:
+        return None, {}
+    namespace = object.__getattribute__(paper, "__dict__")
+    ports = namespace.get("_native_flat_ports")
+    if ports is None:
+        return None, {}
+    _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    backend = namespace.get("_native_backend")
+    if type(backend) is not NativePaperBackend:
+        raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_NATIVE_BACKEND_REQUIRED")
+    NativePaperBackend.check_metadata(backend)
+    financial = namespace.get("financial")
+    if type(financial) is not PaperFinancialRepository:
+        raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_FINANCIAL_REPOSITORY_REQUIRED")
+    source = financial.source
+    tuple.__getitem__(ports, 1)(source)
+    methods = dict(tuple.__getitem__(ports, 3))
+    methods["check_economic_store"](source, paper)
+    return source, methods
+
+
+_ECONOMIC_RECEIPT_LAYOUTS = tuple(
+    (kind, kind.__mro__, tuple(vars(kind).items()), kind.__init__.__code__)
+    for kind in (_NativeEconomicFull, _NativeEconomicCommit)
+)
+
+
+def _economic_receipt_originals() -> None:
+    for current, captured in zip(
+        (_NativeEconomicFull, _NativeEconomicCommit), _ECONOMIC_RECEIPT_LAYOUTS, strict=True
+    ):
+        kind, mro, namespace, code = captured
+        actual = vars(kind)
+        if (
+            current is not kind
+            or kind.__mro__ != mro
+            or kind.__init__.__code__ is not code
+            or any(actual.get(name) is not value for name, value in namespace)
+            or any(
+                name not in dict(namespace)
+                and not (
+                    name == "__slotnames__"
+                    and type(value) is list
+                    and tuple(value) == tuple(kind.__slots__)
+                )
+                for name, value in actual.items()
+            )
+        ):
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_RECEIPT_DEFINITION_REQUIRED")
 
 
 # One actual loaded Store declaration; no runtime caller registration.

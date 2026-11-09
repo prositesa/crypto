@@ -184,7 +184,7 @@ ADV12_ORACLE_NAMES = frozenset(
         "_root_adv12_controls",
     }
 )
-ADV12_ORACLE_AST_SHA256 = "130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf"
+ADV12_ORACLE_AST_SHA256 = "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0"
 ADV12_NATIVE_ASSERTIONS = 53
 # One canonical receipt write; F_GETPIPE_SZ is checked against it before the child is awaited.
 ADV12_RECEIPT_LIMIT = 4096

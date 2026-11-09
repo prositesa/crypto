@@ -6619,7 +6619,7 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
         expected.update(
             format="linux-gate.root-control.sbox-installed-adv12.v1",
             case="sbox-installed-adv12",
-            oracle_ast_sha256="130f619d08b3bd350150b6ac3f951bf283f67ebbf11d03bd4ee6f729223a64bf",
+            oracle_ast_sha256="5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
             oracle_assertions=53,
             layout_removed=True,
             route="A",

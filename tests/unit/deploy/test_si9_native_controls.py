@@ -4,9 +4,11 @@
 
 ``scripts/linux_si9_root_control.py`` (case ``sbox-installed-adv12``) executes exactly the
 source-pinned top-level ``_adv12_*`` functions and ``_root_adv12_controls`` below
-(``ADV12_ORACLE_AST_SHA256``) in its closed namespace, as Root on trader-test with
+(``ADV12_ORACLE_AST_SHA256``) in its closed namespace, as Root on trader-test after it installed
+the governed IMAGE cohort: first still uncapped (the literal /data/sb, /data/si and /data/si-out
+absence words, the /data parent cofactor and the mount census, Root ACK Q1-Q3), then with
 CAP_DAC_OVERRIDE and CAP_DAC_READ_SEARCH dropped, inside one fresh owned layout of its protected
-run, after it installed the governed IMAGE cohort. The layout is a plain directory: nothing here
+run. The layout is a plain directory: nothing here
 is the RouterOS /data/sb or /data/si mount, a slot, initialization, end-to-end Root init (route B
 only), production key custody or phase acceptance. No private key byte is ever read by this code.
 The ordinary tests at the end are DATA only.
@@ -578,7 +580,8 @@ def _adv12_failed(kernel: types.ModuleType, origin: int, error: BaseException) -
             line = trace.tb_lineno
         trace = trace.tb_next
     word = getattr(error, "word", "")
-    fixed = word if type(word) is str and len(word) <= 64 and word.isupper() else ""
+    closed = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")  # A closed alphabet, never isupper().
+    fixed = word if type(word) is str and 0 < len(word) <= 64 and set(word) <= closed else ""
     _adv12_step(kernel, origin, "FAILED", [type(error).__name__, line, fixed])
 
 
@@ -1323,6 +1326,41 @@ def test_native_entry_proves_uncapped_absence_before_the_drop_and_unwinds_before
     ]
 
 
+@pytest.mark.parametrize("name", ["_adv12_sbgk", "_adv12_bench"])
+def test_layout_rows_are_recorded_before_the_first_byte_read(name: str) -> None:
+    """Static DATA (Root Q4): after the last create/open only stats and bookkeeping precede the
+    first byte read, every row is recorded before that read and the plan never grows after it,
+    so a failed read unwinds every created name."""
+    function = next(
+        node
+        for node in _oracle_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name == name
+    )
+    body = function.body[1:]  # After the docstring.
+
+    def calls(node: ast.AST) -> set[str]:
+        return {ast.unparse(call.func) for call in ast.walk(node) if isinstance(call, ast.Call)}
+
+    first_read = next(index for index, node in enumerate(body) if "_adv12_bytes" in calls(node))
+    effects = {"_adv12_mkdir", "_adv12_open", "owner.ensure_identity", "owner.workshop_first_start"}
+    last_effect = max(
+        index for index, node in enumerate(body[:first_read]) if calls(node) & effects
+    )
+    recorded = [
+        index
+        for index, node in enumerate(body[:first_read])
+        if calls(node) & {"plan.append", "plan.extend"}
+    ]
+    assert recorded
+    assert max(recorded) > last_effect
+    bookkeeping = {"_adv12_stat", "plan.append", "plan.extend", "reversed", "held.append"}
+    for node in body[last_effect + 1 : first_read]:
+        assert calls(node) <= bookkeeping, ast.unparse(node)
+    growth = {"plan.append", "plan.extend", "plan.insert"}
+    later = [ast.unparse(node) for node in body[first_read:] if calls(node) & growth]
+    assert later == []  # After the first byte read the plan only shrinks.
+
+
 def test_unwind_retires_newest_first_and_keeps_every_row_from_the_first_refusal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1374,6 +1412,11 @@ def _data_hold(word: object) -> None:
         ("MISSING_IDENTITY", "MISSING_IDENTITY"),
         ("lower_case", ""),
         ("A" * 65, ""),
+        ("A" * 64, "A" * 64),
+        ("SBOX /DATA/SB", ""),
+        ("SBOX-KEY", ""),
+        ("ÄRGER", ""),
+        ("", ""),
         (7, ""),
         (None, ""),
     ],

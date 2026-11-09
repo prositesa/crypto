@@ -659,6 +659,8 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
+- Native DATA invalidation: an original setter may detach a callback and close its authenticated Root boundary. Withhold the old publication for that genuine state; keep direct field tampering without the closed boundary a strict refusal. Exercise direct mutation/refusal/restoration alongside the original setter detach/reattach and fresh-publication controls.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

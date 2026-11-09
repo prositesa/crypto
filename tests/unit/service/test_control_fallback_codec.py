@@ -1,7 +1,11 @@
 """Closed note/chain DATA controls; no filesystem, UID, approval or native claim.
 
-Each damaged-chain case below breaks exactly ONE check of decode (the others still hold), so
-deleting that check makes its case decode and fail here.
+Each damaged-chain case below breaks ONE stored fact. The head and padding cases trip exactly one
+check of decode, so deleting that check makes its case decode and fail here. Since the
+decode-once change (TRAIN7C) a row's previous, seq and hash are also re-checked by the canonical
+tail and hash body rebuilt from the expected values, so the row cases (previous, row-bool-seq,
+row-noncanonical) can trip more than one check; each row check alone is pinned by the direct
+_stored_note cases in test_control_fallback_decode_once.py.
 """
 
 from __future__ import annotations
@@ -196,7 +200,8 @@ def _damaged(case: str) -> tuple[bytes, bytes, int]:  # noqa: C901, PLR0911, PLR
         renumbered = _row(3, first["hash"], second["action"], second["payload"], second["actor"])
         return *_chain([first, renumbered]), CAPACITY
     if case == "row-bool-seq":
-        # true == 1: only the native int type check refuses row 1's stored seq.
+        # true == 1: the native int type check (and the rebuilt canonical tail) refuse row 1's
+        # stored seq.
         true_seq: int = True
         flagged = _row(true_seq, "0" * 64, first["action"], first["payload"], first["actor"])
         relinked = _row(2, flagged["hash"], second["action"], second["payload"], second["actor"])
@@ -333,3 +338,31 @@ def test_note_payload_bound_is_4096_canonical_bytes_for_new_and_stored_notes() -
 def test_decode_requires_a_native_clock_reading(now: object) -> None:
     with pytest.raises(SinkFailureError, match=CHAIN):
         _decode(*_chain(_valid_rows()), now=cast("int", now))
+
+
+@pytest.mark.parametrize("position", ["first", "middle", "last"])
+@pytest.mark.parametrize("nonzero", [1, 128, 255])
+def test_every_byte_of_default_capacity_padding_is_checked(position: str, nonzero: int) -> None:
+    """One changed padding byte is the only refusal; the original chain stays intact."""
+    capacity = 16 * 1024 * 1024
+    raw, data = _chain(_valid_rows(), capacity=capacity)
+    head, rows = decode(raw, data, device=5, inode=6, capacity=capacity, now=NOW)
+    assert rows == NOTES
+    end = cast("int", head["end"])
+    offsets = {"first": end, "middle": end + (capacity - end) // 2, "last": capacity - 1}
+    changed = bytearray(data)
+    changed[offsets[position]] = nonzero
+    damaged = bytes(changed)
+    assert len(damaged) == capacity
+    assert damaged[:end] == data[:end]
+    with pytest.raises(SinkFailureError, match=CHAIN):
+        decode(raw, damaged, device=5, inode=6, capacity=capacity, now=NOW)
+
+
+def test_an_exactly_full_chain_needs_no_padding_bytes() -> None:
+    rows = _valid_rows()
+    capacity = sum(len(canonical_bytes(row)) + 1 for row in rows)
+    raw, data = _chain(rows, capacity=capacity)
+    head, decoded = decode(raw, data, device=5, inode=6, capacity=capacity, now=NOW)
+    assert head["end"] == capacity == len(data)
+    assert decoded == NOTES

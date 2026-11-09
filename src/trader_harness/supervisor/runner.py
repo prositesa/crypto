@@ -24,6 +24,7 @@ from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_client import AuthenticatedCallFault
+from trader_harness.supervisor.attest_output import ADMISSION_CODES, PreSpawnCode, PreSpawnFault
 from trader_harness.supervisor.env import build_env
 
 NS_PER_MS: Final = 1_000_000
@@ -61,15 +62,11 @@ class AdmissionRefusal:
 
 
 class CallPort(Protocol):
-    """An explicit execution boundary. No concrete backend is installed by B6 core.
-
-    A future transport must authenticate the privileged peer and its frozen profile.
-    It owns physical cancellation/cleanup even when this await is cancelled.
-    """
+    """The authenticated attestd boundary, including refusals before any spawn."""
 
     async def execute(
         self, request: BrainCallRequest
-    ) -> BrainCallResult | AuthenticatedCallFault: ...
+    ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault: ...
 
 
 def _native_request(value: BrainCallRequest) -> BrainCallRequest | AdmissionRefusal:
@@ -231,14 +228,45 @@ class BrainRunner:
         except Exception:  # noqa: BLE001 - untrusted port faults are refused without echoing text
             return AdmissionRefusal(BrainReason.CLI_ERROR, "execution_failed")
         if isinstance(value, AuthenticatedCallFault):
-            if type(value) is not AuthenticatedCallFault:
-                return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_type")
             return self._fault_refusal(request, value)
+        if isinstance(value, PreSpawnFault):
+            return self._prespawn_refusal(request, value)
         result = _native_result(value)
         if isinstance(result, AdmissionRefusal):
             return result
         refused = self._correlate(request, result, started_ns, started_mono_ns)
         return result if refused is None else refused
+
+    def _prespawn_refusal(
+        self, request: BrainCallRequest, fault: PreSpawnFault
+    ) -> AdmissionRefusal:
+        if fault.provider_id != self._scope.spec.provider.value:
+            return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "prespawn_scope")
+        if fault.code not in ADMISSION_CODES and (fault.role, fault.model) != (
+            request.role.value,
+            request.model_id,
+        ):
+            return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "prespawn_scope")
+        mapped = {
+            PreSpawnCode.NOT_SIGNED_IN: (BrainReason.NOT_SIGNED_IN, "not_signed_in"),
+            PreSpawnCode.ACCOUNT_METADATA_REFUSED: (
+                BrainReason.SANDBOX_UNAVAILABLE,
+                "account_metadata:refused",
+            ),
+            PreSpawnCode.PROFILE_HELD: (BrainReason.DISABLED, "profile_held"),
+            PreSpawnCode.SLOT_BUSY: (BrainReason.SLOT_BUSY, "attestd_slot_busy"),
+            PreSpawnCode.PROMPT_TOO_LARGE: (
+                BrainReason.PROMPT_TOO_LARGE,
+                "prespawn_prompt_too_large",
+            ),
+            PreSpawnCode.SETTINGS_REFUSED: (BrainReason.DISABLED, "settings_refused"),
+            PreSpawnCode.SIGN_IN_IN_PROGRESS: (
+                BrainReason.SIGN_IN_IN_PROGRESS,
+                "sign_in_in_progress",
+            ),
+        }
+        reason, detail = mapped[fault.code]
+        return AdmissionRefusal(reason, detail)
 
     def _fault_refusal(
         self, request: BrainCallRequest, value: AuthenticatedCallFault

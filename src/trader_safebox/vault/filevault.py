@@ -745,6 +745,7 @@ class _Operation:
     destination: str = ""
     destination_uid: int = 0
     batch: _BatchInput | None = None
+    import_image: bytes | None = None
 
 
 @dataclass(slots=True, repr=False, eq=False)
@@ -1720,7 +1721,95 @@ def _perform_reinitialization(ctx: _OwnerContext) -> None:
     ctx.result.backup = _link_current_backup(ctx, 1)
 
 
+def _authenticate_import(config: _OwnerConfig, data: bytes) -> _Opened:
+    """Reconstruct and verify every record; caller bytes are never an approval."""
+    if type(data) is not bytes or not 0 < len(data) <= MAX_FILE_BYTES:
+        raise _OwnerRefusalError("FORMAT")
+    reason, opened = _authenticate(data, _key_candidates(config.keys), config.namespace)
+    if opened is None:
+        raise _OwnerRefusalError(_intake_reason(config.keys) if reason == "MISSING" else reason)
+    for record in opened[1].entries:
+        value = open_entry_record(opened[2], config.namespace, record)
+        try:
+            pass  # Authentication is the operation; no plaintext leaves this owner.
+        finally:
+            value.wipe()
+    return opened
+
+
+def _owned_image(fd: int, uid: int) -> bytes:
+    before = os.fstat(fd)
+    if not _file_ok(before, uid) or not 0 < before.st_size <= MAX_FILE_BYTES:
+        raise _OwnerRefusalError("PERMISSIONS")
+    image = bytearray()
+    while len(image) < before.st_size:
+        chunk = os.pread(fd, before.st_size - len(image), len(image))
+        if not chunk:
+            raise _OwnerRefusalError("STORAGE")
+        image.extend(chunk)
+    data = bytes(image)
+    if len(data) != before.st_size or _snapshot(before) != _snapshot(os.fstat(fd)):
+        raise _OwnerRefusalError("STORAGE")
+    return data
+
+
+def _perform_import(ctx: _OwnerContext, data: bytes | None) -> None:
+    """Explicit ciphertext import only; never restore over a different primary.
+
+    The actual root.sock owner supplies operator custody. This storage primitive
+    independently authenticates bytes and holds the original native vault flock.
+    No reseal, generation advance, entropy or backup mutation on identical input.
+    """
+    if data is None:
+        raise _OwnerRefusalError("FORMAT")
+    incoming = _authenticate_import(ctx.config, data)
+    parts = _components(ctx.config.directory, ctx.config.uid)
+    if parts is None:
+        raise _OwnerRefusalError("PERMISSIONS")
+    ctx.parent = _owner_parent(parts, ctx.config.uid, ctx.fds)
+    try:
+        os.stat("vault.tv1", dir_fd=ctx.parent, follow_symlinks=False)
+    except FileNotFoundError:
+        pass
+    else:
+        # A foreign/damaged existing vault must not gain even a replacement lock.
+        os.stat("vault.lock", dir_fd=ctx.parent, follow_symlinks=False)
+    _lock_owner(ctx)
+    reason, existing, old = _open_authenticated_at(
+        ctx.parent, ctx.config.uid, _key_candidates(ctx.config.keys), ctx.config.namespace, ctx.fds
+    )
+    ctx.old, ctx.opened = old, existing
+    if old is not None:
+        if existing is None:
+            raise _OwnerRefusalError(reason)
+        present = _owned_image(old, ctx.config.uid)
+        _authenticate_import(ctx.config, present)
+        if present != data:
+            raise _OwnerRefusalError("EXISTS")
+        ctx.result.reason = "OK"
+        ctx.result.generation = existing[0].generation
+        return
+    if reason != "ABSENT":
+        raise _OwnerRefusalError(reason)
+    # Reuse the existing exclusive-link publisher and its visibility/cleanup
+    # outcome bookkeeping. ctx.old is absent, so _publish cannot replace a file.
+    _publish(ctx, data, incoming[0].generation)
+    if ctx.result.reason != "OK":
+        return
+    checked, _ = _read_named(ctx, ctx.parent, "vault.tv1")
+    if checked[0].generation != incoming[0].generation:
+        raise _OwnerRefusalError("STORAGE")
+    observed = _acquire("vault.tv1", _FILE_FLAGS, ctx.fds, dir_fd=ctx.parent)
+    final = _owned_image(observed, ctx.config.uid)
+    if final != data:
+        raise _OwnerRefusalError("STORAGE")
+    _authenticate_import(ctx.config, final)
+
+
 def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
+    if operation.kind == "import":
+        _perform_import(ctx, operation.import_image)
+        return
     if operation.kind == "reinitialize":
         _perform_reinitialization(ctx)
         return
@@ -1788,6 +1877,7 @@ def _run_owner(config: _OwnerConfig, operation: _Operation) -> _OwnerResult:
                 result.reason = "STORAGE"
         operation.value = None
         operation.batch = None
+        operation.import_image = None
         del context, config, operation
     return result
 
@@ -2036,6 +2126,24 @@ class FileVault:
         if result is None:
             _raise_batch(reason)
         result = _finish_batch(result)
+        return CommitReceipt(result.generation, result.changed)
+
+    def import_image(self, image: bytes) -> CommitReceipt:
+        """Explicit authenticated no-overwrite import; no Root approval is minted.
+
+        A same-image retry is read-only under the original flock. A different
+        valid primary, corruption or an uncertain publication never gets replaced.
+        Native Root intent/transport belongs to the dedicated import owner.
+        """
+        operation = _Operation("import", import_image=image)
+        result = _run_owner(self._config, operation)
+        del self, image, operation
+        # Import's Root refusal response must not hide an unconfirmed native close
+        # behind a pre-publication EXISTS/key/format refusal. Old writer APIs and
+        # post-publication committed/uncertain outcome relations remain unchanged.
+        if result.cleanup_failed and result.primary == "NOT_ATTEMPTED":
+            _raise_owner("STORAGE")
+        result = _finish_owner(result)
         return CommitReceipt(result.generation, result.changed)
 
     def store(self, name: str, secret: Secret) -> None:

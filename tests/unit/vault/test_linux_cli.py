@@ -9,6 +9,8 @@ import errno
 import io
 import os
 import stat
+import subprocess
+import sys
 import traceback
 from pathlib import Path
 from typing import Any
@@ -361,3 +363,57 @@ def test_derivation_cannot_swap_which_original_masters_are_registered_and_wiped(
         current.wipe()
         next_key.wipe()
         replacement.wipe()
+
+
+def test_private_source_cli_uses_actual_guard_fifo_and_filevault_in_child(directory: Path) -> None:
+    """Native local test UID DATA, not installed Root/uid1001 migration authority."""
+    master = VaultKey(b"M" * 32)
+    try:
+        text = master.render_text()
+    finally:
+        master.wipe()
+    composed = production.production_vault(ManualClock(10), key_fd=_pipe(text))
+    FileVault.create(
+        str(directory),
+        composed.file_keys,
+        expected_uid=os.getuid(),
+        namespace=composed.namespace,
+        clock=composed.clock,
+    )
+    primary = directory / "vault.tv1"
+    image = primary.read_bytes()
+    assert primary.stat().st_nlink > 1
+    descriptor = _pipe(text)
+    program = """
+import errno, os, sys
+from trader.admin.vault import production
+from trader.admin.vault import __main__ as entry
+production.VAULT_DIRECTORY = sys.argv[1]  # Public private pytest path only.
+fd = int(sys.argv[2])
+result = entry.main(['--vault-key-fd', str(fd), 'vault', 'backup', '--prepare-sbox-import'])
+try:
+    os.fstat(fd)
+except OSError as error:
+    assert error.errno == errno.EBADF
+else:
+    raise AssertionError('original key intake did not retire FIFO')
+raise SystemExit(result)
+"""
+    try:
+        run = subprocess.run(
+            (sys.executable, "-I", "-c", program, str(directory), str(descriptor)),
+            pass_fds=(descriptor,),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+    finally:
+        os.close(descriptor)
+    assert run.returncode == 0, run.stderr.decode("utf-8", errors="replace")
+    assert run.stdout == b"vault source prepared: generation 1; changed=True\n"
+    assert run.stderr == b""
+    assert text.encode("ascii") not in run.stdout + run.stderr
+    assert primary.stat().st_nlink == 1
+    assert primary.read_bytes() == image
+    assert isinstance(composed.vault, FileVault)
+    assert composed.vault.generation() == 1

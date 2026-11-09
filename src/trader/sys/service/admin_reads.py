@@ -203,13 +203,14 @@ async def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
     return tuple(rows)
 
 
-def _authority(authority: AuthorityState) -> Row:
+def _authority(authority: AuthorityState) -> Row | None:
     """THIS process's flags. A STOP or void recorded by an earlier process is not reflected
     here (AuthorityState enforces it from its durable history on restore/go_live), so the
     stop fields name their lifetime. No lva_ id or consent is ever projected."""
-    live = authority.live_authorized
-    stop = authority.stop_live_active
-    emergency = authority.emergency_active
+    captured = authority.status_nowait()
+    if captured is None:
+        return None
+    live, stop, emergency = captured
     if not (_native_bool(live) and _native_bool(stop) and _native_bool(emergency)):
         raise AdminReadError("ADMIN_AUTHORITY_FLAGS_REFUSED")
     return _row(
@@ -254,7 +255,8 @@ class StoreAdminReads:
 
     async def _status(self, checked: AdminRequest) -> ReadResult | None:
         if isinstance(checked, LiveStatusRequest) and self._authority is not None:
-            return ReadResult(now(self._clock), (_authority(self._authority),))
+            row = _authority(self._authority)
+            return None if row is None else ReadResult(now(self._clock), (row,))
         if isinstance(checked, RiskStatusRequest) and self._risk is not None:
             rows = await _risk(self._risk)
             return None if rows is None else ReadResult(now(self._clock), rows)

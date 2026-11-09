@@ -338,6 +338,7 @@ def test_the_verb_tables_are_pinned() -> None:
         "signout",
         "account.check",
         "probe.canary",
+        "call.invoke.v1",
     }
     assert not TO_CORE & TO_RUNNER
     assert set(LinkVerb) == TO_CORE | TO_RUNNER
@@ -355,6 +356,7 @@ def test_the_verb_tables_are_pinned() -> None:
         "signout": "SignOut",
         "account.check": "AccountCheck",
         "probe.canary": "BrainCallRequest",
+        "call.invoke.v1": "BrainInvocationV1",
     }
 
 

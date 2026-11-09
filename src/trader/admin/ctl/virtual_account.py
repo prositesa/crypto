@@ -301,7 +301,7 @@ def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
             elif name == "ipc" and field == "socket_path" and value is None:
                 # TOML has no null. Only this optional native field may be absent.
                 continue
-            elif name in ("dashboard", "service"):
+            elif (name == "dashboard" and field == "port") or name == "service":
                 if type(value) is not int:
                     raise TypeError("original bootstrap numbers must remain native integers")
                 scalar = value

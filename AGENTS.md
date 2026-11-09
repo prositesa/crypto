@@ -626,6 +626,14 @@ they stay where Claude Code keeps them and on claude.ai.
   before piping to Python. Preserve original bytes before any decoding repair; a display/decoding
   artifact is not a source change.
 
+- A physical fsync stall under competing development legs is measured infrastructure context.
+  An optional serial full gate keeps the same tools, BOTH complete suites/environments, timeouts,
+  strict skip/failure policy and source identity. Never replace the full gate by replaying a
+  formerly failing timing node, adding a skip, or changing the product deadline.
+- Derive argparse test expectations from the declared parser defaults; an absent repeatable
+  selector can be None while still requesting the complete tool list. Preserve a wrong-oracle
+  preparation result and rerun only the failed/uncollected host control after correcting it.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed

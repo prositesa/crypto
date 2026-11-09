@@ -16,6 +16,7 @@ import stat
 import threading
 from contextlib import suppress
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -38,7 +39,6 @@ from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
-    from pathlib import Path
 
     from trader_domain.clock import Clock
 
@@ -205,8 +205,10 @@ class StateDirectory:
         ):
             raise SinkFailureError("JOURNAL_FILE_REFUSED")
 
-    def acquire(self, name: str) -> int:
-        descriptor = self.file(name, os.O_RDWR | os.O_CREAT)
+    def acquire(self, name: str, *, existing_only: bool = False) -> int:
+        if type(existing_only) is not bool:
+            raise ValueError("journal native open mode required")
+        descriptor = self.file(name, os.O_RDWR | (0 if existing_only else os.O_CREAT))
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
@@ -237,6 +239,75 @@ def _read_file(directory: StateDirectory, name: str, descriptor: int, maximum: i
     return data
 
 
+class JournalCustody:
+    """One-use native directory/flock owner; no permission or caller-ready proof.
+
+    Construction opens the existing private lock itself. Duplication preserves
+    the same kernel open-file-description lock and verifies native inode custody.
+    """
+
+    def __init__(self, directory: Path, owner_uid: int) -> None:
+        self._state = threading.Lock()
+        self._directory: StateDirectory | None = StateDirectory(directory, owner_uid)
+        self._lock = -1
+        try:
+            self._lock = self._directory.acquire(".journal.lock", existing_only=True)
+        except (OSError, SinkFailureError):
+            self.close()
+            raise
+
+    @classmethod
+    def duplicate(cls, source: StateDirectory, descriptor: int) -> JournalCustody:
+        if type(source) is not StateDirectory or type(descriptor) is not int or descriptor < 0:
+            raise SinkFailureError("JOURNAL_CUSTODY_REFUSED")
+        source.file_check(".journal.lock", descriptor)
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        self = cls.__new__(cls)
+        self._state = threading.Lock()
+        self._directory, self._lock = None, -1
+        try:
+            self._directory = StateDirectory(source.path, source.owner_uid)
+            self._duplicate_from(source, descriptor)
+        except (OSError, SinkFailureError):
+            self.close()
+            raise
+        return self
+
+    def _duplicate_from(self, source: StateDirectory, descriptor: int) -> None:
+        with self._state:
+            if self._directory is None or self._directory.identity != source.identity:
+                raise SinkFailureError("JOURNAL_CUSTODY_CHANGED")
+            self._lock = os.dup(descriptor)
+            self._directory.file_check(".journal.lock", self._lock)
+
+    def take(self, owner_uid: int) -> tuple[StateDirectory, int]:
+        with self._state:
+            native, descriptor = self._directory, self._lock
+            if native is None or descriptor < 0:
+                raise SinkFailureError("JOURNAL_CUSTODY_CONSUMED")
+            if (
+                type(owner_uid) is not int
+                or native.owner_uid != owner_uid
+                or os.geteuid() != owner_uid
+            ):
+                raise SinkFailureError("JOURNAL_CUSTODY_REFUSED")
+            native.file_check(".journal.lock", descriptor)
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self._directory, self._lock = None, -1
+            return native, descriptor
+
+    def close(self) -> None:
+        with self._state:
+            native, descriptor = self._directory, self._lock
+            self._directory, self._lock = None, -1
+            try:
+                if descriptor >= 0:
+                    os.close(descriptor)
+            finally:
+                if native is not None:
+                    native.close()
+
+
 class EmergencyJournal:
     """Actual preallocated/fsynced JournalSink; a torn source is preserved for replay."""
 
@@ -244,14 +315,17 @@ class EmergencyJournal:
 
     def __init__(
         self,
-        directory: Path,
+        directory: Path | JournalCustody,
         boot_id: str,
         clock: Clock,
         *,
         owner_uid: int,
         prealloc_mb: int,
         spare_files: int,
+        existing_only: bool = False,
     ) -> None:
+        if type(existing_only) is not bool:
+            raise ValueError("journal native open mode required")
         if type(boot_id) is not str or BOOT.fullmatch(boot_id) is None or ".." in boot_id:
             raise ValueError("journal boot identity refused")
         self.capacity = _positive(prealloc_mb) * MIB
@@ -260,14 +334,27 @@ class EmergencyJournal:
         self.spare_files = _positive(spare_files, zero=True)
         self.clock, self.file_name = clock, boot_id + ".ejl"
         self._mutex = threading.RLock()
-        self._directory = StateDirectory(directory, owner_uid)
         self._lock = self._file = -1
+        if type(directory) is JournalCustody:
+            self._directory, self._lock = directory.take(owner_uid)
+        else:
+            if not isinstance(directory, Path):
+                raise ValueError("journal native path or custody required")
+            self._directory = StateDirectory(directory, owner_uid)
         self._closed = self._broken = False
         try:
-            self._lock = self._directory.acquire(".journal.lock")
-            self._file = self._open_active()
+            if self._lock < 0:
+                self._lock = self._directory.acquire(".journal.lock", existing_only=existing_only)
+            self._file = (
+                self._directory.file(self.file_name, os.O_RDWR)
+                if existing_only
+                else self._open_active()
+            )
             self._reload()
-            self._prepare_spares()
+            if existing_only:
+                self._verify_spares()
+            else:
+                self._prepare_spares()
         except (OSError, ValueError, SinkFailureError):
             self.close()
             raise SinkFailureError("EMERGENCY_JOURNAL_UNAVAILABLE") from None
@@ -335,6 +422,17 @@ class EmergencyJournal:
                 return descriptor
         raise SinkFailureError("JOURNAL_NO_PREALLOCATED_SPARE")
 
+    def _verify_spares(self) -> None:
+        """Existing-only ownership never creates, reallocates or promotes a spare."""
+        for index in range(self.spare_files):
+            name = f".spare-{index}.ejl"
+            descriptor = self._directory.file(name, os.O_RDONLY)
+            try:
+                self._check_spare(_read_file(self._directory, name, descriptor, self.capacity))
+            finally:
+                os.close(descriptor)
+        self.spares_ready = True
+
     def _prepare_spares(self) -> None:
         for index in range(self.spare_files):
             name = f".spare-{index}.ejl"
@@ -367,6 +465,17 @@ class EmergencyJournal:
         checked = ej_chain_verify(data)
         if not checked.verified or checked.torn_tail:
             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
+        end = data.find(b"\x00")
+        end = len(data) if end < 0 else end
+        if end and data[end - 1 : end] != b"\n":
+            # H2-D1: a final row whose newline is still filler (a write that stopped one byte
+            # short) decodes as a complete row, but _append writes every row WITH its newline,
+            # so physically it is a torn tail: reopening would append onto its line and break
+            # the chain under a possibly-sent DISPATCH. Refuse exactly like a torn tail and
+            # keep every byte for replay. Fail-closed reading of E5 SC9.2 on this hot path: the
+            # live reopen never newline-repairs it; only the SQL-verified MERGED archive path
+            # (replay.py _seal) writes its separator into the filler after such a row.
+            raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
         replay = ej_replay(data)
         if replay.halted:
             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
@@ -376,9 +485,7 @@ class EmergencyJournal:
         self._sent = {item.key for item in replay.dispatches if item.marked_sent}
         self._sequence = len(checked.rows)
         self._head = GENESIS_HASH if not checked.rows else checked.rows[-1].row_hash
-        self._end = data.find(b"\x00")
-        if self._end < 0:
-            self._end = len(data)
+        self._end = end
 
     def _write_all(self, encoded: bytes) -> None:
         offset = 0

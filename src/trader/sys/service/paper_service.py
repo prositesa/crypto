@@ -866,3 +866,175 @@ def _complete_service_lifetime() -> tuple[
 
 
 _register_service, _service_inputs, _service_holders_current = _complete_service_lifetime()
+
+
+if TYPE_CHECKING:
+    from trader.adapters.base.transport import HttpTransport
+    from trader.adapters.binance.budget import WeightBudget
+    from trader.adapters.binance.endpoints import HostKind
+    from trader.adapters.binance.settings import BinanceReadSettings
+    from trader_domain.clock import Clock
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class NativePaperServiceOperations:
+    """Original construction/lifecycle operations, never operating permission."""
+
+    kind: type[NativePaperService]
+    constructor: Callable[..., None]
+    start: Callable[[NativePaperService], Awaitable[NativePaperRuntime | None]]
+    close: Callable[[NativePaperService], Awaitable[None]]
+    runtime: Callable[[NativePaperService], NativePaperRuntime | None]
+    clock_bundle: Callable[[NativePaperService], NativePaperClockBundle | None]
+    market_runtime: Callable[[NativePaperService], MarketRuntime | None]
+    construct_parts: Callable[..., BinanceNativeClockParts]
+
+
+class _NativePaperServiceCompletion(tuple[object, ...]):
+    __slots__ = ()
+
+
+def _construct_original_parts(
+    *,
+    settings: BinanceReadSettings,
+    transport: HttpTransport,
+    clock: Clock,
+    budgets: Mapping[HostKind, WeightBudget],
+) -> BinanceNativeClockParts:
+    _store, parts, _wiring = _providers()
+    return cast(
+        "BinanceNativeClockParts",
+        parts.operations["construct"](
+            parts.declaration,
+            settings=settings,
+            transport=transport,
+            clock=clock,
+            budgets=budgets,
+        ),
+    )
+
+
+def _service_bridge_operation(selected: str) -> Callable[..., object]:
+    declaration = paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS  # noqa: SLF001
+    if (
+        type(declaration) is not store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
+        or tuple.__len__(declaration)
+        != len(("tag", "namespace", "exported", "image", "definitions", "operations", "checker"))
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    checker = _check_function_role(tuple.__getitem__(declaration, 6))
+    if store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL is not checker:  # noqa: SLF001
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    definitions, rows = (
+        tuple.__getitem__(declaration, index) for index in (4, 5)
+    )
+    if type(definitions) is not tuple or type(rows) is not tuple:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    for role in definitions:
+        _check_function_role(role)
+    operations: dict[str, Callable[..., object]] = {}
+    for row in rows:
+        if type(row) is not tuple or len(row) != len(("name", "role")) or type(row[0]) is not str:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        operations[row[0]] = _check_function_role(row[1])
+    checker(declaration)
+    if set(operations) != {"declare", "require"} or selected not in operations:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    operation = operations[selected]
+    return lambda: operation(declaration)
+
+
+def _complete_native_paper_service() -> tuple[
+    _NativePaperServiceCompletion,
+    Callable[[object], NativePaperServiceOperations],
+]:
+    namespace = globals()
+    kind, operations_kind = NativePaperService, NativePaperServiceOperations
+    absent = object()
+    layouts = tuple(
+        (
+            owner,
+            owner.__mro__,
+            tuple(vars(owner).items())
+            + tuple(
+                (name, vars(owner).get(name, absent))
+                for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+            ),
+        )
+        for owner in (kind, operations_kind, _NativePaperServiceCompletion)
+    )
+    methods = tuple(
+        value.fget if type(value) is property else value
+        for value in vars(kind).values()
+        if type(value) is FunctionType or type(value) is property
+    )
+    functions = (
+        *(cast("FunctionType", fn) for fn in methods),
+        _service_inputs,
+        _register_service,
+        _service_holders_current,
+        _providers,
+        _check_function_role,
+        _construct_original_parts,
+        _service_bridge_operation,
+        *(
+            cell.cell_contents
+            for name, cell in zip(
+                _service_inputs.__code__.co_freevars,
+                _service_inputs.__closure__ or (),
+                strict=True,
+            )
+            if name == "original"
+        ),
+    )
+    roles = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__, tuple(c.cell_contents for c in fn.__closure__ or ()))
+        for fn in functions
+    )
+    bindings = tuple((fn.__name__, fn) for fn in functions if namespace.get(fn.__name__) is fn)
+    operations = operations_kind(
+        kind,
+        kind.__init__,
+        kind.start,
+        kind.close,
+        cast("Callable[[NativePaperService], NativePaperRuntime | None]", vars(kind)["runtime"].fget),
+        cast("Callable[[NativePaperService], NativePaperClockBundle | None]", vars(kind)["clock_bundle"].fget),
+        cast("Callable[[NativePaperService], MarketRuntime | None]", vars(kind)["market_runtime"].fget),
+        _construct_original_parts,
+    )
+    values = tuple((name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__)
+    completion = tuple.__new__(_NativePaperServiceCompletion, ())
+
+    def require(candidate: object) -> NativePaperServiceOperations:
+        if candidate is not completion or namespace.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not completion:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")
+        if (
+            namespace.get("NativePaperService") is not kind
+            or namespace.get("NativePaperServiceOperations") is not operations_kind
+            or namespace.get("_require_native_paper_service") is not require
+            or any(namespace.get(name) is not fn for name, fn in bindings)
+            or any(
+                owner.__mro__ != mro
+                or any(vars(owner).get(name, absent) is not original for name, original in slots)
+                for owner, mro, slots in layouts
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not ns
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(originals)
+                or any(c.cell_contents is not original for c, original in zip(fn.__closure__ or (), originals, strict=True))
+                for fn, code, ns, cells, originals in roles
+            )
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED")
+        _service_holders_current()
+        if any(getattr(operations, name) is not original for name, original in values):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_OPERATIONS_REQUIRED")
+        return operations
+
+    return completion, require
+
+
+_NATIVE_PAPER_SERVICE_COMPLETION, _require_native_paper_service = _complete_native_paper_service()
+_service_bridge_operation("declare")()

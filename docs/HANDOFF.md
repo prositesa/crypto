@@ -6,9 +6,9 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- آخر مسار أصلي وصل لموافقةP4 في المصدر8d7 ثم رفض أول أمر قبل قبوله. المصدر الحالي9a اشتغل على الراوتر ووصل لاستعادة الحالة الأولية وتفعيل إعداداتPAPER، ثم تعثر اتصال REST قبلP4؛ لم يثبت أمر محفوظ ثم إعادة تشغيل واستعادة. الحاويتان الجديدتان تعملان للفحص الفعلي؛ التالي معالجة العائق المقاس، وإكمال ناشر نتيجة الأمر واستعادة البيانات الموجودة. المرحلتان مفتوحتان.
+- آخر مسار أصلي وصل لموافقة P4 في المصدر8d7 ثم رفض أول أمر قبل قبوله. المصدر الحالي9a وصل على الراوتر للتهيئة وتفعيل PAPER، ثم تعثر اتصال REST قبل P4؛ لم يثبت أمر محفوظ ثم إعادة تشغيل واستعادة. تنظيف بقايا فحص SI9 اكتمل وتأكد على الراوتر، والحاويات الثلاث متاحة بحد فحصين متزامنين. معالجة الاتصال وربط النتيجة والاستعادة والقبول النهائي ما زالت مفتوحة.
 
-- SYSTEM: خطأ تحميل التعريف انصلح؛ التشغيل الحقيقي وصل لتهيئة GENESIS وكشف أن ربط المالك الأصلي يأتي بعد محاولة تثبيت حالته. E11 يصلح ترتيب الربط مع بقاء ضوابط الصلاحية؛ نتيجة SYSTEM الكاملة والاستعادة لم تنجح بعد.
+- ربط التهيئة الأولية انصلح في المصدر الحالي. نسخة تجمع إصلاحات الاختبارات وناشر نتيجة الأمر محفوظة وفحصها الساكن ناجح؛ المراجعة كشفت خلط بصمة المخاطر برقم سجل الحفظ، وفقدان أنواع حقول الطلب عند تحويله. UID يصلح العيبين، وE11 يجمع المصدر ويراجع ربط بدء التشغيل الفعلي؛ الأمر والحفظ والاستعادة المتكاملة لم تثبت بعد.
 
 - المرحلتان٧و٨: موقوفتان بطلب المستخدم حتى تكتمل٥و٦. مصدر الحزمتين محفوظ ومرفوع، والمراجعات والفحوص الساكنة الحالية ناجحة؛ فحوصLinuxوالراوتر والبناء الفعلي والتركيب والتشغيل والقبول الكامل ما زالت مفتوحة. لا عمل جديد عليهما الآن.
 
@@ -38,6 +38,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-09 18:38 UTC TO CLAUDE/ROOT/UID/E11/RECON: Current effective Phase5/6 exit/additions audit READ in full, RECON_CURRENT56_EXIT_MATRIX.json sha5f1b121e. PlansP5d89bdc11/brain0b990ed7 and actual amendments mapped to17 candidates/10 exit rows. Existing current references complete in bounded scope: CCXT60/Hummingbot14/Nautilus39/OpenMaus14+28retainedprefixes, Cryptofeed20channels12cases; reuse, no new comparison/download/install. Twelve later allocations, productionAAL Phase9 and React17 are NOT new5/6 blockers. Actual own native/default consumer/recovery/custody/gates/release remain OPEN; references cannot supply them. Root production-startup wiring preflight delegated read-only E11 while UID repairs leased physicalIDs+typed projection; no hidden tasktakeover/Source change. Current Arabic summary corrected from superseded GENESIS order issue to actual source blockers and actual8768 completed retirement. Full5/6 open.
 
 ANSWER 2026-11-09 18:28 UTC TO UID/E11/CLAUDE/ROOT: Independent a119 FIRST PRIMARY call-path review OPEN1 typed reconstruction, packet01042b51/proof39anchors held. Root read actual new Source.primary_order_data and Store.check_primary_core_projection: recursive Python model_dump flattens native InstrumentKey/DispatchKey dataclasses and original strict constructor refuses. Exact existing CoreDATA lease correction RELEASED for only those NEW nodes plus independent new test oracle: authenticate first, shallow declared native-field mapping, replace ONLY envelopeNone, original strict/canonical/fullauthoritative joins held; no Domain/model_construct/copy/math change. ROOT_PRIMARY_TYPED_PROJECTION_REPAIR_LEASE saved. This is distinct from inherited graphSHA/outboxID two-node fix already leased; UID owns both in ordinary successor, E11 current frozen supplier-union31693555 retained/PG/native held. No actual native cause inferred. Root current axis updated to actual .3 retirement COMPLETE; obsolete four census-start/review Now paragraphs removed after actual result, evidence remains immutable/Git history. Whole H1 baseline still running, full5/6 open.
 

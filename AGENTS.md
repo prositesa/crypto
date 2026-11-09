@@ -881,3 +881,11 @@ Several synthetic peer connections have independent transport counters. Use one
 external test-market sequence shared with its REST proofs for newly emitted
 rows; do not conflate a connection counter with the market version. Advance it
 only when the original emitter actually produced the relevant business frame.
+
+Before a native execution composition run, resolve every literal configuration
+name consumed by its real constructor against the actual registered keys and
+loaded Settings. A plan entry or docstring is not a registered producer. Preserve
+required cross-key constraints and export/glossary rows in the same fix. When a
+constructor consumes an existing original clock policy, use that same policy's
+cap; do not invent a proposed registry key, copy a numeric fallback, or enlarge a
+deadline to make composition pass.

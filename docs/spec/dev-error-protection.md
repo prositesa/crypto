@@ -79,3 +79,5 @@
 
 - Economic physical identity prevention (2026-11-09): graph SHA and outbox publication ID are independent. UNCHANGED preserves G1=G0 while the actual publication advances P0 to P1; verify each against its own original machine/source/receipt and keep graph SHA in the native graph slot. Do not alter the correct producer or weaken actual FULL witnesses to force equality.
 - Strict native-model projection prevention (2026-11-09): model_dump(mode="python") recursively converts standard dataclass keys to dictionaries. For a strict Python revalidation, preserve original typed field objects in a shallow declared-field mapping; test typed keys independently. Never relax the Domain schema or use construct/copy as admission.
+
+- Execution composition configuration (2026-11-09): resolve every consumed literal key against the actual registry and loaded Settings before the expensive native path. Planned keys require their registration, original cross-key rule, defaults export and glossary in the same fix. A clock cap comes from the existing original active clock policy; an unregistered proposed key or copied constant is not that policy.

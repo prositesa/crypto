@@ -1086,7 +1086,7 @@ def _registered_timing(active: read_cases._Active) -> ExecTiming:
         recv_window_write_ms=number("exec.recv_window_write_ms"),
         acceptance_margin_ms=number("exec.acceptance_margin_ms"),
         gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
-        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+        max_clock_uncertainty_ms=active.case.clock.service.policy.max_uncertainty_ms,
     )
 
 

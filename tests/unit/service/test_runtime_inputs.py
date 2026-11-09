@@ -81,7 +81,7 @@ from trader.sys.service.sbox_channel import (
 )
 from trader.sys.venues.start import VenueStart, VenueStartPorts
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import ManualClock, SystemClock
+from trader_domain.clock import Clock, ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Position, PositionSide
 from trader_domain.exec_plan import PlanFacts
@@ -1027,7 +1027,7 @@ class _DenyAggregate:
         raise AssertionError("deny-only startup must not reach an aggregate restore")
 
 
-def _deny_start_ports(clock: ManualClock, venues: frozenset[VenueId]) -> VenueStartPorts:
+def _deny_start_ports(clock: Clock, venues: frozenset[VenueId]) -> VenueStartPorts:
     async def no_scan() -> NoReturn:
         raise AssertionError("no fabricated JournalScan is permitted")
 

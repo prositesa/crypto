@@ -6,10 +6,12 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
+from typing import overload
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.recon_real_clock import SystemClockReadDataTransport, UnopenedRealClockStreams
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.ctl.market_source_support import listing_body, native_world
 from tests.unit.ctl.test_risk_instrument_source import _body as risk_listing_body
@@ -20,6 +22,7 @@ from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_sbox_channel import _registry_document_data
 from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl.clock_service import DurableBinanceClockBundle
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.virtual_account import policy_terms_from_settings
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
@@ -32,7 +35,7 @@ from trader.sys.service.execution_bootstrap import restore_durable_binance_clock
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.runtime_inputs import NativeMarketPlans
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue, quantity_unit_of
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook
@@ -45,6 +48,30 @@ from trader_domain.venue_models import (
 from trader_domain.venues import InstrumentKey, VenueId
 
 
+@overload
+@asynccontextmanager
+def _native_parts(
+    tmp_path: Path,
+    current: HandoffRig,
+    *,
+    segment: ContractVenue = ContractVenue.USD_M,
+    prepare_risk: bool = False,
+    fixture_clock: None = None,
+) -> AsyncIterator[tuple[NativeBinanceCapabilities, ManualClock]]: ...
+
+
+@overload
+@asynccontextmanager
+def _native_parts(
+    tmp_path: Path,
+    current: HandoffRig,
+    *,
+    segment: ContractVenue = ContractVenue.USD_M,
+    prepare_risk: bool = False,
+    fixture_clock: SystemClock,
+) -> AsyncIterator[tuple[NativeBinanceCapabilities, SystemClock]]: ...
+
+
 @asynccontextmanager
 async def _native_parts(
     tmp_path: Path,
@@ -52,11 +79,18 @@ async def _native_parts(
     *,
     segment: ContractVenue = ContractVenue.USD_M,
     prepare_risk: bool = False,
-) -> AsyncIterator[tuple[NativeBinanceCapabilities, ManualClock]]:
+    fixture_clock: SystemClock | None = None,
+) -> AsyncIterator[tuple[NativeBinanceCapabilities, ManualClock | SystemClock]]:
     model = native_world(bind=False)
     clock = current.runtime.clock
-    assert type(clock) is ManualClock
-    transport = ScriptedTransport(clock)
+    transport: ScriptedTransport | SystemClockReadDataTransport
+    if fixture_clock is None:
+        assert type(clock) is ManualClock
+        transport = ScriptedTransport(clock)
+    else:
+        assert type(clock) is SystemClock
+        assert clock is fixture_clock
+        transport = SystemClockReadDataTransport(clock)
     transport.respond_time()
     transport.on("/fapi/v1/exchangeInfo", response(listing_body("fapi")))
     transport.on("/dapi/v1/exchangeInfo", response(listing_body("dapi")))
@@ -87,11 +121,15 @@ async def _native_parts(
         replace(
             model.parts,
             clock=clock,
-            transport=LoggingTransport(clock, []),
+            transport=(
+                LoggingTransport(clock, [])
+                if isinstance(clock, ManualClock)
+                else UnopenedRealClockStreams(clock)
+            ),
             rest=bundle.metered_rest,
             clock_service=bundle.service,
             source_writer=source.writer,
-            waiter=VirtualWaiter(clock),
+            waiter=VirtualWaiter(clock) if isinstance(clock, ManualClock) else AsyncioWaiter(clock),
         ),
         model.config,
     )

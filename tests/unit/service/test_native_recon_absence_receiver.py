@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, NoReturn
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.recon_real_clock import SystemClockReadDataTransport, UnopenedRealClockStreams
 from tests.unit.adapters.binance.test_recon_reads import LISTING, _position_facts_body, sent
 from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData
 from tests.unit.binance_read.scripted import ScriptedTransport
@@ -33,6 +34,7 @@ from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.config.keys import EXEC_SETTLE_WINDOW_MS
 from trader.execution.engine import ExecEngine
@@ -55,7 +57,7 @@ from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeRea
 from trader.sys.venues.registry import VenueFinished, stage_registry
 from trader.sys.venues.start import VenueStart
 from trader_domain.canonical_json import loads_strict
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
@@ -138,13 +140,24 @@ def _receiver(  # noqa: C901, PLR0915 -- The actual native graph shares one sync
     )
     with opened as current:
         clock = current.runtime.clock
-        assert type(clock) is ManualClock
-        data = make_world(clock=clock, book=RiskBook.LIVE)
+        transport: ScriptedTransport | SystemClockReadDataTransport
+        if type(clock) is ManualClock:
+            data = make_world(clock=clock, book=RiskBook.LIVE)
+        else:
+            assert type(clock) is SystemClock
+            assert preopened is not None
+            # Only staged venue DATA uses this independent virtual world. It
+            # never advances the real Store clock or clears external startup.
+            data = make_world(book=RiskBook.LIVE)
         registry = stage_registry(
             [stage_spec(data, VenueId.BINANCE, frozenset({RiskBook.LIVE}))], clock=clock
         )
         model = native_world(bind=False)
-        transport = ScriptedTransport(clock)
+        transport = (
+            ScriptedTransport(clock)
+            if isinstance(clock, ManualClock)
+            else SystemClockReadDataTransport(clock)
+        )
         transport.respond_time()
         bundle = restore_durable_binance_clock_bundle(
             settings=model.bundle._settings,
@@ -158,11 +171,17 @@ def _receiver(  # noqa: C901, PLR0915 -- The actual native graph shares one sync
             replace(
                 model.parts,
                 clock=clock,
-                transport=LoggingTransport(clock, []),
+                transport=(
+                    LoggingTransport(clock, [])
+                    if isinstance(clock, ManualClock)
+                    else UnopenedRealClockStreams(clock)
+                ),
                 rest=bundle.metered_rest,
                 clock_service=bundle.service,
                 source_writer=market.writer,
-                waiter=VirtualWaiter(clock),
+                waiter=VirtualWaiter(clock)
+                if isinstance(clock, ManualClock)
+                else AsyncioWaiter(clock),
             ),
             model.config,
         )

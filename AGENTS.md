@@ -705,6 +705,12 @@ they stay where Claude Code keeps them and on claude.ai.
   Preserve the original source line endings when writing the correction; formatting failure
   from newline conversion is preparation failure and must retain its original bytes.
 
+- A real-clock fixture census follows every actual factory call, including mapped_inputs and
+  nested native fields. The first input factory does not prove later collections are empty.
+  Read exact enum and transport declarations before reconstructing strict DATA; preserve native
+  objects through shallow validation, keep unknown facts unknown, and never cast a SystemClock
+  to ManualClock or renew persisted history to satisfy a fixture.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

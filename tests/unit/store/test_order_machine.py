@@ -41,7 +41,7 @@ from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service.oms_publication import NativeOmsPublication
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError, SinkFailureError
@@ -65,7 +65,7 @@ if TYPE_CHECKING:
     from trader.store.repos.models import Record
     from trader_domain.clock import Clock
 
-from tests.unit.risk.test_engine_evaluate import RELEASE
+from tests.unit.risk.test_engine_evaluate import RELEASE, World
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
 from trader.store.repos.native import intent_copy
@@ -82,8 +82,14 @@ def native_machine_risk(
     *,
     requested_leverage: Literal[1] | None = None,
     journal_timeout_ms: int = FUNCTIONAL_JOURNAL_WAIT_MS,
+    fixture_clock: SystemClock | None = None,
+    fixture_world: World | None = None,
 ) -> Iterator[HandoffRig]:
-    world = live_world()
+    if (fixture_clock is None) != (fixture_world is None):
+        raise ValueError("the real-clock fixture supplies its paired fresh World")
+    if fixture_clock is not None:
+        assert type(fixture_clock) is SystemClock
+    world = live_world() if fixture_world is None else fixture_world
     if requested_leverage is not None:
         if type(requested_leverage) is not int or requested_leverage != 1:
             raise ValueError("fixture request is exactly leverage one")
@@ -92,17 +98,23 @@ def native_machine_risk(
         document["leverage_request"] = requested_leverage
         world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
     runtime = ExecutionStoreRuntime(
-        ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=journal_timeout_ms
+        ManualClock(world.inputs.now_utc_ns) if fixture_clock is None else fixture_clock,
+        journal_timeout_ms=journal_timeout_ms,
     )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
         )
+        fixture_config = clock_config(world)
+        if fixture_clock is not None:
+            from tests.support.recon_real_clock import SystemClockTimeData  # noqa: PLC0415
+
+            fixture_config = replace(fixture_config, time_source=SystemClockTimeData(fixture_clock))
         durable = DurableRiskPublication(
             runtime.journal.owner,
             states=(world.state,),
             ledgers=(empty_ledger(RiskBook.LIVE),),
-            clock_config=replace(clock_config(world), clock=runtime.clock),
+            clock_config=replace(fixture_config, clock=runtime.clock),
         )
         repository = durable.repository
         before = repository.read(RiskBook.LIVE)

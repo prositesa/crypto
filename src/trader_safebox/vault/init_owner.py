@@ -11,9 +11,12 @@ read-only at its fixed path; no key descriptor, path, boolean or caller-expected
 authority, and the request JSON only correlates (state_id, the held intent's sha256).
 
 The transaction: the EXISTING imported FileVault (never created) must authenticate every entry;
-sbox.db gets the SBOX_INIT genesis as its first FULL row (or already holds exactly this intent's
-genesis: the same transaction resuming); the binding is written through the generation-CAS batch
-with the authenticated readback and the full-ledger recheck (``state_binding.write_binding``).
+its binding is read before sbox.db is touched. Only an unbound vault lets sbox.db get the
+SBOX_INIT genesis as its first FULL row (or already hold exactly this intent's genesis: the same
+transaction resuming); a bound vault only resumes the existing sbox.db whose verified row 1 is
+exactly its bound genesis (anything else is STUCK). The binding is written through the
+generation-CAS batch with the authenticated readback and the full-ledger recheck
+(``state_binding.write_binding``).
 The BOUND answer is a correlation receipt only: Root rechecks its retained descriptors, role,
 mount and session before its own durable completion. A crash at any point stays STUCK and only
 the identical intent may resume it. No overwrite, reinitialisation, import or slot state here.
@@ -54,6 +57,7 @@ from trader_safebox.vault.state_binding import (
     decode_intent,
     encode_init_result,
     genesis_fields,
+    read_binding,
     verified_genesis,
     write_binding,
 )
@@ -220,15 +224,58 @@ def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -
     return ledger
 
 
+def _bound_ledger(
+    path: Path, intent: InitIntent, binding: StateBinding, *, uid: int, clock: Clock
+) -> Ledger:
+    """A vault that already holds a binding: only its existing sbox.db, never a new genesis.
+
+    The binding must name this intent, and the EXISTING single-link sbox.db's verified row 1
+    must be this intent's SBOX_INIT row with exactly the bound hash. A missing or empty sbox.db,
+    a row-less ledger or any other genesis is STUCK: nothing is created or recorded here.
+    """
+    if binding.state_id != intent.state_id or binding.pins_sha256 != intent.pins_sha256:
+        raise InitRefusedError("init binding differs")
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise InitRefusedError("init bound ledger missing") from None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
+        raise InitRefusedError("init ledger refused")
+    if info.st_size <= 0:
+        raise InitRefusedError("init bound ledger missing")  # never an SQLite file created here
+    ledger = Ledger(path, clock=clock)
+    try:
+        genesis = None if ledger.first_row() is None else verified_genesis(ledger, intent)
+    except BaseException:
+        ledger.close()
+        raise
+    if genesis != binding.sbox_db_genesis_sha256:
+        ledger.close()
+        raise InitRefusedError(
+            "init bound ledger missing" if genesis is None else "init binding differs"
+        )
+    return ledger
+
+
 def initialize(
     held: HeldInit, keys: FileKeys, *, state: Path, uid: int, clock: Clock
 ) -> InitResult:
-    """The transaction itself on the existing vault and sbox.db of ``state`` (no creation)."""
+    """The transaction itself on the existing vault and sbox.db of ``state`` (no creation).
+
+    The vault's binding is read BEFORE sbox.db is touched: a bound vault only resumes the
+    existing ledger that already carries exactly its genesis (``_bound_ledger``); sbox.db or a
+    genesis row is created only while the authenticated vault holds no binding at all.
+    """
     if type(held) is not HeldInit or type(keys) is not FileKeys:
         raise InitRefusedError("init inputs refused")
     vault = FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
     vault.check()  # every entry of the existing imported vault authenticates first
-    ledger = _genesis_ledger(state / LEDGER_NAME, held.intent, uid=uid, clock=clock)
+    existing = read_binding(vault)  # a malformed stored binding is a refusal, never "none"
+    path = state / LEDGER_NAME
+    if existing is None:
+        ledger = _genesis_ledger(path, held.intent, uid=uid, clock=clock)
+    else:
+        ledger = _bound_ledger(path, held.intent, existing, uid=uid, clock=clock)
     try:
         receipt = write_binding(vault, ledger, held.intent)
         genesis = verified_genesis(ledger, held.intent)

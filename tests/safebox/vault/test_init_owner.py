@@ -15,7 +15,10 @@ from pathlib import Path
 
 import pytest
 
+from tests.safebox.gate.wirepeer import lease_for
 from tests.safebox.vault.writer_support import ManualClock
+from trader_safebox.gate import rootsock
+from trader_safebox.gate.server import ServerError
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
 from trader_safebox.vault import init_owner as owner_module
 from trader_safebox.vault.errors import VaultFileAbsentError
@@ -36,6 +39,7 @@ from trader_safebox.vault.state_binding import (
     binding_for,
     encode_init_result,
     encode_intent,
+    genesis_fields,
     read_binding,
     write_binding,
 )
@@ -418,6 +422,108 @@ def test_crash_after_binding_before_receipt_answers_the_identical_receipt(
     assert (state / "vault.tv1").read_bytes() == image  # no second publication
 
 
+def _bound(tmp_path: Path, records: Records) -> tuple[Path, FileKeys, FileVault]:
+    material = keys()
+    vault = imported(tmp_path / "state", material)
+    state = tmp_path / "state"
+    initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(7))
+    return state, material, vault
+
+
+def _without_ledger(state: Path) -> None:
+    for name in ("sbox.db", "sbox.db-wal", "sbox.db-shm"):
+        (state / name).unlink(missing_ok=True)
+
+
+def _names(state: Path) -> list[str]:
+    # SQLite's operational WAL/SHM sidecars are not ledger state.
+    return sorted(i.name for i in state.iterdir() if not i.name.endswith(("-wal", "-shm")))
+
+
+@pytest.mark.parametrize("ledger", ["missing", "empty-file", "no-rows"])
+def test_a_bound_vault_never_gets_a_new_sbox_db_or_genesis(
+    tmp_path: Path, records: Records, ledger: str
+) -> None:
+    """Review F1: the binding is read before sbox.db; a bound vault is never re-initialised."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    generation = vault.generation()
+    image = (state / "vault.tv1").read_bytes()
+    _without_ledger(state)
+    if ledger == "empty-file":
+        (state / "sbox.db").write_bytes(b"")
+    elif ledger == "no-rows":
+        Ledger(state / "sbox.db", clock=ManualClock(5)).close()
+    before = sorted(item.name for item in state.iterdir()) if ledger == "missing" else None
+    names = _names(state)
+    with pytest.raises(InitRefusedError, match=r"^init bound ledger missing$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    if before is not None:  # nothing at all was created, not even a sidecar
+        assert sorted(item.name for item in state.iterdir()) == before
+        assert not (state / "sbox.db").exists()
+    assert _names(state) == names
+    if ledger == "empty-file":
+        assert (state / "sbox.db").read_bytes() == b""
+    elif ledger == "no-rows":
+        reopened = Ledger(state / "sbox.db", clock=ManualClock(10))
+        try:
+            assert reopened.first_row() is None  # no genesis row was written
+            assert reopened.head()[0] == 0
+        finally:
+            reopened.close()
+    assert read_binding(vault) == binding
+    assert vault.generation() == generation
+    assert (state / "vault.tv1").read_bytes() == image
+
+
+def test_a_bound_vault_refuses_a_new_intent_before_touching_sbox_db(
+    tmp_path: Path, records: Records
+) -> None:
+    """INIT_INTENT lost after the binding: a new intent never creates sbox.db or a genesis."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    _without_ledger(state)
+    other = intent_for()
+    paths = (
+        write_record(tmp_path / "other" / "INIT_INTENT", encode_intent(other)),
+        records.paths[1],
+        records.paths[2],
+    )
+    fds = (os.open(paths[0], os.O_RDONLY | os.O_CLOEXEC), records.fds[1], records.fds[2])
+    try:
+        with pytest.raises(InitRefusedError, match=r"^init binding differs$"):
+            initialize(
+                held_metadata(fds, owner=OWNER, paths=paths),
+                material,
+                state=state,
+                uid=os.getuid(),
+                clock=ManualClock(9),
+            )
+    finally:
+        os.close(fds[0])
+    assert not (state / "sbox.db").exists()
+    assert read_binding(vault) == binding
+
+
+def test_a_bound_vault_refuses_a_replacement_genesis_of_the_same_intent(
+    tmp_path: Path, records: Records
+) -> None:
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    _without_ledger(state)
+    replacement = Ledger(state / "sbox.db", clock=ManualClock(999))  # another genesis row hash
+    replacement.record(LedgerKind.SBOX_INIT, genesis_fields(records.intent))
+    replacement.close()
+    with pytest.raises(InitRefusedError, match=r"^init binding differs$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    reopened = Ledger(state / "sbox.db", clock=ManualClock(10))
+    try:
+        assert reopened.head()[0] == 1
+    finally:
+        reopened.close()
+    assert read_binding(vault) == binding
+
+
 def test_a_broken_ledger_chain_is_refused(tmp_path: Path, records: Records) -> None:
     material = keys()
     imported(tmp_path / "state", material)
@@ -451,3 +557,148 @@ def test_the_owner_takes_only_an_actual_intake_and_an_admitted_lease(records: Re
         key.wipe()
     with pytest.raises(InitRefusedError, match=r"^init owner unavailable$"):
         owner.handle(object(), {}, records.fds)  # type: ignore[arg-type]
+
+
+# --- review F2: causal controls of the daemon-side refusals --------------------------------------
+
+
+@pytest.fixture
+def root_lease() -> Iterator[object]:
+    """A socketpair-backed admitted root.sock lease (DATA: not a native Root peer)."""
+    peer_end, lease = lease_for("root.sock", "root")
+    try:
+        yield lease
+    finally:
+        peer_end.close()
+        if not lease.closed:
+            lease.close()
+
+
+def _request(records: Records, **change: str) -> dict[str, object]:
+    raw = encode_intent(records.intent)
+    return {
+        "format": "trader.sbox-init-request.v1",
+        "state_id": records.intent.state_id,
+        "intent_sha256": hashlib.sha256(raw).hexdigest(),
+        **change,
+    }
+
+
+def _test_owned_records(monkeypatch: pytest.MonkeyPatch, records: Records) -> None:
+    real = held_metadata
+
+    def test_owned(descriptors: tuple[int, ...]) -> HeldInit:
+        return real(descriptors, owner=OWNER, paths=records.paths)
+
+    monkeypatch.setattr(owner_module, "held_metadata", test_owned)
+
+
+def test_a_process_outside_the_native_1010_runtime_is_refused(
+    root_lease: object, records: Records
+) -> None:
+    assert os.getresuid() != (1010, 1010, 1010)  # the test runner is not the sbox process
+    with pytest.raises(InitRefusedError, match=r"^init native process refused$"):
+        owner_module._admitted(root_lease, _request(records), records.fds)  # type: ignore[arg-type]
+
+
+def test_a_non_1010_owner_process_is_refused_even_with_a_root_lease(
+    root_lease: object, records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(owner_module, "_native_runtime", lambda: None)  # DATA: not native proof
+    _test_owned_records(monkeypatch, records)
+    with pytest.raises(InitRefusedError, match=r"^init native owner refused$"):
+        owner_module._admitted(root_lease, _request(records), records.fds)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("field", ["state_id", "intent_sha256"])
+def test_a_request_not_correlated_with_the_held_intent_is_refused(
+    root_lease: object, records: Records, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    monkeypatch.setattr(owner_module, "_native_runtime", lambda: None)
+    monkeypatch.setattr(os, "getresuid", lambda: (1010, 1010, 1010))  # DATA: not a UID drop
+    _test_owned_records(monkeypatch, records)
+    other = {"state_id": "c" * 32, "intent_sha256": "d" * 64}[field]
+    assert owner_module._admitted(root_lease, _request(records), records.fds).intent == (  # type: ignore[arg-type]
+        records.intent
+    )
+    with pytest.raises(InitRefusedError, match=r"^init request differs$"):
+        owner_module._admitted(root_lease, _request(records, **{field: other}), records.fds)  # type: ignore[arg-type]
+
+
+def test_a_record_changing_while_it_is_read_is_refused(
+    records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = os.pread
+    paths = records.paths
+
+    def changing(descriptor: int, size: int, offset: int) -> bytes:
+        data = real(descriptor, size, offset)
+        for path in paths:
+            os.utime(path, ns=(1_000_000_000, 1_000_000_000))  # the held inode's times move
+        return data
+
+    monkeypatch.setattr(os, "pread", changing)
+    with pytest.raises(InitRefusedError, match=r"^init descriptor changed$"):
+        held_metadata(records.fds, owner=OWNER, paths=records.paths)
+
+
+def test_the_transaction_takes_only_held_records_and_file_keys(
+    tmp_path: Path, records: Records
+) -> None:
+    material = keys()
+    imported(tmp_path / "state", material)
+    state = tmp_path / "state"
+    for held, keyset in ((object(), material), (held_of(records), object())):
+        with pytest.raises(InitRefusedError, match=r"^init inputs refused$"):
+            initialize(held, keyset, state=state, uid=os.getuid(), clock=ManualClock(7))  # type: ignore[arg-type]
+    assert not (state / "sbox.db").exists()
+
+
+def test_the_owner_cannot_be_closed_from_its_own_init_job(
+    records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key = VaultKey(b"K" * 32)
+    owner = InitOwner(KeyIntake(key, None, ()), ManualClock(1))
+    seen: list[str] = []
+
+    def closing(*_args: object) -> HeldInit:
+        try:
+            owner.close()
+        except InitRefusedError as error:
+            seen.append(str(error))
+            raise
+        raise AssertionError("a self-close must be refused")
+
+    monkeypatch.setattr(owner_module, "_admitted", closing)
+    try:
+        with pytest.raises(InitRefusedError, match=r"^init owner self-close refused$"):
+            owner.handle(object(), {}, records.fds)  # type: ignore[arg-type]
+        assert seen == ["init owner self-close refused"]
+        assert not key.is_wiped
+    finally:
+        owner.close()  # the outside close still completes after the job left
+        key.wipe()
+    with pytest.raises(InitRefusedError, match=r"^init owner unavailable$"):
+        owner.handle(object(), {}, records.fds)  # type: ignore[arg-type]
+
+
+def _never(*_args: object) -> dict[str, object]:
+    raise AssertionError("no init owner runs without root's init verb")
+
+
+@pytest.mark.parametrize(
+    ("verbs", "with_importer"),
+    [
+        (frozenset({"restore", "vault.import_legacy"}), False),
+        (frozenset({"restore", "vault.import_legacy"}), True),
+        (frozenset({"init", "restore"}), True),
+    ],
+)
+def test_the_init_handler_needs_its_verbs_in_roots_matrix_row(
+    monkeypatch: pytest.MonkeyPatch, verbs: frozenset[str], with_importer: bool
+) -> None:
+    """Review F2: composition refuses when root's pinned row lacks init (or the import verb)."""
+    assert {"init", "vault.import_legacy"} <= rootsock.root_verbs()
+    monkeypatch.setattr(rootsock, "root_verbs", lambda: verbs)
+    with pytest.raises(ServerError, match=r"^root init verb unavailable$"):
+        rootsock.serve_root_init(_never, ManualClock(1), importer=_never if with_importer else None)

@@ -453,6 +453,14 @@ def test_an_oversized_inner_init_request_is_refused() -> None:
         sb.decode_init_request(payload)
 
 
+@pytest.mark.parametrize("value", [object(), float("nan"), b"bytes"])
+def test_an_inner_init_request_that_is_not_json_text_is_refused(value: object) -> None:
+    """Review F2: the inner-size measurement itself refuses a non-JSON value."""
+    payload = {**_request(), "intent_sha256": value}
+    with pytest.raises(StateBindingError, match=r"^init payload refused$"):
+        sb.decode_init_request(payload)
+
+
 def _result(**change: object) -> sb.InitResult:
     values: dict[str, object] = {
         "state_id": STATE_ID,

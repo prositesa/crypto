@@ -165,7 +165,7 @@ def test_actual_worker_completion_refuses_after_binding_and_restores(
                     with pytest.raises(
                         InvalidCommit, match=r"^PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED$"
                     ):
-                        preparation_module._RuntimeMetadata.check(metadata)
+                        runtime_module.NativePaperRuntime._check_system_workers()
                     assert calls == []
                 finally:
                     if mode == "nested":

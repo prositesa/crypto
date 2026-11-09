@@ -36,7 +36,11 @@ from trader.risk.native_paper import (
     _require_native_paper_system_execution,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
-from trader.risk.paper_prepared import _declare_native_paper_preparation_runtime, _surface
+from trader.risk.paper_prepared import (
+    _declare_native_paper_preparation_runtime,
+    _RuntimeMetadata,
+    _surface,
+)
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL, PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
@@ -504,6 +508,7 @@ class NativePaperRuntime:
 
     @staticmethod
     def _check_system_workers() -> None:
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
         for surface in _SYSTEM_WORKER_SURFACES:
             surface.check()
 

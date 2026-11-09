@@ -649,3 +649,5 @@ Validate all required shared-document edit anchors before the first write; an ol
 When a hostile test replaces an inherited method on a real instance, patch its raw namespace and restore its exact prior keys/value identities. pytest setattr can restore an inherited bound method as a new instance shadow; a correct lifetime guard must still reject that shadow. Preserve the refused callback and healthy-restoration oracles.
 
 For a shared-document table edit, anchor inside the named section first. A repeated Markdown column delimiter is not a unique work-board anchor; verify the final row is in that section before commit.
+
+- Before a native dispatch, validate both literal selectors and every CLI option against the frozen runner allowlist. router-pytest accepts -k/-m/-x/-q/-v, not -s; use a test-local capture fixture for bounded nonsecret diagnostic output when needed. A clean source receipt with exit2/no strict report is a pre-run rejection, never a passing test. Preserve it and retry only the unrun subject with supported arguments.

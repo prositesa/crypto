@@ -7,6 +7,7 @@ real. These controls do not qualify ENTRY, ACTIVE or general restart restoration
 
 import asyncio
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -40,10 +41,10 @@ from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.config.settings import Settings
-from trader.risk.clock_source import ClockSourceView
+from trader.risk.clock_source import ClockInstallStale, ClockProbeInstalled, ClockSourceView
 from trader.risk.inputs import RepositoryClock
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
-from trader.risk.memory_store import InvalidCommit, _Root
+from trader.risk.memory_store import InvalidCommit, OwnedClockController, _Root
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.audit_db import AuditLog
@@ -64,8 +65,11 @@ from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
+    ClockOffsetPolicy,
+    ClockOffsetSnapshot,
     OffsetBracketObservation,
     OffsetEstimate,
+    OffsetSample,
     SystemClock,
 )
 from trader_domain.contract_family import ContractVenue
@@ -149,6 +153,66 @@ def _stored_point_flags(frame: FrameType) -> dict[str, object]:
     }
 
 
+def _clock_snapshot_facts(value: object) -> dict[str, object]:
+    """Bounded original clock DATA fingerprint; no full samples or Root retained."""
+    if (
+        type(value) is not ClockOffsetSnapshot
+        or type(value.policy) is not ClockOffsetPolicy
+        or type(value.samples) is not tuple
+        or len(value.samples) > 64
+        or any(type(sample) is not OffsetSample for sample in value.samples)
+    ):
+        return {"grade": "UNKNOWN"}
+    samples = tuple(
+        (
+            sample.offset_ns,
+            sample.rtt_ns,
+            sample.uncertainty_ns,
+            sample.anchor_utc_ns,
+            sample.anchor_mono_ns,
+            sample.server_time_ms,
+        )
+        for sample in value.samples
+    )
+    payload = (value.policy.model_dump_json(), samples, value.invalidated)
+    return {
+        "grade": "EXACT_ORIGINAL_SNAPSHOT_DATA",
+        "sha256": hashlib.sha256(json.dumps(payload).encode("utf-8")).hexdigest(),
+        "sample_count": len(samples),
+        "invalidated": value.invalidated,
+    }
+
+
+def _stored_cut_clock(
+    frame: FrameType,
+    writes: list[tuple[int, str, int, int, dict[str, object]]],
+) -> dict[str, object]:
+    """Compare only actual locals of the original failed validate frame."""
+    issued, current = (frame.f_locals.get(name) for name in ("issued", "current"))
+    if type(issued) is not original_funding._Issued or type(current) is not original_funding._Point:
+        return {"grade": "UNKNOWN", "reason": "missing original failed-frame locals"}
+    before, after = issued.point.clock_snapshot, current.clock_snapshot
+    owner_identity = id(issued.origin.reader._owner)
+    return {
+        "grade": "EXACT_ORIGINAL_FAILED_FRAME_DATA",
+        "same_policy": before.policy == after.policy,
+        "same_samples": before.samples == after.samples,
+        "same_invalidated": before.invalidated == after.invalidated,
+        "issued": _clock_snapshot_facts(before),
+        "current": _clock_snapshot_facts(after),
+        "original_writer_returns": [
+            {
+                "same_original_owner": owner == owner_identity,
+                "operation": operation,
+                "thread": thread,
+                "return_elapsed_ns": elapsed,
+                "snapshot": facts,
+            }
+            for owner, operation, thread, elapsed, facts in writes
+        ],
+    }
+
+
 @contextmanager
 def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- Keep bounded fixed-code observations, exact-error rethrow and tool retirement together.
     """Failure-only timings/guard facts; no production function is replaced."""
@@ -167,8 +231,14 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         original_bootstrap._drain_original_peer.__code__: "DRAIN",
         original_bootstrap._actual_native_mark.__code__: "MARK_READ",
         gate: "FAKE_HISTORY_GATE",
+        OwnedClockController.probe_once.__code__: "CLOCK_PROBE",
+        OwnedClockController.invalidate.__code__: "CLOCK_INVALIDATE",
     }
-    assert len(codes) == 9
+    assert len(codes) == 11
+    clock_codes = (
+        OwnedClockController.probe_once.__code__,
+        OwnedClockController.invalidate.__code__,
+    )
     point_code = original_funding._point.__code__
     validate_code = NativePaperFunding.validate.__code__
     # Qualified against the frozen original final OR; observe its actual short circuit.
@@ -189,6 +259,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     root_pairs: dict[int, list[object]] = {}
     root_pending: dict[int, tuple[int, int]] = {}
     validate_calls: dict[int, tuple[int, list[int]]] = {}
+    clock_writes: list[tuple[int, str, int, int, dict[str, object]]] = []
     calls, overflow = 0, False
 
     def record(code: CodeType, phase: str) -> None:
@@ -219,12 +290,42 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             root_pairs[id(frame)] = [None, None]
 
     def returned(code: CodeType, _offset: int, _value: object) -> None:
+        nonlocal overflow
         if code is root_code:
             pending = root_pending.pop(threading.get_ident(), None)
             if pending is not None and pending[0] in root_pairs:
                 root_pairs[pending[0]][pending[1]] = _value
             return
         record(code, "RETURN")
+        if code in clock_codes:
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            original_owner = frame.f_locals.get("self")
+            owner_identity = (
+                id(original_owner) if type(original_owner) is OwnedClockController else 0
+            )
+            if type(_value) is ClockProbeInstalled:
+                facts = _clock_snapshot_facts(_value.view.snapshot)
+            elif type(_value) is ClockSourceView:
+                facts = _clock_snapshot_facts(_value.snapshot)
+            else:
+                facts = {
+                    "grade": "STALE_NOT_INSTALLED"
+                    if type(_value) is ClockInstallStale
+                    else "UNKNOWN"
+                }
+            if len(clock_writes) >= 64:
+                overflow = True
+            else:
+                clock_writes.append(
+                    (
+                        owner_identity,
+                        codes[code],
+                        threading.get_ident(),
+                        perf_counter_ns() - start_ns,
+                        facts,
+                    )
+                )
         if code is validate_code:
             frame = sys._getframe(1)
             assert frame.f_code is code
@@ -309,6 +410,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                             "clause_index": len(reached[1]) - 1,
                             "clause": ("AGE", "CLOCK_SNAPSHOT", "FORECAST")[len(reached[1]) - 1],
                             "clause_line": reached[1][-1],
+                            "clock_delta": _stored_cut_clock(frame, clock_writes),
                         }
                 if (
                     frame.f_code is point_code
@@ -367,6 +469,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         root_pairs.clear()
         root_pending.clear()
         validate_calls.clear()
+        clock_writes.clear()
         assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
 
 

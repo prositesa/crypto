@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- UID: جُمعت مصادر JOURNAL وREAD وحالة التشغيل وStageA وحفظ أصل لقطة الآلة، ونجحت الفحوص الساكنة وفحص النسخة المجمّدة. الحالات التسع الجديدة ما زالت غير منفذة؛ أول مسار MANUAL فعلي واختبارات O2 تتبع عند Root، دون ادعاء إغلاق5/6 أو ACK/fill.
+- UID: CONTROLLED9 actual RED1/CLEAN before P4 at unchanged history/quality setup deadline; 0PASS/8uncollected. Claim NEW helper failure-only bounded coverage/quality/keeper diagnostics; no product/old8/deadline changes. Actual source cause remains UNKNOWN; Root owns native retry.
 - Root: قراءاتPAPER السبع مؤهلة فعليًا، وضوابط ربط حالة التشغيل أربعون عبر إيصالين. هذا قبول مكونات محددة ولا يمنح ENTRY أو يغلق5/6؛ الدفعتان31و38 البطيئتان بقيتا غير مؤهلتين.
 - المرحلتان7و8 موقوفتان حتى إغلاق5و6؛ مصدرهما محفوظ، ولا يوجد قبول أو تشغيل جديد مستنتج من هذا الدمج.
 
@@ -37,6 +37,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+UID CONTROLLED9 OWN RED CLAIM: ROOT-CONTROLLED9-773-ARM actual0PASS/1setupFAIL/8uncollected, clean95.24s. Raw preserves unchanged deadline failure before P4. NEW helper diagnostic-only claim: fixed coverage counts/gaps, quality enum reasons and original keeper counters on failure only; no payloads/locals, no product or budget change. Next exact source diagnostic freeze/currentPG then Root failed+uncollected scope.
 
 UID CURRENT NATIVE9 DELIVERY: source773b8c329743dedbcea861eb483c9149f09c4fe3; all9 changedPython Ruff/format/mypy GREEN; current defaultPG GREEN/CLEAN with all9 source SHAs/HEAD beforeafter, logSHA868f5ae3af67d8219cb38a751887e164bcb6b8e9a8b142bbc284bc1aa896e6a8. Exact9literal AST/reservedparam proof +source/PG packets in controlled-m78-v1/NATIVE9_DELIVERY_READY.json. All native9 UNRUN; Root owns official queue. Component source reviews reused/no fullphase or native pass claim; current newtests integrated review debt beforemerge. Original14 W remains frozen, firstMODEL setupRED preserved. Closed1m leaf proposal V2 SHA35f81ed3 SOURCEONLY/unreleased, no aggTrade/price restamp.
 

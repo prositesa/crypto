@@ -631,164 +631,182 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
             assert source._controller is case.owner.market_source()
             await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
             await market.hub.start()
-            watch_result = market.hub.watch((intent.symbol,))
-            await case.clock.metered_rest.fetch_server_time()
-            cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-            while True:
-                candles = market.hub.candles
-                coverage = (
-                    None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
-                )
-                if (
-                    coverage is not None
-                    and coverage.count >= case.wiring.market_settings().history.min_days
-                    and not coverage.incomplete
-                    and market.hub.view.verdict(intent.symbol).gate_open
-                ):
-                    break
-                if market.clock.monotonic_ns() >= cutoff:
-                    verdict = market.hub.view.verdict(intent.symbol)
-                    keeper = market.hub.diagnostics().keeper
-                    pytest.fail(
-                        "actual native history/quality unavailable; "
-                        f"coverage_count={None if coverage is None else coverage.count}; "
-                        f"coverage_incomplete={None if coverage is None else coverage.incomplete}; "
-                        f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
-                        f"required_days={case.wiring.market_settings().history.min_days}; "
-                        f"http_pages={len(pages)}; state={verdict.state.value}; "
-                        f"watch_added={len(watch_result.added)}; "
-                        f"watch_already={len(watch_result.already)}; "
-                        f"watch_unknown={len(watch_result.unknown)}; "
-                        f"watch_not_trading={len(watch_result.not_trading)}; "
-                        f"watch_over_limit={len(watch_result.over_limit)}; "
-                        f"watched_count={len(market.hub.watched)}; "
-                        f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
-                        f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
-                        f"boot_started={None if keeper is None else keeper.bootstraps_started}; "
-                        f"boot_complete={None if keeper is None else keeper.bootstraps_complete}; "
-                        f"boot_partial={None if keeper is None else keeper.bootstraps_partial}; "
-                        f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
-                        f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
-                        f"plan_refused={None if keeper is None else keeper.plan_refused}; "
-                        f"keeper_crashes={None if keeper is None else keeper.crashes}"
-                    )
-                await asyncio.sleep(0.002)
-            assert pages, "history must have crossed the real HTTP peer"
-            funding = NativePaperFunding(source, (intent.instrument_key,))
             try:
-                await funding.refresh(
-                    intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
-                )
-                reads = _NativeHubReads(active, market.hub, funding)
-                instruments = OwnedInstruments(case.owner.market_source())
-                brackets = SyntheticBrackets(instruments)
-                snapshot = market.hub.view.symbol(intent.symbol)
-                assert snapshot is not None
-                depth = await market.hub.depth_snapshot(intent.symbol, 1000)
-                reads.depths[intent.instrument_key] = depth_sample(
-                    intent.symbol,
-                    reads.moment(depth.taken_mono_ns),
-                    depth.snapshot.bids,
-                    depth.snapshot.asks,
-                    bids_whole=len(depth.snapshot.bids) < depth.limit,
-                    asks_whole=len(depth.snapshot.asks) < depth.limit,
-                    band_fraction=DEPTH_BAND_FRACTION,
-                    contract_size=snapshot.record.contract_size,
-                    contract_value=None,
-                )
-                # Stop only the declared test peer, then observe its actual
-                # native reception drain. No production Root/clock is frozen.
-                case.peer_quiet[0] = True
-                case.peer_emitting[0] = False
-                await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
-                received = original_bootstrap._actual_native_mark(source)
-                await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
-                assert original_bootstrap._actual_native_mark(source) == received
-                current = case.owner.read(RiskBook.PAPER)
-                assert current is not None
-                source2 = await case.owner.capture_source_async(current.stamp)
-                ceilings = _ActualPolicyCeilings(source2)
-                bounds = PaperLeverageBound(
-                    RiskBook.PAPER,
-                    guard=ceilings,
-                    brackets=brackets,
-                    clock=RepositoryClock(case.owner),
-                )
-                collector = RiskCollector(
-                    case.owner,
-                    venues={
-                        VenueId.BINANCE: VenueSources(
-                            account=_NoLegacyAccount(),
-                            instruments=instruments,
-                            brackets=brackets,
-                            fees=active.configured,
-                            candles=reads,
-                            depth=reads,
-                            sessions=reads,
-                            quotes=reads,
-                            funding=reads,
-                            status=_ControlledVenueStatus(reads, source2),
-                        )
-                    },
-                    operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
-                    clock=RepositoryClock(case.owner),
-                    terms=policy_terms_from_settings(settings),
-                    offline_limits=RiskLimitSet.from_values(
-                        settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
-                    ),
-                    guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
-                    stage_a=source.collect_stage_a,
-                )
-                risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
-                intake = IntentIntake(risk)
-                scope = VenueScope(
-                    book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
-                )
-                plans = NativePaperPlans(
-                    runtime=case.runtime,
-                    financial=case.financial,
-                    clock_bundle=case.clock,
-                    market=source,
-                    intake=intake,
-                    scope=scope,
-                )
-                publication = NativePaperEntryPublication(
-                    runtime=case.runtime, risk=risk, plans=plans
-                )
-                admission = NativePaperEntryAdmission(
-                    runtime=case.runtime, risk=risk, publication=publication
-                )
-                records = NativePaperOrderRecords(case.runtime, admission)
-                unavailable = _NoVenueAcknowledgement()
-                venue = plans._owned().venue
-                assert type(venue) is PaperVenue
-                engine = ExecEngine(
-                    clock=case.paper.owner.clock,
-                    journal=records,
-                    writes=venue,
-                    rows=WRITE_TABLE,
-                    admission=admission,
-                    plans=plans,
-                    uncertainty=_ActualUncertainty(case.clock),
-                    orders=records,
-                    oms=unavailable,
-                    outcomes=unavailable,
-                    occupancy=_ActualPaperOccupancy(records),
-                    intake=intake,
-                    timing=_registered_timing(active),
-                    boot_id=read_boot_id(),
-                    settlement=records,
-                )
-                engine.bind_order_machine(records)
-                records.bind_engine(engine)
-                try:
-                    yield _ControlledManualChain(
-                        active, risk, intake, plans, admission, records, engine, cycle, intent
+                await case.clock.metered_rest.fetch_server_time()
+                cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                while market.hub.view.symbol(intent.symbol) is None:
+                    assert market.clock.monotonic_ns() < cutoff, (
+                        "actual native listing unavailable before watch admission"
                     )
+                    await asyncio.sleep(0.002)
+                watch_result = market.hub.watch((intent.symbol,))
+                assert intent.symbol in (*watch_result.added, *watch_result.already)
+                assert not watch_result.unknown
+                assert not watch_result.not_trading
+                assert not watch_result.over_limit
+                while True:
+                    candles = market.hub.candles
+                    coverage = (
+                        None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                    )
+                    if (
+                        coverage is not None
+                        and coverage.count >= case.wiring.market_settings().history.min_days
+                        and not coverage.incomplete
+                        and market.hub.view.verdict(intent.symbol).gate_open
+                    ):
+                        break
+                    if market.clock.monotonic_ns() >= cutoff:
+                        verdict = market.hub.view.verdict(intent.symbol)
+                        keeper = market.hub.diagnostics().keeper
+                        pytest.fail(
+                            "actual native history/quality unavailable; "
+                            f"coverage_count={None if coverage is None else coverage.count}; "
+                            "coverage_incomplete="
+                            f"{None if coverage is None else coverage.incomplete}; "
+                            f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                            f"required_days={case.wiring.market_settings().history.min_days}; "
+                            f"http_pages={len(pages)}; state={verdict.state.value}; "
+                            f"watch_added={len(watch_result.added)}; "
+                            f"watch_already={len(watch_result.already)}; "
+                            f"watch_unknown={len(watch_result.unknown)}; "
+                            f"watch_not_trading={len(watch_result.not_trading)}; "
+                            f"watch_over_limit={len(watch_result.over_limit)}; "
+                            f"watched_count={len(market.hub.watched)}; "
+                            f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                            f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                            "boot_started="
+                            f"{None if keeper is None else keeper.bootstraps_started}; "
+                            "boot_complete="
+                            f"{None if keeper is None else keeper.bootstraps_complete}; "
+                            "boot_partial="
+                            f"{None if keeper is None else keeper.bootstraps_partial}; "
+                            f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                            f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                            f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                            f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                        )
+                    await asyncio.sleep(0.002)
+                assert pages, "history must have crossed the real HTTP peer"
+                funding = NativePaperFunding(source, (intent.instrument_key,))
+                try:
+                    await funding.refresh(
+                        intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                    )
+                    reads = _NativeHubReads(active, market.hub, funding)
+                    instruments = OwnedInstruments(case.owner.market_source())
+                    brackets = SyntheticBrackets(instruments)
+                    snapshot = market.hub.view.symbol(intent.symbol)
+                    assert snapshot is not None
+                    depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+                    reads.depths[intent.instrument_key] = depth_sample(
+                        intent.symbol,
+                        reads.moment(depth.taken_mono_ns),
+                        depth.snapshot.bids,
+                        depth.snapshot.asks,
+                        bids_whole=len(depth.snapshot.bids) < depth.limit,
+                        asks_whole=len(depth.snapshot.asks) < depth.limit,
+                        band_fraction=DEPTH_BAND_FRACTION,
+                        contract_size=snapshot.record.contract_size,
+                        contract_value=None,
+                    )
+                    # Stop only the declared test peer, then observe its actual
+                    # native reception drain. No production Root/clock is frozen.
+                    case.peer_quiet[0] = True
+                    case.peer_emitting[0] = False
+                    await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
+                    received = original_bootstrap._actual_native_mark(source)
+                    await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
+                    assert original_bootstrap._actual_native_mark(source) == received
+                    current = case.owner.read(RiskBook.PAPER)
+                    assert current is not None
+                    source2 = await case.owner.capture_source_async(current.stamp)
+                    ceilings = _ActualPolicyCeilings(source2)
+                    bounds = PaperLeverageBound(
+                        RiskBook.PAPER,
+                        guard=ceilings,
+                        brackets=brackets,
+                        clock=RepositoryClock(case.owner),
+                    )
+                    collector = RiskCollector(
+                        case.owner,
+                        venues={
+                            VenueId.BINANCE: VenueSources(
+                                account=_NoLegacyAccount(),
+                                instruments=instruments,
+                                brackets=brackets,
+                                fees=active.configured,
+                                candles=reads,
+                                depth=reads,
+                                sessions=reads,
+                                quotes=reads,
+                                funding=reads,
+                                status=_ControlledVenueStatus(reads, source2),
+                            )
+                        },
+                        operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
+                        clock=RepositoryClock(case.owner),
+                        terms=policy_terms_from_settings(settings),
+                        offline_limits=RiskLimitSet.from_values(
+                            settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+                        ),
+                        guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
+                        stage_a=source.collect_stage_a,
+                    )
+                    risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+                    intake = IntentIntake(risk)
+                    scope = VenueScope(
+                        book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
+                    )
+                    plans = NativePaperPlans(
+                        runtime=case.runtime,
+                        financial=case.financial,
+                        clock_bundle=case.clock,
+                        market=source,
+                        intake=intake,
+                        scope=scope,
+                    )
+                    publication = NativePaperEntryPublication(
+                        runtime=case.runtime, risk=risk, plans=plans
+                    )
+                    admission = NativePaperEntryAdmission(
+                        runtime=case.runtime, risk=risk, publication=publication
+                    )
+                    records = NativePaperOrderRecords(case.runtime, admission)
+                    unavailable = _NoVenueAcknowledgement()
+                    venue = plans._owned().venue
+                    assert type(venue) is PaperVenue
+                    engine = ExecEngine(
+                        clock=case.paper.owner.clock,
+                        journal=records,
+                        writes=venue,
+                        rows=WRITE_TABLE,
+                        admission=admission,
+                        plans=plans,
+                        uncertainty=_ActualUncertainty(case.clock),
+                        orders=records,
+                        oms=unavailable,
+                        outcomes=unavailable,
+                        occupancy=_ActualPaperOccupancy(records),
+                        intake=intake,
+                        timing=_registered_timing(active),
+                        boot_id=read_boot_id(),
+                        settlement=records,
+                    )
+                    engine.bind_order_machine(records)
+                    records.bind_engine(engine)
+                    try:
+                        yield _ControlledManualChain(
+                            active, risk, intake, plans, admission, records, engine, cycle, intent
+                        )
+                    finally:
+                        admission.close()
                 finally:
-                    admission.close()
+                    funding.close()
             finally:
-                funding.close()
+                await market.hub.stop()
+                assert not market.hub.running
+                assert market.hub.live_tasks == 0
     cycle.finish()
 
 

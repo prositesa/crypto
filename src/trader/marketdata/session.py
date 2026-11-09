@@ -1325,3 +1325,347 @@ def _is_live_and_flowing(facts: ConnectionFacts, now_mono_ns: int, policy: Quali
     if facts.phase is not LinkPhase.LIVE or stamp is None:
         return False
     return now_mono_ns - stamp <= policy.conn_silence_ms * NS_PER_MS
+
+
+# Fixed defining public-read capsule, separate from any financial or send issuer.
+from trader_domain.contract_family import ContractRecord as _PaperReadRecord  # noqa: E402 -- EOF-only typed metadata cofactor keeps the original module byte prefix.
+from trader_domain.market_quality import Admission as _PaperReadAdmission  # noqa: E402 -- Same finite read-only defining completion.
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class NativePaperHubReads:
+    clock: Clock
+    tracker: UniverseTracker
+    listing: Callable[[MarketHub, ContractVenue], Listing | None]
+    wait_until_ready: Callable[[MarketHub, float], Awaitable[Readiness]]
+    admission: Callable[[UniverseTracker, _PaperReadRecord, int], _PaperReadAdmission]
+    listing_age_ns: Callable[[UniverseTracker, ContractVenue, int], int | None]
+    listing_max_age_ns: Callable[[UniverseTracker], int]
+
+
+class _NativePaperHubReadCompletion:
+    __slots__ = ()
+
+
+def _bind_native_paper_hub_reads(
+    hub: MarketHub,
+    tracker: UniverseTracker,
+    clock: Clock,
+    current: Callable[[MarketHub], UniverseTracker],
+    originals: tuple[
+        Callable[[MarketHub, ContractVenue], Listing | None],
+        Callable[[MarketHub, float], Awaitable[Readiness]],
+        Callable[[UniverseTracker, _PaperReadRecord, int], _PaperReadAdmission],
+        Callable[[UniverseTracker, ContractVenue, int], int | None],
+        Callable[[UniverseTracker], int],
+    ],
+) -> NativePaperHubReads:
+    """Fixed linked DATA readers; only the defining completion calls this helper."""
+    from types import FunctionType  # noqa: PLC0415 -- Closed private callback Code before use.
+
+    if type(current) is not FunctionType:
+        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+    current_role = (current.__code__, current.__globals__, current.__closure__)
+    original_listing, original_wait, original_admission, original_age, original_max_age = originals
+
+    def linked(receiver: MarketHub) -> None:
+        if (
+            receiver is not hub
+            or current.__code__ is not current_role[0]
+            or current.__globals__ is not current_role[1]
+            or current.__closure__ is not current_role[2]
+            or current(hub) is not tracker
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+
+    def linked_tracker(receiver: UniverseTracker) -> None:
+        if receiver is not tracker:
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        linked(hub)
+
+    def read_listing(receiver: MarketHub, venue: ContractVenue) -> Listing | None:
+        linked(receiver)
+        return original_listing(receiver, venue)
+
+    async def read_wait(receiver: MarketHub, within_s: float) -> Readiness:
+        linked(receiver)
+        result = await original_wait(receiver, within_s)
+        linked(receiver)
+        return result
+
+    def read_admission(
+        receiver: UniverseTracker, record: _PaperReadRecord, now: int
+    ) -> _PaperReadAdmission:
+        linked_tracker(receiver)
+        return original_admission(receiver, record, now)
+
+    def read_age(receiver: UniverseTracker, venue: ContractVenue, now: int) -> int | None:
+        linked_tracker(receiver)
+        return original_age(receiver, venue, now)
+
+    def read_max_age(receiver: UniverseTracker) -> int:
+        linked_tracker(receiver)
+        return original_max_age(receiver)
+
+    return NativePaperHubReads(
+        clock, tracker, read_listing, read_wait, read_admission, read_age, read_max_age
+    )
+
+
+def _native_paper_hub_operation_owner(
+    raw: dict[str, Any], owner: object, storage: object
+) -> object | None:
+    from types import GetSetDescriptorType  # noqa: PLC0415 -- Fixed original storage, never a supplied getter.
+
+    operation = raw.get("_source_operations")
+    if type(operation) is not _SourceOperations or type(storage) is not GetSetDescriptorType:
+        return None
+    values = storage.__get__(operation, _SourceOperations)
+    if type(values) is not dict or values.get("_owner") is not owner:
+        return None
+    return values.get("_sink")
+
+
+def _paper_hub_origin(operation: str) -> tuple[object, ...]:
+    import sys  # noqa: PLC0415 -- Fixed own-package defining origin only.
+    from types import FunctionType, ModuleType  # noqa: PLC0415 -- Builtin types before module fields.
+    from typing import cast  # noqa: PLC0415 -- Typed fixed metadata after original guards.
+
+    from trader import marketdata as parent  # noqa: PLC0415 -- Same-package lower origin; no Core backedge.
+
+    if type(parent) is not ModuleType or sys.modules.get("trader.marketdata") is not parent:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    home = vars(parent)
+    rows = home.get("_NATIVE_PAPER_READ_ORIGIN_OPERATIONS")
+    definitions = home.get("_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS")
+    if type(rows) is not tuple or type(definitions) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    expected = {
+        "_declare_native_paper_universe_read_origin",
+        "_declare_native_paper_hub_read_origin",
+        "_require_native_paper_universe_read_origin",
+        "_require_native_paper_hub_read_origin",
+    }
+    operations: dict[str, FunctionType] = {}
+    helpers = set()
+    absent = object()
+    for table, exported in ((rows, True), (definitions, False)):
+        for row in table:
+            if (
+                type(row) is not tuple
+                or len(row) != len(("name", "role"))
+                or type(row[0]) is not str
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            name, role = row
+            if type(role) is not tuple or len(role) != len(
+                (
+                    "function",
+                    "code",
+                    "namespace",
+                    "cells",
+                    "values",
+                    "defaults",
+                    "kwdefaults",
+                    "kwitems",
+                )
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            fn, code, namespace, cells, values, defaults, kwdefaults, kwitems = role
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or namespace is not home
+                or fn.__closure__ is not cells
+                or type(values) is not tuple
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or type(kwitems) is not tuple
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+                or home.get(name) is not fn
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            if exported:
+                if name in operations:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                operations[name] = cast("FunctionType", fn)
+            else:
+                if name in helpers:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                helpers.add(name)
+    if operations.keys() != expected or helpers != {
+        "_paper_read_function_role",
+        "_paper_read_check_role",
+        "_paper_read_parent_current",
+        "_paper_read_declare",
+        "_paper_read_require",
+    }:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return cast("tuple[object, ...]", operations[operation]())
+
+
+def _paper_hub_universe_originals() -> tuple[tuple[object, ...], object, Any, Any]:
+    origin = _paper_hub_origin("_require_native_paper_universe_read_origin")
+    role = origin[8]
+    if type(role) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return origin, origin[6], role[0], origin[2]
+
+
+def _complete_native_paper_hub_reads() -> tuple[
+    object, Callable[[object, MarketHub], NativePaperHubReads]
+]:
+    from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF completion only.
+    from typing import cast  # noqa: PLC0415 -- Typed finite originals after defining identity checks.
+
+    namespace = globals()
+    kind, holder, completion_kind = MarketHub, NativePaperHubReads, _NativePaperHubReadCompletion
+    absent = object()
+    images = tuple(
+        (owner, owner.__mro__, tuple(vars(owner).items()))
+        for owner in (kind, holder, completion_kind, _SourceOperations)
+    )
+    storage = vars(kind)["__dict__"]
+    operation_storage = vars(_SourceOperations)["__dict__"]
+    if (
+        type(storage) is not GetSetDescriptorType
+        or type(operation_storage) is not GetSetDescriptorType
+    ):
+        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+    listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
+    universe_origin, universe_completion, universe_require, universe_namespace = (
+        _paper_hub_universe_originals()
+    )
+    binder = _bind_native_paper_hub_reads
+    operation_owner = _native_paper_hub_operation_owner
+    functions = (
+        listing,
+        wait,
+        universe_require,
+        binder,
+        operation_owner,
+        _paper_hub_origin,
+        _paper_hub_universe_originals,
+        *(fn for fn in vars(holder).values() if type(fn) is FunctionType),
+    )
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(c.cell_contents for c in fn.__closure__ or ()),
+        )
+        for fn in functions
+        if type(fn) is FunctionType
+    )
+    if len(roles) != len(functions):
+        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+    original = completion_kind()
+    bindings = (
+        ("MarketHub", kind),
+        ("NativePaperHubReads", holder),
+        ("_NativePaperHubReadCompletion", completion_kind),
+        ("_bind_native_paper_hub_reads", binder),
+        ("_native_paper_hub_operation_owner", operation_owner),
+        ("UniverseTracker", UniverseTracker),
+        ("_SourceOperations", _SourceOperations),
+        ("_paper_hub_origin", _paper_hub_origin),
+        ("_paper_hub_universe_originals", _paper_hub_universe_originals),
+    )
+
+    def current(hub: MarketHub) -> UniverseTracker:
+        if any(namespace.get(name) is not value for name, value in bindings):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        if any(
+            len(owner.__mro__) != len(mro)
+            or any(a is not b for a, b in zip(owner.__mro__, mro, strict=True))
+            or len(vars(owner)) != len(image)
+            or any(vars(owner).get(name, absent) is not value for name, value in image)
+            for owner, mro, image in images
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        if (
+            type(hub) is not kind
+            or _paper_hub_origin("_require_native_paper_universe_read_origin")
+            is not universe_origin
+            or universe_namespace.get("_NATIVE_PAPER_UNIVERSE_READ_COMPLETION")
+            is not universe_completion
+            or universe_namespace.get("_require_native_paper_universe_reads")
+            is not universe_require
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not ns
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not value
+                    for c, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, ns, cells, values in roles
+            )
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        raw = storage.__get__(hub, kind)
+        if type(raw) is not dict or any(name in raw for name in ("listing", "wait_until_ready")):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        tracker, sink = raw.get("_tracker"), operation_owner(raw, hub, operation_storage)
+        if sink is None:
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        universe_require(universe_completion, cast("UniverseTracker", tracker))
+        tracker_storage = vars(UniverseTracker)["__dict__"]
+        tracker_raw = tracker_storage.__get__(tracker, UniverseTracker)
+        if (
+            tracker_raw.get("_settings") is not raw.get("_settings")
+            or operation_owner(tracker_raw, tracker, operation_storage) is not sink
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        return cast("UniverseTracker", tracker)
+
+    current_role = (current.__code__, current.__globals__, current.__closure__)
+
+    def require(candidate: object, hub: MarketHub) -> NativePaperHubReads:
+        # The original private completed identity is checked before reading it.
+        if (
+            candidate is not original
+            or current.__code__ is not current_role[0]
+            or current.__globals__ is not current_role[1]
+            or current.__closure__ is not current_role[2]
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        tracker = current(hub)
+        universe = universe_require(universe_completion, tracker)
+        original_listing = cast("Callable[[MarketHub, ContractVenue], Listing | None]", listing)
+        original_wait = cast("Callable[[MarketHub, float], Awaitable[Readiness]]", wait)
+        original_admission = cast(
+            "Callable[[UniverseTracker, _PaperReadRecord, int], _PaperReadAdmission]",
+            universe.admission,
+        )
+        original_age = cast(
+            "Callable[[UniverseTracker, ContractVenue, int], int | None]", universe.listing_age_ns
+        )
+        original_max_age = cast("Callable[[UniverseTracker], int]", universe.listing_max_age_ns)
+
+        return binder(
+            hub,
+            tracker,
+            cast("Clock", storage.__get__(hub, kind)["_clock"]),
+            current,
+            (original_listing, original_wait, original_admission, original_age, original_max_age),
+        )
+
+    return original, require
+
+
+_NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = (
+    _complete_native_paper_hub_reads()
+)
+
+_paper_hub_origin("_declare_native_paper_hub_read_origin")

@@ -277,3 +277,216 @@ _NATIVE_PAPER_MARKET_CLOSED_ROLES = tuple(
     )
     for operation in (cast("FunctionType", value),)
 )
+
+
+class _PaperServiceClockCompletion(tuple[object, ...]):
+    """Two fixed defining completions; never an owner or caller registration."""
+
+    __slots__ = ()
+
+
+def _complete_paper_service_clock_origins() -> tuple[
+    _PaperServiceClockCompletion,
+    Callable[[], _PaperServiceClockCompletion],
+    Callable[[_PaperServiceClockCompletion], None],
+]:
+    kind = _PaperServiceClockCompletion
+    issued: dict[str, _PaperServiceClockCompletion] = {}
+    binding_namespace = globals()
+    ports, canonical = _ports, _canonical
+
+    def role(fn: object) -> tuple[object, ...]:
+        if type(fn) is not FunctionType:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        cells = fn.__closure__
+        return fn, fn.__code__, fn.__globals__, cells, tuple(c.cell_contents for c in cells or ())
+
+    def check(value: _PaperServiceClockCompletion) -> None:
+        width = len(("tag", "namespace", "export", "bindings", "roles", "operations", "checker"))
+        if type(value) is not kind or tuple.__len__(value) != width:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        tag, namespace, exported, bindings, _roles, _operations, _checker = value
+        if (
+            type(tag) is not str
+            or issued.get(tag) is not value
+            or type(namespace) is not dict
+            or namespace.get(exported) is not value
+        ):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        pairs = cast("tuple[tuple[str, object], ...]", bindings)
+        if any(namespace.get(name) is not original for name, original in pairs):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_CHANGED")
+
+    binding = tuple.__new__(
+        kind,
+        (
+            "BINDING",
+            binding_namespace,
+            "_PAPER_SERVICE_CLOCK_BINDING",
+            (("_ports", ports), ("_canonical", canonical), ("_CANONICAL", _CANONICAL)),
+            (role(ports), role(canonical)),
+            (("ports", role(ports)),),
+            role(check),
+        ),
+    )
+    issued["BINDING"] = binding
+
+    def declare_native() -> _PaperServiceClockCompletion:
+        module = sys.modules.get("trader.sys.service.paper_clock")
+        if type(module) is not ModuleType or "NATIVE" in issued:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        namespace = vars(module)
+        owner = namespace.get("NativePaperClockBundle")
+        if type(owner) is not type or "_PAPER_SERVICE_CLOCK_ORIGINALS" in namespace:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        names = (
+            "__init__",
+            "require_current_metadata",
+            "quiesce",
+            "close",
+            "_ensure_quiesce",
+            "_drain",
+            "_retire_completed",
+            "_observe",
+        )
+        methods = tuple((name, vars(owner).get(name)) for name in names)
+        service = vars(owner).get("service")
+        runtime_check = vars(owner).get("_check_runtime_methods")
+        class_check = namespace.get("_require_original_clock_class")
+        if (
+            type(service) is not property
+            or type(service.fget) is not FunctionType
+            or type(runtime_check) is not staticmethod
+            or type(runtime_check.__func__) is not FunctionType
+        ):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        operations = (
+            *methods,
+            ("service", service.fget),
+            ("class_check", class_check),
+        )
+        result = tuple.__new__(
+            kind,
+            (
+                "NATIVE",
+                namespace,
+                "_PAPER_SERVICE_CLOCK_ORIGINALS",
+                (("NativePaperClockBundle", owner), ("_require_original_clock_class", class_check)),
+                (*tuple(role(fn) for _name, fn in operations), role(runtime_check.__func__)),
+                tuple((name, role(fn)) for name, fn in operations),
+                role(check),
+            ),
+        )
+        issued["NATIVE"] = result
+        return result
+
+    return binding, declare_native, check
+
+
+(
+    _PAPER_SERVICE_CLOCK_BINDING,
+    _DECLARE_PAPER_SERVICE_CLOCK,
+    _PAPER_SERVICE_CLOCK_CANONICAL,
+) = _complete_paper_service_clock_origins()
+
+
+class _PaperServiceCompletionBridge(tuple[object, ...]):
+    """The sole actual Service definition, closed at that module's EOF."""
+
+    __slots__ = ()
+
+
+def _complete_paper_service_bridge() -> tuple[Callable[[], object], Callable[[], None]]:
+    kind = _PaperServiceCompletionBridge
+    declared: dict[str, _PaperServiceCompletionBridge] = {}
+
+    def declare() -> None:
+        module = sys.modules.get("trader.sys.service.paper_service")
+        if declared or type(module) is not ModuleType:
+            raise RuntimeError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")
+        namespace = vars(module)
+        operation = namespace.get("_require_native_paper_service")
+        completion = namespace.get("_NATIVE_PAPER_SERVICE_COMPLETION")
+        service_kind = namespace.get("NativePaperService")
+        if type(operation) is not FunctionType or type(service_kind) is not type:
+            raise RuntimeError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")
+        cells = operation.__closure__
+        declared["SERVICE"] = tuple.__new__(
+            kind,
+            (
+                module,
+                namespace,
+                service_kind,
+                operation,
+                operation.__code__,
+                operation.__globals__,
+                cells,
+                tuple(cell.cell_contents for cell in cells or ()),
+                completion,
+            ),
+        )
+
+    def require() -> object:
+        definition = declared.get("SERVICE")
+        width = len(
+            (
+                "module",
+                "namespace",
+                "kind",
+                "operation",
+                "code",
+                "globals",
+                "cells",
+                "values",
+                "cut",
+            )
+        )
+        if type(definition) is not kind or tuple.__len__(definition) != width:
+            raise RuntimeError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")
+        (
+            module,
+            namespace,
+            service_kind,
+            operation,
+            code,
+            function_namespace,
+            cells,
+            values,
+            completion,
+        ) = (tuple.__getitem__(definition, index) for index in range(width))
+        if (
+            sys.modules.get("trader.sys.service.paper_service") is not module
+            or type(namespace) is not dict
+            or namespace.get("NativePaperService") is not service_kind
+            or namespace.get("_require_native_paper_service") is not operation
+            or namespace.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not completion
+            or type(operation) is not FunctionType
+            or operation.__code__ is not code
+            or operation.__globals__ is not function_namespace
+            or operation.__closure__ is not cells
+            or type(values) is not tuple
+            or len(operation.__closure__ or ()) != len(values)
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(operation.__closure__ or (), values, strict=True)
+            )
+        ):
+            raise RuntimeError("PAPER_SERVICE_ORIGINAL_DEFINING_REQUIRE_REQUIRED")
+        return operation(completion)
+
+    return require, declare
+
+
+(
+    _require_paper_service_completion,
+    _DECLARE_NATIVE_PAPER_SERVICE_COMPLETION,
+) = _complete_paper_service_bridge()
+
+
+def _paper_service_bridge_origins() -> object:
+    from trader.store.runtime import _DECLARE_PAPER_SERVICE_BRIDGE  # noqa: PLC0415 -- Fourth fixed EOF completion; no consumer registers a class or callback.
+
+    return _DECLARE_PAPER_SERVICE_BRIDGE()
+
+
+_PAPER_SERVICE_BRIDGE_ORIGINALS = _paper_service_bridge_origins()

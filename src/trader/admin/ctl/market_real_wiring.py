@@ -432,3 +432,13 @@ __all__ = [
     "read_settings",
     "rest_pool_probe",
 ]
+
+
+# Capture this exact decorated wrapper and its original generator at completion.
+def _complete_paper_service_wiring() -> object:
+    from trader.store.runtime import _DECLARE_PAPER_SERVICE_WIRING  # noqa: PLC0415 -- Exact EOF completion, no caller-supplied class or predicate.
+
+    return _DECLARE_PAPER_SERVICE_WIRING()
+
+
+_PAPER_SERVICE_WIRING_ORIGINALS = _complete_paper_service_wiring()

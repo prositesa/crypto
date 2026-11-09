@@ -256,6 +256,12 @@ The entries below were added in a docs-only successor to source 9f8af898f51acc1b
 |---|---|---|---|---|---|---|
 | 2026-11-09 | Codex UID helper | New MARKET test assumed the retained _Active helper exposes venue directly; actual venue belongs to the original NativePaperPlans owner | Focused mypy preparation refused five new references; no product/native test ran | Helper fields guessed instead of using the actual typed owner | Reuse actual plans._owned().venue; preserve old helper/test bodies; qualify new literal selectors and strict typing before target dispatch. MARKET clock metadata also has a defining EOF completion checked before constructor/getters, exact captured cut/clock identities and raw scalar witness; scheduled deliveries remain DATA | primary-observed-v1/market-refresh-v1/PREPARATION_FAILURES.json; new test_native_paper_market_refresh.py; original 9f8 source/tests preserved |
 
+### MARKET cold-process preparation
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex UID helper; Recon independent review | New four-way cold clock control used subprocess.run with captured pipes and timeout | Recon source review found official pregate89cf383-387 would reject the call before any native case; all17 remain UNRUN | Existing whole-session runner rule was not applied to the new child interpreter | Reuse original tests.unit.scaffold.test_hypothesis.run_bounded, which starts and reaps its own session. Keep exact four script payloads/assertions/command, UTF-8 output, inherited environment/cwd and original timeout; no new runner, exemption or product change | immutable source0f940; market-refresh-v1/RECON_REVIEW_OPEN1.json SHAb34627fe and RECON_MARKET_0F94_SOURCE_PROOF.json SHAd7d850e2; Root exact test/docs repair release |
+
 ## Patterns
 
 - **Acting on assumptions that were never measured**: guessed fixes (L8), unmeasured native and RouterOS preconditions (L75, the P0 kit), assumed kernel or fake behaviour (L70-L72), a remembered "docs-only" carrier, emulation in place of the router.

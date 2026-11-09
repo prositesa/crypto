@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import subprocess
+import os
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager
@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
@@ -549,7 +550,7 @@ clock = original_kind(123, 456)
 assert clock.now_utc_ns() == 123 and clock.monotonic_ns() == 456
 assert calls == 0
 """
-    result = subprocess.run(
+    result = run_bounded(
         [
             sys.executable,
             "-I",
@@ -561,11 +562,9 @@ assert calls == 0
             str(Path(__file__).resolve().parents[3] / "src"),
             boundary,
         ],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, result.stderr
 

@@ -1,0 +1,44 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "base": "4e5673aa3",
+  "files": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "6e2893eab96d893c4b22f96495f70583ac9d18b067d06b8fc730278206643c3b",
+      "old_functions": 100,
+      "changed": [
+        ".NativePaperFinancialSource.bootstrap"
+      ],
+      "new": [
+        ".NativePaperFinancialSource._restore_existing_history",
+        ".NativePaperFinancialSource._restore_existing_history.restore",
+        ".NativePaperFinancialSource.check_restored_runtime",
+        ".NativePaperFinancialSource.check_restored_runtime.check",
+        "._existing_economic_history",
+        "._complete_restore_history"
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "7befca474d69f3bf784b413bc318a180578bab828f302b017cb608779fe155cf",
+      "old_functions": 26,
+      "changed": [
+        ".NativePaperRuntime.start",
+        ".NativePaperRuntime.start.restore"
+      ],
+      "new": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "e2c11776fdc6ac77c8f26e0f972548eabccd80bf845d661e87e919456a6aaca6",
+      "old_functions": 97,
+      "changed": [],
+      "new": [
+        ".PaperRepository._check_native_restored_history"
+      ]
+    }
+  },
+  "old_genesis_s9_pristine": "exact original functions except bootstrap additive pre-pristine branch",
+  "missing": [
+    "E11 finite issuer.economic role addition",
+    "true SQLite LEVERAGE OUTCOME and final-intervening-commit controls",
+    "coherent currentPG/integrated review/native"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings",
+ "label": "ROOT-SYSTEM-FIRST-B92-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SYSTEM-FIRST-B92-X86-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T14:35:49Z",
+  "head": "b92c733b1a489ad0e2977c3459cc4e34ed94ad78",
+  "tree": "6cdf30afa56d4067213dc37bcbb26006301301e4",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "49540af918ae38ed9b85370e7bca449957b0ee5a02b7a31757b2400b7286f0a0"
+ },
+ "after": {
+  "utc": "2026-11-09T14:37:19Z",
+  "head": "b92c733b1a489ad0e2977c3459cc4e34ed94ad78",
+  "tree": "6cdf30afa56d4067213dc37bcbb26006301301e4",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "49540af918ae38ed9b85370e7bca449957b0ee5a02b7a31757b2400b7286f0a0"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "RED ROOT-SYSTEM-FIRST-B92-X86-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

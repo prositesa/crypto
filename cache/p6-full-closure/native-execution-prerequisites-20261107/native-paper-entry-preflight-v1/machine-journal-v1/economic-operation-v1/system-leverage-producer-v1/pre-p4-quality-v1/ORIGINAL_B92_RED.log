@@ -1,0 +1,386 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+F
+=================================== FAILURES ===================================
+_ test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7d0a172cd160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7d0a1117b770>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d0a119316e0>
+
+    def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once(
+        initial_inputs: InitialInputs,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                original = actual.original
+                case = active.case
+                assert original.intent.origin is IntentOrigin.MANUAL
+                clock = case.paper.owner.clock
+                deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                approval = intake.answer.approval
+                assert approval is not None, (
+                    "BEFORE_SYSTEM_APPROVAL",
+                    intake.answer.verdict.decision,
+                    tuple(reason.value for reason in intake.answer.verdict.reason_codes),
+                )
+                approval.verify()
+                assert original.intake.latest(original.intent) is intake
+                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+                assert actual.records.record(key) is None
+                before = case.owner._capture_root()
+                outcome = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert outcome.verdict is SettingsVerdict.READY
+                assert outcome.writes == (WriteOperation.LEVERAGE,)
+                assert outcome.leverage is not None
+                assert outcome.leverage <= approval.target_leverage
+                assert actual.records.dispatch_state(key) == "OUTCOME"
+                assert actual.records.order(key) is None
+                record = actual.records.record(key)
+                assert record is not None
+                assert record.kind is None
+                after = case.owner._capture_root()
+                assert after.head == before.head
+                assert after.records == before.records
+                assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision
+                assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
+                events = await actor_cases._actual_paper_risk_events(active)
+                _assert_actual_setting_history(events, key, outcome.leverage)
+                saved = await asyncio.to_thread(case.paper.latest, record.scope)
+                assert saved is not None
+                _assert_actual_machine_coordinates(active, events, saved, key)
+                assert saved.transition.operation == "LEVERAGE"
+                assert saved.transition.reply_kind == "CONFIG"
+                config = VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
+                assert config.key == record.instrument
+                assert config.leverage == outcome.leverage
+                assert config.margin_type is MarginType.ISOLATED
+                assert not case.owner._works
+                assert not case.paper._native_commits
+                repeated = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert repeated.verdict is SettingsVerdict.READY
+                assert repeated.writes == ()
+                assert await actor_cases._actual_paper_risk_events(active) == events
+                assert actual.records.dispatch_state(key) == "OUTCOME"
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_system_journal.py:669: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:612: in scenario
+    _actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:489: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(active, initial) as original:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+active = _Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7d0a113e6660>, owner...tems=()), cash_holds=()), configured=<trader.risk.paper_config.NativePaperConfigurationOwner object at 0x7d0a11c682f0>)
+initial = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7d0a172cd160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7d0a1117b770>)
+
+    @asynccontextmanager
+    async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+        active: read_cases._Active, initial: InitialInputs
+    ) -> AsyncIterator[_ControlledManualChain]:
+        case = active.case
+        settings = case.runtime._settings
+        initial_snapshot = case.owner.read(RiskBook.PAPER)
+        assert initial_snapshot is not None
+        source2 = await case.owner.capture_source_async(initial_snapshot.stamp)
+        projection = native_paper_projection(source2)
+        assert all(
+            not account.positions and not account.working_entries for account in projection.accounts
+        )
+        assert case.owner.machine_snapshot().dispatches == ()
+        cycle = _ScriptedM78Cycle()
+        intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+        assert intent.origin is IntentOrigin.MANUAL
+        cycle.begin()
+        db_ok, audit_ok = await _actual_scripted_health(active)
+        assert db_ok
+        assert audit_ok
+        case.peer_quiet[0] = False
+        case.peer_emitting[0] = True
+        http_owner = case.public_source._bundle._transport
+        assert type(http_owner) is Httpx2Transport
+        with (
+            _declared_history_peer(initial) as pages,
+            _declared_native_streams(active, initial),
+            _observe_original_http(http_owner) as http_trace,
+        ):
+            async with case.wiring.paper_runtime(case.clock) as market:
+                source = market.hub._store._source_operations._sink
+                assert type(source) is original_market_source.BinanceMarketSource
+                assert source._controller is case.owner.market_source()
+                await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                streams = initial[1]
+                prior_peers = tuple(
+                    peer
+                    for server in (streams.fstream, streams.dstream)
+                    if server is not None
+                    for peer in server.peers
+                )
+                await market.hub.start()
+                try:
+                    await case.clock.metered_rest.fetch_server_time()
+                    cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                    while market.hub.view.symbol(intent.symbol) is None:
+                        assert market.clock.monotonic_ns() < cutoff, (
+                            "actual native listing unavailable before watch admission"
+                        )
+                        await asyncio.sleep(0.002)
+                    watch_result = market.hub.watch((intent.symbol,))
+                    assert intent.symbol in (*watch_result.added, *watch_result.already)
+                    assert not watch_result.unknown
+                    assert not watch_result.not_trading
+                    assert not watch_result.over_limit
+                    while True:
+                        candles = market.hub.candles
+                        coverage = (
+                            None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                        )
+                        if (
+                            coverage is not None
+                            and coverage.count >= case.wiring.market_settings().history.min_days
+                            and not coverage.incomplete
+                            and market.hub.view.verdict(intent.symbol).gate_open
+                        ):
+                            break
+                        if market.clock.monotonic_ns() >= cutoff:
+                            verdict = market.hub.view.verdict(intent.symbol)
+                            diagnostics = market.hub.diagnostics()
+                            keeper = diagnostics.keeper
+                            frame_coverage = tuple(
+                                (
+                                    frame.value,
+                                    None
+                                    if candles is None
+                                    or (covered := candles.coverage(intent.symbol, frame)) is None
+                                    else (covered.count, covered.incomplete, len(covered.gaps)),
+                                )
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                            )
+                            books = tuple(
+                                (
+                                    book.state.value,
+                                    book.last_update_id,
+                                    book.buffered_events,
+                                    book.building,
+                                )
+                                for book in diagnostics.books
+                                if book.symbol == intent.symbol
+                            )
+                            peers = tuple(
+                                peer
+                                for server in (streams.fstream, streams.dstream)
+                                if server is not None
+                                for peer in server.peers
+                                if peer not in prior_peers
+                            )
+                            subscribed = {
+                                name: sum(
+                                    name in json.loads(message).get("params", ())
+                                    for peer in peers[:8]
+                                    for message in peer.received[:100]
+                                    if isinstance(message, str)
+                                    and json.loads(message).get("method") == "SUBSCRIBE"
+                                )
+                                for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                            }
+                            faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                            page_counts = tuple(
+                                (frame.value, sum(page[0] == frame.value for page in pages))
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                            )
+                            http_owner = case.public_source._bundle._transport
+                            http_fields = object.__getattribute__(http_owner, "__dict__")
+                            in_flight = http_fields.get("_in_flight")
+                            holders = http_fields.get("_holders")
+                            http_state = (
+                                type(http_owner).__name__,
+                                in_flight if type(in_flight) is int else None,
+                                len(holders) if type(holders) is set else None,
+                            )
+>                           pytest.fail(
+                                "actual native history/quality unavailable; "
+                                f"coverage_count={None if coverage is None else coverage.count}; "
+                                "coverage_incomplete="
+                                f"{None if coverage is None else coverage.incomplete}; "
+                                f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                                f"required_days={case.wiring.market_settings().history.min_days}; "
+                                f"http_pages={len(pages)}; state={verdict.state.value}; "
+                                f"watch_added={len(watch_result.added)}; "
+                                f"watch_already={len(watch_result.already)}; "
+                                f"watch_unknown={len(watch_result.unknown)}; "
+                                f"watch_not_trading={len(watch_result.not_trading)}; "
+                                f"watch_over_limit={len(watch_result.over_limit)}; "
+                                f"watched_count={len(market.hub.watched)}; "
+                                f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                                f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                                "boot_started="
+                                f"{None if keeper is None else keeper.bootstraps_started}; "
+                                "boot_complete="
+                                f"{None if keeper is None else keeper.bootstraps_complete}; "
+                                "boot_partial="
+                                f"{None if keeper is None else keeper.bootstraps_partial}; "
+                                f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                                f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                                f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                                f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                                f"; critical={frame_coverage}; books={books[:8]}; "
+                                f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                                f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                                f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                                f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                                f"snapshot_faults={faults}; history_pages={page_counts}; "
+                                f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                                f"http_owner_inflight_holders={http_state}; "
+                                f"original_http_trace={json.dumps(http_trace.data())}; "
+                                f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                                f"peer_overflow={len(peers) > 8}; "
+                                f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                            )
+E                           Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=14; state=FRESH; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=(); codes=('NTC.STALE_MARKET_DATA',); boot_started=1; boot_complete=1; boot_partial=0; boot_pages=14; clock_unusable=0; plan_refused=0; keeper_crashes=0; critical=(('15m', (2994, False, 0)), ('1h', (998, False, 0)), ('4h', (499, False, 0))); books=(('SYNCED', 11781051798845, 0, False),); books_overflow=False; subscribed={'btcusdt@depth@100ms': 1, 'btcusdt@kline_1m': 1}; snapshots_requested=1; snapshots_loaded=1; snapshots_failed=0; snapshot_faults=(); history_pages=(('15m', 6), ('1h', 2), ('4h', 1), ('1d', 1)); http_peers=('http://127.0.0.1:39963', 'http://127.0.0.1:44239'); http_owner_inflight_holders=('Httpx2Transport', 1, 0); original_http_trace={"events": [[1, "GUARDED", "START", 5684455], [1, "EXCHANGE", "START", 5731512], [1, "SEND_ON", "START", 5870379], [1, "COLLECT", "START", 8914712], [1, "COLLECT", "RETURN", 9555127], [1, "SEND_ON", "RETURN", 9568321], [1, "EXCHANGE", "RETURN", 9642375], [1, "GUARDED", "RETURN", 9673950], [2, "GUARDED", "START", 39118144], [2, "EXCHANGE", "START", 39154680], [2, "SEND_ON", "START", 39276478], [3, "GUARDED", "START", 40631170], [3, "EXCHANGE", "START", 40657364], [3, "SEND_ON", "START", 40792850], [1, "GUARDED", "START", 43380651], [1, "EXCHANGE", "START", 43407773], [1, "SEND_ON", "START", 43519083], [4, "GUARDED", "START", 44521995], [4, "EXCHANGE", "START", 44551489], [4, "SEND_ON", "START", 44678130], [2, "COLLECT", "START", 52211814], [3, "COLLECT", "START", 52793010], [2, "COLLECT", "RETURN", 53348500], [2, "SEND_ON", "RETURN", 53357037], [2, "EXCHANGE", "RETURN", 53411436], [2, "GUARDED", "RETURN", 53433949], [2, "GUARDED", "START", 102360868], [2, "EXCHANGE", "START", 102425527], [2, "SEND_ON", "START", 102630450], [3, "COLLECT", "RETURN", 103391468], [3, "SEND_ON", "RETURN", 103398785], [3, "EXCHANGE", "RETURN", 103447443], [3, "GUARDED", "RETURN", 103469617], [1, "COLLECT", "START", 121710021], [1, "COLLECT", "RETURN", 123342169], [1, "SEND_ON", "RETURN", 123352553], [1, "EXCHANGE", "RETURN", 123440282], [1, "GUARDED", "RETURN", 123464588], [4, "COLLECT", "START", 125299465], [4, "COLLECT", "RETURN", 125818497], [4, "SEND_ON", "RETURN", 125824914], [4, "EXCHANGE", "RETURN", 125870431], [4, "GUARDED", "RETURN", 125889795], [2, "COLLECT", "START", 143671439], [2, "COLLECT", "RETURN", 144368375], [2, "SEND_ON", "RETURN", 144376662], [2, "EXCHANGE", "RETURN", 144427202], [2, "GUARDED", "RETURN", 144449132], [5, "GUARDED", "START", 1040694575], [5, "EXCHANGE", "START", 1040726415], [5, "SEND_ON", "START", 1040842474], [6, "GUARDED", "START", 1283028742], [6, "EXCHANGE", "START", 1283056462], [6, "SEND_ON", "START", 1283168024], [7, "GUARDED", "START", 1284042430], [7, "EXCHANGE", "START", 1284065643], [7, "SEND_ON", "START", 1284167791], [8, "GUARDED", "START", 1284810685], [8, "EXCHANGE", "START", 1284828397], [8, "SEND_ON", "START", 1284888669], [9, "GUARDED", "START", 1285451906], [5, "COLLECT", "START", 1296364418], [6, "COLLECT", "START", 1296978538], [7, "COLLECT", "START", 1297322822], [5, "COLLECT", "RETURN", 1297584628], [5, "SEND_ON", "RETURN", 1297591654], [5, "EXCHANGE", "RETURN", 1297637913], [5, "GUARDED", "RETURN", 1297670373], [5, "GUARDED", "START", 1312200382], [6, "COLLECT", "RETURN", 1312453856], [6, "SEND_ON", "RETURN", 1312463452], [6, "EXCHANGE", "RETURN", 1312519994], [6, "GUARDED", "RETURN", 1312549518], [6, "GUARDED", "START", 1441513037], [7, "COLLECT", "RETURN", 1441822203], [7, "SEND_ON", "RETURN", 1441831597], [7, "EXCHANGE", "RETURN", 1441889658], [7, "GUARDED", "RETURN", 1441965421], [7, "GUARDED", "START", 1560222884], [8, "COLLECT", "START", 1560512415], [9, "EXCHANGE", "START", 1560794101], [9, "SEND_ON", "START", 1560899356], [5, "EXCHANGE", "START", 1561242143], [5, "SEND_ON", "START", 1561305424], [6, "EXCHANGE", "START", 1561708315], [6, "SEND_ON", "START", 1561766021], [8, "COLLECT", "RETURN", 1562098607], [8, "SEND_ON", "RETURN", 1562105097], [8, "EXCHANGE", "RETURN", 1562144922], [8, "GUARDED", "RETURN", 1562170184], [8, "GUARDED", "START", 1687221628], [7, "EXCHANGE", "START", 1689086278], [7, "SEND_ON", "START", 1689205438], [9, "COLLECT", "START", 1878958625], [5, "COLLECT", "START", 1879460854], [6, "COLLECT", "START", 1879761382], [9, "COLLECT", "RETURN", 1880007848], [9, "SEND_ON", "RETURN", 1880014485], [9, "EXCHANGE", "RETURN", 1880056078], [9, "GUARDED", "RETURN", 1880077606], [9, "GUARDED", "START", 1996663348], [5, "COLLECT", "RETURN", 1997028114], [5, "SEND_ON", "RETURN", 1997035882], [5, "EXCHANGE", "RETURN", 1997089493], [5, "GUARDED", "RETURN", 1997113532], [6, "COLLECT", "RETURN", 2032470769], [6, "SEND_ON", "RETURN", 2032478860], [6, "EXCHANGE", "RETURN", 2032532939], [6, "GUARDED", "RETURN", 2032555714], [6, "GUARDED", "START", 2137433145], [7, "COLLECT", "START", 2137843451], [8, "EXCHANGE", "START", 2138306506], [8, "SEND_ON", "START", 2138440930], [9, "EXCHANGE", "START", 2138925301], [9, "SEND_ON", "START", 2139012898], [7, "COLLECT", "RETURN", 2139497390], [7, "SEND_ON", "RETURN", 2139505067], [7, "EXCHANGE", "RETURN", 2139556128], [7, "GUARDED", "RETURN", 2139578484], [7, "GUARDED", "START", 2253296686], [6, "EXCHANGE", "START", 2253587111], [6, "SEND_ON", "START", 2253718192], [7, "EXCHANGE", "START", 2360208247], [7, "SEND_ON", "START", 2360330920], [10, "GUARDED", "START", 2361088812], [8, "COLLECT", "START", 2401291219], [9, "COLLECT", "START", 2401663660], [8, "COLLECT", "RETURN", 2402027474]], "faults": [], "overflow": true, "in_flight_at_entry": 0, "max_concurrent": 4, "cost_count_total_max_ns": {"COST_TYPED_COPY": [2034, 6232251535, 327926924], "COST_RISK_PUBLISH": [1966, 6388753129, 328063524], "COST_QUALITY_PASS": [58, 5330905343, 226181170]}, "cost_open": [], "cost_overlap": false}; peer_ports=(('127.0.0.1', 38145), ('127.0.0.1', 38145)); peer_overflow=False; control_overflow=False
+
+tests/unit/service/test_native_paper_order_records.py:967: Failed
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d09eaffd6c0 [Thread-30] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d09eb7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a08ff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a097fa6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a09ffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a0a7fc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a0affd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a0b7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a0bfff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d0a19c90380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line 209 in rank
+  File "/work/src/trader_domain/market_quality.py", line 456 in ntc_code_for
+  File "/work/src/trader_domain/market_quality.py", line 2317 in _failing_codes
+  File "/work/src/trader_domain/market_quality.py", line 2420 in aggregate_symbol
+  File "/work/src/trader/marketdata/publisher.py", line 446 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_system_journal.py", line 669 in test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 48.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T14:35:56.364119+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 247948, "steps": {"snapshot": {"exit": 0, "seconds": 28.7, "tail": "{\"files\": 2550, \"directories\": 203, \"skipped\": 0}", "files": 2550, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 51.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once", "kind": "failed", "fingerprint": "c0eae725fe52d5657c92dfbcdb26048568ff26affd1b16053be6cbc176af0e6e", "lines": ["E                           Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=14; state=FRESH; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=(); codes=('NTC.STALE_MARKET_DATA',); boot_started=1; boot_complete=1; boot_partial=0; boot_page"]}], "skips": {}, "skip_ids": {}}}}}

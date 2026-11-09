@@ -1,0 +1,19 @@
+{
+  "grade": "PREPARATION_ERRORS_ONLY_NO_NATIVE_RESULT",
+  "errors": [
+    {
+      "tool": "ruff",
+      "result": "C901/PLR0915 observer initially66 then54 statements; finite assertion/binding helper extraction fixed actual source; final RuffGREEN"
+    },
+    {
+      "tool": "mypy",
+      "result": "actual optional PaperFinancialRepository.source access in initial observer; explicit financial is notNone now precedes source access; final2filesGREEN"
+    },
+    {
+      "tool": "checkpoint AST scope parser",
+      "result": "literal_eval of enum LocalAction attribute is not a literal; dependency sequence length now read from AST elts, preserving values/selectors; original command stopped before docs/commit"
+    }
+  ],
+  "not_native": true,
+  "no_oracle_guard_budget_change": true
+}

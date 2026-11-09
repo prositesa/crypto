@@ -1,0 +1,111 @@
+{
+  "grade": "TEST_ONLY_FAILURE_DISPOSITION_NATIVE_UNRUN_NOT_ACCEPTANCE",
+  "source_base": "b92c733b1a489ad0e2977c3459cc4e34ed94ad78",
+  "claim_before_test_edit": "7dfd630fd9e1c59cd872b15185bd20e992059b40",
+  "actual_before": {
+    "label": "ROOT-SYSTEM-FIRST-B92-X86-A",
+    "result": "RED1_CLEAN_48.56S",
+    "artifact": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\pre-p4-quality-v1\\ACTUAL_RESULT.json",
+    "sha256": "f5da031a1e26f10cc508c5207b6f140ca9585b93d2c808415569e1b006fa8efc"
+  },
+  "scope": "tests/unit/service/test_native_paper_order_records.py::_controlled_manual_chain original timeout branch only",
+  "source_sha256": "942d6b88650a9969ca83f7d955ec15d7643757ace260338531d533416f885cf6",
+  "inverse": "WHOLE_MODULE_ORIGINAL_LF_TEXT_AND_AST_EXACT after removing only added quality_data block and single paired_quality failure-message field",
+  "all_product": "BYTE_EXACT_B92",
+  "all_other_tests": "BYTE_EXACT_B92",
+  "actual_subject_selectors": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+  ],
+  "contract": {
+    "read_count": 1,
+    "api": "original SAME MarketStateStore._published_quality_values",
+    "before_original_diagnostics": true,
+    "classification_requires": [
+      "paired_symbols[intent.symbol] IS exact already failing verdict",
+      "paired GlobalVerdict.as_of equals that verdict pass",
+      "six global inputs and at most six symbol inputs",
+      "bounded16 reasons/evidence and original29 evidence keys",
+      "actual evidence key str and number int signed64"
+    ],
+    "unsupported_mismatch_overflow_missing": "UNKNOWN",
+    "output": "only original enum values and bounded original scalar evidence, no frame/Root/args/body/repr",
+    "original_fail": "unchanged predicate, original message prefix and all old fields retained; diagnostic-only addition, not a caught success",
+    "no_new": [
+      "Clock read",
+      "await",
+      "I/O",
+      "data refresh",
+      "timestamp",
+      "peer schedule",
+      "budget",
+      "production method",
+      "profiler"
+    ]
+  },
+  "fixed_evidence_keys": [
+    "age_ms",
+    "bad",
+    "counted",
+    "cover_age_ms",
+    "deadline_ms",
+    "deviation_cbps",
+    "excess_ms",
+    "frames",
+    "lag_p95_ms",
+    "lag_plus_uncertainty_ms",
+    "limit_ms",
+    "local_update_id",
+    "loop_p99_ms",
+    "minimum",
+    "mismatch_streak",
+    "proof_age_ms",
+    "proof_pending",
+    "rate_milli",
+    "reconnects",
+    "rest_update_id",
+    "resyncs",
+    "rtt_dapi_ms",
+    "rtt_fapi_ms",
+    "samples",
+    "scored",
+    "silence_ms",
+    "storm_n",
+    "verify_age_ms",
+    "waited_ms"
+  ],
+  "checks": [
+    {
+      "tool": "ruff check",
+      "files": [
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "tool": "ruff format --check",
+      "files": [
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n"
+    },
+    {
+      "tool": "mypy --follow-imports=silent",
+      "files": [
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings\\src",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n"
+    }
+  ],
+  "native": "UNRUN; Root failedONE only after currentPG and samebatch source review",
+  "open": [
+    "exact global failing predicate",
+    "genuine SYSTEM positive",
+    "remaining68",
+    "paired postLEVERAGE reopen",
+    "default and final5/6 acceptance"
+  ]
+}

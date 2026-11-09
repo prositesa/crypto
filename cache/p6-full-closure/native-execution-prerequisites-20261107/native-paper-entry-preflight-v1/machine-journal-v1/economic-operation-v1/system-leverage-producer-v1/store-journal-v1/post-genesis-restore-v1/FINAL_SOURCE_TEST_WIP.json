@@ -1,0 +1,70 @@
+{
+  "status": "SOURCE_WIP_STATIC4_GREEN_ROLE_COFACTOR_PENDING",
+  "base": "4e5673aa3",
+  "files": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+      "changed_old": [
+        ".NativePaperFinancialSource.bootstrap"
+      ],
+      "new": [
+        ".NativePaperFinancialSource._restore_existing_history",
+        ".NativePaperFinancialSource._restore_existing_history.restore",
+        ".NativePaperFinancialSource.check_restored_runtime",
+        ".NativePaperFinancialSource.check_restored_runtime.check",
+        "._existing_economic_history",
+        "._complete_restore_history"
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "7befca474d69f3bf784b413bc318a180578bab828f302b017cb608779fe155cf",
+      "changed_old": [
+        ".NativePaperRuntime.start",
+        ".NativePaperRuntime.start.restore"
+      ],
+      "new": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "1f1c80bbedf7a99b898c54af5d205cd4516e0793a2b2ed7a9ac59849b4541fdf",
+      "changed_old": [],
+      "new": [
+        ".PaperRepository._check_native_restored_history"
+      ]
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "3565a396a430e3f992b095ffbceecf81aca3c4feea553039c85a3a6a2ed1ee28",
+      "changed_old": [],
+      "new": [
+        "._reopen_actual_economic_case",
+        "._reopen_actual_economic_case.period_frame",
+        "._observe_economic_restore",
+        "._observe_economic_restore.entered",
+        "._observe_economic_restore.entered.commit",
+        ".test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history",
+        ".test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history.commit_setting",
+        ".test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history.restore",
+        "._same_actual_sqlite_store"
+      ]
+    }
+  },
+  "bootstrap_inverse": "remove only new existing-history branch -> whole original AST exact",
+  "old21": "all functions/helpers exact",
+  "new_selectors": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]"
+  ],
+  "saved_identity": "Only new ownergraph chain.latest/history.latest/venue._saved exact identity; old/new SQLite Saved canonical comparison",
+  "pending": [
+    "E11 one economic-role entry",
+    "currentPG",
+    "review/native realpositive"
+  ],
+  "failures_retained": [
+    "STATICS_FINAL4.log new DATA control used dataclass replace on Pydantic Saved; corrected to original model_copy",
+    "First proof used bare nested function name causing check collision; corrected qualified lexical paths, no source change"
+  ],
+  "S9_ACTIVE": "unchanged separate refused obligation state"
+}

@@ -1,0 +1,31 @@
+--- a/src/trader/store/repos/system_orders.py
++++ b/src/trader/store/repos/system_orders.py
+@@ -921,7 +921,7 @@
+ _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR = SystemOrderSnapshots.__init__
+ 
+ 
+-def new_system_order_snapshots(machine: OrderMachineRepository) -> SystemOrderSnapshots:
++def system_order_snapshots_for(machine: OrderMachineRepository) -> SystemOrderSnapshots:
+     """Fixed native construction, not a supplied factory/type registration."""
+     if SystemOrderSnapshots.__init__ is not _SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR:
+         raise JournalConflictError("SYSTEM_ORIGIN_ORIGINAL_SNAPSHOT_CONSTRUCTOR_REQUIRED")
+--- a/src/trader/sys/service/oms_runtime.py
++++ b/src/trader/sys/service/oms_runtime.py
+@@ -40,7 +40,7 @@
+     _SYSTEM_ORIGIN_PHYSICAL_WORK,
+     _SYSTEM_ORIGIN_REAP,
+     SystemOrderSnapshots,
+-    new_system_order_snapshots,
++    system_order_snapshots_for,
+ )
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
+@@ -631,7 +631,7 @@
+             if snapshots is None:
+                 if system_orders_for(database) is not None:
+                     raise ValueError("ASYNC_OMS_SYSTEM_SNAPSHOT_PREEMPTION_REFUSED")
+-                snapshots = new_system_order_snapshots(engine._orders._machine)
++                snapshots = system_order_snapshots_for(engine._orders._machine)
+                 database.bind_system_orders(snapshots)
+                 self._system_snapshots = self._original_system_snapshots = snapshots
+             elif (

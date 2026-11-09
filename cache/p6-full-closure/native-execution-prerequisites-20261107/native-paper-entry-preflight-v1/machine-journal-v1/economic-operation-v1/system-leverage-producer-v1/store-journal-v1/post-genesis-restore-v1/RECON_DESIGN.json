@@ -1,0 +1,88 @@
+{
+  "grade": "BOUNDED_READONLY_DESIGN_SUPPORTED_WITH_PRECISE_CONDITIONS_NO_IMPLEMENTATION_ACCEPTANCE",
+  "reviewer": "recon_takeover independent; original git objects/plan only; no source/HF edits/imports/tests/native",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\store-journal-v1\\post-genesis-restore-v1\\PROPOSAL.json",
+    "sha256": "4426bb680d6377ae1edd5283034855d0c2de2166f420fc3603d31cfb54041d22",
+    "head": "c78fbed550d5516a7b991cb3cc9ab7bdb53cdc7e"
+  },
+  "reviewed_actual_source": "b92c733b1a489ad0e2977c3459cc4e34ed94ad78",
+  "source_sha256": {
+    "src/trader/sys/service/paper_financial_source.py": "32d9e08c09f6ca9bfed8803e7d33ac6d11a5670e1977e6b99c61012ec9964c23",
+    "src/trader/sys/service/paper_runtime.py": "62f6ba8df8af91b3b65e7226f08df57af678bb3e63e44918980d4cfe68a1783a",
+    "src/trader/store/repos/paper.py": "4c207545db796c16a796562a440ad188b5a3cf1fba52e443d859c1605d7f722f",
+    "src/trader/store/repos/paper_risk.py": "e7bfa049643dc53f071cc4cc5b51e293709d613948fb568d86e1dae31a547b0d",
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+    "src/trader/adapters/paper/state.py": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+    "src/trader/adapters/paper/market.py": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "src/trader_domain/venue_core.py": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09"
+  },
+  "effective_plan": {
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "anchors": [
+      "P5 PLAN999: PAPER account durable/restored paper.db in S9;1000 PAPER resumes automatically",
+      "1546-1549 original S0-S11 and RiskState restore every durable LIVE/PAPER book including current-day income rebuild",
+      "AM5 2127-2129 P5/E0-E19 CORE reconciliation ownership;2131-2142 local PAPER replay is not an external signing/private-connection grant"
+    ]
+  },
+  "original_primitives_qualified": [
+    "paper.py native_flat_history619-669 performs original same-Writer complete sync/audit/mirrors/economic-risk capture and issues weak actual-Writer/canonical-byte/fingerprint witness. _check_native_flat_history671-686 authenticates that exact object and physical predecessor.",
+    "initialize_native_risk2144-2251 already has original existing-risk branch: verifies/reuses root and expected scope set without a new GENESIS. restore_native_risk2253-2277 returns original verified risk root/source/digest AND machine census from one committed Writer turn.",
+    "PaperVenue constructor169-203 reads original Store.latest then original _install223-240; _install checks scope/instrument set and exact original GENESIS settings hash before restoring complete engine. state.restore_engine76-118 retains configured profile (only latency comparison exception already original) and UTC chronology; VenueCore.restore_snapshot1512-1544 preserves complete allocation/orders/algos/fills/income/budget/serial/last_time.",
+    "Original _genesis258-284 returns already installed state without any new transition; the existing complete state can therefore be restored without GENESIS/P4 reissue.",
+    "All eight above named Store/Venue/state restore function ASTs independently equal proposal head c78 and current supplier b92; this is actual existing producer reuse, not hypothetical helper availability."
+  ],
+  "design_conditions": [
+    {
+      "id": "HISTORY-CUSTODY",
+      "required": "Use only original Store-issued _NativeFlatHistory. In SAME actual nontransaction Writer turn immediately before constructor/install, invoke defining frozen _NATIVE_FLAT_CHECK_HISTORY on exact original paper/Writer/history. Recheck owner/Writer/financial/config/scope/Clock and canonical issued bytes/fingerprint; a constructed/copied tuple or equal Saved is DATA only."
+    },
+    {
+      "id": "COMPLETE-RESTORE-BRANCH",
+      "required": "Any post-GENESIS/economic history restore path requires every configured scope/latest Saved plus original paired financial cut AND native risk publication. Reject partial, mixed nonpristine/absent, undeclared scope, unpaired/legacy history. Preserve original pristine/GENESIS branch literally, including its existing recovery semantics; never fall back to new GENESIS after nonempty restore refusal."
+    },
+    {
+      "id": "ALL-SCOPES-BEFORE-EXPOSURE",
+      "required": "Validate all Saved/configuration/profile/time inputs and all expected scopes before exposing new actor tuple/startup result. Construction performs no new external effect; if later actor construction fails, retain honest startup failure/retirement, never publish partial READY. Do not call partially constructed state complete or atomic RAM rollback."
+    },
+    {
+      "id": "ORIGINAL-CLOCK-CHRONOLOGY",
+      "required": "Constructor _install calls economic_install_clock; before economic actor attachment this intentionally returns None, so original PaperMarket.capture_clock supplies actual usable owned exchange-time correction and original Clock. Original restore_engine/VenueCore refuse now before stored last_time. Also validate retained Saved transition/captured UTC chronology against the actual restore cut; never rewrite old times. Core ready/order scheduling uses UTC (_now545-548); any stored mono gate/approval/lease remains old DATA, cannot be reinterpreted under a new boot."
+    },
+    {
+      "id": "POST-AWAIT-CURRENTNESS",
+      "required": "Current _core_generation reads original Core configuration; retain checks after awaits and at final original Writer boundary. The original constructor itself reads Store.latest/GENESIS, so validate resulting canonical local Saved/state against the SAME issued census, not merely scope/row count. Any fingerprint/root drift refuses with no startup authority."
+    },
+    {
+      "id": "FINAL-RISK-MACHINE-JOIN",
+      "required": "Before actual startup result exposure, prove Venue latest images, captured financial cut/publication/ledger and original NativePaperRestoreData root/digest/machine describe the same original current physical history. Existing Runtime moves from Source.bootstrap to initialize_native_risk and Risk repository construction in later turns: backend identity alone is not a full state join. Use actual original restore/census producer and exact current coordinates; do not infer join from equal ledger/count or a caller ready flag. A minimal final validation seam may need Source+Runtime/Store ownership; freeze its actual API in implementation scope."
+    },
+    {
+      "id": "S9-AND-OBLIGATIONS",
+      "required": "Do not relax restore_initial_state2089-2290/_pristine_history or its original empty records/receipts/contexts/ledger/wallet and current-day conditions in this leaf. Persisted obligations, approvals, SYSTEM CREATED/SENT/OUTCOME rows and machine orders remain exact; newly constructed issuer/recovery roles arise from real new owner graph. Metadata restoration does not grant ACTIVE/new entry, reuse an expired approval/window, resend an unknown SYSTEM record, or classify nonempty obligations as empty."
+    },
+    {
+      "id": "LIFETIME-AND-RETIREMENT",
+      "required": "Keep actual original retained Runtime job/Source Task/Writer/owner lifetime through construction and final validation; no per-scope fresh worker/loop/pool or donated callbacks. Observer cancellation cannot cancel physical startup or release owned resources early; existing runtime revoke/retirement stays intact."
+    }
+  ],
+  "source_nodes_for_one_reviewable_implementation": [
+    "NativePaperFinancialSource.bootstrap plus bounded retained restore-census validation helper/metadata only",
+    "Existing Store _check_native_flat_history and full restore/census producers reused through defining original exports; only a precisely required final joint-read adapter if needed",
+    "Runtime.start final original restore-result join only if existing owner callbacks cannot prove the final same-history relation; explicit node lease before edit",
+    "Original Venue constructor/_install/state.restore_engine bodies and Domain math remain unchanged"
+  ],
+  "causal_controls_needed_not_run": [
+    "True close/reopen SAME SQLite after real LEVERAGE+OUTCOME; restore original Saved bytes/IDs/revision/UTC/config/financial cut/risk+machine, no extra economic/GENESIS/P4/audit write",
+    "Missing/partial scope, unpaired cut/risk, copied/unissued/stale census, changed config/profile/clock/owner/Task or future saved chronology refuses before actor exposure",
+    "Actual intervening same-Writer commit after census but before construction AND before final Runtime root capture must refuse mismatched join",
+    "Cancellation through original retained startup and physical completion with honest incomplete exposure/retirement",
+    "Nonempty existing orders/fills/SYSTEM state retained as obligations, not claimed reconciled/ACTIVE; original separate S9 controls remain exact"
+  ],
+  "findings": "No fundamental design blocker to bounded complete paired-history bootstrap. The final original risk/machine/current-census join is a mandatory concrete API condition, not yet implemented or validated by this proposal.",
+  "limits": [
+    "Design check only; no author source or native control was run",
+    "Post-GENESIS bootstrap restore is not complete S9 reconciliation/current-day rebuild/admission/default acceptance",
+    "Production AAL is not added as a P5 prerequisite; all original current scope/guard/deployment/full-gate debts remain"
+  ]
+}

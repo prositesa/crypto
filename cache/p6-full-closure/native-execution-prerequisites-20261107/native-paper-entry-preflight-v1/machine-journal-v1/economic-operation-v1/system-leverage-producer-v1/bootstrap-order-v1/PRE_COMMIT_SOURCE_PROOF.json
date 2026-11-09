@@ -1,0 +1,102 @@
+{
+  "grade": "SOURCE_ONLY_BOOTSTRAP_ORDER_REMEDY_NO_NATIVE_ACCEPTANCE",
+  "base": "8b37924ea4c41034719f280aa8c8836af85662c9",
+  "actual_before": {
+    "label": "ROOT-SYSTEM-FIRST-8B-X86-A",
+    "result": "RED1_CLEAN_14.66_SECONDS",
+    "frontier": "fresh G1 actual GENESIS FULL/install before P4 or SYSTEM; actual backend not yet issued",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings\\.cache\\linux-gate\\ROOT-SYSTEM-FIRST-8B-X86-A\\run-0001\\pytest-A.log",
+    "raw_sha256": "f2d31e7f4169786b18e09fc72b1db7712d85b221987b01349cd2b5148da42f77"
+  },
+  "lease": "Root released Runtime.start nested restore native-flat-only actual binding before bootstrap, no early Runtime exposure; exact same backend after bootstrap",
+  "source": [
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "before_sha256": "46b2a87d9f65ce2445bce37d4be6b0661789e5fdf82105ac3dc72fd1d57f79ce",
+      "after_sha256": "62f6ba8df8af91b3b65e7226f08df57af678bb3e63e44918980d4cfe68a1783a"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "before_sha256": "e96b1a4ac5d46e9527e75417a4b50050adb098adcf9116746b749eb749f7ccf3",
+      "after_sha256": "da2437072e59e5b74455c191e24bc25abbb64a2df47dc2e86c7e65d921ccb261"
+    }
+  ],
+  "inverse": {
+    "runtime": "WHOLE_MODULE_AST_EXACT after removing ONLY local bootstrap_backend annotation/assignment/original metadata check/same-identity refusal",
+    "test": "WHOLE_MODULE_AST_EXACT after removing ONLY 3 new monitoring helpers and one outer With+completion assertion; original genuine subject/oracles exact",
+    "all_other_tracked_source_tests": "BYTE_EXACT_8B",
+    "uid_four_files": "BYTE_EXACT_ED4"
+  },
+  "monitor": {
+    "fixed_codeobjects": [
+      "actual completed issuer.wrapped_binding PY_RETURN",
+      "original NativePaperFinancialSource.bootstrap PY_START/PY_RETURN",
+      "original NativePaperRiskRepository.__init__ PY_START"
+    ],
+    "native_unrun": true,
+    "no_product_replacement": true,
+    "no_frames_locals": true,
+    "checks": [
+      "same genuine backend metadata current before GENESIS",
+      "Runtime backend/repository/startup result and Paper native owner remain absent",
+      "actual Source has no economic actor or admission",
+      "original require_started_repository refuses",
+      "bootstrap completes before same original cached binding and Risk constructor",
+      "unconditional local monitoring retirement"
+    ],
+    "boundary": "Instrumented functional ordering, not default performance acceptance"
+  },
+  "scope": [
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "literal_cases": 48,
+      "sha256": "da2437072e59e5b74455c191e24bc25abbb64a2df47dc2e86c7e65d921ccb261"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "literal_cases": 21,
+      "sha256": "7f7dd36deeb87fe62f8cbed9497acabe6263625a7f051d6b45e7e157aeaf100e"
+    }
+  ],
+  "focused_checks": [
+    {
+      "argv": [
+        "ruff",
+        "check",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "ruff",
+        "format",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files left unchanged\n"
+    },
+    {
+      "argv": [
+        "mypy",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings\\src",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "historical_prep": "new observer C901 66 then54; pre-extraction mypy optional financial.source error retained tool output, corrected with finite helper split/actual financial non-None assertion; no native or product guard waiver",
+  "open": [
+    "samebatch successor source review",
+    "fresh current default pregate",
+    "actual unchanged first genuine setting native positive",
+    "remaining genuinely affected/uncollected controls",
+    "postLEVERAGE reopen/default/final 5/6 train"
+  ]
+}

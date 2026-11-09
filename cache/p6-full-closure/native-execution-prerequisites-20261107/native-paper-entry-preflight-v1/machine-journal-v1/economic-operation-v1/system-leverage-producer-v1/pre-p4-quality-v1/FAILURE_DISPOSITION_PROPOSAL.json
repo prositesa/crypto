@@ -1,0 +1,45 @@
+{
+  "grade": "TEST_ONLY_MINIMAL_FAILURE_DISPOSITION_PROPOSAL_NO_CAUSE_CLAIM",
+  "base_source": "b92c733b1a489ad0e2977c3459cc4e34ed94ad78",
+  "scope": "tests/unit/service/test_native_paper_order_records.py::_controlled_manual_chain ONLY original timeout diagnostic branch; no successful case flow change",
+  "snapshot_API": "MarketStateStore._published_quality_values() returns SAME currently stored legacy SymbolVerdict mapping and GlobalVerdict from ONE _quality object, no SQL/I/O/clone/Clock/renewal",
+  "association": "At existing failure branch after original verdict read, call original paired-values reader ONCE; only classify if mapping[intent.symbol] is verdict and global.as_of_mono_ns == verdict.as_of_mono_ns. Otherwise UNKNOWN; no claim that a separate fresh read was original failing observation. No await inserted.",
+  "output": "bounded global state/reasons/codes and six global InputVerdict kind/state/status/reasons+original scalar evidence, plus bounded actual symbol inputs; caps/snapshot mismatch produce UNKNOWN and exact original pytest.fail remains",
+  "no_changes": [
+    "product",
+    "guard",
+    "source stamp",
+    "timestamps",
+    "499/history/peer schedule",
+    "30s/2s/4s budgets",
+    "original case subject/oracles",
+    "runtime/native actor ownership",
+    "quality publisher/reducer",
+    "freshness or audit permission"
+  ],
+  "source_anchors": [
+    "marketdata/state.py:974 _published_quality_values captures one _quality and returns its actual pair",
+    "marketdata/state.py:1059 MarketViewImpl.verdict returns SAME stored verdict when within original max age",
+    "trader_domain/market_quality.py:2322 _finish_symbol adds global codes while symbol own_state may remainFRESH",
+    "trader_domain/market_quality.py:2185 aggregate_global determines exact six inputs and states",
+    "marketdata/publisher.py:631 _global original six inputs"
+  ],
+  "source_fixture_observation": {
+    "captured_listing": [
+      {
+        "file": "tests\\unit\\binance_market\\rest_data\\exchange_info_fapi.json",
+        "sha256": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+        "symbols": 35,
+        "trading": 31
+      },
+      {
+        "file": "tests\\unit\\binance_market\\rest_data\\exchange_info_dapi.json",
+        "sha256": "249cd5a56daa3ab0bd9402d4cdae3c5841776414e1d12c6ebb854eca9068a4ff",
+        "symbols": 30,
+        "trading": 30
+      }
+    ],
+    "stream_scope": "existing synthetic_frame plus declared override emits genuine loopback business DATA for BTC only; captured listing is full. Potential breadth mismatch remains a source inference, not native cause."
+  },
+  "native": "Root failedONE only after source review/currentPG; no author launch"
+}

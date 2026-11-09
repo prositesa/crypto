@@ -1,0 +1,182 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+F
+=================================== FAILURES ===================================
+_ test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a812fa21160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a8129e6b770>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a812a1296e0>
+
+    def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once(
+        initial_inputs: InitialInputs,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                original = actual.original
+                case = active.case
+                assert original.intent.origin is IntentOrigin.MANUAL
+                clock = case.paper.owner.clock
+                deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                approval = intake.answer.approval
+                assert approval is not None, (
+                    "BEFORE_SYSTEM_APPROVAL",
+                    intake.answer.verdict.decision,
+                    tuple(reason.value for reason in intake.answer.verdict.reason_codes),
+                )
+                approval.verify()
+                assert original.intake.latest(original.intent) is intake
+                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+                assert actual.records.record(key) is None
+                before = case.owner._capture_root()
+                outcome = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert outcome.verdict is SettingsVerdict.READY
+                assert outcome.writes == (WriteOperation.LEVERAGE,)
+                assert outcome.leverage is not None
+                assert outcome.leverage <= approval.target_leverage
+                assert actual.records.dispatch_state(key) == "OUTCOME"
+                assert actual.records.order(key) is None
+                record = actual.records.record(key)
+                assert record is not None
+                assert record.kind is None
+                after = case.owner._capture_root()
+                assert after.head == before.head
+                assert after.records == before.records
+                assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision
+                assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
+                events = await actor_cases._actual_paper_risk_events(active)
+                _assert_actual_setting_history(events, key, outcome.leverage)
+                saved = await asyncio.to_thread(case.paper.latest, record.scope)
+                assert saved is not None
+                _assert_actual_machine_coordinates(active, events, saved, key)
+                assert saved.transition.operation == "LEVERAGE"
+                assert saved.transition.reply_kind == "CONFIG"
+                config = VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
+                assert config.key == record.instrument
+                assert config.leverage == outcome.leverage
+                assert config.margin_type is MarginType.ISOLATED
+                assert not case.owner._works
+                assert not case.paper._native_commits
+                repeated = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert repeated.verdict is SettingsVerdict.READY
+                assert repeated.writes == ()
+                assert await actor_cases._actual_paper_risk_events(active) == events
+                assert actual.records.dispatch_state(key) == "OUTCOME"
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_system_journal.py:669: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:611: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:484: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:722: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:402: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:692: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:405: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:575: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:353: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:1620: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:331: in _genesis
+    await methods["install"](source, self, saved)
+src/trader/sys/service/paper_financial_source.py:1956: in install
+    await paper.owner.run(install)
+src/trader/store/writer_thread.py:305: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:134: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:1954: in install
+    venue._install(current)
+src/trader/adapters/paper/venue.py:233: in _install
+    source, methods = _economic_access(self.store)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:121: in _economic_access
+    return cast("tuple[object | None, dict[str, FunctionType]]", original(store))
+                                                                 ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+paper = <trader.store.repos.paper.PaperRepository object at 0x7a812a3c2a50>
+
+    def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[str, FunctionType]]:
+        """Closed original Store access for the keyless adapter, with no Sys import."""
+        # Generic legacy PaperStore implementations need not load the concrete
+        # native Store module. Absence here grants no native financial capability.
+        if sys.modules.get("trader.store.repos.paper") is None:
+            return None, {}
+        _economic_backend_originals()
+        issuer = _native_paper_issuer()
+        if type(paper) is not issuer.kind:
+            return None, {}
+        namespace = object.__getattribute__(paper, "__dict__")
+        if namespace.get("_native_flat_ports") is None:
+            return None, {}
+        backend = namespace.get("_native_backend")
+        if type(backend) is not NativePaperBackend:
+>           raise InvalidCommit("native PAPER economic actual backend required")
+E           trader.risk.memory_store.InvalidCommit: native PAPER economic actual backend required
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1549788248,"events":[["DRAIN","START",134695312782208,776822],["BOOTSTRAP","START",134695312782208,665997844],["FUNDING_REFRESH","START",134695312782208,683043473],["OWNED_POINT","START",134695312782208,683195126],["OWNED_POINT","RETURN",134695312782208,683641824],["HISTORY_IO","START",134695312782208,683735177],["FAKE_HISTORY_GATE","START",134694469367488,685729698],["MARK_READ","START",134695312782208,1077277750],["MARK_READ","RETURN",134695312782208,1077323157],["MARK_READ","START",134695312782208,1277649696],["MARK_READ","RETURN",134695312782208,1277690472],["DRAIN","RETURN",134695312782208,1277747419],["FAKE_HISTORY_GATE","RETURN",134694469367488,1277846592],["HISTORY_IO","RETURN",134695312782208,1278968476],["OWNED_POINT","START",134695312782208,1279127905],["OWNED_POINT","RETURN",134695312782208,1279571405],["FUNDING_REFRESH","RETURN",134695312782208,1279709408],["FUNDING_CAPTURE","START",134695312782208,1286195400],["OWNED_POINT","START",134695312782208,1286353323],["OWNED_POINT","RETURN",134695312782208,1286754343],["FUNDING_CAPTURE","RETURN",134695312782208,1287041529],["FUNDING_VALIDATE","START",134695312782208,1294297411],["OWNED_POINT","START",134695312782208,1294565475],["OWNED_POINT","RETURN",134695312782208,1295131086],["FUNDING_VALIDATE","RETURN",134695312782208,1295294260],["FUNDING_VALIDATE","START",134695312782208,1329641658],["OWNED_POINT","START",134695312782208,1329816492],["OWNED_POINT","RETURN",134695312782208,1330386614],["FUNDING_VALIDATE","RETURN",134695312782208,1330528052],["FUNDING_VALIDATE","START",134695312782208,1383202753],["OWNED_POINT","START",134695312782208,1383435808],["OWNED_POINT","RETURN",134695312782208,1384072630],["FUNDING_VALIDATE","RETURN",134695312782208,1384264479],["FUNDING_VALIDATE","START",134695312782208,1398658738],["OWNED_POINT","START",134695312782208,1398794977],["OWNED_POINT","RETURN",134695312782208,1399484079],["FUNDING_VALIDATE","RETURN",134695312782208,1399651639],["FUNDING_VALIDATE","START",134695039776448,1420606636],["OWNED_POINT","START",134695039776448,1420728742],["OWNED_POINT","RETURN",134695039776448,1421193886],["FUNDING_VALIDATE","RETURN",134695039776448,1421597344],["FUNDING_VALIDATE","START",134695312782208,1518759479],["OWNED_POINT","START",134695312782208,1518839936],["OWNED_POINT","RETURN",134695312782208,1519243137],["FUNDING_VALIDATE","RETURN",134695312782208,1519384361]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/risk/native_paper.py:3800: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 14.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T14:11:12.729037+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 261592, "steps": {"snapshot": {"exit": 0, "seconds": 31.1, "tail": "{\"files\": 2550, \"directories\": 203, \"skipped\": 0}", "files": 2550, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 17.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once", "kind": "failed", "fingerprint": "911cdcbad89b198c2b1c50070ed7e108736805014ea1d3ac5e6cd9c4c52cedf2", "lines": ["E           trader.risk.memory_store.InvalidCommit: native PAPER economic actual backend required", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1549788248,\"events\":[[\"DRAIN\",\"START\",134695312782208,776822],[\"BOOTSTRAP\",\"START\",134695312782208,665997844],[\"FUNDING_REFRESH\",\"START\",134695312782208,683043473],[\"OWNED_POINT\",\"START\",134695312782208,683195126],[\"OWNED_POINT\",\"RETURN\",134695312782208,683641824],[\"HISTORY_IO\",\"ST"]}], "skips": {}, "skip_ids": {}}}}}

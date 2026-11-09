@@ -1,0 +1,106 @@
+{
+  "grade": "EXACT3_METADATA_IDENTIFIER_SOURCE_REPAIR_STATIC2_GREEN_NATIVE_AFTER_UNRUN",
+  "baseline": "6cf493d060f80cf351b556046ff0a73186061bd6",
+  "claim_before_code": "586b841d0e79c4257e6c4fc0e3dcf185b15e68cc",
+  "actual_cause": "Original H1-H5 baseline1324PASS/sole m04RED and architecture scope law flags same three new_system_order_snapshots lexical trade names; factory is pure registered native metadata construction, no SQL/order write. Truthful system_order_snapshots_for name only.",
+  "files": [
+    {
+      "path": "src/trader/store/repos/system_orders.py",
+      "before_sha256": "abe5d7175495ce26f6c464a0e83743d002208ca5769147dd481bfef6af3643c7",
+      "after_sha256": "882508cf16c557faeaa05797cdb199d3d50ac56c94e94563d95f5307fd3c945b",
+      "only_identifier_occurrences": 1,
+      "whole_bytes_inverse_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "before_sha256": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840",
+      "after_sha256": "f0bbf25de9e13af763729b3dc91ed433c95339282e0b6a19195b7e47d671b94c",
+      "only_identifier_occurrences": 2,
+      "whole_bytes_inverse_exact": true
+    }
+  ],
+  "whole_modules_AST_inverse_prepared": "scope3/R.json, whole source bytes inverse independently held here",
+  "all_other_source_and_all_tests_unchanged": true,
+  "checks": [
+    {
+      "tag": "ruff",
+      "exit": 0,
+      "log_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "tag": "format",
+      "exit": 0,
+      "log_sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "tag": "mypy",
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "literal_failed_selectors": [
+    "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "direct_importers": [
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query.py",
+      "modules": [
+        "trader.store.repos.system_orders",
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_runtime_inputs.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_system_startup_recovery.py",
+      "modules": [
+        "trader.sys.service.oms_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_system_order_snapshots.py",
+      "modules": [
+        "trader.store.repos.system_orders"
+      ]
+    }
+  ],
+  "native": "Root only; own detached frozen run worktree; no baseline GREEN replay. One current pre-gate next; printed full affected set remains authoritative.",
+  "E2E": "Qualification prerequisite only. Furthest remains older8d7 startup/P4APPROVED and first-order refusal before TX1; no accepted PAPER order/durable/restart/recovery proof. Current f733 not accepted. No component closure progress.",
+  "sync": "normal session43951 pending; no duplicate/override, mirror UNCONFIRMED",
+  "next": "Same commit HF result, push exact current source; one default pre-gate. Root dispatch failed m04/scopeLaw plus genuinely affected import graph; _prior cache patch HOLD."
+}

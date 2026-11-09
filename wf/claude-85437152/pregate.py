@@ -16,7 +16,7 @@ imports, module aliases, re-exports; transitive), AST only, no imports or Docker
 Exit 0 only when 1-5 and 7 pass; it then prints the focused-leg command for the affected tests (run it with
 _wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
 """
-import ast, hashlib, re, subprocess, sys, tomllib
+import ast, hashlib, json, re, subprocess, sys, tomllib
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -214,7 +214,7 @@ def main():
         return hashlib.sha256(blob(path)).hexdigest()
 
     # 2/3 ruff + mypy on changed .py
-    if py:
+    if py and "--affected-only" not in sys.argv:
         for args in (["check"], ["format", "--check"]):
             r = subprocess.run([str(VENV / "ruff.exe"), *args, *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
@@ -316,7 +316,7 @@ def main():
     for p in py:
         if p.startswith("src/"):
             mod = p[4:-3].replace("/", ".").removesuffix(".__init__")
-        elif p.startswith("tests/"):
+        elif p.startswith(("tests/", "scripts/", "deploy/")):
             mod = p[:-3].replace("/", ".").removesuffix(".__init__")
         else:
             continue
@@ -325,7 +325,7 @@ def main():
         for f in sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py")):
             if imports_any(f, text(f), modules):
                 affected.add(f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/"))
-    if any(p.startswith("src/") for p in changed):
+    if any(p.startswith(("src/", "scripts/", "deploy/")) and p.endswith(".py") for p in changed):
         affected.add("tests/architecture")
     product = [p for p in changed if p.startswith("src/") and p.endswith(".py")]
     if product:
@@ -340,6 +340,45 @@ def main():
     test_files = sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py"))
     for finding in async_loop_findings(test_files, tracked, text):
         failures.append("async fixture loop (lesson 41): " + finding)
+
+    # 8 golden rule 3 (AUTO-GUARDS-20261109): production clocks, spins and reserved names in ADDED
+    # test lines only (old lines stay theirs). A line may opt out with a '# guard-ok: <reason>' comment.
+    for f in sorted(p for p in changed if p.startswith("tests/") and p.endswith(".py") and p in tracked):
+        added = set()
+        for hunk in git(wt, "diff", "-U0", merge_base, "HEAD", "--", f).splitlines():
+            if hunk.startswith("@@"):
+                spec = hunk.split("+", 1)[1].split(" ", 1)[0]
+                first, _, count = spec.partition(",")
+                added.update(range(int(first), int(first) + (int(count) if count else 1)))
+        if not added:
+            continue
+        source = text(f)
+        lines = source.splitlines()
+        try:
+            tree = ast.parse(source)
+        except SyntaxError as exc:
+            failures.append(f"guard: {f} does not parse: {exc}")
+            continue
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or getattr(node, "lineno", 0) not in added:
+                continue
+            if "guard-ok:" in lines[node.lineno - 1]:
+                continue
+            name = ast.unparse(node.func)
+            words = {k.arg: k.value for k in node.keywords if k.arg}
+            where = f"{f}:{node.lineno}"
+            if name in {"subprocess.run", "subprocess.check_output", "subprocess.call"} and "timeout" in words:
+                failures.append(f"guard (lesson 6): {where} {name}(timeout=...) waits forever on a held pipe; use run_bounded")
+            if name == "asyncio.sleep" and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value == 0:
+                failures.append(f"guard (lesson 5): {where} asyncio.sleep(0) spin starves the waited thread on arm64")
+            for key in ("journal_timeout_ms", "busy_timeout_ms", "timeout_ms", "db_timeout_ms"):
+                value = words.get(key)
+                if isinstance(value, ast.Constant) and value.value == 500:
+                    failures.append(f"guard (lesson 1): {where} {key}=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS")
+            if name.endswith("parametrize") and node.args and isinstance(node.args[0], ast.Constant):
+                names = [n.strip() for n in str(node.args[0].value).split(",")]
+                if "request" in names:
+                    failures.append(f"guard: {where} parametrize name 'request' is reserved by pytest")
     for n in notes:
         print("note:", n)
     if failures:
@@ -347,8 +386,10 @@ def main():
         for f in failures:
             print(" -", f)
         sys.exit(1)
+    print("PREGATE-AFFECTED " + json.dumps(affected))
     print(f"PREGATE GREEN (static). Now run the focused leg on the {len(affected)} affected paths, GREEN before any full gate:")
-    print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py " + wt + " PRE-<label> pytest --leg A --label PRE-<label> -- " + " ".join(affected))
+    print("  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)")
+    print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- " + " ".join(affected))
 
 
 if __name__ == "__main__":

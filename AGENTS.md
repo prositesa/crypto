@@ -870,3 +870,9 @@ Diagnose the original paired published symbol/global inputs before calling that
 a top-age failure; keep exact pass/identity association and bound scalar output.
 A missing, unsupported or oversized diagnostic remains UNKNOWN and keeps the
 original failure, schedule, freshness rules and functional budget.
+
+A controlled positive market peer must deliver every active contract it declares,
+including the original venue tags. Fix missing synthetic external wire DATA and
+its existing REST consistency; never shrink the declared universe or waive a
+measured breadth refusal. Keep captured reference values distinct from newly
+emitted business events, native receipts, and financial permission.

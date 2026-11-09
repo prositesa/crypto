@@ -55,10 +55,119 @@ def test_the_package_has_sources_to_check() -> None:
     assert {"registry.py", "keys.py", "bootstrap.py", "settings.py", "posture.py"} <= names
 
 
+# E17 retained native history is a separate, finite role from the pure loader.
+_NATIVE_HISTORY_BANNED = [
+    "asyncio",
+    "trader.risk.durable_repository",
+    "trader.store.repos.configuration",
+    "trader.store.runtime",
+    "trader.risk.memory_store",
+]
+_NATIVE_HISTORY_IMPORTS = (
+    "from __future__ import annotations",
+    "import asyncio",
+    "from typing import TYPE_CHECKING",
+    "from trader.config.rows import ConfigRow",
+    "from trader.config.settings import Settings, build_settings",
+    "from trader.risk.durable_repository import DurableRiskRepository",
+    (
+        "from trader.store.repos.configuration import "
+        "ConfigurationUnavailableError, NativeConfigurationRepository"
+    ),
+    "from trader.store.runtime import ExecutionStoreRuntime",
+    "from trader_domain.risk_intent import RiskBook",
+    "from trader_domain.risk_limits import RiskMethod",
+)
+_NATIVE_HISTORY_TYPE_IMPORT = "from trader.risk.memory_store import _Root"
+_NATIVE_HISTORY_LOOP_GUARD = """
+try:
+    asyncio.get_running_loop()
+except RuntimeError:
+    pass
+else:
+    raise ConfigurationUnavailableError("CONFIGURATION_STARTUP_WORKER_REQUIRED")
+"""
+
+
+def native_history_contract_violations(tree: ast.Module) -> list[str]:
+    """Positive E17 import/worker contract, not permission to perform I/O here."""
+    violations: list[str] = []
+    imports = [node for node in ast.walk(tree) if isinstance(node, ast.Import | ast.ImportFrom)]
+    direct = [node for node in tree.body if isinstance(node, ast.Import | ast.ImportFrom)]
+    type_blocks = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.If)
+        and ast.dump(node.test) == ast.dump(ast.Name(id="TYPE_CHECKING", ctx=ast.Load()))
+    ]
+    expected_direct = [ast.parse(row).body[0] for row in _NATIVE_HISTORY_IMPORTS]
+    expected_type = ast.parse(_NATIVE_HISTORY_TYPE_IMPORT).body[0]
+    if [ast.dump(node) for node in direct] != [ast.dump(node) for node in expected_direct]:
+        violations.append("exact module imports/names/no aliases required")
+    if (
+        len(type_blocks) != 1
+        or type_blocks[0].orelse
+        or len(type_blocks[0].body) != 1
+        or ast.dump(type_blocks[0].body[0]) != ast.dump(expected_type)
+        or len(imports) != len(expected_direct) + 1
+    ):
+        violations.append("only original TYPE-only _Root; no late imports")
+    owners = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "NativeConfigurationOwner"
+    ]
+    constructors = [
+        node
+        for owner in owners
+        for node in owner.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    ]
+    expected_guard = ast.parse(_NATIVE_HISTORY_LOOP_GUARD).body[0]
+    guards = [
+        node
+        for ctor in constructors
+        for node in ctor.body
+        if isinstance(node, ast.Try) and ast.dump(node) == ast.dump(expected_guard)
+    ]
+    # One exact name/attribute occurrence closes aliasing, task creation and
+    # additional event-loop/network uses, even outside the constructor.
+    asyncio_names = [
+        node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == "asyncio"
+    ]
+    guard_at_original_position = (
+        len(constructors) == 1
+        and len(constructors[0].body) > 1
+        and ast.dump(constructors[0].body[1]) == ast.dump(expected_guard)
+    )
+    if (
+        len(owners) != 1
+        or len(constructors) != 1
+        or len(guards) != 1
+        or len(asyncio_names) != 1
+        or not guard_at_original_position
+    ):
+        violations.append("sole original failure-only constructor loop guard required")
+    if any(
+        isinstance(node, ast.Call)
+        and (
+            (
+                isinstance(node.func, ast.Name)
+                and node.func.id in {"__import__", "eval", "exec", "compile"}
+            )
+            or (isinstance(node.func, ast.Attribute) and node.func.attr == "import_module")
+        )
+        for node in ast.walk(tree)
+    ):
+        violations.append("dynamic imports/execution forbidden")
+    return violations
+
+
 @pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
 def test_no_banned_import(path: Path) -> None:
+    tree = parse(path)
     banned: list[str] = []
-    for node in ast.walk(parse(path)):
+    for node in ast.walk(tree):
         names: list[str] = []
         if isinstance(node, ast.Import):
             names = [alias.name for alias in node.names]
@@ -69,7 +178,10 @@ def test_no_banned_import(path: Path) -> None:
             for name in names
             if name.split(".")[0] in BANNED_IMPORTS or name.startswith(BANNED_PROJECT_IMPORTS)
         )
-    assert banned == []
+    native_history = path.name == "native_runtime.py"
+    expected = _NATIVE_HISTORY_BANNED if native_history else []
+    assert banned == expected
+    assert (native_history_contract_violations(tree) if native_history else []) == []
 
 
 @pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)

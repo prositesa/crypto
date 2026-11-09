@@ -913,3 +913,5 @@ Registration preflight also includes the independent default-decision and type
 oracle tables. Add new entries to those tables without deriving their answers
 from the registry under test. A key belongs in its existing glossary namespace;
 individual key documentation is not a new namespace rule.
+
+Finite native-owner architecture contracts (2026-11-09): when a later explicitly owned history adapter resides below Sys to avoid an actual cycle, retain the pure-loader checks and require its exact positive import/name/context plus failure-only loop-guard contract. Never replace a failing boundary assertion with a filename skip, blanket allowlist or relocation without H1-H5. Historical Settings are DATA, not current authority.

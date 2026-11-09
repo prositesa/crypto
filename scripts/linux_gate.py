@@ -22,25 +22,29 @@ Subcommands (host side):
 
 The router target (user decision of 2026-10-29, readme-answers "Tests on the router itself, never
 emulated"): the laptop never runs an emulated arm64 container again. The target-hardware runs go
-to the throwaway TEST container ``trader-test`` on the router (aarch64, Debian 13, Python 3.14,
-without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy
-manifest) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker legs above stay
-as they are. Its image is the TEST-ONLY trader-test 0.1.3 (scripts/router_test_image.py: trader-vps
-0.1.2 whose sshd also lets root in by key), and the runner logs in there as root (user decision
-of 2026-10-31: root for the test UID helper, so that every test, the UID-peer tests included,
-runs on the router). The product container is never a target: before every run the laptop asks
-the target for its host name, its login uid and its product data (``target_command``) and
-refuses one that is not ``ROUTER_TEST_HOSTNAME``, did not let root in or holds any path of
-``ROUTER_PROTECTED``; the router side checks the same again before it takes the lock
-(``this_target_problems``).
+to a throwaway TEST container on the router (aarch64, Debian 13, Python 3.14, without any product
+data) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker legs above stay as
+they are. ``--target`` chooses the container from the closed selector ``ROUTER_TEST_TARGETS``:
+``test`` (the default, so every command without it means what it meant before: ``trader-test``
+at ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy manifest), ``test2``
+(``trader-test2`` at root@172.31.0.4) or ``test3`` (``trader-test3`` at root@172.31.0.5); no
+other host, port or environment variable names a target (``router_target``). All three run the
+TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py: trader-vps 0.1.2 whose sshd also
+lets root in by key), and the runner logs in there as root (user decision of 2026-10-31: root for
+the test UID helper, so that every test, the UID-peer tests included, runs on the router). The
+product container is never a target: before every run the laptop asks the target for its host
+name, its login uid and its product data (``target_command``) and refuses one that does not
+answer the chosen target's OWN host name, did not let root in or holds any path of
+``ROUTER_PROTECTED``; the router side checks the same again, against the target the job names,
+before it takes the lock (``this_target_problems``).
 
-* ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same
-  environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
+* ``router-pytest --leg A|B [--label L] [--target T] [-- args]``  one leg on the router with the
+  same environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
   and ``-k``, ``-m``, ``-x``, ``-q``, ``-v`` are accepted (``validate_router_pytest_args``): an
   option such as ``--basetemp`` or ``-p`` could point pytest outside the run's directory.
-* ``router-gate --label L``  both complete legs on the router, one after the other.
-* ``arm64 --label L``  the arm64 spot check, now native on the router: pip check, the VP-08 import
-  check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
+* ``router-gate --label L [--target T]``  both complete legs on the router, one after the other.
+* ``arm64 --label L [--target T]``  the arm64 spot check, now native on the router: pip check, the
+  VP-08 import check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
 * ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
 
 A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
@@ -48,6 +52,9 @@ A router run packs the tracked and untracked files git does not ignore (no secre
 under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run at a time (a flock
 under /data/test-runs whose record names the run's process group; a record under a free flock is
 stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
+Each test container has its own /data, so its own lock and venv cache, and the laptop holds no
+lock of its own: two runs on one target meet at that target's lock (``router_lock``), runs on two
+targets never share one.
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
 database) and its own short private directory ``/data/s/<part>`` (its basetemp and reports, HOME
 and TMPDIR; ``router_paths``) on the test container's local disk: under the run directory, whose
@@ -345,19 +352,37 @@ SLOT_POLL_S: Final = 10
 NS_PER_S: Final = 1_000_000_000
 
 # --- the router (user decision of 2026-10-29: target-hardware runs on the router itself) ---------
-# The runs go to the throwaway test container trader-test (user, 2026-10-30), never to the
-# product container trader-vps: its host comes from ``test_host``/``test_port`` of the deploy
-# manifest of scripts/sync_state.py when it names them (the manifest's ``host`` is the product
-# container and is never read here), and every run first checks the target's host name and that
-# it holds no product data (``target_command``, ``this_target_problems``). It logs in as root
-# (user decision of 2026-10-31; the TEST-ONLY image trader-test 0.1.3 lets root in by key) for the
-# UID broker of each part; everything else runs as ``ROUTER_UID`` without any group.
+# The runs go to a throwaway test container (trader-test, user 2026-10-30, by default), never to
+# the product container trader-vps: the default's host comes from ``test_host``/``test_port`` of
+# the deploy manifest of scripts/sync_state.py when it names them (the manifest's ``host`` is the
+# product container and is never read here), and every run first checks the target's own host
+# name and that it holds no product data (``target_command``, ``this_target_problems``). It logs
+# in as root (user decision of 2026-10-31; the TEST-ONLY image trader-test 0.1.3 lets root in by
+# key) for the UID broker of each part; everything else runs as ``ROUTER_UID`` without any group.
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
 ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
+# The closed target selector (Root's release of 2026-11-09: the user creates two more TEST-ONLY
+# containers from the same image trader-test 0.1.3). Each value names one fixed root login and
+# the host name that container must answer, on the laptop (``check_target``) and on the router
+# (``this_target_problems``). No other host, port or environment variable names a target; only the
+# default may be moved by the deploy manifest's test_host/test_port (``router_target``).
+ROUTER_DEFAULT_TARGET: Final = "test"
+ROUTER_TEST_TARGETS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
+    {
+        ROUTER_DEFAULT_TARGET: (ROUTER_TEST_HOST, ROUTER_TEST_HOSTNAME),
+        "test2": ("root@172.31.0.4", "trader-test2"),
+        "test3": ("root@172.31.0.5", "trader-test3"),
+    }
+)
+# The product container trader-vps: never a target, whatever a manifest names (its host name and
+# its product data are refused by the target check as well).
+ROUTER_PRODUCT_HOSTS: Final = frozenset({"172.31.0.2", "trader-vps"})
 # The one exact marker of a router run: ``router_paths`` gives every child of a part's inner run on
-# trader-test this variable with this value (``child_environment``); a Docker leg's environment is
-# built whole from CONTAINER_PATHS and never has it. ``on_router_target`` reads it.
+# a test container this variable with this value (``child_environment``); a Docker leg's
+# environment is built whole from CONTAINER_PATHS and never has it. ``on_router_target`` reads it.
+# Its value is the same on every test container: all run the one image, and the marker says that
+# this is a router run, not which container it is (the run's summary names that, ``target_record``).
 ROUTER_TARGET_VARIABLE: Final = "LINUX_GATE_TARGET"
 ROUTER_TARGET_VALUE: Final = ROUTER_TEST_HOSTNAME
 ROUTER_DEFAULT_PORT: Final = 22
@@ -703,6 +728,18 @@ def validate_part(part: str) -> str:
     if part not in ROUTER_PARTS:
         raise UsageError(f"router part {part!r} must be one of {list(ROUTER_PARTS)}")
     return part
+
+
+def validate_target(name: object) -> str:
+    """A router target: one value of the closed selector ``ROUTER_TEST_TARGETS``, nothing else."""
+    if type(name) is not str or name not in ROUTER_TEST_TARGETS:
+        raise UsageError(f"router target {name!r} must be one of {list(ROUTER_TEST_TARGETS)}")
+    return name
+
+
+def target_hostname(name: object) -> str:
+    """The host name the test container of target ``name`` must answer (its own, fixed)."""
+    return ROUTER_TEST_TARGETS[validate_target(name)][1]
 
 
 def router_paths(run: str, key: str, part: str) -> InnerPaths:
@@ -1866,15 +1903,19 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
 @dataclass(frozen=True, slots=True)
 class RouterJob:
     """What one router run does: ``pytest`` (one leg with ``args``), ``arm64`` (the spot check)
-    or ``legs`` (both complete legs, one after the other)."""
+    or ``legs`` (both complete legs, one after the other), and on which test container
+    (``target``, one value of ``ROUTER_TEST_TARGETS``; the router side checks its own host name
+    against it)."""
 
     mode: str
     leg: str = ""
     args: tuple[str, ...] = ()
     root_control: str = ""
+    target: str = ROUTER_DEFAULT_TARGET
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
+        validate_target(self.target)
         if self.mode not in ROUTER_MODES:
             raise UsageError(f"router job {self.mode!r} must be one of {list(ROUTER_MODES)}")
         if self.mode == "pytest" and self.leg not in LEGS:
@@ -1956,7 +1997,8 @@ def venv_key(root: Path) -> str:
 
 def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
     """The job of a router run as it travels inside the pack (never on a command line);
-    ``write_pack`` adds the file count."""
+    ``write_pack`` adds the file count. A job on the default target carries no ``target`` (its
+    document stays what it was before the selector)."""
     return {
         "schema": ROUTER_JOB_SCHEMA,
         "label": validate_label(label),
@@ -1965,6 +2007,7 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "args": list(job.args),
         "venv": validate_venv_key(venv),
         **({"root_control": job.root_control} if job.root_control else {}),
+        **({"target": job.target} if job.target != ROUTER_DEFAULT_TARGET else {}),
     }
 
 
@@ -1982,7 +2025,10 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
     root_control = document.get("root_control", "")
     if not isinstance(root_control, str):
         raise UsageError("invalid Root control")
-    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args), root_control)
+    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
+    job = RouterJob(
+        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
+    )
     return job, files, validate_venv_key(str(document.get("venv")))
 
 
@@ -2551,14 +2597,23 @@ def unpack_part(base: Path, part: str, files: int, private: Path) -> dict[str, A
 # --- the target: the test container, never the product container ------------------------------
 
 
-def target_problems(hostname: str, present: Sequence[str], uid: str | None = None) -> list[str]:
-    """Why a target is not the test container (empty when it is): its host name must be
-    ``ROUTER_TEST_HOSTNAME``, the login (``uid`` as the target printed it, when the laptop asks)
-    must be root, and no product data (``ROUTER_PROTECTED``; ``present`` names what exists
-    there) may exist."""
+def target_problems(
+    hostname: str,
+    present: Sequence[str],
+    uid: str | None = None,
+    *,
+    expected: str = ROUTER_TEST_HOSTNAME,
+) -> list[str]:
+    """Why a target is not the chosen test container (empty when it is): its host name must be
+    ``expected``, the chosen target's own (``target_hostname``; ``ROUTER_TEST_HOSTNAME`` for the
+    default), the login (``uid`` as the target printed it, when the laptop asks) must be root,
+    and no product data (``ROUTER_PROTECTED``; ``present`` names what exists there) may
+    exist."""
+    if expected not in {name for _host, name in ROUTER_TEST_TARGETS.values()}:
+        raise UsageError(f"{expected!r} is not the host name of a router target")
     problems = []
-    if hostname != ROUTER_TEST_HOSTNAME:
-        problems.append(f"its host name is {hostname!r}, not {ROUTER_TEST_HOSTNAME!r}")
+    if hostname != expected:
+        problems.append(f"its host name is {hostname!r}, not {expected!r}")
     if uid is not None and uid != str(ROUTER_LOGIN_UID):
         problems.append(
             f"it logged in as uid {uid or '?'}, not root: the runner logs in as root to the "
@@ -2569,10 +2624,11 @@ def target_problems(hostname: str, present: Sequence[str], uid: str | None = Non
     return problems
 
 
-def this_target_problems() -> list[str]:
-    """``target_problems`` of the machine this runs on (the router side, before the lock)."""
+def this_target_problems(expected: str = ROUTER_TEST_HOSTNAME) -> list[str]:
+    """``target_problems`` of the machine this runs on (the router side, before the lock), against
+    the host name of the target the job names (``expected``)."""
     present = [path for path in ROUTER_PROTECTED if os.path.lexists(path)]
-    return target_problems(socket.gethostname(), present)
+    return target_problems(socket.gethostname(), present, expected=expected)
 
 
 # --- root on the router: only what needs it ----------------------------------------------------
@@ -2851,14 +2907,15 @@ class RouterSide:
     tester: int = ROUTER_UID  # and goes on as this one
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv
     child: ChildRunner = _run_child
-    target: Callable[[], list[str]] = this_target_problems
+    target: Callable[[str], list[str]] = this_target_problems  # given the expected host name
     drop: Callable[[int], None] = drop_to_tester
 
 
 def router_inner_main(run: str, side: RouterSide | None = None) -> int:
     """The router side of a router job (``router-inner --run R``), started as root by the
-    router's own Python under ionice and nice: refuse any machine but the test container
-    (``target``) and a test container without the image's root-owned /scratch
+    router's own Python under ionice and nice: read the job (it names the target the laptop aimed
+    at), refuse any machine but that test container (``target`` with the target's own host name,
+    ``target_hostname``) and a test container without the image's root-owned /scratch
     (``scratch_problem``), record the run's process group, take the lock (refused while another
     run holds it or its processes still run; a stale lock is broken and its run directory
     removed), remove the run directories earlier runs left and the control directory a killed UID
@@ -2873,12 +2930,12 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
               f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
+    loaded = load_job(base / ROUTER_JOB)  # a read only: nothing is made before the checks
     problem = scratch_problem(side.scratch, side.uid)
-    refused = [*side.target(), *([problem] if problem else [])]
+    refused = [*side.target(target_hostname(loaded[0].target)), *([problem] if problem else [])]
     if refused:
         print(TARGET_REFUSED + "; ".join(refused), flush=True)
         return EXIT_INFRA
-    loaded = load_job(base / ROUTER_JOB)
     _write_json(base / ROUTER_OWNER, owner_record())
     try:
         lock = RouterLock.acquire(side.runs, run)
@@ -2957,30 +3014,83 @@ def openssh_tool(
     return name
 
 
+def _address(host: str) -> str:
+    """The host part of ``user@host`` (host names compare without case)."""
+    return host.rpartition("@")[2].lower()
+
+
 @dataclass(frozen=True, slots=True)
 class RouterTarget:
-    """Where the router runs go: ``user@host``, the SSH port and the key file ("" = the agent)."""
+    """Where the router runs go: ``user@host``, the SSH port, the key file ("" = the agent) and the
+    target's name in the closed selector ``ROUTER_TEST_TARGETS``, whose host name the container
+    must answer (``hostname``). Only the default target may have another host or port than its
+    literal one (the deploy manifest's test_host/test_port, ``router_target``), never the address
+    of another target; ``test2`` and ``test3`` are their literal root login on port 22. No target
+    is the product container (``ROUTER_PRODUCT_HOSTS``)."""
 
     host: str = ROUTER_TEST_HOST
     port: int = ROUTER_DEFAULT_PORT
     identity: str = ""
+    name: str = ROUTER_DEFAULT_TARGET
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or moved."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        address = _address(self.host)
+        if address in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        for other, (host, _hostname) in ROUTER_TEST_TARGETS.items():
+            if other != self.name and address == _address(host):
+                raise UsageError(f"router target {self.name} may not use {other}'s {address}")
+        moved = (self.host, self.port) != (literal, ROUTER_DEFAULT_PORT)
+        if self.name != ROUTER_DEFAULT_TARGET and moved:
+            raise UsageError(
+                f"router target {self.name} is {literal} on port {ROUTER_DEFAULT_PORT}, never "
+                f"{self.host} on port {self.port}"
+            )
+
+    @property
+    def hostname(self) -> str:
+        """The host name this target's test container must answer."""
+        return target_hostname(self.name)
 
 
-def router_target(manifest: Path = ROUTER_MANIFEST, home: Path | None = None) -> RouterTarget:
-    """The test container of the deploy manifest of scripts/sync_state.py (``test_host``,
-    ``test_port`` and the shared ``identity``), ``ROUTER_TEST_HOST`` on port 22 when it names none
-    or there is no manifest. The manifest's ``host`` (the product container) is never read. An
-    invalid manifest is refused."""
+def router_target(
+    manifest: Path = ROUTER_MANIFEST,
+    home: Path | None = None,
+    *,
+    name: str = ROUTER_DEFAULT_TARGET,
+) -> RouterTarget:
+    """The test container of target ``name`` (``ROUTER_TEST_TARGETS``) with the shared
+    ``identity`` of the deploy manifest of scripts/sync_state.py. For the default target the
+    manifest's ``test_host`` and ``test_port`` keep their meaning (``ROUTER_TEST_HOST`` on port 22
+    when it names none or there is no manifest). ``test2`` and ``test3`` are their fixed literal
+    login on port 22, and a manifest that names test_host or test_port is REFUSED for them: those
+    keys describe the default container only, and silently ignoring them would hide that the
+    manifest moved the test container. The manifest's ``host`` (the product container) is never
+    read. An invalid manifest is refused, and so is a test_host on the product container or on
+    another target's address."""
+    name = validate_target(name)
     try:
         document = json.loads(manifest.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return RouterTarget()
+        document = {}
     except (OSError, ValueError) as exc:
         raise InfraError(f"the router manifest {shown(manifest)} cannot be read: {exc}") from exc
     if not isinstance(document, dict):
         raise InfraError(f"the router manifest {shown(manifest)} is not an object")
-    host = document.get("test_host", ROUTER_TEST_HOST)
-    port = document.get("test_port", ROUTER_DEFAULT_PORT)
+    if name == ROUTER_DEFAULT_TARGET:
+        host = document.get("test_host", ROUTER_TEST_HOST)
+        port = document.get("test_port", ROUTER_DEFAULT_PORT)
+    elif "test_host" in document or "test_port" in document:
+        raise InfraError(
+            f"the router manifest {shown(manifest)} names test_host/test_port, which move the "
+            f"default target {ROUTER_DEFAULT_TARGET} only; the target {name} is the fixed "
+            f"{ROUTER_TEST_TARGETS[name][0]} on port {ROUTER_DEFAULT_PORT} and is refused while "
+            "the manifest names them"
+        )
+    else:
+        host, port = ROUTER_TEST_TARGETS[name][0], ROUTER_DEFAULT_PORT
     identity = document.get("identity", "")
     if not isinstance(host, str) or HOST_RE.fullmatch(host) is None:
         raise InfraError(f"the router manifest's test_host {host!r} is not user@host")
@@ -2990,7 +3100,35 @@ def router_target(manifest: Path = ROUTER_MANIFEST, home: Path | None = None) ->
         raise InfraError("the router manifest's identity is not a path")
     if identity.startswith("~/"):
         identity = str((home or Path.home()).joinpath(*identity[2:].split("/")))
-    return RouterTarget(host, port, identity)
+    try:
+        return RouterTarget(host, port, identity, name)
+    except UsageError as exc:
+        raise InfraError(f"the router manifest's test_host is refused: {exc}") from exc
+
+
+def router_lock(target: RouterTarget) -> str:
+    """Where the one-run-at-a-time lock of ``target`` lives: ``ROUTER_LOCK_NAME`` under
+    ``ROUTER_RUNS`` in that test container's own /data (``RouterLock``; its venv cache under
+    ``ROUTER_VENVS`` is its own as well). The laptop holds no lock of its own: two runs on one
+    target meet at this one lock (the second is refused as busy), runs on two targets never share
+    one (their literal addresses differ, and the default may not take another's)."""
+    return f"{target.host}:{ROUTER_RUNS}/{ROUTER_LOCK_NAME}"
+
+
+def target_record(target: RouterTarget) -> dict[str, str]:
+    """The target a run went to, as its summary names it: the selector value, the host name its
+    container answered (``check_target`` refuses any other), its login and its lock."""
+    return {
+        "name": target.name,
+        "hostname": target.hostname,
+        "host": target.host,
+        "lock": router_lock(target),
+    }
+
+
+def target_note(target: RouterTarget) -> str:
+    """The target in a verdict line (the receipt keeps those lines)."""
+    return f"target {target.name} ({target.hostname} at {target.host})"
 
 
 def _identity_options(target: RouterTarget) -> list[str]:
@@ -3030,16 +3168,18 @@ def target_command() -> str:
     )
 
 
-def target_answer_problems(code: int, output: str) -> list[str]:
-    """Why the answer to ``target_command`` does not show the test container with a root login
-    (empty when it does): its last marker line names the host, the login's uid and the product
-    data present (ssh's own notices may come before or after it)."""
+def target_answer_problems(
+    code: int, output: str, *, expected: str = ROUTER_TEST_HOSTNAME
+) -> list[str]:
+    """Why the answer to ``target_command`` does not show the chosen test container (host name
+    ``expected``) with a root login (empty when it does): its last marker line names the host, the
+    login's uid and the product data present (ssh's own notices may come before or after it)."""
     if code == 0:
         for line in reversed(output.splitlines()):
             if line.startswith(TARGET_MARKER):
                 fields = line.removeprefix(TARGET_MARKER).split()
                 host, uid = [*fields, "", ""][:2]
-                return target_problems(host, fields[2:], uid)
+                return target_problems(host, fields[2:], uid, expected=expected)
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
@@ -4488,9 +4628,12 @@ class RouterLink:
     runner: RouterRunner
 
     @classmethod
-    def default(cls) -> Self:
-        """The manifest's router through the Windows OpenSSH build."""
-        return cls(router_target(), openssh_tool("ssh"), openssh_tool("scp"), _router_process)
+    def default(cls, name: str = ROUTER_DEFAULT_TARGET) -> Self:
+        """The test container of target ``name`` (``router_target``) through the Windows OpenSSH
+        build."""
+        return cls(
+            router_target(name=name), openssh_tool("ssh"), openssh_tool("scp"), _router_process
+        )
 
     def remote(
         self, command: str, *, cwd: Path, timeout_s: int = QUICK_TIMEOUT_S, log: Path | None = None
@@ -4599,15 +4742,24 @@ def write_pack(
 
 
 def check_target(link: RouterLink, cwd: Path) -> None:
-    """Refuse the target unless it is the test container (``target_command``): before every run,
-    before anything is created there."""
+    """Refuse the target unless it is the link's test container, answering that target's own host
+    name (``target_command``): before every run, before anything is created there."""
     code, output = link.remote(target_command(), cwd=cwd)
-    problems = target_answer_problems(code, output)
+    problems = target_answer_problems(code, output, expected=link.target.hostname)
     if problems:
         raise InfraError(
             f"refused target {link.target.host}: it is not the test container "
-            f"{ROUTER_TEST_HOSTNAME} ({'; '.join(problems)}); the product container is never a "
+            f"{link.target.hostname} ({'; '.join(problems)}); the product container is never a "
             "test target"
+        )
+
+
+def check_link(link: RouterLink, job: RouterJob) -> None:
+    """Refuse a link aimed at another test container than the one the job names (the router side
+    checks its host name against the job's target)."""
+    if link.target.name != job.target:
+        raise UsageError(
+            f"the router link goes to target {link.target.name}, the job names {job.target}"
         )
 
 
@@ -4667,6 +4819,7 @@ def _router_run(
     the result and ALWAYS stop the run and remove its directory (also after Ctrl-C); the run's
     name, its result, whether it was removed and the pack's counts. A run directory whose name
     never came back is removed by a later run (``sweep_runs``)."""
+    check_link(link, job)
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
         staging = Path(tmp)
         check_target(link, staging)
@@ -4677,7 +4830,8 @@ def _router_run(
         try:
             run = _make_run(link, label, staging)
             print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
-                  f"files, job {job.step}, logs {shown(run_dir)}", flush=True)  # fmt: skip
+                  f"files, job {job.step}, {target_note(link.target)}, logs {shown(run_dir)}",
+                  flush=True)  # fmt: skip
             destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
             code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
             if code != 0:
@@ -4692,8 +4846,8 @@ def _router_run(
             if code == ROUTER_BUSY_EXIT:
                 raise InfraError(
                     f"the router is busy: run {_busy_holder(output)} holds "
-                    f"{ROUTER_RUNS}/{ROUTER_LOCK_NAME}; one test run at a time, start again "
-                    "when it has ended"
+                    f"{router_lock(link.target)}; one test run at a time on each test "
+                    "container, start again when it has ended or choose another --target"
                 )
             result = _fetch_result(link, run, run_dir, output)
         finally:
@@ -4797,6 +4951,7 @@ def _router_role_run(
     job: RouterJob,
     run_dir: Path,
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
+    check_link(link, job)
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)
@@ -5046,11 +5201,11 @@ def router_role_inner_main(run: str) -> int:
     base = Path(ROOT_ROLE_RUNS) / run
     if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
         raise InfraError("installed-role initial source custody refused")
-    if problems := this_target_problems():
-        raise InfraError("installed-role target refused: " + "; ".join(problems))
-    job, files, _key = load_job(base / "source" / ROUTER_JOB)
+    job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
     if job.root_control != "sbox-installed-role" or job.mode != "pytest" or job.args:
         raise InfraError("installed-role closed job refused")
+    if problems := this_target_problems(target_hostname(job.target)):
+        raise InfraError("installed-role target refused: " + "; ".join(problems))
     if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
         raise InfraError("installed-role native process owner refused")
     scope = _RootRoleScope(run)
@@ -5307,7 +5462,7 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
 
 def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """A finite component report, never an accepted pytest leg or full phase."""
-    link = link or RouterLink.default()
+    link = link or RouterLink.default(job.target)
     run_dir = new_run_directory(validate_label(label), _root_role_cache() / "linux-gate")
     try:
         run, result, removed, counts = _router_role_run(link, label, job, run_dir)
@@ -5339,12 +5494,16 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "findings": findings,
             "pack": counts,
             "run": str(Path(ROOT_ROLE_RUNS) / run),
+            "target": target_record(link.target),
             "namespace_removed": removed,
             "pytest_leg_accepted": False,
             "phase_accepted": False,
         },
     )
-    print(f"{verdict} {label}: installed ARM maintenance component only; {shown(run_dir)}")
+    print(
+        f"{verdict} {label}: {job.root_control} component only; {shown(run_dir)}; "
+        f"{target_note(link.target)}"
+    )
     return EXIT_RED if findings else EXIT_GREEN
 
 
@@ -5352,7 +5511,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     """One router job: run it (``_router_run``) and judge its result strictly."""
     if job.root_control == "sbox-installed-role":
         return router_role_main(label, job, link)
-    link = link or RouterLink.default()
+    link = link or RouterLink.default(job.target)
     run_dir = new_run_directory(label)
     run, result, removed, counts = _router_run(link, label, job, run_dir)
     side = (result or {}).get("router", {})  # the router's own notes: stale lock, swept runs
@@ -5373,6 +5532,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             "run": f"{ROUTER_RUNS}/{run}",
             "removed": removed,
         },
+        "target": target_record(link.target),
         "pack": counts,
         "policy": skip_policy(ROUTER_ALLOWED_SKIPS),
     }
@@ -5384,7 +5544,10 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         _write_json(run_dir / "summary.json", {**summary, "verdict": "INFRA", "findings": problems})
         for problem in problems:
             print(f"  - {problem}")
-        print(f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)})")
+        print(
+            f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)}); "
+            f"{target_note(link.target)}"
+        )
         return EXIT_INFRA
     findings = router_findings(job, result)
     if job.mode != "arm64" and not job.root_control:
@@ -5397,7 +5560,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     for finding in findings:
         print(f"  - {finding}")
     counted = "; ".join(f"{step} {dict(c)}" for step, c in _counts({"router": result}).items())
-    where = shown(run_dir)
+    where = f"{shown(run_dir)}; {target_note(link.target)}"
     if findings:
         print(
             f"RED {label}: router {job.step}: {len(findings)} strict finding(s); {counted}; {where}"
@@ -5435,6 +5598,13 @@ def _parser() -> argparse.ArgumentParser:
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
     router_gate.add_argument("--label", required=True)
+    for router_parser in (arm64, router_pytest, router_gate):
+        router_parser.add_argument(
+            "--target",
+            choices=tuple(ROUTER_TEST_TARGETS),
+            default=ROUTER_DEFAULT_TARGET,
+            help="the test container: test (trader-test, the default), test2 or test3",
+        )
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -5490,15 +5660,17 @@ def _dispatch(args: argparse.Namespace) -> int:
 
 
 def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
-    """The router job of a router subcommand (``arm64`` is the spot check on the router)."""
+    """The router job of a router subcommand (``arm64`` is the spot check on the router), on the
+    test container ``--target`` names (the default when it names none)."""
+    target = getattr(args, "target", ROUTER_DEFAULT_TARGET)
     if args.command == "arm64":
-        return RouterJob("arm64")
+        return RouterJob("arm64", target=target)
     if args.command == "router-pytest":
         return RouterJob(
-            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", "")
+            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", ""), target
         )
     if args.command == "router-gate":
-        return RouterJob("legs")
+        return RouterJob("legs", target=target)
     return None
 
 

@@ -661,7 +661,7 @@ def _setting_dispatch_outcome(
     states: dict[DispatchKey, str],
     record: DispatchRecord,
 ) -> bool:
-    if value.plan_origin_json is None:
+    if value.operation != "JOURNAL" or value.plan_origin_json is None:
         return False
     origin = loads_strict(_canonical_text(value.plan_origin_json))
     if (
@@ -1098,7 +1098,7 @@ class PaperRiskRepository:
         cut: PaperFinancialCut,
         saved: PaperSaved | None,
     ) -> None:
-        if value.plan_origin_json is None:
+        if value.operation != "JOURNAL" or value.plan_origin_json is None:
             return
         origin = loads_strict(_canonical_text(value.plan_origin_json))
         if (

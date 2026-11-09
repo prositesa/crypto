@@ -1,0 +1,24 @@
+{
+  "head": "70ea9fcea6cc73375f90ba51a336923da6a2d582",
+  "final_commands": [
+    {
+      "command": "ruff check tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "command": "ruff format --check tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "1 file already formatted"
+    },
+    {
+      "command": "mypy tests/unit/service/test_native_system_history_real_clock.py",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file"
+    }
+  ],
+  "test_sha256": "78c65b622f57a2cfc28e166cb0555256e90cff696018ea9549fe44b18d0165dc",
+  "actualN1testfunction_116unchanged": true,
+  "native": "UNRUN/Root only",
+  "preparation_failure": "PREP_INDENT_REFUSAL.json preserved; all finalchecks aftercorrection"
+}

@@ -1,0 +1,9 @@
+{
+  "grade": "BOUNDED_EOF_ONLY_SOURCE_LEASE",
+  "owner": "E11 same native contract-price branch",
+  "file": "src/trader/admin/ctl/paper_clock_binding.py",
+  "exact_nodes": "EOF finite defining reference/Code/globals/closure provenance for the three existing PRIVATE _original_is_native_paper_market_bundle, _original_native_paper_market_bundle_values, _original_native_paper_market_owned_reader wrappers and their one existing shared current guard only. No existing function body or constructor change.",
+  "reason": "Root read actual defining closure: public operations are already checked by current, but mutable private-wrapper Code may change before a new consumer import. Original private wrappers and their shared guard must be frozen at defining-module completion and checked before consumer calls, rather than late-captured as original.",
+  "constraints": "Keep all existing bodies, registry, canonical completed Clock/ports, source authority and lifetime rules unchanged. Check actual function and closure identities/Code/globals before use; the existing shared current closure may not be replaced or have its Code changed silently. Fixed finite related functions only, no inventory/framework/registration/public setter. New raw-price consumer and its bounded tests may consume this defining reference data. Before-first-import and after-binding mutation controls require donor0 and healthy restoration.",
+  "remaining": "Source/static/inverse/currentPG, independent integrated review and actual native qualification still required. No native run, source readiness, stage acceptance or deployment from this addendum."
+}

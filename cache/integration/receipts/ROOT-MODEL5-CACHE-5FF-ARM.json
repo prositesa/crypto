@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-primary-journal",
+ "label": "ROOT-MODEL5-CACHE-5FF-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-MODEL5-CACHE-5FF-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_o2_replays_original_terminal_without_a_risk_record",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_changed_audited_record_body",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_foreign_financial_predecessor",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_replay_cannot_pair_tx2_with_an_o2_financial_release"
+ ],
+ "before": {
+  "utc": "2026-11-09T05:29:04Z",
+  "head": "5ff97c9ce1a6f62f26d1c0ea99b4866894c4bcdf",
+  "tree": "c3495ff64827272bfc85fcd91517e2eb31665f31",
+  "status_porcelain": [],
+  "tracked_files": 2541,
+  "tracked_index_sha256": "c1b1c7816076e23a0e8918eae3061b7683c4ee78fac79b792354dec376c61377"
+ },
+ "after": {
+  "utc": "2026-11-09T05:39:21Z",
+  "head": "5ff97c9ce1a6f62f26d1c0ea99b4866894c4bcdf",
+  "tree": "c3495ff64827272bfc85fcd91517e2eb31665f31",
+  "status_porcelain": [],
+  "tracked_files": 2541,
+  "tracked_index_sha256": "c1b1c7816076e23a0e8918eae3061b7683c4ee78fac79b792354dec376c61377"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-MODEL5-CACHE-5FF-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 5}; .cache/linux-gate/ROOT-MODEL5-CACHE-5FF-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -13,7 +13,6 @@
   "sync-backup/win-naji/c85-pr69-uid",
   "sync-backup/win-naji/claude/diag-stop-stages",
   "sync-backup/win-naji/claude/diag-stop-stages-fix",
-  "sync-backup/win-naji/codex/p5-native-contract-price",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
   "sync-backup/win-naji/dsa-review-fix",
@@ -285,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "9316f1d71d98e04fa12d70383cb95e93674f8882",
+ "commit": "06d114a7318189a16d6737881c17316b649d1090",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -136059,6 +136058,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 53103,
+   "path": "cache/integration/receipts/ROOT-MANUAL-PEER1-F3F-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4743,
+   "path": "cache/integration/receipts/ROOT-MODEL5-CACHE-5FF-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 2028,
    "path": "cache/integration/receipts/ROOT-OPERATING21-7F8-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136226,6 +136235,16 @@
   {
    "bytes": 8159,
    "path": "cache/integration/receipts/ROOT-SYSTEMCLOCK-N1-8EB-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 11490,
+   "path": "cache/integration/receipts/ROOT-SYSTEMCLOCK-N1-CCD-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 14313,
+   "path": "cache/integration/receipts/ROOT-SYSTEMCLOCK-N1-RETURN70-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -187289,11 +187308,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 32098,
-   "path": "cache/p6-full-closure/claude-si9-operating-inventory-20261109/CLAUDE_SI9_BENCH_LEAF_PROPOSAL.md",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 10546558,
    "path": "cache/p6-full-closure/clock-group-f398/frozen.zip",
    "reason": "excluded suffix"
@@ -199954,6 +199968,21 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 2377,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/ROOT_MODEL6_INTERRUPTED.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2101,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/ROOT_MODEL_DISTINCT6_RESULT.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10922,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_BOOK_DIAG_RED.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 3356,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_CONTROLLED9_SETUP_RED.json",
    "reason": "possible secret (secret assignment)"
@@ -199961,6 +199990,11 @@
   {
    "bytes": 10761,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_DIAG_ACTUAL_RED.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 11080,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_F3_HTTP_TIMEOUT_RED.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -200067,11 +200101,6 @@
    "bytes": 30240,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1margin/RAW.log",
    "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/systemclock-peer-preflight-v1/pg/PREGATE.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 13006010,
@@ -275959,18 +275988,15 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 6730,
-   "path": "wf/claude-85437152/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 5565,
+   "bytes": 5628,
    "path": "wf/codex-01a187fc/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p6-si9-init",
+  "sync-wip/win-naji/codex/p5-native-contract-price",
+  "sync-wip/win-naji/codex/p5-paper-economic-operation",
+  "sync-wip/win-naji/codex/p5-paper-journal-controlled",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275979,7 +276005,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "9316f1d71d98e04fa12d70383cb95e93674f8882",
+   "commit": "06d114a7318189a16d6737881c17316b649d1090",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276854,6 +276880,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-channel-scope"
   },
   {
+   "branch": "codex/p5-native-contract-price",
+   "commit": "3f34c51f44bbc2d309fe26e4207fcf89a92e921c",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price"
+  },
+  {
    "branch": "codex/p5-native-gate-write-profile",
    "commit": "086f7b2ba030a20c16810be53172d7921ed76694",
    "dirty": false,
@@ -276927,7 +276959,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "8ebdbfb474da3c698112866abb86f7b0d8e04e8e",
+   "commit": "974abf8013bd85a28719de1dad112538f04db5e2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276944,9 +276976,15 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-operating-consumer"
   },
   {
+   "branch": "codex/p5-paper-economic-operation",
+   "commit": "3038c47c31147bfaab0737416e887c4b49d06b65",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-economic-operation"
+  },
+  {
    "branch": "codex/p5-paper-journal-controlled",
-   "commit": "2dab74d3b2856c01d2b0009edb3a4c7f29ff947d",
-   "dirty": false,
+   "commit": "1e5021b10c096fa93f7317cff20b3dcad8a84357",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled"
   },
   {
@@ -276969,7 +277007,7 @@
   },
   {
    "branch": "codex/p5-paper-primary-journal",
-   "commit": "dbe46842bc0cdd140511a66fdea396d096869570",
+   "commit": "5ff97c9ce1a6f62f26d1c0ea99b4866894c4bcdf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-primary-journal"
   },
@@ -277005,7 +277043,7 @@
   },
   {
    "branch": "codex/p5-store-health",
-   "commit": "a1178a6c3fcac0d6257eaba312c39afad5c2bc77",
+   "commit": "13884aa109eb6c4c7a7218b44980507086ef7119",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-store-health"
   },
@@ -277113,8 +277151,8 @@
   },
   {
    "branch": "claude/p6-si9-init",
-   "commit": "50e6e9956a0fdbd7e9363146d35a860dafe348b1",
-   "dirty": true,
+   "commit": "153eaacd170f59894206c4b77d9ce41fefef6577",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },
   {

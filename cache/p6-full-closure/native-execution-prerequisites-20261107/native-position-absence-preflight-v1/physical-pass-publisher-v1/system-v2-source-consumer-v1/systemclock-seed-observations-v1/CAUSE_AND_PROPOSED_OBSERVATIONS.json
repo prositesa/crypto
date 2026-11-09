@@ -1,0 +1,83 @@
+{
+  "grade": "ACTUAL_NATIVE_RETURN_CAUSE_AND_BOUNDED_FIXTURE_PROPOSAL_NOT_PRODUCT",
+  "base_head": "70ea9fcea6cc73375f90ba51a336923da6a2d582",
+  "actual_raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-SYSTEMCLOCK-N1-RETURN70-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "b6cf4fca7c7d9e36ef052a2efbc89aaca7ab74ea4ba90bca877cf0f8685016c8",
+  "actual_fixed_diagnostic": {
+    "status": "REFUSED",
+    "code": "NTC.STALE_MARKET_DATA",
+    "order_state": null,
+    "intake_refusal": null,
+    "decision": "APPROVED",
+    "approval_present": true,
+    "reason_codes": [],
+    "reason_overflow": false,
+    "submit_elapsed_ns": 359470150,
+    "submit_before_mono_ns": 1422460596526218,
+    "submit_after_mono_ns": 1422460955997527,
+    "submit_deadline_ns": 1422461596526218,
+    "remaining_ns": 640528691,
+    "actual_utc_ns": 1794202000411355755,
+    "intent_created_utc_ns": 1794201996252530687,
+    "declared_inputs_utc_ns": 1794201996252530687,
+    "corrected_before_ns": 1794202000051470722,
+    "corrected_after_ns": 1794202000410929991,
+    "phase_returns": [
+      [
+        "PRECONDITIONS",
+        312442258,
+        "RETURNED",
+        null
+      ],
+      [
+        "PLAN_INPUTS",
+        359515842,
+        "NONE",
+        null
+      ],
+      [
+        "STORED",
+        359533042,
+        "RISK_CODE",
+        "NTC.STALE_MARKET_DATA"
+      ]
+    ],
+    "phase_overflow": false
+  },
+  "deadline_hypothesis": "REFUTED: actualsubmit359470150ns with640528691ns original1s remaining; no functional-budget change proposed. Rule4 general interpretation retained historical only.",
+  "source_join": {
+    "guard_facts_origin": "tests/support/recon_real_clock.declared_world_at explicitly sets policy.guard.as_of_ns=the same now as inputs.now_utc_ns and intent.created_utc_ns; N1 retains these unchanged in StaticGuard before compose_records.",
+    "actual_guard_age_at_corrected_after_ns": 4158399304,
+    "actual_guard_age_at_actual_UTC_ns": 4158825068,
+    "original_guard_limit_ns": 3000000000,
+    "guard_producer_invalid_for_actual_plan_clock": true,
+    "market_producer_order": "Originalseed onlytop/mark observations published before NativeMarketPlans/compose_records/actualintake evaluate setup; no activeHubstreams supplyanotherobservation. Nativeplan uses actual mark/top receivedmono and thresholds2000/4000ms.",
+    "original_predicates": [
+      "runtime_inputs.NativeMarketPlans.inputs629-632 actualreceivedmono age",
+      "runtime_inputs.NativeMarketPlans.inputs639 risk.read_guard.select actualcorrectedUTC age",
+      "risk.inputs.GuardRead.select437-446/_current",
+      "risk.engine_support original policy max_guard_age_ns3s"
+    ],
+    "earliest_None_branch": "Not uniquely measured by prior4phase returns; no false uniquebranch claim. Independently actualGuardDATA expired>3s by originalclock and marketdata published before slowsetup is an explicit fixture-lifetime defect; all nativeguards remain authoritative."
+  },
+  "bounded_proposed_delta": {
+    "files": [
+      "tests/unit/service/test_native_system_history_real_clock.py",
+      "docs/HANDOFF.md",
+      "AGENTS.md"
+    ],
+    "node": "NEW _seed_system_clock_primary_history only",
+    "new_live_observations": "After compose_records completes originalintake/owner setup, before originalsubmit: emit NEW top event updateID101 and mark frame with currentactualClock/new Receipt via original HubStore.apply_book_top/apply_mark; preserve prior100frame/history and allsame prices/size/source/connection. No oldrecord mutation.",
+    "new_guard_DATA": "Retain actualexisting StaticGuard/StaticLeverage objects supplied through original GuardSources. Publish NEW same-numeric CeilingView/GuardFacts/GuardLeverageBound declarations at currentactualUTC in those fixtureDATA sources; guardvenues newpermission_read_at_ns, no native/persisted Root/context/Clock/oldreceipt changes. Newbound through original strictGuardLeverageBound constructor, original bracket hash/values/IDs/policy retained.",
+    "source_object_seam": "Name originalinline StaticLeverage as a local before constructor so its NEWfixtureDATA canbe published afterslowsetup; retain exact same class/methods/owner ports. No donated authority/protocol/library or servicefactory patch.",
+    "retained_exact": [
+      "originalWorld/intent/admittedP4context and timestamps",
+      "alloriginal113/current116 testasserts",
+      "original1s submit/Source30s/3sfreshness/5sverdict/60sintent",
+      "actualSystemClock/Kernelboot/SQLite/custody/Root/Writer",
+      "alloriginalproduct/helper-default bytes"
+    ],
+    "diagnostic_disposition": "Retain bounded failure-only current diagnostic until actualnativegenuinepositive confirms freshnessfrontier passed; then remove transientmonitoring in source-only followup with inverse. No deadline waiver everapplied."
+  },
+  "next": "Root source disposition of exacttestDATA seam, ownHFclaim beforecode, sourceinverse/statics/currentPG, then failedN1 only; no authornative/scale/hostile4"
+}

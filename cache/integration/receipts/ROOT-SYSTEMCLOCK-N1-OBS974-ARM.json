@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-SYSTEMCLOCK-N1-OBS974-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SYSTEMCLOCK-N1-OBS974-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T05:50:16Z",
+  "head": "974abf8013bd85a28719de1dad112538f04db5e2",
+  "tree": "d92aaff4003c3bdcb411c505dcf0784f65d47961",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "b9782455c0f8db20abca96410a73e593ca6c63b6117912d668077d9b936a291a"
+ },
+ "after": {
+  "utc": "2026-11-09T05:51:40Z",
+  "head": "974abf8013bd85a28719de1dad112538f04db5e2",
+  "tree": "d92aaff4003c3bdcb411c505dcf0784f65d47961",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "b9782455c0f8db20abca96410a73e593ca6c63b6117912d668077d9b936a291a"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once",
+  "RED ROOT-SYSTEMCLOCK-N1-OBS974-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-SYSTEMCLOCK-N1-OBS974-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

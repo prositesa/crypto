@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled",
+ "label": "ROOT-MANUAL-PEER1-F3F-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-MANUAL-PEER1-F3F-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+ ],
+ "before": {
+  "utc": "2026-11-09T05:20:26Z",
+  "head": "2b1f614e7a2b14c3411879ee026b27e924d49aa5",
+  "tree": "b338d0ef523b0b9f1c3486be113886dca5ba54e0",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "6e9058411b5a8a5c7a8b0a4c4b80c8e409801f2df951ab547aa83f64e917eabf"
+ },
+ "after": {
+  "utc": "2026-11-09T05:22:59Z",
+  "head": "2b1f614e7a2b14c3411879ee026b27e924d49aa5",
+  "tree": "b338d0ef523b0b9f1c3486be113886dca5ba54e0",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "6e9058411b5a8a5c7a8b0a4c4b80c8e409801f2df951ab547aa83f64e917eabf"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED ROOT-MANUAL-PEER1-F3F-ARM: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/ROOT-MANUAL-PEER1-F3F-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

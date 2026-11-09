@@ -1,0 +1,16 @@
+{
+  "grade": "OPEN_SOURCE_ONLY_BEFORE_NATIVE",
+  "source_head": "7496a219d2d4f35ed4262c749dfb1e3142a56f2a",
+  "carrier_head": "49f6b0d60d406b8723541852c3a1d1ff95f373b8",
+  "file": "src/trader/sys/service/paper_contract_prices.py",
+  "node": "_price_scope",
+  "finding": "New dynamic row.contract_price lookup precedes a defining OwnedSeries slot guard. A donated property replacing that class descriptor can execute, even when it returns the exact actual original price pointer. Source/Clock/function guards do not check this introduced Data field lookup.",
+  "actual_source_trace": [
+    "NativePaperContractPrices.latest authenticates same original Source graph and actual Candle witness.",
+    "_price_scope gets existing native M1 row from actual private Root mapping.",
+    "Its condition evaluates row.contract_price dynamically. The Domain fixed scalar projection's descriptor guard is only used at publication, not this read.",
+    "No actual native mutation run exists for this finding; old6 remain UNRUN and source/PG proof is not native approval."
+  ],
+  "bounded_remedy_proposal": "Use the existing defining _CONTRACT_SERIES_SLOTS contract_price member descriptor directly. Check exact original descriptor owner kind and class slot before __get__; do not getattr the field. One same-owner donated property control in the new whole test must refuse with counter0 and prove original healthy restoration. No changes to Root, validation, history, lifecycle or market policy.",
+  "coordination": "Parent informed; 49f6 feature HEAD remains frozen while Root ONE integrated review/qualification is pending. No hidden source edit or native launch."
+}

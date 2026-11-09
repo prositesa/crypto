@@ -1,0 +1,47 @@
+{
+  "grade": "ACTUAL_APPROVED_SEED_PLAN_STALE_WITH_CALLER_BUDGET_REMAINING",
+  "receipt_sha256": "0b9419a7203cd5a6891e8d91212daadbef8d88e541f2b9a4253f91c39f2fbc05",
+  "raw_sha256": "b6cf4fca7c7d9e36ef052a2efbc89aaca7ab74ea4ba90bca877cf0f8685016c8",
+  "diagnostic": {
+    "status": "REFUSED",
+    "code": "NTC.STALE_MARKET_DATA",
+    "order_state": null,
+    "intake_refusal": null,
+    "decision": "APPROVED",
+    "approval_present": true,
+    "reason_codes": [],
+    "reason_overflow": false,
+    "submit_elapsed_ns": 359470150,
+    "submit_before_mono_ns": 1422460596526218,
+    "submit_after_mono_ns": 1422460955997527,
+    "submit_deadline_ns": 1422461596526218,
+    "remaining_ns": 640528691,
+    "actual_utc_ns": 1794202000411355755,
+    "intent_created_utc_ns": 1794201996252530687,
+    "declared_inputs_utc_ns": 1794201996252530687,
+    "corrected_before_ns": 1794202000051470722,
+    "corrected_after_ns": 1794202000410929991,
+    "phase_returns": [
+      [
+        "PRECONDITIONS",
+        312442258,
+        "RETURNED",
+        null
+      ],
+      [
+        "PLAN_INPUTS",
+        359515842,
+        "NONE",
+        null
+      ],
+      [
+        "STORED",
+        359533042,
+        "RISK_CODE",
+        "NTC.STALE_MARKET_DATA"
+      ]
+    ],
+    "phase_overflow": false
+  },
+  "measured": "Actual original intake APPROVED, then NativeMarketPlans.inputs returnsNone and _stored refuses STALE_MARKET_DATA. Submit359.47ms with640.53ms caller budget remaining; declaration age4.158823068s. Caller1s is NOT measured cause; no increase. Recon traces exact current original plan-input source/lifetime and NEW synthetic observation ordering, no old native receipt/Clock/Root restamp or age relaxation. Source/B3 stillnotreached."
+}

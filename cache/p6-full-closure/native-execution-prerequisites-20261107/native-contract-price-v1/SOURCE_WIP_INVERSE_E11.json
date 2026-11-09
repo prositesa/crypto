@@ -1,0 +1,100 @@
+{
+  "grade": "WIP_SOURCE_ONLY_NOT_TEST_OR_NATIVE_READY",
+  "base": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "files": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "baseline_sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "old_functions": 42,
+      "changed_declared_only": [
+        "_clone"
+      ],
+      "all_other_old_function_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "sha256": "88da028eed4707e168b0e48b72d680a4fbfe64b4f117081d6df967d26c4f069d",
+      "baseline_sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "old_functions": 59,
+      "changed_declared_only": [
+        "CandleStore.__init__",
+        "CandleStore._take_closed",
+        "CandleStore.add_history",
+        "CandleStore.complete",
+        "CandleStore.on_kline",
+        "CandleStore.request_recheck",
+        "CandleStore.track"
+      ],
+      "all_other_old_function_AST_exact": true
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+      "baseline_sha256": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec",
+      "old_functions": 12,
+      "changed_declared_only": [
+        "FrameIngest.__init__",
+        "FrameIngest.handle"
+      ],
+      "all_other_old_function_AST_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "00ad26b7b47506b64adae3a58d4fcb098f4a07950c3adb4fcb181df62df5375b",
+      "baseline_sha256": "5b45732b5648c00a1d1236922b39d58e086ea077d027a6b6bf1d8fd93caaa9d0",
+      "old_functions": 127,
+      "changed_declared_only": [
+        "BinanceMarketSource._series",
+        "BinanceMarketSource._series_updates",
+        "_scope_valid"
+      ],
+      "all_other_old_function_AST_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160",
+      "baseline_sha256": "4bce7758712f374a8b6126b513e4546c73b67dd2d44b0f6c035be85adcf39bf9",
+      "old_functions": 19,
+      "changed_declared_only": [],
+      "all_other_old_function_AST_exact": true,
+      "original_whole_bytes_prefix_exact": true
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "baseline_sha256": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+      "old_functions": 23,
+      "changed_declared_only": [
+        "_changed"
+      ],
+      "all_other_old_function_AST_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "sha256": "9f128a8bee3778dd6688e29d2a6f14f36d1bf0db9577a9cc4713dd399810096c"
+    }
+  ],
+  "inverse": {
+    "original_clone_exact_after_two_fixed_kind_whitelist_entries_removed": true,
+    "original_series_updates_exact_after_one_scalar_branch_removed": true,
+    "original_reducer_exact_after_one_scalar_branch_removed": true
+  },
+  "unchanged_old_function_nodes": 268,
+  "source_semantics": [
+    "Same original raw1m decoder/Receipt/handler acceptance; temporary exact Ingest event+Receipt+frame+serving source, unconditional context clear and reentrance refusal.",
+    "Scalar uses distinct SERIES(symbol,CONTRACT_PRICE); no forming bar added to closed histories/StageA/ATR, no closed-series fence repair from price.",
+    "Only actual existing publisher CAS installs cloned scalar; retained constant-size row/body/EXISTING governing-object witness prevents copy/counter mutation and close/rebind ABA. Governing object has no Root/owner/Task backreference; no new epoch or permission.",
+    "Scalar reducer copies only fixed row shell, shares original immutable history/fields and existing bounded mapping-copy machinery; no per-tick history clone or serialization.",
+    "Exact native Source/Hub/Repository/Clock and original field/Code/globals checks; actual current serving connection source/generation/frame sequence, rawE/Receipt unchanged.",
+    "Closed/native private wrapper plus existing shared-current closure metadata frozen at defining completion; no existing ClockBinding body/registry/lifetime change.",
+    "No Runtime/Store/PaperVenue/financial/fee/risk/age/default/body changes; no native, imports, new feed/API, tape, matching policy, ENTRY or readiness grant."
+  ],
+  "remaining": [
+    "Whole new genuine tests NOT YET AUTHORED/UNRUN",
+    "Full changed-node inverses and actual selector/caller/control preflight",
+    "Current default pregate",
+    "One independent integrated review",
+    "Root-dispatched actual native and whole acceptance"
+  ]
+}

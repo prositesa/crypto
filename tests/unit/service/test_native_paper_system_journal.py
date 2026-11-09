@@ -1097,3 +1097,154 @@ async def _recover_actual_created(
         assert restored.latest == (saved,)
         assert not case.owner._works
         assert not case.paper._native_commits
+
+
+_CONTEXT_FIRST_CONSUMER = r"""
+import importlib
+import sys
+from pathlib import Path
+
+root, directory, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+sys.path[:0] = [str(root / "src"), str(root)]
+source = importlib.import_module("trader.store.repos.paper")
+from trader.store.migrate import paper_database_settings
+from trader.store.writer_thread import WriterThread
+from trader_domain.clock import SystemClock
+
+directory.mkdir(parents=True, exist_ok=True)
+owner = WriterThread(paper_database_settings(directory, busy_timeout_ms=30000), SystemClock())
+try:
+    paper = source.PaperRepository(owner)
+    consumer = "trader.sys.service.paper_settings"
+    assert consumer not in sys.modules
+    issuer = source._NATIVE_PAPER_ISSUER
+    issuer.canonical()
+    operation = next(fn for name, fn, _code, _globals, bound in issuer.economic
+                     if name == "_native_system_context" and not bound)
+    calls = {"donor": 0, "callback": 0}
+
+    def donor(*args, **kwargs):
+        calls["donor"] += 1
+        raise AssertionError("context donor ran")
+
+    class DonorMeta(type):
+        @property
+        def run(cls):
+            calls["donor"] += 1
+            return donor
+
+    class DonorContext(metaclass=DonorMeta):
+        pass
+
+    class DonorDescriptor:
+        def __get__(self, *args):
+            calls["donor"] += 1
+            return donor
+        def __call__(self, *args):
+            return donor(*args)
+
+    class HealthyContextError(Exception):
+        pass
+
+    def healthy(writer):
+        assert writer is owner._writer
+        assert not writer.transaction_active
+        calls["callback"] += 1
+        raise HealthyContextError("actual original Context.run callback")
+
+    attribute = {"alias": "copy_context", "type": "Context",
+                 "descriptor": "_NATIVE_SYSTEM_CONTEXT_RUN"}.get(mode)
+    target = source
+    cell = None
+    if mode in ("home_property", "home_subclass"):
+        target, attribute = source.PaperRepository, "_home"
+        original = vars(target)[attribute]
+        assert type(original) is staticmethod
+        if mode == "home_property":
+            replacement = property(donor)
+        else:
+            class DonorStatic(staticmethod):
+                def __getattribute__(self, name):
+                    if name == "__func__":
+                        calls["donor"] += 1
+                    return super().__getattribute__(name)
+            replacement = DonorStatic(original.__func__)
+        setattr(target, attribute, replacement)
+    elif mode == "closure":
+        cell = operation.__closure__[operation.__code__.co_freevars.index("kind")]
+        original = cell.cell_contents
+        cell.cell_contents = DonorContext
+    else:
+        original = vars(source)[attribute]
+        replacement = {"alias": donor, "type": DonorContext,
+                       "descriptor": DonorDescriptor()}[mode]
+        setattr(source, attribute, replacement)
+    before = owner.call(
+        lambda writer: writer.query("SELECT total_changes()"), wait_timeout_ms=30000
+    )
+    try:
+        try:
+            importlib.import_module(consumer)
+            issuer.canonical()
+            operation(healthy)
+        except ValueError as error:
+            expected = (
+                "native PAPER original economic operation changed"
+                if mode in ("home_property", "home_subclass")
+                else "PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED" if mode == "closure"
+                else "PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED"
+            )
+            assert str(error) == expected, (mode, type(error), str(error))
+        else:
+            raise AssertionError("changed Context primitive was accepted")
+        assert calls == {"donor": 0, "callback": 0}
+    finally:
+        if cell is None:
+            setattr(target, attribute, original)
+        else:
+            cell.cell_contents = original
+    importlib.import_module(consumer)
+    issuer.canonical()
+    if mode in ("home_property", "home_subclass"):
+        home = next(fn for name, fn, _code, _globals, bound in issuer.economic
+                    if name == "_home" and bound)
+        assert owner.call(home, wait_timeout_ms=30000) is None
+    try:
+        owner.call(operation(healthy), wait_timeout_ms=30000)
+    except HealthyContextError:
+        pass
+    else:
+        raise AssertionError("original Context callback did not run")
+    assert calls == {"donor": 0, "callback": 1}
+    assert owner.call(lambda writer: writer.query("SELECT total_changes()"),
+                      wait_timeout_ms=30000) == before
+    assert type(paper) is source.PaperRepository
+    print("PAPER_CONTEXT_REAL_OWNER_DONOR0_RESTORED", mode)
+finally:
+    owner.close()
+"""
+
+
+@pytest.mark.parametrize("mode", ["alias", "type", "descriptor", "closure"])
+def test_real_paper_owner_context_originals_refuse_before_first_consumer_donor(
+    tmp_path: Path, mode: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root)))
+    result = run_bounded(
+        [sys.executable, "-c", _CONTEXT_FIRST_CONSUMER, str(root), str(tmp_path / mode), mode],
+        cwd=root,
+        env=env,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "PAPER_CONTEXT_REAL_OWNER_DONOR0_RESTORED " + mode in result.stdout
+
+
+@pytest.mark.parametrize("mode", ["home_property", "home_subclass"])
+def test_real_paper_owner_original_static_home_refuses_descriptor_before_getter(
+    tmp_path: Path, mode: str
+) -> None:
+    # Same actual owner/consumer lifecycle; only the raw original static slot changes.
+    test_real_paper_owner_context_originals_refuse_before_first_consumer_donor(tmp_path, mode)

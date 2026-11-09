@@ -849,3 +849,12 @@ A retained GENESIS reopen compares the original verified Saved event/revision/se
 A closed function role must preserve original closure cell contents as well as
 Code/globals and cell identities. Transporting Context is not execution authority;
 actual original Work/physical Future/thread ownership must still hold before SQL.
+
+For the SYSTEM verdict, obtain original consumed enum members from the defining
+completion; freeze enum/metaclass slots, member bodies and selector defaults/
+closures. Keep the four-kind/audit-last ABI and original legacy algorithm.
+Python current_thread plus unchanged function Code is not physical authority:
+its get_ident global may change. Recheck original C identity and captured actual
+Thread IDs with the original Work, Future and thread/descriptor provenance.
+A raw staticmethod is not a FunctionType: authenticate that exact descriptor
+BEFORE __func__, pin both, and call its original static signature only.

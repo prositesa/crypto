@@ -469,6 +469,68 @@ class PaperRiskPublication:
     machine: _PaperMachineState
 
 
+def _native_system_journal_value(
+    current: PaperRiskPublication,
+    cut: PaperFinancialCut,
+    record: DispatchRecord,
+    evidence: LocalEvidence | None,
+) -> PaperRiskEvent:
+    """Original no-order SYSTEM journal DATA; never an actor or FULL witness."""
+    if (
+        type(current) is not PaperRiskPublication
+        or type(record) is not DispatchRecord
+        or record.scope.book is not RiskBook.PAPER
+        or record.key.purpose is not DispatchPurpose.SETTING_LEVERAGE
+        or record.kind is not None
+        or record.client_id is not None
+        or record.side is not None
+        or record.quantity is not None
+        or record.reduce_only
+        or record.safety_exit
+    ):
+        raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_NO_ORDER_REQUIRED")
+    if evidence is not None and (
+        type(evidence) is not LocalEvidence
+        or evidence.action
+        not in {LocalAction.TX2_COMMITTED, LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
+    ):
+        raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_LOCAL_EVIDENCE_REQUIRED")
+    old_dispatch = dict(current.machine.dispatches).get(record.key)
+    if dict(current.machine.orders).get(record.key) is not None:
+        raise RepositoryConflictError("PAPER_SYSTEM_CANNOT_BORROW_PRIMARY_ORDER")
+    if evidence is not None and old_dispatch is None:
+        raise RepositoryConflictError("PAPER_SYSTEM_EXISTING_TX1_REQUIRED")
+    note = None if evidence is None else loads_strict(note_payload(record.key, evidence))
+    if note is not None and not isinstance(note, dict):
+        raise RepositoryError("PAPER_SYSTEM_ORIGINAL_NOTE_REQUIRED")
+    value = PaperRiskEvent(
+        format="trader.paper-risk-publication.v2",
+        operation="JOURNAL",
+        parent_publication_id=current.event_id,
+        policy_sha256=cut.policy_sha256,
+        economic_event_id=current.value.economic_event_id,
+        economic_audit_sequence=current.value.economic_audit_sequence,
+        economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+        risk_codec="UNCHANGED",
+        risk_json=None,
+        risk_payload_sha256=None,
+        risk_audit_sequences=(),
+        dispatch_previous_sha256=(
+            None if old_dispatch is None else sha256(old_dispatch.encode("ascii")).hexdigest()
+        ),
+        dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+        effects={},
+        order_previous_sha256=None,
+        order_json=None,
+        order_evidence_json=None
+        if note is None
+        else canonical_bytes(note["evidence"]).decode("ascii"),
+        plan_origin_json=None,
+    )
+    _next_machine(value, current.machine)
+    return value
+
+
 class PaperRiskRepository:
     """Pending writes on the original FULL owner, without an independent commit."""
 

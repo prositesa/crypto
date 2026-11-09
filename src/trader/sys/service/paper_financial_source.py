@@ -1692,6 +1692,10 @@ class NativePaperFinancialSource:
                     financial_store=paper,
                 )
                 _initial_local_state(venue, saved)
+                if _initial_venue_inputs(venue)[8] is not saved:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
+                    )
                 venues.append(venue)
             _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
             return tuple(venues)
@@ -1737,6 +1741,10 @@ class NativePaperFinancialSource:
             original(paper, writer, history, repository)
             for venue, saved in zip(binding.venues, history.latest, strict=True):
                 _initial_local_state(venue, saved)
+                if _initial_venue_inputs(venue)[8] is not saved:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
+                    )
             original(paper, writer, history, repository)
 
         paper.owner.call(check)

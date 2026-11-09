@@ -1484,6 +1484,12 @@ def _observe_economic_restore(financial: object, runtime: object, mode: str) -> 
             binding.restored_history = replace(history)
         elif mode == "missing_pair":
             binding.restored_history = replace(history, financial=None)
+        elif mode == "copied_saved":
+            object.__setattr__(
+                history,
+                "latest",
+                tuple(saved.model_copy() for saved in history.latest if saved is not None),
+            )
         else:
             assert mode == "intervening_commit"
             paper = binding.paper()
@@ -1513,7 +1519,7 @@ def _observe_economic_restore(financial: object, runtime: object, mode: str) -> 
 
 @pytest.mark.parametrize(
     "restore_mode",
-    ["none", "copied_history", "missing_pair", "intervening_commit"],
+    ["none", "copied_history", "missing_pair", "copied_saved", "intervening_commit"],
 )
 def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history(
     initial_inputs: InitialInputs,
@@ -1593,11 +1599,10 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
         if restore_mode == "none":
             asyncio.run(restore())
         else:
-            expected = (
-                "PAPER_FINANCIAL_COMPLETE_RESTORE_PAIR_REQUIRED"
-                if restore_mode == "missing_pair"
-                else "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
-            )
+            expected = {
+                "missing_pair": "PAPER_FINANCIAL_COMPLETE_RESTORE_PAIR_REQUIRED",
+                "copied_saved": "PAPER_NATIVE_RESTORE_ORIGINAL_SAVED_REQUIRED",
+            }.get(restore_mode, "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED")
             with pytest.raises(
                 (RepositoryConflictError, NativePaperFinancialUnavailableError),
                 match=expected,

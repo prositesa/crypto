@@ -709,6 +709,10 @@ class PaperRepository:
         ):
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_ACTUAL_OWNER_REQUIRED")
         self._check_native_flat_history(history, writer)
+        for scope, saved in zip(history.scopes, history.latest, strict=True):
+            chain = self._chains.get(_scope(scope))
+            if chain is None or chain.latest is not saved:
+                raise RepositoryConflictError("PAPER_NATIVE_RESTORE_ORIGINAL_SAVED_REQUIRED")
         journal, cut = self._risk, self._financial_cut
         if journal is None or cut is None or history.financial is None or history.risk is None:
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED")

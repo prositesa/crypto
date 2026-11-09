@@ -669,6 +669,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before asserting an age/future refusal in a real PaperMarket lifecycle, establish every earlier exact listing/book prerequisite through the genuine external REST/WS producers. Keep snapshot/depth/ticker counters coherent per connection; a missing-book refusal does not prove the intended age rule. Preserve the original freshness limit, raw price lineage, and negative oracle.
 
+- Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

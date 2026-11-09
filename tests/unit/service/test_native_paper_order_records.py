@@ -631,7 +631,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
             assert source._controller is case.owner.market_source()
             await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
             await market.hub.start()
-            market.hub.watch((intent.symbol,))
+            watch_result = market.hub.watch((intent.symbol,))
             await case.clock.metered_rest.fetch_server_time()
             cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
             while True:
@@ -656,6 +656,12 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
                         f"required_days={case.wiring.market_settings().history.min_days}; "
                         f"http_pages={len(pages)}; state={verdict.state.value}; "
+                        f"watch_added={len(watch_result.added)}; "
+                        f"watch_already={len(watch_result.already)}; "
+                        f"watch_unknown={len(watch_result.unknown)}; "
+                        f"watch_not_trading={len(watch_result.not_trading)}; "
+                        f"watch_over_limit={len(watch_result.over_limit)}; "
+                        f"watched_count={len(market.hub.watched)}; "
                         f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
                         f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
                         f"boot_started={None if keeper is None else keeper.bootstraps_started}; "

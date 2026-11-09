@@ -753,3 +753,5 @@ horizon; retain it in the issued work before queueing. Refresh original Source2
 before final plan building and revalidate the same owner/Task/root/configuration
 and original horizon after that await. Defining-module method/code/global pins
 must precede binding; metadata is never native issuance or financial permission.
+
+When a hostile test replaces an inherited method on a real instance, patch its raw namespace and restore its exact prior keys/value identities. pytest setattr can restore an inherited bound method as a new instance shadow; a correct lifetime guard must still reject that shadow. Preserve the refused callback and healthy-restoration oracles.

@@ -327,10 +327,17 @@ def test_actual_collector_rechecks_reader_before_each_later_consumption(
         try:
             with monkeypatch.context() as patch:
                 target, name, value = targets[part]
-                patch.setattr(target, name, value, raising=False)
+                original_namespace = None if isinstance(target, type) else vars(target).copy()
+                if original_namespace is None:
+                    patch.setattr(target, name, value, raising=False)
+                else:
+                    patch.setitem(vars(target), name, value)
                 with pytest.raises(ValueError, match="NATIVE_OPERATING_"):
                     asyncio.run(collector._read(RiskBook.LIVE, (), ()))
                 assert called == []
+            if original_namespace is not None:
+                assert vars(target).keys() == original_namespace.keys()
+                assert all(vars(target)[key] is value for key, value in original_namespace.items())
             restored = asyncio.run(collector._read(RiskBook.LIVE, (), ()))
             assert restored.operating is None
             assert case.bundle.repository.financial_snapshot() == before
@@ -355,12 +362,18 @@ def test_actual_absent_source_stays_unknown_after_a_later_shadow(
         assert asyncio.run(collector._read(RiskBook.LIVE, (), ())).operating is None
         try:
             with monkeypatch.context() as patch:
-                patch.setattr(collector._operating, operation, donor)
+                original_namespace = vars(collector._operating).copy()
+                patch.setitem(vars(collector._operating), operation, donor)
                 with pytest.raises(
                     ValueError, match="NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED"
                 ):
                     asyncio.run(collector._read(RiskBook.LIVE, (), ()))
                 assert called == []
+            assert vars(collector._operating).keys() == original_namespace.keys()
+            assert all(
+                vars(collector._operating)[key] is value
+                for key, value in original_namespace.items()
+            )
             assert asyncio.run(collector._read(RiskBook.LIVE, (), ())).operating is None
         finally:
             asyncio.run(inputs.quiesce())

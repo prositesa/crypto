@@ -1,0 +1,35 @@
+{
+  "grade": "HOST_PURE_SYNTHETIC_DATA_PREFLIGHT_ONLY_NOT_NATIVE_OR_AUTHORITY",
+  "function_ast_sha256": "c2c8ca6188637168cd73ca35727102413e9208d71b7f1277c415792778184372",
+  "test_source_sha256": "858d110d42fa8d8a5ee2afcf93868a3e276fd0be4695dafcad36389061d85655",
+  "selected_functions": [
+    "_declared_universe_payloads",
+    "_expanded_universe_frames",
+    "_declared_universe_rest_rows"
+  ],
+  "namespaces": "stdlib and actual fixture DATA loader function bodies only; NO product/test-module imports, NO Store/Source/Runtime/Clock shape",
+  "data_sample_time": "original captured E; no actual live/native freshness asserted",
+  "segments": [
+    {
+      "segment": "fapi",
+      "active_count": 31
+    },
+    {
+      "segment": "dapi",
+      "active_count": 30
+    }
+  ],
+  "emitted_top_frames": 61,
+  "emitted_mark_rows": 61,
+  "checks": [
+    "all61 original symbols/tags, no duplicates",
+    "nonBTC actual contract pair/minimum-lot liquidity",
+    "all top prices positive/on originaltick/within originalbounds",
+    "BTC topwire exactbytes and markrow canonical JSON unchanged",
+    "BTC original REST row JSON unchanged for bothroutes",
+    "new60 REST prices/quantity/updateIDs/rate/horizon match same synthetic wire scenario",
+    "no callerintent quantity/capital/leverage/policy/budget changes"
+  ],
+  "max_mid_deviation_bps_including_original_BTC": "2.580532705413171249004798684",
+  "boundary": "original BinanceStreamDecoder schema preflight is authored in fixture for native execution; NOT executed on HOST and never a native reception or approval. Root original failedgenuineONE remains necessary."
+}

@@ -1,0 +1,79 @@
+{
+  "grade": "FINITE_PRIMARY_OBSERVED_DESIGN_REVIEW_PREFER_SCALAR_FULLS_CONDITIONAL_NO_SOURCE_OR_NATIVE_ACCEPTANCE",
+  "reviewer": "recon_takeover independent; original source/git objects only, no edits/imports/native",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\PROPOSAL.json",
+    "sha256": "65d14d594ccc3daadb67806a124c6931e0d9653ca780c85e099b9e01879dff19"
+  },
+  "source": "5028307e50ce311369be1f36ea503cdeafcb0fba",
+  "source_sha256": {
+    "src/trader/sys/service/paper_financial_source.py": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+    "src/trader/sys/service/paper_order_records.py": "68997a7f616f71b4990b865279e08b1a2e692ab8375705cdca0ee5b0c858a020",
+    "src/trader/sys/service/paper_runtime.py": "7befca474d69f3bf784b413bc318a180578bab828f302b017cb608779fe155cf",
+    "src/trader/risk/native_paper.py": "04515ff779fd2a1421ca039d29d0558a28bfbc8849be31962f262a76d59675b4",
+    "src/trader/store/repos/paper.py": "1f1c80bbedf7a99b898c54af5d205cd4516e0793a2b2ed7a9ac59849b4541fdf",
+    "src/trader/store/repos/paper_risk.py": "e7bfa049643dc53f071cc4cc5b51e293709d613948fb568d86e1dae31a547b0d",
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader_domain/paper_financial.py": "0febf178f84419834d45ad06a0c13931eb48797d64677fa768c7184b76800c8e"
+  },
+  "recommendation": "Prefer sequential original single-OrderEvidence JOURNAL FULLs as the first bounded implementation. One atomic batch was an engineering preference, not a demonstrated semantic requirement. Do not introduce a new evidence-array codec unless actual original prefix invariants or measured fixed-budget cost require it. This recommendation is not permission to call the existing LocalEvidence-only writer unchanged.",
+  "source_basis": [
+    "PaperRiskEvent.evidence_bindings223-237, _next_order611-639 and _next_dispatch_state664-700 already parse ONE original Evidence union and replay original apply_evidence; nonlocal order evidence keeps genuine dispatch SENT rather than inventing SYSTEM OUTCOME.",
+    "NativePaperSourceV2._original_bytes (risk_inputs2251-2259) invokes original _reservation_prefix; paper_financial1800-1818 explicitly permits monotonically appended reservation ledger events/conflicts under the same economic source. This makes durable H1 prefixes conceptually representable without a second economic cut/PnL operation. Every concrete prefix still must pass original validators.",
+    "prepare_native_paper_journal1098-1165, its input type and Store _publish_native_journal1218-1347 are deliberately LocalEvidence/CREATED-only. A precise Source-authenticated PRIMARY observed branch is required; no action allowlist or core.db OMS alias substitutes for it.",
+    "Store verify_economic_commit2654-2734 authenticates immutable actual Full/Commit/Writer/backend/machine references independent observer. Source _run_economic1289-1345 has the original barrier, reaped/install checks and retirement point that can retain true completion custody."
+  ],
+  "mandatory_blocking_conditions_before_source_API_freeze": [
+    {
+      "id": "OBSERVED-RECEPTION-ORIGIN",
+      "source": "PaperVenue._persist593-608; events1503-1536",
+      "condition": "Saved events are generated PaperDelivery DATA, with actual due_utc_ns and fault semantics. Original events() waits for due and creates actual reception stamp; stored event.stamp is not already a completed account reception. Freeze ONE genuine native local-account producer seam: either consume authenticated original delivery semantics without losing unrelated events, or issue an actual scoped local account-history/read receipt from original Store/Source at real receipt time. Never label raw stored events as already received STREAM or restamp old objects. Preserve EVENT_DROP/EXPIRE/DELAY and actual duplicate semantics. Do not advance the global Venue event cursor for facts the scoped publisher did not account."
+    },
+    {
+      "id": "RETAINED-OWNER-AND-LOCK",
+      "source": "Source submit_economic1049-1140; _run_economic1289-1345; actor journal525-529/554-558; _journal_capture_current916-960",
+      "condition": "The retained Source completion Task owns original admission/venue lock/resources, actual issued operation and physical receipt. Existing actor journal reacquires repository admission and requires original Engine caller Task; blindly invoking it under existing Source-held admission can deadlock or falsely borrow caller authority. Borrow an authenticated actual held parent/lease through a closed Source-origin capture, do not use raw lock bool, fake enter_primary, new callback registry, new pool, or a moved Engine caller. Writer checks use original captured owner/Task refs, not current_task on worker. Expired send horizon is never renewed; the actual once-armed registered observation bound restricts publication, not a new send grant."
+    },
+    {
+      "id": "DURABLE-EFFECTS-AND-PROGRESS",
+      "source": "PaperRiskEvent.effects156 max_length=0; evidence/origin validators223-284",
+      "condition": "Current effects field accepts only empty dict. Keeping18 outer keys does not magically permit nonempty effects. Explicitly freeze a narrow closed observed causal/effect payload/reader or an exact PRIMARY-observed-only field constraint extension; all old variants remain empty/exact. Persist every original E2 effect/debt, including PROTECT_FILL/VERIFY_ORDER, with replay comparison and honest pending recovery. No ACK/root-ready inference from dropping effects. Scalar progress must bind original economic/Saved identity, original target event ordinal and complete count/hash, exact preceding observation parent, original E2 order predecessor and H1 prefix. Never select newest matching evidence or use count/hash alone as authority."
+    },
+    {
+      "id": "COMPLETE-ORIGINAL-FACTS",
+      "source": "Venue._events503-561; original OMS stream/H1 causal helper flow",
+      "condition": "Retain original NEW and every actual target fill/terminal in original order, including duplicate occurrences as idempotent facts. Bind each event to actual before/after Saved/core fill prefix, original trade ID/index and native FillRow ID, Scope/key/client/side/quantity/commission/PnL. Equal economic values alone do not identify a fill. Invoke original apply_evidence and original H1 fill/terminal reducers once per actual step. No new fees/PnL/economic replay, no fabricated final-only event or reduced==filled policy. If exact causal-ID helper reuse needs a new OMS cofactor, freeze that pure helper node before editing; never instantiate actual core.db OMS/NativeOrderRecords over paper.db."
+    },
+    {
+      "id": "PHYSICAL-FULL-BOUNDARIES",
+      "source": "PaperRepository._publish_native_journal current single-head publication and receipt/account/return registries",
+      "condition": "Each scalar step uses one original committed Writer turn/FULL, exact current predecessor and actual post-COMMIT receipt/account/install/physical return before next step capture. Refresh from original _sync/new publication between FULLs, not by mutating verified replay cache inside one transaction. Preserve actual economic parent/Saved ancestry across subsequent journal descendants. A duplicate/no-E2-change source occurrence needs an explicitly proven durable progress disposition; do not pretend a no-op return wrote a receipt. No observed state is returned merely from a prepared DTO."
+    },
+    {
+      "id": "CRASH-AND-OBSERVER-TRUTH",
+      "condition": "If interrupted after any money/observed FULL, persist exact honest prefix and pending suffix, never roll it back in RAM or acknowledge whole sequence. Keep actual Full/Commit/source resources while unconfirmed work exists; cleanup error is retained debt. No false REST success after AFTER_LOST_REPLY/cancel. Actual source-completed account state may advance while original transport result stays unknown. After full completion, observed is an authenticated read of current real machine; supplied OrderEvidence never initiates authority. After restart old weak Task/receipt proof is invalid: genuine new recovery/account-read producer must authenticate durable origin/prefix, no new send. One atomic batch would still leave the moneyFULL-before-observation crash gap."
+    }
+  ],
+  "minimum_initial_leaf_scope": [
+    "Source: private actual primary observation producer/capture; _run_economic completion before existing retirement; preserve original before-effect authorization and separate metadata proof lifetime; defining role originals.",
+    "Risk native_paper: closed typed PRIMARY-observed journal capture/calculator/graph crosscheck that reuses original E2/H1 reducers; preserve LocalEvidence branch literally, original single evidence JSON remains unchanged.",
+    "Store paper: existing Writer/JOURNAL work branch with exact actual economic/Saved parent and source-issued capture; one physical receipt per scalar step using existing pool/account/return/retire custody.",
+    "Store paper_risk: original one-evidence replay plus a narrowly tagged causal-origin/effect check for PRIMARY observation; exact18 outer fields/no table migration; original old branch validators stay exact.",
+    "Actor records.observed: authenticate original actor/Engine/record/captured actual source-completed result and current checkpoint, then return actual OrderState or None; no arbitrary DTO publication path.",
+    "Runtime only if exact current result/capture union needs the new typed result; no new queue/pool. Native delivery helper cofactor only if genuine reception cannot be produced within Source/Store without copying original semantics; explicit node release first.",
+    "NEW whole actual pipeline tests, genuine original MANUAL P4/GR1/S9/ACTIVE/setting owners; original OLD local TX2/O2/SYSTEM bodies/schemas/tests inverse."
+  ],
+  "if_atomic_batch_later_needed": {
+    "required_proof": "Actual prefix validator failure or measured original-bound cost first, not preference. Then exact-tag PRIMARY/JOURNAL-only canonical array with complete original evidence sequence/effects, original reducers per-step, final H1 unit, all actual Source/Store physical joins; old single evidence branch byte/AST exact.",
+    "bound": "No safe aggregate event bound established by current proposal. Venue.events batches(limit=256) caps Saved batches, NOT events inside one Saved. Bound any batch by actual complete target Saved/fill/event limits and existing byte/JSON/Store restrictions; preserve all events and refuse unsupported size rather than truncate or invent a new arbitrary count. Scalar form avoids a new large-array codec."
+  },
+  "minimum_causal_controls": [
+    "FIRST real PRIMARY TX1/TX2 -> actual PaperVenue economic FULL -> authenticated original NEW/fill/terminal -> observed JOURNAL(s) -> Engine reads actual state; nonzero money/fill facts and fees exactly once",
+    "Original partial/multifill/terminal plus duplicate/order/omitted-event/reception-delay/drop controls",
+    "Before each original FULL rollback and after each actual FULL cancellation/observer loss; durable prefix/account/locks/debt retirement truthful",
+    "True SQLite reopen after completed sequence restores exact machine/H1/economic/fees/effects, rejects old owner proof; midsequence reopen remains honestly held unless real new recovery producer qualifies suffix",
+    "Foreign/copy/source/actor/Writer/current-root/economic parent/cause tamper refuses before donor/no writes"
+  ],
+  "E2E": "Furthest router proof remains older8d7 startup/P4APPROVED with first-order refusal, not this design. Current f733 breadth/peer correction is separate immediate frontier. No new source edit/native/closure progress claimed."
+}

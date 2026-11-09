@@ -1,0 +1,162 @@
+{
+  "grade": "CLOSED_LITERAL_TARGET_SOURCE_REVIEW_AND_SINGLE_PROBE_ACK_ONLY",
+  "head": "796b83292e8fdc401f3b106502b0e57e21330803",
+  "actual_host_DATA_cases": [
+    {
+      "name": "test",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.2"
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@0172.31.0.2"
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.4"
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_host": "ROOT@172.31.0.3"
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_port": true
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_port": "22"
+      }
+    },
+    {
+      "name": "test",
+      "unsafe_default_assertion_refused": {
+        "test_port": 23
+      }
+    },
+    {
+      "name": "test2",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test2",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.2"
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@0172.31.0.2"
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.4"
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_host": "ROOT@172.31.0.3"
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_port": true
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_port": "22"
+      }
+    },
+    {
+      "name": "test2",
+      "unsafe_default_assertion_refused": {
+        "test_port": 23
+      }
+    },
+    {
+      "name": "test3",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test3",
+      "valid_default_assertion": true
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.2"
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@0172.31.0.2"
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_host": "root@172.31.0.4"
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_host": "ROOT@172.31.0.3"
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_port": true
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_port": "22"
+      }
+    },
+    {
+      "name": "test3",
+      "unsafe_default_assertion_refused": {
+        "test_port": 23
+      }
+    }
+  ],
+  "no_network_during_data_review": true,
+  "reviewed": "all3fixedliteralhost+int22 BEFORESSH; manifest onlyexactdefault assertion for everyselector; jobdocument roundtrip target; existing router-side hostname/root/testscratch/noproduct check beforecopy and beforelock",
+  "x86_affected": "A/B2023+approvedSI5skip each exact796bCLEAN retained/no replay",
+  "probe1": "sequentialtest2/test3 config fromOWNdetachedcleanper-runW; whole selectedtargetsummary+runremoved+sourceidentity required",
+  "probe2": "NOTYETACKED; requireactualsingleGREEN, baseline+2wayresourcebefore/during/after inclhostRAM>=6GiB,targetcgroupOOMandIOpressure/SQLitewait evidence,maxRSS, <=1.5xbaseline, no failure/cleanup uncertainty; no thirdjob",
+  "no_E2E_or_fullphase_acceptance_from_probe": true
+}

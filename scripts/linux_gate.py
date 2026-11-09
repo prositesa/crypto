@@ -1910,6 +1910,9 @@ class RouterJob:
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-adv12",
+                "si9b-prepare",
+                "si9b-observe",
+                "si9b-retire",
             }
             or self.mode != "pytest"
             or self.args
@@ -6454,7 +6457,7 @@ def _router_root_control(
     }
 
 
-def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
+def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901, PLR0911, PLR0912 - closed grammar
     """A separate finite native-control grammar, never a pytest/JUnit result."""
     failure = ["the closed SI9 Root control did not provide exact native evidence"]
     steps = result.get("steps")
@@ -6469,6 +6472,145 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
     if any(not isinstance(step, dict) for step in steps.values()):
         return failure
     report = result.get("root_control")
+    if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b.v1":
+        # Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): one closed native observation case whose
+        # qualification is ROUTE_B_NATIVE_OBSERVATION_ONLY. The laptop judge over the archived
+        # receipts and the user's transcripts decides every state word; never READY or acceptance.
+        cases = {
+            "si9b-prepare": ("PREPARED", 600),
+            "si9b-observe": ("OBSERVED", 90),
+            "si9b-retire": ("RETIRED", 180),
+        }
+        case = report.get("case")
+        if case not in cases or set(report) != {
+            "format",
+            "case",
+            "qualification",
+            "source",
+            "oracle_source_sha256",
+            "kat_sha256",
+            "root_uid",
+            "python_version",
+            "machine",
+            "oracle_ast_sha256",
+            "oracle_assertions",
+            "seconds",
+            "elapsed_ns",
+            "child_pid",
+            "wait_status",
+            "reaped",
+            "receipt",
+        }:
+            return failure
+        outcome, seconds = cases[case]
+        names = (
+            "scripts/linux_si9_root_control.py",
+            "scripts/linux_gate.py",
+            "tests/unit/deploy/test_si9_route_b_controls.py",
+            "tests/fixtures/vault/linux_vault_v1.json",
+        )
+        try:
+            files = {name: (ROOT / name).read_bytes() for name in names}
+        except OSError:
+            return failure
+        digests = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+        script = files[names[0]].decode("utf-8", "replace")
+        ast_pin = re.search(r'^ROUTE_B_ORACLE_AST_SHA256 = "([0-9a-f]{64})"$', script, re.MULTILINE)
+        asserts = re.search(
+            r"^ROUTE_B_NATIVE_ASSERTIONS = ([1-9][0-9]{0,3})$", script, re.MULTILINE
+        )
+        script_pins = {
+            "linux_si9_root_control.py": digests[names[0]],
+            "linux_gate.py": digests[names[1]],
+        }
+        if ast_pin is None or asserts is None or result.get("root_control_source") != script_pins:
+            return failure
+        expected_b = {
+            "format": "linux-gate.root-control.si9b.v1",
+            "case": case,
+            "qualification": "ROUTE_B_NATIVE_OBSERVATION_ONLY",
+            "source": script_pins,
+            "oracle_source_sha256": digests[names[2]],
+            "kat_sha256": digests[names[3]],
+            "root_uid": [0, 0, 0],
+            "python_version": "3.14.8",
+            "machine": "aarch64",
+            "oracle_ast_sha256": ast_pin.group(1),
+            "oracle_assertions": int(asserts.group(1)),
+            "seconds": seconds,
+            "wait_status": 0,
+            "reaped": True,
+        }
+        # Canonical JSON equality distinguishes bool from int; Python dict equality does not.
+        if any(
+            json.dumps(report[name], sort_keys=True) != json.dumps(value, sort_keys=True)
+            for name, value in expected_b.items()
+        ):
+            return failure
+        pid, elapsed, receipt = report["child_pid"], report["elapsed_ns"], report["receipt"]
+        if type(pid) is not int or pid <= 0 or type(elapsed) is not int:
+            return failure
+        if not 0 <= elapsed <= seconds * 1_000_000_000 or not isinstance(receipt, dict):
+            return failure
+        if (receipt.get("format"), receipt.get("case"), receipt.get("outcome")) != (
+            "linux-gate.si9b-receipt.v1",
+            case,
+            outcome,
+        ):
+            return failure
+        if case == "si9b-retire" and (
+            receipt.get("absent") != [True, True]
+            or receipt.get("retained") != []
+            or type(receipt.get("removed")) is not int
+        ):
+            return failure
+        observed = receipt.get("before" if case == "si9b-retire" else "observation")
+        if not isinstance(observed, dict) or set(observed) != {
+            "data",
+            "uid",
+            "uid_map",
+            "mem_available_kb",
+            "census",
+            "words",
+        }:
+            return failure
+        words, census = observed["words"], observed["census"]
+        closed = {
+            "LAYOUT",
+            "TOOL",
+            "EMPTY",
+            "EXPORTED",
+            "PREPARED_EMPTY",
+            "ROS_FRESH",
+            "SBGK_READY",
+            "INIT_BOUND",
+            "BOUND_SERVED",
+            "KAT_FIXTURE",
+            "SOCKET_LEFT",
+            "TRANSFER",
+            "ABSENT",
+        }
+        subtrees = {"layout", "tool", "ws", "ws-si2", "wsx-pos", "wsx", "fresh", "sb"}
+        subtrees |= {"oldvault", "link-sbox", "link-attest", "xfer"}
+        if (
+            not isinstance(words, dict)
+            or set(words) != subtrees
+            or any(type(word) is not str or word not in closed for word in words.values())
+            or not isinstance(census, dict)
+            or observed["uid"] != [0, 0, 0]
+            or any(
+                row is not None
+                and (
+                    not isinstance(row, dict)
+                    or not isinstance(row.get("id"), list)
+                    or len(row["id"]) != 9  # noqa: PLR2004 -- the ID9 identity
+                    or any(type(value) is not int for value in row["id"])
+                )
+                for row in census.values()
+            )
+        ):
+            return failure
+        return []
     if not isinstance(report, dict) or set(report) != {
         "format",
         "case",
@@ -6991,6 +7133,9 @@ def _parser() -> argparse.ArgumentParser:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-adv12",
+            "si9b-prepare",
+            "si9b-observe",
+            "si9b-retire",
         ),
         default="",
     )

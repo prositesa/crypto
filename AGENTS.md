@@ -816,3 +816,7 @@ actual defining globals/Code, including cleanup of a failed aenter.
 - Historical coverage of one frame does not establish all critical decision frames or a synchronized book. Diagnose original per-frame coverage and actual subscribed/emitted stream names before changing declared peer DATA. Cleanup owns only its newly accepted peer connections: abort and await their original close on the server loop, preserving unrelated original peers and socket-warning evidence.
 
 - A controlled stream subscription ACK is not an emitted data feed. Pair declared diff sequence with the same synthetic snapshot ID and exact book top; use truthful current peer E/T for the new synthetic response, never refresh an old native receipt. Keep stream candle/history formulas coherent, and identify actual warning ports before assigning a socket leak to a resource owner.
+The same defining-origin rule also covers newly added DATA-read and parent
+helpers: authenticate the actual issued completion before executing a mutable
+getter/role pair, and reauthenticate after its await. Source-only HOST metadata
+counterfeit controls do not qualify a genuine native SYSTEM/financial result.

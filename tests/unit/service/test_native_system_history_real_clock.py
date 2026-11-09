@@ -369,7 +369,13 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                         break
                                 if shown_filename is None:
                                     leaf = filename.rsplit("/", 1)[-1]
-                                    if leaf in {"typing.py", "typing_extensions.py"}:
+                                    if leaf in {
+                                        "typing.py",
+                                        "typing_extensions.py",
+                                        "copy.py",
+                                        "copyreg.py",
+                                        "dataclasses.py",
+                                    }:
                                         shown_filename = leaf
                                 if shown_filename is None:
                                     continue

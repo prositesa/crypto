@@ -485,6 +485,13 @@ def _native_primary_observed_origin(value: PaperRiskEvent, origin: object) -> di
     return checked
 
 
+def _is_primary_observed(text: str | None) -> bool:
+    if text is None:
+        return False
+    value = loads_strict(text.encode("ascii"))
+    return type(value) is dict and value.get("format") == "trader.native-paper-primary-observed.v1"
+
+
 def _primary_event_data(event: UserEvent) -> bytes:
     value = loads_strict(TypeAdapter[UserEvent](UserEvent).dump_json(event))
     if type(value) is not dict or type(value.get("stamp")) is not dict:
@@ -1237,6 +1244,46 @@ class PaperRiskRepository:
         ):
             raise AuditIntegrityError("PAPER_NATIVE_SETTING_ORIGINAL_OPERATION_RESULT_CHANGED")
 
+    def check_primary_core_projection(self, writer: WriterConnection, saved: PaperSaved) -> None:
+        """Replay the exact Core DATA/full ENTRY wire join, never issue a send."""
+        current = self._publication
+        if current is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_PLAN_PUBLICATION_REQUIRED")
+        for engine in saved.transition.state.engines:
+            for order in engine.orders:
+                body = dict(current.machine.dispatches).get(order.request.dispatch_key)
+                if body is None:
+                    raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_DISPATCH_REQUIRED")
+                rows = writer.query(
+                    "SELECT event_id FROM event_outbox WHERE kind=? "
+                    "AND json_extract(payload_json,'$.operation')='ENTRY' "
+                    "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+                    (PAPER_RISK_EVENT_KIND, body),
+                )
+                if len(rows) != 1 or type(rows[0][0]) is not str:
+                    raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_ENTRY_REQUIRED")
+                event = self._event(writer, rows[0][0])
+                value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+                text = value.plan_origin_json
+                origin = None if text is None else loads_strict(text.encode("ascii"))
+                if (
+                    type(origin) is not dict
+                    or origin.get("format") != "trader.native-plan-origin.v1"
+                ):
+                    raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
+                full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
+                expected = full.model_dump(mode="python")
+                expected["envelope"] = None
+                projected = OrderRequest.model_validate(expected, strict=True)
+                if (
+                    full.envelope is None
+                    or origin["record_json"] != body
+                    or order.request != projected
+                    or canonical_bytes(order.request.model_dump(mode="json"))
+                    != canonical_bytes(projected.model_dump(mode="json"))
+                ):
+                    raise AuditIntegrityError("PAPER_PRIMARY_CORE_EXACT_PROJECTION_CHANGED")
+
     def _check_primary_observed_economic(
         self,
         writer: WriterConnection,
@@ -1246,11 +1293,13 @@ class PaperRiskRepository:
         observed_saved: PaperSaved | None,
     ) -> None:
         text = value.plan_origin_json
-        if text is None or "trader.native-paper-primary-observed.v1" not in text:
+        if text is None or not _is_primary_observed(text):
             return
         origin = _native_primary_observed_origin(value, loads_strict(text.encode("ascii")))
         if type(economic_saved) is not PaperSaved or type(observed_saved) is not PaperSaved:
             raise AuditIntegrityError("PAPER_PRIMARY_ACTUAL_VERIFIED_SAVED_REQUIRED")
+        self.check_primary_core_projection(writer, economic_saved)
+        self.check_primary_core_projection(writer, observed_saved)
         parent_event = self._event(writer, origin["economic_publication_id"])
         parent = PaperRiskEvent.from_bytes(canonical_bytes(parent_event.payload))
         economic = self._economic(writer, parent, cut)
@@ -1363,7 +1412,7 @@ class PaperRiskRepository:
         if (
             type(evidence) is OrderEvidence
             and value.plan_origin_json is not None
-            and "trader.native-paper-primary-observed.v1" in value.plan_origin_json
+            and _is_primary_observed(value.plan_origin_json)
         ):
             publication, graph = self._publication, self._risk_graph
             old = (
@@ -1455,7 +1504,7 @@ class PaperRiskRepository:
             event = self._event(writer, row[0])
             value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
             text = value.plan_origin_json
-            if text is None or "trader.native-paper-primary-observed.v1" not in text:
+            if text is None or not _is_primary_observed(text):
                 continue
             origin = _native_primary_observed_origin(value, loads_strict(text.encode("ascii")))
             effects = TypeAdapter(tuple[OrderEffect, ...]).validate_json(

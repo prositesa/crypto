@@ -74,3 +74,5 @@
 تاريخ الإضافة: 2026-10-27 (بطلب المستخدم).
 
 - PRIMARY PAPER observation lesson (2026-11-09): stored PaperDelivery is scheduled DATA, not received STREAM. Preserve original Venue.events due/drop/duplicate/reception and cursor CAS; every scalar effect prefix must have actual FULL accounting before acknowledgement. Durable effect JSON remains debt until its real receiver completes it.
+
+- PAPER Core DATA boundary (2026-11-09): retain the authoritative full request/envelope in its real Source/TX1-TX2/ENTRY and original Saved input digest. Only an authenticated original Source operation may project envelope=None for pure Core storage; every other typed/canonical field must match and restored history must rejoin both. Venue NEW maps to original E2 ACKED, not a new enum or evidence of a fill.

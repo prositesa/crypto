@@ -3964,6 +3964,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("economic_full_pending", True),
         ("retire_economic_operation", True),
         ("_native_system_origin", True),
+        ("_check_native_restored_history", True),
         ("_publish_native_primary_observed", True),
         ("_native_event_window", True),
         ("_native_event_cursor", True),
@@ -4455,6 +4456,7 @@ class _NativePaperObservedInput:
 
 
 _OBSERVED_INPUT_CLASS = _NativePaperObservedInput
+_OBSERVED_INPUT_MRO = _NativePaperObservedInput.__mro__
 _OBSERVED_INPUT_LAYOUT = tuple(vars(_NativePaperObservedInput).items())
 _OBSERVED_INPUT_INIT = _NativePaperObservedInput.__init__
 _OBSERVED_INPUT_CODE = _OBSERVED_INPUT_INIT.__code__
@@ -4467,6 +4469,7 @@ _OBSERVED_INPUTS: WeakKeyDictionary[_NativePaperObservedInput, tuple[object, ...
 def native_paper_observed_input_type() -> type[_NativePaperObservedInput]:
     if (
         _NativePaperObservedInput is not _OBSERVED_INPUT_CLASS
+        or _OBSERVED_INPUT_CLASS.__mro__ != _OBSERVED_INPUT_MRO
         or any(
             vars(_OBSERVED_INPUT_CLASS).get(name) is not value
             for name, value in _OBSERVED_INPUT_LAYOUT

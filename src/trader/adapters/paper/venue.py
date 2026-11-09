@@ -89,7 +89,7 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Iterable
+    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
     from types import FunctionType
 
     from pydantic import BaseModel
@@ -983,6 +983,20 @@ class PaperVenue:
                     source, self, token, request, deadline_ns=deadline_ns
                 ),
             )
+        if source is not None and type(request) is OrderRequest and request.envelope is not None:
+            return await self._write(
+                "SUBMIT_ORDER",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._order(
+                    core,
+                    core.accept(
+                        methods["primary_order_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueOrder,
+            )
         return await self._write(
             "SUBMIT_ORDER",
             token,
@@ -1503,51 +1517,75 @@ class PaperVenue:
             )
             return reply
 
+    async def _primary_events(
+        self, store: object, source: object, methods: dict[str, FunctionType]
+    ) -> AsyncGenerator[UserEvent]:
+        window = await methods["primary_event_window"](source, self)
+        current_source, methods = _economic_access(store)
+        if current_source is not source:
+            raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+        previous, batches = methods["primary_event_window_parts"](source, self, window)
+        _sequence, revision = (0, None) if previous is None else previous
+        for saved in batches:
+            for ordinal, delivery in enumerate(saved.transition.events):
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                clock = self._clock()
+                if clock.now_utc_ns() < delivery.due_utc_ns:
+                    await self.waiter.wait_until(
+                        clock.monotonic_ns() + delivery.due_utc_ns - clock.now_utc_ns()
+                    )
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                current = self._clock()
+                event = delivery.event
+                stamp = EventStamp(
+                    scope=self.scope,
+                    received_mono_ns=current.monotonic_ns(),
+                    received_utc_ns=current.now_utc_ns(),
+                    event_time_ms=event.stamp.event_time_ms,
+                    transaction_time_ms=event.stamp.transaction_time_ms,
+                )
+                received = type(event).model_validate(
+                    {
+                        **{name: getattr(event, name) for name in type(event).model_fields},
+                        "stamp": stamp,
+                    },
+                    strict=True,
+                )
+                methods["primary_event_received"](source, self, window, saved, ordinal, received)
+                yield received
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            methods["primary_batch_completed"](source, self, window, saved)
+            await self.store.acknowledge(
+                self.scope, sequence=saved.sequence, expected_revision=revision
+            )
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            cursor = await methods["primary_event_cursor"](source, self)
+            if cursor is None:
+                raise RuntimeError("committed event cursor unavailable")
+            _sequence, revision = cursor
+
     async def events(self) -> AsyncIterator[UserEvent]:
         """At-least-once: actual committed batches, cursor ACK after their last yield."""
-        source, methods = _economic_access(self.store)
+        store = self.store
+        source, methods = _economic_access(store)
         if source is not None:
-            window = await methods["primary_event_window"](source, self)
-            previous, batches = methods["primary_event_window_parts"](source, self, window)
-            sequence, revision = (0, None) if previous is None else previous
-            for saved in batches:
-                for ordinal, delivery in enumerate(saved.transition.events):
-                    clock = self._clock()
-                    if clock.now_utc_ns() < delivery.due_utc_ns:
-                        await self.waiter.wait_until(
-                            clock.monotonic_ns() + delivery.due_utc_ns - clock.now_utc_ns()
-                        )
-                    current = self._clock()
-                    event = delivery.event
-                    stamp = EventStamp(
-                        scope=self.scope,
-                        received_mono_ns=current.monotonic_ns(),
-                        received_utc_ns=current.now_utc_ns(),
-                        event_time_ms=event.stamp.event_time_ms,
-                        transaction_time_ms=event.stamp.transaction_time_ms,
-                    )
-                    received = type(event).model_validate(
-                        {
-                            **{name: getattr(event, name) for name in type(event).model_fields},
-                            "stamp": stamp,
-                        },
-                        strict=True,
-                    )
-                    methods["primary_event_received"](
-                        source, self, window, saved, ordinal, received
-                    )
-                    yield received
-                methods["primary_batch_completed"](source, self, window, saved)
-                await self.store.acknowledge(
-                    self.scope, sequence=saved.sequence, expected_revision=revision
-                )
-                cursor = await methods["primary_event_cursor"](source, self)
-                if cursor is None:
-                    raise RuntimeError("committed event cursor unavailable")
-                sequence, revision = cursor
-
-            # Native bootstrap uses THIS completed module declaration, never a later
-            # consumer's snapshot of current attributes. This is DATA about fixed callees.
+            methods["primary_delivery_owner"](source, store, self, caller=True)
+            native_events = self._primary_events(store, source, methods)
+            try:
+                async for event in native_events:
+                    yield event
+            finally:
+                await native_events.aclose()
             return
         previous = self.store.cursor(self.scope)
         sequence, revision = (0, None) if previous is None else previous

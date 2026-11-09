@@ -883,6 +883,30 @@ class NativePaperFinancialSource:
                 "PAPER_PRIMARY_COMMITTED_PAPER_PARENT_REQUIRED"
             )
 
+    def primary_order_data(
+        self, venue: PaperVenue, token: DispatchToken, request: OrderRequest, deadline_ns: int
+    ) -> OrderRequest:
+        """Authenticated local Core DATA; authoritative request is never rewritten."""
+        _economic_originals()
+        self.require_primary_envelope(venue, token, request, deadline_ns)
+        operation = _economic_operation_current(self, venue)
+        expected = request.model_dump(mode="python")
+        expected["envelope"] = None
+        projected = OrderRequest.model_validate(expected, strict=True)
+        encoded = loads_strict(operation.request_bytes)
+        if type(encoded) is not dict:
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_WIRE_REQUIRED")
+        encoded["envelope"] = None
+        if (
+            type(projected) is not OrderRequest
+            or projected.envelope is not None
+            or projected.model_dump(mode="python") != expected
+            or canonical_bytes(projected.model_dump(mode="json")) != canonical_bytes(encoded)
+            or canonical_bytes(request.model_dump(mode="json")) != operation.request_bytes
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_EXACT_CORE_DATA_REQUIRED")
+        return projected
+
     def check_economic_lock(self, venue: PaperVenue) -> None:
         operation = _economic_operation_current(self, venue)
         if not venue._lock.locked() or operation.phase.task is not asyncio.current_task():
@@ -1533,6 +1557,8 @@ class NativePaperFinancialSource:
         operation, _scope = self.primary_delivery_owner(paper, venue, caller=True)
         completed = self._check_primary_completion(operation.phase.primary)
         result = await _economic_store_method(paper, "_native_event_window")(paper, venue)
+        _economic_originals()
+        _CHECK_SOURCE(self, allow_closed=True)
         self.primary_delivery_owner(paper, venue, caller=True)
         result = _economic_store_method(paper, "_check_native_event_window")(
             paper, result, operation
@@ -1565,6 +1591,8 @@ class NativePaperFinancialSource:
         if completed.progress.pending is not None:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_UNACCOUNTED_EVENT_CANNOT_ACK")
         cursor = await _economic_store_method(paper, "_native_event_cursor")(paper, venue)
+        _economic_originals()
+        _CHECK_SOURCE(self, allow_closed=True)
         self.primary_delivery_owner(paper, venue, caller=True)
         original_cursor, batches = self.primary_event_window_parts(venue, completed.progress.window)
         indices = tuple(
@@ -1857,6 +1885,8 @@ class NativePaperFinancialSource:
         repository = operation.binding.owners.repository
         try:
             async for event in iterator:
+                _economic_originals()
+                _CHECK_SOURCE(self, allow_closed=True)
                 received = self._check_primary_reception(completed.progress.pending)
                 if received.event is not event:
                     raise NativePaperFinancialUnavailableError(
@@ -1867,6 +1897,9 @@ class NativePaperFinancialSource:
                         name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS
                     }
                     await originals["commit_primary_observed_async"](repository, received)
+                    _economic_originals()
+                    _CHECK_SOURCE(self, allow_closed=True)
+                    _journal_repository_definition(repository)
                     machine = repository.machine_snapshot()
                     completed.progress.publication_id = machine.publication_id
                     completed.progress.order_steps += 1
@@ -2036,6 +2069,8 @@ class NativePaperFinancialSource:
                 # Same original worker barrier is actual physical retirement, not waiter exit.
                 await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
                 operation.phase.reaped = True
+                _economic_originals()
+                _CHECK_SOURCE(self, allow_closed=True)
                 if operation.setting is None and operation.phase.physical is not None:
                     await self._complete_primary_observed(operation, outcome.value)
                 if (
@@ -2066,6 +2101,33 @@ class NativePaperFinancialSource:
                     outcome.error = cleanup_error
         return outcome
 
+    def _check_primary_core_data(
+        self, operation: _EconomicOperation, transition: PaperTransition
+    ) -> None:
+        _economic_originals()
+        if operation.setting is not None or transition.reply_kind != "ORDER":
+            return
+        original = cast("OrderRequest", operation.request)
+        expected = self.primary_order_data(
+            operation.binding.venue,
+            cast("DispatchToken", operation.token),
+            original,
+            operation.deadline_ns,
+        )
+        rows = tuple(
+            row
+            for engine in transition.state.engines
+            for row in engine.orders
+            if row.request.dispatch_key == original.dispatch_key
+        )
+        if (
+            len(rows) != 1
+            or rows[0].request != expected
+            or canonical_bytes(rows[0].request.model_dump(mode="json"))
+            != canonical_bytes(expected.model_dump(mode="json"))
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_SAVED_CORE_DATA_CHANGED")
+
     def enroll_economic(self, venue: PaperVenue, transition: PaperTransition) -> None:
         operation = _economic_operation_current(self, venue)
         clock = operation.phase.clock
@@ -2080,6 +2142,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_ECONOMIC_ORIGINAL_TRANSITION_REQUIRED"
             )
+        self._check_primary_core_data(operation, transition)
         operation.phase.transition = transition
 
     def economic_commit_operation(

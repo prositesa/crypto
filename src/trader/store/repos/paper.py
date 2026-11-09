@@ -377,7 +377,7 @@ _NATIVE_EVENT_WINDOW_INIT = _NativePaperEventWindow.__init__
 _NATIVE_EVENT_WINDOW_CODE = _NATIVE_EVENT_WINDOW_INIT.__code__
 _NATIVE_EVENT_WINDOW_GLOBALS = _NATIVE_EVENT_WINDOW_INIT.__globals__
 _NATIVE_EVENT_WINDOWS: weakref.WeakKeyDictionary[
-    _NativePaperEventWindow, tuple[object, object, object, bytes]
+    _NativePaperEventWindow, tuple[object, object, object, tuple[object, ...], bytes]
 ] = weakref.WeakKeyDictionary()
 
 
@@ -830,6 +830,11 @@ class PaperRepository:
         raw, digest = journal.restore_snapshot(writer)
         source = journal.capture_source(writer, cut)
         machine = self._capture_machine_pending(writer, digest)
+        for saved in history.latest:
+            if saved is not None and any(
+                engine.orders for engine in saved.transition.state.engines
+            ):
+                journal.check_primary_core_projection(writer, saved)
         installed = repository.machine_snapshot()
         if (
             encode_financial(cut) != encode_financial(history.financial)
@@ -2209,7 +2214,13 @@ class PaperRepository:
         self, writer: WriterConnection, payload: Mapping[str, JsonValue]
     ) -> PaperSaved | None:
         text = payload.get("plan_origin_json")
-        if type(text) is not str or "trader.native-paper-primary-observed.v1" not in text:
+        if type(text) is not str:
+            return None
+        origin = loads_strict(text.encode("ascii"))
+        if (
+            type(origin) is not dict
+            or origin.get("format") != "trader.native-paper-primary-observed.v1"
+        ):
             return None
         origin = _primary_observed_data(text)
         record = DispatchRecord.from_body(loads_strict(origin["dispatch_json"].encode("ascii")))
@@ -3158,6 +3169,7 @@ class PaperRepository:
                 weakref.ref(self),
                 weakref.ref(operation),
                 weakref.ref(writer),
+                (window.scope, window.cursor, window.batches, window.fingerprint),
                 _native_event_window_bytes(window),
             )
             return window
@@ -3189,7 +3201,15 @@ class PaperRepository:
             or cast("Any", witness[0])() is not self
             or cast("Any", witness[1])() is not operation
             or cast("Any", witness[2])() is None
-            or witness[3] != _native_event_window_bytes(window)
+            or any(
+                left is not right
+                for left, right in zip(
+                    (window.scope, window.cursor, window.batches, window.fingerprint),
+                    witness[3],
+                    strict=True,
+                )
+            )
+            or witness[4] != _native_event_window_bytes(window)
         ):
             raise RepositoryError("PAPER_NATIVE_EVENT_WINDOW_CHANGED")
         return window

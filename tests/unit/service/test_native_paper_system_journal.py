@@ -10,7 +10,8 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from contextlib import asynccontextmanager
+import threading
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
@@ -28,7 +29,7 @@ from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.execution.engine import ExecEngine, request_id
 from trader.execution.settings_writes import SettingsVerdict
-from trader.risk.native_paper import encode_paper_root
+from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
 from trader.store.audit_db import AuditIntegrityError, AuditLog
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.paper import PaperRepository, _native_system_return_owner
@@ -59,11 +60,14 @@ from trader_domain.venue_models import SettingRequest, VenueConfig, VenueResult
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Iterator
+    from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import NativePaperWork
+    from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.paper_ports import PaperSaved
 
 financial_case = prepared_cases.financial_case
 initial_inputs = read_cases.initial_inputs
@@ -627,6 +631,7 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
             _assert_actual_setting_history(events, key, outcome.leverage)
             saved = await asyncio.to_thread(case.paper.latest, record.scope)
             assert saved is not None
+            _assert_actual_machine_coordinates(active, events, saved, key)
             assert saved.transition.operation == "LEVERAGE"
             assert saved.transition.reply_kind == "CONFIG"
             config = VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
@@ -640,5 +645,228 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
             assert repeated.writes == ()
             assert await actor_cases._actual_paper_risk_events(active) == events
             assert actual.records.dispatch_state(key) == "OUTCOME"
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _pause_actual_setting_full() -> Iterator[tuple[threading.Event, threading.Event]]:
+    """Observe only the original post-FULL accounting return, never replace it."""
+    original = NativePaperRiskRepository._account_economic_physical
+    code = original.__code__
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    entered, release = threading.Event(), threading.Event()
+
+    def returned(actual: CodeType, offset: int, result: object) -> None:
+        del offset, result
+        if actual is code and not entered.is_set():
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+    sys.monitoring.use_tool_id(tool, "actual-setting-post-full-observer-control")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+        yield entered, release
+    finally:
+        release.set()
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+        assert NativePaperRiskRepository._account_economic_physical is original
+        assert original.__code__ is code
+        assert sys.monitoring.get_tool(tool) is None
+
+
+def test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+
+            async def prepare() -> None:
+                assert original.intent.origin is IntentOrigin.MANUAL
+                deadline = (
+                    active.case.paper.owner.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                assert intake.answer.approval is not None, (
+                    "BEFORE_SYSTEM_APPROVAL",
+                    intake.answer.verdict.reason_codes,
+                )
+                intake.answer.approval.verify()
+                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+
+            with _pause_actual_setting_full() as (entered, release):
+                operation = asyncio.create_task(prepare())
+                try:
+                    if not await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await operation  # Preserve an original pre-target failure.
+                        pytest.fail("actual setting economic FULL was not reached")
+                    assert not operation.done()
+                    operation.cancel()
+                    await asyncio.sleep(0)
+                    release.set()
+                    with pytest.raises(asyncio.CancelledError):
+                        await operation
+                finally:
+                    release.set()
+                    if not operation.done():
+                        operation.cancel()
+                    await asyncio.gather(operation, return_exceptions=True)
+            await active.case.financial.quiesce_economic()
+            assert actual.records.dispatch_state(key) == "SENT"
+            assert actual.records.order(key) is None
+            events = await actor_cases._actual_paper_risk_events(active)
+            assert _actual_setting_phases(events) == ("TX1", "TX2")
+            assert sum(event.operation == "ECONOMIC" for _, event in events) >= 1
+            record = actual.records.record(key)
+            assert record is not None
+            saved = await asyncio.to_thread(active.case.paper.latest, record.scope)
+            assert saved is not None
+            assert saved.transition.operation == "LEVERAGE"
+            venue = original.plans._owned().venue
+            assert venue._saved == saved
+            assert venue._state == saved.transition.state
+            assert not active.case.owner._works
+            assert not active.case.paper._native_commits
+
+    asyncio.run(scenario())
+
+
+def _actual_setting_phases(events: tuple[tuple[str, PaperRiskEvent], ...]) -> tuple[str, ...]:
+    phases: list[str] = []
+    for _, event in events:
+        if event.operation == "JOURNAL" and event.plan_origin_json is not None:
+            origin = loads_strict(event.plan_origin_json.encode("ascii"))
+            assert isinstance(origin, dict)
+            phase = origin["phase"]
+            assert type(phase) is str
+            phases.append(phase)
+    return tuple(phases)
+
+
+def _assert_actual_machine_coordinates(
+    active: read_cases._Active,
+    events: tuple[tuple[str, PaperRiskEvent], ...],
+    saved: PaperSaved,
+    key: DispatchKey,
+) -> None:
+    checkpoint = active.case.owner.machine_snapshot()
+    assert checkpoint.publication_id == events[-1][0]
+    assert checkpoint.risk_digest == active.case.owner._digest
+    contexts = tuple(row for row in saved.transition.state.contexts if row.dispatch_key == key)
+    assert len(contexts) == 1
+    assert contexts[0].reservation_id is None
+
+
+class _BeforeActualSystemSendError(Exception):
+    """Test-only interruption at the original pre-TX2 method entry."""
+
+
+@contextmanager
+def _stop_before_actual_system_handoff() -> Iterator[None]:
+    original = ExecEngine._system_handoff
+    code = original.__code__
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+
+    def started(actual: CodeType, offset: int) -> None:
+        del offset
+        if actual is code:
+            raise _BeforeActualSystemSendError
+
+    sys.monitoring.use_tool_id(tool, "actual-setting-created-only-control")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert ExecEngine._system_handoff is original
+        assert original.__code__ is code
+        assert sys.monitoring.get_tool(tool) is None
+
+
+def test_genuine_created_system_origin_is_readonly_current_machine_data(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            assert original.intent.origin is IntentOrigin.MANUAL
+            deadline = (
+                active.case.paper.owner.clock.monotonic_ns()
+                + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            )
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+            assert intake.answer.approval is not None, (
+                "BEFORE_SYSTEM_APPROVAL",
+                intake.answer.verdict.reason_codes,
+            )
+            intake.answer.approval.verify()
+            with _stop_before_actual_system_handoff(), pytest.raises(_BeforeActualSystemSendError):
+                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            assert actual.records.dispatch_state(key) == "CREATED"
+            assert actual.records.order(key) is None
+            record = actual.records.record(key)
+            assert record is not None
+            checkpoint = active.case.owner.machine_snapshot()
+            before = await actor_cases._actual_paper_risk_events(active)
+
+            def read(writer: WriterConnection) -> tuple[DispatchRecord, str]:
+                assert not writer.transaction_active
+                changes = writer.query("SELECT total_changes()")
+                result = active.case.paper._native_system_origin(writer, key, checkpoint)
+                assert writer.query("SELECT total_changes()") == changes
+                with pytest.raises(
+                    RepositoryConflictError, match="PAPER_SYSTEM_ORIGIN_MACHINE_CHANGED"
+                ):
+                    active.case.paper._native_system_origin(
+                        writer, key, replace(checkpoint, publication_id="0" * 64)
+                    )
+                missing = DispatchKey(key.intent_id, key.purpose, key.slice, key.attempt + 1)
+                with pytest.raises(
+                    RepositoryConflictError, match="PAPER_SYSTEM_ORIGIN_CREATED_REQUIRED"
+                ):
+                    active.case.paper._native_system_origin(writer, missing, checkpoint)
+                assert writer.query("SELECT total_changes()") == changes
+                return result
+
+            observed, origin_text = await active.case.paper.owner.run(read)
+            assert observed == record
+            origin = loads_strict(origin_text.encode("ascii"))
+            assert isinstance(origin, dict)
+            assert origin["phase"] == "TX1"
+            assert origin["record_json"] == canonical_bytes(record.body()).decode("ascii")
+            assert await actor_cases._actual_paper_risk_events(active) == before
+            assert actual.records.dispatch_state(key) == "CREATED"
+            assert not active.case.owner._works
+            assert not active.case.paper._native_commits
 
     asyncio.run(scenario())

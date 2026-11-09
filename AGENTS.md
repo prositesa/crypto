@@ -821,6 +821,7 @@ helpers: authenticate the actual issued completion before executing a mutable
 getter/role pair, and reauthenticate after its await. Source-only HOST metadata
 counterfeit controls do not qualify a genuine native SYSTEM/financial result.
 
+A physical PAPER machine checkpoint carries two distinct coordinates: the audited publication_id and the original risk graph digest. Pass the original current_digest to the checkpoint producer, never the publication event ID; preserve successful FULL accounting even when later observation fails. A source-level contradiction is not a measured native failure.
 A recovery boolean never creates an actor role: keep original issued recovery
 Task/lease provenance separate from send custody and refuse reserve/claim even
 if flags are tampered. Read actual stored origin on the original Writer under
@@ -834,3 +835,4 @@ A prospective P4 reservation id is not an installed H1 hold. A pre-entry
 setting's real context retains parent verdict/limits/decision but uses the
 original optional reservation absence; never fabricate a hold or weaken the
 financial settlement validator to accept it.
+Copying a retained operation context to the original Writer transports identity metadata only. It never grants an actor role: require the actual issued work, same pending job/Future, retained physical ownership and original Writer/thread before effects; foreign threads or copied context alone must refuse.

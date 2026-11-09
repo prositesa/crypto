@@ -33,6 +33,7 @@ import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
+from contextvars import copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
@@ -1401,7 +1402,8 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
-        result = owner.call(publish)
+        context = copy_context()
+        result = owner.call(lambda writer: context.run(publish, writer))
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Original Writer callback actually returned.
         if sending:
@@ -2751,7 +2753,7 @@ class PaperRepository:
                 if journal is None or cut is None or publication is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_SUCCESSOR_PAIR_REQUIRED")
                 captured = journal.capture_source(writer, cut)
-                machine = self._capture_machine_pending(writer, publication.event_id)
+                machine = self._capture_machine_pending(writer, journal.current_digest(writer))
                 receipt = _NativeEconomicCommit(full, publication, captured, machine)
                 _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = (
                     economic,

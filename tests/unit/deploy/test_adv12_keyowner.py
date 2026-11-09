@@ -930,3 +930,111 @@ def test_bench_private_descriptor_refuses_a_key_replaced_after_its_open(
     assert excinfo.value.word == keyowner.HELD_CUSTODY
     after = sorted(entry.name for entry in Path("/proc/self/fd").iterdir())
     assert after == before  # the refused descriptor was closed
+
+
+# --- review R6: no sbgk generation once Root's init recorded INIT_INTENT or INIT_RESULT ---------
+
+
+def _releases(world: World, *names: str) -> Path:
+    releases = world.sb / "releases"
+    releases.mkdir()
+    releases.chmod(0o700)
+    for name in names:
+        (releases / name).write_bytes(b"{}\n")
+        (releases / name).chmod(0o400)
+    return releases
+
+
+@pytest.mark.parametrize("layout", ["directories-kept", "directories-gone"])
+@pytest.mark.parametrize("record", ["INIT_INTENT", "INIT_RESULT"])
+def test_a_started_init_freezes_a_missing_key_and_never_generates_or_recreates(
+    world: World, record: str, layout: str
+) -> None:
+    """keys/sbgk, the identity and pins.json gone after an init: FROZEN, nothing made again."""
+    if layout == "directories-kept":
+        for name, wanted in (("keys", 0o711), ("trust", 0o700)):
+            (world.sb / name).mkdir()
+            (world.sb / name).chmod(wanted)
+    _releases(world, record)
+    before = sorted(item.name for item in world.sb.iterdir())
+    kernel = Kernel()
+    held(kernel, keyowner.FROZEN_KEY_MISSING)
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.sb.iterdir()) == before  # no keys/trust re-created
+    if layout == "directories-kept":
+        assert sorted(item.name for item in world.keys.iterdir()) == []  # no staging, no key
+        assert sorted(item.name for item in (world.sb / "trust").iterdir()) == []
+
+
+def test_an_ordinary_restart_after_the_init_still_derives_the_same_key(world: World) -> None:
+    public = ensure(Kernel())
+    _releases(world, "INIT_INTENT", "INIT_RESULT")
+    restart = Kernel()
+    assert ensure(restart) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+
+
+def test_releases_without_init_records_still_allows_the_first_start(world: World) -> None:
+    _releases(world)  # e.g. a releases directory published before any init record
+    kernel = Kernel()
+    public = ensure(kernel)
+    assert public == public_of(world.key.read_bytes())
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["keygen", "derive"]
+
+
+def test_a_symlinked_releases_directory_holds_before_any_effect(
+    world: World, tmp_path: Path
+) -> None:
+    real = tmp_path / "real-releases"
+    real.mkdir()
+    (world.sb / "releases").symlink_to(real)
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.sb.iterdir()) == ["releases"]
+    assert sorted(real.iterdir()) == []
+
+
+# --- review R7: this owner's own crash-time temporaries HOLD like the staging directory ---------
+
+
+@pytest.mark.parametrize("prefix", [".keys-", ".trust-"])
+def test_a_leftover_directory_publication_temporary_holds_and_is_kept(
+    world: World, prefix: str
+) -> None:
+    leftover = world.sb / (prefix + "0123456789abcdef" * 2)
+    leftover.mkdir()
+    leftover.chmod(0o700)
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_LEFTOVER)
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.sb.iterdir()) == [leftover.name]  # nothing made
+    assert leftover.is_dir()
+
+
+def test_a_leftover_identity_record_temporary_holds_and_is_kept(world: World) -> None:
+    ensure(Kernel())
+    record = world.identity.read_bytes()
+    world.identity.unlink()  # power cut inside the identity's _immutable publication
+    leftover = world.sb / "trust" / ("." + "fedcba9876543210" * 2 + ".tmp")
+    leftover.write_bytes(record)
+    leftover.chmod(0o400)
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_LEFTOVER)
+    assert kernel.spawned == []
+    assert not world.identity.exists()  # never republished past the leftover
+    assert leftover.read_bytes() == record
+
+
+def test_a_leftover_bench_key_directory_temporary_holds_before_any_probe(world: World) -> None:
+    world.si.mkdir()
+    world.si.chmod(0o755)
+    leftover = world.si / (".keys-" + "00112233445566778899aabbccddeeff")
+    leftover.mkdir()
+    kernel = Kernel(fork=_fork_with_private)
+    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(kernel, state, "bench", generate=True)
+    assert excinfo.value.word == keyowner.HELD_LEFTOVER
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.si.iterdir()) == [leftover.name]

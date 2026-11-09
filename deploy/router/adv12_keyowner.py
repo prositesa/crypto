@@ -10,9 +10,11 @@ Custody (literal, never caller input):
 
 - sbgk: /data/sb/keys root:root 0711, /data/sb/keys/sbgk root:1011 0750, sbgk.key 1011:1011
   0600 raw32 Ed25519 private; public identity /data/sb/trust/sbgk.identity root 0400 (trust
-  root 0700). The key is created only when the key directory, the identity and any pinned sbgk
-  row are ALL absent, in the one fixed staging directory, by the owner itself; it is never
-  regenerated, repaired, re-owned, chmodded or deleted afterwards.
+  root 0700). The key is created only when the key directory, the identity, any pinned sbgk
+  row AND Root's /data/sb/releases/INIT_INTENT and INIT_RESULT (both hash the pinned table)
+  are ALL absent, in the one fixed staging directory, by the owner itself; it is never
+  regenerated, repaired, re-owned, chmodded or deleted afterwards. Once an init recorded
+  either, a missing key (or its keys/trust directory) freezes and nothing is re-created.
 - bench: /data/si/keys root 0700, /data/si/keys/bench root 0700, bench.key root:root 0400
   raw32 (Root adopts the owner-generated file after the generator is reaped and only holds an
   O_RDONLY descriptor, never reading it), identity /data/si/keys/bench.identity root 0400. The
@@ -23,9 +25,12 @@ owner uid (the census-authenticated bootstrap venv Python and its hash-locked ``
 the same raw32 Ed25519 algorithm as the existing PA-2 generator, which is never invoked) and
 compares it with the immutable identity record (and the pinned row, when a table exists). A
 changed or missing-pinned key, a leftover staging directory or any custody anomaly HOLDs with
-one fixed word; private bytes never reach argv, stdout, stderr, logs or JSON. Generation stdout
-alone is never the committed identity (Q13). Nothing here writes sbox.db, pins.json, the vault
-or STATE, and nothing is READY.
+one fixed word; private bytes never reach argv, stdout, stderr, logs or JSON. A crash-time
+temporary of this owner's own publications (``.keys-<32 hex>``/``.trust-<32 hex>`` beside the
+directories, ``.<32 hex>.tmp`` beside the identity record) HOLDs like the staging directory and
+is kept: never ignored, reused or deleted. Generation stdout alone is never the committed
+identity (Q13). Nothing here writes sbox.db, pins.json, the vault or STATE, and nothing is
+READY.
 
 The identity record is the closed four-field IMAGE canonical form with one trailing LF, at most
 1024 bytes: {"container", "format": "trader.adv12-identity.v1", "id", "key": 64 lowerhex}.
@@ -64,8 +69,11 @@ RECORD_MODE: Final = 0o400
 OWNER_KEY_MODE: Final = 0o600
 STAGING_MODE: Final = 0o710
 PINS_LIMIT: Final = 16384
+RELEASES: Final = "releases"
+INIT_RECORDS: Final = ("INIT_INTENT", "INIT_RESULT")  # Root's init records under releases
 NS: Final = 1_000_000_000
 _HEX64: Final = re.compile(r"[0-9a-f]{64}\n?")
+_HEX32: Final = re.compile(r"[0-9a-f]{32}")
 _ZERO: Final = "0" * 64
 
 READY: Final = "IDENTITY_READY"
@@ -355,6 +363,44 @@ def _entries(directory: int) -> list[str]:
     """The sorted names of one held directory (only the literal owned directory is listed)."""
     with os.scandir(directory) as found:
         return sorted(entry.name for entry in found)
+
+
+def _publish_leftovers(base: int, row: Owner) -> None:
+    """A leftover ``_publish_dir`` temporary of this owner's directories HOLDs (Q5), kept."""
+    for name in _entries(base):
+        for published in {row.keys, *row.identity_parent}:
+            prefix = "." + published + "-"
+            if name.startswith(prefix) and _HEX32.fullmatch(name[len(prefix) :]):
+                raise KeyOwnerHold(HELD_LEFTOVER)
+
+
+def _record_leftovers(parent: int) -> None:
+    """A leftover ``_immutable`` temporary beside the identity record HOLDs (Q5), kept."""
+    for name in _entries(parent):
+        if name.startswith(".") and name.endswith(".tmp") and _HEX32.fullmatch(name[1:-4]):
+            raise KeyOwnerHold(HELD_LEFTOVER)
+
+
+def _init_started(base: int) -> bool:
+    """Root's init recorded INIT_INTENT or INIT_RESULT under releases (lstat only, never read)."""
+    try:
+        releases = os.open(
+            RELEASES, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=base
+        )
+    except FileNotFoundError:
+        return False
+    except OSError:
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    try:
+        for name in INIT_RECORDS:
+            try:
+                os.stat(name, dir_fd=releases, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            return True
+        return False
+    finally:
+        os.close(releases)
 
 
 def _key_custody(directory: int, row: Owner) -> None:
@@ -649,6 +695,33 @@ def ensure_identity(
                 os.close(fd)
 
 
+def _directories(
+    state: ModuleType, base: int, row: Owner, owned: list[int], *, generate: bool
+) -> tuple[int, int, bool]:
+    """The held keys and identity-parent directories, and whether Root's init has started.
+
+    Leftover temporaries HOLD before any directory is published. Once Root's init recorded the
+    pinned table's hash (INIT_INTENT or INIT_RESULT), the sbgk key is never generated again and
+    a missing keys or trust directory is a missing pinned identity, never re-created.
+    """
+    _publish_leftovers(base, row)
+    started = row.peer == "sbgk" and _init_started(base)
+    create = generate and not started
+    try:
+        keys = _child_dir(state, base, row.keys, (ROOT_UID, ROOT_UID), row.keys_mode, create=create)
+        owned.append(keys)
+        parent = keys
+        if row.identity_parent == ("trust",):
+            parent = _child_dir(state, base, "trust", (ROOT_UID, ROOT_UID), 0o700, create=create)
+            owned.append(parent)
+    except FileNotFoundError:
+        if started:
+            raise KeyOwnerHold(FROZEN_KEY_MISSING) from None
+        raise
+    _record_leftovers(parent)
+    return keys, parent, started
+
+
 def _ensure(
     k: Any,  # noqa: ANN401 -- Native kernel object.
     state: ModuleType,
@@ -659,14 +732,10 @@ def _ensure(
 ) -> str:
     base = _hold_dir(None, row.base, (ROOT_UID, ROOT_UID), BASE_MODE)
     owned.append(base)
-    keys = _child_dir(state, base, row.keys, (ROOT_UID, ROOT_UID), row.keys_mode, create=generate)
-    owned.append(keys)
+    keys, parent, started = _directories(state, base, row, owned, generate=generate)
     if row.identity_parent == ("trust",):
-        parent = _child_dir(state, base, "trust", (ROOT_UID, ROOT_UID), 0o700, create=generate)
-        owned.append(parent)
         entries = set(_entries(keys))
     else:
-        parent = keys
         entries = set(_entries(keys)) - {row.identity_name}
     if row.staging in entries:
         raise KeyOwnerHold(HELD_LEFTOVER)  # preserved for explicit recovery, never deleted
@@ -677,7 +746,7 @@ def _ensure(
     pinned = _pinned(state, parent, row)
     generated = None
     if row.directory not in entries:
-        if recorded is not None or pinned is not None:
+        if recorded is not None or pinned is not None or started:
             raise KeyOwnerHold(FROZEN_KEY_MISSING)  # never regenerate a published key
         if not generate:
             raise KeyOwnerHold(MISSING_IDENTITY)

@@ -22,6 +22,9 @@ Custody (literal, never caller input):
   own seam places there (``supervisor.PRIVATE_READ_FD`` and ``_fork_exec(private_read=)``: the
   one held O_RDONLY regular file, alone, never beside FD3, a readiness pipe or slots 4/5/6). A
   kernel that declares no or another slot HOLDs (HELD_DERIVE_SEAM_MISSING) before any effect.
+- Both: a creating start builds its probes' kernel ``ServiceSpec`` declarations BEFORE its first
+  filesystem effect, so a service the kernel refuses (bench before its ``_UIDS`` row) HOLDs
+  with no directory or file created and no staging leftover for the next start to HOLD on.
 
 Every start derives the public key again in a fixed image-authenticated child running as the
 owner uid (the census-authenticated bootstrap venv Python and its hash-locked ``cryptography``;
@@ -342,13 +345,21 @@ def _publish_dir(
 
 
 def _child_dir(
-    state: ModuleType, parent: int, name: str, owned: tuple[int, int], mode: int, *, create: bool
+    state: ModuleType,
+    parent: int,
+    name: str,
+    owned: tuple[int, int],
+    mode: int,
+    *,
+    create: bool,
+    declared: _Declared,
 ) -> int:
     try:
         return _hold_dir(parent, name, owned, mode)
     except FileNotFoundError:
         if not create:
             raise
+    declared.declare()  # the kernel declarations come before this first effect (review S1 A1)
     _publish_dir(state, parent, name, owned, mode)
     return _hold_dir(parent, name, owned, mode)
 
@@ -517,9 +528,49 @@ def derive_program(row: Owner) -> str:
     )
 
 
+def _spec(k: Any, row: Owner, program: str, cwd: Path) -> Any:  # noqa: ANN401 -- Native kernel object.
+    """The owner's own kernel declaration of one fixed probe (the kernel validates the service)."""
+    return k.ServiceSpec(row.service, (PYTHON, "-I", "-B", "-c", program), cwd)
+
+
+class _Declared:
+    """The kernel seen by ONE owner start: each fixed probe's ``ServiceSpec`` is built once.
+
+    Review S1 finding A1: ``declare`` builds this owner's generator and DERIVE declarations
+    through the kernel's own ``ServiceSpec`` BEFORE the start's first filesystem effect (the
+    keys/trust publication or the staging directory). A service the kernel refuses (bench
+    before S2's ``_UIDS`` row: "service declaration refused") therefore HOLDs with nothing
+    created, never leaving a staging directory that would HOLD every later start. The probes
+    then run those very declarations; every other name is the kernel's own.
+    """
+
+    __slots__ = ("_kernel", "_row", "_specs")
+
+    def __init__(self, kernel: Any, row: Owner) -> None:  # noqa: ANN401 -- Native kernel object.
+        self._kernel = kernel
+        self._row = row
+        self._specs: dict[tuple[str, tuple[str, ...], Path], Any] = {}
+
+    def __getattr__(self, name: str) -> Any:  # noqa: ANN401 -- The kernel's own attribute.
+        return getattr(self._kernel, name)
+
+    def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Any:  # noqa: ANN401, N802 -- Kernel API name and object.
+        key = (name, argv, cwd)
+        if key not in self._specs:
+            self._specs[key] = self._kernel.ServiceSpec(name, argv, cwd)
+        return self._specs[key]
+
+    def declare(self) -> None:
+        """Build the generator's and the DERIVE child's declarations (a refusal raises here)."""
+        row = self._row
+        keys = row.base / row.keys
+        _spec(self, row, keygen_program(row), keys / row.staging)
+        _spec(self, row, derive_program(row), keys / row.directory)
+
+
 def _probe(k: Any, row: Owner, program: str, cwd: Path, *, private: int | None = None) -> str:  # noqa: ANN401, C901, PLR0912, PLR0915 -- One fixed native child lifetime (registry probe shape).
     """Run one fixed probe as the owner; exactly ``<64 lowerhex>\\n`` within 60 s, else HOLD."""
-    spec = k.ServiceSpec(row.service, (PYTHON, "-I", "-B", "-c", program), cwd)
+    spec = _spec(k, row, program, cwd)
     options: dict[str, object] = {"track_pidfd": True}
     if private is not None:
         if getattr(k, "PRIVATE_READ_FD", None) != PRIVATE_READ_FD:
@@ -712,7 +763,13 @@ def ensure_identity(
 
 
 def _directories(
-    state: ModuleType, base: int, row: Owner, owned: list[int], *, generate: bool
+    declared: _Declared,
+    state: ModuleType,
+    base: int,
+    row: Owner,
+    owned: list[int],
+    *,
+    generate: bool,
 ) -> tuple[int, int, bool]:
     """The held keys and identity-parent directories, and whether Root's init has started.
 
@@ -720,17 +777,20 @@ def _directories(
     record's own temporary before the record is read (exact lstats, nothing listed). Once Root's
     init recorded the pinned table's hash (INIT_INTENT or INIT_RESULT), the sbgk key is never
     generated again and a missing keys or trust directory is a missing pinned identity, never
-    re-created.
+    re-created. A publication is preceded by the start's kernel declarations (review S1 A1).
     """
     _publish_leftovers(base, row)
     started = row.peer == "sbgk" and _init_started(base)
     create = generate and not started
+    root = (ROOT_UID, ROOT_UID)
     try:
-        keys = _child_dir(state, base, row.keys, (ROOT_UID, ROOT_UID), row.keys_mode, create=create)
+        keys = _child_dir(
+            state, base, row.keys, root, row.keys_mode, create=create, declared=declared
+        )
         owned.append(keys)
         parent = keys
         if row.identity_parent == ("trust",):
-            parent = _child_dir(state, base, "trust", (ROOT_UID, ROOT_UID), 0o700, create=create)
+            parent = _child_dir(state, base, "trust", root, 0o700, create=create, declared=declared)
             owned.append(parent)
     except FileNotFoundError:
         if started:
@@ -748,9 +808,10 @@ def _ensure(
     *,
     generate: bool,
 ) -> str:
+    declared = _Declared(k, row)
     base = _hold_dir(None, row.base, (ROOT_UID, ROOT_UID), BASE_MODE)
     owned.append(base)
-    keys, parent, started = _directories(state, base, row, owned, generate=generate)
+    keys, parent, started = _directories(declared, state, base, row, owned, generate=generate)
     if row.identity_parent == ("trust",):
         entries = set(_entries(keys))
     else:
@@ -768,7 +829,8 @@ def _ensure(
             raise KeyOwnerHold(FROZEN_KEY_MISSING)  # never regenerate a published key
         if not generate:
             raise KeyOwnerHold(MISSING_IDENTITY)
-        generated = _generate(k, state, keys, row)
+        declared.declare()  # before the staging directory, this start's first effect (S1 A1)
+        generated = _generate(declared, state, keys, row)
     directory = _hold_dir(keys, row.directory, row.directory_owner, row.directory_mode)
     owned.append(directory)
     _key_custody(directory, row)
@@ -777,7 +839,7 @@ def _ensure(
         private = _private_fd(directory, row)
         owned.append(private)
     derived = _probe(
-        k, row, derive_program(row), row.base / row.keys / row.directory, private=private
+        declared, row, derive_program(row), row.base / row.keys / row.directory, private=private
     )
     if generated is not None and derived != generated:
         raise KeyOwnerHold(HELD_PROBE)  # generation stdout alone is never the identity

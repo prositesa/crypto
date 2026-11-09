@@ -815,6 +815,59 @@ def test_a_kernel_without_the_literal_fd7_seam_still_holds_bench_before_any_effe
     assert sorted(world.si.iterdir()) == []  # no keys, staging or identity was made
 
 
+@dataclass
+class DeclaringKernel(Kernel):
+    """The DATA kernel whose declarations pass the REAL ``supervisor.ServiceSpec`` first.
+
+    The real class refuses a service with no ``_UIDS`` row ("service declaration refused":
+    bench until S2) before anything is recorded; an accepted declaration is then run by the
+    stand-in as the test uid exactly like ``Kernel``.
+    """
+
+    def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Spec:  # noqa: N802 -- Kernel API name.
+        sup.ServiceSpec(name, argv, cwd)  # the real kernel's own declaration check
+        return super().ServiceSpec(name, argv, cwd)
+
+
+def _tree(root: Path) -> list[tuple[str, int]]:
+    return sorted((str(path.relative_to(root)), path.lstat().st_mode) for path in root.rglob("*"))
+
+
+@pytest.mark.parametrize("layout", ["keys-absent", "keys-present"])
+def test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover(
+    world: World, tmp_path: Path, layout: str
+) -> None:
+    """Review S1 A1: the real kernel's bench refusal comes BEFORE the first filesystem effect.
+
+    keys-absent: before the keys publication; keys-present: before the staging directory.
+    """
+    _bench_base(world)
+    if layout == "keys-present":
+        (world.si / "keys").mkdir()
+        (world.si / "keys").chmod(0o700)
+    before = _tree(tmp_path)
+    for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
+        kernel = DeclaringKernel()
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner.ensure_identity(kernel, state, "bench", generate=True)
+        assert excinfo.value.word == keyowner.HELD_CUSTODY
+        assert (kernel.spawned, kernel.forks) == ([], [])
+        assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
+    public = _bench_start()  # once bench is declared (S2), the same tree starts cleanly
+    assert public == public_of((world.si / "keys" / "bench" / "bench.key").read_bytes())
+
+
+def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(world: World) -> None:
+    """Control: the same DATA kernel accepts sbgk, so only the missing bench row refuses."""
+    kernel = DeclaringKernel()
+    public = ensure(kernel)
+    assert public == public_of(world.key.read_bytes())
+    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
+        ("sbgk", "keygen"),
+        ("sbgk", "derive"),
+    ]
+
+
 # --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
 
 

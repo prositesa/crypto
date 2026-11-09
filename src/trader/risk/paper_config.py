@@ -2573,6 +2573,7 @@ class NativePaperConfigurationOwner:
                 del self._works[work]
 
     def observe_native_read(self, work: object, result: NativePaperSourceV2) -> None:
+        from trader.risk.memory_store import _Root  # noqa: PLC0415 -- Exact original Root type, after the existing model cycle has completed.
         from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind  # noqa: PLC0415 -- Concrete original owner/closed work boundary; original algorithms retained.
 
         if type(work) is not NativePaperWork or work._owner is not self._repository:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
@@ -2595,7 +2596,20 @@ class NativePaperConfigurationOwner:
             or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or task is not work._task  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or deadline is None
-            or self._repository._capture_root() is not work._before  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or (
+                (current := self._repository._capture_root()) is not work._before  # noqa: SLF001 -- Actual original observation point; never rebase its proof.
+                and (
+                    type(current) is not _Root
+                    or type(work._before) is not _Root  # noqa: SLF001 -- Same original registered READ capture.
+                    or type(current.head) is not str
+                    or type(work._before.head) is not str  # noqa: SLF001
+                    or current.head != work._before.head  # noqa: SLF001
+                    or current.books is not work._before.books  # noqa: SLF001
+                    or current.receipts is not work._before.receipts  # noqa: SLF001
+                    or current.contexts is not work._before.contexts  # noqa: SLF001
+                    or current.records is not work._before.records  # noqa: SLF001
+                )
+            )
             or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or proof.root is not work._before  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or proof.record is not record
@@ -2603,6 +2617,9 @@ class NativePaperConfigurationOwner:
             or proof.deadline_ns != deadline
         ):
             raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
+        if current is not work._before:  # noqa: SLF001 -- Committed DATA is not a current configuration/ENTRY observation.
+            self._observations.pop(task, None)
+            return
         self._observations[task] = proof
 
     def begin_native_read(self) -> None:

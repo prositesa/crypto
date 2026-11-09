@@ -1445,8 +1445,23 @@ class NativePaperWork:
             or owner._store._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
             or owner._clock_controller is not self._controller  # noqa: SLF001 -- Exact original native owner/work custody.
             or self._controller._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
-            or owner._capture_root()  # noqa: SLF001 -- Original issued work/Store receipt custody.
-            is not (self._before if self._accounted_root is None else self._accounted_root)
+            or (self._kind is NativePaperWorkKind.READ and self._accounted_root is not None)
+            or (
+                (current := owner._capture_root())  # noqa: SLF001 -- One original root lookup, after the original lifetime checks.
+                is not (self._before if self._accounted_root is None else self._accounted_root)
+                and (
+                    self._kind is not NativePaperWorkKind.READ
+                    or type(current) is not _Root
+                    or type(self._before) is not _Root
+                    or type(current.head) is not str
+                    or type(self._before.head) is not str
+                    or current.head != self._before.head
+                    or current.books is not self._before.books
+                    or current.receipts is not self._before.receipts
+                    or current.contexts is not self._before.contexts
+                    or current.records is not self._before.records
+                )
+            )
             or (caller and asyncio.current_task() is not self._task)
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")

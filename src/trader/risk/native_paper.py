@@ -1034,6 +1034,7 @@ _NATIVE_PAPER_BACKEND_SEAL: Final = object()
 _NATIVE_PAPER_PUBLISHER_SEAL: Final = object()
 _NATIVE_PAPER_WORK_SEAL: Final = object()
 _NATIVE_PAPER_COMMIT_SEAL: Final = object()
+_NATIVE_PAPER_JOURNAL_COMMIT_SEAL: Final = object()
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1110,6 +1111,74 @@ def _issue_native_paper_commit(
     )
 
 
+@dataclass(frozen=True, slots=True, init=False)
+class NativePaperJournalPhysicalCommit:
+    """Distinct JOURNAL FULL evidence; TX2 does not fabricate a financial STEP.
+
+    Construction is not issuance. The concrete Store's original committed-work
+    registry must independently authenticate this exact receipt before any RAM
+    machine installation or caller success, including after observer loss.
+    """
+
+    work: NativePaperWork
+    capture: _WorkCapture
+    calculation: PaperJournalCalculation
+    writer: object
+    publication_id: str
+    digest: str
+    machine: NativePaperMachineSnapshot
+    _seal: object
+
+    def __init__(
+        self,
+        work: NativePaperWork,
+        capture: _WorkCapture,
+        calculation: PaperJournalCalculation,
+        writer: object,
+        publication_id: str,
+        machine: NativePaperMachineSnapshot,
+        *,
+        seal: object,
+    ) -> None:
+        _journal_receipt_originals()
+        _journal_data_originals()
+        if (
+            seal is not _NATIVE_PAPER_JOURNAL_COMMIT_SEAL
+            or type(work) is not NativePaperWork
+            or type(capture) is not _WorkCapture
+            or type(calculation) is not PaperJournalCalculation
+            or type(machine) is not NativePaperMachineSnapshot
+        ):
+            raise InvalidCommit("native PAPER exact JOURNAL physical receipt required")
+        work._issued()  # noqa: SLF001 -- Original owner-issued work registry before captured fields.
+        digest = capture.risk_digest if calculation.step is None else body_digest(calculation.step)
+        if (
+            capture.seal is not _NATIVE_PAPER_WORK_SEAL
+            or capture.registry.get(work) is not capture
+            or work._capture is not capture  # noqa: SLF001
+            or calculation.before is not capture.before
+            or not calculation.applied
+            or (calculation.after is None) != (calculation.step is None)
+            or writer is not capture.backend._writer  # noqa: SLF001
+            or not _digest_text(publication_id)
+            or machine.publication_id != publication_id
+            or machine.risk_digest != digest
+            or work._physical_commit is not None  # noqa: SLF001
+        ):
+            raise InvalidCommit("native PAPER JOURNAL physical joins changed")
+        for name, value in (
+            ("work", work),
+            ("capture", capture),
+            ("calculation", calculation),
+            ("writer", writer),
+            ("publication_id", publication_id),
+            ("digest", digest),
+            ("machine", machine),
+            ("_seal", seal),
+        ):
+            object.__setattr__(self, name, value)
+
+
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
 class NativePaperBackend:
     """Closed original-paper.db binding; issued by the actual PaperRepository only."""
@@ -1123,14 +1192,19 @@ class NativePaperBackend:
     _committed: Callable[
         [
             NativePaperWork | NativePaperConfigurationWork,
-            NativePaperPhysicalCommit | NativePaperConfigurationCommit,
+            NativePaperPhysicalCommit
+            | NativePaperJournalPhysicalCommit
+            | NativePaperConfigurationCommit,
         ],
         None,
     ]
     _retire: Callable[
         [
             NativePaperWork | NativePaperConfigurationWork,
-            NativePaperPhysicalCommit | NativePaperConfigurationCommit | None,
+            NativePaperPhysicalCommit
+            | NativePaperJournalPhysicalCommit
+            | NativePaperConfigurationCommit
+            | None,
         ],
         None,
     ]
@@ -1241,7 +1315,9 @@ class NativePaperBackend:
     def verify_physical(
         self,
         work: NativePaperWork | NativePaperConfigurationWork,
-        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit,
+        receipt: NativePaperPhysicalCommit
+        | NativePaperJournalPhysicalCommit
+        | NativePaperConfigurationCommit,
     ) -> None:
         # Financial accounting authenticates the original post-FULL registry,
         # not current observation permission or an arbitrary publisher result.
@@ -1455,6 +1531,7 @@ class _ExpiryCut:
 class _WorkCapture:
     owner: NativePaperRiskRepository
     registry: dict[NativePaperWork, _WorkCapture]
+    risk_digest: str
     before: _Root
     task: asyncio.Task[object]
     backend: NativePaperBackend
@@ -1579,13 +1656,16 @@ class NativePaperWork:
         self._cut: object | None = None
         self._consumed = False
         self._deadline_ns: int | None = None
-        self._physical_commit: NativePaperPhysicalCommit | None = None
+        self._physical_commit: (
+            NativePaperPhysicalCommit | NativePaperJournalPhysicalCommit | None
+        ) = None
         self._accounted_root: _Root | None = None
         self._seal = seal
         self._expected = expected
         self._capture = _WorkCapture(
             owner=owner,
             registry=owner._works,  # noqa: SLF001 -- Same actual captured native owner.
+            risk_digest=owner._digest,  # noqa: SLF001 -- Immutable original predecessor, including unchanged-risk JOURNAL.
             before=before,
             task=task,
             backend=self._backend,
@@ -1971,13 +2051,77 @@ class NativePaperRiskRepository:
             self._machine_snapshot = machine
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
-    def _retire_accounted_work(self) -> None:
+    def _account_journal_physical(
+        self, work: NativePaperWork, receipt: NativePaperJournalPhysicalCommit
+    ) -> None:
+        """Install an actual committed machine independently of observer lifetime."""
+        _journal_receipt_originals()
+        if (
+            type(work) is not NativePaperWork
+            or type(receipt) is not NativePaperJournalPhysicalCommit
+        ):
+            raise InvalidCommit("native PAPER exact JOURNAL accounting receipt required")
+        work._issued()  # noqa: SLF001 -- Original work registry before receipt fields.
+        capture = work._capture  # noqa: SLF001
+        if (
+            receipt._seal is not _NATIVE_PAPER_JOURNAL_COMMIT_SEAL  # noqa: SLF001
+            or receipt.work is not work
+            or receipt.capture is not capture
+            or capture.owner is not self
+            or receipt.calculation.before is not capture.before
+            or receipt.writer is not capture.backend._writer  # noqa: SLF001
+            or work._physical_commit is not receipt  # noqa: SLF001
+            or work._accounted_root is not None  # noqa: SLF001
+        ):
+            raise InvalidCommit("native PAPER JOURNAL accounting joins changed")
+        capture.backend.verify_physical(work, receipt)
+        machine = _read_machine_checkpoint(work, receipt.digest)
+        if machine is not receipt.machine:
+            raise InvalidCommit("native PAPER JOURNAL physical machine changed")
+        before = capture.before
+        after = before if receipt.calculation.after is None else receipt.calculation.after
+        with self._publication:
+            latest = self._root
+            if (
+                latest.head != before.head
+                or latest.books is not before.books
+                or latest.receipts is not before.receipts
+                or latest.contexts is not before.contexts
+                or latest.records is not before.records
+            ):
+                raise InvalidCommit("native PAPER JOURNAL physical predecessor changed")
+            installed = _Root(
+                after.head,
+                after.books,
+                after.receipts,
+                after.contexts,
+                after.records,
+                latest.clock,
+                latest.market,
+            )
+            self._root, self._digest = installed, receipt.digest
+            self._machine_snapshot = machine
+            work._accounted_root = installed  # noqa: SLF001 -- Actual registered FULL, not observer success.
+
+    def _retire_journal_physical(
+        self, work: NativePaperWork, receipt: NativePaperJournalPhysicalCommit
+    ) -> None:
+        _journal_receipt_originals()
+        if work._accounted_root is None:  # noqa: SLF001 -- Actual committed JOURNAL accounting precedes retirement.
+            self._account_journal_physical(work, receipt)
+        receipt.capture.backend.verify_physical(work, receipt)
+        receipt.capture.backend._retire(work, receipt)  # noqa: SLF001 -- Only after actual worker reap and original registered FULL accounting.
+        del self._works[work]
+
+    def _retire_accounted_work(self) -> None:  # noqa: C901 -- One distinct JOURNAL receipt branch; original financial retirement retained verbatim.
         """Only the service calls this after its real retained worker reaped."""
         for work in tuple(self._works):
             receipt = work._physical_commit  # noqa: SLF001 -- Original issued work/Store receipt custody.
-            if receipt is not None:
+            if type(receipt) is NativePaperJournalPhysicalCommit:
+                self._retire_journal_physical(work, receipt)
+            elif receipt is not None:
                 if work._accounted_root is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
-                    self._account_physical(work, receipt)
+                    self._account_physical(work, cast("NativePaperPhysicalCommit", receipt))
                 if (
                     receipt.work is not work
                     or receipt._seal is not _NATIVE_PAPER_COMMIT_SEAL  # noqa: SLF001 -- Original issued work/Store receipt custody.
@@ -2520,3 +2664,32 @@ if tuple(row[0] for row in _NATIVE_PAPER_READ_ORIGINALS) != (
     "_capture_root",
 ):
     raise InvalidCommit("native PAPER original READ definitions required")
+
+
+_JOURNAL_RECEIPT_CLASS = NativePaperJournalPhysicalCommit
+_JOURNAL_RECEIPT_LAYOUT = tuple(vars(NativePaperJournalPhysicalCommit).items())
+_JOURNAL_RECEIPT_INIT = NativePaperJournalPhysicalCommit.__init__
+_JOURNAL_RECEIPT_INIT_CODE = _JOURNAL_RECEIPT_INIT.__code__
+_JOURNAL_RECEIPT_INIT_GLOBALS = _JOURNAL_RECEIPT_INIT.__globals__
+
+
+def _journal_receipt_originals() -> None:
+    if (
+        NativePaperJournalPhysicalCommit is not _JOURNAL_RECEIPT_CLASS
+        or vars(_JOURNAL_RECEIPT_CLASS).get("__init__") is not _JOURNAL_RECEIPT_INIT
+        or _JOURNAL_RECEIPT_INIT.__code__ is not _JOURNAL_RECEIPT_INIT_CODE
+        or _JOURNAL_RECEIPT_INIT.__globals__ is not _JOURNAL_RECEIPT_INIT_GLOBALS
+    ):
+        raise InvalidCommit("native PAPER original JOURNAL receipt definition required")
+    actual = vars(_JOURNAL_RECEIPT_CLASS)
+    expected = dict(_JOURNAL_RECEIPT_LAYOUT)
+    if any(actual.get(name) is not value for name, value in expected.items()) or any(
+        name not in expected
+        and not (
+            name == "__slotnames__"
+            and type(value) is list
+            and tuple(value) == tuple(_JOURNAL_RECEIPT_CLASS.__slots__)
+        )
+        for name, value in actual.items()
+    ):
+        raise InvalidCommit("native PAPER JOURNAL receipt layout changed")

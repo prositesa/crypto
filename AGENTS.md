@@ -51,6 +51,11 @@ merge and message. Where a tool enforces a rule, the tool's refusal wins over an
 8. REUSE, DO NOT REPEAT. No passed check is replayed without a changed input; one final train; no agent for a
    trivial step; no question whose answer is already recorded or delegated (FINAL TRAIN, lesson 66, Lean agent use).
 
+ONE TOOLCHAIN (user 2026-11-09, readme-answers ONE-TOOLCHAIN-20261109): Claude and Codex use ONE shared, tracked
+tool for the pre-gate, receipt runs with their guards, frozen worktrees and the inbox watcher; until it is on main
+both use _wf/claude-85437152/{pregate.py,run_with_receipt.py}. A receipt-wrapper refusal (NOT_DETACHED, DIRTY,
+SCOPE, PREGATE) is never bypassed; a narrow measurement uses --diagnostic and its receipt never qualifies a piece.
+
 META RULE: a mistake class seen twice gets an AUTOMATED GUARD in the tools (pre-gate, receipt wrapper, linux_gate,
 sync), not another text lesson; text stays only for what cannot be checked mechanically. Every new mistake gets its
 ledger entry in the same commit as its fix.

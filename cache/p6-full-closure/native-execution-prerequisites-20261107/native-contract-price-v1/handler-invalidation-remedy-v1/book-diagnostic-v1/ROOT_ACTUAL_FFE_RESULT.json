@@ -1,0 +1,569 @@
+{
+  "grade": "ACTUAL_NATIVE_RED_CALL_TEARDOWN_CLEAN_SOURCE",
+  "source": "ffea89f3ea7c8d4def8e12d05098702f16235edf",
+  "book_metadata": {
+    "actual_rest_depth_requests": 0,
+    "books": [
+      {
+        "buffered": 115,
+        "building": true,
+        "last_anomaly": null,
+        "last_update_id": null,
+        "state": "BUFFERING"
+      }
+    ],
+    "counters": {
+      "attach_refused": 0,
+      "builds_completed": 0,
+      "builds_failed": 0,
+      "builds_started": 1,
+      "depth_events": 115,
+      "depth_frames_lost": 0,
+      "depth_unwatched": 0,
+      "depth_venue_mismatches": 0,
+      "events_applied": 0,
+      "links_lost": 0,
+      "snapshots_failed": 3,
+      "snapshots_loaded": 0,
+      "snapshots_requested": 4,
+      "snapshots_stale": 0
+    },
+    "grade": "COUNTER_METADATA_ONLY",
+    "snapshot_faults": {
+      "TIMEOUT": 3
+    },
+    "snapshot_faults_truncated": false
+  },
+  "transport_metadata": {
+    "alive_open_loop_excluded": 0,
+    "allocation_sites": [
+      {
+        "count": 66,
+        "frames": [
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "__init__",
+            "line": 956
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "_make_socket_transport",
+            "line": 72
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "_create_connection_transport",
+            "line": 1230
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "create_connection",
+            "line": 1199
+          },
+          {
+            "filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_backends/_asyncio.py",
+            "function": "connect_tcp",
+            "line": 2848
+          },
+          {
+            "filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_core/_sockets.py",
+            "function": "try_connect",
+            "line": 199
+          },
+          {
+            "filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_core/_tasks.py",
+            "function": "_run_coro",
+            "line": 327
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/events.py",
+            "function": "_run",
+            "line": 94
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "_run_once",
+            "line": 2062
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_forever",
+            "line": 678
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_until_complete",
+            "line": 707
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/runners.py",
+            "function": "run",
+            "line": 128
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "frames": [
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "__init__",
+            "line": 956
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "_make_socket_transport",
+            "line": 72
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "_create_connection_transport",
+            "line": 1230
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "create_connection",
+            "line": 1199
+          },
+          {
+            "filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/websockets/asyncio/client.py",
+            "function": "open_tcp_connection",
+            "line": 445
+          },
+          {
+            "filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/websockets/asyncio/client.py",
+            "function": "connect",
+            "line": 524
+          },
+          {
+            "filename": "/data/test-runs/ROOT-PRICE-DIAG-FFE-ARM-20261109T122541Z/A/work/src/trader/adapters/base/transport/ws_transport.py",
+            "function": "_open",
+            "line": 640
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/events.py",
+            "function": "_run",
+            "line": 94
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "_run_once",
+            "line": 2062
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_forever",
+            "line": 678
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_until_complete",
+            "line": 707
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/runners.py",
+            "function": "run",
+            "line": 128
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "frames": [
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "__init__",
+            "line": 956
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "_make_socket_transport",
+            "line": 72
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+            "function": "_accept_connection2",
+            "line": 234
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/events.py",
+            "function": "_run",
+            "line": 94
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "_run_once",
+            "line": 2062
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_forever",
+            "line": 678
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+            "function": "run_until_complete",
+            "line": 707
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/runners.py",
+            "function": "run",
+            "line": 128
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/asyncio/runners.py",
+            "function": "run",
+            "line": 205
+          },
+          {
+            "filename": "/data/test-runs/ROOT-PRICE-DIAG-FFE-ARM-20261109T122541Z/A/work/tests/unit/ctl/test_market_loopback_hub.py",
+            "function": "_run",
+            "line": 282
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/threading.py",
+            "function": "run",
+            "line": 1024
+          },
+          {
+            "filename": "/usr/local/lib/python3.14/threading.py",
+            "function": "_bootstrap_inner",
+            "line": 1082
+          }
+        ]
+      }
+    ],
+    "allocation_sites_are_not_unclosed_object_identity": true,
+    "allocation_sites_limit": 8,
+    "contexts": 74,
+    "deallocator_events": 66,
+    "grade": "UNKNOWN",
+    "incomplete": true,
+    "overflow": true,
+    "tools_restored": true,
+    "unclosed_rows": [
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "original_transport_protocol": {
+          "class": "StreamProtocol",
+          "module": "anyio._backends._asyncio"
+        },
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      }
+    ]
+  },
+  "raw_sha256": "fe5f596bf4321740a79a0cec5f8618af791082e7a099c582251fbb204c05b36f",
+  "measured": "115native depth events buffered, zero HTTP depth requests reached fakehost; 4snapshotrequests/3TIMEOUT, no loaded snapshot. Actual unclosed transport protocol AnyIO StreamProtocol. Precise transport phase/cancellation cause still unproven; no WS leak attribution."
+}

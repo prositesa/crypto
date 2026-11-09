@@ -1,0 +1,26 @@
+{
+  "scope": "READONLY_SOURCE_ONLY_NO_EDITS_NO_NATIVE",
+  "source_sha256": "b908ae882d408dec17ef54f6b82ac8215fb59535eaa5b91f3b8f45ba28082f1e",
+  "head": "a9612af3e",
+  "constructor": "load_native_flat_financial_source -> original source prepare_runtime -> Runtime.start retained original bootstrap",
+  "blocking_node": {
+    "file": "src\\trader\\sys\\service\\paper_financial_source.py",
+    "name": "_pristine_history",
+    "line": 2583,
+    "end": 2646,
+    "requirements": [
+      "saved.revision == 1",
+      "operation == GENESIS",
+      "operation_id == GENESIS",
+      "expected_revision == 0",
+      "no contexts/orders/fills/events/wirecounter",
+      "native_allocation.selected_leverage is None",
+      "no existing obligations/intents/reservations/settlements"
+    ],
+    "error": "PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE"
+  },
+  "bootstrap_calls_pristine_before_construct": 1553,
+  "runtime_retains_bootstrap_before_initialize_native_risk": true,
+  "test_helper_assertion_not_only_blocker": true,
+  "disposition": "No test-only expected Saved cofactor can admit latest LEVERAGE; actual postGENESIS restore producer required. Do not weaken pristine guard or reset/newgenesis. Root owns composition."
+}

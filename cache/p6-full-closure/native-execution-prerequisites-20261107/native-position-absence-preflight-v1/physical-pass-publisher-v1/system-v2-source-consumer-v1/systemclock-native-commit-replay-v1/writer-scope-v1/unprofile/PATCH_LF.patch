@@ -1,0 +1,16 @@
+--- a/tests/unit/service/test_native_system_history_real_clock.py
++++ b/tests/unit/service/test_native_system_history_real_clock.py
+@@ -431,10 +431,9 @@
+                                     )
+                                 )
+ 
+-                        with profile_first_evaluation():
+-                            first_evaluation = await intake.evaluate(
+-                                intent, OccupiedInstruments({})
+-                            )
++                        first_evaluation = await intake.evaluate(
++                            intent, OccupiedInstruments({})
++                        )
+                         assert first_evaluation.answer is not None
+                         assert first_evaluation.answer.approval is not None
+                         retained_selection = intake.latest(intent)

@@ -1,0 +1,47 @@
+{
+  "base": "1307416f8667c83b1be12df0dc748cb9abf027b6",
+  "grade": "SOURCE_CLOCK_CENSUS_ONLY",
+  "actual_native_result": "RED1+3PASS/CLEAN",
+  "raw_sha256": "280cc98a6b153ad309b5a6ab08e6cfb55364e57c1a19af85c5e61f1ceb5880bd",
+  "nodes": [
+    {
+      "path": "tests/unit/service/test_native_system_history_real_clock.py",
+      "sha256": "1d61e300da5d5b45633451c5a687746ae3c7bd4717bd2a30a1ca87c42e18c384",
+      "calls": [
+        480,
+        498,
+        525,
+        722,
+        1197,
+        1202,
+        1272,
+        1277
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01",
+      "calls": [
+        912,
+        993,
+        1012,
+        1044,
+        1155
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "sha256": "eabcb3673269160104a5d483d0ca592a634f63598a5809b896ea28a2ea8f1ba9",
+      "calls": [
+        160,
+        163
+      ]
+    }
+  ],
+  "clock_lineage": {
+    "n1": "SystemClock created once113 -> native_machine_risk fixture_clock -> original.runtime.clock142 sameidentity144; original reopened Clock941/942",
+    "volume": "_real_clock_risk creates SystemClock88 ->ExecutionStoreRuntime89 ->risk.runtime.clock130",
+    "b2_diagnostic": "history.clock annotation ManualClock132; _historical_system_receiver449 seeds original ManualClock and reopens same clock; no real observer clock found; Root disposition pending"
+  },
+  "no_product_edit": true
+}

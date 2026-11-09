@@ -1,0 +1,68 @@
+{
+  "grade": "EXACT_WORKER_METADATA_DELTA_PROPOSAL_NOT_IMPLEMENTED_NOT_NATIVE",
+  "source": "e1ab5eacc27d9c675dcf4860b953e3be76599515",
+  "cause_receipt_sha256": "df7f878866118766d8d2ea6e1a448f6e1766d9dddf0bf3dc32e6b027521068c8",
+  "cause": [
+    "NativePaperBackend.publish runs in actual RetainedJob single worker; Store nested publish runs in actual Paper Writer worker",
+    "System caller=False currently reaches Plans._PLAN_OWNED/_check_owners asyncio.get_running_loop",
+    "System OUTCOME checker currently reaches Source._setting_read_current asyncio.current_task"
+  ],
+  "nodes": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "nodes": [
+        "_WorkCapture SYSTEM-only execution capture",
+        "new bind/check actual SYSTEM execution and private ContextVar(actualNativeWork), no new generic role registry",
+        "_check_native_paper_system callerFalse verifies actual issued Work context before actor metadata"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "nodes": [
+        "_observe SYSTEM-only existing Job start gate",
+        "new _run_system reuses existing _run and restores context in finally"
+      ],
+      "mechanism": "Existing max_workers=1 pool only. Caller captures actual Job/pool/Future/oneThread +original actual PaperWriter executor thread into registered immutable Work capture after Job.start and before gate releases; no await/renewal. Worker context only sets inside original callback. Check currentThread object matches captured real retained/Writer thread and same actual pending job/capture. No retained_job.py edits/new pool/loop."
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "nodes": [
+        "_system_request caller captures ONE original Plan/source guard from actual closed completions into existing capture registry",
+        "_system_capture_current full caller loop validation retained; worker uses genuine Work execution +metadata guard",
+        "_system_outcome_json calls metadata-safe original Source proof checker"
+      ],
+      "mechanism": "Existing capture provenance remains authority; add one immutable per-capture guard (not generic register/boolean/value cache), original actual Plan constructor-owner registry/owner, original parent/H5/config/runtime/source/root/Clock/Task/deadline refs. Worker checks metadata through fixed defining operations, never caller-loop API. After FULL retain original physical truth and independent retirement."
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "nodes": [
+        "NEW metadata-only original setting-parent guard captured from real Plan owner on caller, existing issued Plan metadata and fixed defining role"
+      ],
+      "constraints": "No changing old _check_owners loop check. Validate same original completed owner/registry/Runtime/source/settings/active generation/parent immutable identity+body and current stamp; no re-evaluation/rebase/cache."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "nodes": [
+        "NEW setting_outcome_metadata proof check",
+        "setting_outcome_details caller retains _setting_read_current then delegates metadata serialization"
+      ],
+      "constraints": "Actual private issued proof/result/readback/audit/FULL identity+body, actual captured Task's original read-context registration, original Source constructor/Runtime/Core/Clock/generation metadata. No current_task/get_running_loop on worker. No new physical truth from matching JSON."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "owner": "UID conditional exact cofactor",
+      "nodes": [
+        "_publish_native_system ONLY original callback context propagation"
+      ],
+      "mechanism": "Capture stdlib copy_context in actual retained SYSTEM publish call; original owner.call invokes same original nested publish via thatContext.run(publish,writer). Original SQL/FULL/order/body unchanged. Source actual Writer ownership check still precedes effect; foreign Thread/Task with missing/copied/revoked work context refuses."
+    }
+  ],
+  "controls": [
+    "genuine native caller\u2192retainedworker\u2192PaperWriter positive",
+    "foreign Task and foreign thread even supplied same capture rejected",
+    "unissued/copied/revoked capability before any donated getter/callback +original restoration",
+    "actual pending Work/no deadline/Root/config/currentness weakening",
+    "original normal/fault/cancel/physical return and one captured horizon"
+  ],
+  "open": "Root exact bounded release/UID Store ownership coordination; all native controls UNRUN; no READY/finaltrain"
+}

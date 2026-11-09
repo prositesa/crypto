@@ -1,0 +1,53 @@
+{
+  "grade": "ACTUAL_UNPROFILED_NATIVE_N1_RED_CLEAN",
+  "head": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+  "diagnostic": {
+    "status": "REFUSED",
+    "code": "NTC.STALE_MARKET_DATA",
+    "order_state": null,
+    "intake_refusal": null,
+    "decision": "APPROVED",
+    "approval_present": true,
+    "reason_codes": [],
+    "reason_overflow": false,
+    "submit_elapsed_ns": 358403891,
+    "submit_before_mono_ns": 1448562304203803,
+    "submit_after_mono_ns": 1448562662608440,
+    "submit_deadline_ns": 1448592304203803,
+    "remaining_ns": 29641595363,
+    "actual_utc_ns": 1794228102117956494,
+    "intent_created_utc_ns": 1794228099805302699,
+    "new_observed_utc_ns": 1794228099831515169,
+    "new_top_received_mono_ns": 1448560377202668,
+    "new_mark_received_mono_ns": 1448560381736090,
+    "declared_inputs_utc_ns": 1794228099864958388,
+    "original_approval_valid_until_utc_ns": 1794228104864958388,
+    "corrected_before_ns": 1794228101758523364,
+    "corrected_after_ns": 1794228102116910962,
+    "phase_returns": [
+      [
+        "PRECONDITIONS",
+        311482819,
+        "RETURNED",
+        null
+      ],
+      [
+        "PLAN_INPUTS",
+        358455930,
+        "NONE",
+        null
+      ],
+      [
+        "STORED",
+        358473330,
+        "RISK_CODE",
+        "NTC.STALE_MARKET_DATA"
+      ]
+    ],
+    "phase_overflow": false
+  },
+  "top_age_before_ns": 1927001135,
+  "top_age_after_ns": 2285405772,
+  "raw_sha256": "b5f3b3ffa7892fa1b86fb6f2bb8cba760617b34528694331c5fb617624b774c2",
+  "limits": "top2s predicate exceeded byafterREAD; othercontributingpredicate/CPUcause notinferred. 13 mechanisms remainboundedGREEN. No clock/deadline/data refresh waiver."
+}

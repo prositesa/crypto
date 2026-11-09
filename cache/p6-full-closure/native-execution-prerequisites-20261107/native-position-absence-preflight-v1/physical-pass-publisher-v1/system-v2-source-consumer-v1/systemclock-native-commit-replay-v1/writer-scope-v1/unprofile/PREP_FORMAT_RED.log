@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_system_history_real_clock.py:434:66
+    |
+433 |
+    -                         first_evaluation = await intake.evaluate(
+    -                             intent, OccupiedInstruments({})
+    -                         )
+434 +                         first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
+435 |                         assert first_evaluation.answer is not None
+    |
+
+1 file would be reformatted

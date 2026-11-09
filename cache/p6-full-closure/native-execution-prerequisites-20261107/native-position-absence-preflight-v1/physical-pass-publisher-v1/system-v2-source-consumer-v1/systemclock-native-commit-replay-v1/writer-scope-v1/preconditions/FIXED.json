@@ -1,0 +1,53 @@
+{
+  "grade": "READONLY_FIXED_ORIGINAL_SYNC_CODE_PROFILE_PROPOSAL",
+  "head": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+  "actual": "ROOT-N1-UNPROFILED-8D7-ARM CLEAN RED; Source/B3subject stillunreached, no performance success",
+  "raw_absolute": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-UNPROFILED-8D7-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "b5f3b3ffa7892fa1b86fb6f2bb8cba760617b34528694331c5fb617624b774c2",
+  "actual_fixed_numeric_summary": {
+    "preconditions_return_ns": 311482819,
+    "plan_inputs_none_ns": 358455930,
+    "submit_total_ns": 358403891,
+    "top_age_before_submit_ns": 1927001135,
+    "top_age_after_submit_ns": 2285405772,
+    "remaining_deadline_ns": 29641595363
+  },
+  "source_pins": {
+    "src/trader/execution/engine.py": "2c494bdf12a0be27f96ec3902edc4ee96835bec3c27bb978fb081ad408cb3381",
+    "src/trader/execution/intake.py": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/risk/durable_repository.py": "a19294ab3fdd7b982963942ca75cf2eaee98f0dc54a4544a7c2856456b4c2406",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/sys/service/runtime_inputs.py": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78"
+  },
+  "actual_preconditions_chain": [
+    "ExecEngine._preconditions889-908: occupancy and ownership, originalintake.latest, awaitsameintake.recheck(prior,occupancy)",
+    "IntentIntake.recheck133-147: SAMErecord async lock/latestansweridentity, original _decide145 -> same RiskEngine.recheck",
+    "RiskEngine.recheck1008-1063: schema-check originals; sync _prior1047; sync _successor1053; actualadmission lock + _recheck_admitted1063",
+    "_prior1529-1550: repository.lookup actual original request, chain comparison; DurableRiskRepository.lookup699-707 calls _receipt(receipt,state_copy=durable_state)",
+    "_receipt905-923: original _cash_copy922 ->OpeningCashRequirement808 ->original _derive252/scopeddecoder; no active commit scope here, but ONE call alone does NOT justify an extra scope/cache",
+    "_recheck_admitted1577-1603: repeat originalsuccessor check then awaitoriginal_redecide and original nochange/currentness vs any needed newdecide; currently no individual cost measured"
+  ],
+  "actual_plan_guard": "NativeMarketPlans.inputs560-690 after actualcapabilities/privatecaptures uses its original observed sample597: top age bound628-632 <=max_age_book_top_ms. Source actualcase top policy2s; value crossed during actualsubmit. Exact firstRETURN could still be an earlier guard: label+before/after alone does not prove which RETURN. No condition relaxed.",
+  "next_smallest_measurement": {
+    "target": "ONE defining ORIGINAL RiskEngine._prior.__code__ ONLY, src/trader/risk/engine.py1529-1550; no await/yield in wholemethod",
+    "ast_sha256": "9657d9c78d3f335a51fd622e68702fc7045db8b89c3314e310fea6b7b3d771dd",
+    "reason": "actualpreconditions311ms calls prior->repository.lookup->_receipt/cashconstructor->_derive/fullreplay; individualcostUNMEASURED. Onecall alone DOESNOTjustify any newreplaycache. Async_redecide/collect outsidewindow remainunknown.",
+    "test_node": "_seed_system_clock_primary_history.seed; diagnostic context installed around SAME existingfirstsubmit, profiling startsONLY original_prior Code notwhole-submit/firstevaluation",
+    "start_stop": "standardcProfile enableONLY exactCode PY_START; disable exactCode PY_RETURN orGLOBALPY_UNWIND; identityfilterFIRST beforethread/state, sameactualthread/Task. Synchronouswindow only, no function/class wrapper/replacement/args/locals/frames.",
+    "flags": "Profile.enable(subcalls=False,builtins=False) explicitly onstart; disable atreturn/unwind+outerfinally",
+    "bounds": "<=1target actualinvocation, absent/duplicate/unclosed meansdiagnosticUNKNOWN; <=20existingcapped Code filename/function/line/count/inlinetime/totaltime rows only. Nestedtotalsnotadditive; SUBMIT_PRIOR_PROFILE_OVERHEAD_UNQUALIFIED",
+    "tool": "localSTART|RETURN only, GLOBALUNWIND codefirstfilter; global0/local0/callbacksNone/free Tool onfinally; originalexceptionpreserved. StandaloneCP3.14stdlib realworker/error/toolrestoration APIpreflight BEFOREnative.",
+    "unchanged": "firsteval remainsunprofiled/once; source/observations/approval/context/nativeRoot/clocks/business/actualsubmit/all170asserts/5s4s/top2s3s30s exact; no re-evaluation/recapture/refreshtimer/currentnessbypass",
+    "reuse": "same existingfixedCode20formatter, no broadnewprofiling/schemaframework",
+    "lease": "noSource/HF/test edit until currentRoot8d7H1 terminal/release; no nativebyrecon"
+  },
+  "not_selected": [
+    "No speculative lookup scope: its single original cash replay is not duplicate evidence yet",
+    "No span-await validation scope or sourceauthority snapshot reuse",
+    "No time budget/market-age/approval waiver or freshsynthetic cycle"
+  ],
+  "source_edits": false,
+  "prep_metadata_note": "Long proposed ignored artifact basename exceeded Windows path limit beforewrite; no source mutation, shortened names toBROAD.json/FIXED.json, not missing/empty evidence."
+}

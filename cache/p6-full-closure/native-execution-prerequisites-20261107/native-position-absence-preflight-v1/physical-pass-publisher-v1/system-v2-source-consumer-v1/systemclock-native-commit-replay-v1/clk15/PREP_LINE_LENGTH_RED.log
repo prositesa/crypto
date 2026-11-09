@@ -1,0 +1,12 @@
+line-too-long: Line too long (109 > 100)
+    --> tests\unit\service\test_native_system_query_receiver.py:1045:101
+     |
+1043 |                 )
+1044 |                 trace.append(
+1045 |                     (aliases[code], event, source_line, detail, diagnostic_clock.monotonic_ns() - started_ns)
+     |                                                                                                     ^^^^^^^^^
+1046 |                 )
+1047 |             else:
+     |
+
+Found 1 error.

@@ -1,0 +1,33 @@
+{
+  "base": "1307416f8667c83b1be12df0dc748cb9abf027b6",
+  "grade": "SOURCE_ONLY_TEST_DIAGNOSTIC_CORRECTION",
+  "whole_products_unchanged": true,
+  "proof": [
+    {
+      "path": "tests/unit/service/test_native_system_history_real_clock.py",
+      "before_sha256": "1d61e300da5d5b45633451c5a687746ae3c7bd4717bd2a30a1ca87c42e18c384",
+      "after_sha256": "0898c1c5338b91348d3c66560a0699b876abc5bbf93f5ebc73fcc24359094059",
+      "exact_whole_module_ast_after_only_released_15_call_operands_imports_and_separate_observer": true,
+      "all_ordered_asserts_exact": 170,
+      "actual_clock_origin": "original SystemClock"
+    },
+    {
+      "path": "tests/unit/service/test_native_system_query_receiver.py",
+      "before_sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01",
+      "after_sha256": "42ace1f856ac77e3e1df69b714089d30ff0ac799a90e3f728286db935c508edc",
+      "exact_whole_module_ast_after_only_released_15_call_operands_imports_and_separate_observer": true,
+      "all_ordered_asserts_exact": 389,
+      "actual_clock_origin": "ONE separate diagnostic SystemClock; original product ManualClock untouched"
+    },
+    {
+      "path": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "before_sha256": "eabcb3673269160104a5d483d0ca592a634f63598a5809b896ea28a2ea8f1ba9",
+      "after_sha256": "137bb265bdfd2e63a32744a9a9f6a53295ad2321a4dd96be413632afd2e96f0e",
+      "exact_whole_module_ast_after_only_released_15_call_operands_imports_and_separate_observer": true,
+      "all_ordered_asserts_exact": 34,
+      "actual_clock_origin": "original SystemClock"
+    }
+  ],
+  "statics": "Ruff/check+format/Mypy3 GREEN; line-length prep failure preserved",
+  "native": "UNRUN after correction; original RED1+3PASS preserved; no acceptance upgrade"
+}

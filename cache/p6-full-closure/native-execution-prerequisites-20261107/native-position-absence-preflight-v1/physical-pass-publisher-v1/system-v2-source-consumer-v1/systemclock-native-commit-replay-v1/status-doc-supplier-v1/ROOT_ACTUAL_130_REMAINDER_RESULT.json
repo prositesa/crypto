@@ -1,0 +1,63 @@
+{
+  "head": "1307416f8667c83b1be12df0dc748cb9abf027b6",
+  "grade": "ACTUAL_NATIVE_RED_1_PASS3_CLEAN_SOURCE",
+  "raw_sha256": "280cc98a6b153ad309b5a6ab08e6cfb55364e57c1a19af85c5e61f1ceb5880bd",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+        "kind": "failed",
+        "fingerprint": "7cd8253b22c80cb4df7bb7791bfabd6d2ebc7ebcc0994ad0a103eaa73bffbf88",
+        "lines": [
+          "E       AssertionError: assert ['tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] time.perf_counter_ns reads the host clock', 'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] time.perf_counter_ns reads the host clock', 'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] time.perf_counter_ns reads the host clock', 'tests/unit/service/tes",
+          "E",
+          "E         Left contains 15 more items, first extra item: 'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] time.perf_counter_ns reads the host clock'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_history_real_clock.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_query_receiver.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_query_receiver.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_query_receiver.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_query_receiver.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/service/test_native_system_query_receiver.py:N [CLK-1] '",
+          "E         +     'time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/store/test_native_system_trade_fill_close_history.py:N '",
+          "E         +     '[CLK-1] time.perf_counter_ns reads the host clock',",
+          "E         +     'tests/unit/store/test_native_system_trade_fill_close_history.py:N '",
+          "E         +     '[CLK-1] time.perf_counter_ns reads the host clock',",
+          "E         + ]"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "next": "Recon owns test-only15 host-clock diagnostic calls; unchanged architecture rule. H1-H5 still unrun; 904 prior+3 current passes retained."
+}

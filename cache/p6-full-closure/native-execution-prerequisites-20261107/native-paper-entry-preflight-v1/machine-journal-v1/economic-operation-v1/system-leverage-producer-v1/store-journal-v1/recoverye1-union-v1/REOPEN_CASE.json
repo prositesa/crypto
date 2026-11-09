@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_ONLY_ALL_NATIVE_UNRUN",
+  "source_sha256": "9dbbd3e9015dba611f96e7624d077eda9f25bb22d8f51d6888ba96ffe4d63565",
+  "expected_cases": 15,
+  "all_prior_functions_ast_exact_797": 22,
+  "first_positive": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "new_reopen": "test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+  "actual_lifecycle": [
+    "original realMANUAL P4 +original Engine TX1 before-TX2 Code interruption",
+    "all old native Runtime/Clock/wiring/actors exited then old Store.close outside asyncio",
+    "new original ExecutionStoreRuntime.open_writer/open_paper SAME paths, originalSystemClock+Settings, no reseeding",
+    "new original Source/Runtime/Clock graph via retainedSaved helper; no initialS9 reissue/activecase",
+    "new original RiskCollector operatingNone/Engine/plans/admission/actor; no P4 eval in recovery",
+    "actual original Engine.resume_system/O2/once/no money or Step/no venue send"
+  ],
+  "pending": "E11 corrected None-context +actualphysicaljob guard supplier before currentPG/native",
+  "prep_red": [
+    "import sort/local imports",
+    "mypy2 imported symbols not explicitly exported"
+  ],
+  "ruff": 0,
+  "format": 0,
+  "mypy": 0
+}

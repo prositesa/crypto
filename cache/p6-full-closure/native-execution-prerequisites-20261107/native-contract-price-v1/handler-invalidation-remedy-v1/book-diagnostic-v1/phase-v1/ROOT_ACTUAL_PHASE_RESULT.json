@@ -1,0 +1,56 @@
+{
+  "head": "29d8cd7a4437581a6bf3cde39e009038c113210f",
+  "grade": "ACTUAL_NATIVE_DIAGNOSTIC_RED_CLEAN_SOURCE",
+  "actual_book_transport_metadata": {
+    "actual_rest_depth_requests": 0,
+    "books": [
+      {
+        "buffered": 127,
+        "building": true,
+        "last_anomaly": null,
+        "last_update_id": null,
+        "state": "BUFFERING"
+      }
+    ],
+    "closed_transport_rules": [
+      "transport:connect:deadline_expired",
+      "transport:connect:deadline_expired",
+      "transport:connect:deadline_expired"
+    ],
+    "counters": {
+      "attach_refused": 0,
+      "builds_completed": 0,
+      "builds_failed": 0,
+      "builds_started": 1,
+      "depth_events": 127,
+      "depth_frames_lost": 0,
+      "depth_unwatched": 0,
+      "depth_venue_mismatches": 0,
+      "events_applied": 0,
+      "links_lost": 0,
+      "snapshots_failed": 4,
+      "snapshots_loaded": 0,
+      "snapshots_requested": 4,
+      "snapshots_stale": 0
+    },
+    "grade": "COUNTER_METADATA_ONLY",
+    "loop_lag": {
+      "p99_ms": 1266.753364,
+      "samples": 36
+    },
+    "request_deadlines_ms": {
+      "connect_ms": 2000,
+      "read_ms": 1000,
+      "total_ms": 6000,
+      "write_ms": 2000
+    },
+    "same_expected_futures_origin": true,
+    "snapshot_faults": {
+      "TIMEOUT": 4
+    },
+    "snapshot_faults_truncated": false
+  },
+  "raw_sha256": "d36ceacbb7f2a3c7c29205542d3c95ffca1a8b8795ae255429e75f8f4fcbe24c",
+  "proved": "original correct loopback origin; connect2000/read1000/total6000ms; connect deadline expires before fakehost sees anydepthrequest, p99looplag1266.75ms. AnyIO originalunclosedprotocol known.",
+  "limits": "exact TCP/cancellation/CPU cause unproven; no deadline or backend-selection waiver"
+}

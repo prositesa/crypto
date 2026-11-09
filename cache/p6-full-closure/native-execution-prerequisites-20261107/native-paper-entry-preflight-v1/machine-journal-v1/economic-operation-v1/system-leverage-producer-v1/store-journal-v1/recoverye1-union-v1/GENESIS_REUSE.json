@@ -1,0 +1,25 @@
+{
+  "scope": "READONLY_SOURCE_ONLY_NO_EDITS",
+  "hashes": {
+    "src/trader/sys/service/paper_financial_source.py": "b908ae882d408dec17ef54f6b82ac8215fb59535eaa5b91f3b8f45ba28082f1e",
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+    "tests/unit/service/test_native_paper_initial_state.py": "660bafe8a8ae8035c0cb469ad24cbbdebe4d6c79d50c2736aa752c53ef8b2efa"
+  },
+  "created_only_path": [
+    "TX1 updates original risk JOURNAL only; latest economic Saved remains original GENESIS/revision1",
+    "Source.bootstrap1536/history1552/_pristine_history1553 permits original GENESIS and does not require risk.machine empty",
+    "original PaperVenue._genesis258 obtains actual Source.latest, installs existing state ifneeded, returns existing _state before new engines/transition/commit",
+    "Runtime.start still original retained bootstrap then initialize_native_risk; no reset/newGENESIS requested"
+  ],
+  "helper_proposal": {
+    "file": "tests/unit/service/test_native_paper_initial_state.py",
+    "node": "actual_initial_case",
+    "signature": "actual_initial_case(initial_inputs, monkeypatch, *, expected_retained_saved: PaperSaved | None = None)",
+    "default": "all original default assertions exact",
+    "optin": "actual history.latest Saved must match exact original expected event_id/revision/sequence/audit_sequence and original encode_transition bytes including UTC; original operation GENESIS/revision1 still mandatory; do not compare old stored UTC to new bootstrap cut; count same actual GENESIS event/no new GENESIS, actual risk machine/currentcut persisted joins checked by caller",
+    "authority": "expected is DATA comparison only; actual sameWriter history/audit/mirrors remain authority",
+    "caller": "NEW whole system journal test only; no _active_case on reopened nonpristine risk Root and no restore_initial_risk reissue"
+  },
+  "reopen_graph": "close actual runtime/clock/wiring and original Store/Core; use actual original SystemClock/ExecutionStoreRuntime.open_writer/open_paper on SAME SQLite paths and original registered Settings rows; new original Source/Runtime/Clock/plans/admission/actor/Engine; no constructorseal shortcut",
+  "remaining": "Actual reconstructed graph nativeUNRUN. PostLEVERAGE product guard remains OPEN/separate. Optional helper still NOT RELEASED/NOT EDITED."
+}

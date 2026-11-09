@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-contract-price",
+ "label": "ROOT-PRICE-OTHER7-AD6-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PRICE-OTHER7-AD6-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_defining_private_clock_operations_refuse_changes_before_first_price_import",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph"
+ ],
+ "before": {
+  "utc": "2026-11-09T12:16:39Z",
+  "head": "ad6489d4eca8b4791796905440287eae01695362",
+  "tree": "d00311923aff0bb02475dea7d907e69840481067",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "7c5ea7d99695bcb42617257811d3ca2ea4fb01b6c437a4f20b2988ce473f0556"
+ },
+ "after": {
+  "utc": "2026-11-09T12:19:00Z",
+  "head": "ad6489d4eca8b4791796905440287eae01695362",
+  "tree": "d00311923aff0bb02475dea7d907e69840481067",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "7c5ea7d99695bcb42617257811d3ca2ea4fb01b6c437a4f20b2988ce473f0556"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-PRICE-OTHER7-AD6-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 7}; .cache/linux-gate/ROOT-PRICE-OTHER7-AD6-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

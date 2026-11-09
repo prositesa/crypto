@@ -1,0 +1,41 @@
+{
+  "grade": "SOURCE_ONLY_NATIVE_UNRUN",
+  "original_keytrace": "ROOT-KEYTRACE-36D-ARM bounded one key6FULL; native perf stillUNQUALIFIED",
+  "product": {
+    "path": "src/trader/risk/durable_state.py",
+    "before_sha256": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+    "after_sha256": "545f3897c138c4796881f7225973786775466c19f126809c7cb9effede3ec21c",
+    "whole_module_flatten_one_with_inverse_exact": true,
+    "no_import_move_split_await_math_SQL_change": true
+  },
+  "helper_and_all_other_original_callees_exact": {
+    "src/trader/risk/replay_scope.py": "7cccd7e2c4eea9b593280b189686c88a2b46891770413edea7174a59b520c321",
+    "src/trader/risk/durable_repository.py": "a19294ab3fdd7b982963942ca75cf2eaee98f0dc54a4544a7c2856456b4c2406",
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+    "src/trader/store/repos/risk_publication.py": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83"
+  },
+  "new_tests": {
+    "path": "tests\\unit\\risk\\test_native_commit_replay_scope.py",
+    "sha256": "1617ef99c5eb19764e4a48b30169ec88f3b341237a73661d39c4cbd018eae47a",
+    "whole_old_prefix_byte_exact": true,
+    "old_9_cases_all_bodies_and_asserts_exact": true,
+    "new_functions": [
+      "test_actual_writer_prepare_decodes_once_and_keeps_both_independent_caller_checks",
+      "test_actual_writer_second_prepare_uses_a_new_frame_and_changes_no_physical_rows",
+      "test_actual_writer_prepare_original_refusals_clear_the_frame_without_effects"
+    ],
+    "new_cases": 4,
+    "actual_subject": "original native_machine_risk, original RiskEngine evaluate, actual same Writer identity via owner.call; original physical history verified then original _row/_advance/decode_step, no native authorization from reconstructed validation DATA",
+    "positive_expected": "Caller1scopedFULL+2independentDirectFULL, actual Writer3scopedrequests/1FULL with own retired frame, source actual financial root/receipt/cash; not production timing acceptance",
+    "negative_original_sites": "FinancialHead.prepare parent mismatch; prepare_step audit head mismatch; noSQL/audit/event_outbox/total_changes orfinancialhead change; subsequent valid independent prepare revalidates",
+    "second_prepare": "same original verified physical parent+step retained as validationDATA; each actual Writer prepare gets a fresh separate retiredFrame; twoFulls not shared across calls"
+  },
+  "affected_old9": "All old9 perform a valid commit/retry through changed FinancialHead.prepare, even while their bodies remain exact; prior9PASS retained as historical inputs, rerun may be justified under new shared input. Existing owner-thread-only counts remain1scoped+2direct; third observe>=3 no exact Worker total assumed. Current authoritative evidence required.",
+  "schema_preflight": "event_outbox actual0001_core.sql seq integer primarykey; risk_publication actual0003 columns match original _row; guessed outbox table caught in source-only preflight before native and corrected",
+  "prep_failures": "first append anchor inserted new nodes before old trailing functions; original AST remainedexact; saved PREP_APPEND_ANCHOR.bin and rebuilt exact old prefix then appended. First inverse rejected extra blank lines before product edit; static new-observer complexity/line checks retained PREP_CHECK0_RED.log. No native or product cause inferred. Existing AST anchor lesson applies.",
+  "originalClockCorrections": "fc111 held byteexact all3 files; actualCLK PG exactGREEN160. No clocks/budgets/approval/market observations refreshed.",
+  "old_data_oracles": "all source controls9/19/904/3 statuses kept; H1H5 stillUNRUN and N1RED until actual subject",
+  "no_author_native": true
+}

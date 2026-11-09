@@ -1,0 +1,32 @@
+complex-structure: `_count_writer_prepare_decoders` is too complex (19 > 12)
+   --> tests\unit\risk\test_native_commit_replay_scope.py:228:5
+    |
+227 | @contextmanager
+228 | def _count_writer_prepare_decoders(writer_thread: int) -> Iterator[_WriterReplayCalls]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     """Observe only original functions on the actual caller and original Writer threads."""
+230 |     from trader.risk.durable_state import FinancialHead  # noqa: PLC0415
+    |
+
+too-many-statements: Too many statements (59 > 50)
+   --> tests\unit\risk\test_native_commit_replay_scope.py:228:5
+    |
+227 | @contextmanager
+228 | def _count_writer_prepare_decoders(writer_thread: int) -> Iterator[_WriterReplayCalls]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     """Observe only original functions on the actual caller and original Writer threads."""
+230 |     from trader.risk.durable_state import FinancialHead  # noqa: PLC0415
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\risk\test_native_commit_replay_scope.py:485:101
+    |
+483 |         # A later independent valid prepare still performs its original full validation.
+484 |         with _count_writer_prepare_decoders(writer_thread) as retry:
+485 |             owner.call(lambda _writer: parent.prepare(step), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    |                                                                                                     ^^^^
+486 |         assert retry.writer.requests == 3
+487 |         assert retry.writer.full_scoped == 1
+    |
+
+Found 3 errors.

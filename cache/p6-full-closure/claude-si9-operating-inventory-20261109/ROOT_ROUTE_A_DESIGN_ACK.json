@@ -1,0 +1,34 @@
+{
+  "grade": "SOURCE_IMPLEMENTATION_LEASE_AND_DESIGN_ACK_ONLY",
+  "design_sha256": "b6f2617a61ab0e489b5e314834fd92bd3b44542a16a970ef7f291187e5f722b7",
+  "answers": {
+    "Q1": "ACK exact closed case/format/step/qualification/layout names.",
+    "Q2": "ACK defaulted adv12=True variant; reject metadata+adv12 before effects; existing variants unchanged.",
+    "Q3": "ACK owned fresh adv12 prefix inside protected run; ONLY SB/SI/SI_OUT redirection; numericUIDs/kernel/PYTHON/state unchanged. Plain-directory component only, no production mount claim.",
+    "Q4": "ACK exact closed observations object+canonical equality; initial DAC PRESENT/ABSENT is measured, all other fields closed. FIX receipt pipe assumption: 16KiB is not guaranteed below actual pipe capacity. Prefer <=4096 canonical receipt and verify F_GETPIPE_SZ before child wait, or bounded concurrent drain under original timer. Never wait for child before draining more than actual capacity.",
+    "Q5": "Drop ONLY named DAC_OVERRIDE/READ_SEARCH across oracle+descendant exec; keep other capabilities. Do not expand into FOWNER/FSETID claim. Require all five capability sets and actual EACCES bite.",
+    "Q6": "ACK real --serve-sbox negative with explicit original /dev/null FD3, exact refusal/no key read/no literal path writes. Only actual trader-test unmounted behavior, routeB remains OPEN.",
+    "Q7": "ACK public fixed non-key placeholder and no-env counter-control; never use/copy real values; exact prior-to-mount refusal, placeholder absent report.",
+    "Q8": "Count first/restart/export as observed bounded routeA setup component IF all actual assertions pass; never full production C-WS-ADV12-1 acceptance.",
+    "Q9": "Retain possibly foreign-owned layout+uncertainty marker/INFRA on failure. No newly inferred parent chown/adoption/read/recovery. Normal exact-name cleanup only with recorded identities; report actual cleanup uncertainty.",
+    "Q10": "ACK source-pinned fixed FD7 observer through actual original _fork_exec seam/installed Python. Exact FD set/identity/O_RDONLY/UID/caps/NNP/path EACCES, no key bytes. Safely duplicate original fds before dup2 to avoid 3/4 alias clobber.",
+    "Q11": "ACK all deny rows incl1000, positive1011 and1210-by-path EACCES; retained parent dirfd only scopes leaf DAC proof, not production parent/mount authority.",
+    "Q12": "ACK exact live-UID preabsence set excluding runner1000; no process killing/adopting a prior run.",
+    "Q13": "No exact prior GREEN installed-role ARM wall-time receipt identified in Root current packet. Do not invent it or enlarge180s. Locate existing exact receipt if available; otherwise first governed native run measures duration under unchanged180s and records timeout as actual RED/INFRA, never waived.",
+    "Q14": "ACK Root init E2E ROUTE_B_ONLY with four measured blockers. Optional extra routeA init negative not needed for this slice; finish required listed controls first. RouteB exact image/mount/init kit remains required before fullphase.",
+    "Q15": "ACK native functions only new test file/no __main__; same existing scaffold AST+free-name checks; ROLE_REQUIRED_SOURCE gains new file; old role/metadata oracle pins/functions exact."
+  },
+  "linux_gate_nodes": [
+    "scripts/linux_gate.py RouterJob.__post_init__ (1899-1904): add 'sbox-installed-adv12' to the closed root_control set",
+    "scripts/linux_gate.py RouterJob.step (1906-1911): add the case to the set that yields 'root-control-' + case",
+    "scripts/linux_gate.py _InstalledRoleControl.run_installed_role (4787-4788): Protocol signature gains adv12: bool = False",
+    "scripts/linux_gate.py router_role_inner_main (5126-5201): add the case to the closed job set (5135-5140); dispatch at 5159-5163 calls module.run_installed_role(adv12=True); fence.retire(scope) at 5166-5167 keeps the default branch with the same prefix set",
+    "scripts/linux_gate.py root_role_findings (5317-5401): add the adv12 keyword and the exact literal expected adv12 report (format/case/oracle pin/assertions/observations/route fields; root_initial_dac_caps domain-checked)",
+    "scripts/linux_gate.py router_role_main (5421-5467): pass adv12=job.root_control == 'sbox-installed-adv12' to the findings and add the qualification INSTALLED_ARM_ADV12_COMPONENT_ONLY at 5451-5457",
+    "scripts/linux_gate.py router_main (5470-5473): add the case to the router_role_main set",
+    "scripts/linux_gate.py _parser router-pytest --root-control choices (5554-5558): add 'sbox-installed-adv12'",
+    "NOT changed, listed for the claim: _router_role_run 4873-4947 (default courier branch 4889 already serves the 7-artifact payload; timeout 180+margin at 4911), _role_prepare_courier 3575-3646, _ROOT_ROLE_START 3882-4160 (180 s timer at 4055), _RootRoleFence.retire 2366-2399, _root_role_capture_namespace 5062-5095, _router_root_control 5204-5230, root_control_findings 5233-5314, job_document/load_job 1971-2000",
+    "Matching gate tests (new nodes only): tests/unit/scaffold/test_linux_gate_router.py::test_adv12_router_job_has_only_closed_distinct_purpose_without_arguments, ::test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg, ::test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b (parametrized)"
+  ],
+  "limits": "No native run/source readiness/routeB/production key migration/RouterOS/LIVE authorization. Existing changed-source checks and exact frozen packet required."
+}

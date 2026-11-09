@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-reconciliation-runtime",
+ "label": "ROOT-WRITER13-255-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-WRITER13-255-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_commit_replay_scope.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T12:31:49Z",
+  "head": "2554c05a8f8b6792c00becc5345443ae2fa62927",
+  "tree": "c5b0c1a1b5f1d0219778af93daa4a5e56fa3f7a9",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "331a7ade2016e1a2b1e29a392fe22c9b53e54be51f2995275341e79b59e3cf0f"
+ },
+ "after": {
+  "utc": "2026-11-09T12:33:04Z",
+  "head": "2554c05a8f8b6792c00becc5345443ae2fa62927",
+  "tree": "c5b0c1a1b5f1d0219778af93daa4a5e56fa3f7a9",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "331a7ade2016e1a2b1e29a392fe22c9b53e54be51f2995275341e79b59e3cf0f"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-WRITER13-255-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 13}; .cache/linux-gate/ROOT-WRITER13-255-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

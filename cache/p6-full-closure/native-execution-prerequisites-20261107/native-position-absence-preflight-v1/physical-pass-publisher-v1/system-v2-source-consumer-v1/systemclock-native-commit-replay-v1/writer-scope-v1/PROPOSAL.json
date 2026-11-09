@@ -1,0 +1,207 @@
+{
+  "grade": "MEASURED_CAUSE_AND_SOURCE_PROPOSAL_ONLY_NO_PRODUCT_EDIT",
+  "source_head": "fc111c2fe864a2d19989f4c2efe9f9adf06bf233",
+  "actual_cause": {
+    "label": "ROOT-KEYTRACE-36D-ARM",
+    "result": "CLEAN RED original N1 Plan stale; timings/sole cause not inferred",
+    "raw_absolute": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-decode-key-trace\\.cache\\linux-gate\\ROOT-KEYTRACE-36D-ARM\\run-0001\\router-pytest-A.log",
+    "raw_sha256": "87b641beeaca28f10d48bae48013bbd644ee51862e361858006e796d2955e341",
+    "trace": {
+      "event_limit": 128,
+      "events": [
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        },
+        {
+          "active_frame": true,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        },
+        {
+          "active_frame": true,
+          "entry_key": null,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": true,
+          "entry_key": 0,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "SCOPED_REQUEST"
+        },
+        {
+          "active_frame": false,
+          "entry_key": null,
+          "key": 0,
+          "kind": "FULL_VALIDATION"
+        }
+      ],
+      "finished": true,
+      "grade": "BOUNDED_DIAGNOSTIC",
+      "key_count": 1,
+      "key_limit": 32,
+      "limits": "entry equality is not ownership or acceptance; overhead unqualified",
+      "windows": 1
+    },
+    "one_key_full_validation_count": 6,
+    "outside_scope_requests": 3
+  },
+  "all_7_actual_keytrace_product_inputs_byte_exact_current_source": {
+    "src/trader/risk/durable_state.py": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/risk/durable_repository.py": "a19294ab3fdd7b982963942ca75cf2eaee98f0dc54a4544a7c2856456b4c2406",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/replay_scope.py": "7cccd7e2c4eea9b593280b189686c88a2b46891770413edea7174a59b520c321",
+    "src/trader/store/repos/risk_publication.py": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97"
+  },
+  "three_outside_calls": [
+    {
+      "order": 1,
+      "path": "risk_publication._publish_pending522 -> current.head.prepare -> durable_state.prepare_step644 -> _checked_receipt -> memory_store._receipt/_cash_copy808 -> OpeningCashRequirement.__post_init__252 -> cash._derive167 -> scoped decoder",
+      "args": "same original receipt context FULL bytes/context hash/release/actual final record bytes"
+    },
+    {
+      "order": 2,
+      "path": "same prepare_step650 -> durable_state._receipt_anchor157 -> scoped decoder",
+      "args": "same original receipt binding and final.to_json().encode(ascii)"
+    },
+    {
+      "order": 3,
+      "path": "same prepare_step657 replace(hold.requirement) -> original OpeningCashRequirement.__post_init__252 -> cash._derive167 -> scoped decoder",
+      "args": "same original hold requirement immutable bytes/anchors"
+    }
+  ],
+  "independent_direct_fulls_unchanged": [
+    "RiskEngine._unit1436 -> reservations.reservation_spec_from_context179 before commit",
+    "memory_store._reserve_for1250 -> reservations.reservation_spec_from_context179 inside commit"
+  ],
+  "smallest_product_delta": {
+    "file": "src/trader/risk/durable_state.py",
+    "node": "FinancialHead.prepare",
+    "old_lines": [
+      740,
+      743
+    ],
+    "exact_change": "wrap entire existing two-statement synchronous body in with _snapshot_replay_scope():; existing import60 unchanged; flattening only new with restores entire original method/module AST",
+    "original_method_ast_sha256": "b5081f37ec671f10d551c0960ff580862a3d9402420eb571938775b3977aed74",
+    "scope_ends": "before risk_publication._write_step/any audit/ledger SQL install; no await exists",
+    "all_callers": "Store verified-head reconstruction326; ordinary publish522; genuine entry705; reconciliation814; lifecycle871, all existing same class method; no callback/new authority",
+    "not_selected": "global prepare_step wrapping would create redundant nested scope in encode_step883 already inside original repository.commit scope",
+    "expected_bounded_count": "original Writer three scoped FULLs -> one original FULL in one separate Writer native Thread/Context; caller scope full1 and independent direct full2 unchanged, expected total6->4 for same original decision only. Native perf/age outcome unproven."
+  },
+  "facility_unchanged": {
+    "path": "src/trader/risk/replay_scope.py",
+    "key": "entire original bytes+context hash+release+record bytes, one entry",
+    "guards": "exact original native Thread/Context token, deepcopy EVERY return including first, clear finally/fallback; no global/new cache/metadata memo/permission",
+    "existing_snapshot_decode": "durable_state.decode_state317 already uses same helper; unchanged"
+  },
+  "proposed_test_scope": {
+    "file": "tests/unit/risk/test_native_commit_replay_scope.py",
+    "append_only_new_controls": [
+      "actual native evaluate/Store Writer FULL; get actual Writer thread identity via original owner.call on same connection before count, bounded sys.monitoring ORIGINAL function counters per actual Caller/Writer; caller existing1+2 and Writer requests3/full1, frame retired/entryNone before Store write, actual financial/root/receipt/cash unchanged",
+      "actual same head two independent prepares decode separately, each own retired frame; no cross-call/thread/Context reuse",
+      "original changed parent/refused or corrupt step args propagate exact failure and frame clears, physical DB/head unchanged; no broad catches"
+    ],
+    "old9": "whole prefix/assertions exact. Their existing counter intentionally owner_thread-only and excluded outside-frame requests; old9 does not assert total all-thread6, preserve actual9PASS. No need rerun unchanged scope-helper gates absent affected input."
+  },
+  "required_checks": [
+    "whole product AST flatten inverse only new sync with; all other source byte-exact",
+    "new actual affected controls + current pregate/grant/architecture/H1H5 under Root queue",
+    "original unprofiled failed N1 only after authoritative review/current inputs, all5s/4s/top2s/3s/30s and business facts unchanged"
+  ],
+  "holds": [
+    "CLK15 currentPG/native freeze first",
+    "no source edit before Root lease/own claim",
+    "no multi-entry cache/spans-await/function move or split",
+    "no native timing/Root/phase/default readiness claim"
+  ]
+}

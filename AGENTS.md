@@ -401,6 +401,17 @@ they stay where Claude Code keeps them and on claude.ai.
   suite or nearly so (a train touching most packages), the focused leg would be a second full leg; the exclusive full
   gate then serves as that leg (same tests, both legs, receipt), and the pre-gate static part stays mandatory.
 - FINAL TRAIN (user 2026-11-09, readme-answers ONE-FINAL-TRAIN-20261109 and FINAL-TRAIN-DELTA-20261109): the remaining Phase 5/6 PRs merge through ONE final carrier train with ONE serial x86 whole gate, ONE router A/B run and ONE integrated review; until then each piece gets only its pre-gate and focused legs. A repaired RED final gate is requalified by a delta run instead of a second whole gate only when ALL hold: (1) the RED run is complete, its receipt PROVEN_CLEAN_AND_UNCHANGED, and every failure has a measured cause; (2) the repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files; (3) the repaired carrier differs from the RED head only by the repair commits; (4) the pre-gate is GREEN on the repaired head and its affected set is not the whole suite; (5) the delta run covers every failed test of the RED run, the pre-gate import-graph affected set of the repair, always tests/architecture, tests/hardening and tests/safebox/frozen, and the tools step on the whole tree, on both x86 legs and both router legs, each with a source receipt on the exact repaired head; (6) the integrated review covers the repair. If any condition fails, the whole gate runs again.
+- END-TO-END PATH FIRST, UNTIL PHASES 5 AND 6 CLOSE (user 2026-11-09, readme-answers E2E-PATH-FIRST-20261109): the
+  axis of execution is ONE complete small path proven natively on the router: start -> one PAPER order -> its result
+  durably stored -> restart -> correct recovery of that state. Every blocker found on this path is fixed and verified
+  before any work is counted complete; separate component passes never count as progress toward closure without it.
+  Every status report and HANDOFF summary names the furthest step of this path proven natively, with its evidence, and
+  the next blocker. Work that is not on the path waits unless the path's owner says it does not block.
+- TEST CAPACITY (user 2026-11-09, readme-answers WASTE-RULES-20261109): repeated whole gates are replaced by the ONE
+  final train and the strict delta rule (FINAL TRAIN above); native runs use the three throwaway test containers
+  trader-test, trader-test2 and trader-test3 through the closed target selector of scripts/linux_gate.py once its
+  probes are accepted. Each run names its target in HANDOFF; at most 2 simultaneous native jobs until the measured
+  parallel probe is accepted; trader-vps is never a target. Lessons 73-77 cover the process mistakes of 2026-11-09.
 - NO GUESSING, for every assistant and helper (user 2026-11-07, «ممنوع التخمين سواء لك او لكوديكس»): a change
   that claims to fix a failure states its MEASURED cause in the commit message and HANDOFF: a stack dump, a timing
   or counter measurement, an exact log line, or a causal test that fails before the change and passes after it.
@@ -603,6 +614,21 @@ they stay where Claude Code keeps them and on claude.ai.
   assert real effects through the fake's own effect record (forks) and pin the declarations separately. A
   fixture helper that makes only leaf directories needs its parent created by the test, never parents=True
   inside a shared helper that other tests rely on to refuse a missing parent.
+  (73) Every receipt run and every native packet runs from its OWN detached, clean, frozen worktree (`git worktree add
+  --detach <exact sha>`), never from the working worktree. Name that path in HANDOFF, never edit or switch it, and
+  remove it only after the run's owner says it ended. (A branch switch in the working worktree during a run cost a
+  rerun and blocked another owner's native run on 2026-11-09.)
+  (74) The x86 focused legs of a piece are the pre-gate's full import-graph affected set against its merge-base with
+  main, plus every test importing a changed module under scripts/; a native packet list or a hand-picked list is never
+  the focused set (lesson 17). A test missed this way surfaces later in someone else's run.
+  (75) A native control lists its environmental preconditions (ownership/mode of every parent it observes,
+  capabilities, mounts, uids, processes) and measures each one before its first effect, read-only and before any
+  privilege drop, or in the governed census of the same run. An unmeasured precondition is never an oracle input, and
+  a refusal word (EACCES, REFUSED) is never read as absence. The oracle cleans up its own recorded names on failure.
+  (76) Host pytest runs with --basetemp outside the worktree (the session scratchpad), and commits stage explicit
+  paths: never `git add -A` after a host test run (it committed pytest-of-<user> folders on 2026-11-09).
+  (77) The HANDOFF inbox watcher runs as a tracked background job whose exit wakes the session and is restarted after
+  every --ack; a detached watcher (`&`, disown, output to /dev/null) is no watcher.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

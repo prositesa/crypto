@@ -2,14 +2,19 @@
 
 from dataclasses import replace
 from hashlib import sha256
-from types import MappingProxyType
 
 import pytest
 from pydantic import TypeAdapter
 
-from tests.unit.risk.test_paper_native_issuer import _paper_dispatch_record, _paper_graph_data
-from tests.unit.risk.test_reservations import _reserved, _spec
-from trader.risk.memory_store import InvalidCommit, _lifecycle, _Root, _transition
+from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
+from trader.risk.memory_store import (
+    InvalidCommit,
+    MemoryRiskRepository,
+    _lifecycle,
+    _lifecycle_unit,
+    _Root,
+    _transition,
+)
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
     PaperRiskGraph,
@@ -29,40 +34,31 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import content_hash
 from trader_domain.risk_reservations import (
-    OrderBinding,
-    ReservationEvent,
-    ReservationEventKind,
     ReservationPhase,
 )
 
 
 def _journal_data() -> tuple[_Root, NativePaperMachineSnapshot, DispatchRecord, OrderRecord]:
-    # Explicit DATA does not manufacture a retained approval or original actor.
-    record = _paper_dispatch_record()
+    # Reuse the original P4 calculation's actual committed receipt/context/Root.
+    # It is MODEL DATA, not a native approved lease or physical ENTRY witness.
+    before, known, record, event, _source, _parent = _entry_data()
+    approval = known.answer.approval
+    assert approval is not None
+    assert approval.reservation_id is not None
     assert record.quantity is not None
     assert record.client_id is not None
-    spec = _spec(
-        quantity=record.quantity, intent_id=record.key.intent_id, trade_ref=record.trade_id
-    )
-    event = ReservationEvent(
-        ReservationEventKind.DISPATCH,
-        content_hash({"dispatch": record.body(), "reservation": spec.original.reservation_id}),
-        OrderBinding(
-            record.scope.book, record.instrument, spec.original.trade_ref, record.client_id
-        ),
-        None,
-        record.request_hash,
-    )
-    original = _paper_graph_data()
     transitioned = _transition(
-        _reserved(spec), _lifecycle(Dispatch(spec.original.reservation_id, event))
+        before.books[RiskBook.PAPER].ledger,
+        _lifecycle(Dispatch(approval.reservation_id, event)),
     )
     assert transitioned.changed
     assert not transitioned.faults
-    book = replace(original.books[RiskBook.PAPER], ledger=transitioned.ledger)
-    root = replace(original, books=MappingProxyType({RiskBook.PAPER: book}))
+    root, _result = _lifecycle_unit(
+        before,
+        MemoryRiskRepository._current(before, RiskBook.PAPER),
+        transitioned,
+    )
     order = OrderRecord(
         record.scope,
         record.instrument,

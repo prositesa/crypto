@@ -149,6 +149,11 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before reconstructing a validated model, check its original ingress validators.
+  TradeIntent money enters as decimal strings: use the original intent_copy/plain_object
+  and canonical parse_intent_json path, preserving values and the declared creation time.
+  Keep the strict lexical checks; never use unchecked construction to repair fixture DATA.
+
 - Before recommending native pytest options, read the current official runner's accepted
   options. If `-s` is unsupported, expose only the fixed diagnostic print with a typed
   `capsys.disabled()` fixture scope; never bypass the runner or change the subject.

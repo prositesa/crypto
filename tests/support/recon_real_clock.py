@@ -16,10 +16,12 @@ from tests.unit.binance_read.scripted import response
 from tests.unit.execution.test_reservations_handoff import live_world
 from trader.adapters.base.transport import TransportFault
 from trader.marketdata.state import Receipt
-from trader_domain.canonical_json import canonical_sha256
+from trader.store.repos.native import intent_copy
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.guard_wire import GuardFacts
-from trader_domain.risk_intent import TimeInForce
+from trader_domain.risk_intent import TimeInForce, parse_intent_json
+from trader_domain.risk_records import plain_object
 from trader_domain.risk_state import RiskState
 
 if TYPE_CHECKING:
@@ -233,13 +235,12 @@ def declared_world_at(  # noqa: PLR0915 -- One closed explicit declaration, no r
     )
     original = template.intents[0]
     assert original.authority_valid_until_utc_ns is None
-    intent = _strict_input(
-        original,
-        created_utc_ns=now,
-        leverage_request=1,
-        time_in_force=TimeInForce.IOC,
-        entry_price=market.liquidity.top.best_ask,
-    )
+    intent_document = plain_object(intent_copy(original))
+    intent_document["created_utc_ns"] = now
+    intent_document["leverage_request"] = 1
+    intent_document["time_in_force"] = TimeInForce.IOC.value
+    intent_document["entry_price"] = str(market.liquidity.top.best_ask)
+    intent = parse_intent_json(canonical_bytes(intent_document))
     initial = state
     if initial is None:
         initial = RiskState.start(

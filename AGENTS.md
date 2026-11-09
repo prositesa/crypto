@@ -519,6 +519,7 @@ they stay where Claude Code keeps them and on claude.ai.
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
   Verify the actual monitoring API first: Python3.14 PY_UNWIND is not local. Preserve local-only scope and report unmatched starts UNKNOWN. Inclusive nested durations overlap; cold-setup totals cannot prove activation cost. Classify a same-thread publication bucket only after the exact original interval returns without recursion/ambiguity; an open interval remains UNKNOWN.
   An error label or incidental age is not the failing predicate. When an existing original clause trace identifies a different guard, preserve that evidence, observe the exact original operands without another probe, and qualify their change before selecting a repair.
+  Starting a market hub schedules its jobs, not listing readiness. A functional native test must observe the actual universe listing before watch, assert the accepted WatchResult and resulting candle tracking, then add history. Instrument risk-listing metadata is not universe membership; never repair unknown membership or tracking by hand.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep

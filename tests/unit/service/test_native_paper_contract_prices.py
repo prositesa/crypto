@@ -325,9 +325,18 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert source._bundle is case.clock
                     await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
                     await runtime.hub.start()
-                    runtime.hub.watch((BTC.symbol,))
+                    listing_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    while runtime.hub.view.symbol(BTC.symbol) is None:
+                        assert runtime.clock.monotonic_ns() < listing_deadline
+                        await asyncio.sleep(0.02)
+                    watched = runtime.hub.watch((BTC.symbol,))
+                    assert BTC.symbol in (*watched.added, *watched.already)
+                    assert not watched.unknown
+                    assert not watched.not_trading
+                    assert not watched.over_limit
                     candles = runtime.hub._candle_store
                     assert type(candles) is CandleStore
+                    assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M
                     clock = runtime.clock
                     assert type(clock) is SystemClock
                     prices = NativePaperContractPrices(source, clock_bundle=case.clock)

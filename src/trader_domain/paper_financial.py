@@ -2420,3 +2420,11 @@ _CODEC_SCHEMA_ADAPTERS = tuple(
     for annotation, adapter, dependencies in _CODEC_SCHEMA_TEMPLATES
     if all(_codec_class_definition(kind) is not None for kind in dependencies)
 )
+
+# Defining original for native Stage A inventory and its public V2 recursion.
+_NATIVE_PAPER_PROJECTION = native_paper_projection
+_NATIVE_PAPER_PROJECTION_DEFINITION = (
+    _NATIVE_PAPER_PROJECTION,
+    _NATIVE_PAPER_PROJECTION.__code__,
+    _NATIVE_PAPER_PROJECTION.__globals__,
+)

@@ -77,6 +77,8 @@ from trader.risk.market_source import OwnedMarketController, _market_blocked
 from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import (
+    _NATIVE_PAPER_ACCOUNT_KEYS,
+    _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION,
     NativePaperConfigurationOwner,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
@@ -1616,8 +1618,28 @@ def _make_configuration_reader() -> Callable[  # noqa: C901 -- Preserve original
 _configuration = _make_configuration_reader()
 
 
-def _required_keys(root: "_Root", intent: TradeIntent) -> tuple[InstrumentKey, ...]:
+def _required_keys(
+    root: "_Root", intent: TradeIntent, repository: "NativeRiskRepository | None" = None
+) -> tuple[InstrumentKey, ...]:
     current = root.books[intent.book]
+    if intent.book is RiskBook.PAPER and type(repository) is NativePaperRiskRepository:
+        configured = repository.paper_configuration(intent.book)
+        if type(configured) is not NativePaperConfigurationOwner:
+            raise NativeStageAUnavailable("native PAPER account owner is unavailable")
+        read, code, globals_ = _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION
+        if (
+            _NATIVE_PAPER_ACCOUNT_KEYS is not read
+            or read.__code__ is not code
+            or read.__globals__ is not globals_
+        ):
+            raise NativeStageAUnavailable("native PAPER account reader changed")
+        result = {intent.instrument_key, *_NATIVE_PAPER_ACCOUNT_KEYS(configured, root)}
+        result.update(
+            item.spec.original.key for item in current.ledger.items if item.retained_units
+        )
+        if any(key.segment not in BINANCE_SEGMENTS for key in result):
+            raise NativeStageAUnavailable("this native source cannot cover another venue")
+        return tuple(sorted(result))
     virtual = current.virtual
     if type(virtual) is not _OwnedVirtual:
         raise NativeStageAUnavailable("native account is not initialized")
@@ -1812,7 +1834,7 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
     method, settings = configuration(
         repository, root, intent.book, None, source.configuration_owner
     )
-    required = _required_keys(root, intent)
+    required = _required_keys(root, intent, repository)
     coins, links, facts, records = _mapped_keys(root, settings, required)
     required_frames = {timeframe, Timeframe.H1, Timeframe.D1}
     observations = {

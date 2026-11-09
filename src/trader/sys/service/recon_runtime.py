@@ -3111,7 +3111,7 @@ class NativeLocalStateSource:
                 for reception in receptions
                 if reception.scope == fill.scope
                 and reception.boot_id == self._boot_id
-                and any(actual is fill for actual in reception.fills)
+                and fill in reception.fills
             )
             if not original:
                 raise NativeReconHeldError("RECON_HISTORY_CLOSE_CURRENT_RECEPTION_REQUIRED")
@@ -3176,7 +3176,7 @@ class NativeLocalStateSource:
                     for cause in item.histories
                 )
                 or not any(actual is item.reception for actual in captured.receptions)
-                or not any(actual is item.fill for actual in item.reception.fills)
+                or item.fill not in item.reception.fills
                 or item.reception.boot_id != self._boot_id
                 or item.row.trade_ref != context.cover.trade.trade_id
             ):

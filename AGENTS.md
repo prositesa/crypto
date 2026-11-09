@@ -502,6 +502,7 @@ they stay where Claude Code keeps them and on claude.ai.
   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
   Monitoring diagnostics must preflight the exact supported event mask on the same Python version before native dispatch. sys.monitoring PY_UNWIND is global-only; never pass it to set_local_events. Prefer only the required local START/RETURN events, prove callback cleanup with a standalone no-product sample, and preserve any failed probe separately from the original product failure.
+  An error label or incidental age is not the failing predicate. When an existing original clause trace identifies a different guard, preserve that evidence, observe the exact original operands without another probe, and qualify their change before selecting a repair.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep

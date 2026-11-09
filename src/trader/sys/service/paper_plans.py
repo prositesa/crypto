@@ -128,6 +128,8 @@ _REPOSITORY_ROOT = NativePaperRiskRepository._capture_root
 _REPOSITORY_MARKET = NativePaperRiskRepository.market_source
 _REPOSITORY_CONFIG = NativePaperRiskRepository.paper_configuration
 _CONFIGURATION_CAPTURE = NativePaperConfigurationOwner.capture
+_CONFIGURATION_CURRENT = NativePaperConfigurationOwner._current
+_CONFIGURATION_MATCH = NativePaperConfigurationOwner._match_record
 _MARKET_HUB = BinanceMarketSource._hub_required
 _MARKET_LINKS = BinanceMarketSource._check_links
 _MARKET_RISK_LINKS = BinanceMarketSource._check_risk_client
@@ -1010,6 +1012,131 @@ def _setting_inputs_type() -> type[NativePaperSettingInputs]:
     return NativePaperSettingInputs
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _SettingParentMetadata:
+    owner: _Owners
+    configuration: NativePaperConfigurationOwner
+    record: object
+    epoch: object
+    raw: bytes
+
+
+_SETTING_PARENT_METADATA_SURFACE = _surface(_SettingParentMetadata)
+
+
+def _setting_parent_capture(
+    plans: NativePaperPlans, inputs: NativePaperSettingInputs
+) -> _SettingParentMetadata:
+    if type(inputs) is not _setting_inputs_type():
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PARENT_DATA_REQUIRED")
+    owner = _PLAN_OWNED(plans)
+    active = _active(owner)
+    if active is None or active[1] != inputs.configuration:
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_CURRENT_CONFIGURATION_REQUIRED")
+    configuration = active[0]
+    record = configuration._record
+    if record is None:
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_CONFIGURATION_REQUIRED")
+    _SETTING_PARENT_METADATA_SURFACE.check()
+    result = _SettingParentMetadata(owner, configuration, record, configuration._epoch, record.raw)
+    _setting_parent_metadata(plans, result, inputs)
+    return result
+
+
+def _setting_parent_metadata(
+    plans: NativePaperPlans, owner: object, inputs: NativePaperSettingInputs
+) -> _Owners:
+    """Recheck original captured ownership on a genuine worker; no loop API."""
+    _SETTING_PARENT_METADATA_SURFACE.check()
+    if (
+        _SettingParentMetadata is not _SETTING_PARENT_METADATA_SURFACE.cls
+        or type(owner) is not _SettingParentMetadata
+        or type(inputs) is not _setting_inputs_type()
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PARENT_CAPTURE_REQUIRED")
+    parent = owner
+    original_owner, configuration, record, epoch, raw = (
+        parent.owner,
+        parent.configuration,
+        parent.record,
+        parent.epoch,
+        parent.raw,
+    )
+    owner = original_owner
+    _PLAN_SURFACE.check()
+    _SETTING_INPUT_SURFACE.check()
+    if (
+        type(plans) is not NativePaperPlans
+        or _OWNERS.get(plans) is not owner
+        or type(owner) is not _Owners
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PARENT_OWNER_REQUIRED")
+    _original(plans, _PLAN_SURFACE)
+    for value, surface in (
+        (owner.runtime, _RUNTIME),
+        (owner.repository, _REPOSITORY),
+        (owner.market, _MARKET),
+        (owner.hub, _HUB),
+        (owner.intake, _INTAKE),
+        (owner.venue, _VENUE),
+    ):
+        _original(value, surface)
+    _SETTINGS.check()
+    _CLOCK.check()
+    _check_risk(owner.risk)
+    _runtime_storage(_RUNTIME_METADATA, owner.runtime)
+    _NATIVE_FLAT_PORTS_CANONICAL(_NATIVE_FLAT_SOURCE_PORTS)
+    source = tuple.__getitem__(_NATIVE_FLAT_SOURCE_PORTS, 1)(owner.financial)
+    _original(configuration, _CONFIGURATION)
+    _CONFIGURATION_CURRENT(configuration)
+    actual_record = configuration._record
+    if (
+        actual_record is None
+        or actual_record is not record
+        or configuration._epoch is not epoch
+        or actual_record.raw != raw
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_CONFIGURATION_CHANGED")
+    _CONFIGURATION_MATCH(configuration, actual_record)
+    held = inputs.held
+    if (
+        type(inputs) is not NativePaperSettingInputs
+        or held.answer is None
+        or held.answer.approval is None
+        or _held(owner, held.answer.approval) is not held
+        or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
+        or actual_record.activation is not inputs.configuration.activation
+        or actual_record.publication_id != inputs.configuration.publication_id
+        or owner.repository._configuration is not epoch
+        or source is not owner.source
+        or source.closed[0]
+        or len(source.bound) != 1
+        or source.bound[0] is not owner.binding
+        or owner.binding.runtime() is not owner.runtime
+        or owner.runtime._paper is None
+        or owner.binding.financial is not owner.runtime._paper.financial
+        or owner.binding.configuration is not owner.runtime._configuration_load
+        or owner.runtime._open_source is not owner.financial
+        or owner.runtime._open_policy is not source.policy
+        or encode_financial(source.policy) != source.policy_bytes
+        or owner.runtime._settings is not owner.settings
+        or owner.settings is not source.settings
+        or owner.settings.values is not owner.values
+        or owner.settings.versions is not owner.versions
+        or _RUNTIME_REPOSITORY(owner.runtime) is not owner.repository
+        or _RUNTIME_STORE(owner.runtime) is not source.store
+        or owner.runtime._clock is not source.clock
+        or owner.runtime._store is not source.store
+        or owner.venue.store is not owner.runtime._paper
+        or owner.venue.financial_store is not owner.runtime._paper
+        or owner.intake._risk_gate is not owner.risk
+        or owner.risk._repository is not owner.repository
+        or owner.risk._source is not owner.risk_source
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_CAPTURED_PARENT_METADATA_CHANGED")
+    return owner
+
+
 def _setting_parent_operations_current() -> None:
     for name, operation, code, namespace in _SETTING_PARENT_OPERATIONS:
         if (
@@ -1030,6 +1157,10 @@ _SETTING_PARENT_CHECK_ROLE = (
 _SETTING_PARENT_OPERATIONS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
     for name in (
+        "_setting_parent_capture",
+        "_setting_parent_metadata",
+        "_CONFIGURATION_CURRENT",
+        "_CONFIGURATION_MATCH",
         "_PLAN_OWNED",
         "_check_owners",
         "_check_risk",
@@ -1055,6 +1186,7 @@ def _issue_native_paper_setting_parent_completion() -> tuple[
     namespace = globals()
     original = cast("FunctionType", _setting_parent_operations_current)
     declaration = _SETTING_PARENT_CHECK_ROLE
+    operations = _SETTING_PARENT_OPERATIONS
     code, original_globals = original.__code__, original.__globals__
     closure = original.__closure__
     contents = tuple(cell.cell_contents for cell in closure or ())
@@ -1067,6 +1199,7 @@ def _issue_native_paper_setting_parent_completion() -> tuple[
             namespace.get("_NATIVE_PAPER_SETTING_PARENT_COMPLETION") is not issued
             or namespace.get("_setting_parent_operations_current") is not original
             or namespace.get("_SETTING_PARENT_CHECK_ROLE") is not declaration
+            or namespace.get("_SETTING_PARENT_OPERATIONS") is not operations
             or original.__code__ is not code
             or original.__globals__ is not original_globals
             or original.__closure__ is not closure

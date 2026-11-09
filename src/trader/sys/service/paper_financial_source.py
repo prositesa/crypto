@@ -862,7 +862,7 @@ class NativePaperFinancialSource:
             or not paper.owner.audit_connection_is_owned(writer)
         ):
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_WORKER_REQUIRED")
-        _economic_worker_current(self, actual)
+        _economic_worker_current(self, actual, writer)
 
     def economic_predecessor(
         self, paper: PaperRepository, operation: object, writer: WriterConnection
@@ -1786,6 +1786,13 @@ class NativePaperFinancialSource:
         return proof
 
     def setting_outcome_details(self, candidate: object) -> tuple[DispatchRecord, str]:
+        _origin, binding = _economic_bound(self)
+        if binding.economic is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_UNISSUED_OUTCOME")
+        _setting_read_current(self, binding.economic.venue)
+        return self.setting_outcome_metadata(candidate)
+
+    def setting_outcome_metadata(self, candidate: object) -> tuple[DispatchRecord, str]:
         _economic_originals()
         _origin, binding = _economic_bound(self)
         economic = binding.economic
@@ -1794,11 +1801,21 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_SETTING_UNISSUED_OUTCOME")
         proof = candidate
         operation = proof.operation
-        context = _setting_read_current(self, economic.venue)
+        task = operation.caller
+        context = economic.setting_reads.get(task)
+        _SETTING_READ_SURFACE.check()
+        if (
+            type(context) is not _SettingRead
+            or context.binding is not economic
+            or context.source() is not self
+            or context.task() is not task
+            or operation.binding is not economic
+            or operation.actor is not economic.records
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_UNISSUED_CONTEXT")
         pending = economic.setting_results.get(id(operation.setting))
         if (
-            context is None
-            or operation.setting is not context.stage
+            operation.setting is not context.stage
             or pending is None
             or pending[0] is not proof
             or any(
@@ -2040,7 +2057,7 @@ class NativePaperFinancialSource:
             configured = _native_configuration_source(binding.configuration)
             check_generation = cast("Callable[..., None]", configured["check_generation"])
             check_generation(binding.configuration, deadline_ns=operation.deadline_ns)
-            _economic_worker_current(self, operation)
+            _economic_worker_current(self, operation, writer)
         _NATIVE_FLAT_CHECK_HISTORY(paper, prepared.history, writer)
         _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
 
@@ -2990,7 +3007,7 @@ def _economic_issued(
 
 
 def _economic_worker_current(
-    source: NativePaperFinancialSource, operation: _EconomicOperation
+    source: NativePaperFinancialSource, operation: _EconomicOperation, writer: WriterConnection
 ) -> None:
     """Recheck captured original caller on the worker; never infer a worker Task grant."""
     _economic_originals()
@@ -3014,7 +3031,12 @@ def _economic_worker_current(
         or repository._configuration is not operation.configuration_epoch
         or repository.paper_configuration(RiskBook.PAPER) is not operation.configuration
         or not operation.binding.venue._lock.locked()
-        or _operation_parent_fingerprint(operation) != operation.receipt_fingerprint
+        or (
+            _operation_parent_fingerprint(operation)
+            if operation.setting is None
+            else _setting_parent_worker_fingerprint(operation, writer)
+        )
+        != operation.receipt_fingerprint
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PREEFFECT_CURRENTNESS_LOST")
 
@@ -3096,6 +3118,44 @@ def _setting_parent(operation: _EconomicOperation) -> IntakeResult:
     if stage is not operation.setting or operation.receipt is not stage.inputs.held:
         raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_PARENT_CHANGED")
     return stage.inputs.held
+
+
+def _setting_parent_worker(operation: _EconomicOperation, writer: WriterConnection) -> IntakeResult:
+    """Original parent DATA only after actual operation and physical Writer custody."""
+    source = operation.source()
+    paper = operation.binding.owners.binding.paper()
+    if source is None or paper is None:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_WORKER_OWNER_REQUIRED")
+    _economic_issued(source, paper, operation)
+    if not paper.owner.audit_connection_is_owned(writer) or operation.phase.revoked:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_WORKER_REQUIRED")
+    owner, _engine, methods = _economic_actor(operation.binding, source=source, worker=True)
+    _SETTING_READ_SURFACE.check()
+    context = operation.binding.setting_reads.get(operation.caller)
+    if (
+        type(context) is not _SettingRead
+        or context.source() is not source
+        or context.task() is not operation.caller
+        or context.binding is not operation.binding
+        or context.stage is not operation.setting
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_WORKER_CONTEXT_CHANGED")
+    stage = cast(
+        "_SystemStage",
+        methods["_system_stage"](
+            operation.actor, owner, operation.caller, metadata_owner=context.stage
+        ),
+    )
+    if operation.receipt is not stage.inputs.held:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_PARENT_CHANGED")
+    return stage.inputs.held
+
+
+def _setting_parent_worker_fingerprint(
+    operation: _EconomicOperation, writer: WriterConnection
+) -> str:
+    _setting_parent_worker(operation, writer)
+    return _setting_parent_fingerprint(cast("_SystemStage", operation.setting))
 
 
 def _setting_parent_fingerprint(stage: _SystemStage) -> str:

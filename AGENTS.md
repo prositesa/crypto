@@ -836,3 +836,11 @@ setting's real context retains parent verdict/limits/decision but uses the
 original optional reservation absence; never fabricate a hold or weaken the
 financial settlement validator to accept it.
 Copying a retained operation context to the original Writer transports identity metadata only. It never grants an actor role: require the actual issued work, same pending job/Future, retained physical ownership and original Writer/thread before effects; foreign threads or copied context alone must refuse.
+
+For native SYSTEM workers, preserve caller-loop validation and capture the actual
+issued Work, pending retained Future and original retained/Writer Thread objects
+before effect. A copied Context or metadata tuple alone cannot grant execution.
+Capture finite foreign-worker originals at the original Runtime defining completion;
+freeze nested field identities as well as the outer tuple, before any getter.
+Worker parent DATA uses the original installed configuration record/epoch/body,
+never a worker call to task-scoped ACTIVE capture or a new permission.

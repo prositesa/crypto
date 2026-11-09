@@ -646,9 +646,26 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     and market.hub.view.verdict(intent.symbol).gate_open
                 ):
                     break
-                assert market.clock.monotonic_ns() < cutoff, (
-                    "actual native history/quality unavailable"
-                )
+                if market.clock.monotonic_ns() >= cutoff:
+                    verdict = market.hub.view.verdict(intent.symbol)
+                    keeper = market.hub.diagnostics().keeper
+                    pytest.fail(
+                        "actual native history/quality unavailable; "
+                        f"coverage_count={None if coverage is None else coverage.count}; "
+                        f"coverage_incomplete={None if coverage is None else coverage.incomplete}; "
+                        f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                        f"required_days={case.wiring.market_settings().history.min_days}; "
+                        f"http_pages={len(pages)}; state={verdict.state.value}; "
+                        f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                        f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                        f"boot_started={None if keeper is None else keeper.bootstraps_started}; "
+                        f"boot_complete={None if keeper is None else keeper.bootstraps_complete}; "
+                        f"boot_partial={None if keeper is None else keeper.bootstraps_partial}; "
+                        f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                        f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                        f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                        f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                    )
                 await asyncio.sleep(0.002)
             assert pages, "history must have crossed the real HTTP peer"
             funding = NativePaperFunding(source, (intent.instrument_key,))

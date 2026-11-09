@@ -47,11 +47,13 @@ issued (counted), and UNKNOWN is the verdict (``evaluate_candles``). Not thread 
 the asyncio loop of the hub.
 """
 
+import sys
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import Final
+from types import FunctionType, ModuleType
+from typing import Any, Final, Protocol, cast
 
 from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
 from trader.marketdata.health import SampleTally
@@ -80,11 +82,18 @@ from trader_domain.market_models import KlinePage
 from trader_domain.market_ports import KlineEvent, MarketRestError, MarketRestFault
 from trader_domain.market_quality import CRITICAL_TIMEFRAMES, BarLookup, QualityPolicy, SeriesFacts
 from trader_domain.market_source import (
+    _CONTRACT_DATA_ROLES,
+    _CONTRACT_NATIVE_SOURCE_READ_ROLE,
+    _CONTRACT_SOURCE_OPERATIONS,
+    _CONTRACT_VALUE_ROLES,
     MarketControlKind,
+    MarketSourcePublishStatus,
+    OwnedContractPrice,
     _ProducerInvocation,
     _SourceFamily,
     _SourceOperations,
 )
+from trader_domain.venues import InstrumentKey
 
 M1_CAPACITY: Final = 1_500
 """Engineering bound, no document id: bars kept of the 1m frame. A day is 1,440, and the 1d bucket
@@ -123,6 +132,7 @@ IN_FLIGHT_MAX_NS: Final = 120 * NS_PER_S
 
 _COARSE_TIMEFRAMES: Final = tuple(frame for frame in TIMEFRAMES if frame is not Timeframe.M1)
 _MINUTE_MS: Final = Timeframe.M1.milliseconds
+_CONTRACT_CONTEXT_ROLE_SIZE: Final = 3  # function, original Code, defining namespace.
 _POOL_FAULTS: Final = frozenset(
     {MarketRestFault.THROTTLED, MarketRestFault.BANNED, MarketRestFault.BUDGET_REFUSED}
 )
@@ -352,6 +362,8 @@ class _Frame:
     series: PackedSeries
     gaps: list[GapState] = field(default_factory=list)
     forming: Candle | None = None
+    contract_price: tuple[OwnedContractPrice, KlineEvent, Receipt, Candle] | None = None
+    contract_published: tuple[OwnedContractPrice, tuple[object, ...], object] | None = None
     lookup: BarLookup = BarLookup.NOT_ASKED
     lookup_open_ms: int | None = None
     asked_open_ms: int | None = None
@@ -393,11 +405,17 @@ class CandleStore:
 
     def __init__(self, clock: Clock, settings: CandleSettings, exchange: ExchangeClock) -> None:
         """Create an empty store; ``exchange`` tells the exchange time (None: not usable)."""
+        if type(self) is not CandleStore or any(
+            vars(base).get(name) is not value for base, name, value in _CONTRACT_CANDLE_LOOKUPS
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
         self._source_operations = _SourceOperations(self)
         self._source_aggregate_changes: list[set[Timeframe]] = []
         self._source_series_terminal: tuple[_ProducerInvocation, tuple[Timeframe, ...]] | None = (
             None
         )
+        self._source_raw_contract: tuple[KlineEvent, Receipt, Candle] | None = None
+        self._source_contract_terminal: tuple[_ProducerInvocation, OwnedContractPrice] | None = None
         self._clock = clock
         self._settings = settings
         self._exchange = exchange
@@ -431,6 +449,7 @@ class CandleStore:
                 raise ValueError("tick_size must be a finite Decimal above zero")  # noqa: TRY301 - original validation is inside the producer failure fence
             known = self._symbols.get(symbol)
             if known is not None:
+                known.frames[Timeframe.M1].contract_price = None
                 known.tick_size = tick_size
                 known.venue = venue
                 return
@@ -512,6 +531,13 @@ class CandleStore:
         """The newest closed bar, or None."""
         bars = self.closed(symbol, timeframe, 1)
         return bars[0] if bars else None
+
+    def contract_publication(self, symbol: str) -> OwnedContractPrice | None:
+        """Accepted raw1m PRICE only; never exposes a forming decision bar."""
+        operation, code, namespace = _CONTRACT_CANDLE_READ_ROLE
+        if operation.__code__ is not code or operation.__globals__ is not namespace:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+        return operation(self, symbol)
 
     def forming(self, symbol: str, timeframe: Timeframe) -> Candle | None:
         """The forming bar of a frame (a stream message with ``x`` false), or None.
@@ -617,15 +643,31 @@ class CandleStore:
         except ValueError:
             self._reject(f"{event.symbol} {event.interval} bar {event.bar.open_time_ms}")
             return
-        frame = sym.frames[timeframe]
-        if not event.closed:
-            counters.forming_seen += 1
-            self._note_forming(frame, candle)
-            return
-        counters.closed_seen += 1
-        if frame.forming is not None and frame.forming.open_time_ms <= candle.open_time_ms:
-            frame.forming = None
-        self._take_closed(sym, frame, candle, receipt.mono_ns)
+        if any(vars(base).get(name) is not value for base, name, value in _CONTRACT_CANDLE_LOOKUPS):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+        previous_raw = self._source_raw_contract
+        self._source_raw_contract = event, receipt, candle
+        try:
+            frame = sym.frames[timeframe]
+            if not event.closed:
+                counters.forming_seen += 1
+                self._note_forming(frame, candle)
+                if frame.forming is candle:
+                    stage, code, namespace = _CONTRACT_CANDLE_ROLES[0]
+                    if (
+                        stage is not _CONTRACT_CANDLE_STAGE
+                        or stage.__code__ is not code
+                        or stage.__globals__ is not namespace
+                    ):
+                        raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+                    stage(self, sym, frame, candle)
+                return
+            counters.closed_seen += 1
+            if frame.forming is not None and frame.forming.open_time_ms <= candle.open_time_ms:
+                frame.forming = None
+            self._take_closed(sym, frame, candle, receipt.mono_ns)
+        finally:
+            self._source_raw_contract = previous_raw
 
     def _reject(self, sample: str) -> None:
         self._counters.rejected_bars += 1
@@ -673,6 +715,14 @@ class CandleStore:
             if kind is PutKind.ADDED:
                 self._after_live_add(frame, candle)
             self._complete_source_series(source_operation, source_changes)
+            stage, code, namespace = _CONTRACT_CANDLE_ROLES[0]
+            if (
+                stage is not _CONTRACT_CANDLE_STAGE
+                or stage.__code__ is not code
+                or stage.__globals__ is not namespace
+            ):
+                raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")  # noqa: TRY301 -- Preserve the original closed-bar producer abort on changed scalar metadata.
+            stage(self, sym, frame, candle)
         except BaseException:
             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
             raise
@@ -792,6 +842,8 @@ class CandleStore:
             if not candles:
                 return HistoryMerge()
             frame = sym.frames[timeframe]
+            if timeframe is Timeframe.M1:
+                frame.contract_price = None
             first = frame.series.first_open
             if first is None or candles[-1].open_time_ms < first:
                 merge = self._prepend(frame, candles)
@@ -853,6 +905,7 @@ class CandleStore:
                 sym = self._symbols.get(name)
                 if sym is None:
                     continue
+                sym.frames[Timeframe.M1].contract_price = None
                 marked += 1
                 if sym.recheck_since_ns is None:
                     sym.recheck_since_ns = now
@@ -1033,6 +1086,8 @@ class CandleStore:
                 self._counters.bad_pages += 1
                 self._fail_kind(sym, frame, task, None)
                 return TaskResult.DROPPED
+            if task.timeframe is Timeframe.M1:
+                frame.contract_price = None
             mono = self._clock.monotonic_ns()
             outcomes = {candle.open_time_ms: self._put(sym, frame, candle) for candle in candles}
             self._sync_gaps(frame, mono)
@@ -1207,3 +1262,318 @@ def _check_block(symbol: str, timeframe: Timeframe, candles: Sequence[Candle]) -
         if candle.open_time_ms <= previous:
             raise ValueError("a block is strictly ascending")
         previous = candle.open_time_ms
+
+
+class _ContractSourceView(Protocol):
+    candles: CandleStore
+    repository: dict[str, Any]
+    binding_stamp: tuple[object, ...]
+
+
+def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining closure keeps its private original roles through stage, receipt check, installed-row witness and retirement.
+    Callable[[CandleStore, _Sym, _Frame, Candle], None],
+    Callable[[CandleStore, str], OwnedContractPrice | None],
+    Callable[[CandleStore, str], tuple[OwnedContractPrice, tuple[object, ...], object] | None],
+]:
+    """Defining originals for this finite new scalar path, before consumer import."""
+    kind = CandleStore
+    descriptor = vars(kind)["__dict__"]
+    names = (
+        "__getattribute__",
+        "__getattr__",
+        "__dict__",
+        "_symbols",
+        "_source_operations",
+        "_source_raw_contract",
+        "_source_contract_terminal",
+        "__init__",
+        "on_kline",
+        "_take_closed",
+        "_note_forming",
+        "contract_publication",
+        "track",
+        "untrack",
+        "add_history",
+        "complete",
+        "request_recheck",
+    )
+    mro = kind.__mro__
+    layout = tuple((base, tuple((name, vars(base).get(name)) for name in names)) for base in mro)
+    functions = tuple(
+        (operation, operation.__code__, operation.__globals__)
+        for name in names
+        for value in (vars(kind).get(name),)
+        for operation in (value.__func__ if type(value) is staticmethod else value,)
+        if isinstance(operation, FunctionType)
+    )
+    data_layouts = tuple(
+        (
+            data_kind,
+            data_kind.__mro__,
+            tuple(
+                (base, name, vars(base).get(name))
+                for base in data_kind.__mro__
+                for name in ("__getattribute__", "__getattr__", *data_names)
+            ),
+        )
+        for data_kind, data_names in (
+            (_Sym, ("symbol", "venue", "frames")),
+            (_Frame, ("forming", "contract_price", "contract_published", "series")),
+            (KlineEvent, ("symbol", "interval", "bar", "closed", "event_ms")),
+            (Receipt, ("mono_ns", "utc_ns")),
+            (Candle, ("close", "open_time_ms", "closed", "timeframe")),
+            (OwnedContractPrice, tuple(OwnedContractPrice.__dataclass_fields__)),
+            (
+                _SourceOperations,
+                ("__dict__", "_owner", "_sink", "_slots", "_revision", "_active"),
+            ),
+        )
+    )
+    operations = {name: original for name, original, _code, _globals in _CONTRACT_SOURCE_OPERATIONS}
+
+    def body(value: OwnedContractPrice) -> tuple[object, ...]:
+        return (
+            value.key.segment,
+            value.key.symbol,
+            value.price.as_tuple(),
+            value.event_ms,
+            value.received_mono_ns,
+            value.received_utc_ns,
+            value.open_time_ms,
+            value.closed,
+            value.connection,
+            value.generation,
+            value.frame_sequence,
+        )
+
+    def source_context(sink: object) -> _ContractSourceView | None:
+        module = sys.modules.get("trader.admin.ctl.market_source")
+        if type(module) is not ModuleType:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        namespace = vars(module)
+        native_read, native_code, native_globals = _CONTRACT_NATIVE_SOURCE_READ_ROLE
+        if (
+            native_read.__code__ is not native_code
+            or native_read.__globals__ is not native_globals
+            or native_globals.get("_READ_NATIVE_QUALITY_OPERATIONS") is not native_read
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        native = native_read()
+        original_run = native[1]
+        if not isinstance(original_run, FunctionType):
+            raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        if type(sink) is not native[0] or original_run.__globals__ is not namespace:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        role = namespace.get("_CONTRACT_SOURCE_CONTEXT_ROLE")
+        if type(role) is not tuple or len(role) != _CONTRACT_CONTEXT_ROLE_SIZE:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        raw_operation, code, original_namespace = role
+        if not isinstance(raw_operation, FunctionType):
+            raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        operation = raw_operation
+        if (
+            namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+            or original_namespace is not namespace
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        return cast("_ContractSourceView | None", operation(sink))
+
+    def current(store: CandleStore) -> dict[str, Any]:
+        if (
+            type(store) is not kind
+            or kind.__mro__ != mro
+            or any(
+                vars(base).get(name) is not value for base, rows in layout for name, value in rows
+            )
+            or any(
+                fn.__code__ is not code or fn.__globals__ is not namespace
+                for fn, code, namespace in functions
+            )
+            or any(
+                data_kind.__mro__ != data_mro
+                or any(vars(base).get(name) is not value for base, name, value in rows)
+                for data_kind, data_mro, rows in data_layouts
+            )
+            or any(
+                vars(_SourceOperations).get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                for name, fn, code, namespace in _CONTRACT_SOURCE_OPERATIONS
+            )
+            or any(
+                namespace.get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                for name, fn, code, namespace in _CONTRACT_VALUE_ROLES
+            )
+            or any(
+                vars(data_kind).get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                for data_kind, name, fn, code, namespace in _CONTRACT_DATA_ROLES
+            )
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+        raw = descriptor.__get__(store, kind)
+        if (
+            type(raw) is not dict
+            or any(type(key) is not str for key in raw)
+            or any(
+                name in raw
+                for name in names
+                if type(vars(kind).get(name)) in (FunctionType, staticmethod)
+            )
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+        return raw
+
+    def read(store: CandleStore, symbol: str) -> OwnedContractPrice | None:
+        raw = current(store)
+        sym = raw["_symbols"].get(symbol)
+        if type(sym) is not _Sym:
+            return None
+        frame = sym.frames[Timeframe.M1]
+        held = frame.contract_price
+        if held is None:
+            return None
+        price, event, receipt, candle = held
+        if (
+            type(price) is not OwnedContractPrice
+            or type(event) is not KlineEvent
+            or type(receipt) is not Receipt
+            or type(candle) is not Candle
+            or price.key != InstrumentKey(sym.venue, symbol)
+            or event.symbol != symbol
+            or event.interval != Timeframe.M1.value
+            or price.price.as_tuple() != event.bar.close.as_tuple()
+            or price.price.as_tuple() != candle.close.as_tuple()
+            or price.event_ms != event.event_ms
+            or price.received_mono_ns != receipt.mono_ns
+            or price.received_utc_ns != receipt.utc_ns
+            or price.open_time_ms != event.bar.open_time_ms
+            or price.open_time_ms != candle.open_time_ms
+            or price.closed is not event.closed
+            or price.closed is not candle.closed
+            or (not price.closed and frame.forming is not candle)
+        ):
+            return None
+        return price
+
+    def stage(store: CandleStore, sym: _Sym, frame: _Frame, candle: Candle) -> None:
+        raw = current(store)
+        pending = raw["_source_raw_contract"]
+        if candle.timeframe is not Timeframe.M1 or pending is None or pending[2] is not candle:
+            return
+        event, receipt, _candidate = pending
+        previous = frame.contract_price
+        if previous is not None and (
+            event.event_ms <= previous[0].event_ms
+            or receipt.mono_ns <= previous[0].received_mono_ns
+            or candle.open_time_ms < previous[0].open_time_ms
+            or (
+                previous[0].closed
+                and candle.open_time_ms == previous[0].open_time_ms
+                and not event.closed
+            )
+        ):
+            return
+        price = OwnedContractPrice(
+            InstrumentKey(sym.venue, sym.symbol),
+            candle.close,
+            event.event_ms,
+            receipt.mono_ns,
+            receipt.utc_ns,
+            candle.open_time_ms,
+            event.closed,
+        )
+        producer = raw["_source_operations"]
+        sink = vars(producer).get("_sink")
+        context = None if sink is None else source_context(sink)
+        if sink is not None and context is None:
+            return
+        if context is not None and context.candles is not store:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        invocation = operations["_begin"](
+            producer,
+            _SourceFamily.SERIES,
+            (sym.symbol, "CONTRACT_PRICE"),
+            "CandleStore.on_kline.contract_price",
+        )
+        old_terminal = raw["_source_contract_terminal"]
+        try:
+            frame.contract_price = price, event, receipt, candle
+            frame.contract_published = None
+            raw["_source_contract_terminal"] = invocation, price
+            result = operations["_complete"](producer, invocation)
+            if result is MarketSourcePublishStatus.PUBLISHED and context is not None:
+                context = source_context(sink)
+                if context is None:
+                    raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve abort/end if the native graph disappears after actual publication.
+                root = context.repository["_root"]
+                series = root.market.observations.series.get((price.key, Timeframe.M1))
+                issued = None if series is None else series.contract_price
+                if (
+                    type(issued) is not OwnedContractPrice
+                    or body(issued)[:8] != body(price)[:8]
+                    or issued.connection is None
+                    or issued.generation is None
+                    or issued.frame_sequence is None
+                ):
+                    raise ValueError("PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED")  # noqa: TRY301 -- The actual original abort/end must observe a failed post-install witness.
+                frame.contract_published = issued, body(issued), context.binding_stamp
+        except BaseException:
+            frame.contract_price = None
+            frame.contract_published = None
+            operations["_abort"](producer, invocation)
+            raise
+        finally:
+            raw["_source_contract_terminal"] = old_terminal
+            operations["_end"](producer, invocation)
+
+    def published(
+        store: CandleStore, symbol: str
+    ) -> tuple[OwnedContractPrice, tuple[object, ...], object] | None:
+        raw = current(store)
+        sym = raw["_symbols"].get(symbol)
+        if type(sym) is not _Sym or read(store, symbol) is None:
+            return None
+        held = sym.frames[Timeframe.M1].contract_published
+        if held is None or body(held[0]) != held[1]:
+            return None
+        return held
+
+    return stage, read, published
+
+
+_CONTRACT_CANDLE_LOOKUPS = tuple(
+    (base, name, vars(base).get(name))
+    for base in CandleStore.__mro__
+    for name in (
+        "__dict__",
+        "__getattribute__",
+        "__getattr__",
+        "_source_raw_contract",
+        "_source_contract_terminal",
+    )
+)
+_CONTRACT_CANDLE_DICT = vars(CandleStore)["__dict__"]
+_CONTRACT_CANDLE_STAGE, _CONTRACT_CANDLE_READ, _CONTRACT_CANDLE_PUBLISHED = (
+    _make_contract_candle_ports()
+)
+_CONTRACT_CANDLE_ROLES = tuple(
+    (operation, operation.__code__, operation.__globals__)
+    for operation in (_CONTRACT_CANDLE_STAGE, _CONTRACT_CANDLE_READ, _CONTRACT_CANDLE_PUBLISHED)
+)
+
+_CONTRACT_CANDLE_READ_ROLE = (
+    _CONTRACT_CANDLE_READ,
+    _CONTRACT_CANDLE_READ.__code__,
+    _CONTRACT_CANDLE_READ.__globals__,
+)
+_CONTRACT_CANDLE_PUBLISHED_ROLE = (
+    _CONTRACT_CANDLE_PUBLISHED,
+    _CONTRACT_CANDLE_PUBLISHED.__code__,
+    _CONTRACT_CANDLE_PUBLISHED.__globals__,
+)

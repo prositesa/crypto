@@ -8,9 +8,15 @@ unmapped. No public frame/provider/sequence can be donated for installation.
 from _thread import LockType
 from collections import deque as _nq_deque
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite as _nq_isfinite
-from types import GetSetDescriptorType, MappingProxyType, MemberDescriptorType, MethodType
+from types import (
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+)
 from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from pydantic import BaseModel
@@ -18,6 +24,9 @@ from pydantic import BaseModel
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+from trader.admin.ctl.paper_clock_binding import (
+    _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
+)
 from trader.admin.ctl.paper_clock_binding import (
     NativePaperMarketBundle,
 )
@@ -43,7 +52,18 @@ from trader.marketdata.book_sync import (
     _Generation as _NQGeneration,
 )
 from trader.marketdata.candle_keeper import CandleKeeper
-from trader.marketdata.candle_store import CandleStore
+from trader.marketdata.candle_store import (
+    _CONTRACT_CANDLE_DICT,
+    _CONTRACT_CANDLE_READ_ROLE,
+    _CONTRACT_CANDLE_ROLES,
+    CandleStore,
+)
+from trader.marketdata.ingest import (
+    _NATIVE_CONTRACT_INGEST_DICT,
+    _NATIVE_CONTRACT_INGEST_ROLES,
+    FrameIngest,
+    IngestSource,
+)
 from trader.marketdata.link import (
     MAX_RECONNECT_LOG,
 )
@@ -62,18 +82,25 @@ from trader.marketdata.reconcile import RestRow as _NQRestRow
 from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
 from trader.marketdata.resync import ResyncPolicy as _NQResync
 from trader.marketdata.resync import ResyncSettings as _NQResyncSettings
-from trader.marketdata.session import MarketHub
+from trader.marketdata.session import MarketHub, _CandleLinks
 from trader.marketdata.session import _Books as _NQBooks
 from trader.marketdata.state import MarketStateStore
 from trader.marketdata.state import _Meta as _NQMeta
 from trader.marketdata.subscriptions import ConnectionKey as _NQKey
-from trader.marketdata.supervisor import ConnectionSupervisor
+from trader.marketdata.supervisor import ConnectionSupervisor, SupervisorParts
+from trader.marketdata.supervisor import _Connection as _ContractConnection
 from trader.marketdata.supervisor import _LinkRunner as _NQRunner
+from trader.marketdata.supervisor import _Shared as _ContractShared
 from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
 from trader.marketdata.universe import UniverseTracker
 from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
-from trader.risk.market_source import OwnedMarketController, _market_blocked
+from trader.risk.market_source import (
+    _CONTRACT_CONTROLLER_ROLES,
+    _CONTRACT_REDUCER_ROLES,
+    OwnedMarketController,
+    _market_blocked,
+)
 from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import (
@@ -162,6 +189,7 @@ from trader_domain.market_source import (
     _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
+    _SeriesContractPriceUpdate,
     _SeriesUpdate,
     _SourceFamily,
     _SourceOperations,
@@ -319,6 +347,12 @@ _CALLSITES = MappingProxyType(
         "CandleStore.track": (CandleStore, _SourceFamily.SERIES, "symbol_frames", False),
         "CandleStore.untrack": (CandleStore, _SourceFamily.SERIES, "symbol_frames", False),
         "CandleStore._take_closed": (CandleStore, _SourceFamily.SERIES, "series", True),
+        "CandleStore.on_kline.contract_price": (
+            CandleStore,
+            _SourceFamily.SERIES,
+            "contract_price",
+            True,
+        ),
         "CandleStore.add_history": (CandleStore, _SourceFamily.SERIES, "series", True),
         "CandleStore.request_recheck": (CandleStore, _SourceFamily.SERIES, "all", False),
         "CandleStore.complete": (CandleStore, _SourceFamily.SERIES, "series", True),
@@ -356,6 +390,7 @@ def _scope_valid(shape: str, key: tuple[str, ...]) -> bool:
         "host": pair and key[0] in venues and key[1] == "*",
         "proof": pair and key[0] in venues and key[1] != "*",
         "series": pair and key[1] in {tf.value for tf in TIMEFRAMES},
+        "contract_price": pair and key[0] != "*" and key[1] == "CONTRACT_PRICE",
         "risk_listing": len(key) == 1 and key[0] in venues,
     }
     return dynamic.get(shape, False)
@@ -722,6 +757,12 @@ class BinanceMarketSource:
         if segment is None or coverage is None or facts is None:
             return None
         fact = next(row for row in facts if row.timeframe is timeframe)
+        price = None
+        if timeframe is Timeframe.M1:
+            read, code, namespace = _CONTRACT_CANDLE_READ_ROLE
+            if read.__code__ is not code or read.__globals__ is not namespace:
+                raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+            price = read(store, symbol)
         return OwnedSeries(
             InstrumentKey(segment, symbol),
             timeframe,
@@ -733,6 +774,7 @@ class BinanceMarketSource:
             coverage.incomplete,
             fact,
             None,
+            price,
         )
 
     def _connections(self) -> tuple[OwnedConnection, ...]:
@@ -1003,6 +1045,15 @@ class BinanceMarketSource:
         return (_BookUpdate(point.key, point),)
 
     def _series_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        if invocation.callsite == "CandleStore.on_kline.contract_price":
+            operation, code, namespace = _CONTRACT_PRICE_UPDATE_ROLE
+            if (
+                operation is not _contract_price_update
+                or operation.__code__ is not code
+                or operation.__globals__ is not namespace
+            ):
+                raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+            return operation(self, invocation)
         store = self._hub_required()._candle_store  # noqa: SLF001 - fixed native producer/controller private protocol
         terminal = None if store is None else store._source_series_terminal  # noqa: SLF001 - fixed native producer/controller private protocol
         if terminal is None or terminal[0] is not invocation:
@@ -2800,3 +2851,389 @@ _PAPER_PROFILE_CHECK_RISK_CLIENT = BinanceMarketSource._check_risk_client  # noq
 
 # Existing native graph witness, never a new market producer family or grant.
 _PAPER_FUNDING_ROOT_CONTEXT = _nq_root_context
+
+
+@dataclass(frozen=True, slots=True)
+class _ContractSourceContext:
+    source: dict[str, Any]
+    hub: dict[str, Any]
+    candles: CandleStore
+    candle_fields: dict[str, Any]
+    repository: dict[str, Any]
+    repository_owner: object
+    binding_stamp: tuple[object, ...]
+    current: Callable[[], bool]
+    fields: Callable[[object, type[object]], dict[str, Any]]
+
+
+def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
+    [BinanceMarketSource], _ContractSourceContext | None
+]:
+    """One finite native graph; field fences precede every original lookup."""
+    declarations = (
+        (
+            BinanceMarketSource,
+            (
+                "_hub",
+                "_bundle",
+                "_controller",
+                "_operations",
+                "_risk_operations",
+                "_ready",
+                "_attempted",
+            ),
+        ),
+        (
+            MarketHub,
+            (
+                "_clock",
+                "_clock_service",
+                "_store",
+                "_candle_store",
+                "_candle_keeper",
+                "_candles",
+                "_owned_kline_handler",
+                "_candle_links",
+                "_supervisor",
+                "_rest",
+            ),
+        ),
+        (
+            CandleStore,
+            (
+                "_clock",
+                "_source_operations",
+                "_exchange",
+                "_symbols",
+                "_source_contract_terminal",
+                "_source_raw_contract",
+            ),
+        ),
+        (CandleKeeper, ("_clock", "_rest", "_store", "_exchange")),
+        (MarketStateStore, ("_source_writer", "_kline_handler")),
+        (ConnectionSupervisor, ("_clock", "_shared", "_parts", "_runners", "_running")),
+        (_NQRunner, ("name", "_s", "_current", "plan")),
+        (_ContractConnection, ("source", "generation", "desired", "session", "task")),
+        (IngestSource, ("name", "generation", "last_sequence")),
+        (FrameIngest, ("_decoder", "_store", "_native_contract_reception", "handle")),
+        (_CandleLinks, ("_store", "links")),
+        (_ContractShared, ("ingest", "parts", "supervisor")),
+        (SupervisorParts, ("store", "clock", "decoder")),
+    )
+    layouts = tuple(
+        (
+            kind,
+            kind.__mro__,
+            tuple(
+                (base, name, vars(base).get(name))
+                for base in kind.__mro__
+                for name in ("__dict__", "__getattribute__", "__getattr__", *names)
+            ),
+        )
+        for kind, names in declarations
+    )
+    storage = {kind: vars(kind).get("__dict__") for kind, _names in declarations}
+    storage[CandleStore] = _CONTRACT_CANDLE_DICT
+    storage[FrameIngest] = _NATIVE_CONTRACT_INGEST_DICT
+    slots = {
+        kind: tuple((name, vars(kind)[name]) for name in names)
+        for kind, names in declarations
+        if storage[kind] is None
+    }
+    source_names = (
+        "__init__",
+        "bind",
+        "_store",
+        "_series",
+        "_hub_required",
+        "_series_source",
+        "_registered",
+        "_source_begin",
+        "_source_abort",
+        "_source_complete",
+        "_updates",
+        "_series_updates",
+        "_consume",
+        "_check_links",
+    )
+    methods = tuple(
+        (name, cast("FunctionType", vars(BinanceMarketSource)[name])) for name in source_names
+    )
+    definitions = tuple(
+        (operation, operation.__code__, operation.__globals__) for _name, operation in methods
+    )
+    root_helpers = tuple(
+        (
+            name,
+            cast("FunctionType", globals()[name]),
+            cast("FunctionType", globals()[name]).__code__,
+        )
+        for name in (
+            "_nq_root_context",
+            "_nq_controller_original",
+            "_nq_repository_original",
+            "_nq_values",
+            "_nq_descriptors",
+            "_nq_descriptors_current",
+            "_nq_durable_repository_original",
+            "_nq_paper_repository_original",
+            "_nq_paper_bundle_current",
+            "_native_bundle_values",
+            "_scope_valid",
+            "_bound",
+        )
+    )
+    namespace = globals()
+
+    native_values = next(
+        operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
+    )
+    native_predicate = next(
+        row[1]
+        for row in _CONTRACT_CLOCK_ROLES
+        if row[0] == "_original_is_native_paper_market_bundle"
+    )
+    clock_aliases = (
+        ("is_native_paper_market_bundle", native_predicate),
+        (
+            "native_paper_market_bundle_values",
+            next(
+                row[1]
+                for row in _CONTRACT_CLOCK_ROLES
+                if row[0] == "_original_native_paper_market_bundle_values"
+            ),
+        ),
+    )
+    compact = next(
+        operation
+        for name, operation, _code, _owner in _CONTRACT_REDUCER_ROLES
+        if name == "_compact_fences"
+    )
+
+    def fields(value: object, kind: type[object]) -> dict[str, Any]:
+        if type(value) is not kind or kind not in storage:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        descriptor = storage[kind]
+        if descriptor is not None:
+            raw = descriptor.__get__(value, kind)
+            if type(raw) is not dict or any(type(key) is not str for key in raw):
+                raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+            return cast("dict[str, Any]", raw)
+        return {name: descriptor.__get__(value, kind) for name, descriptor in slots[kind]}
+
+    def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
+        if (
+            any(
+                owner.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                or operation.__closure__ is not closure
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), contents, strict=True)
+                )
+                for name, operation, code, owner, closure, contents in _CONTRACT_CLOCK_ROLES
+            )
+            or any(namespace.get(name) is not original for name, original in clock_aliases)
+            or any(
+                kind.__mro__ != mro
+                or any(vars(base).get(name) is not item for base, name, item in rows)
+                for kind, mro, rows in layouts
+            )
+            or any(
+                vars(BinanceMarketSource).get(name) is not original for name, original in methods
+            )
+            or any(
+                operation.__code__ is not code or operation.__globals__ is not owner
+                for operation, code, owner in definitions
+            )
+            or any(
+                namespace.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not namespace
+                for name, operation, code in root_helpers
+            )
+            or any(
+                vars(FrameIngest).get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _NATIVE_CONTRACT_INGEST_ROLES
+            )
+            or any(
+                operation.__code__ is not code or operation.__globals__ is not owner
+                for operation, code, owner in _CONTRACT_CANDLE_ROLES
+            )
+            or any(
+                vars(OwnedMarketController).get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _CONTRACT_CONTROLLER_ROLES
+            )
+            or any(
+                owner.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _CONTRACT_REDUCER_ROLES
+            )
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        raw = fields(source, BinanceMarketSource)
+        if any(name in raw for name in source_names) or raw.get("_ready") is not True:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        if not native_predicate(raw.get("_bundle")):
+            return None  # Original public/durable feeds retain their original candle path.
+        hub = raw.get("_hub")
+        hub_fields = fields(hub, MarketHub)
+        candles = hub_fields.get("_candle_store")
+        if type(candles) is not CandleStore:
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        candle_fields = fields(candles, CandleStore)
+        bundle = native_values(raw["_bundle"])
+        if (
+            hub_fields.get("_candles") is not candles
+            or candle_fields.get("_clock") is not hub_fields.get("_clock")
+            or hub_fields.get("_clock") is not bundle.get("_clock")
+            or hub_fields.get("_clock_service") is not bundle.get("_service")
+            or hub_fields.get("_rest") is not bundle.get("_metered")
+            or not any(
+                item is candle_fields.get("_source_operations") for item in raw["_operations"]
+            )
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        keeper = fields(hub_fields.get("_candle_keeper"), CandleKeeper)
+        market = fields(hub_fields.get("_store"), MarketStateStore)
+        handler = hub_fields.get("_owned_kline_handler")
+        if (
+            keeper.get("_store") is not candles
+            or keeper.get("_clock") is not hub_fields["_clock"]
+            or keeper.get("_rest") is not hub_fields.get("_rest")
+            or not _bound(candle_fields.get("_exchange"), hub, vars(MarketHub)["_exchange_now"])
+            or not _bound(keeper.get("_exchange"), hub, vars(MarketHub)["_exchange_now"])
+            or market.get("_source_writer") is not source
+            or market.get("_kline_handler") is not handler
+            or type(handler) is not MethodType
+            or handler.__self__ is not candles
+            or handler.__func__ is not vars(CandleStore)["on_kline"]
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        root_context = root_helpers[0][1](source, raw["_risk_operations"])
+        if root_context is None or not root_context[2]():
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        controller = _NQ_CONTROLLER_DICT.__get__(raw["_controller"], OwnedMarketController)
+        market_root = root_context[0]["_root"].market
+        index = compact(None if market_root is None else market_root.fences)
+        stamp = tuple(
+            (scope, None if point is None else (point.sequence, point.closed, point.kind))
+            for scope in (("SOURCE",), ("HANDLER",), ("*",))
+            for point in (index.states.get((_SourceFamily.CANDLE_BINDING, scope)),)
+        )
+        return _ContractSourceContext(
+            raw,
+            hub_fields,
+            cast("CandleStore", candles),
+            candle_fields,
+            root_context[0],
+            controller["_repository"],
+            stamp,
+            root_context[2],
+            fields,
+        )
+
+    return context
+
+
+_CONTRACT_SOURCE_CONTEXT = _make_contract_source_context()
+_CONTRACT_SOURCE_CONTEXT_ROLE = (
+    _CONTRACT_SOURCE_CONTEXT,
+    _CONTRACT_SOURCE_CONTEXT.__code__,
+    _CONTRACT_SOURCE_CONTEXT.__globals__,
+)
+
+
+def _contract_price_update(  # noqa: C901, PLR0911 -- Keep independent exact raw/receipt/serving-generation refusals before the one native publication.
+    source: BinanceMarketSource, invocation: _ProducerInvocation
+) -> tuple[_MarketUpdate, ...]:
+    operation, code, namespace = _CONTRACT_SOURCE_CONTEXT_ROLE
+    if (
+        operation is not _CONTRACT_SOURCE_CONTEXT
+        or operation.__code__ is not code
+        or operation.__globals__ is not namespace
+    ):
+        raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+    context = operation(source)
+    if context is None:
+        return ()
+    terminal = context.candle_fields.get("_source_contract_terminal")
+    pending = context.candle_fields.get("_source_raw_contract")
+    if terminal is None or terminal[0] is not invocation or pending is None:
+        return ()
+    if (
+        invocation.key != (pending[0].symbol, "CONTRACT_PRICE")
+        or invocation.owner is not context.candles
+    ):
+        return ()
+    root = context.repository["_root"]
+    if (
+        root.market is None
+        or (terminal[1].key, Timeframe.M1) not in root.market.observations.series
+    ):
+        return ()  # First original history/closed publication still owns series creation.
+    supervisor = context.fields(context.hub.get("_supervisor"), ConnectionSupervisor)
+    shared = context.fields(supervisor.get("_shared"), _ContractShared)
+    ingress = shared.get("ingest")
+    received = context.fields(ingress, FrameIngest).get("_native_contract_reception")
+    if received is None or received[0] is not pending[0] or received[1] is not pending[1]:
+        return ()
+    event, receipt, frame, stream_source = received
+    stream = context.fields(stream_source, IngestSource)
+    links = context.fields(context.hub.get("_candle_links"), _CandleLinks)
+    name = links["links"].get(event.symbol)
+    runners = supervisor.get("_runners")
+    if type(runners) is not dict or name is None or stream["name"] != name:
+        return ()
+    runner = next(
+        (value for value in runners.values() if context.fields(value, _NQRunner)["name"] == name),
+        None,
+    )
+    if runner is None:
+        return ()
+    running = context.fields(runner, _NQRunner)
+    if type(running.get("_current")) is not _ContractConnection:
+        return ()
+    connection = context.fields(running["_current"], _ContractConnection)
+    parts = context.fields(shared.get("parts"), SupervisorParts)
+    if (
+        connection.get("source") is not stream_source
+        or connection.get("generation") != stream["generation"]
+        or event.stream not in connection.get("desired", ())
+        or frame.sequence != stream["last_sequence"]
+        or frame.received_mono_ns != receipt.mono_ns
+        or frame.received_utc_ns != receipt.utc_ns
+        or shared.get("supervisor") is not context.hub.get("_supervisor")
+        or running.get("_s") is not supervisor.get("_shared")
+        or shared.get("parts") is not supervisor.get("_parts")
+        or parts.get("clock") is not context.hub.get("_clock")
+        or parts.get("store") is not context.hub.get("_store")
+        or context.fields(ingress, FrameIngest).get("_decoder") is not parts.get("decoder")
+        or links.get("_store") is not context.candles
+        or context.fields(ingress, FrameIngest).get("_store") is not context.hub.get("_store")
+        or not context.current()
+    ):
+        return ()
+    read, read_code, read_namespace = _CONTRACT_CANDLE_READ_ROLE
+    if read.__code__ is not read_code or read.__globals__ is not read_namespace:
+        raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+    actual = read(context.candles, event.symbol)
+    if actual is not terminal[1]:
+        return ()
+    value = replace(
+        actual, connection=name, generation=stream["generation"], frame_sequence=frame.sequence
+    )
+    return (_SeriesContractPriceUpdate(value.key, value),)
+
+
+_CONTRACT_PRICE_UPDATE_ROLE = (
+    _contract_price_update,
+    _contract_price_update.__code__,
+    _contract_price_update.__globals__,
+)

@@ -54,6 +54,7 @@ every change on GitHub reaches every place, the router stays in step, and nothin
   in parallel with 5 and 6 (Codex assigns the preserved Phase 8 Gemini continuation and PR53
   first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
   on the HANDOFF board.
+- Since 2026-11-09 Kimi Code is unavailable (readme-answers KIMI-ENDED-20261109): only Claude and Codex work; Kimi's saved branches and PRs stay preserved and its claimed tasks pass to Codex in their phase's turn.
 - Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
   readme-answers "Continue every remaining phase through full closure without routine questions"),
   taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the

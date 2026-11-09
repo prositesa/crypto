@@ -845,3 +845,7 @@ freeze nested field identities as well as the outer tuple, before any getter.
 Worker parent DATA uses the original installed configuration record/epoch/body,
 never a worker call to task-scoped ACTIVE capture or a new permission.
 A retained GENESIS reopen compares the original verified Saved event/revision/sequence/audit and transition bytes/UTC; a new bootstrap market cut must not restamp it. Optional expected Saved is test comparison DATA only. Preserve default fresh-start assertions and require no new GENESIS; never reuse initial-S9 issuance on a nonpristine restored risk Root.
+
+A closed function role must preserve original closure cell contents as well as
+Code/globals and cell identities. Transporting Context is not execution authority;
+actual original Work/physical Future/thread ownership must still hold before SQL.

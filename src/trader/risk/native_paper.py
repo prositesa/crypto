@@ -3449,9 +3449,27 @@ class _NativePaperIssuer:
         # withdrawal, so their defining code is checked in BOTH lifetime modes.
         for name, operation, code, globals_, method in self.economic:
             actual = vars(self.kind).get(name) if method else namespace.get(name)
+            if name == "_native_system_context":
+                if type(operation) is not FunctionType:
+                    raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_FUNCTION_REQUIRED")
+                if type(code) is not tuple or len(code) != len(("code", "closure", "contents")):
+                    raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_DEFINITION_REQUIRED")
+                original_code, original_closure, contents = code
+                if (
+                    operation.__closure__ is not original_closure
+                    or type(contents) is not tuple
+                    or len(contents) != len(original_closure or ())
+                    or any(
+                        cell.cell_contents is not original
+                        for cell, original in zip(original_closure or (), contents, strict=True)
+                    )
+                ):
+                    raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED")
+            else:
+                original_code = code
             if (
                 type(operation) is not FunctionType
-                or operation.__code__ is not code
+                or operation.__code__ is not original_code
                 or operation.__globals__ is not globals_
                 or globals_ is not namespace
                 or actual is not operation
@@ -3518,6 +3536,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("economic_full_pending", True),
         ("retire_economic_operation", True),
         ("_native_system_origin", True),
+        ("_native_system_context", False),
         ("commit", True),
         ("latest", True),
         ("operation", True),
@@ -3529,7 +3548,13 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         operation = vars(kind).get(name) if method else namespace.get(name)
         if type(operation) is not FunctionType or operation.__globals__ is not namespace:
             raise InvalidCommit("native PAPER concrete economic declaration required")
-        economic.append((name, operation, operation.__code__, operation.__globals__, method))
+        code: object = operation.__code__
+        if name == "_native_system_context":
+            closure = operation.__closure__
+            if closure is None:
+                raise InvalidCommit("PAPER_SYSTEM_DEFINING_CLOSED_CONTEXT_REQUIRED")
+            code = (code, closure, tuple(cell.cell_contents for cell in closure))
+        economic.append((name, operation, code, operation.__globals__, method))
     lock = RLock()
     completed: WeakKeyDictionary[
         object, tuple[ReferenceType[_ConstructorOrigin], ReferenceType[NativePaperBackend] | None]

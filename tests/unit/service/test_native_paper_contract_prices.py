@@ -33,6 +33,7 @@ from tests.unit.service.test_native_paper_initial_state import (
     initial_inputs,
     physical_census,
 )
+from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.adapters.paper.market import PaperMarket
 from trader.admin.ctl import market_source as original_market_source
 from trader.admin.ctl.market_source import BinanceMarketSource
@@ -597,8 +598,11 @@ def _align_peer_book_tops(frames: list[str], counters: dict[str, int]) -> list[s
     return aligned
 
 
-def _book_wait_report(runtime: MarketRuntime) -> dict[str, object]:
+def _book_wait_report(runtime: MarketRuntime, *, expected_origin: str) -> dict[str, object]:
     """Bounded original book counters; no market values or authority are inferred."""
+    rest = runtime.rest
+    if type(rest) is not BinanceMarketClient:
+        return {"grade": "UNKNOWN_ORIGINAL_REST_TYPE"}
     sync = runtime.hub._sync
     counters = sync.counters
     names = (
@@ -618,11 +622,33 @@ def _book_wait_report(runtime: MarketRuntime) -> dict[str, object]:
         "links_lost",
     )
     faults = dict(sorted(counters.snapshot_faults.items())[:8])
+    reads = rest.diagnostics()
+    rules = []
+    for sample in reads.samples[:8]:
+        rule = sample.rsplit("(", 1)[-1].removesuffix(")")
+        if (
+            rule.startswith("transport:")
+            and len(rule) <= 100
+            and all(
+                character.isascii() and (character.isalpha() or character in "_:")
+                for character in rule
+            )
+        ):
+            rules.append(rule)
+    client = rest._client
+    loop = runtime.hub.health().loop_lag
     return {
         "grade": "COUNTER_METADATA_ONLY",
         "counters": {name: getattr(counters, name) for name in names},
         "snapshot_faults": faults,
         "snapshot_faults_truncated": len(counters.snapshot_faults) > 8,
+        "closed_transport_rules": rules,
+        "same_expected_futures_origin": client._settings.futures_origin == expected_origin,
+        "request_deadlines_ms": {
+            name: getattr(client._deadlines, name)
+            for name in ("connect_ms", "write_ms", "read_ms", "total_ms")
+        },
+        "loop_lag": None if loop is None else {"samples": loop.n, "p99_ms": loop.p99},
         "books": [
             {
                 "state": row.state.value,
@@ -689,7 +715,9 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
                     while runtime.hub.view.book(BTC.symbol, None) is None:
                         if runtime.clock.monotonic_ns() >= book_deadline:
-                            report = _book_wait_report(runtime)
+                            report = _book_wait_report(
+                                runtime, expected_origin=initial_inputs[0].futures.origin
+                            )
                             report["actual_rest_depth_requests"] = len(
                                 initial_inputs[0].futures.requests_for("/fapi/v1/depth")
                             )

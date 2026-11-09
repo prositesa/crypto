@@ -830,3 +830,5 @@ one captured deadline; only RESTART_NO_TX2 can consume it, never reconstructed P
 A new stored-origin reader belongs to the existing concrete issuer's fixed
 method census. Qualify the actual incoming Store/helper bytes first, then bind
 the original before invocation; a tuple captured by its consumer is not origin.
+
+Copying a retained operation context to the original Writer transports identity metadata only. It never grants an actor role: require the actual issued work, same pending job/Future, retained physical ownership and original Writer/thread before effects; foreign threads or copied context alone must refuse.

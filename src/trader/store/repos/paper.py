@@ -33,6 +33,7 @@ import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
+from contextvars import copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
@@ -1401,7 +1402,8 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
-        result = owner.call(publish)
+        context = copy_context()
+        result = owner.call(lambda writer: context.run(publish, writer))
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Original Writer callback actually returned.
         if sending:

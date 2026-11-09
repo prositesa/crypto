@@ -3110,7 +3110,6 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
             or not _bound(candle_fields.get("_exchange"), hub, vars(MarketHub)["_exchange_now"])
             or not _bound(keeper.get("_exchange"), hub, vars(MarketHub)["_exchange_now"])
             or market.get("_source_writer") is not source
-            or market.get("_kline_handler") is not handler
             or type(handler) is not MethodType
             or handler.__self__ is not candles
             or handler.__func__ is not vars(CandleStore)["on_kline"]
@@ -3122,8 +3121,19 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
         controller = _NQ_CONTROLLER_DICT.__get__(raw["_controller"], OwnedMarketController)
         market_root = root_context[0]["_root"].market
         index = compact(None if market_root is None else market_root.fences)
+        boundary = index.states.get((_SourceFamily.CANDLE_BINDING, ("HANDLER",)))
+        if market.get("_kline_handler") is not handler and (
+            market.get("_kline_handler") is not None
+            or boundary is None
+            or market_root is None
+            or market_root.observations.series_source is not MarketSeriesSource.DIAGNOSTIC_ONLY
+        ):
+            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        # The original setter first closes HANDLER, then publishes DIAGNOSTIC_ONLY
+        # and repairs that boundary. It remains unavailable to the price scope.
+        # A direct field change while the actual Root still says NATIVE refuses.
         stamp = tuple(
-            (scope, None if point is None else (point.sequence, point.closed, point.kind))
+            (scope, None if point is None else (point.sequence, point.closed, point.cause))
             for scope in (("SOURCE",), ("HANDLER",), ("*",))
             for point in (index.states.get((_SourceFamily.CANDLE_BINDING, scope)),)
         )

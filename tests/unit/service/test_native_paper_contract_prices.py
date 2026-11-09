@@ -8,13 +8,19 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import cProfile
 import json
 import os
+import socket
 import sys
+import threading
+import weakref
+from asyncio import selector_events, transports
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -28,6 +34,7 @@ from tests.unit.service.test_native_paper_initial_state import (
     initial_inputs,
     physical_census,
 )
+from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.adapters.paper.market import PaperMarket
 from trader.admin.ctl import market_source as original_market_source
 from trader.admin.ctl.market_source import BinanceMarketSource
@@ -47,19 +54,27 @@ from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlineBar
-from trader_domain.market_source import OwnedContractPrice, OwnedSeries, _SourceFamily
+from trader_domain.market_source import (
+    MarketSeriesSource,
+    OwnedContractPrice,
+    OwnedSeries,
+    _SourceFamily,
+)
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from types import CodeType
+    from types import CodeType, FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.admin.ctl.market_wiring import MarketRuntime
     from trader_domain.paper_ports import PaperContractPrint
 
 __all__ = ["initial_inputs"]
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 KLINE = "btcusdt@kline_1m"
+DEPTH = "btcusdt@depth@100ms"
+BOOK_BASE = 10_000
 MINUTE_MS = Timeframe.M1.milliseconds
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 _DONATIONS: list[bool] = []
@@ -167,6 +182,7 @@ class _PeerPrice:
         if self.mode == "quiet":
             return None
         closed = self.mode == "closed"
+        self.mode = "quiet"
         opened = now_ms // MINUTE_MS * MINUTE_MS - (MINUTE_MS if closed else 0)
         event_ms = now_ms if self.frozen_event_ms is None else self.frozen_event_ms
         self.sent_event_ms = event_ms
@@ -196,6 +212,243 @@ class _PeerPrice:
                 },
             }
         )
+
+
+def _protocol_metadata(value: object) -> dict[str, str]:
+    """Protocol class words from the original transport, never an ownership join."""
+    kind = type(vars(value).get("_protocol"))
+    module, name = kind.__module__, kind.__qualname__
+    if any(len(word) > 128 or "://" in word or "\n" in word for word in (module, name)):
+        return {"module": "UNKNOWN", "class": "UNKNOWN"}
+    return {"module": module, "class": name}
+
+
+class _TransportWatch:
+    """Two original stdlib Code events; all retained object links are weak."""
+
+    def __init__(self) -> None:
+        namespace = vars(selector_events)
+        socket_kind = namespace.get("_SelectorSocketTransport")
+        base_kind = namespace.get("_SelectorTransport")
+        if type(socket_kind) is not type or type(base_kind) is not type:
+            raise RuntimeError("TRANSPORT_DIAGNOSTIC_ORIGINAL_TYPES_UNAVAILABLE")
+        initialized = vars(socket_kind).get("__init__")
+        deallocated = vars(base_kind).get("__del__")
+        if (
+            type(initialized) is not FunctionType
+            or type(deallocated) is not FunctionType
+            or initialized.__globals__ is not namespace
+            or deallocated.__globals__ is not namespace
+        ):
+            raise RuntimeError("TRANSPORT_DIAGNOSTIC_ORIGINAL_CODES_UNAVAILABLE")
+        self.socket_kind = socket_kind
+        self.init_code = initialized.__code__
+        self.del_code = deallocated.__code__
+        self.contexts: list[
+            tuple[
+                weakref.ReferenceType[object],
+                tuple[tuple[str, str, int], ...],
+                int,
+                int | None,
+                bool,
+            ]
+        ] = []
+        self.rows: list[dict[str, object]] = []
+        self.report: dict[str, object] | None = None
+        self.overflow = False
+        self.incomplete = False
+        self.deallocations = 0
+        self.retired = False
+        self.observer_thread = threading.get_ident()
+        self.lock = threading.Lock()
+        self.loop_storage = vars(transports._FlowControlMixin)["_loop"]
+
+    def state(self, value: object) -> dict[str, bool | int | None]:
+        fields: dict[str, object] = vars(value)
+        sock = fields.get("_sock")
+        loop = self.loop_storage.__get__(value, type(value))
+        loop_closed = None if loop is None else vars(loop).get("_closed")
+        closing = fields.get("_closing")
+        fd = socket.socket.fileno(sock) if type(sock) is socket.socket else None
+        if type(closing) is not bool or (sock is not None and type(loop_closed) is not bool):
+            self.incomplete = True
+        return {
+            "closing": closing if type(closing) is bool else None,
+            "loop_closed": loop_closed if type(loop_closed) is bool else None,
+            "loop_absent": loop is None,
+            "socket_present": sock is not None,
+            "server_accepted": fields.get("_server") is not None,
+            "fd": fd,
+        }
+
+    def add_row(self, event: str, value: object, observed: dict[str, bool | int | None]) -> None:
+        matches = [entry for entry in self.contexts if entry[0]() is value]
+        linked = len(matches) == 1
+        if not linked:
+            self.incomplete = True
+        if len(self.rows) >= 16:
+            self.overflow = True
+            return
+        entry = matches[0] if linked else None
+        self.rows.append(
+            {
+                "event": event,
+                "state": observed,
+                "original_transport_protocol": _protocol_metadata(value),
+                "event_thread": threading.get_ident(),
+                "allocation_linked": linked,
+                "allocation_thread": None if entry is None else entry[2],
+                "allocation_fd": None if entry is None else entry[3],
+                "allocation_frames": []
+                if entry is None
+                else [
+                    {"filename": filename, "function": function, "line": line}
+                    for filename, function, line in entry[1]
+                ],
+            }
+        )
+
+    def initialized(self, code: CodeType, _offset: int, _result: object) -> None:
+        original_frame = sys._getframe(1)
+        frame: FrameType | None = original_frame
+        value: object = None
+        try:
+            if code is not self.init_code or original_frame.f_code is not self.init_code:
+                self.incomplete = True
+                return
+            value = original_frame.f_locals.get("self")
+            if type(value) is not self.socket_kind:
+                self.incomplete = True
+                return
+            frames: list[tuple[str, str, int]] = []
+            while frame is not None and len(frames) < 12:
+                filename = frame.f_code.co_filename.replace("\\", "/")
+                function = frame.f_code.co_name
+                if "://" in filename or len(filename) > 512 or len(function) > 128:
+                    self.incomplete = True
+                    break
+                frames.append((filename, function, frame.f_lineno))
+                frame = frame.f_back
+            observed = self.state(value)
+            entry = (
+                weakref.ref(value),
+                tuple(frames),
+                threading.get_ident(),
+                observed["fd"],
+                observed["server_accepted"] is True,
+            )
+            with self.lock:
+                if self.retired:
+                    return
+                if len(self.contexts) >= 128:
+                    self.overflow = True
+                else:
+                    self.contexts.append(entry)
+        finally:
+            del frame, original_frame, value
+
+    def deallocated(self, code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        value: object = None
+        try:
+            if code is not self.del_code or frame.f_code is not self.del_code:
+                self.incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not self.socket_kind:
+                return
+            observed = self.state(value)
+            with self.lock:
+                if self.retired:
+                    return
+                self.deallocations += 1
+                # This is the original __del__ warning predicate, not closing=False.
+                if observed["socket_present"]:
+                    self.add_row("original_unclosed_deallocator", value, observed)
+        finally:
+            del frame, value
+
+    def finish(self, *, restored: bool) -> dict[str, object]:
+        open_loop_excluded = 0
+        with self.lock:
+            self.retired = True
+            sites: dict[tuple[tuple[str, str, int], ...], int] = {}
+            for _reference, frames, _thread, _fd, _server in self.contexts:
+                if frames in sites:
+                    sites[frames] += 1
+                elif len(sites) < 8:
+                    sites[frames] = 1
+                else:
+                    self.overflow = True
+            for reference, _frames, thread, _fd, server_accepted in self.contexts:
+                value = reference()
+                if value is None:
+                    continue
+                observed = self.state(value)
+                if observed["socket_present"]:
+                    if observed["loop_closed"] is True:
+                        self.add_row("postalive_closed_loop", value, observed)
+                    elif observed["loop_closed"] is False:
+                        if server_accepted and thread != self.observer_thread:
+                            open_loop_excluded += 1
+                        else:
+                            self.add_row("postalive_open_nonpeer_loop", value, observed)
+                    else:
+                        self.incomplete = True
+                del value
+            report: dict[str, object] = {
+                "grade": "UNKNOWN"
+                if self.overflow or self.incomplete or not restored or not self.contexts
+                else "METADATA_ONLY",
+                "contexts": len(self.contexts),
+                "unclosed_rows": self.rows.copy(),
+                "deallocator_events": self.deallocations,
+                "alive_open_loop_excluded": open_loop_excluded,
+                "overflow": self.overflow,
+                "incomplete": self.incomplete,
+                "tools_restored": restored,
+                "allocation_sites": [
+                    {
+                        "count": count,
+                        "frames": [
+                            {"filename": filename, "function": function, "line": line}
+                            for filename, function, line in frames
+                        ],
+                    }
+                    for frames, count in sites.items()
+                ],
+                "allocation_sites_limit": 8,
+                "allocation_sites_are_not_unclosed_object_identity": True,
+            }
+            self.contexts.clear()
+            self.rows.clear()
+        return report
+
+
+@contextmanager
+def _transport_diagnostics(watch: _TransportWatch) -> Iterator[None]:
+    """Observe original TCP lifetime without closing work or changing its exception."""
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    free = [index for index, owner in enumerate(before) if owner is None]
+    if not free:
+        raise RuntimeError("TRANSPORT_DIAGNOSTIC_TOOL_UNAVAILABLE")
+    tool = free[0]
+    monitor.use_tool_id(tool, "native-price-transport-metadata")
+    monitor.register_callback(tool, monitor.events.PY_RETURN, watch.initialized)
+    monitor.register_callback(tool, monitor.events.PY_START, watch.deallocated)
+    monitor.set_local_events(tool, watch.init_code, monitor.events.PY_RETURN)
+    monitor.set_local_events(tool, watch.del_code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        monitor.set_local_events(tool, watch.init_code, 0)
+        monitor.set_local_events(tool, watch.del_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        restored = tuple(monitor.get_tool(index) for index in range(6)) == before
+        watch.report = watch.finish(restored=restored)
 
 
 @contextmanager
@@ -300,8 +553,229 @@ async def _fresh(
     raise AssertionError("genuine original raw1m publication did not arrive")
 
 
+def _depth_snapshot(now_ms: int) -> dict[str, object]:
+    """Synthetic external DATA: full sides agree with the existing peer's ticker."""
+    bids = [[str(Decimal("82784.30") - Decimal("0.10") * step), "2.000"] for step in range(100)]
+    asks = [[str(Decimal("82784.40") + Decimal("0.10") * step), "2.000"] for step in range(100)]
+    bids[0][1], asks[0][1] = "6.401", "5.654"
+    return {"lastUpdateId": BOOK_BASE, "E": now_ms, "T": now_ms, "bids": bids, "asks": asks}
+
+
+def _depth_frame(now_ms: int, counter: int) -> str:
+    """Each peer's existing counter drives a contiguous, unchanged synthetic book."""
+    sequence = BOOK_BASE + counter
+    return json.dumps(
+        {
+            "stream": DEPTH,
+            "data": {
+                "e": "depthUpdate",
+                "E": now_ms,
+                "T": now_ms,
+                "s": BTC.symbol,
+                "ps": BTC.symbol,
+                "U": sequence,
+                "u": sequence,
+                "pu": sequence - 1,
+                "b": [],
+                "a": [],
+                "st": 1,
+            },
+        }
+    )
+
+
+def _align_peer_book_tops(frames: list[str], counters: dict[str, int]) -> list[str]:
+    """Keep each external connection's ticker at its own emitted depth sequence."""
+    if DEPTH not in counters:
+        return frames
+    aligned: list[str] = []
+    for raw in frames:
+        document = json.loads(raw)
+        output = raw
+        if document["stream"] == "!bookTicker":
+            document["data"]["u"] = BOOK_BASE + counters[DEPTH]
+            output = json.dumps(document)
+        aligned.append(output)
+    return aligned
+
+
+def _book_wait_report(runtime: MarketRuntime, *, expected_origin: str) -> dict[str, object]:
+    """Bounded original book counters; no market values or authority are inferred."""
+    rest = runtime.rest
+    if type(rest) is not BinanceMarketClient:
+        return {"grade": "UNKNOWN_ORIGINAL_REST_TYPE"}
+    sync = runtime.hub._sync
+    counters = sync.counters
+    names = (
+        "depth_events",
+        "depth_unwatched",
+        "depth_venue_mismatches",
+        "events_applied",
+        "snapshots_requested",
+        "snapshots_loaded",
+        "snapshots_failed",
+        "snapshots_stale",
+        "builds_started",
+        "builds_completed",
+        "builds_failed",
+        "attach_refused",
+        "depth_frames_lost",
+        "links_lost",
+    )
+    faults = dict(sorted(counters.snapshot_faults.items())[:8])
+    reads = rest.diagnostics()
+    rules = []
+    for sample in reads.samples[:8]:
+        rule = sample.rsplit("(", 1)[-1].removesuffix(")")
+        if (
+            rule.startswith("transport:")
+            and len(rule) <= 100
+            and all(
+                character.isascii() and (character.isalpha() or character in "_:")
+                for character in rule
+            )
+        ):
+            rules.append(rule)
+    client = rest._client
+    loop = runtime.hub.health().loop_lag
+    return {
+        "grade": "COUNTER_METADATA_ONLY",
+        "counters": {name: getattr(counters, name) for name in names},
+        "snapshot_faults": faults,
+        "snapshot_faults_truncated": len(counters.snapshot_faults) > 8,
+        "closed_transport_rules": rules,
+        "same_expected_futures_origin": client._settings.futures_origin == expected_origin,
+        "request_deadlines_ms": {
+            name: getattr(client._deadlines, name)
+            for name in ("connect_ms", "write_ms", "read_ms", "total_ms")
+        },
+        "loop_lag": None if loop is None else {"samples": loop.n, "p99_ms": loop.p99},
+        "books": [
+            {
+                "state": row.state.value,
+                "building": row.building,
+                "buffered": row.buffered_events,
+                "last_update_id": row.last_update_id,
+                "last_anomaly": row.last_anomaly,
+            }
+            for row in sync.health(runtime.clock.monotonic_ns())
+            if row.symbol == BTC.symbol
+        ][:4],
+    }
+
+
+@contextmanager
+def _profile_loop_callbacks(capsys: pytest.CaptureFixture[str]) -> Iterator[None]:  # noqa: C901, PLR0915 -- Fixed synchronous Code windows and unconditional profiler/tool retirement stay together.
+    """First256 synchronous original loop callbacks; partial coverage is explicit."""
+    original = vars(asyncio.events.Handle)["_run"]
+    if type(original) is not FunctionType or sys.getprofile() is not None:
+        raise RuntimeError("LOOP_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
+    code = original.__code__
+    owner_thread = threading.get_ident()
+    profiler = cProfile.Profile()
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    count, depth, foreign, eligible = 0, 0, 0, 0
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        nonlocal count, depth, foreign, eligible
+        if actual is not code:
+            return
+        if threading.get_ident() != owner_thread:
+            foreign += 1
+            return
+        if depth:
+            depth += 1
+        else:
+            eligible += 1
+            if count < 256:
+                count += 1
+                depth = 1
+                profiler.enable(subcalls=False, builtins=False)
+
+    def finished(actual: CodeType) -> None:
+        nonlocal depth
+        if actual is not code or threading.get_ident() != owner_thread or not depth:
+            return
+        depth -= 1
+        if not depth:
+            profiler.disable()
+
+    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+        finished(actual)
+
+    def unwound(actual: CodeType, _offset: int, _error: BaseException) -> None:
+        if actual is code:
+            finished(actual)
+
+    monitor.use_tool_id(tool, "native-sync-loop-callback-profile")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, entered)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, unwound)
+        monitor.set_events(tool, monitor.events.PY_UNWIND)
+        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield
+    finally:
+        profiler.disable()
+        monitor.set_events(tool, 0)
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, None)
+        monitor.free_tool_id(tool)
+        restored = tuple(monitor.get_tool(i) for i in range(6)) == before
+        rows = []
+        unknown = not count or bool(depth) or not restored or sys.getprofile() is not None
+        stats = profiler.getstats()
+        for entry in sorted(stats, key=lambda row: row.totaltime, reverse=True)[:20]:
+            actual = entry.code
+            if type(actual) is not type(code):
+                continue
+            filename = actual.co_filename.replace("\\", "/")
+            if len(filename) > 512 or "://" in filename or len(actual.co_name) > 128:
+                unknown = True
+                continue
+            rows.append(
+                {
+                    "filename": filename,
+                    "function": actual.co_name,
+                    "calls": entry.callcount,
+                    "recursive": entry.reccallcount,
+                    "self_s": entry.inlinetime,
+                    "inclusive_s": entry.totaltime,
+                }
+            )
+        with capsys.disabled():
+            print(  # noqa: T201 -- At most20 Code/timing rows, never arguments, bodies, locals or callers.
+                "NATIVE_LOOP_CALLBACK_PROFILE "
+                + json.dumps(
+                    {
+                        "grade": "UNKNOWN" if unknown else "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+                        "windows": count,
+                        "window_limit": 256,
+                        "eligible_callbacks": eligible,
+                        "cap_reached": count == 256,
+                        "right_censored": bool(depth),
+                        "foreign_ignored": foreign,
+                        "tools_restored": restored,
+                        "rows": rows,
+                        "limits": (
+                            "synchronous original callback Code only; inclusive times overlap; "
+                            "partial callback coverage and overhead cannot establish the whole "
+                            "wait or TCP cause; no performance acceptance"
+                        ),
+                    },
+                    sort_keys=True,
+                )
+            )
+
+
 def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     async def scenario() -> None:  # noqa: PLR0915 -- One genuine native lifecycle shares setup, before/after witnesses and physical retirement.
         async with actual_initial_case(initial_inputs, monkeypatch) as case:
@@ -309,14 +783,27 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
             before_physical = await physical_census(case)
             peer = _PeerPrice()
             original_peer = exchange_peer.synthetic_frame
+            original_frames = exchange_peer.synthetic_frames
 
             def external_frame(name: str, now_ms: int, counter: int) -> str | None:
                 if name == KLINE:
                     return peer.frame(now_ms)
+                if name == DEPTH:
+                    return _depth_frame(now_ms, counter)
                 return original_peer(name, now_ms, counter)
+
+            def external_frames(
+                names: list[str], now_ms: int, counters: dict[str, int]
+            ) -> list[str]:
+                return _align_peer_book_tops(original_frames(names, now_ms, counters), counters)
 
             with monkeypatch.context() as external:
                 external.setattr(exchange_peer, "synthetic_frame", external_frame)
+                external.setattr(exchange_peer, "synthetic_frames", external_frames)
+                initial_inputs[0].futures.respond(
+                    "/fapi/v1/depth",
+                    _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                )
                 case.peer_quiet[0] = False
                 case.peer_emitting[0] = True
                 async with case.wiring.paper_runtime(case.clock) as runtime:
@@ -325,9 +812,35 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert source._bundle is case.clock
                     await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
                     await runtime.hub.start()
-                    runtime.hub.watch((BTC.symbol,))
+                    listing_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    while runtime.hub.view.symbol(BTC.symbol) is None:
+                        assert runtime.clock.monotonic_ns() < listing_deadline
+                        await asyncio.sleep(0.02)
+                    watched = runtime.hub.watch((BTC.symbol,))
+                    assert BTC.symbol in (*watched.added, *watched.already)
+                    assert not watched.unknown
+                    assert not watched.not_trading
+                    assert not watched.over_limit
+                    book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    with _profile_loop_callbacks(capsys):
+                        while runtime.hub.view.book(BTC.symbol, None) is None:
+                            if runtime.clock.monotonic_ns() >= book_deadline:
+                                report = _book_wait_report(
+                                    runtime, expected_origin=initial_inputs[0].futures.origin
+                                )
+                                report["actual_rest_depth_requests"] = len(
+                                    initial_inputs[0].futures.requests_for("/fapi/v1/depth")
+                                )
+                                with capsys.disabled():
+                                    print(  # noqa: T201 -- Fixed book counters and protocol words only.
+                                        "NATIVE_BOOK_WAIT_DIAG "
+                                        + json.dumps(report, sort_keys=True)
+                                    )
+                            assert runtime.clock.monotonic_ns() < book_deadline
+                            await asyncio.sleep(0.02)
                     candles = runtime.hub._candle_store
                     assert type(candles) is CandleStore
+                    assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M
                     clock = runtime.clock
                     assert type(clock) is SystemClock
                     prices = NativePaperContractPrices(source, clock_bundle=case.clock)
@@ -396,6 +909,17 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                                 match="PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED",
                             ):
                                 offered.latest(BTC)
+                        retained_origin = object.__getattribute__(prices, "_origin")
+                        try:
+                            object.__delattr__(prices, "_origin")
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            object.__setattr__(prices, "_origin", retained_origin)
+                        assert prices.latest(BTC) == original
                         # Equal DATA and counter mutation cannot replace actual CAS issuance.
                         try:
                             object.__setattr__(owned, "contract_price", replace(actual))
@@ -445,9 +969,40 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
                         # Handler ABA does not resurrect the older native print.
                         handler = runtime.hub._owned_kline_handler
+                        before_direct_change = prices.latest(BTC)
+                        assert before_direct_change is not None
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
+                        assert prices.latest(BTC) == before_direct_change
                         runtime.hub.set_kline_handler(None)
+                        missing_market = source._controller._capture().market
+                        assert missing_market is not None
+                        assert (
+                            missing_market.observations.series_source
+                            is MarketSeriesSource.DIAGNOSTIC_ONLY
+                        )
                         assert prices.latest(BTC) is None
                         runtime.hub.set_kline_handler(handler)
+                        restored_market = source._controller._capture().market
+                        assert restored_market is not None
+                        assert (
+                            restored_market.observations.series_source is MarketSeriesSource.NATIVE
+                        )
+                        assert prices.latest(BTC) is None
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
                         assert prices.latest(BTC) is None
                         peer.mode = "forming"
                         recovered = await _fresh(clock, prices, original.event_ms)
@@ -539,7 +1094,16 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
             case.peer_quiet[0] = False
             case.peer_emitting[0] = True
 
-    run_async(scenario())
+    watch = _TransportWatch()
+    try:
+        with _transport_diagnostics(watch):
+            run_async(scenario())
+    finally:
+        with capsys.disabled():
+            print(  # noqa: T201 -- At most16 rows of weak transport/Code metadata; no values, endpoints or caller payloads.
+                "NATIVE_PRICE_TRANSPORT_DIAG "
+                + json.dumps(watch.report or {"grade": "UNKNOWN"}, sort_keys=True)
+            )
 
 
 _PREIMPORT_CLOCK_CONTROL = r"""

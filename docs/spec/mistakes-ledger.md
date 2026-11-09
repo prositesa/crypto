@@ -10,6 +10,8 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
+| 2026-11-09 | Codex/Root | Native-result recorder used a normal Win32 path for a known deep cache, then an undefined local name while repairing it | Cache-record preparation stopped; first result retained; no test/native repeated | Existing long-path rule and static-name check not applied to orchestration | Automated canonical containment plus long-path file API; checked_workflow runs Ruff F821 before dependent effects; existing result bytes compared before resume | _wf/codex-01a187fc/record_two_native_path_results.py; checked_workflow.py; 846c77c4e |
+| 2026-11-09 | Codex/Root | HOST cost probe used system Python without project dependencies, then imported a World fixture whose transitive imports require Linux fcntl | Two host pre-import refusals; no native run, product edit, fake fcntl or runtime emulation | Dependency closure not read before choosing a host fixture | Workflow host probes use existing locked venv; this probe uses pure L0 captured DATA only and checks actual source import origin; Linux runtime tests remain official Linux-gate work | _wf/codex-01a187fc/host_market_primitive_cost_probe.py; primitive-cost-host-v1/RESULT.json |
 | 2026-11-09 | Codex/Root | A target-port prep assertion assumed three literal purpose occurrences; actual source has four, and the first prepared file had already been written | Prep stopped; no test/native ran; original conflict stages retained | Count guessed before inspecting all immutable inputs | Automated prep now validates ALL source/AST inputs before either write and resumes from immutable saved conflict bytes without overwriting evidence | .cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/target-integration-v1; _wf/codex-01a187fc/resolve_price_target_port.py |
 | 2026-10-09 | Claude | test_hypothesis.py limited a nested pytest run with `subprocess.run(timeout=...)` | On 2026-11-07 both TRAIN5R2 legs sat until the 3 h limit; rerun | The timeout kills only the child, and a grandchild kept the pipes open | L6 (run_bounded kills the whole session) | f1abe98bf, 6abc1f5f0 |
 | 2026-10-23 | Claude | R11 mutation processes outlived their shells and ran in the same copies as the resumed run | Results after 13:59 contaminated; 103 + 99 mutants rerun | Child processes survived; no exclusive frozen copy | L6, L73 | bf62b6d17 |
@@ -94,6 +96,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
+| 2026-11-09 | Codex/Root | PAPER funding named concrete Httpx2Transport outside its transport implementation package, violating original H3 factory containment | Current whole d312 baseline RED1+1329PASS/CLEAN; new5 copy controls pass | Concrete-type provenance was checked at the consumer boundary | Defining transport-owned readonly original-type/Class/function-Code/globals/bound-method state guard BEFORE getters; consumer uses protocol and checked Clock/closed metadata. Original factory/H3/spies/IO/math/time limits held; new16 and existing funding/failed H3 controls pending | DIAG-QUALITY-BASE-H1H5-D312-X86-A; H3_FUNDING_PROVENANCE_PROPOSAL.json SHA61f05008; ROOT_H3_TRANSPORT_PROVENANCE_LEASE.json |
 | 2026-10-30 | Codex/Root | Clock identity in Core, IMAGE and the supervisor included the /proc root's st_nlink, which counts every process on the kernel | On 2026-11-08 TRAIN7B-db48a8918 went RED; Claude repaired it by the user's decision | Unstable field used in an identity compared over time | L67; RA CLAUDE-FIXES-PROC-NLINK-20261108 | a86fae17a, 82ee79102, 93a20b739 |
 | 2026-11-01 | Codex/Root | A drafted move of the status-execution check dropped the latest-event cancel admission after an await | Draft marked UNQUALIFIED_DRAFT_DO_NOT_ADOPT and reworked | Check moved across an await | L27 | .cache/p6-full-closure/status-current-slot-ownership-20261101 DISPOSITION.json |
 | 2026-11-05 | Claude | Wrote the hardening defects (Recon H4-D1..D7, e-journal H2-D1) into HANDOFF for their owner instead of fixing them | Defects stayed unfixed; the user objected | Defects treated as the owner's work | RA 2026-11-05 "Fix the defects the hardening finds"; mem feedback_fix-dont-just-record | RA 2026-11-05 |
@@ -239,6 +242,15 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 | 2026-10-15 | Claude | Gave a secret-printing RouterOS command (WireGuard show-client-config) in the same flow as needed output, protected only by a written warning | The user pasted the phone peer's private and preshared keys into chat; he declined rotation, and it was never verified | The user copies whole terminal sessions | mem feedback_secret-output-isolation; AGENTS §4 no secrets | memory note |
 | 2026-10-19 | unknown | A secret-scan regex (40+ alphanumeric characters) missed base64 WireGuard keys | An export called "redacted" still held 3 key lines | Pattern did not cover + / = | mem feedback_secret-output-isolation (addendum); transcripts not mirrored | RA 2026-10-19 |
 
+### PRIMARY PAPER source findings (formal record correction)
+
+The entries below were added in a docs-only successor to source 9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1. That source commit contained prevention notes in dev-error-protection.md but did not contain this formal ledger. These are source-preflight findings, not measured native failures; all 12 repaired-scope cases remain UNRUN.
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex UID helper | Economic commit verification/accounting conflated unchanged risk graph digest G1 with advancing outbox publication P1 | First PRIMARY source qualification held; no native cause or acceptance inferred | Independent graph and publication identifiers treated as interchangeable | Verify G1=G0 for UNCHANGED, parent P0 and advancing P1 separately; preserve issued physical receipt/member/Writer/backend joins and store actual G1. New genuine FULL copy/foreign getter-zero/parent/mutated-graph refusal-restoration, next same-Writer capture and reopen controls remain UNRUN | source 9f8af898; primary-observed-v1/ECONOMIC_IDENTITY_SOURCE_OPEN1_PROPOSAL.json SHA07fc4474; identity-remedy-v1/REPAIR_SOURCE_INVERSES.json SHA3a1c03ec; REPAIR_STATIC_SOURCE_WIP.json SHAfcfd0d01 |
+| 2026-11-09 | Codex UID helper; Recon source preflight | Source Core DATA projection and replay/oracle reconstructed strict OrderRequest from recursive model_dump(mode=python), turning native dataclass keys into dictionaries | Additional pre-Core source blocker found before native; Source/replay/oracle corrected together | Recursive serialization confused with shallow typed reconstruction | Authenticate full source request first; retain every original typed field object through shallow exact-field mapping, change only envelope=None, use original strict validator and independent all-field/native-key oracle. Full authoritative wire remains unchanged; all 12 cases UNRUN | source 9f8af898; RECON_A119_PRIMARY_PATH_SOURCE_PROOF.json SHA1310de42; RECON_A119_PRIMARY_PATH_REVIEW_OPEN1.json SHA01042b51; identity-remedy-v1/REPAIR_STATIC_SOURCE_WIP.json SHAfcfd0d01 |
+
 ## Patterns
 
 - **Acting on assumptions that were never measured**: guessed fixes (L8), unmeasured native and RouterOS preconditions (L75, the P0 kit), assumed kernel or fake behaviour (L70-L72), a remembered "docs-only" carrier, emulation in place of the router.
@@ -253,7 +265,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 Entry counts (an entry shared by two or three assistants counts once for each):
 
 - Claude: 53 entries (8 shared, 1 usage-limit event).
-- Codex/Root: 107 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
+- Codex/Root: 108 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
 - Root helpers (E11, P6, Recon): 7 entries.
 - Kimi: 6 entries (3 shared, 1 subscription event).
 - Gemini: 1 entry (access limitation).

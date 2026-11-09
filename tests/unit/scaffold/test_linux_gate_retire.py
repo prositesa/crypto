@@ -17,6 +17,7 @@ import shlex
 import stat
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from types import MappingProxyType
@@ -94,7 +95,15 @@ UNCHANGED = {
 }
 # The executed bytes of the unchanged cleanup courier at d85690a4d.
 CLEAN_SHA256 = "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51"
-SOURCE = {"head": "a" * 40, "tree": "b" * 40, "program_sha256": "c" * 64}
+PROGRAM_SHA256 = hashlib.sha256(gate._ROOT_ROLE_RETIRE.encode("utf-8")).hexdigest()
+SOURCE = {
+    "head": "a" * 40,
+    "tree": "b" * 40,
+    "status_sha256": "c" * 64,
+    "index_sha256": "d" * 64,
+    "linux_gate_sha256": "e" * 64,
+    "program_sha256": PROGRAM_SHA256,
+}
 REPORT_KEYS = {
     "format",
     "phase",
@@ -105,6 +114,7 @@ REPORT_KEYS = {
     "recovery_source_held",
     "phase1",
     "root_census_ack_sha256",
+    "root_census_ack_record",
     "phase2",
     "clean",
     "layout_regular_files_opened",
@@ -289,7 +299,7 @@ def test_retire_program_copies_the_clean_helpers_byte_for_byte() -> None:
         assert len(clean[name]) == len(retire[name]) == 1
         assert retire[name] == clean[name]
     own = set(retire) - set(gate._RETIRE_COPIED_HELPERS) - {"_native_namespace_view"}
-    assert own == {"refuse", "read_public", "absent", "prefixes_absent", "acl"}
+    assert own == {"progress", "refuse", "read_public", "absent", "prefixes_absent", "acl"}
     assert retire["refuse"] != clean["refuse"]
 
 
@@ -362,49 +372,148 @@ def test_retire_program_closed_words_match_the_laptop_tables() -> None:
     assert words | assigned == gate._RETIRE_HOST_WORDS
 
 
-def test_retire_program_never_changes_owner_mode_signals_or_reads_a_layout_file() -> None:
-    body = ast.Module(body=_program_body(), type_ignores=[])
-    forbidden = {
-        "chmod",
-        "fchmod",
-        "lchmod",
-        "chown",
-        "fchown",
-        "lchown",
-        "kill",
-        "killpg",
-        "pidfd_send_signal",
-        "rename",
-        "renames",
-        "replace",
-        "rmtree",
-        "link",
-        "symlink",
-        "truncate",
-        "ftruncate",
-        "mkdir",
-        "makedirs",
-        "fork",
-        "execv",
-        "execve",
-        "system",
-        "popen",
-        "waitpid",
-        "waitid",
-        "setxattr",
-        "removexattr",
-        "getxattr",
-        "setresuid",
-        "setresgid",
-        "chdir",
+# Every os function the program may call, every builtin it may call and its one import line.
+PROGRAM_OS_CALLS = {
+    "close",
+    "fstat",
+    "fsync",
+    "getgroups",
+    "getpid",
+    "getresgid",
+    "getresuid",
+    "listdir",
+    "listxattr",
+    "open",
+    "pidfd_open",
+    "pread",
+    "read",
+    "readlink",
+    "rmdir",
+    "stat",
+    "timerfd_create",
+    "timerfd_settime_ns",
+    "umask",
+    "unlink",
+    "write",
+}
+PROGRAM_BUILTINS = {
+    "SystemExit",
+    "all",
+    "any",
+    "bytearray",
+    "bytes",
+    "int",
+    "len",
+    "list",
+    "memoryview",
+    "min",
+    "open",
+    "print",
+    "reversed",
+    "set",
+    "sorted",
+    "tuple",
+    "type",
+}
+DIRECTORY_FLAGS = "os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC"
+READ_FLAGS = "os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC"
+RECORD_FLAGS = {
+    "uncertainty.json": READ_FLAGS,
+    "namespace-census.json": "os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC",
+}
+
+
+def _owners(body: Sequence[ast.stmt]) -> dict[int, str]:
+    """id(call) -> the top-level function holding it; '' for module-level code."""
+    return {
+        id(call): statement.name if isinstance(statement, ast.FunctionDef) else ""
+        for statement in body
+        for call in _calls(statement)
     }
-    calls = _calls(body)
-    assert not [
-        call
-        for call in calls
-        if isinstance(call.func, ast.Attribute) and call.func.attr in forbidden
+
+
+def _attribute_of(call: ast.Call, owner: str) -> bool:
+    return (
+        isinstance(call.func, ast.Attribute)
+        and isinstance(call.func.value, ast.Name)
+        and call.func.value.id == owner
+    )
+
+
+def test_retire_program_calls_only_its_closed_os_and_builtin_surface() -> None:
+    body = _program_body()
+    module = ast.Module(body=body, type_ignores=[])
+    imports = [node for node in ast.walk(module) if isinstance(node, (ast.Import, ast.ImportFrom))]
+    assert [ast.unparse(node) for node in imports] == [
+        "import errno, hashlib, json, os, re, select, stat, sys, time"
     ]
-    records = {"uncertainty.json", "namespace-census.json"}
+    os_names = {
+        node.attr
+        for node in ast.walk(module)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "os"
+    }
+    called = {
+        call.func.attr
+        for call in _calls(module)
+        if _attribute_of(call, "os") and isinstance(call.func, ast.Attribute)
+    }
+    assert called == PROGRAM_OS_CALLS  # Never remove/removedirs/rename/chmod/kill/fdopen/...
+    assert os_names - called == {
+        "O_RDONLY",
+        "O_WRONLY",
+        "O_CREAT",
+        "O_EXCL",
+        "O_NONBLOCK",
+        "O_DIRECTORY",
+        "O_NOFOLLOW",
+        "O_CLOEXEC",
+        "TFD_CLOEXEC",
+        "TFD_NONBLOCK",
+    }
+    defined = {node.name for node in body if isinstance(node, ast.FunctionDef)}
+    named = {call.func.id for call in _calls(module) if isinstance(call.func, ast.Name)}
+    assert named <= PROGRAM_BUILTINS | defined | {"_native_namespace_view"}
+    referenced = {node.id for node in ast.walk(module) if isinstance(node, ast.Name)}
+    assert not referenced & {
+        "shutil",
+        "subprocess",
+        "pathlib",
+        "io",
+        "ctypes",
+        "signal",
+        "builtins",
+        "importlib",
+        "__import__",
+        "getattr",
+        "exec",
+        "eval",
+        "compile",
+    }
+
+
+def test_retire_program_never_changes_owner_mode_signals_or_reads_a_layout_file() -> None:
+    body = _program_body()
+    module = ast.Module(body=body, type_ignores=[])
+    owners = _owners(body)
+    calls = _calls(module)
+    # The directory flags are bound once, at module level, and always hold O_DIRECTORY.
+    stores = [
+        node
+        for node in ast.walk(module)
+        if isinstance(node, ast.Name) and node.id == "flags" and isinstance(node.ctx, ast.Store)
+    ]
+    assert len(stores) == 1
+    arguments = [node for node in ast.walk(module) if isinstance(node, ast.arg)]
+    assert "flags" not in {node.arg for node in arguments}
+    [assignment] = [
+        node
+        for node in body
+        if isinstance(node, ast.Assign)
+        and [ast.unparse(target) for target in node.targets] == ["flags"]
+    ]
+    assert ast.unparse(assignment.value) == DIRECTORY_FLAGS
     readers: dict[str, set[str]] = {"read_file": set(), "read_public": set()}
     for call in calls:
         if isinstance(call.func, ast.Name) and call.func.id in readers:
@@ -412,13 +521,21 @@ def test_retire_program_never_changes_owner_mode_signals_or_reads_a_layout_file(
             assert isinstance(call.args[1].value, str)
             readers[call.func.id].add(call.args[1].value)
         if _attribute(call, "os", "open"):
-            first = call.args[0]
-            directory = isinstance(call.args[1], ast.Name) and call.args[1].id == "flags"
-            assert (
-                directory
-                or (isinstance(first, ast.Constant) and first.value in records)
-                or (isinstance(first, ast.Name) and first.id == "name")
-            ), ast.dump(call)
+            first, mode = call.args[0], ast.unparse(call.args[1])
+            owner = owners[id(call)]
+            if mode == "flags":
+                continue  # O_DIRECTORY: a layout regular file can never be opened this way.
+            if isinstance(first, ast.Constant) and first.value in RECORD_FLAGS:
+                assert owner == ""
+                assert mode == RECORD_FLAGS[first.value], ast.dump(call)
+                continue
+            # Every other open, module level included, is a fixed public record reader.
+            assert owner in {"read_file", "read_public"}, ast.unparse(call)
+            assert isinstance(first, ast.Name)
+            assert first.id == "name"
+            assert mode == READ_FLAGS
+        if _attribute(call, "os", "read"):
+            assert owners[id(call)] in {"read_file", "read_public"}
         if _attribute(call, "os", "unlink") or _attribute(call, "os", "rmdir"):
             first = call.args[0]
             assert ast.unparse(first) == "parts[-1]" or (
@@ -436,20 +553,52 @@ def test_retire_program_never_changes_owner_mode_signals_or_reads_a_layout_file(
         "read_file": {"staging.json", "bootstrap-owner.json", "uncertainty.json"},
         "read_public": {"binding.json"},
     }
-    named_openers = {
-        function.name
-        for function in body.body
-        if isinstance(function, ast.FunctionDef)
-        for call in _calls(function)
-        if _attribute(call, "os", "open")
-        and isinstance(call.args[0], ast.Name)
-        and call.args[0].id == "name"
-        and not (isinstance(call.args[1], ast.Name) and call.args[1].id == "flags")
-    }
-    assert named_openers == {"read_file", "read_public"}
+    writes = [call for call in calls if _attribute(call, "os", "write")]
+    assert [(ast.unparse(call), owners[id(call)]) for call in writes] == [
+        ("os.write(fd, left)", "")
+    ]
     preads = [call for call in calls if _attribute(call, "os", "pread")]
     assert len(preads) == 1
     assert ast.unparse(preads[0]) == "os.pread(fd, len(marker_raw) + 1, 0)"
+
+
+def _statements(body: Sequence[ast.stmt]) -> list[str]:
+    return [ast.unparse(statement) for statement in body]
+
+
+def test_each_effect_is_recorded_at_once_and_the_marker_goes_last() -> None:
+    module = ast.Module(body=_program_body(), type_ignores=[])
+    blocks: list[list[ast.stmt]] = []
+    for node in ast.walk(module):
+        for name in ("body", "orelse", "finalbody"):
+            block = getattr(node, name, None)
+            if isinstance(block, list) and block and isinstance(block[0], ast.stmt):
+                blocks.append(block)
+    [removal] = [block for block in blocks if "removed.append(relative)" in _statements(block)]
+    text = _statements(removal)
+    index = text.index("removed.append(relative)")
+    assert "os.rmdir(parts[-1], dir_fd=directory)" in text[index - 1]
+    assert "os.unlink(parts[-1], dir_fd=directory)" in text[index - 1]
+    assert text[index + 1] == "os.fsync(directory)"
+    [retire] = [block for block in blocks if "entries = capture(base)" in _statements(block)]
+    text = _statements(retire)
+    created = next(n for n, line in enumerate(text) if "'namespace-census.json'" in line)
+    unlink = text.index("os.unlink('uncertainty.json', dir_fd=base)")
+    assert text.index("entries = capture(base)") < created < unlink
+    assert text[created + 1] == "census_state = 'CREATED'"
+    assert text.index("census_state = hashlib.sha256(namespace).hexdigest()") < unlink
+    assert text[unlink - 1] == "active()"
+    assert text[unlink + 1] == "marker_state = 'REMOVED'"
+    assert [line for line in text[unlink + 1 :] if line.startswith("os.")] == ["os.fsync(base)"]
+    finals = [
+        _statements(node.finalbody)
+        for node in ast.walk(module)
+        if isinstance(node, ast.Try) and node.finalbody and node.handlers
+    ]
+    assert len(finals) == 1
+    assert finals[0][-1] == (
+        "if failed:\n    progress()\n    raise SystemExit('ROOT_ROLE_RETIRE_REFUSED:FD_RETIREMENT')"
+    )
 
 
 def _execute_program(monkeypatch: pytest.MonkeyPatch, argv: Sequence[str], uid: int) -> str:
@@ -487,6 +636,73 @@ def test_retire_program_refuses_a_non_root_process_before_any_effect(
     argv: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert _execute_program(monkeypatch, argv, 1000) == "ROOT_ROLE_RETIRE_REFUSED:CREDENTIALS"
+    assert capsys.readouterr().out == ""
+
+
+class _PastCredentialsError(Exception):
+    """The first native call after the credential check: proof that the check let it pass."""
+
+
+def _execute_on_router_python(
+    monkeypatch: pytest.MonkeyPatch, uids: tuple[int, int], version: tuple[int, int, int]
+) -> str:
+    """The program on any host Python, with the router's version and the given uid/gid."""
+    monkeypatch.setattr(sys, "argv", ["-c", "census"])
+    monkeypatch.setattr(sys, "version_info", (*version, "final", 0))
+    monkeypatch.setattr(os, "getresuid", lambda: (uids[0],) * 3, raising=False)
+    monkeypatch.setattr(os, "getresgid", lambda: (uids[1],) * 3, raising=False)
+
+    def timer(*_args: object, **_kwargs: object) -> int:
+        raise _PastCredentialsError
+
+    # Linux constants the next statements name; the real values wherever the host has them.
+    for name, value in {
+        "O_DIRECTORY": 0o200000,
+        "O_NOFOLLOW": 0o400000,
+        "O_CLOEXEC": 0o2000000,
+        "TFD_CLOEXEC": 0o2000000,
+        "TFD_NONBLOCK": 0o4000,
+    }.items():
+        monkeypatch.setattr(os, name, getattr(os, name, value), raising=False)
+    monkeypatch.setattr(time, "CLOCK_MONOTONIC", getattr(time, "CLOCK_MONOTONIC", 1), raising=False)
+    monkeypatch.setattr(os, "timerfd_create", timer, raising=False)
+    code = compile(gate._ROOT_ROLE_RETIRE, "<closed-role-retire>", "exec")
+    try:
+        exec(code, {"__name__": "__closed_role_retire__"})  # noqa: S102 - the fixed program
+    except SystemExit as stopped:
+        return str(stopped.code)
+    except _PastCredentialsError:
+        return "PAST_CREDENTIALS"
+    raise AssertionError("the program neither refused nor reached its timer")
+
+
+@pytest.mark.parametrize(
+    ("uids", "version"),
+    [
+        ((1000, 1000), (3, 14, 8)),
+        ((0, 1000), (3, 14, 8)),
+        ((1000, 0), (3, 14, 8)),
+        ((1011, 1011), (3, 14, 8)),
+        ((0, 0), (3, 14, 7)),
+        ((0, 0), (3, 15, 0)),
+    ],
+)
+def test_the_credential_check_refuses_on_any_host_python(
+    uids: tuple[int, int],
+    version: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert _execute_on_router_python(monkeypatch, uids, version) == (
+        "ROOT_ROLE_RETIRE_REFUSED:CREDENTIALS"
+    )
+    assert capsys.readouterr().out == ""
+
+
+def test_root_on_the_router_python_passes_the_credential_check(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _execute_on_router_python(monkeypatch, (0, 0), (3, 14, 8)) == "PAST_CREDENTIALS"
     assert capsys.readouterr().out == ""
 
 
@@ -637,11 +853,17 @@ class _Trader:
         return code, output
 
 
+def _identity() -> dict[str, Any]:
+    """The recovery source as _retire_source_identity reports it; the program sha is live."""
+    program = hashlib.sha256(gate._ROOT_ROLE_RETIRE.encode("utf-8")).hexdigest()
+    return {**SOURCE, "program_sha256": program}
+
+
 @pytest.fixture
 def evidence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     found = _evidence(tmp_path)
     _pin_raw_log(monkeypatch, found)
-    monkeypatch.setattr(gate, "_retire_source_identity", lambda: dict(SOURCE))
+    monkeypatch.setattr(gate, "_retire_source_identity", _identity)
     return found
 
 
@@ -660,12 +882,33 @@ def _census_answer(census: dict[str, Any] | None = None) -> tuple[int, str]:
     return 0, f"Warning: Permanently added host.\nROOT-ROLE-RETIRE-CENSUS {raw}\n"
 
 
+def _ack(evidence: Path, digest: str, **fields: object) -> Path:
+    """Root's own ACK record (any JSON layout; its canonical content is what counts)."""
+    body = {
+        "census_sha256": digest,
+        "format": "linux-gate.role-retire-census-ack.v1",
+        "program_sha256": PROGRAM_SHA256,
+        "run": RUN,
+        **fields,
+    }
+    path = evidence.parent / gate._RETIRE_DIRECTORY / gate._RETIRE_ACK
+    path.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
 def _record_census(
-    evidence: Path, monkeypatch: pytest.MonkeyPatch, census: dict[str, Any] | None = None
+    evidence: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    census: dict[str, Any] | None = None,
+    *,
+    ack: bool = True,
 ) -> str:
     fake = _Trader(census=_census_answer(census))
     assert _main(evidence, fake, monkeypatch, "--phase", "census") == EXIT_GREEN
-    return hashlib.sha256(_canonical(_census() if census is None else census)).hexdigest()
+    digest = hashlib.sha256(_canonical(_census() if census is None else census)).hexdigest()
+    if ack:
+        _ack(evidence, digest)
+    return digest
 
 
 def _report(directory: Path, name: str) -> dict[str, Any]:
@@ -1045,6 +1288,153 @@ def test_retire_refuses_without_a_recorded_census(
     assert "RETIRE_DIR" in capsys.readouterr().out
 
 
+def _changed_identity(field: str) -> Callable[[], dict[str, Any]]:
+    def identity() -> dict[str, Any]:
+        found = _identity()
+        found[field] = ("0" if found[field][0] != "0" else "1") + found[field][1:]
+        return found
+
+    return identity
+
+
+@pytest.mark.parametrize("field", ["head", "tree", "linux_gate_sha256", "program_sha256"])
+def test_retire_refuses_a_recovery_source_other_than_the_census_one(
+    field: str,
+    evidence: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    digest = _record_census(evidence, monkeypatch)
+    retire = evidence.parent / gate._RETIRE_DIRECTORY
+    before = _snapshot(retire)
+    capsys.readouterr()
+    monkeypatch.setattr(gate, "_retire_source_identity", _changed_identity(field))
+    fake = _Trader()
+    assert _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest) == (
+        EXIT_INFRA
+    )
+    assert fake.calls == []
+    assert f"RETAINED {RUN}: SOURCE_CHANGED " in capsys.readouterr().out
+    assert _snapshot(retire) == before
+
+
+def test_retire_refuses_a_changed_program_even_for_an_unchanged_census(
+    evidence: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    digest = _record_census(evidence, monkeypatch)
+    capsys.readouterr()
+    monkeypatch.setattr(gate, "_ROOT_ROLE_RETIRE", gate._ROOT_ROLE_RETIRE + "\n# changed\n")
+    fake = _Trader()
+    assert _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest) == (
+        EXIT_INFRA
+    )
+    assert fake.calls == []
+    assert f"RETAINED {RUN}: SOURCE_CHANGED " in capsys.readouterr().out
+
+
+def test_retire_refuses_a_census_report_without_its_recovery_source(
+    evidence: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    digest = _record_census(evidence, monkeypatch)
+    path = evidence.parent / gate._RETIRE_DIRECTORY / "census-report.json"
+    recorded = json.loads(path.read_text(encoding="utf-8"))
+    del recorded["recovery_source"]["program_sha256"]
+    path.write_text(json.dumps(recorded), encoding="utf-8")
+    capsys.readouterr()
+    fake = _Trader()
+    assert _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest) == (
+        EXIT_INFRA
+    )
+    assert fake.calls == []
+    assert f"RETAINED {RUN}: SOURCE_CHANGED " in capsys.readouterr().out
+
+
+def _ack_raw(raw: bytes) -> Callable[[Path, str], None]:
+    def write(evidence: Path, _digest: str) -> None:
+        (evidence.parent / gate._RETIRE_DIRECTORY / gate._RETIRE_ACK).write_bytes(raw)
+
+    return write
+
+
+def _ack_fields(**fields: object) -> Callable[[Path, str], None]:
+    def write(evidence: Path, digest: str) -> None:
+        _ack(evidence, digest, **fields)
+
+    return write
+
+
+def _ack_without(name: str) -> Callable[[Path, str], None]:
+    def write(evidence: Path, digest: str) -> None:
+        path = _ack(evidence, digest)
+        body = json.loads(path.read_text(encoding="utf-8"))
+        del body[name]
+        path.write_text(json.dumps(body), encoding="utf-8")
+
+    return write
+
+
+def _ack_directory(evidence: Path, _digest: str) -> None:
+    (evidence.parent / gate._RETIRE_DIRECTORY / gate._RETIRE_ACK).mkdir()
+
+
+def _no_ack(_evidence: Path, _digest: str) -> None:
+    """Root has not written its record: the CLI hash alone is never an ACK."""
+
+
+ACK_REFUSALS: dict[str, Callable[[Path, str], None]] = {
+    "missing": _no_ack,
+    "other-census": _ack_fields(census_sha256="0" * 64),
+    "other-run": _ack_fields(run="L1--role-" + "d" * 32),
+    "other-program": _ack_fields(program_sha256="0" * 64),
+    "other-format": _ack_fields(format="linux-gate.role-retire-census-ack.v2"),
+    "extra-field": _ack_fields(approved=True),
+    "missing-census": _ack_without("census_sha256"),
+    "missing-program": _ack_without("program_sha256"),
+    "duplicate-key": _ack_raw(
+        b'{"census_sha256":"x","census_sha256":"y","format":"f","program_sha256":"p","run":"r"}'
+    ),
+    "not-an-object": _ack_raw(b"[]"),
+    "not-json": _ack_raw(b"ACK\n"),
+    "oversize": _ack_raw(b" " * (gate._RETIRE_ACK_LIMIT + 1)),
+    "directory": _ack_directory,
+}
+
+
+@pytest.mark.parametrize("case", sorted(ACK_REFUSALS))
+def test_retire_refuses_without_roots_exact_ack_record_before_router_contact(
+    case: str,
+    evidence: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    digest = _record_census(evidence, monkeypatch, ack=False)
+    ACK_REFUSALS[case](evidence, digest)
+    retire = evidence.parent / gate._RETIRE_DIRECTORY
+    names = {path.name for path in retire.iterdir()}
+    capsys.readouterr()
+    fake = _Trader()
+    assert _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest) == (
+        EXIT_INFRA
+    )
+    assert fake.calls == []
+    assert f"RETAINED {RUN}: ROOT_ACK " in capsys.readouterr().out
+    assert {path.name for path in retire.iterdir()} == names
+
+
+def test_retire_refuses_a_foreign_file_beside_the_census_and_the_ack(
+    evidence: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    digest = _record_census(evidence, monkeypatch)
+    (evidence.parent / gate._RETIRE_DIRECTORY / "notes.txt").write_bytes(b"x\n")
+    capsys.readouterr()
+    fake = _Trader()
+    assert _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest) == (
+        EXIT_INFRA
+    )
+    assert fake.calls == []
+    assert f"RETAINED {RUN}: RETIRE_DIR " in capsys.readouterr().out
+
+
 def _retired(namespace: bytes) -> tuple[int, str]:
     done = {
         "format": "linux-gate.role-retired.v1",
@@ -1060,6 +1450,8 @@ def test_retire_removes_the_census_rows_then_runs_the_unchanged_clean(
 ) -> None:
     digest = _record_census(evidence, monkeypatch)
     before = _snapshot(evidence)
+    retire = evidence.parent / gate._RETIRE_DIRECTORY
+    ack = (retire / gate._RETIRE_ACK).read_bytes()
     namespace = b'{"dev":27,"entries":{},"format":"linux-gate.role-namespace-census.v1"}'
     fake = _Trader(retire=_retired(namespace), clean=(0, "ROOT-ROLE-NAMESPACE-REMOVED\n"))
     fake.namespace = namespace
@@ -1071,17 +1463,22 @@ def test_retire_removes_the_census_rows_then_runs_the_unchanged_clean(
     assert fake.commands[1] == shlex.split(
         gate.root_role_clean_command(RUN, 27, 27399923, namespace_sha)
     )
-    retire = evidence.parent / gate._RETIRE_DIRECTORY
     assert {path.name for path in retire.iterdir()} == gate._RETIRE_CENSUS_FILES | {
+        gate._RETIRE_ACK,
         "retire.log",
         "namespace-census.json",
         "root-role-cleanup.log",
         "retire-report.json",
     }
+    assert (retire / gate._RETIRE_ACK).read_bytes() == ack
     report = _report(retire, "retire-report.json")
     assert report["phase"] == "retire"
     assert (report["verdict"], report["refusal"], report["retained"]) == ("RETIRED", None, [])
     assert report["root_census_ack_sha256"] == digest
+    assert report["root_census_ack_record"] == {
+        "name": gate._RETIRE_ACK,
+        "sha256": hashlib.sha256(ack).hexdigest(),
+    }
     assert report["phase2"] == {
         "exit": 0,
         "removed": ORDER,
@@ -1099,72 +1496,149 @@ def test_retire_removes_the_census_rows_then_runs_the_unchanged_clean(
     assert again.calls == []
 
 
-def _progress(removed: Sequence[str], marker: str, word: str) -> tuple[int, str]:
-    body = _canonical({"marker": marker, "removed": list(removed)}).decode("ascii")
-    return 1, f"ROOT-ROLE-RETIRE-PROGRESS {body}\nROOT_ROLE_RETIRE_REFUSED:{word}\n"
+NAMESPACE_SHA = "f" * 64
+UNTOUCHED = {"removed": [], "marker": "PRESENT", "namespace_census": "ABSENT"}
+UNKNOWN = {"removed": ["UNKNOWN"], "marker": "UNKNOWN", "namespace_census": "UNKNOWN"}
+EVERY = ["LAYOUT", "MARKER", "NAMESPACE"]
 
 
-@pytest.mark.parametrize(
-    ("answer", "word", "removed", "retained"),
-    [
-        (
-            (1, "ROOT_ROLE_RETIRE_REFUSED:CENSUS_CHANGED\n"),
-            "CENSUS_CHANGED",
-            [],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-        (
-            (1, "ROOT_ROLE_RETIRE_REFUSED:OWNER_LIVE\n"),
-            "OWNER_LIVE",
-            [],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-        (
-            _progress(ORDER[:3], "PRESENT", "REMOVE_IDENTITY"),
-            "REMOVE_IDENTITY",
-            ORDER[:3],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-        (
-            _progress(ORDER, "PRESENT", "PREFIX_PRESENT"),
-            "PREFIX_PRESENT",
+def _progress(
+    removed: Sequence[str], marker: str, word: str, census: str = "ABSENT", *, before: str = ""
+) -> tuple[int, str]:
+    body = {"marker": marker, "namespace_census": census, "removed": list(removed)}
+    line = _canonical(body).decode("ascii")
+    return 1, f"{before}ROOT-ROLE-RETIRE-PROGRESS {line}\nROOT_ROLE_RETIRE_REFUSED:{word}\n"
+
+
+def _seen(removed: Sequence[str], marker: str, census: str = "ABSENT") -> dict[str, Any]:
+    return {"removed": list(removed), "marker": marker, "namespace_census": census}
+
+
+RETIRE_REFUSALS: dict[str, tuple[tuple[int, str], str, dict[str, Any], list[str]]] = {
+    "census-changed": (
+        (1, "ROOT_ROLE_RETIRE_REFUSED:CENSUS_CHANGED\n"),
+        "CENSUS_CHANGED",
+        UNTOUCHED,
+        EVERY,
+    ),
+    "owner-live": ((1, "ROOT_ROLE_RETIRE_REFUSED:OWNER_LIVE\n"), "OWNER_LIVE", UNTOUCHED, EVERY),
+    "fd-retirement-untouched": (
+        (1, "ROOT_ROLE_RETIRE_REFUSED:FD_RETIREMENT\n"),
+        "FD_RETIREMENT",
+        UNTOUCHED,
+        EVERY,
+    ),
+    "first-row-then-fsync": (
+        _progress(ORDER[:1], "PRESENT", "REMOVE_IDENTITY"),
+        "REMOVE_IDENTITY",
+        _seen(ORDER[:1], "PRESENT"),
+        EVERY,
+    ),
+    "three-rows": (
+        _progress(ORDER[:3], "PRESENT", "REMOVE_IDENTITY"),
+        "REMOVE_IDENTITY",
+        _seen(ORDER[:3], "PRESENT"),
+        EVERY,
+    ),
+    "prefix": (
+        _progress(ORDER, "PRESENT", "PREFIX_PRESENT"),
+        "PREFIX_PRESENT",
+        _seen(ORDER, "PRESENT"),
+        ["MARKER", "NAMESPACE"],
+    ),
+    "namespace-foreign": (
+        _progress(ORDER, "PRESENT", "NAMESPACE_FOREIGN"),
+        "NAMESPACE_FOREIGN",
+        _seen(ORDER, "PRESENT"),
+        ["MARKER", "NAMESPACE"],
+    ),
+    "census-created": (
+        _progress(ORDER, "PRESENT", "NAMESPACE_CENSUS", "CREATED"),
+        "NAMESPACE_CENSUS",
+        _seen(ORDER, "PRESENT", "CREATED"),
+        ["MARKER", "NAMESPACE"],
+    ),
+    "timer-before-marker": (
+        _progress(ORDER, "PRESENT", "TIMER", NAMESPACE_SHA),
+        "TIMER",
+        _seen(ORDER, "PRESENT", NAMESPACE_SHA),
+        ["MARKER", "NAMESPACE"],
+    ),
+    "marker-then-fsync": (
+        _progress(ORDER, "REMOVED", "MARKER_RETIREMENT", NAMESPACE_SHA),
+        "MARKER_RETIREMENT",
+        _seen(ORDER, "REMOVED", NAMESPACE_SHA),
+        ["NAMESPACE"],
+    ),
+    "fd-retirement-after-success": (
+        _progress(
             ORDER,
-            ["MARKER", "NAMESPACE"],
+            "REMOVED",
+            "FD_RETIREMENT",
+            NAMESPACE_SHA,
+            before=_retired(b"x")[1],
         ),
-        (
-            _progress(ORDER, "REMOVED", "NAMESPACE_FOREIGN"),
-            "NAMESPACE_FOREIGN",
-            ORDER,
-            ["NAMESPACE"],
-        ),
-        (
-            _progress(["adv12/data/si"], "PRESENT", "REMOVE_IDENTITY"),
-            "REMOVE_IDENTITY",
-            ["UNKNOWN"],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-        (
-            (255, "Connection to 172.31.0.3 closed by remote host.\n"),
-            "OUTPUT",
-            ["UNKNOWN"],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-        (
-            (1, "ROOT_ROLE_RETIRE_REFUSED:ADOPTED\n"),
-            "OUTPUT",
-            ["UNKNOWN"],
-            ["LAYOUT", "MARKER", "NAMESPACE"],
-        ),
-    ],
-)
+        "FD_RETIREMENT",
+        _seen(ORDER, "REMOVED", NAMESPACE_SHA),
+        ["NAMESPACE"],
+    ),
+    "foreign-row": (
+        _progress(["adv12/data/si"], "PRESENT", "REMOVE_IDENTITY"),
+        "REMOVE_IDENTITY",
+        UNKNOWN,
+        EVERY,
+    ),
+    "rows-out-of-order": (
+        _progress(ORDER[1:2], "PRESENT", "REMOVE_IDENTITY"),
+        "REMOVE_IDENTITY",
+        UNKNOWN,
+        EVERY,
+    ),
+    "marker-before-census": (
+        _progress(ORDER, "REMOVED", "NAMESPACE_FOREIGN"),
+        "NAMESPACE_FOREIGN",
+        UNKNOWN,
+        EVERY,
+    ),
+    "census-before-rows": (
+        _progress(ORDER[:2], "PRESENT", "NAMESPACE_CENSUS", "CREATED"),
+        "NAMESPACE_CENSUS",
+        UNKNOWN,
+        EVERY,
+    ),
+    "no-effect-line": (
+        _progress([], "PRESENT", "TIMER"),
+        "TIMER",
+        UNKNOWN,
+        EVERY,
+    ),
+    "two-lines": (
+        (1, _progress(ORDER[:1], "PRESENT", "TIMER")[1] * 2),
+        "OUTPUT",
+        UNKNOWN,
+        EVERY,
+    ),
+    "torn-line": (
+        _progress(ORDER[:1], "PRESENT", "TIMER", before="ROOT-ROLE-RETIRE-PROG"),
+        "TIMER",
+        UNKNOWN,
+        EVERY,
+    ),
+    "cut-transport": (
+        (255, "Connection to 172.31.0.3 closed by remote host.\n"),
+        "OUTPUT",
+        UNKNOWN,
+        EVERY,
+    ),
+    "unknown-word": ((1, "ROOT_ROLE_RETIRE_REFUSED:ADOPTED\n"), "OUTPUT", UNKNOWN, EVERY),
+}
+
+
+@pytest.mark.parametrize("case", sorted(RETIRE_REFUSALS))
 def test_a_router_retire_refusal_keeps_what_remains_and_never_runs_clean(
-    answer: tuple[int, str],
-    word: str,
-    removed: list[str],
-    retained: list[str],
-    evidence: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    case: str, evidence: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    answer, word, seen, retained = RETIRE_REFUSALS[case]
     digest = _record_census(evidence, monkeypatch)
     fake = _Trader(retire=answer)
     code = _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest)
@@ -1176,8 +1650,27 @@ def test_a_router_retire_refusal_keeps_what_remains_and_never_runs_clean(
         word,
         retained,
     )
-    assert report["phase2"]["removed"] == removed
+    assert report["phase2"] == {"exit": answer[0], **seen}
     assert report["clean"] is None
+
+
+def test_a_malformed_retired_line_keeps_everything_unknown(
+    evidence: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    digest = _record_census(evidence, monkeypatch)
+    done = {
+        "format": "linux-gate.role-retired.v1",
+        "removed": ORDER,
+        "marker": "PRESENT",
+        "namespace_census_sha256": NAMESPACE_SHA,
+    }
+    fake = _Trader(retire=(0, "ROOT-ROLE-RETIRED " + _canonical(done).decode("ascii") + "\n"))
+    code = _main(evidence, fake, monkeypatch, "--phase", "retire", "--census-sha256", digest)
+    assert code == EXIT_INFRA
+    report = _report(evidence.parent / gate._RETIRE_DIRECTORY, "retire-report.json")
+    assert (report["refusal"], report["retained"]) == ("OUTPUT", ["UNKNOWN"])
+    assert report["phase2"] == {"exit": 0, **UNKNOWN}
+    assert fake.kinds == ["probe", "retire"]
 
 
 @pytest.mark.parametrize("failure", ["fetch-code", "fetch-bytes", "clean"])

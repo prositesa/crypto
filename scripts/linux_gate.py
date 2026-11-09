@@ -47,6 +47,10 @@ refuses one that is not ``ROUTER_TEST_HOSTNAME``, did not let root in or holds a
 * ``router-role-retire --phase census|retire --run RUN --evidence DIR [--census-sha256 HEX]``
   the governed disposition of the ONE retained d856 ADV-12 layout on trader-test (Root ACK
   Q5-Q9, 2026-11-09): a read-only census first, deletion only for the census sha256 Root ACKed.
+  Root (never this tool) writes ``native-adv12-d856-retire/ROOT_CENSUS_ACK.json`` with exactly
+  ``{"census_sha256", "format": "linux-gate.role-retire-census-ack.v1", "program_sha256",
+  "run"}``; phase retire refuses without it, and unless the recovery source (head, tree,
+  linux_gate.py and program sha256) still equals the one recorded by the census.
 
 A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
 ``/data/test-runs/<label>-<utc>/``, installs the hash-pinned locks into a venv cached per lock
@@ -4938,6 +4942,13 @@ _RETIRE_EVIDENCE_FILES: Final = frozenset(
     {"creation.json", "source-guard.json", "summary.json", "root-role.log", "root-role-cleanup.log"}
 )
 _RETIRE_CENSUS_FILES: Final = frozenset({"census.log", "retire-census.json", "census-report.json"})
+# Root's census ACK record, beside the census files: written by Root, never by this tool.
+_RETIRE_ACK: Final = "ROOT_CENSUS_ACK.json"
+_RETIRE_ACK_FORMAT: Final = "linux-gate.role-retire-census-ack.v1"
+_RETIRE_ACK_LIMIT: Final = 4096
+# The recovery source fields the deleting run must share with the census run.
+_RETIRE_SOURCE_BINDING: Final = ("head", "tree", "linux_gate_sha256", "program_sha256")
+_RETIRE_PROGRESS: Final = "ROOT-ROLE-RETIRE-PROGRESS"
 _RETIRE_STAT_FIELDS: Final = 9  # dev, ino, mode, uid, gid, nlink, size, mtime_ns, ctime_ns
 _RETIRE_LOG_FIELDS: Final = 4  # ADV12-OBSERVED, control, elapsed, canonical DATA
 _RETIRE_MODE_BITS: Final = 0o7777
@@ -4971,6 +4982,8 @@ _RETIRE_HOST_WORDS: Final = frozenset(
         "BINDING",
         "CUSTODY_MISMATCH",
         "SOURCE",
+        "SOURCE_CHANGED",
+        "ROOT_ACK",
         "TARGET",
         "RETIRE_DIR",
         "CENSUS_CHANGED",
@@ -5020,9 +5033,20 @@ run = RUN
 expected_root = (DEV, INO)
 owned = []
 removed = []
+census_state = "ABSENT"
 marker_state = "PRESENT"
+reported = False
 timer = -1
 reason = "ARGUMENTS"
+
+def progress():
+    # Every effect already made, each recorded the moment it succeeded, printed exactly once.
+    global reported
+    if not reported and (removed or census_state != "ABSENT" or marker_state != "PRESENT"):
+        body = {"marker": marker_state, "namespace_census": census_state, "removed": removed}
+        print("ROOT-ROLE-RETIRE-PROGRESS " + json.dumps(body, sort_keys=True,
+                                                         separators=(",", ":")), flush=True)
+        reported = True
 
 def refuse():
     word = reason
@@ -5031,10 +5055,7 @@ def refuse():
             word = "TIMER"
     except (OSError, ValueError):
         pass
-    if removed or marker_state != "PRESENT":
-        progress = {"marker": marker_state, "removed": removed}
-        print("ROOT-ROLE-RETIRE-PROGRESS " + json.dumps(progress, sort_keys=True,
-                                                         separators=(",", ":")), flush=True)
+    progress()
     raise SystemExit("ROOT_ROLE_RETIRE_REFUSED:" + word)
 
 arguments = sys.argv[1:]
@@ -5364,8 +5385,8 @@ try:
                     if tuple(before) != after:
                         refuse()
                     os.unlink(parts[-1], dir_fd=directory)
+                removed.append(relative)  # Recorded before any later step that can fail.
                 os.fsync(directory)
-                removed.append(relative)
             finally:
                 for fd in reversed(intermediate):
                     close_owned(fd)
@@ -5373,27 +5394,24 @@ try:
             refuse()
         reason = "PREFIX_PRESENT"
         prefixes_absent()
-        reason = "MARKER_RETIREMENT"
-        fd = os.open("uncertainty.json", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW |
-                     os.O_CLOEXEC, dir_fd=base)
-        owned.append(fd)
-        if (identity(os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)) != marker
-                or identity(os.fstat(fd)) != marker
-                or os.pread(fd, len(marker_raw) + 1, 0) != marker_raw):
-            refuse()
-        os.unlink("uncertainty.json", dir_fd=base)
-        marker_state = "REMOVED"
-        os.fsync(base)
-        close_owned(fd)
-        if not absent(base, "uncertainty.json"):
-            refuse()
+        # The rest of the namespace is recorded while the marker still blocks every run; the
+        # marker is the census marker row, never a namespace row, and it goes last.
         reason = "NAMESPACE_FOREIGN"
-        namespace = canonical({"format": "linux-gate.role-namespace-census.v1", "run": run,
-                               "dev": DEV, "ino": INO, "entries": capture(base)})
+        entries = capture(base)
+        if any("\\" in name for name in entries):
+            refuse()
+        reason = "MARKER_RETIREMENT"
+        if entries.pop("uncertainty.json", None) != {"stat": list(marker), "link": None}:
+            refuse()
         reason = "NAMESPACE_CENSUS"
+        namespace = canonical({"format": "linux-gate.role-namespace-census.v1", "run": run,
+                               "dev": DEV, "ino": INO, "entries": entries})
+        if not entries or len(entries) > 20000 or len(namespace) > 16777216:
+            refuse()  # The unchanged CLEAN grammar, checked before the marker can go.
         os.umask(0o022)
         fd = os.open("namespace-census.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
                      os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=base)
+        census_state = "CREATED"
         owned.append(fd)
         left = memoryview(namespace)
         while left:
@@ -5410,9 +5428,24 @@ try:
             refuse()
         close_owned(fd)
         os.fsync(base)
+        census_state = hashlib.sha256(namespace).hexdigest()
+        reason = "MARKER_RETIREMENT"
+        fd = os.open("uncertainty.json", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW |
+                     os.O_CLOEXEC, dir_fd=base)
+        owned.append(fd)
+        if (identity(os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)) != marker
+                or identity(os.fstat(fd)) != marker
+                or os.pread(fd, len(marker_raw) + 1, 0) != marker_raw):
+            refuse()
+        active()  # The very last router step, only inside the timer.
+        os.unlink("uncertainty.json", dir_fd=base)
+        marker_state = "REMOVED"
+        os.fsync(base)
+        close_owned(fd)
+        if not absent(base, "uncertainty.json"):
+            refuse()
         done = {"format": "linux-gate.role-retired.v1", "removed": removed,
-                "marker": marker_state,
-                "namespace_census_sha256": hashlib.sha256(namespace).hexdigest()}
+                "marker": marker_state, "namespace_census_sha256": census_state}
         print("ROOT-ROLE-RETIRED " + canonical(done).decode("ascii"), flush=True)
 except (OSError, ValueError, LookupError, TypeError):
     refuse()  # An unexpected native error is never absence: the current closed word.
@@ -5424,6 +5457,7 @@ finally:
         except OSError:
             failed = True
     if failed:
+        progress()  # A removal before a failed FD retirement is still reported as removed.
         raise SystemExit("ROOT_ROLE_RETIRE_REFUSED:FD_RETIREMENT")
 """
 )
@@ -5712,6 +5746,7 @@ def _retire_report(
         "recovery_source_held": False,
         "phase1": None,
         "root_census_ack_sha256": None,
+        "root_census_ack_record": None,
         "phase2": None,
         "clean": None,
         "layout_regular_files_opened": 0,
@@ -5743,7 +5778,10 @@ def _retire_finish(
     verdict = report["verdict"]
     if verdict == "CENSUS_RECORDED":
         census = report["phase1"]["census_sha256"]
-        print(f"CENSUS {_RETIRE_RUN}: census_sha256 {census}; Root ACKs it before retire ({where})")
+        print(
+            f"CENSUS {_RETIRE_RUN}: census_sha256 {census}; Root ACKs it in {_RETIRE_ACK} "
+            f"before retire ({where})"
+        )
         return EXIT_GREEN
     if verdict == "RETIRED":
         print(f"RETIRED {_RETIRE_RUN}: layout, marker and namespace removed ({where})")
@@ -5797,11 +5835,15 @@ def _retire_census_phase(
     return _retire_finish(retire_dir, "census-report.json", report, source)
 
 
-def _retire_acked_census(retire_dir: Path, census_sha256: str, custody: Mapping[str, Any]) -> None:
-    """Phase retire consumes only the exact recorded census whose sha256 Root ACKed."""
+def _retire_acked_census(
+    retire_dir: Path, census_sha256: str, custody: Mapping[str, Any], source: Mapping[str, Any]
+) -> str:
+    """Phase retire consumes only the exact recorded census whose sha256 Root ACKed, from the
+    same recovery source, and returns the sha256 of Root's ACK record."""
     if retire_dir.is_symlink() or not retire_dir.is_dir():
         raise _RetireRefusedError("RETIRE_DIR")
-    if {path.name for path in retire_dir.iterdir()} != _RETIRE_CENSUS_FILES:
+    names = {path.name for path in retire_dir.iterdir()}
+    if names - {_RETIRE_ACK} != _RETIRE_CENSUS_FILES:
         raise _RetireRefusedError("RETIRE_DIR")
     raw = (retire_dir / "retire-census.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != census_sha256:
@@ -5816,27 +5858,76 @@ def _retire_acked_census(retire_dir: Path, census_sha256: str, custody: Mapping[
     ):
         raise _RetireRefusedError("RETIRE_DIR")
     _retire_check_census(raw, custody)
+    # The deleting program and source are the very ones that produced the ACKed census.
+    held = recorded.get("recovery_source")
+    if type(held) is not dict or any(
+        type(held.get(key)) is not str or held.get(key) != source.get(key)
+        for key in _RETIRE_SOURCE_BINDING
+    ):
+        raise _RetireRefusedError("SOURCE_CHANGED")
+    return _retire_root_ack(retire_dir, names, census_sha256, source)
+
+
+def _retire_root_ack(
+    retire_dir: Path, names: set[str], census_sha256: str, source: Mapping[str, Any]
+) -> str:
+    """Root's own record naming this run, census sha256 and program; the tool never writes it."""
+    path = retire_dir / _RETIRE_ACK
+    if _RETIRE_ACK not in names or path.is_symlink() or not path.is_file():
+        raise _RetireRefusedError("ROOT_ACK")
+    raw = path.read_bytes()
+    if len(raw) > _RETIRE_ACK_LIMIT:
+        raise _RetireRefusedError("ROOT_ACK")
+    body = _retire_json(raw, "ROOT_ACK")
+    expected = {
+        "census_sha256": census_sha256,
+        "format": _RETIRE_ACK_FORMAT,
+        "program_sha256": source["program_sha256"],
+        "run": _RETIRE_RUN,
+    }
+    if type(body) is not dict or _role_canonical(body) != _role_canonical(expected):
+        raise _RetireRefusedError("ROOT_ACK")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def _retire_progress(output: str, *, closed: bool) -> dict[str, Any]:
-    """Removal progress; without a closed refusal word nothing is inferred as untouched."""
-    rows = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRE-PROGRESS ")]
-    if not rows and closed:
-        return {"removed": [], "marker": "PRESENT"}  # refuse() reports every removal it made.
-    if len(rows) != 1:
-        return {"removed": ["UNKNOWN"], "marker": "UNKNOWN"}
+    """The removal rows, namespace census and marker state the router printed, never more.
+
+    The program prints one progress line whenever it made any effect, from refuse() and from a
+    failed FD retirement alike, so only a closed word without that line means untouched."""
+    unknown = {"removed": ["UNKNOWN"], "marker": "UNKNOWN", "namespace_census": "UNKNOWN"}
+    marked = [line for line in output.splitlines() if _RETIRE_PROGRESS in line]
+    if not marked and closed:
+        return {"removed": [], "marker": "PRESENT", "namespace_census": "ABSENT"}
+    if len(marked) != 1 or not marked[0].startswith(_RETIRE_PROGRESS + " "):
+        return unknown
     try:
-        body = json.loads(rows[0].removeprefix("ROOT-ROLE-RETIRE-PROGRESS "))
+        body = json.loads(marked[0].removeprefix(_RETIRE_PROGRESS + " "))
     except ValueError:
-        return {"removed": ["UNKNOWN"], "marker": "UNKNOWN"}
+        return unknown
+    order = sorted(_RETIRE_TREE, key=lambda value: (-value.count("/"), value))
     if (
         type(body) is not dict
-        or set(body) != {"removed", "marker"}
-        or body["marker"] not in {"PRESENT", "REMOVED"}
+        or set(body) != {"removed", "marker", "namespace_census"}
         or type(body["removed"]) is not list
-        or any(type(item) is not str or item not in _RETIRE_TREE for item in body["removed"])
+        or body["removed"] != order[: len(body["removed"])]
+        or body["marker"] not in {"PRESENT", "REMOVED"}
+        or type(body["namespace_census"]) is not str
+        or (
+            body["namespace_census"] not in {"ABSENT", "CREATED"}
+            and re.fullmatch(r"[0-9a-f]{64}", body["namespace_census"]) is None
+        )
     ):
-        return {"removed": ["UNKNOWN"], "marker": "UNKNOWN"}
+        return unknown
+    # The router's own order: every layout row, then the namespace census, then the marker.
+    complete = body["removed"] == order
+    written = body["namespace_census"] not in {"ABSENT", "CREATED"}
+    if (
+        not (body["removed"] or body["namespace_census"] != "ABSENT")
+        or (body["namespace_census"] != "ABSENT" and not complete)
+        or (body["marker"] == "REMOVED" and not written)
+    ):
+        return unknown
     return cast("dict[str, Any]", body)
 
 
@@ -5858,9 +5949,11 @@ def _retire_retire_phase(
     retire_dir: Path,
     report: dict[str, Any],
     census_sha256: str,
+    ack_sha256: str,
     source: Mapping[str, Any],
 ) -> int:
     report["root_census_ack_sha256"] = census_sha256
+    report["root_census_ack_record"] = {"name": _RETIRE_ACK, "sha256": ack_sha256}
     try:
         code, output = link.remote(
             root_role_retire_command("retire", census_sha256),
@@ -5875,7 +5968,7 @@ def _retire_retire_phase(
     lines = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRED ")]
     if code != 0 or word is not None or len(lines) != 1:
         progress = _retire_progress(output, closed=word is not None and word != "OUTPUT")
-        report["phase2"] = {"exit": code, **progress, "namespace_census_sha256": None}
+        report["phase2"] = {"exit": code, **progress}
         report["refusal"] = word or "OUTPUT"
         report["retained"] = _retire_retained(progress["removed"], progress["marker"])
         return _retire_finish(retire_dir, "retire-report.json", report, source)
@@ -5890,7 +5983,12 @@ def _retire_retire_phase(
         or type(done["namespace_census_sha256"]) is not str
         or re.fullmatch(r"[0-9a-f]{64}", done["namespace_census_sha256"]) is None
     ):
-        report["phase2"] = {"exit": code, "removed": ["UNKNOWN"], "marker": "UNKNOWN"}
+        report["phase2"] = {
+            "exit": code,
+            "removed": ["UNKNOWN"],
+            "marker": "UNKNOWN",
+            "namespace_census": "UNKNOWN",
+        }
         report["refusal"] = "OUTPUT"
         report["retained"] = ["UNKNOWN"]
         return _retire_finish(retire_dir, "retire-report.json", report, source)
@@ -5933,13 +6031,19 @@ def _retire_retire_phase(
     return _retire_finish(retire_dir, "retire-report.json", report, source)
 
 
-def _retire_prior(retire_dir: Path, census_sha256: str | None, custody: Mapping[str, Any]) -> None:
-    """Census needs a NEW directory; retire needs exactly the recorded, Root-ACKed census."""
+def _retire_prior(
+    retire_dir: Path,
+    census_sha256: str | None,
+    custody: Mapping[str, Any],
+    source: Mapping[str, Any],
+) -> str | None:
+    """Census needs a NEW directory; retire needs exactly the recorded census, from the same
+    source, with Root's ACK record naming it (the sha256 of that record is returned)."""
     if census_sha256 is None:
         if retire_dir.exists() or retire_dir.is_symlink():
             raise _RetireRefusedError("RETIRE_DIR")
-        return
-    _retire_acked_census(retire_dir, census_sha256, custody)
+        return None
+    return _retire_acked_census(retire_dir, census_sha256, custody, source)
 
 
 def _retire_link(cwd: Path) -> RouterLink:
@@ -5967,7 +6071,7 @@ def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256:
     try:
         digests, custody = _retire_bind_evidence(evidence)
         source = _retire_source_identity()
-        _retire_prior(retire_dir, census_sha256, custody)
+        ack_sha256 = _retire_prior(retire_dir, census_sha256, custody, source)
         link = _retire_link(evidence.parent)
     except _RetireRefusedError as refused:
         print(f"RETAINED {_RETIRE_RUN}: {refused.word} (nothing was changed on the router)")
@@ -5975,7 +6079,9 @@ def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256:
     report = _retire_report(phase, digests, source)
     if phase == "census":
         return _retire_census_phase(link, retire_dir, report, custody, source)
-    return _retire_retire_phase(link, retire_dir, report, cast("str", census_sha256), source)
+    return _retire_retire_phase(
+        link, retire_dir, report, cast("str", census_sha256), cast("str", ack_sha256), source
+    )
 
 
 def _router_role_run(
@@ -6888,7 +6994,11 @@ def _parser() -> argparse.ArgumentParser:
     retire.add_argument("--phase", choices=("census", "retire"), required=True)
     retire.add_argument("--run", choices=(_RETIRE_RUN,), required=True)
     retire.add_argument("--evidence", type=Path, required=True)
-    retire.add_argument("--census-sha256", default=None)
+    retire.add_argument(
+        "--census-sha256",
+        default=None,
+        help=f"phase retire: the census sha256 named by Root's own {_RETIRE_ACK}",
+    )
     return parser
 
 

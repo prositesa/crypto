@@ -24,11 +24,16 @@ from trader.risk.market_source import _CONTRACT_FENCE_ORIGINALS
 from trader_domain.candles import Timeframe
 from trader_domain.clock import SystemClock
 from trader_domain.market_quality import LinkPhase
-from trader_domain.market_source import MarketSeriesSource, _SourceFamily
+from trader_domain.market_source import (
+    _CONTRACT_SERIES_SLOTS,
+    MarketSeriesSource,
+    _SourceFamily,
+)
 from trader_domain.paper_ports import PaperContractPrint
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
+    from types import MemberDescriptorType
     from typing import Any
 
     from trader.admin.ctl.market_source import _ContractSourceContext
@@ -55,6 +60,11 @@ _CONSTRUCTED: weakref.WeakSet[NativePaperContractPrices] = weakref.WeakSet()
 _ISSUED: weakref.WeakKeyDictionary[NativePaperContractPrices, weakref.ReferenceType[_Origin]] = (
     weakref.WeakKeyDictionary()
 )
+_PRICE_STORAGE = cast(
+    "MemberDescriptorType",
+    next(descriptor for name, descriptor in _CONTRACT_SERIES_SLOTS if name == "contract_price"),
+)
+_SERIES_KIND = _PRICE_STORAGE.__objclass__
 
 
 def _context(source: BinanceMarketSource) -> _ContractSourceContext:
@@ -123,11 +133,18 @@ def _price_scope(
     ):
         return False
     row = market.observations.series.get((key, Timeframe.M1))
+    if row is None:
+        return False
+    if (
+        type(row) is not _SERIES_KIND
+        or vars(_SERIES_KIND).get("contract_price") is not _PRICE_STORAGE
+    ):
+        raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_SERIES_REQUIRED")
+    actual_price = _PRICE_STORAGE.__get__(row, _SERIES_KIND)
     connection = market.observations.connections.get(price.connection)
     instrument = market.observations.instruments.get(key)
     if (
-        row is None
-        or row.contract_price is not price
+        actual_price is not price
         or instrument is None
         or connection is None
         or connection.generation != price.generation

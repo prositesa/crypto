@@ -46,7 +46,7 @@ from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlineBar
-from trader_domain.market_source import OwnedContractPrice, _SourceFamily
+from trader_domain.market_source import OwnedContractPrice, OwnedSeries, _SourceFamily
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -86,6 +86,24 @@ def _closed_reader_controls(
     with monkeypatch.context() as changed:
         changed.setattr(BinanceMarketSource, "_bundle", property(donated_property), raising=False)
         with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
+            prices.latest(BTC)
+    assert _DONATIONS == []
+    assert prices.latest(BTC) == original
+    root = source._controller._capture()
+    assert root.market is not None
+    actual_price = root.market.observations.series[BTC, Timeframe.M1].contract_price
+    assert actual_price is not None
+
+    def donated_series_field(_series: OwnedSeries) -> OwnedContractPrice:
+        _DONATIONS.append(True)
+        return actual_price
+
+    with monkeypatch.context() as changed:
+        changed.setattr(OwnedSeries, "contract_price", property(donated_series_field))
+        with pytest.raises(
+            PaperContractPriceUnavailableError,
+            match=r"^PAPER_CONTRACT_ORIGINAL_SERIES_REQUIRED$",
+        ):
             prices.latest(BTC)
     assert _DONATIONS == []
     assert prices.latest(BTC) == original

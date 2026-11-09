@@ -975,6 +975,12 @@ def test_workshop_idle_returns_0_on_term_without_any_child() -> None:
             select.select([], [], [], 0.01)
         else:
             pytest.fail("the idle never waited in rt_sigtimedwait")
+        # During the wait the reported mask is the real mask minus the awaited set, so all three
+        # being absent here (and present again after the wait) proves all three are awaited.
+        status = Path(f"/proc/{child.pid}/status").read_text(encoding="utf-8")
+        masks = [line for line in status.splitlines() if line.startswith("SigBlk:")]
+        wanted = sum(1 << (int(s) - 1) for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP))
+        assert int(masks[0].split()[1], 16) & wanted == 0
         child.send_signal(signal.SIGTERM)
         out, err = child.communicate(timeout=10)
     finally:

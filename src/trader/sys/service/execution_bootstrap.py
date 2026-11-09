@@ -326,13 +326,13 @@ class ProductionExecutionBootstrap:
 
     def _paper_listing(self, hub: MarketHub) -> tuple[Listing, tuple[InstrumentKey, ...]] | None:
         reads = _paper_service_operations().hub_reads(hub)
+        if type(reads.clock) is not SystemClock or reads.clock is not self._clock:
+            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_PHYSICAL_CLOCK_REQUIRED")
         listing = reads.listing(hub, ContractVenue.USD_M)
         if listing is None:
             return None
         keys = _paper_keys(listing)
         selected = {key.symbol for key in keys}
-        if type(reads.clock) is not SystemClock or reads.clock is not self._clock:
-            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_PHYSICAL_CLOCK_REQUIRED")
         now = reads.clock.monotonic_ns()
         age = reads.listing_age_ns(reads.tracker, ContractVenue.USD_M, now)
         if age is None or any(

@@ -10,12 +10,14 @@ import asyncio
 import os
 import sys
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.domain.market_support import make_record
 from tests.unit.marketdata.support import listing_of, run_async
 from tests.unit.scaffold.test_hypothesis import run_bounded
@@ -24,15 +26,26 @@ from tests.unit.service.test_native_paper_financial_source import (
     actual_unstarted_public_source,
     core_census,
 )
+from trader.adapters.base.transport import (
+    HttpTransport,
+    Scrubber,
+    StreamSettings,
+    TransportKind,
+    TransportSettings,
+    create_stream_transport,
+    create_transport,
+)
 from trader.adapters.base.transport.httpx2_transport import _original_paper_funding_transport_state
 from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BinanceMarketWiring
 from trader.marketdata.session import MarketHub
+from trader.sys.service import execution_bootstrap as bootstrap_module
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
     _paper_keys,
     _paper_service_operations,
 )
+from trader.sys.service.paper_service import NativePaperService
 from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -44,7 +57,11 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import CodeType
 
+    from tests.unit.binance_read.rig import LoopbackRig
     from trader.admin.ctl.market_source import BinanceMarketSource
+    from trader.marketdata.universe import UniverseTracker
+    from trader_domain.clock import Clock
+    from trader_domain.stream_seam import StreamTransport
 
 
 @contextmanager
@@ -214,6 +231,199 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
         assert core_census(writer) == before
 
 
+@contextmanager
+def _declared_peer_inputs(
+    owner: ProductionExecutionBootstrap,
+    rig: LoopbackRig,
+    streams: peer.LoopbackStreams,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[None]:
+    """Change only external origins/plaintext DATA; use both original factories."""
+    original_http = create_transport
+    original_stream = create_stream_transport
+    read = owner._read
+    data = {name: getattr(read, name) for name in type(read).model_fields}
+    data.update(
+        futures_origin=rig.futures.origin,
+        spot_origin=None,
+        coin_m_origin=rig.coin_m.origin,
+    )
+    owner._read = type(read).model_validate(data, strict=True)
+    owner._public = BinanceMarketWiring(
+        owner._config,
+        owner._read,
+        stream_origins=streams.origins,
+        allow_plaintext_loopback=True,
+    )
+
+    def http(
+        kind: TransportKind,
+        settings: TransportSettings,
+        clock: Clock,
+        scrubber: Scrubber | None = None,
+    ) -> HttpTransport:
+        raw = {name: getattr(settings, name) for name in type(settings).model_fields}
+        raw["allow_plaintext_loopback"] = True
+        return original_http(
+            kind, TransportSettings.model_validate(raw, strict=True), clock, scrubber
+        )
+
+    def stream(
+        settings: StreamSettings,
+        clock: Clock,
+        scrubber: Scrubber | None = None,
+    ) -> StreamTransport:
+        raw = {name: getattr(settings, name) for name in type(settings).model_fields}
+        raw["allow_plaintext_loopback"] = True
+        return original_stream(StreamSettings.model_validate(raw, strict=True), clock, scrubber)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(bootstrap_module, "create_transport", http)
+        patch.setattr(bootstrap_module, "create_stream_transport", stream)
+        patch.setattr(bootstrap_module, "PRODUCTION_STREAM_ORIGINS", streams.origins)
+        yield
+
+
+@contextmanager
+def _first_actual_service_start() -> Iterator[list[str]]:
+    """Observe original ctor; stop only original start before financial work."""
+    calls: list[str] = []
+    constructor, start = NativePaperService.__init__.__code__, NativePaperService.start.__code__
+    monitor = sys.monitoring
+    previous = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(previous) if value is None)
+
+    def entered(code: CodeType, _offset: int) -> None:
+        assert code in (constructor, start)
+        calls.append(code.co_name)
+        if code is start:
+            raise asyncio.CancelledError
+
+    monitor.use_tool_id(tool, "default-paper-first-original-service")
+    monitor.register_callback(tool, monitor.events.PY_START, entered)
+    for code in (constructor, start):
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+    try:
+        yield calls
+    finally:
+        for code in (constructor, start):
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == previous
+
+
+def test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual default runtime/HTTP/Hub initialization, explicitly BEFORE GR1/ENTRY."""
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        assert type(rig.clock) is SystemClock
+        peer.serve_rest(rig)
+        with actual_core(tmp_path, rig.clock) as (settings, store, writer):
+            before = core_census(writer)
+            owner = ProductionExecutionBootstrap(settings, store)
+
+            async def scenario() -> None:
+                context = owner.runtime(rig.clock)
+                with _declared_peer_inputs(owner, rig, streams, monkeypatch):
+                    cut_seen = False
+                    try:
+                        public = await context.__aenter__()
+                        assert owner._native_bundle is None
+                        assert owner.inputs is None
+                        assert owner._paper_public_source is not None
+                        assert owner._paper_public_parts is not None
+                        assert owner._paper_budgets is not None
+                        assert owner._paper_public_read is not None
+                        assert owner._paper_public_read.done()
+                        assert owner._paper_public_read.exception() is None
+                        await public.hub.start()
+                        with (
+                            _first_actual_service_start() as calls,
+                            pytest.raises(asyncio.CancelledError),
+                        ):
+                            await owner.start_paper()
+                        cut_seen = calls == ["__init__", "start"]
+                        assert calls == ["__init__", "start"]
+                        actual = owner._paper_service
+                        assert type(actual) is NativePaperService
+                        listing = public.hub.listing(ContractVenue.USD_M)
+                        assert listing is not None
+                        assert actual._inputs.keys == _paper_keys(listing)
+                        assert actual.runtime is None
+                        assert vars(store)["_paper"] is None
+                    finally:
+                        # The deliberate original-start cancellation remains an
+                        # actual retirement failure, never a false READY result.
+                        if cut_seen:
+                            with pytest.raises(BaseExceptionGroup):
+                                await context.__aexit__(None, None, None)
+                        else:
+                            await context.__aexit__(None, None, None)
+                    assert owner.workers_retired
+                    assert owner.disposal_ready
+
+            run_async(scenario())
+            assert core_census(writer) == before
+
+
+@pytest.mark.parametrize("damage", ["hub", "tracker", "clock"])
+def test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter(
+    tmp_path: Path,
+    damage: str,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, _writer):
+        owner = ProductionExecutionBootstrap(settings, store)
+        called: list[str] = []
+
+        class Foreign:
+            def __getattribute__(self, name: str) -> object:
+                called.append(name)
+                raise AssertionError("a foreign receiver getter executed")
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                _retain_actual_unstarted_graph(owner, source)
+                hub = source._hub
+                assert type(hub) is MarketHub
+                reads = _paper_service_operations().hub_reads(hub)
+                offered = Foreign()
+                try:
+                    if damage == "clock":
+                        owner._clock = cast("Clock", offered)
+                        with pytest.raises(
+                            RuntimeInputsUnavailableError,
+                            match=r"^PAPER_ORIGINAL_PHYSICAL_CLOCK_REQUIRED$",
+                        ):
+                            owner._paper_listing(hub)
+                    elif damage == "hub":
+                        with pytest.raises(
+                            RuntimeError, match=r"^PAPER_HUB_ORIGINAL_READS_REQUIRED$"
+                        ):
+                            reads.listing(cast("MarketHub", offered), ContractVenue.USD_M)
+                    else:
+                        now = clock.monotonic_ns()
+                        with pytest.raises(
+                            RuntimeError, match=r"^PAPER_HUB_ORIGINAL_READS_REQUIRED$"
+                        ):
+                            reads.listing_age_ns(
+                                cast("UniverseTracker", offered), ContractVenue.USD_M, now
+                            )
+                    assert called == []
+                    owner._clock = clock
+                    assert reads.clock is clock
+                    assert reads.listing(hub, ContractVenue.USD_M) is None
+                    assert owner._paper_listing(hub) is None
+                finally:
+                    owner._clock = clock
+                    await owner.reap()
+
+        run_async(scenario())
+
+
 _COLD_CONSUMER = r"""
 import asyncio
 from pathlib import Path
@@ -224,6 +434,8 @@ from tests.unit.service.test_native_paper_financial_source import (
 from trader.sys.service import paper_service
 from trader.admin.ctl import paper_clock_binding
 from trader.marketdata.session import MarketHub
+from trader.sys.service import execution_bootstrap as bootstrap_module
+from trader.sys.service.paper_service import NativePaperService
 from trader.marketdata.universe import UniverseTracker
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue

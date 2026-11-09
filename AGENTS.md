@@ -915,3 +915,5 @@ Several synthetic peer connections have independent transport counters. Use one
 external test-market sequence shared with its REST proofs for newly emitted
 rows; do not conflate a connection counter with the market version. Advance it
 only when the original emitter actually produced the relevant business frame.
+
+Default PAPER composition (2026-11-09): public Hub readiness is DATA, not MD16 freshness or financial admission. Use the original linked Hub/Tracker read definitions at one actual SystemClock mono, retain ALL supported listed members, and hold the entire startup on stale/unknown facts. Authenticate the defining Service/Store bridge before every constructor/getter/callback; preserve one startup/service and join actual Source/Hub/Clock/Runtime retirement before borrowed HTTP/Store. Keep original unsigned warm-up task/errors visible and distinct from unchanged LIVE execution. No fixture status/account adapter or None result becomes production readiness.

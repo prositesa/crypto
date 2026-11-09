@@ -104,7 +104,9 @@ def _causes(risk: HandoffRig) -> tuple[protocol.OwnershipSystemQueryCause, ...]:
 def test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume(
     tmp_path: Path,
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    directory = tmp_path / "risk"
+    directory.mkdir(mode=0o700)
+    with _real_clock_risk(directory) as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:
@@ -200,7 +202,9 @@ def test_actual_system_fill_history_retains_only_original_nonempty_cause_at_prod
 def test_actual_system_history_checks_defining_originals_before_constructor_or_getter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
-    with _real_clock_risk(tmp_path / "risk") as risk:
+    directory = tmp_path / "risk"
+    directory.mkdir(mode=0o700)
+    with _real_clock_risk(directory) as risk:
         settings = _system_settings(tmp_path / "settings")
 
         async def scenario() -> None:

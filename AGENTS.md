@@ -694,6 +694,10 @@ they stay where Claude Code keeps them and on claude.ai.
   deliberately reconstruct VenueFill records; compare their closed values across that boundary while
   retaining the actual Source, Task, issued context, receipt and physical-owner identity checks.
 
+- Trace each reused fixture's real filesystem and clock prerequisites at every new callsite.
+  If it opens an existing database directory, create that private directory before entering it;
+  do not assume it creates parents. Record the actual clock type and preserve its lifetime.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

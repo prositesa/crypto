@@ -32,7 +32,7 @@ from trader_safebox.vault.state_binding import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
 
 
@@ -234,12 +234,28 @@ def test_safebox_wrapper_refuses_every_other_shape_before_any_kernel_io(
         image._wrapper("safebox", arguments)
 
 
+class _Hold(Exception):  # noqa: N818 -- Stand-in for the owners' fixed HOLD word exceptions.
+    def __init__(self, word: str) -> None:
+        super().__init__(word)
+        self.word = word
+
+
+def _modules(run_init: object, publish_pins: object) -> Callable[[Path, str], SimpleNamespace]:
+    """Route DATA: the IMAGE loader by module name (no held bytes are executed here)."""
+    table = {
+        "_trader_sbox_state": SimpleNamespace(run_init=run_init),
+        "_trader_adv12_keyowner": SimpleNamespace(KeyOwnerHold=_Hold),
+        "_trader_adv12_pins": SimpleNamespace(PinsHold=_Hold, publish_pins=publish_pins),
+    }
+    return lambda _path, name: table[name]
+
+
 def test_init_client_checks_the_live_role_then_authenticates_the_basis(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Route DATA only; stubbed returns are not Root, role or init authority."""
     seen: list[object] = []
-    api = SimpleNamespace(NativeClock=lambda: "clock")
+    api = SimpleNamespace(NativeClock=lambda: "clock", SupervisorError=RuntimeError)
 
     def live_role() -> Mapping[str, object]:
         seen.append("role")
@@ -256,14 +272,97 @@ def test_init_client_checks_the_live_role_then_authenticates_the_basis(
         seen.append(("run_init", tuple(arguments), clock, basis))
         return 0
 
+    def publish_pins(kernel: object, *, state: object, keyowner: object) -> bytes:
+        seen.append(("pins", kernel is api, type(state), type(keyowner)))
+        return PINS
+
     monkeypatch.setattr(image, "load_kernel", lambda: api)
     monkeypatch.setattr(image, "_sbox_live_role", lambda _k: live_role)
     monkeypatch.setattr(image, "_sbox_program", program)
-    monkeypatch.setattr(
-        image, "_image_module", lambda _path, _name: SimpleNamespace(run_init=run_init)
-    )
+    monkeypatch.setattr(image, "_image_module", _modules(run_init, publish_pins))
     assert image._wrapper("safebox", ("init",)) == 0
-    assert seen == ["role", "program", ("run_init", ("init",), "clock", BASIS)]
+    assert seen == [
+        "role",
+        "program",
+        ("pins", True, SimpleNamespace, SimpleNamespace),  # step 0 before any init record
+        ("run_init", ("init",), "clock", BASIS),
+    ]
+
+
+@pytest.mark.parametrize("word", ["MISSING_BENCH_IDENTITY", "FROZEN_KEY_CHANGED"])
+def test_init_client_holds_before_any_init_record_without_genuine_pins(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], word: str
+) -> None:
+    def held(_kernel: object, **_kwargs: object) -> bytes:
+        raise _Hold(word)
+
+    def forbidden(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("no INIT_BASIS/INIT_INTENT without published genuine pins")
+
+    monkeypatch.setattr(
+        image, "load_kernel", lambda: SimpleNamespace(NativeClock=object, SupervisorError=OSError)
+    )
+    monkeypatch.setattr(image, "_sbox_live_role", lambda _k: dict)
+    monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
+    monkeypatch.setattr(image, "_image_module", _modules(forbidden, held))
+    with pytest.raises(image.ImageError, match=r"^IMAGE sbox init held$"):
+        image._sbox_init(("init",))
+    assert capsys.readouterr().err == "SBOX_INIT_PINS_" + word + "\n"
+
+
+def test_ordinary_sbox_start_holds_on_the_sbgk_word_before_taking_fd3(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Q8/Q11: a changed or missing-pinned sbgk key stops the start: no FD3, child or slot."""
+    seen: list[str] = []
+
+    def forbidden(*_args: object) -> object:
+        raise AssertionError("no FD3 is taken after an sbgk HOLD")
+
+    api = SimpleNamespace(
+        SupervisorError=RuntimeError,
+        sbox_mount_observation=lambda: True,
+        take_root_key=forbidden,
+    )
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+
+    def census() -> bytes:
+        seen.append("census")
+        return BASIS
+
+    monkeypatch.setattr(image, "_sbox_program", census)
+
+    def identity(kernel: object) -> str:
+        assert kernel is api
+        seen.append("identity")
+        return "FROZEN_KEY_CHANGED"
+
+    monkeypatch.setattr(image, "_sbgk_identity", identity)
+    assert image._serve_sbox() == 78
+    assert seen == ["census", "identity"]
+    assert capsys.readouterr().err == "SBOX_SBGK_FROZEN_KEY_CHANGED\n"
+
+
+def test_unmounted_sbox_start_never_runs_the_sbgk_owner(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No key is ever created on the per-version root dir: unmounted means no owner effect."""
+    assert os.geteuid() != 0  # the IMAGE runtime-directory step after it refuses here
+
+    def forbidden(*_args: object) -> object:
+        raise AssertionError("no sbgk owner effect (or FD3) without the observed /data/sb mount")
+
+    api = SimpleNamespace(
+        SupervisorError=RuntimeError,
+        sbox_mount_observation=lambda: False,
+        take_root_key=forbidden,
+    )
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
+    monkeypatch.setattr(image, "_sbgk_identity", forbidden)
+    with pytest.raises((OSError, image.ImageError)):  # the next step: /run/sbox-local
+        image._serve_sbox()
+    assert "SBOX_UNRESTORED_MOUNT" in capsys.readouterr().err
 
 
 def test_init_client_role_refusal_reaches_no_basis_or_custody(
@@ -289,10 +388,12 @@ def test_init_client_maps_custody_failure_to_a_fixed_refusal(
     def failed(*_args: object, **_kwargs: object) -> int:
         raise state.InitControlError("sbox init unconfirmed")
 
-    monkeypatch.setattr(image, "load_kernel", lambda: SimpleNamespace(NativeClock=object))
+    monkeypatch.setattr(
+        image, "load_kernel", lambda: SimpleNamespace(NativeClock=object, SupervisorError=OSError)
+    )
     monkeypatch.setattr(image, "_sbox_live_role", lambda _k: dict)
     monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
-    monkeypatch.setattr(image, "_image_module", lambda _p, _n: SimpleNamespace(run_init=failed))
+    monkeypatch.setattr(image, "_image_module", _modules(failed, lambda *_a, **_k: PINS))
     with pytest.raises(image.ImageError, match=r"^IMAGE sbox init unconfirmed$"):
         image._sbox_init(("init",))
 

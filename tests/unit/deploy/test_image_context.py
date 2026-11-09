@@ -185,6 +185,8 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
     router = {
         ".dockerignore",
         "Dockerfile",
+        "adv12_keyowner.py",
+        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
@@ -207,7 +209,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 22
+    assert len(router) == 24
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",

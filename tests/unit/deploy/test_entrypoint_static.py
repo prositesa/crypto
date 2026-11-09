@@ -108,6 +108,8 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "wrappers.sh",
         "health.sh",
         "sbox_health.py",
+        "adv12_keyowner.py",
+        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",

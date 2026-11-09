@@ -9,6 +9,7 @@ import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from time import perf_counter_ns
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
@@ -18,6 +19,7 @@ from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.binance_market.support import load_mark_arrays
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
@@ -26,6 +28,7 @@ from tests.unit.service import test_native_paper_fresh_bootstrap as original_boo
 from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.adapters.base.transport.faults import TransportFault
 from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source as original_market_source
@@ -68,6 +71,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.market_ports import BookTopEvent, MarkPriceEvents
 from trader_domain.market_source import _copy_market_value
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
@@ -470,13 +474,189 @@ def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, i
         assert rig.futures.routes[path] is original
 
 
+def _declared_universe_payloads(
+    anchor_ms: int,
+) -> dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]:
+    """NEW synthetic peer DATA, using each declared contract's captured mark/tick.
+
+    BTC's already proven wire/REST recipe is supplied by the existing peer. The
+    other sixty quotes use captured minimum-lot quote liquidity (no order-size
+    change) in a coherent synthetic market, not captured current
+    receipts, capital, order quantity, or financial/operating permission.
+    """
+    marks: dict[tuple[str, int], dict[str, object]] = {}
+    for wire in load_mark_arrays().values():
+        for mark in cast("list[dict[str, object]]", json.loads(wire)["data"]):
+            marks[cast("str", mark["s"]), cast("int", mark["st"])] = mark
+    result: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]] = {}
+    active: set[tuple[str, int]] = set()
+    for label, tag in (("fapi", 1), ("dapi", 2)):
+        records = cast(
+            "list[dict[str, object]]",
+            json.loads(raw_body(f"exchange_info_{label}.json"))["symbols"],
+        )
+        for record in records:
+            if record.get("status", record.get("contractStatus")) != "TRADING":
+                continue
+            symbol = cast("str", record["symbol"])
+            active.add((symbol, tag))
+            if (symbol, tag) == ("BTCUSDT", 1):
+                continue
+            captured = marks[symbol, tag]
+            filters = cast("list[dict[str, object]]", record["filters"])
+            price_filter = next(row for row in filters if row["filterType"] == "PRICE_FILTER")
+            lot = next(row for row in filters if row["filterType"] == "LOT_SIZE")
+            tick = Decimal(cast("str", price_filter["tickSize"]))
+            price = Decimal(cast("str", captured["p"]))
+            bid, quantity = (price // tick) * tick, cast("str", lot["minQty"])
+            ask = bid + tick
+            assert Decimal(quantity) > 0
+            assert Decimal(cast("str", price_filter["minPrice"])) <= bid < ask
+            assert bid > 0
+            assert ask <= Decimal(cast("str", price_filter["maxPrice"]))
+            next_funding = cast("int", captured["T"])
+            captured_at = cast("int", captured["E"])
+            assert not next_funding or next_funding > captured_at
+            top: dict[str, object] = {
+                "e": "bookTicker",
+                "s": symbol,
+                "ps": record["pair"],
+                "st": tag,
+                "u": captured_at,
+                "b": format(bid, "f"),
+                "a": format(ask, "f"),
+                "B": quantity,
+                "A": quantity,
+                "E": anchor_ms,
+                "T": anchor_ms,
+            }
+            mark = {
+                **captured,
+                "E": anchor_ms,
+                "T": 0 if not next_funding else anchor_ms + next_funding - captured_at,
+            }
+            result[symbol, tag] = top, mark
+    assert len(active) == 61
+    assert len(result) == 60
+    return result
+
+
+def _expanded_universe_frames(
+    wires: list[str],
+    now_ms: int,
+    counter: int,
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+) -> list[str]:
+    output: list[str] = []
+    for wire in wires:
+        document = cast("dict[str, object]", json.loads(wire))
+        name = document["stream"]
+        output.append(wire)
+        if name == "!bookTicker":
+            output.extend(
+                json.dumps(
+                    {
+                        "stream": name,
+                        "data": {
+                            **top,
+                            "u": cast("int", top["u"]) + counter,
+                            "E": now_ms,
+                            "T": now_ms,
+                        },
+                    }
+                )
+                for top, _mark in universe.values()
+            )
+        elif name == "!markPrice@arr@1s":
+            original = cast("list[dict[str, object]]", document["data"])
+            assert {(row["s"], row["st"]) for row in original} == {("BTCUSDT", 1)}
+            document["data"] = [
+                *original,
+                *({**mark, "E": now_ms} for _top, mark in universe.values()),
+            ]
+            output[-1] = json.dumps(document)
+    return output
+
+
+def _declared_universe_bulk_route(
+    initial: InitialInputs,
+    label: str,
+    tag: int,
+    kind: str,
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+    wire_counter: list[int],
+) -> Callable[[Recorded], Reply]:
+    rig = initial[0]
+    name = "book_tickers" if kind == "top" else "premium_index"
+    originals = cast("list[dict[str, object]]", json.loads(raw_body(f"{name}_{label}.json")))
+
+    def reply(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        now_ms = rig.futures.server_time_ms()
+        replacements: dict[str, dict[str, object]] = {}
+        for (symbol, venue), (top, mark) in universe.items():
+            if venue != tag:
+                continue
+            replacements[symbol] = (
+                {
+                    "symbol": symbol,
+                    "pair": top["ps"],
+                    "bidPrice": top["b"],
+                    "bidQty": top["B"],
+                    "askPrice": top["a"],
+                    "askQty": top["A"],
+                    "time": now_ms,
+                    "lastUpdateId": cast("int", top["u"]) + wire_counter[0],
+                }
+                if kind == "top"
+                else {
+                    "symbol": symbol,
+                    "pair": top["ps"],
+                    "markPrice": mark["p"],
+                    "indexPrice": mark["i"],
+                    "estimatedSettlePrice": mark["P"],
+                    "lastFundingRate": mark["r"],
+                    "nextFundingTime": mark["T"],
+                    "time": now_ms,
+                }
+            )
+        rows = [replacements.pop(cast("str", row["symbol"]), row) for row in originals]
+        rows.extend(replacements.values())
+        return json_reply(rows)
+
+    return reply
+
+
+def _check_declared_universe_wire(
+    wires: list[str],
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+) -> None:
+    decoded = [BinanceStreamDecoder().decode(wire) for wire in wires]
+    tops = [row for row in decoded if type(row) is BookTopEvent]
+    arrays = [row for row in decoded if type(row) is MarkPriceEvents]
+    expected = {("BTCUSDT", 1), *universe}
+    assert len(tops) == 61
+    assert len(arrays) == 1
+    assert {(row.top.symbol, row.top.venue_tag) for row in tops} == expected
+    assert {(row.symbol, row.venue_tag) for row in arrays[0].ticks} == expected
+    assert len(arrays[0].ticks) == 61
+
+
 @contextmanager
 def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
-    """One explicitly synthetic book/candle, through the original socket/parser path."""
+    """All sixty-one declared contracts through the original socket/parser path."""
     rig = initial[0]
     path = "/fapi/v1/depth"
     original_route = rig.futures.routes[path]
     original_frame = controlled_peer.synthetic_frame
+    original_frames = controlled_peer.synthetic_frames
+    universe = _declared_universe_payloads(rig.futures.server_time_ms())
+    wire_counter = [0]
+    bulk_routes = {
+        (label, kind): fake.routes[f"/{label}/v1/{endpoint}"]
+        for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
+        for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
+    }
     captured = json.loads(raw_body("depth_btcusdt_l100.json"))
     baseline = int(captured["lastUpdateId"])
     depth_counter = [0]
@@ -560,14 +740,43 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
             }
         return json.dumps({"stream": name, "data": data})
 
+    def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+        wires = original_frames(names, now_ms, counters)
+        counter = counters.get("!bookTicker", 0)
+        wire_counter[0] = max(wire_counter[0], counter)
+        return _expanded_universe_frames(wires, now_ms, counter, universe)
+
+    # Schema/data preflight only: these bytes are never installed in a Store or
+    # offered as a native reception. Actual delivery below remains real I/O.
+    now_ms = rig.futures.server_time_ms()
+    probe = [frame("!bookTicker", now_ms, 1), frame("!markPrice@arr@1s", now_ms, 1)]
+    assert all(wire is not None for wire in probe)
+    _check_declared_universe_wire(
+        _expanded_universe_frames(cast("list[str]", probe), now_ms, 1, universe), universe
+    )
     rig.futures.route(path, depth)
     try:
-        with patch.object(controlled_peer, "synthetic_frame", frame):
+        for fake, label, tag in ((rig.futures, "fapi", 1), (rig.coin_m, "dapi", 2)):
+            for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
+                fake.route(
+                    f"/{label}/v1/{endpoint}",
+                    _declared_universe_bulk_route(
+                        initial, label, tag, kind, universe, wire_counter
+                    ),
+                )
+        with (
+            patch.object(controlled_peer, "synthetic_frame", frame),
+            patch.object(controlled_peer, "synthetic_frames", frames),
+        ):
             yield
     finally:
         rig.futures.route(path, original_route)
+        for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi")):
+            for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
+                fake.route(f"/{label}/v1/{endpoint}", bulk_routes[label, kind])
         assert rig.futures.routes[path] is original_route
         assert controlled_peer.synthetic_frame is original_frame
+        assert controlled_peer.synthetic_frames is original_frames
 
 
 @dataclass(slots=True)

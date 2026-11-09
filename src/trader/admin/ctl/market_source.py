@@ -77,6 +77,8 @@ from trader.risk.market_source import OwnedMarketController, _market_blocked
 from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import (
+    _NATIVE_PAPER_ACCOUNT_KEYS,
+    _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION,
     NativePaperConfigurationOwner,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
@@ -1624,7 +1626,14 @@ def _required_keys(
         configured = repository.paper_configuration(intent.book)
         if type(configured) is not NativePaperConfigurationOwner:
             raise NativeStageAUnavailable("native PAPER account owner is unavailable")
-        result = {intent.instrument_key, *configured.read_account_keys(root)}
+        read, code, globals_ = _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION
+        if (
+            _NATIVE_PAPER_ACCOUNT_KEYS is not read
+            or read.__code__ is not code
+            or read.__globals__ is not globals_
+        ):
+            raise NativeStageAUnavailable("native PAPER account reader changed")
+        result = {intent.instrument_key, *_NATIVE_PAPER_ACCOUNT_KEYS(configured, root)}
         result.update(
             item.spec.original.key for item in current.ledger.items if item.retained_units
         )

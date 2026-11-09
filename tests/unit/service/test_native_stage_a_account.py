@@ -20,12 +20,21 @@ from tests.unit.service.test_native_paper_read_data import (
 )
 from trader.admin.ctl.market_source import _required_keys
 from trader.risk.inputs import NativeStageAUnavailable
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
+from trader_domain import paper_financial as projection_module
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import InstrumentKey
 
 __all__ = ["initial_inputs"]
+_stage_a_donor_calls: list[str] = []
+
+
+def _account_keys_donor(_owner: object, _root: object) -> tuple[InstrumentKey, ...]:
+    _stage_a_donor_calls.append("donor")
+    return ()
 
 
 def test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_guards(
@@ -118,5 +127,59 @@ def test_native_account_observation_refuses_copied_source_at_actual_read_return(
                         await task
             assert await physical_census(case) == before
             assert task not in active.configured._observations
+
+    run_async(scenario())
+
+
+def test_actual_native_account_reader_refuses_replaced_operations_before_binding(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            calls: list[str] = []
+            read = NativePaperConfigurationOwner.read_account_keys
+            original_projection = projection_module.native_paper_projection
+
+            def donated_property(_owner: object) -> object:
+                calls.append("property")
+                return _account_keys_donor
+
+            def donated_projection(source: NativePaperSourceV2) -> object:
+                calls.append("projection")
+                return original_projection(source)
+
+            for node in ("property", "instance", "code", "projection"):
+                await case.owner.capture_source_async(active.snapshot.stamp)
+                root = case.owner._capture_root()
+                assert _required_keys(root, intent, case.owner) == (intent.instrument_key,)
+                before = await physical_census(case)
+                with monkeypatch.context() as patch:
+                    if node == "property":
+                        patch.setattr(
+                            NativePaperConfigurationOwner,
+                            "read_account_keys",
+                            property(donated_property),
+                        )
+                    elif node == "instance":
+                        patch.setitem(
+                            vars(active.configured), "read_account_keys", _account_keys_donor
+                        )
+                    elif node == "code":
+                        patch.setitem(read.__globals__, "_stage_a_donor_calls", calls)
+                        patch.setattr(read, "__code__", _account_keys_donor.__code__)
+                    else:
+                        patch.setattr(
+                            projection_module, "native_paper_projection", donated_projection
+                        )
+                    with pytest.raises(PaperConfigurationUnavailable, match=r"reader .*changed"):
+                        _required_keys(root, intent, case.owner)
+                    assert calls == []
+                assert _required_keys(root, intent, case.owner) == (intent.instrument_key,)
+                assert await physical_census(case) == before
+                assert calls == []
+            assert NativePaperConfigurationOwner.read_account_keys is read
+            assert projection_module.native_paper_projection is original_projection
 
     run_async(scenario())

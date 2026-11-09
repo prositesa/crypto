@@ -92,6 +92,10 @@ from trader_domain.paper_config import (
     paper_fee_selection_record,
     same_paper_risk_selection,
 )
+from trader_domain.paper_financial import (
+    _NATIVE_PAPER_PROJECTION as _NATIVE_PAPER_ACCOUNT_PROJECTION,
+)
+from trader_domain.paper_financial import _NATIVE_PAPER_PROJECTION_DEFINITION
 from trader_domain.risk_book import BookTerms
 from trader_domain.risk_evaluate import EvaluationPolicy, GatePolicy
 from trader_domain.risk_inputs import FeeRates, NativePaperSourceV2
@@ -2708,8 +2712,6 @@ class NativePaperConfigurationOwner:
 
     def read_account_keys(self, root: _Root) -> tuple[InstrumentKey, ...]:
         """Economic inventory from this Task's actual current physical READ."""
-        from trader_domain.paper_financial import native_paper_projection  # noqa: PLC0415 -- Original pure financial projection, never another Store read.
-
         view = self.capture()
         task = asyncio.current_task()
         observed = None if task is None else self._observations.get(task)
@@ -2721,7 +2723,7 @@ class NativePaperConfigurationOwner:
             or type(observed.source) is not NativePaperSourceV2
         ):
             raise PaperConfigurationUnavailable("native account has no same-task source read")
-        projection = native_paper_projection(observed.source)
+        projection = _NATIVE_PAPER_ACCOUNT_PROJECTION(observed.source)
         return tuple(
             sorted(
                 {row.key for account in projection.accounts for row in account.positions}
@@ -2735,6 +2737,59 @@ class NativePaperConfigurationOwner:
         if self._repository._configuration is self._epoch:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             self._epoch = object()
             self._repository._configuration = self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+
+
+def _make_native_paper_account_reader() -> Callable[
+    [NativePaperConfigurationOwner, _Root], tuple[InstrumentKey, ...]
+]:
+    """Freeze only the introduced account reader's actual defining operations."""
+    kind = NativePaperConfigurationOwner
+    mro = kind.__mro__
+    names = ("read_account_keys", "capture", "_current", "__getattribute__", "__getattr__")
+    definitions = tuple((name, vars(kind).get(name)) for name in (*names, "__dict__"))
+    descriptor = vars(kind)["__dict__"]
+    if type(descriptor) is not GetSetDescriptorType or descriptor.__objclass__ is not kind:
+        raise TypeError("native account reader requires its original instance storage")
+    read = kind.read_account_keys
+    projection = _NATIVE_PAPER_ACCOUNT_PROJECTION
+    original_projection, projection_code, projection_globals = _NATIVE_PAPER_PROJECTION_DEFINITION
+    codes = tuple(
+        (method, method.__code__, method.__globals__)
+        for method in (read, kind.capture, kind._current, projection)  # noqa: SLF001 -- Finite defining operations of this introduced reader only.
+    )
+
+    def account_keys(
+        owner: NativePaperConfigurationOwner, root: _Root
+    ) -> tuple[InstrumentKey, ...]:
+        if (
+            type(owner) is not kind
+            or kind.__mro__ != mro
+            or any(vars(kind).get(name) is not original for name, original in definitions)
+            or _NATIVE_PAPER_ACCOUNT_PROJECTION is not projection
+            or projection is not original_projection
+            or projection.__code__ is not projection_code
+            or projection.__globals__ is not projection_globals
+            or projection_globals.get("native_paper_projection") is not projection
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in codes
+            )
+        ):
+            raise PaperConfigurationUnavailable("native account reader definition changed")
+        namespace = descriptor.__get__(owner, kind)
+        if type(namespace) is not dict or any(name in namespace for name in names):
+            raise PaperConfigurationUnavailable("native account reader instance changed")
+        return read(owner, root)
+
+    return account_keys
+
+
+_NATIVE_PAPER_ACCOUNT_KEYS = _make_native_paper_account_reader()
+_NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION = (
+    _NATIVE_PAPER_ACCOUNT_KEYS,
+    _NATIVE_PAPER_ACCOUNT_KEYS.__code__,
+    _NATIVE_PAPER_ACCOUNT_KEYS.__globals__,
+)
 
 
 _CONFIGURATION_WORK_SEAL = object()

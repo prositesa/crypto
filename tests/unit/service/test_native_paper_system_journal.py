@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import NativePaperWork
     from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.paper_ports import PaperSaved
 
 financial_case = prepared_cases.financial_case
 initial_inputs = read_cases.initial_inputs
@@ -627,9 +628,9 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
             assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
             events = await actor_cases._actual_paper_risk_events(active)
             _assert_actual_setting_history(events, key, outcome.leverage)
-            _assert_actual_machine_coordinates(active, events)
             saved = await asyncio.to_thread(case.paper.latest, record.scope)
             assert saved is not None
+            _assert_actual_machine_coordinates(active, events, saved, key)
             assert saved.transition.operation == "LEVERAGE"
             assert saved.transition.reply_kind == "CONFIG"
             config = VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
@@ -758,8 +759,14 @@ def _actual_setting_phases(events: tuple[tuple[str, PaperRiskEvent], ...]) -> tu
 
 
 def _assert_actual_machine_coordinates(
-    active: read_cases._Active, events: tuple[tuple[str, PaperRiskEvent], ...]
+    active: read_cases._Active,
+    events: tuple[tuple[str, PaperRiskEvent], ...],
+    saved: PaperSaved,
+    key: DispatchKey,
 ) -> None:
     checkpoint = active.case.owner.machine_snapshot()
     assert checkpoint.publication_id == events[-1][0]
     assert checkpoint.risk_digest == active.case.owner._digest
+    contexts = tuple(row for row in saved.transition.state.contexts if row.dispatch_key == key)
+    assert len(contexts) == 1
+    assert contexts[0].reservation_id is None

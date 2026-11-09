@@ -53,7 +53,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 | 2026-11-07 | Codex/Root | PR142 shell fixture cut at the first repeated substring (an `unset` inside an `if`); on 2026-11-08 a fragment also matched a sibling heredoc | 28 train7-arm failures (exit 2 instead of 78) | Cut not anchored at a complete top-level command | L44 + extension | aaf03383a, 275ab3454, a256dcbbb |
 | 2026-11-09 | Codex/Root | Hostile test replaced an inherited method with pytest setattr, which left an instance shadow | ROOT-OPERATING40-7BB-ARM RED (19 PASS, 1 fixture FAIL) | How setattr restores was not considered | AGENTS raw-namespace patch rule | e55a7f760 |
 | 2026-11-09 | Codex/Root | Two dispatch-option errors: `--root-control` without `--leg`, and the unsupported `-s` | Both exited 2 before dispatch (UNRUN); reruns needed | Full command not checked against the frozen parser and allowlist | AGENTS special-variant and CLI-option rules | 29f230cf6, 9cf32ea69 |
-| 2026-11-09 | Claude | ADV-12 control assumed that capped Root can search /data; read EACCES as ABSENT | ROOT-SI9-ADV12-D856-R2-ARM-A INFRA; foreign layout kept with cleanup UNCONFIRMED; installed SI9 cases blocked | Precondition never measured | L75 | b2beedb94, 43f28e3e0, 0e5a91640 |
+| 2026-11-09 | Claude | ADV-12 control assumed, unmeasured, that DAC-capped Root can search /data and so expected ABSENT; the oracle correctly reported the actual EACCES as a refusal (raw log retained) | ROOT-SI9-ADV12-D856-R2-ARM-A INFRA; foreign layout kept with cleanup UNCONFIRMED; installed SI9 cases blocked | Precondition never measured | L75 | b2beedb94, 43f28e3e0, 0e5a91640 |
 
 ### Fixture and proof preparation
 

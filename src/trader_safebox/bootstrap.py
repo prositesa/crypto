@@ -37,6 +37,7 @@ _FD = 3
 _STATUS_LIMIT = 65536
 _METADATA_FDS = (4, 5, 6)
 _METADATA_MODE = 0o400
+_METADATA_OWNER = (0, 0)  # root:root, the Root-held records' only owner
 
 
 def _metadata_slots() -> tuple[int, int, int] | None:
@@ -56,7 +57,7 @@ def _metadata_slots() -> tuple[int, int, int] | None:
         present.append(descriptor)
         if (
             not stat.S_ISREG(info.st_mode)
-            or (info.st_uid, info.st_gid, info.st_nlink) != (0, 0, 1)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (*_METADATA_OWNER, 1)
             or stat.S_IMODE(info.st_mode) != _METADATA_MODE
             or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
         ):

@@ -106,12 +106,14 @@ def test_image_installs_actual_bootstrap_and_locked_deps_without_a_slot_or_priva
     assert "mkdir /data/sb" not in text
 
 
-def test_bootstrap_source_has_no_normal_serve_or_environment_key_import() -> None:
+def test_bootstrap_reaches_normal_serve_only_via_the_bound_selector_and_no_env_key() -> None:
+    """SI9: normal serve only via the one verified-binding call (guard: test_bound_start)."""
     source = (ROOT / "src/trader_safebox/bootstrap.py").read_text(encoding="utf-8")
     syntax = ast.parse(source)
     calls = [ast.unparse(node.func) for node in ast.walk(syntax) if isinstance(node, ast.Call)]
     assert "read_key_intake" in calls
     assert "sbx.bootstrap_maintenance" in calls
+    assert calls.count("sbx.bootstrap_bound") == 1  # the verified selector's single call
     assert "sbx.serve" not in calls
     assert "sbx.main" not in calls
     assert "os.environ" not in source

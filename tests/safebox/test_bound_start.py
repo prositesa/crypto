@@ -7,7 +7,9 @@ selected start is never READY by itself, and the no-binding IMAGE start is uncha
 """
 
 import ast
+import fcntl
 import hashlib
+import inspect
 import json
 import os
 from collections.abc import Iterator
@@ -252,6 +254,37 @@ def test_a_vault_under_another_key_is_refused(world: World) -> None:
         )
 
 
+@pytest.mark.parametrize("kind", ["symlink", "second-link"])
+def test_a_symlinked_or_hard_linked_sbox_db_is_refused(
+    world: World, tmp_path: Path, kind: str
+) -> None:
+    """Review F2: the verifier opens only the single-link regular sbox.db it names."""
+    initialized(world)
+    path = world.state / "sbox.db"
+    if kind == "symlink":
+        moved = tmp_path / "moved.db"
+        path.rename(moved)
+        path.symlink_to(moved)
+    else:
+        os.link(path, tmp_path / "second-link.db")
+    with pytest.raises(InitRefusedError, match=r"^bound ledger refused$"):
+        verify(world)
+
+
+def test_the_verifier_takes_only_actual_file_keys(world: World) -> None:
+    initialized(world)
+    with pytest.raises(InitRefusedError, match=r"^bound inputs refused$"):
+        verify_bound_state(
+            world.fds,
+            object(),  # type: ignore[arg-type]  # Deliberate DATA.
+            state=world.state,
+            uid=os.getuid(),
+            clock=ManualClock(9),
+            owner=OWNER,
+            paths=world.paths,
+        )
+
+
 # --- the selector ---------------------------------------------------------------------------------
 
 
@@ -382,6 +415,117 @@ def test_metadata_slots_are_all_root_records_or_none(tmp_path: Path, layout: str
         for fd in fds:
             os.close(fd)
     assert all(Path(path).exists() for path in paths)
+
+
+def _slots_in_child(fds: tuple[int, ...], expected: tuple[str, ...] | None) -> int:
+    """Fork: put ``fds`` on slots 4/5/6 and report the selector's verdict by exit status."""
+    pid = os.fork()
+    if pid == 0:  # pragma: no cover -- Child reports through its exit status only.
+        code = 1
+        try:
+            high = [fcntl.fcntl(fd, fcntl.F_DUPFD, 100) for fd in fds]
+            for slot in (4, 5, 6):
+                with suppress(OSError):
+                    os.close(slot)
+            for slot, fd in zip((4, 5, 6), high, strict=True):
+                os.dup2(fd, slot)
+            result = bootstrap._metadata_slots()
+            if expected is None:
+                closed = True
+                for slot in (4, 5, 6):
+                    try:
+                        os.fstat(slot)
+                    except OSError:
+                        continue
+                    closed = False
+                code = 0 if result is None and closed else 2
+            else:
+                links = tuple(str(Path(f"/proc/self/fd/{slot}").readlink()) for slot in (4, 5, 6))
+                code = 0 if result == (4, 5, 6) and links == expected else 3
+        finally:
+            os._exit(code)
+    _, status = os.waitpid(pid, 0)
+    return os.waitstatus_to_exitcode(status)
+
+
+def test_metadata_slots_accept_exactly_three_owner_0400_readonly_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review F5: the positive selector path (the test uid stands in for root:root as DATA)."""
+    assert bootstrap._METADATA_OWNER == (0, 0)
+    paths, fds = held_records(tmp_path, INTENT)
+    monkeypatch.setattr(bootstrap, "_METADATA_OWNER", OWNER)
+    try:
+        assert _slots_in_child(fds, paths) == 0
+        Path(paths[2]).chmod(0o440)  # one record outside 0400: all three refused and closed
+        assert _slots_in_child(fds, None) == 0
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
+def test_bound_passes_the_production_state_owner_and_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review F5: _bound never overrides the verifier's production owner or record paths."""
+    calls: list[tuple[tuple[int, ...], type, dict[str, object]]] = []
+    sentinel = object()
+
+    def recorder(descriptors: tuple[int, ...], material: object, **kwargs: object) -> object:
+        calls.append((descriptors, type(material), kwargs))
+        return sentinel
+
+    monkeypatch.setattr(bootstrap, "verify_bound_state", recorder)
+    key = VaultKey(b"B" * 32)
+    paths, fds = held_records(tmp_path, INTENT)
+    try:
+        assert bootstrap._bound(KeyIntake(key, None, ()), fds) is sentinel  # type: ignore[arg-type]
+    finally:
+        key.wipe()
+    [(descriptors, material, kwargs)] = calls
+    assert descriptors == fds
+    assert material is FileKeys
+    assert set(kwargs) == {"state", "uid", "clock"}
+    assert (kwargs["state"], kwargs["uid"]) == (Path("/data/sb/state"), 1010)
+    parameters = inspect.signature(verify_bound_state).parameters
+    assert parameters["owner"].default == (0, 0)
+    assert parameters["paths"].default == (
+        "/data/sb/releases/INIT_INTENT",
+        "/data/sb/trust/pins.json",
+        "/data/sb/releases/INIT_BASIS",
+    )
+    assert capsys.readouterr().err == ""
+    for fd in fds:
+        with pytest.raises(OSError):  # noqa: PT011 -- EBADF: closed after a success too.
+            os.fstat(fd)
+    assert all(Path(path).exists() for path in paths)
+
+
+def test_bound_returns_the_actual_verified_state_and_closes_its_slots(
+    world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review F5: the real verifier behind _bound succeeds on a matching existing state."""
+    initialized(world)
+    real = verify_bound_state
+
+    def test_owned(descriptors: tuple[int, ...], material: FileKeys, **kwargs: object) -> object:
+        return real(descriptors, material, owner=OWNER, paths=world.paths, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(bootstrap, "TARGET", world.state)
+    monkeypatch.setattr(bootstrap, "SBOX_UID", os.getuid())
+    monkeypatch.setattr(bootstrap, "verify_bound_state", test_owned)
+    held = tuple(os.dup(fd) for fd in world.fds)
+    key = VaultKey(b"B" * 32)
+    try:
+        bound = bootstrap._bound(KeyIntake(key, None, ()), held)  # type: ignore[arg-type]
+    finally:
+        key.wipe()
+    assert type(bound) is BoundState
+    assert bound.binding.state_id == INTENT.state_id
+    assert capsys.readouterr().err == ""
+    for fd in held:
+        with pytest.raises(OSError):  # noqa: PT011 -- EBADF: _bound closed its slots.
+            os.fstat(fd)
 
 
 def test_bootstrap_bound_takes_only_a_verified_state() -> None:

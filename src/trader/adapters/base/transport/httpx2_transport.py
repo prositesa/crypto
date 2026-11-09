@@ -20,7 +20,8 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from contextlib import suppress
-from typing import Final
+from types import FunctionType, MethodType
+from typing import Final, cast
 
 import httpx2
 
@@ -390,4 +391,83 @@ _PAPER_FUNDING_TRANSPORT_METHODS = tuple(
         "_collect",
         "_to_fault",
     )
+)
+
+
+# Capture at the implementation's completion, before any consumer can replace a
+# class alias or method. These witnesses describe originals; they create no
+# transport and grant no Source, financial or request permission.
+_PAPER_FUNDING_TRANSPORT_CLASS: Final = Httpx2Transport
+_PAPER_FUNDING_TRANSPORT_ANNOTATIONS: Final = frozenset(
+    {"__annotations__", "__annotate__", "__annotate_func__"}
+)
+_PAPER_FUNDING_TRANSPORT_NAMESPACE: Final = tuple(
+    (name, value)
+    for name, value in vars(Httpx2Transport).items()
+    if name not in _PAPER_FUNDING_TRANSPORT_ANNOTATIONS
+)
+_PAPER_FUNDING_TRANSPORT_FUNCTIONS: Final = tuple(
+    (
+        name,
+        value,
+        value.__code__,
+        value.__globals__,
+        value.__defaults__,
+        value.__kwdefaults__,
+        value.__closure__,
+    )
+    for name, value in vars(Httpx2Transport).items()
+    if type(value) is FunctionType
+)
+
+
+def _original_paper_funding_transport_state(owner: object) -> tuple[Clock, bool]:
+    """Read original transport metadata after its defining witnesses, without I/O."""
+    kind = _PAPER_FUNDING_TRANSPORT_CLASS
+    if Httpx2Transport is not kind or type(owner) is not kind:
+        raise TypeError("PAPER_TRANSPORT_ORIGINAL_KIND_REQUIRED")
+    namespace = vars(kind)
+    actual_names = set(namespace) - _PAPER_FUNDING_TRANSPORT_ANNOTATIONS
+    if actual_names != {name for name, _value in _PAPER_FUNDING_TRANSPORT_NAMESPACE} or any(
+        namespace.get(name) is not value for name, value in _PAPER_FUNDING_TRANSPORT_NAMESPACE
+    ):
+        raise ValueError("PAPER_TRANSPORT_ORIGINAL_METHOD_CHANGED")
+    for (
+        name,
+        function,
+        code,
+        globals_,
+        defaults,
+        kwdefaults,
+        closure,
+    ) in _PAPER_FUNDING_TRANSPORT_FUNCTIONS:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not globals_
+            or function.__defaults__ is not defaults
+            or function.__kwdefaults__ is not kwdefaults
+            or function.__closure__ is not closure
+        ):
+            raise ValueError("PAPER_TRANSPORT_ORIGINAL_METHOD_CHANGED")
+        bound = getattr(owner, name)
+        if (
+            type(bound) is not MethodType
+            or bound.__self__ is not owner
+            or bound.__func__ is not function
+        ):
+            raise ValueError("PAPER_TRANSPORT_ORIGINAL_METHOD_CHANGED")
+    try:
+        clock = object.__getattribute__(owner, "_clock")
+        closed = object.__getattribute__(owner, "_closed")
+    except AttributeError as error:
+        raise ValueError("PAPER_TRANSPORT_ORIGINAL_STATE_CHANGED") from error
+    if type(closed) is not bool:
+        raise ValueError("PAPER_TRANSPORT_ORIGINAL_STATE_CHANGED")
+    return cast("Clock", clock), closed
+
+
+_PAPER_FUNDING_TRANSPORT_STATE_ROLE: Final = (
+    _original_paper_funding_transport_state,
+    _original_paper_funding_transport_state.__code__,
+    _original_paper_funding_transport_state.__globals__,
 )

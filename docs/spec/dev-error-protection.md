@@ -72,3 +72,5 @@
 المعيار ليس سرعة الكتابة، بل جودة التحقق قبل الدمج.
 
 تاريخ الإضافة: 2026-10-27 (بطلب المستخدم).
+
+- Transport boundary prevention (2026-11-09): concrete exchange transport classes stay inside the original transport implementation/factory package. Consumers use the protocol plus a finite readonly defining-origin checker before getters. Preserve original kind/Class/Code/globals/bound-owner guards; do not disguise a class alias, add a factory site or relax H3 to pass. Run the actual affected funding controls and the original failed H3 contract.

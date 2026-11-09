@@ -788,3 +788,9 @@ objects. Compare against the actual original return contract/retained storage,
 not a guessed facade identity. A detached settings-input read must check the
 original source, Task, Clock, root and captured horizon after its validation
 copies too; its DATA does not create a committed pre-ENTRY reservation.
+
+A matching getter plus a caller-replaced role tuple is not a defining origin.
+Authenticate the actual issued defining completion before reading its fields
+or executing its getter, including a replacement before first consumer import.
+Preserve the measured counterfeit and keep source unready until donor-zero
+and genuine restoration qualify; typed JSON alone never proves a FULL.

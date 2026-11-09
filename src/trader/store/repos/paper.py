@@ -29,16 +29,17 @@ from genesis, exactly as before.
 
 from __future__ import annotations
 
+import _contextvars
 import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
-from contextvars import copy_context
+from contextvars import Context, copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
-from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING, Any, Final
+from types import BuiltinFunctionType, FunctionType, MethodDescriptorType, ModuleType
+from typing import TYPE_CHECKING, Any, Final, cast
 
 from pydantic import TypeAdapter
 
@@ -1402,8 +1403,26 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
-        context = copy_context()
-        result = owner.call(lambda writer: context.run(publish, writer))
+        # The existing completed issuer authenticates the fixed defining wrapper,
+        # including its original C primitives, BEFORE any current alias is invoked.
+        work.check(caller=False)
+        issuer = work._capture.backend._issuer  # noqa: SLF001 -- Original work/backend issuer already authenticated above.
+        operation = next(
+            (
+                operation
+                for name, operation, _code, _globals, bound in issuer.economic
+                if name == "_native_system_context" and not bound
+            ),
+            None,
+        )
+        if type(operation) is not FunctionType:
+            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+        contextualize = cast(
+            "Callable[[Callable[[WriterConnection], PaperSystemCalculation]], "
+            "Callable[[WriterConnection], PaperSystemCalculation]]",
+            operation,
+        )
+        result = owner.call(contextualize(publish))
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Original Writer callback actually returned.
         if sending:
@@ -2869,6 +2888,88 @@ def _economic_receipt_originals() -> None:
             raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_RECEIPT_DEFINITION_REQUIRED")
         if expected["__init__"].__code__ is not code:
             raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_RECEIPT_CONSTRUCTOR_REQUIRED")
+
+
+def _make_native_system_context() -> tuple[
+    Callable[
+        [Callable[[WriterConnection], PaperSystemCalculation]],
+        Callable[[WriterConnection], PaperSystemCalculation],
+    ],
+    MethodDescriptorType,
+]:
+    """Defining completion of stdlib originals only; never work/actor authority."""
+    copier = copy_context
+    kind = Context
+    module = _contextvars
+    if (
+        type(copier) is not BuiltinFunctionType
+        or type(module) is not ModuleType
+        or type(vars(module).get("__name__")) is not str
+        or vars(module).get("__name__") != "_contextvars"
+    ):
+        raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+    metadata = copier
+    if (
+        type(metadata.__module__) is not str
+        or metadata.__module__ != "_contextvars"
+        or metadata.__name__ != "copy_context"
+        or metadata.__self__ is not module
+        or type(kind) is not type
+        or not type.__getattribute__(kind, "__flags__") & (1 << 8)
+        or kind.__module__ != "_contextvars"
+        or kind.__name__ != "Context"
+    ):
+        raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+    descriptor = vars(kind).get("run")
+    if (
+        type(descriptor) is not MethodDescriptorType
+        or descriptor.__objclass__ is not kind
+        or descriptor.__name__ != "run"
+    ):
+        raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+    runner = cast(
+        "Callable[[Context, Callable[[WriterConnection], PaperSystemCalculation], "
+        "WriterConnection], PaperSystemCalculation]",
+        descriptor,
+    )
+
+    def contextualize(
+        publish: Callable[[WriterConnection], PaperSystemCalculation],
+    ) -> Callable[[WriterConnection], PaperSystemCalculation]:
+        # These are closed original C values, checked before donated aliases.
+        primitives: tuple[object, object] = (copier, descriptor)
+        copy_value, run_value = primitives
+        if (
+            type(copy_value) is not BuiltinFunctionType
+            or type(run_value) is not MethodDescriptorType
+            or type(copy_value.__module__) is not str
+            or copy_value.__module__ != "_contextvars"
+            or copy_value.__name__ != "copy_context"
+            or copy_value.__self__ is not module
+            or type(kind) is not type
+            or not type.__getattribute__(kind, "__flags__") & (1 << 8)
+            or kind.__module__ != "_contextvars"
+            or kind.__name__ != "Context"
+            or run_value.__objclass__ is not kind
+            or vars(kind).get("run") is not descriptor
+            or copy_context is not copier
+            or Context is not kind
+            or _NATIVE_SYSTEM_CONTEXT_RUN is not descriptor
+        ):
+            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+        context = copier()  # Actual retained caller context, never a module-load context.
+        if type(context) is not kind:
+            raise RepositoryError("PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+
+        def run(writer: WriterConnection) -> PaperSystemCalculation:
+            return runner(context, publish, writer)
+
+        return run
+
+    return contextualize, descriptor
+
+
+_native_system_context, _NATIVE_SYSTEM_CONTEXT_RUN = _make_native_system_context()
 
 
 # One actual loaded Store declaration; no runtime caller registration.

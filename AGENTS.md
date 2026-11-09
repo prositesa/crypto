@@ -494,6 +494,8 @@ they stay where Claude Code keeps them and on claude.ai.
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  Apply the same before-getter rule to newly consumed DATA fields: use the defining original slot descriptor and verify its exact owner/class slot before reading it. A property returning the genuine original value still must not execute; cover donor0 and healthy restoration on the real owner.
+  A retained original helper can still dispatch mutable module aliases. Fence those actual namespace operands against defining originals before calling it or its retained currentness closure; original function Code/globals identity alone does not freeze the values dispatched through its globals.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

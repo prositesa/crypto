@@ -46,6 +46,7 @@ from trader.risk.memory_store import PreparedDecision
 from trader.risk.native_paper import (
     NativePaperBackend,
     NativePaperCalculation,
+    NativePaperJournalPhysicalCommit,
     NativePaperMachineSnapshot,
     NativePaperOperationResult,
     NativePaperPhysicalCommit,
@@ -59,6 +60,7 @@ from trader.risk.native_paper import (
     PaperStateCalculation,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
+    _journal_receipt_originals,
     _make_native_paper_issuer,
     decode_paper_root,
     encode_native_paper_genesis,
@@ -515,7 +517,9 @@ class PaperRepository:
         self._configuration_publication: PaperConfigurationPublication | None = None
         self._native_backend: NativePaperBackend | None = None
         self._native_owner: NativePaperRiskRepository | None = None
-        self._native_commits: dict[NativePaperWork, NativePaperPhysicalCommit] = {}
+        self._native_commits: dict[
+            NativePaperWork, NativePaperPhysicalCommit | NativePaperJournalPhysicalCommit
+        ] = {}
         self._configuration_commits: dict[
             NativePaperConfigurationWork,
             tuple[NativePaperConfigurationCommit, bytes, str, _NativeConfigurationRecord],
@@ -527,7 +531,11 @@ class PaperRepository:
         self._configuration_read_scopes: dict[NativePaperWork, _NativeConfigurationObservation] = {}
         self._native_machine_returns: dict[NativePaperWork, NativePaperMachineSnapshot] = {}
         self._native_machine_commits: dict[
-            NativePaperWork, tuple[NativePaperPhysicalCommit, NativePaperMachineSnapshot]
+            NativePaperWork,
+            tuple[
+                NativePaperPhysicalCommit | NativePaperJournalPhysicalCommit,
+                NativePaperMachineSnapshot,
+            ],
         ] = {}
         self._native_returns: dict[
             NativePaperWork, NativePaperCalculation | NativePaperSourceV2
@@ -711,7 +719,9 @@ class PaperRepository:
     def _verify_native_commit(
         self,
         work: NativePaperWork | NativePaperConfigurationWork,
-        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit,
+        receipt: NativePaperPhysicalCommit
+        | NativePaperJournalPhysicalCommit
+        | NativePaperConfigurationCommit,
     ) -> None:
         """Only the actual post-FULL registry can authenticate financial accounting."""
         if (
@@ -719,6 +729,24 @@ class PaperRepository:
             and type(receipt) is NativePaperConfigurationCommit
         ):
             self._verify_configuration_commit(work, receipt)
+            return
+        if type(receipt) is NativePaperJournalPhysicalCommit:
+            _journal_receipt_originals()
+            if (
+                type(self) is not PaperRepository
+                or type(work) is not NativePaperWork
+                or self._native_commits.get(work) is not receipt
+                or receipt.work is not work
+                or receipt.capture is not work._capture  # noqa: SLF001 -- Registered exact actual work, independent of observer lifetime.
+                or receipt.capture.backend._source is not self  # noqa: SLF001
+                or receipt.writer is not receipt.capture.backend._writer  # noqa: SLF001
+                or receipt.capture.registry.get(work) is not receipt.capture
+                or self._native_machine_commits.get(work, (None, None))[0] is not receipt
+                or self._native_machine_commits.get(work, (None, None))[1] is not receipt.machine
+                or work._machine_snapshot is not receipt.machine  # noqa: SLF001
+                or receipt.machine.risk_digest != receipt.digest
+            ):
+                raise RepositoryError("PAPER_NATIVE_JOURNAL_ACTUAL_FULL_RECEIPT_REQUIRED")
             return
         if (
             type(self) is not PaperRepository
@@ -809,7 +837,10 @@ class PaperRepository:
     def _retire_native_commit(
         self,
         work: NativePaperWork | NativePaperConfigurationWork,
-        receipt: NativePaperPhysicalCommit | NativePaperConfigurationCommit | None,
+        receipt: NativePaperPhysicalCommit
+        | NativePaperJournalPhysicalCommit
+        | NativePaperConfigurationCommit
+        | None,
     ) -> None:
         if type(work) is NativePaperConfigurationWork:
             if receipt is not None:

@@ -8,11 +8,13 @@ import sys
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
+from unittest.mock import patch
 
 import pytest
 from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
@@ -460,6 +462,106 @@ def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, i
         assert rig.futures.routes[path] is original
 
 
+@contextmanager
+def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
+    """One explicitly synthetic book/candle, through the original socket/parser path."""
+    rig = initial[0]
+    path = "/fapi/v1/depth"
+    original_route = rig.futures.routes[path]
+    original_frame = controlled_peer.synthetic_frame
+    captured = json.loads(raw_body("depth_btcusdt_l100.json"))
+    baseline = int(captured["lastUpdateId"])
+    depth_counter = [0]
+
+    def depth(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        assert message.query["symbol"] == "BTCUSDT"
+        # Current declared snapshot of THIS synthetic stable book; these are
+        # not refreshed timestamps on any captured/native receipt.
+        now = rig.futures.server_time_ms()
+        return json_reply(
+            {
+                **captured,
+                "lastUpdateId": baseline + depth_counter[0],
+                "E": now,
+                "T": now,
+            }
+        )
+
+    def frame(name: str, now_ms: int, counter: int) -> str | None:
+        if name not in ("!bookTicker", "btcusdt@depth@100ms", "btcusdt@kline_1m"):
+            return original_frame(name, now_ms, counter)
+        if active.case.peer_quiet[0]:
+            return None
+        if name == "!bookTicker":
+            data: dict[str, object] = {
+                "e": "bookTicker",
+                "u": baseline + counter,
+                "s": "BTCUSDT",
+                "ps": "BTCUSDT",
+                "b": captured["bids"][0][0],
+                "B": captured["bids"][0][1],
+                "a": captured["asks"][0][0],
+                "A": captured["asks"][0][1],
+                "T": now_ms,
+                "E": now_ms,
+                "st": 1,
+            }
+        elif name == "btcusdt@depth@100ms":
+            depth_counter[0] = max(depth_counter[0], counter)
+            data = {
+                "e": "depthUpdate",
+                "E": now_ms,
+                "T": now_ms,
+                "s": "BTCUSDT",
+                "ps": "BTCUSDT",
+                "U": baseline + counter,
+                "u": baseline + counter,
+                "pu": baseline + counter - 1,
+                "b": [],
+                "a": [],
+                "st": 1,
+            }
+        else:
+            opened = (now_ms // 60_000 - 1) * 60_000
+            price = str(82750 + opened // 60_000 % 71)
+            data = {
+                "e": "kline",
+                "E": now_ms,
+                "s": "BTCUSDT",
+                "st": 1,
+                "k": {
+                    "t": opened,
+                    "T": opened + 60_000 - 1,
+                    "s": "BTCUSDT",
+                    "i": "1m",
+                    "f": 1,
+                    "L": 10,
+                    "o": price,
+                    "c": price,
+                    "h": "82830",
+                    "l": "82740",
+                    "v": "10",
+                    "n": 10,
+                    "x": True,
+                    "q": "827800",
+                    "V": "5",
+                    "Q": "413900",
+                    "B": "0",
+                },
+            }
+        return json.dumps({"stream": name, "data": data})
+
+    rig.futures.route(path, depth)
+    try:
+        with patch.object(controlled_peer, "synthetic_frame", frame):
+            yield
+    finally:
+        rig.futures.route(path, original_route)
+        assert rig.futures.routes[path] is original_route
+        assert controlled_peer.synthetic_frame is original_frame
+
+
 class _NativeHubReads(HubRiskInputs):
     """Test DATA port: inherit original projections without a legacy account alias."""
 
@@ -626,7 +728,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     assert audit_ok
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
-    with _declared_history_peer(initial) as pages:
+    with _declared_history_peer(initial) as pages, _declared_native_streams(active, initial):
         async with case.wiring.paper_runtime(case.clock) as market:
             source = market.hub._store._source_operations._sink
             assert type(source) is original_market_source.BinanceMarketSource
@@ -706,6 +808,20 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             )
                             for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
                         }
+                        faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                        page_counts = tuple(
+                            (frame.value, sum(page[0] == frame.value for page in pages))
+                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                        )
+                        http_owner = case.public_source._bundle._transport
+                        http_fields = object.__getattribute__(http_owner, "__dict__")
+                        in_flight = http_fields.get("_in_flight")
+                        holders = http_fields.get("_holders")
+                        http_state = (
+                            type(http_owner).__name__,
+                            in_flight if type(in_flight) is int else None,
+                            len(holders) if type(holders) is set else None,
+                        )
                         pytest.fail(
                             "actual native history/quality unavailable; "
                             f"coverage_count={None if coverage is None else coverage.count}; "
@@ -737,6 +853,9 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
                             f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
                             f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                            f"snapshot_faults={faults}; history_pages={page_counts}; "
+                            f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                            f"http_owner_inflight_holders={http_state}; "
                             f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
                             f"peer_overflow={len(peers) > 8}; "
                             f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"

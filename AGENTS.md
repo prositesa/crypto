@@ -667,6 +667,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Qualify repository-wide unchanged inputs with a batched Git diff/tree/index operation. Do not spawn a process per file for whole-tree blob comparison; preserve an interrupted slow preparation as unqualified and replace only that preparation, not passed tests.
 
+- Before asserting an age/future refusal in a real PaperMarket lifecycle, establish every earlier exact listing/book prerequisite through the genuine external REST/WS producers. Keep snapshot/depth/ticker counters coherent per connection; a missing-book refusal does not prove the intended age rule. Preserve the original freshness limit, raw price lineage, and negative oracle.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

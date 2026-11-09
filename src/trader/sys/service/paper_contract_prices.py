@@ -318,8 +318,13 @@ def _owner_class(owner: NativePaperContractPrices) -> None:
 def _require(owner: NativePaperContractPrices) -> _Origin:
     _owner_class(owner)
     issued = _ISSUED.get(owner)
-    origin = _OWNER_ORIGIN.__get__(owner, NativePaperContractPrices)
-    if issued is None or issued() is not origin or type(origin) is not _Origin:
+    if issued is None:
+        raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED")
+    try:
+        origin = _OWNER_ORIGIN.__get__(owner, NativePaperContractPrices)
+    except AttributeError:
+        raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED") from None
+    if issued() is not origin or type(origin) is not _Origin:
         raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED")
     return origin
 

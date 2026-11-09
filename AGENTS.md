@@ -513,6 +513,7 @@ they stay where Claude Code keeps them and on claude.ai.
   Pure-helper provenance is not a permission exception: a fixed process-singleton holder may retain only original functions/Code/globals, but its private defining completion must authenticate holder/getter/tuple identity before returning those references. Check the independent original checker slot and closure operands before invoking it; a replaced export tuple must never self-authenticate. Restore actual original aliases in isolated tests and keep financial/actor/Clock/FULL proofs separate.
   Apply the same before-getter rule to newly consumed DATA fields: use the defining original slot descriptor and verify its exact owner/class slot before reading it. A property returning the genuine original value still must not execute; cover donor0 and healthy restoration on the real owner.
   A retained original helper can still dispatch mutable module aliases. Fence those actual namespace operands against defining originals before calling it or its retained currentness closure; original function Code/globals identity alone does not freeze the values dispatched through its globals.
+  A constructor-shaped native shell may have uninitialized slots. Authenticate its actual completed-instance registry before reading the original slot descriptor; normalize only a missing builtin slot to the same strict domain refusal. Keep copy/unissued-shell controls and a genuine issued missing-slot/refusal/restoration control.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
@@ -521,6 +522,8 @@ they stay where Claude Code keeps them and on claude.ai.
   Verify the actual monitoring API first: Python3.14 PY_UNWIND is not local. Preserve local-only scope and report unmatched starts UNKNOWN. Inclusive nested durations overlap; cold-setup totals cannot prove activation cost. Classify a same-thread publication bucket only after the exact original interval returns without recursion/ambiguity; an open interval remains UNKNOWN.
   Monitoring diagnostics must preflight the exact supported event mask on the same Python version before native dispatch. sys.monitoring PY_UNWIND is global-only; never pass it to set_local_events. Prefer only the required local START/RETURN events, prove callback cleanup with a standalone no-product sample, and preserve any failed probe separately from the original product failure.
   Before asserting a native negative error, trace the actual ownership boundary used by that operation. Execution and retirement may intentionally have distinct exact refusal codes; update only the mismatched test literal and retain every before-getter/no-effect oracle instead of broadening the exception or regex.
+  An error label or incidental age is not the failing predicate. When an existing original clause trace identifies a different guard, preserve that evidence, observe the exact original operands without another probe, and qualify their change before selecting a repair.
+  Starting a market hub schedules its jobs, not listing readiness. A functional native test must observe the actual universe listing before watch, assert the accepted WatchResult and resulting candle tracking, then add history. Instrument risk-listing metadata is not universe membership; never repair unknown membership or tracking by hand.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
@@ -684,6 +687,22 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Constructor compatibility (GapReplayCore hardening regression): when a constructor or inherited restore/factory adds a keyword, enumerate its concrete PRODUCT subclass constructors and original restore callers. Forward explicit variants with unchanged legacy defaults; qualify legacy/native round trips and the actual hardening/mutation path. Never hide a product constructor failure in its test oracle or arbitrary kwargs.
 - HOST fixture import closure: before labeling a check pure L0 on Windows, qualify test package __init__ and fixture imports too. tests.unit.paper imports Store/fcntl and is Linux-only even when selected assertions use Domain DATA. Retain any HOST collection failure as unqualified and use the official native runner without changing the Linux backend or payload. Keep evidence filenames within Windows path limits or use a short logical task directory inside the shared project cache.
+
+- Native DATA invalidation: qualify the complete original begin/complete transition. Begin may close a boundary and successful completion repair it while publishing DIAGNOSTIC_ONLY. Withhold the old publication for that authenticated unavailable state; reject direct field changes inconsistent with the actual Root, including after an earlier legitimate transition. Inspect the defining record fields (compacted _FencePoint.cause, not predecessor _MarketFence.kind). Exercise setter detach/reattach and direct mutation/refusal/restoration before and after it; a point existing alone is not authority.
+
+- For a negative control on a live stream, retain its actual baseline immediately before the synchronous mutation and compare that SAME value after exact restoration. A prior sleep may admit a newer real publication. Do not recapture the expected value after the effect or replace equality with a weaker predicate.
+
+- A scripted network peer enters quiet mode before returning its one frame for an explicit
+  phase; later quiet requests cannot retract already queued frames. Preserve the complete
+  original payload and real decoder/reception path. Validate a new monitoring callback on
+  actual standard-library resources before target hardware, retain only bounded weak metadata,
+  and inspect inherited slots rather than assuming all fields live in the instance dictionary.
+  and retire callbacks without suppressing errors or closing observed product resources.
+  Run dependent formatting/checks through checked subprocess calls only after preparation proofs
+  succeed. Discover concrete paths before multi-file reads and select exact HANDOFF rows; a missing
+  path or truncated broad query is a preparation failure, never a product result.
+
+- Before asserting an age/future refusal in a real PaperMarket lifecycle, establish every earlier exact listing/book prerequisite through the genuine external REST/WS producers. Keep snapshot/depth/ticker counters coherent per connection; a missing-book refusal does not prove the intended age rule. Preserve the original freshness limit, raw price lineage, and negative oracle.
 
 ## 5. Before you stop (or when a usage limit is near)
 

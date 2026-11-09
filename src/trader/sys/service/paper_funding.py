@@ -14,12 +14,11 @@ from __future__ import annotations
 import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
-from types import MethodType
+from types import FunctionType, MethodType
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.transport.httpx2_transport import (
-    _PAPER_FUNDING_TRANSPORT_METHODS,
-    Httpx2Transport,
+    _PAPER_FUNDING_TRANSPORT_STATE_ROLE,
 )
 from trader.adapters.binance.client import _PAPER_FUNDING_READ_METHODS, ReadClient
 from trader.adapters.binance.market_client import (
@@ -63,8 +62,10 @@ from trader_domain.venues import InstrumentKey, VenueId
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.adapters.base.transport.protocol import HttpTransport
     from trader.marketdata.session import MarketHub
     from trader.risk.memory_store import _Root
+    from trader_domain.clock import Clock
     from trader_domain.market_models import SymbolSnapshot
 
 
@@ -101,6 +102,28 @@ def _methods(owner: object, kind: type, methods: tuple[tuple[str, object], ...])
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")
 
 
+def _transport_state(owner: object) -> tuple[Clock, bool]:
+    operation, code, namespace = _PAPER_FUNDING_TRANSPORT_STATE_ROLE
+    if (
+        type(operation) is not FunctionType
+        or operation.__code__ is not code
+        or operation.__globals__ is not namespace
+        or namespace.get("_original_paper_funding_transport_state") is not operation
+    ):
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_METHOD_CHANGED")
+    try:
+        return cast("Callable[[object], tuple[Clock, bool]]", operation)(owner)
+    except TypeError as error:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_KIND_REQUIRED") from error
+    except ValueError as error:
+        message = (
+            "PAPER_FUNDING_ORIGINAL_GRAPH_CHANGED"
+            if str(error) == "PAPER_TRANSPORT_ORIGINAL_STATE_CHANGED"
+            else "PAPER_FUNDING_ORIGINAL_METHOD_CHANGED"
+        )
+        raise PaperFundingUnavailableError(message) from error
+
+
 @dataclass(frozen=True, slots=True)
 class _Point:
     utc_ns: int
@@ -123,7 +146,7 @@ class _Origin:
     clock: SystemClock
     client: BinanceMarketClient
     raw: ReadClient
-    transport: Httpx2Transport
+    transport: HttpTransport
     reader: _OwnedExchangeTime
     current: Callable[[], bool]
     keys: tuple[InstrumentKey, ...]
@@ -167,6 +190,7 @@ def _bundle_reader(
 
 
 def _check(origin: _Origin) -> None:
+    transport_clock, transport_closed = _transport_state(origin.transport)
     source, bundle, hub = origin.source, origin.bundle, origin.hub
     if (
         source._bundle is not bundle
@@ -177,8 +201,8 @@ def _check(origin: _Origin) -> None:
         or bundle._market is not origin.client
         or bundle._transport is not origin.transport
         or _bundle_reader(bundle) is not origin.reader
-        or origin.transport._clock is not origin.clock
-        or origin.transport._closed
+        or transport_clock is not origin.clock
+        or transport_closed
         or origin.reader._clock is not origin.clock
         or origin.reader._owner._repository is not bundle._repository
         or origin.reader._owner is not bundle._repository._clock_controller
@@ -187,7 +211,6 @@ def _check(origin: _Origin) -> None:
     ):
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_GRAPH_CHANGED")
     _methods(origin.raw, ReadClient, _PAPER_FUNDING_READ_METHODS)
-    _methods(origin.transport, Httpx2Transport, _PAPER_FUNDING_TRANSPORT_METHODS)
     _methods(origin.client, BinanceMarketClient, _USDM_FUNDING_NATIVE_METHODS)
     for kind, name, original in _PAPER_FUNDING_CLOCK_METHODS:
         if vars(kind).get(name) is not original:
@@ -349,10 +372,17 @@ class NativePaperFunding:
                 and not is_native_paper_market_bundle(bundle)
             )
             or type(bundle._clock) is not SystemClock
-            or type(bundle._transport) is not Httpx2Transport
             or type(_bundle_reader(bundle)) is not _OwnedExchangeTime
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED")
+        try:
+            _transport_state(bundle._transport)
+        except PaperFundingUnavailableError as error:
+            if str(error) == "PAPER_FUNDING_ORIGINAL_KIND_REQUIRED":
+                raise PaperFundingUnavailableError(
+                    "PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED"
+                ) from error
+            raise
         context = _PAPER_FUNDING_ROOT_CONTEXT(source, source._risk_operations)
         if context is None or not context[2]():
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_SOURCE_ROOT_REQUIRED")

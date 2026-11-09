@@ -664,6 +664,11 @@ they stay where Claude Code keeps them and on claude.ai.
   paths: never `git add -A` after a host test run (it committed pytest-of-<user> folders on 2026-11-09).
   (77) The HANDOFF inbox watcher runs as a tracked background job whose exit wakes the session and is restarted after
   every --ack; a detached watcher (`&`, disown, output to /dev/null) is no watcher.
+  (78) An agent inherits the coordinator's current directory as its writable worktree. Launch agents and workflows
+  only while the session's current directory is its own working worktree, never a frozen run worktree (cd into a
+  frozen W made the SI9 cofactor agent commit there on 2026-11-09). An agent refused in its target worktree stops
+  and reports; it never commits in another worktree. If it happened: anchor the commit on its branch, return the
+  frozen W to its recorded head with a clean status, and say so to whoever relies on that W.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -45,6 +45,8 @@ from trader.recon import recovery
 mode = sys.argv[1]
 original = recovery.restore_book
 old_tuple = recovery._NATIVE_PAPER_RESTORE_ORIGINALS
+old_holder = recovery._NATIVE_PAPER_RECOVERY_MATH_COMPLETION
+old_kind = recovery._PAPER_RECOVERY_MATH_KIND
 count = [0]
 _recovery_donated_count = count
 recovery._recovery_donated_count = count
@@ -68,23 +70,40 @@ try:
         target.__code__ = donor.__code__
     elif mode == "facts_property":
         recovery.BookFacts.equity_now = property(lambda self: donor())
+    elif mode == "kind_export":
+        class ForeignKind:
+            check = staticmethod(donor)
+        recovery._PAPER_RECOVERY_MATH_KIND = ForeignKind
+    elif mode == "copied_holder":
+        recovery._NATIVE_PAPER_RECOVERY_MATH_COMPLETION = object.__new__(old_kind)
     else:
         raise AssertionError(mode)
     from trader.sys.service import paper_recovery as consumer
     try:
         consumer._original_recovery_math()
-    except ValueError as error:
-        assert str(error) == "PAPER_RECOVERY_MATH_DEFINING_ORIGINALS_CHANGED", str(error)
+    except (ValueError, consumer.NativePaperRecoveryUnavailableError) as error:
+        expected = {
+            "kind_export": "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED",
+            "copied_holder": "PAPER_RECOVERY_MATH_UNISSUED_COMPLETION",
+        }.get(mode, "PAPER_RECOVERY_MATH_DEFINING_ORIGINALS_CHANGED")
+        assert str(error) == expected, str(error)
     else:
         raise AssertionError("donated native recovery origin accepted")
     assert count == [0]
 finally:
     recovery.restore_book = original
     recovery._NATIVE_PAPER_RESTORE_ORIGINALS = old_tuple
+    recovery._NATIVE_PAPER_RECOVERY_MATH_COMPLETION = old_holder
+    recovery._PAPER_RECOVERY_MATH_KIND = old_kind
     target.__code__ = old_code
     recovery.BookFacts.equity_now = old_slot
     del recovery._recovery_donated_count
 
+if mode in {"kind_export", "copied_holder"}:
+    # The poisoned consumer keeps its poisoned import; it must not rebase it.
+    # A fresh consumer of the restored actual defining module is healthy.
+    import importlib
+    consumer = importlib.reload(consumer)
 facts, restore = consumer._original_recovery_math()
 assert facts is recovery.BookFacts
 assert restore is original
@@ -93,7 +112,10 @@ print("PAPER_RECOVERY_MATH_ORIGIN_OK", mode)
 """
 
 
-@pytest.mark.parametrize("mutation", ["tuple_and_restore", "helper_code", "facts_property"])
+@pytest.mark.parametrize(
+    "mutation",
+    ["tuple_and_restore", "helper_code", "facts_property", "kind_export", "copied_holder"],
+)
 def test_native_recovery_math_defining_completion_before_first_consumer(mutation: str) -> None:
     project = Path(__file__).resolve().parents[3]
     environment = dict(os.environ)

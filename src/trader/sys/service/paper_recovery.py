@@ -20,6 +20,7 @@ from trader.recon.recovery import (
     _PAPER_RECOVERY_MATH_CHECK_ROLE,
     _PAPER_RECOVERY_MATH_CHECK_SLOT,
     _PAPER_RECOVERY_MATH_KIND,
+    _PaperRecoveryMathOriginals,
 )
 from trader.risk.memory_store import PreparedStateEvents
 from trader.risk.native_paper import NativePaperMachineSnapshot
@@ -59,6 +60,14 @@ class NativePaperRecoveryUnavailableError(RuntimeError):
 
 def _original_recovery_math() -> tuple[type[BookFacts], Callable[..., StateTransition]]:
     """Use the independent defining class check before any getter/declaration."""
+    if (
+        _PAPER_RECOVERY_MATH_KIND is not _PaperRecoveryMathOriginals
+        or type(_PaperRecoveryMathOriginals) is not type
+        or type(_NATIVE_PAPER_RECOVERY_MATH_COMPLETION) is not _PaperRecoveryMathOriginals
+    ):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
+        )
     raw = vars(_PAPER_RECOVERY_MATH_KIND).get("check")
     role = _PAPER_RECOVERY_MATH_CHECK_ROLE
     if (
@@ -66,6 +75,7 @@ def _original_recovery_math() -> tuple[type[BookFacts], Callable[..., StateTrans
         or type(raw) is not staticmethod
         or type(role) is not tuple
         or len(role) != _RECOVERY_CHECK_ROLE_SIZE
+        or type(role[4]) is not tuple
     ):
         raise NativePaperRecoveryUnavailableError(
             "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"

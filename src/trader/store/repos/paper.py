@@ -140,6 +140,7 @@ from trader_domain.venue_models import VenueOrder, VenueScope
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
 
+    from trader.adapters.paper.venue import PaperVenue
     from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import (
         PaperFinancialCut,
@@ -378,6 +379,9 @@ class _NativeEconomicFull:
     saved: PaperSaved
     previous_digest: str
     writer: WriterConnection
+    backend: NativePaperBackend
+    before: object
+    machine_before: NativePaperMachineSnapshot
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -393,10 +397,10 @@ class _NativeEconomicCommit:
 # These entries are deliberate physical debt while an operation is retained.
 # The original Store removes them only after accounting, install and Writer reap.
 _ECONOMIC_FULLS: weakref.WeakKeyDictionary[
-    PaperRepository, dict[int, tuple[object, _NativeEconomicFull]]
+    PaperRepository, dict[int, tuple[object, _NativeEconomicFull, tuple[object, ...]]]
 ] = weakref.WeakKeyDictionary()
 _ECONOMIC_COMMITS: weakref.WeakKeyDictionary[
-    PaperRepository, dict[int, tuple[object, _NativeEconomicCommit]]
+    PaperRepository, dict[int, tuple[object, _NativeEconomicCommit, tuple[object, ...], bytes]]
 ] = weakref.WeakKeyDictionary()
 
 
@@ -478,6 +482,16 @@ def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePor
                     (name, method)
                     for name, method in vars(source).items()
                     if type(method) is FunctionType
+                ),
+                tuple(
+                    (name, method, method.__code__, method.__globals__, True)
+                    for name, method in vars(source).items()
+                    if type(method) is FunctionType
+                )
+                + tuple(
+                    (name, method, method.__code__, method.__globals__, False)
+                    for name, method in namespace.items()
+                    if type(method) is FunctionType and method.__globals__ is namespace
                 ),
             ),
         )
@@ -2293,7 +2307,7 @@ class PaperRepository:
         return saved, known
 
     async def native_economic_operation(
-        self, venue: object, identity: str, operation: object
+        self, venue: PaperVenue, identity: str, operation: object
     ) -> PaperSaved | None:
         """Read the original duplicate on this SAME Writer, never on the Core loop."""
         source, methods = _native_economic_source_for(self)
@@ -2308,11 +2322,14 @@ class PaperRepository:
 
         return await self.owner.run(read)
 
-    def verify_economic_commit(self, receipt: object) -> _NativeEconomicCommit:
+    def verify_economic_commit(self, receipt: object) -> tuple[object, ...]:
         """Authenticate the immutable actual transaction result, independent of its observer."""
         _economic_receipt_originals()
         if type(receipt) is not _NativeEconomicCommit:
             raise RepositoryError("PAPER_ECONOMIC_ACTUAL_COMMIT_REQUIRED")
+        machine_kind = native_paper_machine_snapshot_type()
+        if type(receipt.machine) is not machine_kind:
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_MACHINE_REQUIRED")
         full = receipt.full
         if type(full) is not _NativeEconomicFull:
             raise RepositoryError("PAPER_ECONOMIC_ACTUAL_FULL_REQUIRED")
@@ -2326,12 +2343,68 @@ class PaperRepository:
             or completed[0] is not full.operation
             or completed[1] is not receipt
             or full.paper() is not self
-            or full.writer is not self._native_backend._writer
+            or any(
+                actual is not original
+                for actual, original in zip(
+                    (
+                        full.paper,
+                        full.operation,
+                        full.saved,
+                        full.previous_digest,
+                        full.writer,
+                        full.backend,
+                        full.before,
+                        full.machine_before,
+                    ),
+                    registered[2],
+                    strict=True,
+                )
+            )
+            or any(
+                actual is not original
+                for actual, original in zip(
+                    (
+                        receipt.full,
+                        receipt.publication,
+                        receipt.source,
+                        receipt.machine,
+                        receipt.machine.publication_id,
+                        receipt.machine.risk_digest,
+                        receipt.machine.dispatches,
+                        receipt.machine.orders,
+                        receipt.machine.dispatch_states,
+                    ),
+                    completed[2],
+                    strict=True,
+                )
+            )
+            or completed[3] != canonical_bytes(receipt.source.model_dump())
         ):
             raise RepositoryError("PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT")
-        return receipt
+        if type(receipt.publication) is not PaperRiskPublication:
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_PUBLICATION_REQUIRED")
+        value = receipt.publication.value
+        if (
+            value.operation != "ECONOMIC"
+            or value.risk_codec != "UNCHANGED"
+            or value.parent_publication_id != full.previous_digest
+            or receipt.source.risk_publication_id != receipt.publication.event_id
+            or receipt.machine.publication_id != receipt.publication.event_id
+            or receipt.machine.risk_digest != receipt.publication.event_id
+        ):
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_UNCHANGED_PAIR_REQUIRED")
+        return (
+            full.before,
+            full.previous_digest,
+            receipt.publication.event_id,
+            receipt.source,
+            full.machine_before,
+            receipt.machine,
+            full.writer,
+            full.backend,
+        )
 
-    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901 -- Keep the original FULL/accounting algorithm in its original method.
+    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
         proposed = decode_transition(encode_transition(transition))
         financial_inputs = None
         ports = self._native_flat_ports
@@ -2364,10 +2437,16 @@ class PaperRepository:
                 raise
 
         def apply(writer: WriterConnection) -> PaperSaved:
+            full: _NativeEconomicFull | None = None
             self._home(writer)
             if ports is not None:
                 tuple.__getitem__(ports, 1)(source)
                 methods["before_full"](source, self, proposed, writer)
+            economic_before = (
+                None
+                if economic is None
+                else methods["economic_predecessor"](source, self, economic, writer)
+            )
             try:
                 with writer.transaction():
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
@@ -2378,15 +2457,42 @@ class PaperRepository:
                 # No await, observation/currentness check, or replay precedes
                 # this witness of the original successful transaction exit.
                 _economic_receipt_originals()
+                if type(economic_before) is not tuple or len(economic_before) != len(
+                    ("root", "digest", "backend", "machine")
+                ):
+                    raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_PREDECESSOR_REQUIRED")
+                previous, previous_digest, backend, previous_machine = economic_before
                 full = _NativeEconomicFull(
-                    weakref.ref(self), economic, saved, economic.previous_digest, writer
+                    weakref.ref(self),
+                    economic,
+                    saved,
+                    previous_digest,
+                    writer,
+                    backend,
+                    previous,
+                    previous_machine,
                 )
-                _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = economic, full
+                _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = (
+                    economic,
+                    full,
+                    (
+                        full.paper,
+                        economic,
+                        saved,
+                        previous_digest,
+                        writer,
+                        backend,
+                        previous,
+                        previous_machine,
+                    ),
+                )
             if self._trust is not None:
                 # The replay plus this commit's own rows, verified incrementally next read.
                 self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
                 self._known.update(known)
             if economic is not None:
+                if full is None:
+                    raise RepositoryError("PAPER_ECONOMIC_ACTUAL_FULL_RECEIPT_REQUIRED")
                 self._sync(writer, self._financial_scopes)
                 journal, cut, publication = self._risk, self._financial_cut, self._risk_publication
                 if journal is None or cut is None or publication is None:
@@ -2394,7 +2500,22 @@ class PaperRepository:
                 captured = journal.capture_source(writer, cut)
                 machine = self._capture_machine_pending(writer, publication.event_id)
                 receipt = _NativeEconomicCommit(full, publication, captured, machine)
-                _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = economic, receipt
+                _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = (
+                    economic,
+                    receipt,
+                    (
+                        full,
+                        publication,
+                        captured,
+                        machine,
+                        machine.publication_id,
+                        machine.risk_digest,
+                        machine.dispatches,
+                        machine.orders,
+                        machine.dispatch_states,
+                    ),
+                    canonical_bytes(captured.model_dump()),
+                )
                 methods["account_economic_commit"](source, self, economic, receipt, writer)
             return saved
 
@@ -2439,6 +2560,19 @@ def _native_economic_source_for(
     if ports is None:
         return None, {}
     _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    for name, method, code, globals_, bound in tuple.__getitem__(ports, 4):
+        if (
+            type(method) is not FunctionType
+            or method.__code__ is not code
+            or method.__globals__ is not globals_
+            or (
+                vars(tuple.__getitem__(ports, 0)).get(name)
+                if bound
+                else globals_.get(name)
+            )
+            is not method
+        ):
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_SOURCE_CODE_REQUIRED")
     backend = namespace.get("_native_backend")
     if type(backend) is not NativePaperBackend:
         raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_NATIVE_BACKEND_REQUIRED")
@@ -2447,8 +2581,9 @@ def _native_economic_source_for(
     if type(financial) is not PaperFinancialRepository:
         raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_FINANCIAL_REPOSITORY_REQUIRED")
     source = financial.source
-    tuple.__getitem__(ports, 1)(source)
     methods = dict(tuple.__getitem__(ports, 3))
+    methods["_economic_metadata_check"](source)
+    tuple.__getitem__(ports, 1)(source)
     methods["check_economic_store"](source, paper)
     return source, methods
 
@@ -2465,10 +2600,10 @@ def _economic_receipt_originals() -> None:
     ):
         kind, mro, namespace, code = captured
         actual = vars(kind)
+        expected = dict(namespace)
         if (
             current is not kind
             or kind.__mro__ != mro
-            or kind.__init__.__code__ is not code
             or any(actual.get(name) is not value for name, value in namespace)
             or any(
                 name not in dict(namespace)
@@ -2481,6 +2616,8 @@ def _economic_receipt_originals() -> None:
             )
         ):
             raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_RECEIPT_DEFINITION_REQUIRED")
+        if expected["__init__"].__code__ is not code:
+            raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_RECEIPT_CONSTRUCTOR_REQUIRED")
 
 
 # One actual loaded Store declaration; no runtime caller registration.

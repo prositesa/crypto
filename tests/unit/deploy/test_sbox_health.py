@@ -352,18 +352,51 @@ def test_health_sh_dispatches_sbox_from_the_root_only_image_role_record() -> Non
     assert 'raw = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\\n")' in image
     assert "image_role=/run/trader-image-control/role.json" in text
     assert '[ -f "$image_role" ] && [ ! -L "$image_role" ]' in text
-    assert text.count("/usr/local/bin/trader-sbox-health") == 1
+    # Supplement 1c5aa56b "health": the raw role JSON never directly executes the status reader;
+    # it only chooses the non-authoritative --health-sbox dispatch, whose native guard decides.
+    assert "/usr/local/bin/trader-sbox-health" not in text
+    assert text.count("--health-sbox ;;") == 1
     assert text.count("exec env -i") == 3
     brain = text.index("--health-brain")
-    sbox = text.index("/usr/local/bin/trader-sbox-health")
+    sbox = text.index("--health-sbox ;;")
     vps = text.rindex("supervisor_image.py --health\n")
     assert brain < sbox < vps
     branch = text[text.index("exec env -i", brain + 1) : sbox]
     assert branch.startswith(
         "exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/"
     )
+    assert "/usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py" in branch
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health\n" in docker
+
+
+def test_health_sbox_runs_the_reader_only_after_the_original_live_role_guard() -> None:
+    image = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+    assert 'SBOX_HEALTH: Final = Path("/usr/local/bin/trader-sbox-health")' in image
+    tree = ast.parse(image)
+    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    first = functions["_health"].body[1]  # after the docstring
+    assert isinstance(first, ast.If)
+    assert ast.unparse(first.test) == "words == ('--health-sbox',)"
+    assert [ast.unparse(node) for node in first.body] == [
+        "_require_live_role(k, 'sbox')",
+        "_sbox_health()",
+        "raise ImageError('IMAGE sbox health exec refused')",
+    ]
+    reader = [ast.unparse(node) for node in functions["_sbox_health"].body[1:]]
+    assert reader == [
+        "_regular(SBOX_HEALTH, 0, 493, read=False)",
+        "os.execve(SBOX_HEALTH, (str(SBOX_HEALTH),), _ENV)",
+    ]
+    callers = [
+        name
+        for name, node in functions.items()
+        if any(
+            isinstance(call, ast.Call) and ast.unparse(call.func) == "_sbox_health"
+            for call in ast.walk(node)
+        )
+    ]
+    assert callers == ["_health"]
 
 
 def role_record(role: str, stage: str = "LIVE") -> str:
@@ -386,8 +419,8 @@ def role_record(role: str, stage: str = "LIVE") -> str:
 @pytest.mark.parametrize(
     ("role_state", "expected"),
     [
-        ("sbox-live", "sbox scrubbed 0"),
-        ("sbox-pending", "sbox scrubbed 0"),
+        ("sbox-live", "sbox scrubbed 4"),
+        ("sbox-pending", "sbox scrubbed 4"),
         ("vps-live", "vps"),
         ("brain-marker", "brain"),
         ("no-record", "vps"),
@@ -427,19 +460,15 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
     fake_python = fakes / "python3"
     fake_python.write_text(
         "#!/bin/sh\n"
-        "case $* in *--health-brain) echo brain ;; *--health) echo vps ;; *) echo other ;; esac\n",
+        "case $* in *--health-brain) echo brain ;;"
+        ' *--health-sbox) echo "sbox ${SBOX_HEALTH_CANARY-scrubbed} $#" ;;'
+        " *--health) echo vps ;; *) echo other ;; esac\n",
         encoding="utf-8",
     )
-    fake_sbox = fakes / "trader-sbox-health"
-    fake_sbox.write_text(
-        '#!/bin/sh\necho "sbox ${SBOX_HEALTH_CANARY-scrubbed} $#"\n', encoding="utf-8"
-    )
-    for fake in (fake_python, fake_sbox):
-        fake.chmod(0o755)
+    fake_python.chmod(0o755)
     replacements = {
         "/run/brain/role": brain.as_posix(),
         "/run/trader-image-control/role.json": record.as_posix(),
-        "/usr/local/bin/trader-sbox-health": fake_sbox.as_posix(),
         "/usr/local/bin/python3": fake_python.as_posix(),
     }
     text = HEALTH_SH.read_text(encoding="utf-8")

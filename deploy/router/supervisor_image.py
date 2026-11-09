@@ -89,6 +89,7 @@ BRAINRUN_GID: Final = 1110
 BRAIN_STATE: Final = Path("/data/brain/state")
 BRAIN_LOGS: Final = Path("/data/brain/logs")
 BRAIN_ROLE: Final = Path("/run/brain/role")
+SBOX_HEALTH: Final = Path("/usr/local/bin/trader-sbox-health")
 CORE_BRAIN_LINK: Final = Path("/run/trader-brain")
 CORE_BRAIN_LINK_MODE: Final = 0o710
 SBREL: Final = Path("/run/trader-sbrel")
@@ -3570,6 +3571,27 @@ def _require_live_role(k: Kernel, role: str) -> None:
             raise ImageError("IMAGE role unavailable")
 
 
+def _sbox_health() -> None:
+    """Replace this process with the actual trader-sbox-health status reader.
+
+    Called only after the original _require_live_role(k, "sbox") role transaction; the
+    reader keeps its literal 30 s freshness contract and never claims READY by itself.
+    """
+    _regular(SBOX_HEALTH, 0, 0o755, read=False)
+    os.execve(SBOX_HEALTH, (str(SBOX_HEALTH),), _ENV)  # noqa: S606 -- Fixed root-owned IMAGE reader.
+
+
+def _health(k: Kernel, words: tuple[str, ...]) -> int:
+    """The vps liveness, or the SafeBox word only under the original live sbox role check."""
+    if words == ("--health-sbox",):
+        _require_live_role(k, "sbox")
+        _sbox_health()
+        raise ImageError("IMAGE sbox health exec refused")
+    _require_live_role(k, "vps")
+    liveness(k)
+    return 0
+
+
 def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
     """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
     root = Path("/opt/sbox-bootstrap")
@@ -3745,10 +3767,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words and words[0] in _WRAPPERS:
                 return _wrapper(_WRAPPERS[words[0]], words[1:])
             k = load_kernel()
-            if words == ("--health",):
-                _require_live_role(k, "vps")
-                liveness(k)
-                return 0
+            if words in {("--health",), ("--health-sbox",)}:
+                return _health(k, words)
             if words == ("--hup",):
                 _require_live_role(k, "vps")
                 _, ssh_pid = liveness(k)

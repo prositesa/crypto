@@ -499,3 +499,79 @@ def test_metadata_with_a_readiness_pipe_or_wrong_count_is_refused(tmp_path: Path
     finally:
         for fd in held:
             os.close(fd)
+
+
+# --- --health-sbox: the original live sbox role guard, then the actual status reader -----------
+
+
+def test_health_sbox_refuses_without_a_live_sbox_role(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen: list[object] = []
+    api = SimpleNamespace()
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+
+    def refused(kernel: object, role: str) -> None:
+        seen.append((kernel, role))
+        raise image.ImageError("IMAGE role unavailable")
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("no status reader without the live sbox role")
+
+    monkeypatch.setattr(image, "_require_live_role", refused)
+    monkeypatch.setattr(image, "_regular", forbidden)
+    monkeypatch.setattr(os, "execve", forbidden)
+    assert image.main(("--health-sbox",)) == 78
+    assert seen == [(api, "sbox")]
+    assert capsys.readouterr().err == "IMAGE operation refused\n"
+
+
+def test_health_sbox_execs_the_actual_reader_after_the_live_role(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[object] = []
+    api = SimpleNamespace()
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    monkeypatch.setattr(image, "_require_live_role", lambda _k, role: seen.append(("role", role)))
+
+    def regular(path: object, uid: int, mode: int, *, read: bool) -> bytes:
+        seen.append(("regular", path, uid, mode, read))
+        return b""
+
+    def execve(path: object, argv: object, env: object) -> None:
+        seen.append(("execve", path, argv, env))
+        raise SystemExit(0)  # stands in for the process replacement
+
+    monkeypatch.setattr(image, "_regular", regular)
+    monkeypatch.setattr(os, "execve", execve)
+    with pytest.raises(SystemExit):
+        image.main(("--health-sbox",))
+    reader = image.SBOX_HEALTH
+    assert seen == [
+        ("role", "sbox"),
+        ("regular", reader, 0, 0o755, False),
+        ("execve", reader, (str(reader),), image._ENV),
+    ]
+    assert str(reader) == "/usr/local/bin/trader-sbox-health"
+
+
+def test_vps_health_keeps_its_own_role_and_liveness(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[object] = []
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", SimpleNamespace)
+    monkeypatch.setattr(image, "_require_live_role", lambda _k, role: seen.append(role))
+
+    def liveness(_kernel: object) -> tuple[int, int]:
+        seen.append("liveness")
+        return 1, 2
+
+    monkeypatch.setattr(image, "liveness", liveness)
+
+    def forbidden(*_args: object) -> None:
+        raise AssertionError("vps health never runs the SafeBox reader")
+
+    monkeypatch.setattr(image, "_sbox_health", forbidden)
+    assert image.main(("--health",)) == 0
+    assert seen == ["vps", "liveness"]

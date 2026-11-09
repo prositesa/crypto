@@ -443,6 +443,8 @@ def _count_writer_prepare_decoders(writer_thread: int) -> Iterator[_WriterReplay
         finished(code)
 
     def unwound(code: CodeType, _offset: int, _error: BaseException) -> None:
+        if code is not scoped_code and code is not full_code and code is not prepare_code:
+            return
         finished(code)
 
     available = [i for i in range(6) if sys.monitoring.get_tool(i) is None]
@@ -453,13 +455,15 @@ def _count_writer_prepare_decoders(writer_thread: int) -> Iterator[_WriterReplay
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, unwound)
+        sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
         for code in (scoped_code, full_code, prepare_code):
-            events = sys.monitoring.events.PY_RETURN | sys.monitoring.events.PY_UNWIND
+            events = sys.monitoring.events.PY_RETURN
             if code is not prepare_code:
                 events |= sys.monitoring.events.PY_START
             sys.monitoring.set_local_events(tool, code, events)
         yield seen
     finally:
+        sys.monitoring.set_events(tool, 0)
         for code in (scoped_code, full_code, prepare_code):
             sys.monitoring.set_local_events(tool, code, 0)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)

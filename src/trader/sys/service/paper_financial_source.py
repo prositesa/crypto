@@ -890,7 +890,7 @@ class NativePaperFinancialSource:
         _economic_originals()
         self.require_primary_envelope(venue, token, request, deadline_ns)
         operation = _economic_operation_current(self, venue)
-        expected = request.model_dump(mode="python")
+        expected = {name: getattr(request, name) for name in OrderRequest.model_fields}
         expected["envelope"] = None
         projected = OrderRequest.model_validate(expected, strict=True)
         encoded = loads_strict(operation.request_bytes)
@@ -900,7 +900,11 @@ class NativePaperFinancialSource:
         if (
             type(projected) is not OrderRequest
             or projected.envelope is not None
-            or projected.model_dump(mode="python") != expected
+            or any(
+                type(getattr(projected, name)) is not type(value)
+                or getattr(projected, name) != value
+                for name, value in expected.items()
+            )
             or canonical_bytes(projected.model_dump(mode="json")) != canonical_bytes(encoded)
             or canonical_bytes(request.model_dump(mode="json")) != operation.request_bytes
         ):

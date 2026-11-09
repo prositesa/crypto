@@ -9,6 +9,8 @@ recovery or effect-owner completion.
 from __future__ import annotations
 
 import asyncio
+import sys
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
@@ -29,6 +31,8 @@ from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
+    NativePaperMachineSnapshot,
+    NativePaperRiskRepository,
     _primary_observed_data,
     encode_paper_root,
     prepare_native_paper_journal,
@@ -36,6 +40,10 @@ from trader.risk.native_paper import (
     replay_paper_step,
 )
 from trader.store.audit_db import AuditIntegrityError
+from trader.store.repos import paper as defining_store
+from trader.store.repos.base import RepositoryError
+from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as defining_source
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -53,14 +61,19 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import encode_transition
+from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import canonical_json
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import CodeType
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.memory_store import _Root
-    from trader.risk.native_paper import NativePaperMachineSnapshot, PaperPrimaryEffectDebt
+    from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskEvent
     from trader_domain.exec_journal import DispatchRecord
@@ -109,9 +122,6 @@ def _assert_authoritative_core_projection(
     assert isinstance(origin, dict)
     full = OrderRequest.model_validate_json(origin["request_json"], strict=True)
     assert full.envelope is not None
-    expected = full.model_dump(mode="python")
-    expected["envelope"] = None
-    projected = OrderRequest.model_validate(expected, strict=True)
     rows = tuple(
         row
         for engine in saved.transition.state.engines
@@ -121,8 +131,18 @@ def _assert_authoritative_core_projection(
     assert len(rows) == 1
     assert rows[0].request.envelope is None
     assert rows[0].status is OrderStatus.NEW
-    assert rows[0].request == projected
-    assert rows[0].request.model_dump(mode="python") == expected
+    assert rows[0].ready_ns > saved.transition.utc_ns
+    actual = rows[0].request
+    assert type(actual.key) is InstrumentKey
+    assert type(actual.dispatch_key) is DispatchKey
+    for name in OrderRequest.model_fields:
+        if name != "envelope":
+            assert type(getattr(actual, name)) is type(getattr(full, name))
+            assert getattr(actual, name) == getattr(full, name)
+    expected_json = loads_strict(full.model_dump_json().encode("ascii"))
+    assert isinstance(expected_json, dict)
+    expected_json["envelope"] = None
+    assert loads_strict(actual.model_dump_json().encode("ascii")) == expected_json
     assert (
         saved.transition.input_digest
         == sha256(
@@ -283,6 +303,134 @@ async def _assert_primary_authority_joins(
     await _assert_original_writer_rejects_tampered_scalar(actual, scalar[-1][1], saved)
 
 
+def _assert_real_economic_receipt_refusals(
+    paper: PaperRepository, receipt: object
+) -> tuple[str, str, str, str]:
+    verify = PaperRepository.verify_economic_commit
+    values = verify(paper, receipt)
+    assert len(values) == 8
+    assert type(receipt) is defining_store._NativeEconomicCommit
+    prior, graph, source, prior_machine, machine = (
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        values[5],
+    )
+    assert type(prior) is str
+    assert type(graph) is str
+    assert type(source) is NativePaperSourceV2
+    assert type(prior_machine) is NativePaperMachineSnapshot
+    assert type(machine) is NativePaperMachineSnapshot
+    assert prior == graph == prior_machine.risk_digest == machine.risk_digest
+    assert source.risk_publication_id == machine.publication_id
+    assert prior_machine.publication_id != machine.publication_id
+    copied = replace(receipt)
+    with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT"):
+        verify(paper, copied)
+    donor_calls: list[None] = []
+
+    class ForeignReceipt:
+        @property
+        def full(self) -> object:
+            donor_calls.append(None)
+            raise AssertionError("foreign receipt getter must not execute")
+
+    with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_ACTUAL_COMMIT_REQUIRED"):
+        verify(paper, ForeignReceipt())
+    assert donor_calls == []
+    publication = receipt.publication
+    assert type(publication) is PaperRiskPublication
+    original_parent = publication.value.parent_publication_id
+    object.__setattr__(publication.value, "parent_publication_id", "0" * 64)
+    try:
+        with pytest.raises(
+            RepositoryError, match="PAPER_ECONOMIC_ORIGINAL_UNCHANGED_PAIR_REQUIRED"
+        ):
+            verify(paper, receipt)
+    finally:
+        object.__setattr__(publication.value, "parent_publication_id", original_parent)
+    old_graph = machine.risk_digest
+    object.__setattr__(machine, "risk_digest", publication.event_id)
+    try:
+        with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT"):
+            verify(paper, receipt)
+    finally:
+        object.__setattr__(machine, "risk_digest", old_graph)
+    assert verify(paper, receipt) == values
+    return prior, prior_machine.publication_id, graph, machine.publication_id
+
+
+@contextmanager
+def _exercise_original_economic_identity_account(
+    actual: system_cases._ActualSettingChain,
+) -> Iterator[list[tuple[str, str, str, str]]]:
+    original = NativePaperRiskRepository._account_economic_physical
+    code = original.__code__
+    tool = next(index for index in range(6) if sys.monitoring.get_tool(index) is None)
+    seen: list[tuple[str, str, str, str]] = []
+    case = actual.original.active.case
+
+    def started(frame_code: CodeType, offset: int) -> None:
+        del offset
+        if frame_code is not code or seen:
+            return
+        completed = defining_store._ECONOMIC_COMMITS.get(case.paper)
+        assert completed is not None
+        assert len(completed) == 1
+        receipt = next(iter(completed.values()))[1]
+        # Actual original Store registry exists only AFTER the real transaction FULL.
+        # Counterfeit DATA is refused/restored before original accounting continues.
+        seen.append(_assert_real_economic_receipt_refusals(case.paper, receipt))
+
+    sys.monitoring.use_tool_id(tool, "actual-economic-graph-publication-identity")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield seen
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert NativePaperRiskRepository._account_economic_physical is original
+        assert original.__code__ is code
+        assert sys.monitoring.get_tool(tool) is None
+
+
+async def _complete_original_setting_with_identity_oracles(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> None:
+    case = actual.original.active.case
+    before = (case.owner._digest, case.owner.machine_snapshot().publication_id)
+    with _exercise_original_economic_identity_account(actual) as seen:
+        settings = await actual.coordinator.prepare(actual.original.intent, deadline_ns=deadline)
+    assert settings.verdict is SettingsVerdict.READY
+    assert len(seen) == 1
+    graph0, _pub0, graph1, _pub1 = seen[0]
+    assert graph0 == graph1 == before[0]
+    await _assert_setting_graph_and_publication(actual, before, deadline)
+
+
+async def _assert_setting_graph_and_publication(
+    actual: system_cases._ActualSettingChain, before: tuple[str, str], deadline: int
+) -> None:
+    case = actual.original.active.case
+    machine = case.owner.machine_snapshot()
+    graph_before, publication_before = before
+    assert case.owner._digest == graph_before
+    assert machine.risk_digest == graph_before
+    assert machine.publication_id != publication_before
+    events = await actor_cases._actual_paper_risk_events(actual.original.active)
+    assert machine.publication_id == events[-1][0]
+    expected = case.owner.read(RiskBook.PAPER)
+    assert expected is not None
+    observed = await case.owner.capture_source_async(expected.stamp, deadline_ns=deadline)
+    assert observed.risk_publication_id == machine.publication_id
+    assert case.owner._digest == graph_before
+    assert case.owner.machine_snapshot().risk_digest == graph_before
+    assert case.owner.machine_snapshot().publication_id == machine.publication_id
+
+
 async def _actual_primary_scenario(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> _CompletedPrimary:
@@ -302,8 +450,7 @@ async def _actual_primary_scenario(
         approval = intake.answer.approval
         assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
         approval.verify()
-        settings = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-        assert settings.verdict is SettingsVerdict.READY
+        await _complete_original_setting_with_identity_oracles(actual, deadline)
         before = await actor_cases._actual_paper_risk_events(active)
         report = await actual.engine.submit(original.intent, deadline_ns=deadline)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)

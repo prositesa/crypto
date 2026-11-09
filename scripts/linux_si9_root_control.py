@@ -119,6 +119,11 @@ ROLE_LIBRARY_MODES = {
     "brain_startup.py": 0o644,
     "brain_runtime_policy.py": 0o644,
     "brain_startup_coordinator.py": 0o644,
+    # The already-loaded SI9 IMAGE modules (Dockerfile COPY --chmod=0644): the sbox start's
+    # sbgk owner and init step 0 load them from this library (ROOT_BENCH_LEAF_ACK Q-B11).
+    "safebox_state.py": 0o644,
+    "adv12_keyowner.py": 0o644,
+    "adv12_pins.py": 0o644,
 }
 ROLE_REQUIRED_SOURCE = frozenset(
     {

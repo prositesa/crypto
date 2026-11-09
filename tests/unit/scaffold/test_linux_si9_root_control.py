@@ -820,3 +820,27 @@ def test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_
     )
     assert control.ROLE_NATIVE_ASSERTIONS == 18
     assert control.METADATA_PREFIX not in control.ROLE_PREFIXES
+
+
+def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes() -> None:
+    """ROOT_BENCH_LEAF_ACK Q-B11: the installed-role courier lays out every IMAGE library file.
+
+    The already-loaded safebox_state/adv12 modules (the sbox start's sbgk owner and init step 0)
+    were the missing rows; each row keeps the Dockerfile's own COPY mode and is source-pinned.
+    """
+    docker = (gate.ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
+    modes: dict[str, int] = {}
+    for line in docker.splitlines():
+        words = line.split()
+        if not words or words[0] != "COPY" or words[-1] != "/usr/local/lib/trader-vps/":
+            continue
+        chmod = [
+            int(word.removeprefix("--chmod="), 8) for word in words if word.startswith("--chmod=")
+        ]
+        assert len(chmod) == 1
+        modes.update(
+            dict.fromkeys((word for word in words[1:-1] if not word.startswith("--")), chmod[0])
+        )
+    assert modes == control.ROLE_LIBRARY_MODES
+    assert {"safebox_state.py", "adv12_keyowner.py", "adv12_pins.py"} <= set(modes)
+    assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE

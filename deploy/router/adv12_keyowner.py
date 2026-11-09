@@ -22,6 +22,15 @@ Custody (literal, never caller input):
   own seam places there (``supervisor.PRIVATE_READ_FD`` and ``_fork_exec(private_read=)``: the
   one held O_RDONLY regular file, alone, never beside FD3, a readiness pipe or slots 4/5/6). A
   kernel that declares no or another slot HOLDs (HELD_DERIVE_SEAM_MISSING) before any effect.
+- bench export (ROOT_BENCH_LEAF_ACK 5d2560fb, S4): ROLE=workshop's ``workshop_first_start``
+  publishes the derived identity byte-identically as /data/si-out/bench.identity, root:root
+  0444, single link, in the Root 0755 si-out mount root under the Root 0755 /data, with no
+  replace through the one fixed temporary ``.bench.identity.new``. The key is generated only
+  when the export is absent too; an export without the private key freezes
+  (FROZEN_KEY_MISSING) and a different one freezes (FROZEN_KEY_CHANGED), never replaced. A
+  wrong-custody si-out (a fresh 0777 mount root included) HOLDs, never chmodded or repaired.
+  ``workshop_health`` is its bounded read-only health: the export and the owner's own custody
+  only, no derive, generation, probe, key read or effect.
 - Both: a creating start builds its probes' kernel ``ServiceSpec`` declarations BEFORE its first
   filesystem effect, so a service the kernel refuses (bench before its ``_UIDS`` row) HOLDs
   with no directory or file created and no staging leftover for the next start to HOLD on.
@@ -70,6 +79,7 @@ SBGK_UID = 1011
 BENCH_UID = 1210
 SB = Path("/data/sb")
 SI = Path("/data/si")
+SI_OUT = Path("/data/si-out")
 PYTHON = "/opt/sbox-bootstrap/venv/bin/python"
 KEY_BYTES: Final = 32
 IDENTITY_FORMAT: Final = "trader.adv12-identity.v1"
@@ -81,6 +91,8 @@ BASE_MODE: Final = 0o755
 RECORD_MODE: Final = 0o400
 OWNER_KEY_MODE: Final = 0o600
 STAGING_MODE: Final = 0o710
+EXPORT_MODE: Final = 0o444
+EXPORT_PARENT_MODE: Final = 0o755
 PINS_LIMIT: Final = 16384
 RELEASES: Final = "releases"
 INIT_RECORDS: Final = ("INIT_INTENT", "INIT_RESULT")  # Root's init records under releases
@@ -92,6 +104,8 @@ READY: Final = "IDENTITY_READY"
 FROZEN_KEY_CHANGED: Final = "FROZEN_KEY_CHANGED"
 FROZEN_KEY_MISSING: Final = "FROZEN_KEY_MISSING"
 HELD_CUSTODY: Final = "HELD_CUSTODY_REFUSED"
+HELD_EXPORT_CUSTODY: Final = "HELD_EXPORT_CUSTODY_REFUSED"
+HELD_EXPORT_TRANSPORT: Final = "HELD_EXPORT_TRANSPORT_REFUSED"
 HELD_LEFTOVER: Final = "HELD_LEFTOVER_TEMPORARY"
 HELD_PROBE: Final = "HELD_PROBE_REFUSED"
 HELD_SEAM: Final = "HELD_DERIVE_SEAM_MISSING"
@@ -101,6 +115,8 @@ WORDS: Final = frozenset(
         FROZEN_KEY_CHANGED,
         FROZEN_KEY_MISSING,
         HELD_CUSTODY,
+        HELD_EXPORT_CUSTODY,
+        HELD_EXPORT_TRANSPORT,
         HELD_LEFTOVER,
         HELD_PROBE,
         HELD_SEAM,
@@ -897,3 +913,204 @@ def _discard(parent: int, name: str, created: os.stat_result) -> None:
         raise KeyOwnerHold(HELD_CUSTODY)  # another entry took the fixed name: kept, never unlinked
     os.unlink(name, dir_fd=parent)
     os.fsync(parent)
+
+
+# --- ROLE=workshop: the bench first start and its Root export (ROOT_BENCH_LEAF_ACK S3/S4) --------
+
+
+def _export_directory(owned: list[int]) -> int:
+    """The held si-out: a Root 0755 directory under the Root 0755 /data, else HOLD.
+
+    Never created, listed, chmodded, chowned or repaired: a fresh RouterOS 0777 mount root HOLDs
+    (ACK Q-B1), as does a missing one.
+    """
+    try:
+        parent = _hold_dir(None, SI_OUT.parent, (ROOT_UID, ROOT_UID), BASE_MODE)
+        owned.append(parent)
+        directory = _hold_dir(parent, SI_OUT.name, (ROOT_UID, ROOT_UID), EXPORT_PARENT_MODE)
+        owned.append(directory)
+    except (KeyOwnerHold, FileNotFoundError):
+        raise KeyOwnerHold(HELD_EXPORT_TRANSPORT) from None
+    return directory
+
+
+def _existing_export(directory: int, row: Owner) -> str | None:
+    """The exported key of an exact Root 0444 single-link closed record, None when absent.
+
+    Any other entry at the export name HOLDs; it is never repaired, chmodded or deleted.
+    """
+    try:
+        fd = os.open(
+            row.identity_name,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise KeyOwnerHold(HELD_EXPORT_CUSTODY) from None
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (ROOT_UID, ROOT_UID)
+            or stat.S_IMODE(info.st_mode) != EXPORT_MODE
+            or info.st_nlink != 1
+            or not 0 < info.st_size <= IDENTITY_LIMIT
+            or _identity(info)
+            != _identity(os.stat(row.identity_name, dir_fd=directory, follow_symlinks=False))
+        ):
+            raise KeyOwnerHold(HELD_EXPORT_CUSTODY)  # noqa: TRY301 -- One fixed export word.
+        raw = os.pread(fd, IDENTITY_LIMIT + 1, 0)
+        if len(raw) != info.st_size or _identity(os.fstat(fd)) != _identity(info):
+            raise KeyOwnerHold(HELD_EXPORT_CUSTODY)  # noqa: TRY301
+        return parse_identity(raw, row)
+    except (KeyOwnerHold, OSError):
+        raise KeyOwnerHold(HELD_EXPORT_CUSTODY) from None
+    finally:
+        os.close(fd)
+
+
+def _publish_export(state: ModuleType, directory: int, row: Owner, key: str) -> None:
+    """The derived identity, published once as the Root 0444 export (no replace).
+
+    The ``_publish_identity`` discipline with the export mode: the bytes go to the one fixed
+    temporary (O_EXCL, 0400 until written), Root fchmods its own file to 0444 before the
+    renameat2 no-replace, and the published record must read back as exactly ``key``. On this
+    call's own failure only the very inode it created is unlinked; a crash leaves it to HOLD.
+    """
+    raw = encode_identity(row, key)
+    temporary = _temporary(row.identity_name)
+    fd = os.open(
+        temporary,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        RECORD_MODE,
+        dir_fd=directory,
+    )
+    created = os.fstat(fd)
+    published = False
+    try:
+        view = memoryview(raw)
+        while view:
+            view = view[os.write(fd, view) :]
+        os.fsync(fd)
+        os.fchmod(fd, EXPORT_MODE)  # Root owns it: no CAP_FOWNER needed
+        os.fsync(fd)
+        state._rename_owned_entry(directory, temporary, row.identity_name)  # noqa: SLF001 -- Same IMAGE owner.
+        published = True
+        os.fsync(directory)
+    finally:
+        try:
+            if not published:
+                _discard(directory, temporary, created)
+        finally:
+            os.close(fd)
+    if _existing_export(directory, row) != key:
+        raise KeyOwnerHold(HELD_EXPORT_CUSTODY)
+
+
+def workshop_first_start(
+    k: Any,  # noqa: ANN401 -- Native kernel object (ServiceSpec, _fork_exec, NativeClock, FD7).
+    state: ModuleType,
+) -> str:
+    """ROLE=workshop: derive bench (the first start creates it once), then export it (S4).
+
+    Order: si-out custody and its export leftover, the existing export (read only), then
+    ``ensure_identity(bench)``, which may generate ONLY when the export is absent too (ACK
+    Q-B8); an export without the private key is FROZEN_KEY_MISSING, never a new key. Then the
+    export is published, or the existing one must equal the derive (else FROZEN_KEY_CHANGED,
+    never replaced). Returns the exported public key, else one fixed HOLD/FROZEN word. Caller:
+    the image Root after the observed mounts and the census; nothing here is READY or a job.
+    """
+    row = owner("bench")
+    owned: list[int] = []
+    try:
+        directory = _export_directory(owned)
+        _leftover(directory, _temporary(row.identity_name))
+        exported = _existing_export(directory, row)
+        try:
+            key = ensure_identity(k, state, "bench", generate=exported is None)
+        except KeyOwnerHold as hold:
+            if exported is not None and hold.word == MISSING_IDENTITY:
+                raise KeyOwnerHold(FROZEN_KEY_MISSING) from None  # PLAN:369: never a new key
+            raise
+        if exported is None:
+            try:
+                _publish_export(state, directory, row, key)
+            except (KeyOwnerHold, OSError):
+                raise KeyOwnerHold(HELD_EXPORT_CUSTODY) from None
+        elif exported != key:
+            raise KeyOwnerHold(FROZEN_KEY_CHANGED)  # noqa: TRY301 -- Never replaced or re-pinned here.
+    except KeyOwnerHold:
+        raise
+    except FileNotFoundError:
+        raise KeyOwnerHold(HELD_EXPORT_TRANSPORT) from None
+    except (OSError, ValueError, RuntimeError):
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    else:
+        return key
+    finally:
+        for fd in reversed(owned):
+            with suppress(OSError):
+                os.close(fd)
+
+
+def _owner_record(row: Owner, owned: list[int]) -> str:
+    """bench's immutable identity record over exactly its Root 0400 key (stat only, never read).
+
+    Read only: the base, keys and key directory custody, the fixed leftovers and the record.
+    A missing key directory (or keys) raises FileNotFoundError or FROZEN_KEY_MISSING.
+    """
+    base = _hold_dir(None, row.base, (ROOT_UID, ROOT_UID), BASE_MODE)
+    owned.append(base)
+    _publish_leftovers(base, row)
+    keys = _hold_dir(base, row.keys, (ROOT_UID, ROOT_UID), row.keys_mode)
+    owned.append(keys)
+    _leftover(keys, _temporary(row.identity_name))
+    entries = set(_entries(keys)) - {row.identity_name}
+    if row.staging in entries:
+        raise KeyOwnerHold(HELD_LEFTOVER)
+    if entries - {row.directory}:
+        raise KeyOwnerHold(HELD_CUSTODY)
+    if row.directory not in entries:
+        raise KeyOwnerHold(FROZEN_KEY_MISSING)
+    directory = _hold_dir(keys, row.directory, row.directory_owner, row.directory_mode)
+    owned.append(directory)
+    _key_custody(directory, row)
+    raw = _read_record(keys, row.identity_name, IDENTITY_LIMIT)
+    if raw is None:
+        raise KeyOwnerHold(MISSING_IDENTITY)
+    return parse_identity(raw, row)
+
+
+def workshop_health() -> str:
+    """ROLE=workshop health (ACK Q-B7): the existing export and the owner's custody, read only.
+
+    No derive, generation, repair, probe, key read, publication or first-start re-entry: the
+    si-out custody, the export (present, Root 0444, closed record) and the owner's immutable
+    identity record over exactly its Root 0400 key must agree. It reports exported metadata
+    only, never a cryptographic re-derivation, READY or job readiness. A missing export is
+    MISSING_IDENTITY, a missing key FROZEN_KEY_MISSING, a differing one FROZEN_KEY_CHANGED.
+    """
+    row = owner("bench")
+    owned: list[int] = []
+    try:
+        directory = _export_directory(owned)
+        _leftover(directory, _temporary(row.identity_name))
+        exported = _existing_export(directory, row)
+        if exported is None:
+            raise KeyOwnerHold(MISSING_IDENTITY)  # noqa: TRY301 -- One fixed health word.
+        if _owner_record(row, owned) != exported:
+            raise KeyOwnerHold(FROZEN_KEY_CHANGED)  # noqa: TRY301
+    except KeyOwnerHold:
+        raise
+    except FileNotFoundError:
+        raise KeyOwnerHold(FROZEN_KEY_MISSING) from None
+    except (OSError, ValueError, RuntimeError):
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    else:
+        return exported
+    finally:
+        for fd in reversed(owned):
+            with suppress(OSError):
+                os.close(fd)

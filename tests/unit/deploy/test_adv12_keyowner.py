@@ -1549,3 +1549,596 @@ def test_the_identity_temporary_is_created_exclusively(world: World) -> None:
         os.close(trust)
     assert planted.read_bytes() == b"racing entry\n"
     assert not world.identity.exists()
+
+
+# --- ROLE=workshop: the bench first start and its Root export (ROOT_BENCH_LEAF_ACK S3/S4) --------
+# SI_OUT is projected onto tmp/transport/si-out ("transport" stands for the image's /data).
+
+
+@dataclass
+class Workshop:
+    si: Path
+    si_out: Path
+
+    @property
+    def keys(self) -> Path:
+        return self.si / "keys"
+
+    @property
+    def directory(self) -> Path:
+        return self.keys / "bench"
+
+    @property
+    def key(self) -> Path:
+        return self.directory / "bench.key"
+
+    @property
+    def identity(self) -> Path:
+        return self.keys / "bench.identity"
+
+    @property
+    def export(self) -> Path:
+        return self.si_out / "bench.identity"
+
+    @property
+    def temporary(self) -> Path:
+        return self.si_out / ".bench.identity.new"
+
+
+@pytest.fixture
+def workshop(world: World, monkeypatch: pytest.MonkeyPatch) -> Workshop:
+    world.si.mkdir()
+    world.si.chmod(0o755)
+    transport = world.sb.parent / "transport"
+    transport.mkdir()
+    transport.chmod(0o755)
+    si_out = transport / "si-out"
+    si_out.mkdir()
+    si_out.chmod(0o755)
+    monkeypatch.setattr(keyowner, "SI_OUT", si_out)
+    return Workshop(world.si, si_out)
+
+
+def first_start(kernel: Kernel | None = None) -> str:
+    return keyowner.workshop_first_start(kernel or Kernel(), state)
+
+
+def workshop_held(word: str) -> Kernel:
+    kernel = Kernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        first_start(kernel)
+    assert excinfo.value.word == word
+    assert str(excinfo.value) == word
+    return kernel
+
+
+def _all_names(root: Path) -> list[str]:
+    return sorted(str(path.relative_to(root)) for path in root.rglob("*"))
+
+
+def test_workshop_first_start_creates_one_key_and_exports_the_identical_record_root_0444(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    renamed = _recording_renames(monkeypatch)
+    kernel = Kernel()
+    public = first_start(kernel)
+    raw = workshop.key.read_bytes()
+    assert public == public_of(raw)
+    record = keyowner.encode_identity(keyowner.owner("bench"), public)
+    assert workshop.export.read_bytes() == workshop.identity.read_bytes() == record
+    assert record == (
+        b'{"container":"trader-workshop","format":"trader.adv12-identity.v1","id":"bench","key":"'
+        + public.encode()
+        + b'"}\n'
+    )
+    assert len(record) == 154
+    info = workshop.export.lstat()
+    assert (mode(workshop.export), info.st_nlink, info.st_uid) == (0o444, 1, keyowner.ROOT_UID)
+    assert (mode(workshop.key), mode(workshop.identity)) == (0o400, 0o400)
+    assert renamed == [
+        (".keys.new", "keys"),
+        (".bench.new", "bench"),
+        (".bench.identity.new", "bench.identity"),  # the owner's record in /data/si/keys
+        (".bench.identity.new", "bench.identity"),  # the export in /data/si-out
+    ]
+    assert _names(workshop.si_out) == ["bench.identity"]  # no temporary survives
+    assert (mode(workshop.si_out), mode(workshop.si_out.parent)) == (0o755, 0o755)
+    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
+        ("bench", "keygen"),
+        ("bench", "derive"),
+    ]
+    captured = capsys.readouterr()
+    assert raw.hex() not in captured.out + captured.err + record.decode()
+
+
+def test_workshop_restart_rederives_and_keeps_the_export_byte_and_inode_identical(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    public = first_start()
+    before = workshop.export.lstat()
+    raw = workshop.export.read_bytes()
+    renamed = _recording_renames(monkeypatch)
+    restart = Kernel()
+    assert first_start(restart) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]  # never a generator
+    after = workshop.export.lstat()
+    assert (after.st_ino, after.st_mtime_ns, after.st_ctime_ns) == (
+        before.st_ino,
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+    )
+    assert workshop.export.read_bytes() == raw
+    assert renamed == []
+
+
+def test_a_crash_before_the_export_publishes_the_same_key_without_a_generator(
+    workshop: Workshop,
+) -> None:
+    """Key and owner record exist, the export does not: derive and export, never generate."""
+    public = first_start()
+    workshop.export.unlink()  # power cut after the owner's record, before the export rename
+    restart = Kernel()
+    assert first_start(restart) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert workshop.export.read_bytes() == workshop.identity.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "layout", ["key-directory-moved", "keys-absent", "si-emptied", "si-missing"]
+)
+def test_an_export_without_the_private_key_freezes_and_never_generates(
+    workshop: Workshop, tmp_path: Path, layout: str
+) -> None:
+    """ACK Q-B8 / PLAN:369: an export whose private owner is gone is FROZEN, never a new key."""
+    first_start()
+    if layout == "key-directory-moved":
+        workshop.directory.rename(tmp_path / "moved-away")
+    elif layout == "keys-absent":
+        workshop.keys.rename(tmp_path / "moved-away")
+    else:
+        workshop.si.rename(tmp_path / "old-si")
+        if layout == "si-emptied":
+            workshop.si.mkdir()
+            workshop.si.chmod(0o755)
+    exported = workshop.export.lstat()
+    raw = workshop.export.read_bytes()
+    under = _all_names(workshop.si) if workshop.si.exists() else None
+    kernel = workshop_held(keyowner.FROZEN_KEY_MISSING)
+    assert kernel.spawned == []
+    assert (_all_names(workshop.si) if workshop.si.exists() else None) == under  # nothing made
+    assert (workshop.export.read_bytes(), workshop.export.lstat().st_ino) == (raw, exported.st_ino)
+
+
+def test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export(
+    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ACK exact_source_scope: the bench ServiceSpec is validated before ANY directory write."""
+    before = _tree(tmp_path)
+    with monkeypatch.context() as pre_s2:
+        pre_s2.delitem(sup._UIDS, "bench")  # a kernel without the literal bench row
+        kernel = DeclaringKernel()
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            first_start(kernel)
+    assert excinfo.value.word == keyowner.HELD_CUSTODY
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert _tree(tmp_path) == before  # no keys, staging, identity, export or temporary
+    assert first_start(DeclaringKernel()) == public_of(workshop.key.read_bytes())  # S2's row
+
+
+def test_a_different_existing_export_freezes_and_is_never_replaced(workshop: Workshop) -> None:
+    first_start()
+    workshop.export.unlink()
+    workshop.export.write_bytes(keyowner.encode_identity(keyowner.owner("bench"), fresh_public()))
+    workshop.export.chmod(0o444)
+    before = (workshop.export.read_bytes(), workshop.export.lstat().st_ino)
+    kernel = workshop_held(keyowner.FROZEN_KEY_CHANGED)
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["derive"]  # the derive, no keygen
+    assert (workshop.export.read_bytes(), workshop.export.lstat().st_ino) == before
+    assert _names(workshop.si_out) == ["bench.identity"]
+
+
+@pytest.mark.parametrize("kind", ["directory", "file", "dangling-symlink"])
+def test_a_leftover_export_temporary_holds_before_any_probe(workshop: Workshop, kind: str) -> None:
+    observe = _plant(workshop.temporary, kind)
+    before = observe()
+    kernel = workshop_held(keyowner.HELD_LEFTOVER)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert observe() == before  # kept for explicit recovery, never deleted or reused
+    assert _names(workshop.si) == []  # no key, keys or staging was made
+    assert _names(workshop.si_out) == [workshop.temporary.name]
+
+
+def _transport_damage(workshop: Workshop, tmp_path: Path, damage: str) -> Callable[[], object]:
+    """One si-out or /data custody anomaly; return an observation the HOLD must keep."""
+    if damage == "si-out-symlink":
+        real = tmp_path / "elsewhere"
+        real.mkdir()
+        real.chmod(0o755)
+        workshop.si_out.rmdir()
+        workshop.si_out.symlink_to(real)
+        return workshop.si_out.readlink
+    if damage == "data-group-writable":
+        workshop.si_out.parent.chmod(0o775)
+        return lambda: mode(workshop.si_out.parent)
+    wanted = {"si-out-0775": 0o775, "si-out-0777-empty": 0o777, "si-out-0777-nonempty": 0o777}
+    if damage == "si-out-0777-nonempty":
+        (workshop.si_out / "stranger").write_bytes(b"kept")
+    workshop.si_out.chmod(wanted[damage])
+    return lambda: (mode(workshop.si_out), _names(workshop.si_out))
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "si-out-symlink",
+        "si-out-0775",
+        "si-out-0777-empty",  # a fresh RouterOS mount root (ACK Q-B1: HOLD, never chmodded)
+        "si-out-0777-nonempty",
+        "data-group-writable",
+    ],
+)
+def test_si_out_custody_anomalies_hold_before_any_key_and_are_never_repaired(
+    workshop: Workshop, tmp_path: Path, damage: str
+) -> None:
+    observe = _transport_damage(workshop, tmp_path, damage)
+    before = observe()
+    kernel = workshop_held(keyowner.HELD_EXPORT_TRANSPORT)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert observe() == before
+    assert _names(workshop.si) == []  # the custody check precedes ensure_identity
+
+
+@pytest.mark.parametrize("field", ["st_uid", "st_gid"])
+@pytest.mark.parametrize("target", ["si-out", "data"])
+def test_a_foreign_owned_si_out_or_data_holds(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch, target: str, field: str
+) -> None:
+    """A non-Root owner (DATA fstat: a non-root test cannot chown) is never Root custody."""
+    wanted = (workshop.si_out if target == "si-out" else workshop.si_out.parent).stat()
+
+    def fstat(descriptor: int) -> object:
+        info = os.fstat(descriptor)
+        if (info.st_dev, info.st_ino) != (wanted.st_dev, wanted.st_ino):
+            return info
+        fields = {item: getattr(info, item) for item in dir(info) if item.startswith("st_")}
+        fields[field] += 1
+        return SimpleNamespace(**fields)
+
+    monkeypatch.setattr(keyowner, "os", OsView(fstat=fstat))
+    kernel = workshop_held(keyowner.HELD_EXPORT_TRANSPORT)
+    assert kernel.spawned == []
+    assert _names(workshop.si) == []
+
+
+def test_a_missing_si_out_holds_and_creates_nothing(workshop: Workshop) -> None:
+    workshop.si_out.rmdir()
+    kernel = workshop_held(keyowner.HELD_EXPORT_TRANSPORT)
+    assert kernel.spawned == []
+    assert not workshop.si_out.exists()  # never created
+    assert _names(workshop.si) == []  # no key generated before the transport exists
+
+
+def _export_damage(workshop: Workshop, tmp_path: Path, damage: str) -> None:
+    record = keyowner.encode_identity(keyowner.owner("bench"), fresh_public())
+    if damage == "export-symlink":
+        real = tmp_path / "real.identity"
+        real.write_bytes(record)
+        real.chmod(0o444)
+        workshop.export.symlink_to(real)
+        return
+    if damage == "export-fifo":
+        os.mkfifo(workshop.export, 0o444)
+        return
+    if damage == "export-second-link":
+        workshop.export.write_bytes(record)
+        workshop.export.chmod(0o444)
+        os.link(workshop.export, tmp_path / "alias.identity")
+        return
+    replacement = {
+        "export-mode-0644": record,
+        "export-mode-0400": record,
+        "export-oversize": record[:-1] + b" " * 1024 + b"\n",
+        "export-noncanonical": record.replace(b'","', b'", "', 1),
+        "export-no-lf": record[:-1],
+        "export-wrong-id": record.replace(b'"id":"bench"', b'"id":"sbgk"'),
+        "export-wrong-container": record.replace(b"trader-workshop", b"trader-sbox"),
+        "export-empty": b"",
+    }[damage]
+    workshop.export.write_bytes(replacement)
+    workshop.export.chmod({"export-mode-0644": 0o644, "export-mode-0400": 0o400}.get(damage, 0o444))
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "export-symlink",
+        "export-fifo",
+        "export-second-link",
+        "export-mode-0644",
+        "export-mode-0400",
+        "export-oversize",
+        "export-noncanonical",
+        "export-no-lf",
+        "export-wrong-id",
+        "export-wrong-container",
+        "export-empty",
+    ],
+)
+def test_export_custody_anomalies_hold_before_any_key_and_are_never_repaired(
+    workshop: Workshop, tmp_path: Path, damage: str
+) -> None:
+    _export_damage(workshop, tmp_path, damage)
+    before = (workshop.export.lstat(), _names(workshop.si_out))
+    kernel = workshop_held(keyowner.HELD_EXPORT_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    after = (workshop.export.lstat(), _names(workshop.si_out))
+    assert _identity_of(after[0]) == _identity_of(before[0])  # never chmodded or rewritten
+    assert after[1] == before[1]
+    assert _names(workshop.si) == []  # an unreadable export is never a reason to generate
+
+
+def _identity_of(info: os.stat_result) -> tuple[int, ...]:
+    return (info.st_ino, info.st_mode, info.st_nlink, info.st_size, info.st_mtime_ns)
+
+
+def _export_rename_failing(
+    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> bytes:
+    """The export's NOREPLACE rename fails in one way; every other publication is real."""
+    real = state._rename_owned_entry
+    foreign = b"another entry took the fixed name\n"
+    si_out = workshop.si_out.stat()
+
+    def failing(parent: int, source: str, target: str) -> None:
+        held_at = os.fstat(parent)
+        if (held_at.st_dev, held_at.st_ino) != (si_out.st_dev, si_out.st_ino):
+            real(parent, source, target)
+            return
+        if failure == "exists":
+            workshop.export.write_bytes(foreign)  # appears just before the NOREPLACE rename
+            real(parent, source, target)
+        if failure == "replaced":
+            workshop.temporary.rename(tmp_path / "moved.identity")
+            workshop.temporary.write_bytes(foreign)
+        elif failure == "vanished":
+            workshop.temporary.unlink()
+        raise OSError(errno.EIO, "native text")
+
+    monkeypatch.setattr(state, "_rename_owned_entry", failing)
+    return foreign
+
+
+@pytest.mark.parametrize("failure", ["refused", "exists", "replaced", "vanished"])
+def test_an_export_publication_failure_removes_only_its_own_temporary(
+    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    real = state._rename_owned_entry
+    foreign = _export_rename_failing(workshop, tmp_path, monkeypatch, failure)
+    kernel = workshop_held(keyowner.HELD_EXPORT_CUSTODY)  # never a raw native error
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["keygen", "derive"]
+    monkeypatch.setattr(state, "_rename_owned_entry", real)
+    if failure == "replaced":
+        assert _names(workshop.si_out) == [workshop.temporary.name]
+        assert workshop.temporary.read_bytes() == foreign  # not its inode: kept
+        workshop_held(keyowner.HELD_LEFTOVER)  # the kept entry holds the next start
+        return
+    if failure == "exists":
+        assert _names(workshop.si_out) == ["bench.identity"]
+        assert workshop.export.read_bytes() == foreign  # the racing bytes, never replaced
+        workshop_held(keyowner.HELD_EXPORT_CUSTODY)  # and never accepted as the export
+        return
+    assert _names(workshop.si_out) == []  # its own temporary removed or already gone
+    restart = Kernel()
+    assert first_start(restart) == public_of(workshop.key.read_bytes())  # nothing stale blocks
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert _names(workshop.si_out) == ["bench.identity"]
+
+
+def test_the_export_temporary_is_created_exclusively(workshop: Workshop) -> None:
+    """A racing entry at the fixed name is never opened, written or published (O_EXCL)."""
+    public = first_start()
+    workshop.export.unlink()
+    workshop.temporary.write_bytes(b"racing entry\n")
+    workshop.temporary.chmod(0o600)  # writable: only O_CREAT|O_EXCL keeps it from being reused
+    directory = os.open(workshop.si_out, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(FileExistsError):
+            keyowner._publish_export(state, directory, keyowner.owner("bench"), public)
+    finally:
+        os.close(directory)
+    assert workshop.temporary.read_bytes() == b"racing entry\n"
+    assert not workshop.export.exists()
+
+
+def test_the_workshop_never_lists_si_out_its_parent_or_the_base(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Q5/Q-B9: only keys, the staging and the key directory are listed; si-out never."""
+    forbidden = (workshop.si, workshop.si_out, workshop.si_out.parent)
+    listed: list[str] = []
+
+    def guarded(real: Callable[[int], object]) -> Callable[[int], object]:
+        def listing(target: int) -> object:
+            info = os.fstat(target)
+            if any(_same(info, path) for path in forbidden):
+                raise AssertionError("a directory outside the literal owned ones was listed")
+            listed.append(str(Path(f"/proc/self/fd/{target}").readlink()))
+            return real(target)
+
+        return listing
+
+    monkeypatch.setattr(
+        keyowner, "os", OsView(scandir=guarded(os.scandir), listdir=guarded(os.listdir))
+    )
+    first = first_start()
+    keys = workshop.keys
+    assert set(listed) == {str(keys), str(keys / ".bench.new"), str(keys / "bench")}
+    listed.clear()
+    assert first_start() == first
+    assert keyowner.workshop_health() == first
+    assert set(listed) == {str(keys), str(keys / "bench")}
+
+
+# --- review: the REAL IMAGE workshop wiring supervisor_image._bench_identity --------------------
+
+
+def test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loaded = _route_image_modules(monkeypatch)
+    first = Kernel()
+    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.
+    assert loaded == [
+        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
+        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
+    ]
+    assert [kind for _name, kind, _cwd in first.spawned] == ["keygen", "derive"]
+    public = keyowner.parse_identity(workshop.export.read_bytes(), keyowner.owner("bench"))
+    assert public == public_of(workshop.key.read_bytes())
+    restart = Kernel()
+    assert image._bench_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+
+
+@pytest.mark.parametrize(
+    ("raised", "word"),
+    [
+        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
+        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
+        (ValueError("parser text"), keyowner.HELD_CUSTODY),
+        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
+        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
+    ],
+)
+def test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure(
+    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
+) -> None:
+    _route_image_modules(monkeypatch)
+    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
+    calls: list[tuple[object, ...]] = []
+
+    def owner_start(k: object, module: object) -> str:
+        calls.append((k, module))
+        raise raised
+
+    monkeypatch.setattr(keyowner, "workshop_first_start", owner_start)
+    assert image._bench_identity(kernel) == word
+    assert calls == [(kernel, state)]
+
+
+def test_the_export_words_are_fixed_closed_words() -> None:
+    assert keyowner.HELD_EXPORT_TRANSPORT == "HELD_EXPORT_TRANSPORT_REFUSED"
+    assert keyowner.HELD_EXPORT_CUSTODY == "HELD_EXPORT_CUSTODY_REFUSED"
+    assert {keyowner.HELD_EXPORT_TRANSPORT, keyowner.HELD_EXPORT_CUSTODY} <= keyowner.WORDS
+    assert Path("/data/si-out") == keyowner.SI_OUT  # the module literal (unpatched here)
+    assert (keyowner.EXPORT_MODE, keyowner.EXPORT_PARENT_MODE) == (0o444, 0o755)
+    assert keyowner.READY not in keyowner.WORDS  # nothing here is READY
+
+
+# --- ROLE=workshop health: the existing export and the owner's custody, read only (ACK Q-B7) ----
+
+
+def test_workshop_health_reports_the_export_without_any_probe_effect_or_key_read(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    public = first_start()
+    before = (_tree(workshop.si), _tree(workshop.si_out.parent))
+    opened: list[str] = []
+
+    def recording_open(name: object, flags: int, *args: object, **kwargs: object) -> int:
+        opened.append(Path(str(name)).name)
+        return os.open(name, flags, *args, **kwargs)  # type: ignore[arg-type]  # Real call.
+
+    def forbidden(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("health never forks, writes, renames, chmods or chowns")
+
+    monkeypatch.setattr(
+        keyowner,
+        "os",
+        OsView(
+            open=recording_open,
+            fork=forbidden,
+            write=forbidden,
+            fchmod=forbidden,
+            fchown=forbidden,
+            chown=forbidden,
+            mkdir=forbidden,
+            unlink=forbidden,
+            rmdir=forbidden,
+        ),
+    )
+    monkeypatch.setattr(state, "_rename_owned_entry", forbidden)
+    assert keyowner.workshop_health() == public
+    assert "bench.key" not in opened  # presence and custody by stat only: never its bytes
+    assert {"bench.identity"} <= set(opened)
+    assert (_tree(workshop.si), _tree(workshop.si_out.parent)) == before
+
+
+def _health_damage(workshop: Workshop, tmp_path: Path, damage: str) -> None:  # noqa: C901, PLR0912 -- One closed anomaly table.
+    if damage == "export-missing":
+        workshop.export.unlink()
+    elif damage == "export-changed":
+        workshop.export.unlink()
+        workshop.export.write_bytes(
+            keyowner.encode_identity(keyowner.owner("bench"), fresh_public())
+        )
+        workshop.export.chmod(0o444)
+    elif damage == "export-mode":
+        workshop.export.chmod(0o644)
+    elif damage == "export-leftover":
+        workshop.temporary.write_bytes(b"partial")
+    elif damage == "si-out-0777":
+        workshop.si_out.chmod(0o777)
+    elif damage == "key-directory-moved":
+        workshop.directory.rename(tmp_path / "moved-away")
+    elif damage == "keys-absent":
+        workshop.keys.rename(tmp_path / "moved-away")
+    elif damage == "si-missing":
+        workshop.si.rename(tmp_path / "old-si")
+    elif damage == "key-mode":
+        workshop.key.chmod(0o440)
+    elif damage == "key-missing":
+        workshop.key.unlink()
+    elif damage == "staging-leftover":
+        (workshop.keys / ".bench.new").mkdir()
+    elif damage == "identity-leftover":
+        (workshop.keys / ".bench.identity.new").write_bytes(b"partial")
+    elif damage == "identity-missing":
+        workshop.identity.unlink()
+    elif damage == "si-mode":
+        workshop.si.chmod(0o777)
+    else:
+        assert damage == "foreign-entry"
+        (workshop.keys / "stranger").mkdir()
+
+
+HEALTH_WORDS = {
+    "export-missing": keyowner.MISSING_IDENTITY,
+    "export-changed": keyowner.FROZEN_KEY_CHANGED,
+    "export-mode": keyowner.HELD_EXPORT_CUSTODY,
+    "export-leftover": keyowner.HELD_LEFTOVER,
+    "si-out-0777": keyowner.HELD_EXPORT_TRANSPORT,
+    "key-directory-moved": keyowner.FROZEN_KEY_MISSING,
+    "keys-absent": keyowner.FROZEN_KEY_MISSING,
+    "si-missing": keyowner.FROZEN_KEY_MISSING,
+    "key-mode": keyowner.HELD_CUSTODY,
+    "key-missing": keyowner.HELD_CUSTODY,
+    "staging-leftover": keyowner.HELD_LEFTOVER,
+    "identity-leftover": keyowner.HELD_LEFTOVER,
+    "identity-missing": keyowner.MISSING_IDENTITY,
+    "si-mode": keyowner.HELD_CUSTODY,
+    "foreign-entry": keyowner.HELD_CUSTODY,
+}
+
+
+@pytest.mark.parametrize("damage", sorted(HEALTH_WORDS))
+def test_workshop_health_refuses_a_missing_or_changed_publication_or_key_and_changes_nothing(
+    workshop: Workshop, tmp_path: Path, damage: str
+) -> None:
+    first_start()
+    _health_damage(workshop, tmp_path, damage)
+    before = (_tree(tmp_path), _tree(workshop.si_out.parent))
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.workshop_health()
+    assert excinfo.value.word == HEALTH_WORDS[damage]
+    assert (_tree(tmp_path), _tree(workshop.si_out.parent)) == before  # no repair, no effect

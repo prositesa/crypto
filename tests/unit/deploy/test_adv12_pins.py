@@ -392,3 +392,26 @@ def test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_ex
     raw = publish()
     assert raw == pins.pins_bytes(operator.sbgk, operator.bench)  # the export, not the local key
     assert local.encode() not in operator.table.read_bytes()
+
+
+def test_the_workshop_export_is_exactly_what_step_zero_reads(
+    operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ROOT_BENCH_LEAF_ACK S4: the workshop Root's export is the record step 0 reads and pins.
+
+    The real ``workshop_first_start`` (real bench probes through the FD7 seam) writes the export
+    into the very si-out projection the pins reader holds; nothing is stubbed between them.
+    """
+    si = tmp_path.resolve() / "si"
+    si.mkdir()
+    si.chmod(0o755)
+    monkeypatch.setattr(keyowner, "SI", si)
+    monkeypatch.setattr(keyowner, "SI_OUT", operator.si_out)
+    operator.export.unlink()
+    exported = keyowner.workshop_first_start(Kernel(), state)
+    assert exported != operator.bench
+    assert operator.export.read_bytes() == (si / "keys" / "bench.identity").read_bytes()
+    assert pins.read_bench_identity(keyowner) == exported
+    raw = publish()
+    assert raw == pins.pins_bytes(operator.sbgk, exported)
+    assert operator.table.read_bytes() == raw

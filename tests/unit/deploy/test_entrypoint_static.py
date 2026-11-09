@@ -278,6 +278,112 @@ def test_image_declares_the_bench_1210_user_without_home_or_password() -> None:
         assert f"--uid {uid}" not in docker  # every other workshop uid belongs to SI14
 
 
+def _workshop_branch(text: str) -> str:
+    start = text.index('if [ "$ROLE" = workshop ]; then\n')
+    return text[start : text.index('if [ "$ROLE" = sbox ]; then\n')]
+
+
+def test_entrypoint_workshop_branch_refuses_a_vault_key_and_keeps_the_shell_parent() -> None:
+    """S3.1/Q-B4/Q-B5: builtins refuse a vault key first; the serve is backgrounded and waited."""
+    text = source("entrypoint.sh")
+    assert "case $ROLE in vps | brain | sbox | workshop) ;; *) exit 78 ;; esac\n" in text
+    assert text.count('if [ "$ROLE" = workshop ]; then') == 1
+    branch = _workshop_branch(text)
+    assert text.index("case $ROLE in") < text.index(branch)
+    order = [
+        branch.index('if [ -n "${TRADER_VAULT_KEY+x}${TRADER_VAULT_KEY_NEXT+x}" ]; then'),
+        branch.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT"),
+        branch.index("echo WORKSHOP_VAULT_KEY_REFUSED >&2"),
+        branch.index("exit 78"),
+        branch.index("env -i"),  # the first external command
+        branch.index("--prepare-role workshop 3<&- || exit 78"),
+        branch.index("trap _workshop_stop HUP INT TERM QUIT"),
+        branch.index("--serve-workshop 3<&- &\n"),
+        branch.index('if wait "$_workshop_pid"'),
+        branch.index('exit "$_workshop_rc"'),
+    ]
+    assert order == sorted(order)
+    assert "env --default-signal=INT,QUIT -i" in branch
+    for word in (
+        "exec ",
+        "3<<",
+        "mkdir",
+        "chown",
+        "chmod",
+        "/usr/sbin/sshd",
+        "_trader_",
+        "VAULT_KEY-",
+    ):
+        assert word not in branch
+
+
+def _workshop_prefix(tmp_path: Path) -> tuple[str, Path]:
+    text = source("entrypoint.sh")
+    prefix = text[: text.index('if [ "$ROLE" = sbox ]; then\n')] + "exit 0\n"
+    calls = tmp_path / "calls"
+    sentinel = tmp_path / "env"
+    sentinel.write_text(
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + shlex.quote(str(calls)) + "\nexit 73\n",
+        encoding="utf-8",
+    )
+    sentinel.chmod(0o700)
+    return prefix, calls
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("TRADER_VAULT_KEY", ""),
+        ("TRADER_VAULT_KEY", "PUBLIC_CURRENT"),
+        ("TRADER_VAULT_KEY_NEXT", ""),
+        ("TRADER_VAULT_KEY_NEXT", "PUBLIC_NEXT"),
+    ],
+)
+def test_entrypoint_workshop_refuses_any_vault_key_with_builtins_only(
+    tmp_path: Path, name: str, value: str
+) -> None:
+    prefix, calls = _workshop_prefix(tmp_path)
+    result = subprocess.run(
+        ["/bin/dash", "-c", prefix],
+        env={"PATH": str(tmp_path), "ROLE": "workshop", name: value},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert (result.returncode, result.stdout, result.stderr) == (
+        78,
+        "",
+        "WORKSHOP_VAULT_KEY_REFUSED\n",
+    )
+    assert not calls.exists()  # no external command (python, env) was started
+
+
+def test_entrypoint_workshop_without_a_vault_key_prepares_its_role_first(tmp_path: Path) -> None:
+    """Control: the same prefix without a key reaches the fixed --prepare-role workshop step."""
+    prefix, calls = _workshop_prefix(tmp_path)
+    result = subprocess.run(
+        ["/bin/dash", "-c", prefix],
+        env={"PATH": str(tmp_path), "ROLE": "workshop"},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert (result.returncode, result.stderr) == (78, "")  # the sentinel's 73 maps to 78
+    assert calls.read_text(encoding="utf-8").splitlines() == [
+        "-i",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME=/",
+        "/usr/local/bin/python3",
+        "-I",
+        "-B",
+        "/usr/local/lib/trader-vps/supervisor_image.py",
+        "--prepare-role",
+        "workshop",
+    ]
+
+
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
     text = source("sshd_config")
     assert "AllowUsers trader deploy\n" in text

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import select
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -14,11 +15,12 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
+from deploy.router import adv12_keyowner as keyowner
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 
 def test_initial_environment_projection_exact_l6_current_next() -> None:
@@ -786,3 +788,302 @@ def test_source_response_all_fields_are_required(field: str) -> None:
     del data[field]
     with pytest.raises(image.ImageError, match="response refused"):
         image._source_reply(json.dumps(data).encode())
+
+
+# --- ROLE=workshop: the closed role set, the serve order, idle and health (ROOT_BENCH_LEAF_ACK) ---
+
+
+def test_workshop_role_is_in_every_closed_role_set_and_nothing_else_is(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = role_data()
+    for role in ("vps", "brain", "sbox", "workshop"):
+        assert image._role_record(role_bytes(record | {"role": role}))["role"] == role
+    for role in ("bench", "workshop2", "Workshop", "si", "workshop "):
+        with pytest.raises(image.ImageError, match=r"^IMAGE role schema refused$"):
+            image._role_record(role_bytes(record | {"role": role}))
+    seen: list[int] = []
+
+    def identity(pid: int) -> tuple[str, int, int, int, str]:
+        seen.append(pid)
+        raise RuntimeError("DATA stop: the native role identity was reached")
+
+    # No mount observer on this kernel: a workshop preparation must not call any (Q-B4/S3.2).
+    api = SimpleNamespace(image_role_identity=identity)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    with pytest.raises(image.ImageError, match=r"^IMAGE role refused$"):
+        image._prepare_role("bench")
+    assert seen == []
+    with pytest.raises(RuntimeError, match="DATA stop"):
+        image._prepare_role("workshop")
+    assert seen == [os.getpid()]
+
+
+@pytest.mark.parametrize("words", [("--serve-workshop",), ("--serve-sbox",)])
+def test_main_serves_workshop_only_under_its_own_live_role(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], words: tuple[str, ...]
+) -> None:
+    seen: list[object] = []
+
+    class Lease:
+        def close(self) -> None:
+            seen.append("retire")
+
+    def lease(role: str) -> Lease:
+        seen.append(("role", role))
+        return Lease()
+
+    def serving(name: str) -> Callable[[], int]:
+        def serve() -> int:
+            seen.append(name)
+            return 0
+
+        return serve
+
+    api = SimpleNamespace(SupervisorError=RuntimeError, sbox_mount_observation=lambda: None)
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    monkeypatch.setattr(image, "_role_live", lease)
+    monkeypatch.setattr(image, "_serve_workshop", serving("workshop"))
+    monkeypatch.setattr(image, "_serve_sbox", serving("sbox"))
+    assert image.main(words) == 0
+    if words == ("--serve-workshop",):
+        assert seen == [("role", "workshop"), "workshop", "retire"]
+    else:
+        assert seen == [("role", "sbox"), "sbox", "retire"]
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("name", ["TRADER_VAULT_KEY", "TRADER_VAULT_KEY_NEXT"])
+@pytest.mark.parametrize("value", ["", "tvk1.PUBLIC_SENTINEL"])
+def test_serve_workshop_refuses_a_vault_key_before_any_kernel_or_effect(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], name: str, value: str
+) -> None:
+    def forbidden(*_args: object) -> object:
+        raise AssertionError("no kernel, mount, census or owner with a vault key present")
+
+    for other in ("TRADER_VAULT_KEY", "TRADER_VAULT_KEY_NEXT"):
+        monkeypatch.delenv(other, raising=False)
+    monkeypatch.setenv(name, value)
+    monkeypatch.setattr(image, "load_kernel", forbidden)
+    monkeypatch.setattr(image, "_sbox_program", forbidden)
+    monkeypatch.setattr(image, "_bench_identity", forbidden)
+    assert image._serve_workshop() == 78
+    output = capsys.readouterr()
+    assert output.err == "WORKSHOP_VAULT_KEY_REFUSED\n"  # the name's presence, never its value
+    assert "PUBLIC_SENTINEL" not in output.out + output.err
+
+
+@pytest.mark.parametrize(
+    "state", ["unmounted", "mount-refused", "census-refused", "held", "exported"]
+)
+def test_serve_workshop_order_is_mount_census_identity_then_idle(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], state: str
+) -> None:
+    events: list[str] = []
+    for name in ("TRADER_VAULT_KEY", "TRADER_VAULT_KEY_NEXT"):
+        monkeypatch.delenv(name, raising=False)
+
+    def mounted() -> bool:
+        events.append("mount")
+        if state == "mount-refused":
+            raise kernel.SupervisorError("census text")
+        return state != "unmounted"
+
+    api = SimpleNamespace(
+        SupervisorError=kernel.SupervisorError, workshop_mount_observation=mounted
+    )
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+
+    def census() -> bytes:
+        events.append("census")
+        if state == "census-refused":
+            raise image.ImageError("IMAGE sbox bootstrap census differs")
+        return b"{}"
+
+    def identity(k: object) -> str | None:
+        assert k is api
+        events.append("identity")
+        return "FROZEN_KEY_CHANGED" if state == "held" else None
+
+    def idle() -> int:
+        events.append("idle")
+        return 0
+
+    monkeypatch.setattr(image, "_sbox_program", census)
+    monkeypatch.setattr(image, "_bench_identity", identity)
+    monkeypatch.setattr(image, "_workshop_idle", idle)
+    if state == "census-refused":
+        with pytest.raises(image.ImageError):
+            image._serve_workshop()
+        assert events == ["mount", "census"]  # no owner effect without the authenticated venv
+        return
+    code = image._serve_workshop()
+    err = capsys.readouterr().err
+    if state in {"unmounted", "mount-refused"}:
+        assert (code, events, err) == (78, ["mount"], "WORKSHOP_UNRESTORED_MOUNT\n")
+    elif state == "held":
+        assert (code, err) == (78, "WORKSHOP_BENCH_FROZEN_KEY_CHANGED\n")
+        assert events == ["mount", "census", "identity"]  # a HOLD never idles (Q-B4)
+    else:
+        assert (code, err) == (0, "WORKSHOP_BENCH_EXPORTED\n")  # EXPORTED, never READY
+        assert events == ["mount", "census", "identity", "idle"]
+    assert "READY" not in err
+
+
+def test_workshop_idle_returns_0_on_term_without_any_child() -> None:
+    """A real TERM to a real idle process: TERM, INT and HUP are blocked, then waited for."""
+    root = Path(__file__).resolve().parents[3]
+    code = (
+        "import os, sys\n"
+        f"sys.path[:0] = [{str(root / 'src')!r}, {str(root)!r}]\n"
+        "from deploy.router import supervisor_image as image\n"
+        "sys.stdout.write('ready\\n')\n"
+        "sys.stdout.flush()\n"
+        "result = image._workshop_idle()\n"
+        "try:\n"
+        "    os.waitpid(-1, os.WNOHANG)\n"
+        "except ChildProcessError:\n"
+        "    sys.stdout.write('no-child\\n')\n"
+        "raise SystemExit(result)\n"
+    )
+    child = subprocess.Popen(
+        [sys.executable, "-I", "-B", "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    wanted = sum(1 << (number - 1) for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP))
+    try:
+        assert child.stdout is not None
+        assert child.stdout.readline() == b"ready\n"
+        status = Path(f"/proc/{child.pid}/status")
+        for _attempt in range(1000):
+            masks = [line for line in status.read_text("ascii").splitlines() if "SigBlk:" in line]
+            if int(masks[0].split()[1], 16) & wanted == wanted:
+                break
+            select.select([], [], [], 0.01)
+        else:
+            pytest.fail("the idle never blocked TERM, INT and HUP")
+        child.send_signal(signal.SIGTERM)
+        out, err = child.communicate(timeout=10)
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+    assert child.returncode == 0
+    assert out == b"no-child\n"
+    assert err == b""
+
+
+def test_health_workshop_refuses_without_a_live_workshop_role(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen: list[object] = []
+
+    def forbidden(*_args: object) -> object:
+        raise AssertionError("no mount observation or owner read without the live role")
+
+    api = SimpleNamespace(workshop_mount_observation=forbidden)
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+
+    def refused(k: object, role: str) -> None:
+        seen.append((k, role))
+        raise image.ImageError("IMAGE role unavailable")
+
+    monkeypatch.setattr(image, "_require_live_role", refused)
+    monkeypatch.setattr(image, "_image_module", forbidden)
+    assert image.main(("--health-workshop",)) == 78
+    assert seen == [(api, "workshop")]
+    assert capsys.readouterr().err == "IMAGE operation refused\n"
+
+
+def _health_route(monkeypatch: pytest.MonkeyPatch, observed: object, owner: object) -> list[object]:
+    seen: list[object] = []
+
+    def mounted() -> bool:
+        seen.append("mount")
+        if isinstance(observed, Exception):
+            raise observed
+        return bool(observed)
+
+    def health() -> str:
+        seen.append("health")
+        if isinstance(owner, Exception):
+            raise owner
+        return str(owner)
+
+    def route(path: Path, name: str) -> object:
+        seen.append(("module", path, name))
+        return keyowner
+
+    api = SimpleNamespace(
+        SupervisorError=kernel.SupervisorError, workshop_mount_observation=mounted
+    )
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    monkeypatch.setattr(image, "_require_live_role", lambda _k, role: seen.append(("role", role)))
+    monkeypatch.setattr(image, "_image_module", route)
+    monkeypatch.setattr(keyowner, "workshop_health", health)
+    return seen
+
+
+def test_health_workshop_reports_the_export_after_the_role_and_the_mounts(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen = _health_route(monkeypatch, observed=True, owner="ab" * 32)
+    assert image.main(("--health-workshop",)) == 0
+    assert seen == [
+        ("role", "workshop"),
+        "mount",
+        ("module", image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
+        "health",
+    ]
+    output = capsys.readouterr()
+    assert (output.out, output.err) == ("WORKSHOP_BENCH_EXPORTED\n", "")
+    assert "ab" * 32 not in output.out  # exported metadata only, no key in the health line
+
+
+def _owner_hold(word: str) -> Exception:
+    return keyowner.KeyOwnerHold(word)
+
+
+@pytest.mark.parametrize(
+    ("observed", "owner", "line", "reached"),
+    [
+        (False, None, "WORKSHOP_UNRESTORED_MOUNT\n", ["mount"]),
+        (kernel.SupervisorError("census text"), None, "WORKSHOP_UNRESTORED_MOUNT\n", ["mount"]),
+        (
+            True,
+            "FROZEN_KEY_MISSING",
+            "WORKSHOP_HEALTH_FROZEN_KEY_MISSING\n",
+            ["mount", "module", "health"],
+        ),
+        (
+            True,
+            "MISSING_IDENTITY",
+            "WORKSHOP_HEALTH_MISSING_IDENTITY\n",
+            ["mount", "module", "health"],
+        ),
+        (
+            True,
+            OSError(5, "native text"),
+            "WORKSHOP_HEALTH_HELD_CUSTODY_REFUSED\n",
+            ["mount", "module", "health"],
+        ),
+    ],
+)
+def test_health_workshop_answers_one_fixed_word_and_78(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    observed: object,
+    owner: object,
+    line: str,
+    reached: list[str],
+) -> None:
+    failure = _owner_hold(owner) if isinstance(owner, str) else owner
+    seen = _health_route(monkeypatch, observed=observed, owner=failure)
+    assert image.main(("--health-workshop",)) == 78
+    kinds = [item[0] if isinstance(item, tuple) else item for item in seen[1:]]
+    assert kinds == reached
+    output = capsys.readouterr()
+    assert (output.out, output.err) == ("", line)
+    assert "native text" not in output.err

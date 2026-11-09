@@ -356,11 +356,13 @@ def test_health_sh_dispatches_sbox_from_the_root_only_image_role_record() -> Non
     # it only chooses the non-authoritative --health-sbox dispatch, whose native guard decides.
     assert "/usr/local/bin/trader-sbox-health" not in text
     assert text.count("--health-sbox ;;") == 1
-    assert text.count("exec env -i") == 3
+    assert text.count("--health-workshop ;;") == 1  # ROOT_BENCH_LEAF_ACK Q-B7 role cofactor
+    assert text.count("exec env -i") == 4
     brain = text.index("--health-brain")
     sbox = text.index("--health-sbox ;;")
+    workshop = text.index("--health-workshop ;;")
     vps = text.rindex("supervisor_image.py --health\n")
-    assert brain < sbox < vps
+    assert brain < sbox < workshop < vps
     branch = text[text.index("exec env -i", brain + 1) : sbox]
     assert branch.startswith(
         "exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/"
@@ -480,6 +482,72 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
     environment = {"PATH": os.environ["PATH"], "SBOX_HEALTH_CANARY": "inherited"}
     result = subprocess.run(
         ["sh", str(script)], check=False, capture_output=True, timeout=30, env=environment
+    )
+    assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
+    assert result.stderr == b""
+
+
+@pytest.mark.parametrize(
+    ("role_state", "expected"),
+    [
+        ("workshop-live", "workshop 4"),
+        ("workshop-pending", "workshop 4"),  # the native live-role guard decides, not the shell
+        ("sbox-live", "sbox"),
+        ("vps-live", "vps"),
+        ("no-record", "vps"),
+        ("symlinked-workshop", "vps"),
+        ("foreign-format-workshop", "vps"),
+        ("unterminated-workshop", "vps"),
+    ],
+)
+def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
+    tmp_path: Path, role_state: str, expected: str
+) -> None:
+    control, fakes = tmp_path / "control", tmp_path / "bin"
+    control.mkdir()
+    fakes.mkdir()
+    record = control / "role.json"
+    role, _, stage = role_state.partition("-")
+    if role_state == "symlinked-workshop":
+        real = tmp_path / "elsewhere.json"
+        real.write_text(role_record("workshop"), encoding="utf-8")
+        record.symlink_to(real)
+    elif role_state == "foreign-format-workshop":
+        record.write_text(
+            role_record("workshop").replace("trader.image-role.v1", "other.role.v1"),
+            encoding="utf-8",
+        )
+    elif role_state == "unterminated-workshop":
+        record.write_text(role_record("workshop").rstrip("\n"), encoding="utf-8")
+    elif role_state != "no-record":
+        record.write_text(
+            role_record(role, "PENDING" if stage == "pending" else "LIVE"), encoding="utf-8"
+        )
+    fake_python = fakes / "python3"
+    fake_python.write_text(
+        "#!/bin/sh\n"
+        'case $* in *--health-workshop) echo "workshop $#" ;; *--health-sbox) echo sbox ;;'
+        " *--health) echo vps ;; *) echo other ;; esac\n",
+        encoding="utf-8",
+    )
+    fake_python.chmod(0o755)
+    replacements = {
+        "/run/brain/role": (tmp_path / "no-brain-role").as_posix(),
+        "/run/trader-image-control/role.json": record.as_posix(),
+        "/usr/local/bin/python3": fake_python.as_posix(),
+    }
+    text = HEALTH_SH.read_text(encoding="utf-8")
+    for original, replacement in replacements.items():
+        assert original in text
+        text = text.replace(original, replacement)
+    script = tmp_path / "health.sh"
+    script.write_text(text, encoding="utf-8", newline="\n")
+    result = subprocess.run(
+        ["sh", str(script)],
+        check=False,
+        capture_output=True,
+        timeout=30,
+        env={"PATH": os.environ["PATH"]},
     )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""

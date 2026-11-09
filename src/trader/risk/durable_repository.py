@@ -65,6 +65,7 @@ from trader.risk.memory_store import (
     _tuple,
 )
 from trader.risk.prepared import EntryCommitted, PreparedEntry
+from trader.risk.replay_scope import _snapshot_replay_scope
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
 from trader_domain.exec_journal import DispatchRecord
@@ -755,64 +756,65 @@ class DurableRiskRepository:
         self, associate: _FeeAssociate, fees_current: _FeeCurrent, unit: PreparedDecision
     ) -> Committed | Stale | CashBudgetRejected:
         """Validate outside the tiny lock, then publish one complete private root."""
-        if type(unit) is not PreparedDecision:
-            raise InvalidCommit("exact prepared decision required")
-        request, key, content = _request(unit.request)
-        base = self._capture_root()
-        previous = self._find(base, key, content)
-        if previous is not None:
-            return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
-        expected = _stamp(unit.expected)
-        if expected.book is not key[0]:
-            raise InvalidCommit("stamp belongs to another book")
-        current = self._current(base, key[0])
-        if expected != current:
-            return Stale(current)
-        if (
-            isinstance(base.books[key[0]].virtual, _PendingVirtual)
-            and _model(GateAnswer, unit.answer).verdict.effect is IntentEffect.RISK_INCREASING
-        ):
-            raise VirtualGenesisUnavailable("the virtual account has not been initialized")
-        candidate, returned = MemoryRiskRepository._prepare(  # noqa: SLF001 - original native preparation
-            base, unit, request, key, content, expected, state_copy=durable_state
-        )
-        fee_association = associate(self, base, candidate, key)
-        with self._publication:
-            latest = self._root
-            previous = latest.receipts.get(key)
+        with _snapshot_replay_scope():
+            if type(unit) is not PreparedDecision:
+                raise InvalidCommit("exact prepared decision required")
+            request, key, content = _request(unit.request)
+            base = self._capture_root()
+            previous = self._find(base, key, content)
+            if previous is not None:
+                return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
+            expected = _stamp(unit.expected)
+            if expected.book is not key[0]:
+                raise InvalidCommit("stamp belongs to another book")
+            current = self._current(base, key[0])
+            if expected != current:
+                return Stale(current)
             if (
-                latest is base
-                and previous is None
-                and latest.books[key[0]].revision == expected.revision
-                and latest.head == expected.audit_head
-                and (
-                    fee_association is None
-                    or fees_current(
-                        fee_association[0],
-                        base,
-                        fee_association[1],
-                        fee_association[2],
-                        fee_association[3],
-                        fee_association[4],
-                        fee_association[5],
-                    )
-                )
+                isinstance(base.books[key[0]].virtual, _PendingVirtual)
+                and _model(GateAnswer, unit.answer).verdict.effect is IntentEffect.RISK_INCREASING
             ):
-                if candidate is not None:
-                    self._persist(base, candidate)
-                    self._root = candidate
-                decided = True
-            else:
-                decided = False
-        if decided:
-            return returned
-        # A competing identical request may have committed during preparation.
-        # Capture that index under the lock; compare/copy only after releasing it.
-        if previous is not None:
-            if previous.request_content != content:
-                raise RequestConflict("concurrent intent key has different original content")
-            return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
-        return Stale(self._current(latest, key[0]))
+                raise VirtualGenesisUnavailable("the virtual account has not been initialized")
+            candidate, returned = MemoryRiskRepository._prepare(  # noqa: SLF001 - original native preparation
+                base, unit, request, key, content, expected, state_copy=durable_state
+            )
+            fee_association = associate(self, base, candidate, key)
+            with self._publication:
+                latest = self._root
+                previous = latest.receipts.get(key)
+                if (
+                    latest is base
+                    and previous is None
+                    and latest.books[key[0]].revision == expected.revision
+                    and latest.head == expected.audit_head
+                    and (
+                        fee_association is None
+                        or fees_current(
+                            fee_association[0],
+                            base,
+                            fee_association[1],
+                            fee_association[2],
+                            fee_association[3],
+                            fee_association[4],
+                            fee_association[5],
+                        )
+                    )
+                ):
+                    if candidate is not None:
+                        self._persist(base, candidate)
+                        self._root = candidate
+                    decided = True
+                else:
+                    decided = False
+            if decided:
+                return returned
+            # A competing identical request may have committed during preparation.
+            # Capture that index under the lock; compare/copy only after releasing it.
+            if previous is not None:
+                if previous.request_content != content:
+                    raise RequestConflict("concurrent intent key has different original content")
+                return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
+            return Stale(self._current(latest, key[0]))
 
     def _entry_successor(
         self,

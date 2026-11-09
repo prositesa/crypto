@@ -38,6 +38,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+UID controlled-M78 TEST ONLY CLAIM: same P5 JOURNAL continuation, temporary codex/p5-paper-journal-controlled from frozen dbe; only whole test_native_paper_order_records.py plus HF/lesson. Actual GR1/S9/ACTIVE/Store/Clock + original approval/plans/admission/records/Engine; no AI provider/fake health/approval/write. First actual TX1/TX2 then original write-boundary cancellation; CREATED O2/reopen separately. Original frozen14 unaffected; Root owns native queue. Missing genuine producer reported precisely, never guard relaxation.
+
 DEVELOPMENT DEPENDENCIES CURRENT: exact READHF1b4/productdcd7PASS and OperatingHF0d6/product7bb/fixture7f8/reviewbcb+40distinct are now ordinary-integrated, notwholephase/health/ENTRY acceptance. JOURNAL financial-onlyREAD versus strictnonREAD/actualactor guards preserved; conflictstages archived under dependency-read-1b4 anddependency-operating-0d6. Current union6dd5f6d197c138da8b25cf8eb3b7b303ac04eabf HOST PG171 GREEN/CLEAN; all12 input hashes and HEAD held before/after (union-v1 unique receipt/log SHA d631f98b). Static12 GREEN. MODEL fixture repaired with genuine original decision receipt; failed1+uncollected5 and service8 remain native pending. Controlled E18/M78 positive recipe saved union-v1/CONTROLLED_M78_POSITIVE_RECIPE.json; production AAL belongs Phase9, actual controlled health/venue entry ports remain cofactors, no invented approval. Normal sync lock-held/no override; code separately pushed. Root owns official native/review queue, no old44/40 replay.
 
 HISTORICAL QUALIFIED SUPPLIER HANDOFFS (latestactual7PASS andCLOSED0review supersede earlierRUNNING/OPEN statements):

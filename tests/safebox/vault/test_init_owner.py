@@ -606,6 +606,33 @@ def test_a_bound_ledger_name_replaced_after_the_open_is_refused(
     assert read_binding(vault) == binding
 
 
+@pytest.mark.parametrize("damage", ["second-link", "unlinked"])
+def test_a_bound_ledger_linked_or_unlinked_after_the_open_is_refused(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    """Review round 3 finding 4: _same_ledger's nlink and lstat-failure branches both refuse."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    generation = vault.generation()
+    path = state / "sbox.db"
+
+    def changing(target: Path, *, clock: ManualClock, create: bool = True) -> Ledger:
+        assert (target, create) == (path, False)
+        ledger = Ledger(target, clock=clock, create=create)
+        if damage == "second-link":
+            os.link(target, tmp_path / "alias.db")  # a second name appears after the open
+        else:
+            target.unlink()  # the name vanishes after the open: never a raw FileNotFoundError
+        return ledger
+
+    monkeypatch.setattr(owner_module, "Ledger", changing)
+    with pytest.raises(InitRefusedError, match=r"^init ledger refused$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    assert path.exists() == (damage == "second-link")  # a vanished sbox.db is never recreated
+    assert read_binding(vault) == binding
+    assert vault.generation() == generation
+
+
 def _foreign_sqlite(path: Path, journal: str) -> None:
     import sqlite3  # noqa: PLC0415 -- Test-only outside SQLite file, never the Ledger owner.
     from contextlib import closing  # noqa: PLC0415

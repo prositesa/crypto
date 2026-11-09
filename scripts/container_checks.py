@@ -84,6 +84,7 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_startup_coordinator.py",
     "deploy/router/release_manifest.py",
     "deploy/router/safebox_state.py",
+    "deploy/router/sbox_health.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -111,6 +112,7 @@ BAKED_FILES: Final = {
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
+    "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"

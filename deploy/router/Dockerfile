@@ -123,6 +123,8 @@ COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+# PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
+COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
 # L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
 COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
 

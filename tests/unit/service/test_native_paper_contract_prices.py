@@ -405,6 +405,17 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                                 match="PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED",
                             ):
                                 offered.latest(BTC)
+                        retained_origin = object.__getattribute__(prices, "_origin")
+                        try:
+                            object.__delattr__(prices, "_origin")
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            object.__setattr__(prices, "_origin", retained_origin)
+                        assert prices.latest(BTC) == original
                         # Equal DATA and counter mutation cannot replace actual CAS issuance.
                         try:
                             object.__setattr__(owned, "contract_price", replace(actual))

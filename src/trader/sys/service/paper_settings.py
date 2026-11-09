@@ -211,7 +211,7 @@ class NativePaperSettings:
         _CONSTRUCTED.add(self)
         _ISSUED[self] = weakref.ref(owners)
 
-    async def prepare(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:
+    async def prepare(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:  # noqa: PLR0915 -- One original settings/physical outcome lifetime; defining verdict adds only a closed metadata read.
         """Original settings machine, with actual no-order SYSTEM and audited outcome."""
         owners = _owned(self)
         records, planning = owners.records, owners.planning
@@ -243,7 +243,6 @@ class NativePaperSettings:
                     EXEC_REPORT_WAIT_MS,
                 )
             )
-            from trader.execution.settings_writes import SettingsVerdict  # noqa: PLC0415
             from trader_domain.risk_inputs import best_bracket_table  # noqa: PLC0415 -- Original pure table selector; H5 validates the same actual inputs.
             from trader_domain.venue_write_binding import WriteOperation  # noqa: PLC0415
 
@@ -285,7 +284,14 @@ class NativePaperSettings:
                 outcome = await writer_kind.prepare(writer, target)
                 _owned(self)
                 _definitions()
-                if outcome.verdict is SettingsVerdict.READY and outcome.writes:
+                verdicts = _require_native_paper_settings_writer(
+                    _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
+                )
+                if type(verdicts) is not tuple:
+                    raise NativePaperSettingsUnavailableError(
+                        "PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED"
+                    )
+                if outcome.verdict is verdicts[0] and outcome.writes:
                     if outcome.writes != (WriteOperation.LEVERAGE,) or len(audit.entries) != 1:
                         raise NativePaperSettingsUnavailableError(
                             "PAPER_SETTINGS_EXACT_NATIVE_LEVERAGE_WRITE_REQUIRED"

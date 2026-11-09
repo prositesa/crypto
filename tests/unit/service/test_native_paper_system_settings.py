@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution import test_settings_writes as legacy_setting_cases
 from tests.unit.marketdata.support import run_async
 from tests.unit.risk.support import make_intent
 from tests.unit.scaffold.test_hypothesis import run_bounded
@@ -30,6 +31,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
+from trader.execution import settings_writes as writer_module
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk import engine as risk_module
 from trader.risk import native_paper as native_module
@@ -39,6 +41,7 @@ from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_order_records as record_module
 from trader.sys.service import paper_plans as plan_module
 from trader.sys.service import paper_runtime as runtime_module
+from trader.sys.service import paper_settings as setting_module
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 
 if TYPE_CHECKING:
@@ -55,6 +58,140 @@ initial_inputs = economic_cases.initial_inputs
 __all__ = ["initial_inputs"]
 
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+
+_VERDICT_CONTROL = r"""
+import importlib
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
+mode = sys.argv[2]
+module = importlib.import_module("trader.execution.settings_writes")
+original = module.SettingsVerdict
+ready = original.READY
+calls = []
+def donor(*args):
+    calls.append("getter")
+    raise AssertionError("donated verdict member getter ran")
+if mode == "alias":
+    class Meta(type):
+        def __getattr__(cls, name):
+            return donor(name)
+    class Foreign(metaclass=Meta):
+        pass
+    module.SettingsVerdict = Foreign
+elif mode == "member":
+    value = object.__getattribute__(ready, "__dict__")["_value_"]
+    object.__setattr__(ready, "_value_", "FOREIGN")
+elif mode == "descriptor":
+    type.__setattr__(original, "READY", property(donor))
+else:
+    raise AssertionError(mode)
+try:
+    assert "trader.sys.service.paper_settings" not in sys.modules
+    consumer = importlib.import_module("trader.sys.service.paper_settings")
+    try:
+        consumer._definitions()
+    except module.SettingsError as failure:
+        assert str(failure) == "PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED"
+    else:
+        raise AssertionError("cold verdict donation accepted")
+    assert not calls
+finally:
+    module.SettingsVerdict = original
+    if mode == "member":
+        object.__setattr__(ready, "_value_", value)
+    elif mode == "descriptor":
+        type.__setattr__(original, "READY", ready)
+consumer._definitions()
+kinds = module._require_native_paper_settings_writer(
+    module._NATIVE_PAPER_SETTINGS_WRITER_COMPLETION
+)
+assert len(kinds) == 4 and kinds[-1] is module.SettingAuditEntry
+assert not calls
+print("PAPER_SETTINGS_ORIGINAL_VERDICT_RESTORED_OK")
+"""
+
+
+@pytest.mark.parametrize("mode", ["alias", "member", "descriptor"])
+def test_verdict_defining_completion_refuses_cold_donors(mode: str) -> None:
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [sys.executable, "-I", "-W", "error", "-c", _VERDICT_CONTROL, str(root), mode],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == ["PAPER_SETTINGS_ORIGINAL_VERDICT_RESTORED_OK"]
+
+
+def test_actual_settings_entry_and_original_legacy_writer_refuse_verdict_donors(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real native binding and original legacy algorithm, no fabricated approval."""
+    legacy = legacy_setting_cases.flat_rig()
+    original = writer_module.SettingsVerdict
+    ready = original.READY
+
+    async def scenario() -> None:
+        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
+            coordinator = setting_module.NativePaperSettings(
+                runtime=actual.case.runtime, records=actual.records, plans=actual.plans
+            )
+            try:
+                before = await physical_census(actual.case)
+                for mode in ("alias", "member", "descriptor"):
+                    calls: list[str] = []
+
+                    def donor(*_args: object, bucket: list[str] = calls) -> object:
+                        bucket.append("verdict")
+                        raise AssertionError("donated verdict getter ran")
+
+                    class Meta(type):
+                        def __getattr__(cls, name: str) -> object:
+                            return donor(name)
+
+                    class Foreign(metaclass=Meta):
+                        pass
+
+                    value = object.__getattribute__(ready, "__dict__")["_value_"]
+                    if mode == "alias":
+                        monkeypatch.setattr(writer_module, "SettingsVerdict", Foreign)
+                    elif mode == "member":
+                        object.__setattr__(ready, "_value_", "FOREIGN")
+                    else:
+                        type.__setattr__(original, "READY", property(donor))
+                    try:
+                        with pytest.raises(
+                            writer_module.SettingsError,
+                            match=r"^PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED$",
+                        ):
+                            await coordinator.prepare(
+                                make_intent(),
+                                deadline_ns=actual.case.paper.owner.clock.monotonic_ns()
+                                + FUNCTIONAL_NS,
+                            )
+                        with pytest.raises(
+                            writer_module.SettingsError,
+                            match=r"^PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED$",
+                        ):
+                            await legacy.writer.prepare(legacy_setting_cases.target())
+                        assert calls == []
+                    finally:
+                        monkeypatch.setattr(writer_module, "SettingsVerdict", original)
+                        object.__setattr__(ready, "_value_", value)
+                        type.__setattr__(original, "READY", ready)
+                    coordinator.check_current()
+                    assert await physical_census(actual.case) == before
+                # Preserve the existing legacy full write/read-back algorithm;
+                # this Sim/Memory path supplies no native PAPER permission.
+                restored = await legacy.writer.prepare(legacy_setting_cases.target())
+                assert restored.verdict is ready
+            finally:
+                coordinator.close()
+
+    run_async(scenario())
 
 
 _WORKER_COMPLETION_CONTROL = r"""
@@ -251,7 +388,7 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
     tool = available[0]
     seen = {"controls": False, "retained": False, "writer": False, "economic": False}
 
-    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: PLR0915 -- Keep all before-effect controls on this same genuine physical Work.
+    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: C901, PLR0915 -- Keep all before-effect controls on this same genuine physical Work.
         del offset
         if code is economic_code and not seen["economic"]:
             seen["economic"] = True
@@ -330,6 +467,50 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
             foreign.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert len(foreign_errors) == 1
         assert type(foreign_errors[0]) is InvalidCommit
+
+        # A copied Context on another real Thread must also fail when Python's
+        # current_thread helper would be fooled by a changed stdlib global.
+        prepared, begin, observed, restored = (threading.Event() for _ in range(4))
+        spoof_errors: list[BaseException] = []
+        leaf_calls: list[str] = []
+        copied_context = copy_context()
+        execution = work._capture.system_execution
+        assert execution is not None
+        retained_ident = execution[7]
+
+        def spoofed_ident() -> int:
+            leaf_calls.append("get_ident")
+            return cast("int", retained_ident)
+
+        def spoofed_foreign() -> None:
+            prepared.set()
+            assert begin.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            try:
+                copied_context.run(require, captured)
+            except BaseException as failure:  # noqa: BLE001 -- Assert the original refusal and preserve unexpected failures below.
+                spoof_errors.append(failure)
+            finally:
+                observed.set()
+                assert restored.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        spoofed = threading.Thread(target=spoofed_foreign)
+        spoofed.start()
+        try:
+            assert prepared.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            with monkeypatch.context() as patch:
+                patch.setattr(threading, "get_ident", spoofed_ident)
+                begin.set()
+                assert observed.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                assert leaf_calls == []
+        finally:
+            # Restore the real C alias BEFORE either Thread's original cleanup.
+            restored.set()
+            begin.set()
+            spoofed.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert not spoofed.is_alive()
+        assert len(spoof_errors) == 1
+        assert type(spoof_errors[0]) is InvalidCommit
+        assert require(captured) is work
 
         async def foreign_task() -> bool:
             with pytest.raises(InvalidCommit):

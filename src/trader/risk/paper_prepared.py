@@ -258,7 +258,9 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
     ) -> tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]]:
         if value is None:
             return None, ()
-        if type(value) is not tuple or len(value) != len(("job", "future", "pool", "event")):
+        if type(value) is not tuple or len(value) != len(
+            ("job", "future", "pool", "event", "thread")
+        ):
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_DECLARATION_REQUIRED")
         if any(type(surface) is not surface_kind for surface in value):
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_SURFACE_REQUIRED")
@@ -305,7 +307,9 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
         if any(
             vars(module).get(name) is not baseline[0]
             for name, baseline in zip(
-                ("RetainedJob", "Future", "ThreadPoolExecutor", "Event"), expected[1], strict=True
+                ("RetainedJob", "Future", "ThreadPoolExecutor", "Event", "Thread"),
+                expected[1],
+                strict=True,
             )
         ):
             return False

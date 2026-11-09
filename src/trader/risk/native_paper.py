@@ -1947,6 +1947,7 @@ _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
 _SYSTEM_CONTEXT_GET = ContextVar.get
 _SYSTEM_CONTEXT_SET = ContextVar.set
 _SYSTEM_CONTEXT_RESET = ContextVar.reset
+_SYSTEM_NATIVE_IDENT = get_ident
 _SYSTEM_CURRENT_THREAD = current_thread
 _SYSTEM_CURRENT_THREAD_CODE = current_thread.__code__
 
@@ -1959,7 +1960,9 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
     execution = captured.system_execution
     if captured.kind is not NativePaperWorkKind.SYSTEM or execution is None:
         raise InvalidCommit("PAPER_SYSTEM_ISSUED_EXECUTION_REQUIRED")
-    runtime, job, future, pool, retained, writer_pool, writer_thread = execution
+    runtime, job, future, pool, retained, writer_pool, writer_thread, retained_id, writer_id = (
+        execution
+    )
     storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
     job_state = object.__getattribute__(job, "__dict__")
     writer = captured.backend._writer  # noqa: SLF001 -- Original issued work/physical execution custody.
@@ -1973,7 +1976,13 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
         or object.__getattribute__(writer, "__dict__").get("_executor") is not writer_pool
         or retained not in object.__getattribute__(pool, "__dict__").get("_threads", ())
         or writer_thread not in object.__getattribute__(writer_pool, "__dict__").get("_threads", ())
-        or _SYSTEM_CURRENT_THREAD() not in (retained, writer_thread)
+        or type(retained_id) is not int
+        or type(writer_id) is not int
+        or _SYSTEM_NATIVE_IDENT() not in (retained_id, writer_id)
+        or not (
+            (_SYSTEM_NATIVE_IDENT() == retained_id and _SYSTEM_CURRENT_THREAD() is retained)
+            or (_SYSTEM_NATIVE_IDENT() == writer_id and _SYSTEM_CURRENT_THREAD() is writer_thread)
+        )
     ):
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PHYSICAL_EXECUTION_CHANGED")
     return execution
@@ -1995,7 +2004,19 @@ def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
     if (
         type(execution) is not tuple
         or len(execution)
-        != len(("runtime", "job", "future", "pool", "retained", "writer_pool", "writer_thread"))
+        != len(
+            (
+                "runtime",
+                "job",
+                "future",
+                "pool",
+                "retained",
+                "writer_pool",
+                "writer_thread",
+                "retained_id",
+                "writer_id",
+            )
+        )
         or storage.get("_job") is not execution[1]
     ):
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_REQUIRED")
@@ -2060,7 +2081,9 @@ def _make_system_execution_originals() -> tuple[
         )
         for kind in (NativePaperWork, _WorkCapture)
     )
+    native_ident = _SYSTEM_NATIVE_IDENT
     thread = _SYSTEM_CURRENT_THREAD
+    thread_active = thread.__globals__.get("_active")
     code, original_globals = thread.__code__, thread.__globals__
 
     def check() -> None:
@@ -2081,6 +2104,9 @@ def _make_system_execution_originals() -> tuple[
             or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
             or namespace.get("_SYSTEM_CONTEXT_SET") is not ContextVar.set
             or namespace.get("_SYSTEM_CONTEXT_RESET") is not ContextVar.reset
+            or namespace.get("_SYSTEM_NATIVE_IDENT") is not native_ident
+            or thread.__globals__.get("get_ident") is not native_ident
+            or thread.__globals__.get("_active") is not thread_active
             or namespace.get("_SYSTEM_CURRENT_THREAD") is not thread
             or thread.__code__ is not code
             or thread.__globals__ is not original_globals
@@ -3449,7 +3475,18 @@ class _NativePaperIssuer:
         # withdrawal, so their defining code is checked in BOTH lifetime modes.
         for name, operation, code, globals_, method in self.economic:
             actual = vars(self.kind).get(name) if method else namespace.get(name)
-            if name == "_native_system_context":
+            if name == "_home":
+                if (
+                    type(actual) is not staticmethod
+                    or type(code) is not tuple
+                    or len(code) != len(("code", "descriptor"))
+                    or actual is not code[1]
+                    or actual.__func__ is not operation
+                ):
+                    raise InvalidCommit("native PAPER original economic operation changed")
+                original_code = code[0]
+                actual = actual.__func__
+            elif name == "_native_system_context":
                 if type(operation) is not FunctionType:
                     raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_FUNCTION_REQUIRED")
                 if type(code) is not tuple or len(code) != len(("code", "closure", "contents")):
@@ -3546,10 +3583,17 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_NATIVE_FLAT_PORTS_CANONICAL", False),
     ):
         operation = vars(kind).get(name) if method else namespace.get(name)
+        descriptor = operation
+        if name == "_home":
+            if type(descriptor) is not staticmethod:
+                raise InvalidCommit("native PAPER concrete economic declaration required")
+            operation = descriptor.__func__
         if type(operation) is not FunctionType or operation.__globals__ is not namespace:
             raise InvalidCommit("native PAPER concrete economic declaration required")
         code: object = operation.__code__
-        if name == "_native_system_context":
+        if name == "_home":
+            code = (code, descriptor)
+        elif name == "_native_system_context":
             closure = operation.__closure__
             if closure is None:
                 raise InvalidCommit("PAPER_SYSTEM_DEFINING_CLOSED_CONTEXT_REQUIRED")

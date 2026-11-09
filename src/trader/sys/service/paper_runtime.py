@@ -11,7 +11,7 @@ import asyncio
 import weakref
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
-from threading import Event
+from threading import Event, Thread
 from typing import TYPE_CHECKING, cast
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
@@ -532,7 +532,24 @@ class NativePaperRuntime:
         writer_threads = tuple(object.__getattribute__(writer_pool, "__dict__")["_threads"])
         if len(retained) != 1 or len(writer_threads) != 1 or future.done():
             raise RuntimeError("PAPER_SYSTEM_PENDING_SINGLE_WORKER_REQUIRED")
-        return self, job, future, pool, retained[0], writer_pool, writer_threads[0]
+        retained_thread, writer_thread = retained[0], writer_threads[0]
+        if type(retained_thread) is not Thread or type(writer_thread) is not Thread:
+            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_THREAD_REQUIRED")
+        retained_id = object.__getattribute__(retained_thread, "__dict__").get("_ident")
+        writer_id = object.__getattribute__(writer_thread, "__dict__").get("_ident")
+        if type(retained_id) is not int or type(writer_id) is not int:
+            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_NATIVE_THREAD_ID_REQUIRED")
+        return (
+            self,
+            job,
+            future,
+            pool,
+            retained_thread,
+            writer_pool,
+            writer_thread,
+            retained_id,
+            writer_id,
+        )
 
     @staticmethod
     def _run_system(
@@ -706,7 +723,7 @@ class NativePaperRuntime:
 
 
 _SYSTEM_WORKER_SURFACES = tuple(
-    _surface(kind) for kind in (RetainedJob, Future, ThreadPoolExecutor, Event)
+    _surface(kind) for kind in (RetainedJob, Future, ThreadPoolExecutor, Event, Thread)
 )
 
 

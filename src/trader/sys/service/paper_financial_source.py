@@ -1914,7 +1914,7 @@ class NativePaperFinancialSource:
             before = owner.repository._capture_root()
 
             def read_setting(writer: WriterConnection) -> PaperSaved | None:
-                _economic_store_method(paper, "_home")(paper, writer)
+                _economic_store_method(paper, "_home")(writer)
                 return cast(
                     "PaperSaved | None", _economic_store_method(paper, "latest")(paper, venue.scope)
                 )
@@ -2959,7 +2959,7 @@ def _economic_store_method(paper: PaperRepository, name: str) -> FunctionType:
 
 
 def _economic_barrier(paper: PaperRepository, writer: WriterConnection) -> None:
-    _economic_store_method(paper, "_home")(paper, writer)
+    _economic_store_method(paper, "_home")(writer)
     if writer.transaction_active:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PHYSICAL_BARRIER_REQUIRED")
 

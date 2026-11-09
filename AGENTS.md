@@ -686,6 +686,10 @@ they stay where Claude Code keeps them and on claude.ai.
   response capture precedes later combined-read capture; authenticate the original audit reception
   for that causal input rather than substituting a later packet time or sampling again.
 
+- A validator reused before installation and after final installation must authenticate its
+  immutable captured predecessor and actual finalized receipt. Do not require mutable live state
+  to remain at the predecessor during retirement; preserve the original before-CAS and final-image guards.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

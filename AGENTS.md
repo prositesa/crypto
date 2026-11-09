@@ -774,6 +774,11 @@ slots remained unchanged. Authenticate a prepared argument with its original
 closed capture FIRST; annotations and supplied methods/properties are not origin.
 Definition-only getter0/constructor0 tests do not prove an operational publication.
 
+A lifecycle owner must fence its new nested holders and instance callbacks before
+construction or binding. Drain Source-owned physical jobs, then stop owned Hub/stream
+consumers before closing their borrowed clock/runtime; a failed stop retains those
+providers. An empty Runtime job alone does not prove the Source or Hub retired.
+
 
 Name local ownership-only revocation helpers without reserved monetary movement
 verbs: exposure revocation is not a withdrawal. Preserve the scope scanner and

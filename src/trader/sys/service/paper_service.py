@@ -105,6 +105,7 @@ def _check_function_role(role: object) -> FunctionType:
 
 def _providers() -> tuple[_Provider, _Provider, _Provider]:
     """Three fixed defining completions; no caller registration or class resolver."""
+    _service_holders_current()
     raw_declarations = (
         store_runtime._PAPER_SERVICE_OPEN_ORIGINALS,  # noqa: SLF001
         clock_service._PAPER_SERVICE_PARTS_ORIGINALS,  # noqa: SLF001
@@ -163,7 +164,7 @@ def _raw_storage(owner: object) -> dict[str, object]:
 
 
 def _transport_current(transport: object, clock: SystemClock) -> None:
-    from trader.adapters.base import transport as transport_package  # noqa: PLC0415 -- Root-owned exact native transport-state API; no concrete transport class.
+    from trader.adapters.base.transport import httpx2_transport as transport_package  # noqa: PLC0415 -- Defining transport-owned readonly role; no concrete transport class is imported or named here.
 
     role = transport_package._PAPER_FUNDING_TRANSPORT_STATE_ROLE  # noqa: SLF001
     if type(role) is not tuple or len(role) != len(("operation", "code", "namespace")):
@@ -523,6 +524,7 @@ class NativePaperService:
 
     async def start(self) -> NativePaperRuntime | None:
         """Observe one retained owner; None never means READY or another constructor."""
+        _service_inputs(self)  # Refuse an instance callback before self._current can bind it.
         self._current()
         task = self._startup
         observe_pending = (
@@ -546,6 +548,7 @@ class NativePaperService:
 
     @property
     def runtime(self) -> NativePaperRuntime | None:
+        _service_inputs(self)
         self._current()
         runtime = self._runtime
         if runtime is not None:
@@ -554,6 +557,7 @@ class NativePaperService:
 
     @property
     def clock_bundle(self) -> NativePaperClockBundle | None:
+        _service_inputs(self)
         self._current()
         clock = self._clock
         if clock is not None:
@@ -562,6 +566,7 @@ class NativePaperService:
 
     @property
     def market_runtime(self) -> MarketRuntime | None:
+        _service_inputs(self)
         self._current()
         if self._clock is not None:
             self._clock.require_current_metadata()
@@ -604,6 +609,15 @@ class NativePaperService:
             # The Source owns retained work before Runtime._job exists too.
             # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
             await _source_operation("quiesce_economic")(self._financial)
+        try:
+            # This context owns Hub/streams and borrows the native Clock/Runtime.
+            # Retire those consumers before their borrowed providers.
+            await self._contexts.aclose()
+        except BaseException as failure:
+            errors.append(failure)
+            raise BaseExceptionGroup(
+                "PAPER service market retirement unconfirmed", errors
+            ) from failure
         if self._clock is not None:
             try:
                 await self._clock.quiesce()
@@ -617,10 +631,6 @@ class NativePaperService:
         # A failure never permits premature release of borrowed Store/HTTP. The
         # native Runtime.close itself retains and joins its actual physical job.
         await self._close_runtime(errors)
-        try:
-            await self._contexts.aclose()
-        except BaseException as failure:  # noqa: BLE001 -- Preserve actual native-context cleanup failures; never close the borrowed public graph here.
-            errors.append(failure)
         if len(errors) == 1:
             raise errors[0]
         if errors:
@@ -643,6 +653,7 @@ class NativePaperService:
 def _complete_service_lifetime() -> tuple[
     Callable[[NativePaperService, _Inputs], None],
     Callable[..., _Inputs | None],
+    Callable[[], None],
 ]:
     """This class's constructor identity; it confers no financial permission."""
     kind = NativePaperService
@@ -667,10 +678,38 @@ def _complete_service_lifetime() -> tuple[
         "__new__",
         "__setattr__",
         "__delattr__",
+        "__hash__",
+        "__eq__",
     )
     slots = tuple((name, vars(kind).get(name, absent)) for name in (*tuple(vars(kind)), *fields))
     mro = kind.__mro__
     inputs_kind = _Inputs
+    holders = tuple(
+        (
+            name,
+            holder,
+            holder.__mro__,
+            tuple(vars(holder).items())
+            + tuple(
+                (slot, vars(holder).get(slot, absent))
+                for slot in (
+                    "__getattribute__",
+                    "__getattr__",
+                    "__new__",
+                    "__setattr__",
+                    "__delattr__",
+                    "__hash__",
+                    "__eq__",
+                )
+            ),
+            tuple(
+                (fn, fn.__code__, fn.__globals__)
+                for fn in vars(holder).values()
+                if type(fn) is FunctionType
+            ),
+        )
+        for name, holder in (("_Inputs", _Inputs), ("_Provider", _Provider))
+    )
     descriptor = vars(kind)["__dict__"]
     methods = tuple(
         (method, method.__code__, method.__globals__)
@@ -683,7 +722,19 @@ def _complete_service_lifetime() -> tuple[
     )
     attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
 
+    def holders_current() -> None:
+        current = all(
+            namespace.get(name) is holder
+            and holder.__mro__ == holder_mro
+            and all(vars(holder).get(slot, absent) is value for slot, value in layout)
+            and all(fn.__code__ is code and fn.__globals__ is ns for fn, code, ns in functions)
+            for name, holder, holder_mro, layout, functions in holders
+        )
+        if not current:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HOLDER_REQUIRED")
+
     def original(owner: NativePaperService) -> dict[str, object]:
+        holders_current()
         if (
             namespace.get("NativePaperService") is not kind
             or namespace.get("_Inputs") is not inputs_kind
@@ -693,7 +744,12 @@ def _complete_service_lifetime() -> tuple[
             or any(fn.__code__ is not code or fn.__globals__ is not ns for fn, code, ns in methods)
         ):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_DEFINITION_REQUIRED")
-        return cast("dict[str, object]", descriptor.__get__(owner, kind))
+        raw = cast("dict[str, object]", descriptor.__get__(owner, kind))
+        if any(
+            name in raw and isinstance(value, (FunctionType, property)) for name, value in slots
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_INSTANCE_METHOD_CHANGED")
+        return raw
 
     def register(owner: NativePaperService, inputs: _Inputs) -> None:
         raw = original(owner)
@@ -714,7 +770,7 @@ def _complete_service_lifetime() -> tuple[
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
         return inputs
 
-    return register, owned
+    return register, owned, holders_current
 
 
-_register_service, _service_inputs = _complete_service_lifetime()
+_register_service, _service_inputs, _service_holders_current = _complete_service_lifetime()

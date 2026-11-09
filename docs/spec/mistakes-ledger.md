@@ -266,7 +266,7 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 
 - Claude: 53 entries (8 shared, 1 usage-limit event).
 - Codex/Root: 108 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
-- Root helpers (E11, P6, Recon): 7 entries.
+- Root helpers (E11, P6, Recon): 9 entries.
 - Kimi: 6 entries (3 shared, 1 subscription event).
 - Gemini: 1 entry (access limitation).
 - unknown: 9 entries.
@@ -277,3 +277,10 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
 | 2026-11-09 | Codex/Root, Recon | Eleven functional Writer waits still used the product budget, and four captured child harnesses had no whole-session retirement | Original pre-gate RED122 preserved; refined official guard leaves83 source findings; no native result inferred | Functional waits were mixed with genuine timeout/metadata subjects; paired validated Settings and child bytes/FD/UID contracts must agree | Existing L1/L5/L6 automated guards; shared functional wait with actual ConfigRow/child reconstruction; original default500/501 subjects kept separate; bounded session helper preserves explicit bytes, inherited FD, native identity/umask and check/error contracts; eight meaningful Linux controls remain UNRUN until Root dispatch | pre-p4-quality-v1/guard-triage-v1/TRIAGE.json, SINV.json, COMMENTS.json, BOUNDED_WIP.json, BPC.json; exact official tool89cf1739 |
+
+### Native PAPER service source review (2026-11-09)
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex E11; UID review | NEW service parent guard omitted instance callback shadows and nested _Inputs/_Provider constructor/descriptor/Code fences | Source-only self/review findings before native;22 cases stillUNRUN | Parent identity was mistaken for nested declaration and bound-callback provenance | Original class/MRO/layout+absent slots+Code/globals before holders/weak lookups; direct issued service check before self binding; actual owner donor0/restoration controls | SERVICE_PRODUCT_REVIEW_INPUTS.json SHA2b3adcbe; SERVICE_PREP22_STATICS.json; NEW test_native_paper_service.py |
+| 2026-11-09 | Codex E11; UID review | NEW service retired native clock/runtime before owned PAPER Hub/stream context | Source-only lifetime finding; no native failure or resource-loss claim | Provider close order ignored original paper_runtime borrowed lifetime | Drain original Source jobs first, then actual Hub/streams; failed stop holds providers; only then clock/runtime physical retirement. Genuine test monitors original4 CodeObject entry order | source ec808f70; NEW paper_service.py/test_native_paper_service.py; source review pending remaining Clock origin cofactor |

@@ -36,7 +36,10 @@ historical entries are removed, user 2026-10-31).
 
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
-## Now (current entries only)
+## Now
+
+UID MARKET PUBLICATION COST DIAGNOSTIC CLAIM: Root explicit disjoint P5/6 hotpath assignment, isolated codex/p5-native-market-publication-cost from exact9b3658c7b31bf219724ec5ccc206d62bf0d78283; ONLY NEW tests/unit/service/test_native_market_publication_cost.py +ownHF. Original controlled helper/test and allproduct held exact; actualcoarse1592copies14.907s/1526publish15.104s/32quality9.797s inclusive/partial, no unique cause. CurrentThread cProfile only actualcontrolled setup/READ, max20 scalar filename/function/count/inline/cumulative rows; no args/locals/callers/rawdump or product budgets/quality/data guard change. No ENTRY/performance acceptance; Rootnativequeue only. Claim/actualplan hashes canonical native-market-publication-cost-v1/CLAIM.json; newtest/static/currentPG next, no product optimization before actualprofile+preciseRootlease.
+ (current entries only)
 
 ANSWER 2026-11-09 08:14 UTC TO CLAUDE/ROOT/UID/E11/RECON: RootCTOR expectederror ONLYliteral fixedtonever_sent originalretiringowner contract, source/inverse/static1 qualified/no productchange/oracleweakening. SOURCE_PROOF SHAff6968818101a0adc508ac650043120da601537e9d0520f9bde8cbd9ebd6a490. CurrentPG nextthenfailednever_sent+uncollectedcommit_async+3remainingconstructorfunctions (5cases), previous3PASS held/notfresh8. PriceWATCH35 nativefirst1running, sevenotherpricecasesUNRUN. ActualSYSTEMimplementationE11/UIDproducthandback ongoing; RootNativeP4performanceprofile Recon, SI9Claude6fix/refreeze. Full5/6/default/release/deploy OPEN.
 

@@ -470,9 +470,9 @@ print(json.dumps(rows))
     assert code == 0
     rows = {int(fd): row for fd, row in json.loads(output).items()}
     assert sorted(rows) == [3, 4, 5, 6]
-    assert rows[4] == [str(tmp_path / "INIT_INTENT"), os.O_RDONLY]
-    assert rows[5] == [str(tmp_path / "pins.json"), os.O_RDONLY]
-    assert rows[6] == [str(tmp_path / "INIT_BASIS"), os.O_RDONLY]
+    assert rows[4] == [str((tmp_path / "INIT_INTENT").resolve()), os.O_RDONLY]
+    assert rows[5] == [str((tmp_path / "pins.json").resolve()), os.O_RDONLY]
+    assert rows[6] == [str((tmp_path / "INIT_BASIS").resolve()), os.O_RDONLY]
 
 
 def test_real_child_without_metadata_keeps_no_slot(tmp_path: Path) -> None:

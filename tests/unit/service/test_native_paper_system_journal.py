@@ -8,20 +8,30 @@ controls follow the actual supplier union; no readiness is inferred here.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import replace
+import os
+import sys
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, replace
 from hashlib import sha256
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from pydantic import TypeAdapter
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
+from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.execution.engine import request_id
+from trader.execution.engine import ExecEngine, request_id
+from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.native_paper import encode_paper_root
 from trader.store.audit_db import AuditIntegrityError, AuditLog
-from trader.store.repos.base import RepositoryConflictError
-from trader.store.repos.paper import PaperRepository
+from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader.store.repos.paper import PaperRepository, _native_system_return_owner
 from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     PaperRiskPublication,
@@ -29,25 +39,35 @@ from trader.store.repos.paper_risk import (
     _next_machine,
     _PaperMachineState,
 )
+from trader.sys.power.boot import read_boot_id
+from trader.sys.service.paper_contract_prices import NativePaperContractPrices
+from trader.sys.service.paper_order_records import NativePaperOrderRecords
+from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.binance_write import build_write_request
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import MarginType
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import LocalAction, LocalEvidence
 from trader_domain.exec_plan import _native_paper_setting_envelope
 from trader_domain.guard_wire import GateEffect, encode
 from trader_domain.paper_financial import decode_financial, encode_financial
+from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_replay import DecisionContextV3
-from trader_domain.venue_models import SettingRequest
+from trader_domain.venue_models import SettingRequest, VenueConfig, VenueResult
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import NativePaperWork
     from trader_domain.paper_financial import PaperFinancialCut
 
 financial_case = prepared_cases.financial_case
-__all__ = ["financial_case"]
+initial_inputs = read_cases.initial_inputs
+__all__ = ["financial_case", "initial_inputs"]
 
 
 def _model_setting() -> tuple[
@@ -314,5 +334,311 @@ def test_real_native_store_refuses_unissued_system_before_donor_fields(
             assert calls == 0
             assert repository.machine_snapshot().dispatches == ()
             assert not paper._native_commits
+
+    asyncio.run(scenario())
+
+
+_STORE_H5_FIRST_IMPORT = r"""
+import importlib
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+root = Path(sys.argv[1])
+sys.path[:0] = [str(root / "src"), str(root)]
+producer = importlib.import_module("trader_domain.risk_evaluate")
+original_getter = producer._native_paper_setting_check
+original_role = producer._NATIVE_PAPER_SETTING_CHECK_ROLE
+calls = 0
+
+def donor(*args, **kwargs):
+    global calls
+    calls += 1
+    return ()
+
+def forged_getter():
+    return donor
+
+_native_paper_setting_check = forged_getter
+producer._native_paper_setting_check = forged_getter
+producer._NATIVE_PAPER_SETTING_CHECK_ROLE = (
+    forged_getter, forged_getter.__code__, forged_getter.__globals__,
+    forged_getter.__closure__, (),
+)
+store = importlib.import_module("trader.store.repos.paper_risk")
+try:
+    try:
+        store._native_setting_h5(None, None, SimpleNamespace(key=object(), leverage=1))
+    except ValueError as error:
+        assert str(error) == "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED", str(error)
+    else:
+        raise AssertionError("counterfeit first-import H5 was invoked")
+    assert calls == 0
+finally:
+    producer._native_paper_setting_check = original_getter
+    producer._NATIVE_PAPER_SETTING_CHECK_ROLE = original_role
+
+# Genuine original MODEL P4 and wire DATA exercise restored replay, not native approval/FULL.
+case = importlib.import_module("tests.unit.service.test_native_paper_system_journal")
+current, cut, record, origin = case._model_setting()
+value = store._native_system_journal_value(
+    current, cut, record, None, origin_json=case._phase(origin, "TX1", record)
+)
+assert value.risk_codec == "UNCHANGED"
+assert value.order_json is None
+assert calls == 0
+print("PAPER_SYSTEM_STORE_COMPLETION_RESTORED_OK")
+"""
+
+
+def test_store_replay_requires_defining_completion_before_first_import_donor() -> None:
+    root = Path(__file__).resolve().parents[3]
+    completed = run_bounded(
+        [sys.executable, "-I", "-W", "error", "-c", _STORE_H5_FIRST_IMPORT, str(root)],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert completed.returncode == 0, (completed.stdout, completed.stderr)
+    assert "PAPER_SYSTEM_STORE_COMPLETION_RESTORED_OK" in completed.stdout
+
+
+@pytest.mark.parametrize("mutation", ["code", "lookup"])
+def test_real_native_store_return_code_guard_refuses_before_donor(
+    financial_case: prepared_cases._FinancialCase,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    def donor(self: PaperRepository, *_args: object, **_kwargs: object) -> None:
+        namespace = object.__getattribute__(self, "__dict__")
+        namespace["_test_system_return_donor"] += 1
+        raise AssertionError("changed return callback executed")
+
+    def donor_lookup(self: PaperRepository, _name: str) -> object:
+        namespace = object.__getattribute__(self, "__dict__")
+        namespace["_test_system_return_donor"] += 1
+        raise AssertionError("changed owner lookup executed")
+
+    async def scenario() -> None:
+        async with prepared_cases._native_case(financial_case) as (
+            runtime,
+            repository,
+            _risk,
+            _intent,
+        ):
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            original = vars(PaperRepository)["_verify_native_system_return"]
+            assert _native_system_return_owner(paper) is paper
+            namespace = object.__getattribute__(paper, "__dict__")
+            with monkeypatch.context() as patch:
+                patch.setitem(namespace, "_test_system_return_donor", 0)
+                if mutation == "code":
+                    patch.setattr(original, "__code__", donor.__code__)
+                else:
+                    patch.setattr(PaperRepository, "__getattribute__", donor_lookup)
+                with pytest.raises(
+                    RepositoryError, match="PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED"
+                ):
+                    _native_system_return_owner(paper)
+                assert namespace["_test_system_return_donor"] == 0
+            assert _native_system_return_owner(paper) is paper
+            assert repository.machine_snapshot().dispatches == ()
+            assert not paper._native_commits
+
+    asyncio.run(scenario())
+
+
+@dataclass
+class _ActualSettingChain:
+    original: actor_cases._ControlledManualChain
+    records: NativePaperOrderRecords
+    engine: ExecEngine
+    coordinator: NativePaperSettings
+
+
+@asynccontextmanager
+async def _actual_setting_chain(
+    active: read_cases._Active,
+    initial: InitialInputs,
+) -> AsyncIterator[_ActualSettingChain]:
+    async with actor_cases._controlled_manual_chain(active, initial) as original:
+        case = active.case
+        records = NativePaperOrderRecords(case.runtime, original.admission)
+        unavailable = actor_cases._NoVenueAcknowledgement()
+        planning = original.plans._owned()
+        engine = ExecEngine(
+            clock=case.paper.owner.clock,
+            journal=records,
+            writes=planning.venue,
+            rows=WRITE_TABLE,
+            admission=original.admission,
+            plans=original.plans,
+            uncertainty=actor_cases._ActualUncertainty(case.clock),
+            orders=records,
+            oms=unavailable,
+            outcomes=unavailable,
+            occupancy=actor_cases._ActualPaperOccupancy(records),
+            intake=original.intake,
+            timing=actor_cases._registered_timing(active),
+            boot_id=read_boot_id(),
+            settlement=records,
+            system=records.system_ledger(),
+        )
+        engine.bind_order_machine(records)
+        records.bind_engine(engine)
+        prices = NativePaperContractPrices(planning.market, clock_bundle=case.clock)
+        try:
+            coordinator = NativePaperSettings(
+                runtime=case.runtime, records=records, plans=original.plans
+            )
+            try:
+                case.financial.bind_entry(records, original.plans, prices)
+                yield _ActualSettingChain(original, records, engine, coordinator)
+            finally:
+                try:
+                    await case.financial.quiesce_economic()
+                finally:
+                    coordinator.close()
+        finally:
+            prices.close()
+
+
+def _assert_actual_setting_history(
+    events: tuple[tuple[str, PaperRiskEvent], ...],
+    key: DispatchKey,
+    leverage: int,
+) -> None:
+    system: list[tuple[str, PaperRiskEvent, dict[str, object]]] = []
+    for identity, value in events:
+        if value.operation != "JOURNAL" or value.plan_origin_json is None:
+            continue
+        origin = loads_strict(value.plan_origin_json.encode("ascii"))
+        assert isinstance(origin, dict)
+        if origin.get("format") == "trader.native-setting-origin.v1":
+            system.append((identity, value, origin))
+    assert [origin["phase"] for _identity, _value, origin in system] == [
+        "TX1",
+        "TX2",
+        "SETTING_OUTCOME",
+    ]
+    for _identity, value, origin in system:
+        assert value.dispatch_json is not None
+        record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+        assert record.key == key
+        assert record.kind is None
+        assert record.client_id is None
+        assert record.quantity is None
+        assert record.side is None
+        assert record.origin.value == "MANUAL"
+        assert value.risk_codec == "UNCHANGED"
+        assert value.risk_json is None
+        assert value.risk_audit_sequences == ()
+        assert value.order_json is None
+        assert value.order_previous_sha256 is None
+        assert value.effects == {}
+        assert origin["record_json"] == value.dispatch_json
+    tx1, tx2, terminal = system
+    assert tx1[1].dispatch_previous_sha256 is None
+    assert tx2[1].parent_publication_id == tx1[0]
+    assert tx1[1].dispatch_json is not None
+    assert (
+        tx2[1].dispatch_previous_sha256 == sha256(tx1[1].dispatch_json.encode("ascii")).hexdigest()
+    )
+    text = terminal[2]["outcome_json"]
+    assert type(text) is str
+    outcome = loads_strict(text.encode("ascii"))
+    assert isinstance(outcome, dict)
+    economic_id = outcome["setting_publication_id"]
+    economic = next(value for identity, value in events if identity == economic_id)
+    assert economic.operation == "ECONOMIC"
+    assert economic.parent_publication_id == tx2[0]
+    assert terminal[1].parent_publication_id == economic_id
+    assert terminal[1].economic_event_id == outcome["economic_event_id"]
+    assert terminal[1].economic_audit_sequence == outcome["economic_audit_sequence"]
+    assert terminal[1].economic_cut_sha256 == outcome["economic_cut_sha256"]
+    for field in ("result_json", "readback_json"):
+        encoded = outcome[field]
+        assert type(encoded) is str
+        actual = TypeAdapter(VenueResult[VenueConfig]).validate_json(encoded, strict=True)
+        assert actual.outcome.data_trustworthy
+        assert actual.snapshot is not None
+        assert actual.snapshot.leverage == leverage
+        assert actual.snapshot.margin_type is MarginType.ISOLATED
+    _assert_setting_audit(outcome["audit_json"], leverage)
+
+
+def _assert_setting_audit(audit_text: object, leverage: int) -> None:
+    assert type(audit_text) is str
+    audit = loads_strict(audit_text.encode("ascii"))
+    assert isinstance(audit, dict)
+    assert audit["operation"] == "LEVERAGE"
+    assert audit["status"] == "RECORDED"
+    assert audit["leverage"] == leverage
+    assert audit["margin_type"] is None
+
+
+def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            case = active.case
+            assert original.intent.origin is IntentOrigin.MANUAL
+            clock = case.paper.owner.clock
+            deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+            approval = intake.answer.approval
+            assert approval is not None, (
+                "BEFORE_SYSTEM_APPROVAL",
+                intake.answer.verdict.decision,
+                tuple(reason.value for reason in intake.answer.verdict.reason_codes),
+            )
+            approval.verify()
+            assert original.intake.latest(original.intent) is intake
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            assert actual.records.record(key) is None
+            before = case.owner._capture_root()
+            outcome = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            assert outcome.verdict is SettingsVerdict.READY
+            assert outcome.writes == (WriteOperation.LEVERAGE,)
+            assert outcome.leverage is not None
+            assert outcome.leverage <= approval.target_leverage
+            assert actual.records.dispatch_state(key) == "OUTCOME"
+            assert actual.records.order(key) is None
+            record = actual.records.record(key)
+            assert record is not None
+            assert record.kind is None
+            after = case.owner._capture_root()
+            assert after.head == before.head
+            assert after.records == before.records
+            assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision
+            assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
+            events = await actor_cases._actual_paper_risk_events(active)
+            _assert_actual_setting_history(events, key, outcome.leverage)
+            saved = await asyncio.to_thread(case.paper.latest, record.scope)
+            assert saved is not None
+            assert saved.transition.operation == "LEVERAGE"
+            assert saved.transition.reply_kind == "CONFIG"
+            config = VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
+            assert config.key == record.instrument
+            assert config.leverage == outcome.leverage
+            assert config.margin_type is MarginType.ISOLATED
+            assert not case.owner._works
+            assert not case.paper._native_commits
+            repeated = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            assert repeated.verdict is SettingsVerdict.READY
+            assert repeated.writes == ()
+            assert await actor_cases._actual_paper_risk_events(active) == events
+            assert actual.records.dispatch_state(key) == "OUTCOME"
 
     asyncio.run(scenario())

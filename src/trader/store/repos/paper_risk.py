@@ -55,8 +55,8 @@ from trader_domain.paper_config import (
 from trader_domain.paper_financial import PaperFinancialCut, PaperFinancialPolicy, encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.risk_evaluate import (
-    _NATIVE_PAPER_SETTING_CHECK_ROLE,
-    _native_paper_setting_check,
+    _NATIVE_PAPER_SETTING_CHECK_COMPLETION,
+    _require_native_paper_setting_check,
 )
 from trader_domain.risk_inputs import (
     InstrumentRiskSpec,
@@ -80,7 +80,6 @@ from trader_domain.venues import InstrumentKey
 
 _EVIDENCE: TypeAdapter[Evidence] = TypeAdapter(Evidence)
 _ORDER: TypeAdapter[OrderRecord] = TypeAdapter(OrderRecord)
-_SETTING_ROLE_SIZE = 5
 
 PAPER_RISK_EVENT_KIND = "PAPER_RISK_PUBLICATION_V2"
 PAPER_CONFIGURATION_EVENT_KIND = "PAPER_CONFIGURATION_ACTIVATION_V1"
@@ -431,26 +430,11 @@ def _native_setting_outcome(
 
 
 def _native_setting_h5(inputs: RiskInputs, limits: RiskLimitSet, request: SettingRequest) -> None:
-    role = _NATIVE_PAPER_SETTING_CHECK_ROLE
-    original = _native_paper_setting_check
-    if (
-        type(original) is not FunctionType
-        or type(role) is not tuple
-        or len(role) != _SETTING_ROLE_SIZE
-        or type(role[4]) is not tuple
-        or role[0] is not original
-        or original.__code__ is not role[1]
-        or original.__globals__ is not role[2]
-        or original.__globals__.get("_native_paper_setting_check") is not original
-        or original.__closure__ is not role[3]
-        or len(original.__closure__ or ()) != len(role[4])
-        or any(
-            cell.cell_contents is not item
-            for cell, item in zip(original.__closure__ or (), role[4], strict=True)
-        )
-    ):
+    # The defining completion is authenticated BEFORE a getter/tuple can supply executable code.
+    original = _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)
+    if type(original) is not FunctionType:
         raise ValueError("PAPER_NATIVE_SETTING_ORIGINAL_H5_REQUIRED")
-    if original()(
+    if original(
         inputs, limits, key=request.key, leverage=request.leverage, margin_type=MarginType.ISOLATED
     ):
         raise ValueError("PAPER_NATIVE_SETTING_ORIGINAL_H5_REFUSED")
@@ -661,7 +645,7 @@ def _setting_dispatch_outcome(
     states: dict[DispatchKey, str],
     record: DispatchRecord,
 ) -> bool:
-    if value.plan_origin_json is None:
+    if value.operation != "JOURNAL" or value.plan_origin_json is None:
         return False
     origin = loads_strict(_canonical_text(value.plan_origin_json))
     if (
@@ -1098,7 +1082,7 @@ class PaperRiskRepository:
         cut: PaperFinancialCut,
         saved: PaperSaved | None,
     ) -> None:
-        if value.plan_origin_json is None:
+        if value.operation != "JOURNAL" or value.plan_origin_json is None:
             return
         origin = loads_strict(_canonical_text(value.plan_origin_json))
         if (
@@ -1237,6 +1221,51 @@ class PaperRiskRepository:
             self._risk_graph = None
             graph.commit(prepared, raw)
             self._risk_graph = graph
+
+    def system_origin_pending(
+        self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication
+    ) -> tuple[DispatchRecord, str]:
+        """Verified CREATED setting origin DATA for original recovery, never send authority."""
+        self._home(writer)
+        self.check_complete(writer)
+        if writer.transaction_active or self._publication is not current:
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CURRENT_PUBLICATION_REQUIRED")
+        body = dict(current.machine.dispatches).get(key)
+        if (
+            body is None
+            or dict(current.machine.dispatch_states).get(key) != "CREATED"
+            or key in dict(current.machine.orders)
+        ):
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CREATED_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+        head = self._event(writer, current.event_id)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? "
+            "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND, head.sequence, body),
+        )
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        origin = value.plan_origin_json
+        if origin is None:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        parsed = loads_strict(origin.encode("ascii"))
+        if (
+            value.operation != "JOURNAL"
+            or value.dispatch_json != body
+            or value.order_json is not None
+            or value.order_evidence_json is not None
+            or type(parsed) is not dict
+            or parsed.get("format") != "trader.native-setting-origin.v1"
+            or parsed.get("phase") != "TX1"
+        ):
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        _native_setting_origin(value, parsed)
+        if record.key != key:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_KEY_CHANGED")
+        return record, origin
 
     def current_digest(self, writer: WriterConnection) -> str:
         """Bounded original verified graph identity, without a ROOT serialization."""

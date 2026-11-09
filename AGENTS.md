@@ -519,6 +519,8 @@ they stay where Claude Code keeps them and on claude.ai.
   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
   Verify the actual monitoring API first: Python3.14 PY_UNWIND is not local. Preserve local-only scope and report unmatched starts UNKNOWN. Inclusive nested durations overlap; cold-setup totals cannot prove activation cost. Classify a same-thread publication bucket only after the exact original interval returns without recursion/ambiguity; an open interval remains UNKNOWN.
+  Monitoring diagnostics must preflight the exact supported event mask on the same Python version before native dispatch. sys.monitoring PY_UNWIND is global-only; never pass it to set_local_events. Prefer only the required local START/RETURN events, prove callback cleanup with a standalone no-product sample, and preserve any failed probe separately from the original product failure.
+  Before asserting a native negative error, trace the actual ownership boundary used by that operation. Execution and retirement may intentionally have distinct exact refusal codes; update only the mismatched test literal and retain every before-getter/no-effect oracle instead of broadening the exception or regex.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
@@ -811,6 +813,9 @@ committing its typed result/readback/audit OUTCOME; target equality is not proof
 Context-manager wrappers used in closed defining namespaces must retain the
 actual defining globals/Code, including cleanup of a failed aenter.
 
+- Historical coverage of one frame does not establish all critical decision frames or a synchronized book. Diagnose original per-frame coverage and actual subscribed/emitted stream names before changing declared peer DATA. Cleanup owns only its newly accepted peer connections: abort and await their original close on the server loop, preserving unrelated original peers and socket-warning evidence.
+
+- A controlled stream subscription ACK is not an emitted data feed. Pair declared diff sequence with the same synthetic snapshot ID and exact book top; use truthful current peer E/T for the new synthetic response, never refresh an old native receipt. Keep stream candle/history formulas coherent, and identify actual warning ports before assigning a socket leak to a resource owner.
 The same defining-origin rule also covers newly added DATA-read and parent
 helpers: authenticate the actual issued completion before executing a mutable
 getter/role pair, and reauthenticate after its await. Source-only HOST metadata

@@ -876,3 +876,8 @@ including the original venue tags. Fix missing synthetic external wire DATA and
 its existing REST consistency; never shrink the declared universe or waive a
 measured breadth refusal. Keep captured reference values distinct from newly
 emitted business events, native receipts, and financial permission.
+
+Several synthetic peer connections have independent transport counters. Use one
+external test-market sequence shared with its REST proofs for newly emitted
+rows; do not conflate a connection counter with the market version. Advance it
+only when the original emitter actually produced the relevant business frame.

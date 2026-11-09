@@ -756,10 +756,11 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
         return json.dumps({"stream": name, "data": data})
 
     def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+        before = counters.get("!bookTicker", 0)
         wires = original_frames(names, now_ms, counters)
-        counter = counters.get("!bookTicker", 0)
-        wire_counter[0] = max(wire_counter[0], counter)
-        return _expanded_universe_frames(wires, now_ms, counter, universe)
+        emitted = counters.get("!bookTicker", 0) - before
+        wire_counter[0] += emitted
+        return _expanded_universe_frames(wires, now_ms, wire_counter[0], universe)
 
     # Schema/data preflight only: these bytes are never installed in a Store or
     # offered as a native reception. Actual delivery below remains real I/O.

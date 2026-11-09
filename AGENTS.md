@@ -661,6 +661,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Native DATA invalidation: an original setter may detach a callback and close its authenticated Root boundary. Withhold the old publication for that genuine state; keep direct field tampering without the closed boundary a strict refusal. Exercise direct mutation/refusal/restoration alongside the original setter detach/reattach and fresh-publication controls.
 
+- For a negative control on a live stream, retain its actual baseline immediately before the synchronous mutation and compare that SAME value after exact restoration. A prior sleep may admit a newer real publication. Do not recapture the expected value after the effect or replace equality with a weaker predicate.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

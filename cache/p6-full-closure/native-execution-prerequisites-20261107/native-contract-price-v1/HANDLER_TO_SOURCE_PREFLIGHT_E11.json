@@ -1,0 +1,34 @@
+{
+  "assistant": "/root/e11_takeover",
+  "machine": "win-naji",
+  "time_utc": "2026-11-09T04:26:05.425020+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price",
+  "branch": "codex/p5-native-contract-price",
+  "base": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "lease": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\ROOT_SOURCE_LEASE.json",
+  "lease_sha256": "22daa538462cd5ac2f3f9b7a61fc876ab1944b99c117c78541d705120f3c9d3e",
+  "phase5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "phase4_plan_sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+  "scope": "Actual raw1m update.close PRICE scalar only, including forming. No closed decision/StageA/ATR/indicator/bar-history change, tape, new feed/API, age/default/policy or economic authority.",
+  "source_before": {
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/admin/ctl/market_source.py": "5b45732b5648c00a1d1236922b39d58e086ea077d027a6b6bf1d8fd93caaa9d0",
+    "src/trader/risk/market_source.py": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8"
+  },
+  "original_causal_path": [
+    "parse_stream._kline_event validates x bool, interval/symbol and KlineBar; original E event_ms and c close retained.",
+    "StreamFrame original receipt -> Receipt.from_frame, no handling-time stamp.",
+    "MarketStateStore.apply_kline checks listing and invokes actual bound handler. APPLIED alone also occurs without handler, so it cannot mint scalar custody.",
+    "CandleStore.on_kline checks tracked symbol/interval and original Candle.from_bar. Forming accepted slot is separate; closed acceptance is PutKind.ADDED/REPLACED under original _take_closed.",
+    "Existing _SourceOperations captures actual registered owner, invocation, predecessor Root, stage/claim/consume/CAS, abort and end. Scalar must join this path, not a naked DATA object."
+  ],
+  "planned_join": [
+    "Internal ephemeral exact raw(event,receipt,candidate) held only inside original on_kline; no public evidence argument. New scalar hook only after original accepted forming/closed boundary.",
+    "Separate SERIES key(symbol,CONTRACT_PRICE) and ONE concrete scalar update branch: cannot reopen original closed1m/history/recheck fence or claim a bar complete.",
+    "Optional OwnedSeries.contract_price contains only immutable scalar+original event/reception/1m lineage. New branch reuses every already authenticated immutable closed-history field; no per-price deep clone/serialize.",
+    "History/repair/reset/rebind/untrack invalidate retained live scalar without manufacturing live receipt. Duplicate/regressed/replayed events never renew timestamp.",
+    "Defining-module original roles/MRO/C descriptors/Code/globals before new producer/reader lookup; actual Source/Hub/nativePaperClock/repository/lifetime equality, original root CAS. New consumer is borrowed DATA only."
+  ],
+  "checks_and_limits": "No imports/native/Docker. Current source statics/inverses/current pregate and Root integrated source review/native still OPEN. Known normal sync holder is live; status6471 pending, no override/mirror success inferred. Healtha117 unchanged/frozen; accepted38 result remains Root-coordinated."
+}

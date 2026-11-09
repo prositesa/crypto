@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-journal-controlled",
+ "label": "ROOT-MANUAL-DIAG1-488-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-MANUAL-DIAG1-488-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+ ],
+ "before": {
+  "utc": "2026-11-09T04:14:35Z",
+  "head": "2dab74d3b2856c01d2b0009edb3a4c7f29ff947d",
+  "tree": "9d7f10a6676c3390cab2d9108e1d7fc3aa05dfea",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "5e27b29296f424659328286ddf69b97df7f1d9ff93ac0f6593e0db4668e74f58"
+ },
+ "after": {
+  "utc": "2026-11-09T04:17:08Z",
+  "head": "2dab74d3b2856c01d2b0009edb3a4c7f29ff947d",
+  "tree": "9d7f10a6676c3390cab2d9108e1d7fc3aa05dfea",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "5e27b29296f424659328286ddf69b97df7f1d9ff93ac0f6593e0db4668e74f58"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED ROOT-MANUAL-DIAG1-488-ARM: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/ROOT-MANUAL-DIAG1-488-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

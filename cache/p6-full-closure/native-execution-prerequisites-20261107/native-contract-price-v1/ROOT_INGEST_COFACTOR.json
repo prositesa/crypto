@@ -1,0 +1,16 @@
+{
+  "grade": "BOUNDED_ADDITIVE_SOURCE_LEASE",
+  "utc": "2026-11-09T04:35:25.482164+00:00",
+  "parent_lease": "22daa538462cd5ac2f3f9b7a61fc876ab1944b99c117c78541d705120f3c9d3e",
+  "owner": "E11/e11_takeover",
+  "exact_file_nodes": {
+    "src/trader/marketdata/ingest.py": [
+      "FrameIngest.__init__",
+      "FrameIngest.handle original KlineEvent branch only",
+      "EOF finite defining-reference constants only"
+    ]
+  },
+  "reason": "Read actual ingest: original Receipt.from_frame drops original StreamFrame and IngestSource when passing to apply_kline; APPLIED or matching DTO is not source custody.",
+  "allowed": "Private ephemeral tuple of SAME original decoded event, Receipt, StreamFrame and actual IngestSource only around original apply_kline inside try/finally, reset on every exit; no public setter/API or dispatch/decoder/order/error semantics change. Source bridge must check actual current serving connection source identity and generation, actual frame/receipt lineage and original defining functions before publication.",
+  "limits": "Nested/reentrant context must refuse or preserve outer scope without caller fabrication. No retained source grant, generic family/map/registration, new feed/age waiver/restamp/history repair. Add actual negative controls; original handler behavior outside this branch byte/AST inverse. Non-author integrated review, currentPG and native required; no author router."
+}

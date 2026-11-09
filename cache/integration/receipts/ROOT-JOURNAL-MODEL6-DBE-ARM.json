@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-primary-journal",
+ "label": "ROOT-JOURNAL-MODEL6-DBE-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-JOURNAL-MODEL6-DBE-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_tx2_reuses_original_e2_without_a_financial_step",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_o2_replays_original_terminal_without_a_risk_record",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_changed_audited_record_body",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_foreign_financial_predecessor",
+  "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_replay_cannot_pair_tx2_with_an_o2_financial_release"
+ ],
+ "before": {
+  "utc": "2026-11-09T04:41:26Z",
+  "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "tree": "b6dc94fcfdbaa87c4b7866d46da1e12b49e1b370",
+  "status_porcelain": [],
+  "tracked_files": 2541,
+  "tracked_index_sha256": "d11deb723a99e787f674b5ff6e1a9855abd95d6b3e10ea7d39f2da642659e731"
+ },
+ "after": {
+  "utc": "2026-11-09T04:51:39Z",
+  "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "tree": "b6dc94fcfdbaa87c4b7866d46da1e12b49e1b370",
+  "status_porcelain": [],
+  "tracked_files": 2541,
+  "tracked_index_sha256": "d11deb723a99e787f674b5ff6e1a9855abd95d6b3e10ea7d39f2da642659e731"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 2",
+  "RED ROOT-JOURNAL-MODEL6-DBE-ARM: router pytest-A: 1 strict finding(s); pytest-A {'passed': 1}; .cache/linux-gate/ROOT-JOURNAL-MODEL6-DBE-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled",
+ "label": "ROOT-CONTROLLED9-E2A-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-CONTROLLED9-E2A-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_stage_a_account.py::test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_guards",
+  "tests/unit/service/test_native_stage_a_account.py::test_native_account_observation_refuses_copied_source_at_actual_read_return",
+  "tests/unit/service/test_native_stage_a_account.py::test_actual_native_account_reader_refuses_replaced_operations_before_binding",
+  "tests/unit/service/test_native_paper_machine_custody.py::test_actual_installed_machine_refuses_changed_producer_code_before_effect[__init__]",
+  "tests/unit/service/test_native_paper_machine_custody.py::test_actual_installed_machine_refuses_changed_producer_code_before_effect[_account_physical]",
+  "tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_native_financial_root_cannot_supply_legacy_virtual_stage_a_keys"
+ ],
+ "before": {
+  "utc": "2026-11-09T04:32:45Z",
+  "head": "543e4477ffe0acf7ccc892be8d70ca362150380c",
+  "tree": "399fa6069fdc598f062e4de030df5c47c0d976e7",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "c610fa5a6aad39a027acdde103dbadff3517cb1feb5cbbaa803cdad4c7cb0191"
+ },
+ "after": {
+  "utc": "2026-11-09T04:34:42Z",
+  "head": "543e4477ffe0acf7ccc892be8d70ca362150380c",
+  "tree": "399fa6069fdc598f062e4de030df5c47c0d976e7",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "c610fa5a6aad39a027acdde103dbadff3517cb1feb5cbbaa803cdad4c7cb0191"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED ROOT-CONTROLLED9-E2A-ARM: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/ROOT-CONTROLLED9-E2A-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

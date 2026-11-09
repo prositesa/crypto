@@ -37,6 +37,7 @@ from trader.execution import dispatch as original_dispatch
 from trader.execution.dispatch import send_window
 from trader.execution.engine import ExecEngine, ExecStatus, ExecTiming
 from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.marketdata.publisher import VerdictPublisher
 from trader.risk import native_paper as native_module
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
@@ -48,6 +49,7 @@ from trader.risk.inputs import (
     SyntheticBrackets,
     VenueSources,
 )
+from trader.risk.market_source import OwnedMarketController
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader.store.audit_db import AuditLog
@@ -66,6 +68,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.market_source import _copy_market_value
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
@@ -577,8 +580,31 @@ class _OriginalHttpObservation:
     faults: list[tuple[int, str, str, str, int]] = field(default_factory=list)
     tasks: dict[int, int] = field(default_factory=dict)
     overflow: bool = False
+    costs: dict[str, tuple[int, int, int]] = field(default_factory=dict)
+    cost_open: dict[CodeType, int] = field(default_factory=dict)
+    cost_overlap: bool = False
+
+    def record_cost(self, edge: str, code: CodeType) -> None:
+        now = perf_counter_ns()
+        if edge == "START":
+            if code in self.cost_open:
+                self.cost_overlap = True
+            else:
+                self.cost_open[code] = now
+            return
+        started = self.cost_open.pop(code, None)
+        if started is None:
+            self.cost_overlap = True
+            return
+        elapsed = now - started
+        name = self.codes[code]
+        count, total, maximum = self.costs.get(name, (0, 0, 0))
+        self.costs[name] = count + 1, total + elapsed, max(maximum, elapsed)
 
     def record(self, edge: str, code: CodeType, value: object = None) -> None:
+        if self.codes[code].startswith("COST_"):
+            self.record_cost(edge, code)
+            return
         task = asyncio.current_task()
         identity = 0 if task is None else id(task)
         ordinal = self.tasks.get(identity)
@@ -619,6 +645,9 @@ class _OriginalHttpObservation:
             "overflow": self.overflow,
             "in_flight_at_entry": self.in_flight_at_entry,
             "max_concurrent": self.max_concurrent,
+            "cost_count_total_max_ns": self.costs,
+            "cost_open": tuple(self.codes[code] for code in self.cost_open),
+            "cost_overlap": self.cost_overlap,
         }
 
 
@@ -631,6 +660,9 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
         Httpx2Transport._send_on.__code__: "SEND_ON",
         Httpx2Transport._collect.__code__: "COLLECT",
         Httpx2Transport._to_fault.__code__: "FAULT",
+        VerdictPublisher.run_pass.__code__: "COST_QUALITY_PASS",
+        OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
+        _copy_market_value.__code__: "COST_TYPED_COPY",
     }
     observation = _OriginalHttpObservation(
         codes, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests

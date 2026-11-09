@@ -665,21 +665,21 @@ def _book_wait_report(runtime: MarketRuntime, *, expected_origin: str) -> dict[s
 
 
 @contextmanager
-def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[None]:  # noqa: C901, PLR0915 -- Fixed synchronous Code windows and unconditional profiler/tool retirement stay together.
-    """First16 synchronous original completions; metadata only, overhead unqualified."""
-    original = vars(BinanceMarketSource)["_source_complete"]
+def _profile_loop_callbacks(capsys: pytest.CaptureFixture[str]) -> Iterator[None]:  # noqa: C901, PLR0915 -- Fixed synchronous Code windows and unconditional profiler/tool retirement stay together.
+    """First256 synchronous original loop callbacks; partial coverage is explicit."""
+    original = vars(asyncio.events.Handle)["_run"]
     if type(original) is not FunctionType or sys.getprofile() is not None:
-        raise RuntimeError("SOURCE_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
+        raise RuntimeError("LOOP_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
     code = original.__code__
     owner_thread = threading.get_ident()
     profiler = cProfile.Profile()
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before[i] is None)
-    count, depth, foreign = 0, 0, 0
+    count, depth, foreign, eligible = 0, 0, 0, 0
 
     def entered(actual: CodeType, _offset: int) -> None:
-        nonlocal count, depth, foreign
+        nonlocal count, depth, foreign, eligible
         if actual is not code:
             return
         if threading.get_ident() != owner_thread:
@@ -687,10 +687,12 @@ def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[N
             return
         if depth:
             depth += 1
-        elif count < 16:
-            count += 1
-            depth = 1
-            profiler.enable(subcalls=False, builtins=False)
+        else:
+            eligible += 1
+            if count < 256:
+                count += 1
+                depth = 1
+                profiler.enable(subcalls=False, builtins=False)
 
     def finished(actual: CodeType) -> None:
         nonlocal depth
@@ -707,7 +709,7 @@ def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[N
         if actual is code:
             finished(actual)
 
-    monitor.use_tool_id(tool, "native-sync-source-completion-profile")
+    monitor.use_tool_id(tool, "native-sync-loop-callback-profile")
     try:
         monitor.register_callback(tool, monitor.events.PY_START, entered)
         monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
@@ -747,18 +749,22 @@ def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[N
             )
         with capsys.disabled():
             print(  # noqa: T201 -- At most20 Code/timing rows, never arguments, bodies, locals or callers.
-                "NATIVE_SOURCE_COMPLETION_PROFILE "
+                "NATIVE_LOOP_CALLBACK_PROFILE "
                 + json.dumps(
                     {
                         "grade": "UNKNOWN" if unknown else "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
                         "windows": count,
-                        "window_limit": 16,
+                        "window_limit": 256,
+                        "eligible_callbacks": eligible,
+                        "cap_reached": count == 256,
+                        "right_censored": bool(depth),
                         "foreign_ignored": foreign,
                         "tools_restored": restored,
                         "rows": rows,
                         "limits": (
-                            "synchronous original Code only; inclusive times overlap; "
-                            "no performance acceptance"
+                            "synchronous original callback Code only; inclusive times overlap; "
+                            "partial callback coverage and overhead cannot establish the whole "
+                            "wait or TCP cause; no performance acceptance"
                         ),
                     },
                     sort_keys=True,
@@ -816,7 +822,7 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert not watched.not_trading
                     assert not watched.over_limit
                     book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
-                    with _profile_source_completion(capsys):
+                    with _profile_loop_callbacks(capsys):
                         while runtime.hub.view.book(BTC.symbol, None) is None:
                             if runtime.clock.monotonic_ns() >= book_deadline:
                                 report = _book_wait_report(

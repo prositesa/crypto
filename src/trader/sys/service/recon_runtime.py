@@ -3179,7 +3179,6 @@ class NativeLocalStateSource:
                 or not any(actual is item.fill for actual in item.reception.fills)
                 or item.reception.boot_id != self._boot_id
                 or item.row.trade_ref != context.cover.trade.trade_id
-                or (item.fill.order_id, item.fill.trade_id) in context.cover.trade.fill_ids
             ):
                 raise NativeReconHeldError("RECON_HISTORY_CLOSE_CAPTURE_CHANGED")
 

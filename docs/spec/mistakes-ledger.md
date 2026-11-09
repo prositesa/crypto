@@ -266,7 +266,7 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 
 - Claude: 53 entries (8 shared, 1 usage-limit event).
 - Codex/Root: 108 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
-- Root helpers (E11, P6, Recon): 10 entries.
+- Root helpers (E11, P6, Recon): 11 entries.
 - Kimi: 6 entries (3 shared, 1 subscription event).
 - Gemini: 1 entry (access limitation).
 - unknown: 9 entries.
@@ -286,3 +286,5 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 | 2026-11-09 | Codex E11; UID review | NEW service retired native clock/runtime before owned PAPER Hub/stream context | Source-only lifetime finding; no native failure or resource-loss claim | Provider close order ignored original paper_runtime borrowed lifetime | Drain original Source jobs first, then actual Hub/streams; failed stop holds providers; only then clock/runtime physical retirement. Genuine test monitors original4 CodeObject entry order | source ec808f70; NEW paper_service.py/test_native_paper_service.py; source review pending remaining Clock origin cofactor |
 
 | 2026-11-09 | Codex E11; UID review | NEW service invoked binding._ports before its origin fence, dynamically bound Clock retirement callbacks, and read a descriptor field before checking its C kind; the native declaring import had become type-only | SOURCE OPEN3 before native; no native failure or financial bypass inferred | A genuine result was mistaken for getter/callback provenance; typing-only import omitted actual declaration completion | Exact2EOF original binding getter/canonical +native metadata/service/retirement captures; private issued defining pair, Code/globals/closure/binding checks before calls; actual declaring import; exact Cdescriptor kind first. Cold/bound donor0/restoration controls remain UNRUN | UID_OPEN3.json SHA55c0db85; SERVICE_CLOCK_EOF_CLAIM.json; SERVICE_FIVE_EOF_INVERSE.json; SERVICE_SCOPE35.json |
+
+| 2026-11-10 | Codex E11 | NEW PAPER service checked Clock defining origins only in constructor, then deferred later checks until after physical preparation | Actual DEV35 diagnostic29PASS6FAIL/CLEAN:5 postbinding negatives reached real unstarted-profile refusal instead; genuine failed separately at funding validation | Constructor provenance treated as continuing startup lease | One metadata-only _current recheck before preparation; unchanged five payload/oracles and all29 pass bodies; first genuine uses existing fixed-code12bool failure note only. No Source, schedule, age or budget relaxation | E11-PAPER-SERVICE35-0012-X86-A; SERVICE_NATIVE35_ACTUAL_RESULT.json SHA85bf9ee7; SERVICE_FAILED6_SOURCE_PROOF.json |

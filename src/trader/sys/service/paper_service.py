@@ -489,6 +489,7 @@ class NativePaperService:
             or inputs.settings.versions is not inputs.versions
         ):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_LIFETIME_CHANGED")
+        _clock_provider()  # The constructor's check is not a later startup/physical-effect lease.
         _borrowed_current(inputs)
         return inputs
 

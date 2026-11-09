@@ -782,6 +782,9 @@ Metadata-only ports getters and retirement callbacks need their own defining
 originals before invocation. A genuine returned capsule does not authenticate a
 donated getter. Import the actual declaring module on the product path; a type-only
 import does not run its defining completion. Check C descriptor kind before its fields.
+A constructor provenance check is not a lease across later startup. Recheck the
+finite consumed definitions before starting preparation or physical effects, including
+post-construction mutation controls; preserve passed cold controls separately.
 
 
 Name local ownership-only revocation helpers without reserved monetary movement

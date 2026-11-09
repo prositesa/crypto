@@ -110,6 +110,7 @@ BAKED_FILES: Final = {
         "deploy/router/brain_startup_coordinator.py"
     ),
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-safebox": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
     "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",

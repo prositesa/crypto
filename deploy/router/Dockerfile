@@ -122,6 +122,8 @@ COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
+# SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
 # PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
 COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health

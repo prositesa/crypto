@@ -1,9 +1,21 @@
 # IMAGE standalone namespace; no Core or SafeBox package import.
 # ruff: noqa: INP001
-"""Root-only SI9 import custody; ciphertext only, never vault keys or slot approval.
+"""Root-only SI9 import and init custody; never vault keys, READY or slot approval.
 
-This IMAGE module has no Core/SafeBox package import. Its only operation is the
-fixed explicit operator command. Ordinary startup never calls its preparation.
+This IMAGE module has no Core/SafeBox package import. Its operations are the fixed
+explicit operator commands (ciphertext import, ``trader-safebox init``). Ordinary
+startup never calls their preparation; it only opens the Root-finalized init records
+read-only for the uid1010 child's metadata slots (``open_init_metadata``).
+
+SI9 init custody (ROOT_SI9_ENGINEERING_ACK c49baf55, supplement 1c5aa56b C4/C5):
+/data/sb/releases (root 0700) holds INIT_BASIS (the exact authenticated IMAGE
+source census bytes, written once), INIT_INTENT (format trader.sbox-init-intent.v1:
+state_id, basis_sha256, pins_sha256; written once, no replace) and, after the
+daemon's BOUND correlation receipt and Root's own rechecks, INIT_RESULT (Root's
+durable completion record: the exact receipt). /data/sb/trust/pins.json (root 0400,
+published by the key owners, never here) must be genuine and complete. Every record
+is a single-link root 0400 file published atomically with no replace; a crash or an
+unknown outcome stays STUCK and only the identical held records may resume it.
 """
 
 from __future__ import annotations
@@ -43,6 +55,43 @@ LEGACY_UID = 1001
 MODE_DIRECTORY = 0o700
 MODE_FILE = 0o600
 MODE_RECORD = 0o400
+RELEASES = MOUNT / "releases"
+TRUST = MOUNT / "trust"
+INIT_INTENT = "INIT_INTENT"
+INIT_BASIS = "INIT_BASIS"
+INIT_RESULT = "INIT_RESULT"
+INIT_LOCK = ".init.lock"
+PINS = "pins.json"
+INTENT_LIMIT = 1024
+PINS_LIMIT = 16384
+BASIS_LIMIT = 65536
+_INIT_INTENT = "trader.sbox-init-intent.v1"
+_INIT_REQUEST = "trader.sbox-init-request.v1"
+_INIT_ANSWER = "trader.sbox-init-result.v1"
+_INIT_ANSWER_FIELDS = frozenset(
+    {
+        "format",
+        "result",
+        "state_id",
+        "intent_sha256",
+        "sbox_db_genesis_sha256",
+        "pins_sha256",
+        "vault_generation",
+    }
+)
+_BASIS_FORMAT = "trader.sbox-bootstrap-source.v1"
+# Root's standalone mirror of the held pin table (trader_safebox.gate.peerauth): the PA-2 offer
+# rows and the read-only ADV-12 rows; both ADV-12 identities are required for an init.
+_ADV12_PINS = {"sbgk": "trader-sbox", "bench": "trader-workshop"}
+_PA2_PINS = {
+    "core": "trader-vps",
+    "portal": "trader-vps",
+    "deploy": "trader-vps",
+    "sictl": "trader-vps",
+    "root": "trader-vps",
+    "attestd": "trader-brain",
+}
+_ZERO_KEY = "0" * 64
 _INTENT = "trader.sbox.vault-import-intent.v1"
 _ATTEMPT = "trader.sbox.vault-import-attempt.v1"
 _RESULT = "trader.sbox.vault-import-result.v1"
@@ -300,6 +349,13 @@ def _read(fd: int, limit: int) -> bytes:
 def _record(parent: int, name: str, value: Mapping[str, object]) -> bytes:
     raw = canonical(dict(value))
     if len(raw) > FRAME_LIMIT:
+        raise ImportControlError("import metadata oversized")
+    return _immutable(parent, name, raw)
+
+
+def _immutable(parent: int, name: str, raw: bytes) -> bytes:
+    """Publish exact bytes once as a single-link root 0400 file; an existing one must equal."""
+    if type(raw) is not bytes or not 0 < len(raw) <= FRAME_LIMIT:
         raise ImportControlError("import metadata oversized")
     try:
         old = _regular(parent, name, ROOT_UID, MODE_RECORD, single=True)
@@ -727,8 +783,11 @@ def _exchange(
     payload: Mapping[str, object],
     descriptors: tuple[int, int, int],
     clock: Clock,
+    verb: str = "vault.import_legacy",
 ) -> dict[str, object]:
-    body = canonical({"v": 1, "verb": "vault.import_legacy", "payload": dict(payload)})[:-1]
+    if verb not in {"vault.import_legacy", "init"}:
+        raise ImportControlError("root exchange verb refused")
+    body = canonical({"v": 1, "verb": verb, "payload": dict(payload)})[:-1]
     frame = len(body).to_bytes(4, "big") + body
     before = _now(clock)
     deadline = before + FRAME_NS
@@ -762,7 +821,7 @@ def _exchange(
         set(value) != {"v", "verb", "payload"}
         or type(value["v"]) is not int
         or value["v"] != 1
-        or value["verb"] != "vault.import_legacy"
+        or value["verb"] != verb
         or type(value["payload"]) is not dict
     ):
         raise ImportControlError("import reply refused")
@@ -1073,3 +1132,369 @@ def run(
     finally:
         _close_owned(descriptors)
     return 0
+
+
+# --- SI9 explicit init (``trader-safebox init``) and the ordinary-start metadata ----------------
+
+
+class InitControlError(ImportControlError):
+    """Fixed init refusal; no key, record bytes, native error or completion claim escapes."""
+
+
+def _hex(value: object, size: int) -> bool:
+    return type(value) is str and re.fullmatch(r"[0-9a-f]{%d}" % size, value) is not None  # noqa: UP031 -- Fixed width.
+
+
+def _compact(value: object) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+
+
+def parse_init_pins(raw: bytes) -> dict[str, tuple[str, str]]:
+    """Root's genuine complete format 1 pin table (canonical, at most 16384 bytes)."""
+    if type(raw) is not bytes or not 0 < len(raw) <= PINS_LIMIT:
+        raise InitControlError("init pins refused")
+    try:
+        value = json.loads(
+            raw, object_pairs_hook=_pairs, parse_float=_non_integer, parse_constant=_non_integer
+        )
+        same = type(value) is dict and _compact(value) == raw
+    except (ValueError, TypeError, RecursionError):
+        raise InitControlError("init pins refused") from None
+    if (
+        not same
+        or set(value) != {"format", "pins", "seq"}
+        or type(value["format"]) is not int
+        or value["format"] != 1
+        or type(value["seq"]) is not int
+        or value["seq"] < 0
+        or type(value["pins"]) is not dict
+    ):
+        raise InitControlError("init pins refused")
+    known = {**_PA2_PINS, **_ADV12_PINS}
+    pins: dict[str, tuple[str, str]] = {}
+    for peer, row in value["pins"].items():
+        if (
+            type(row) is not dict
+            or set(row) != {"container", "key"}
+            or known.get(peer) != row["container"]
+            or not _hex(row["key"], 64)
+        ):
+            raise InitControlError("init pins refused")
+        pins[peer] = (row["container"], row["key"])
+    keys = [key for _container, key in pins.values()]
+    for peer in _ADV12_PINS:
+        if peer not in pins or pins[peer][1] == _ZERO_KEY or keys.count(pins[peer][1]) != 1:
+            raise InitControlError("init pins incomplete")
+    return pins
+
+
+def parse_init_intent(raw: bytes) -> dict[str, str]:
+    """The canonical INIT_INTENT record (one trailing newline, exactly four fields)."""
+    if type(raw) is not bytes or not 0 < len(raw) <= INTENT_LIMIT:
+        raise InitControlError("init intent refused")
+    try:
+        value = parse(raw)
+    except (ValueError, TypeError, RecursionError):
+        raise InitControlError("init intent refused") from None
+    if (
+        set(value) != {"format", "state_id", "basis_sha256", "pins_sha256"}
+        or value["format"] != _INIT_INTENT
+        or not _hex(value["state_id"], 32)
+        or value["state_id"] == "0" * 32
+        or not _hex(value["basis_sha256"], 64)
+        or not _hex(value["pins_sha256"], 64)
+    ):
+        raise InitControlError("init intent refused")
+    return {name: str(item) for name, item in value.items()}
+
+
+def _basis_bytes(raw: object) -> bytes:
+    """The authenticated IMAGE source census (format unchanged, at most 64 KiB)."""
+    if type(raw) is not bytes or not 0 < len(raw) <= BASIS_LIMIT:
+        raise InitControlError("init basis refused")
+    try:
+        value = json.loads(
+            raw, object_pairs_hook=_pairs, parse_float=_non_integer, parse_constant=_non_integer
+        )
+    except (ValueError, TypeError, RecursionError):
+        raise InitControlError("init basis refused") from None
+    if (
+        type(value) is not dict
+        or set(value) != {"format", "files", "source_files", "source_bytes"}
+        or value["format"] != _BASIS_FORMAT
+    ):
+        raise InitControlError("init basis refused")
+    return raw
+
+
+def init_answer(
+    raw: Mapping[str, object], intent: Mapping[str, str], intent_sha256: str
+) -> dict[str, object]:
+    """The exact BOUND correlation receipt of this held intent, else a refusal."""
+    if (
+        type(raw) is not dict
+        or set(raw) != _INIT_ANSWER_FIELDS
+        or len(_compact(raw)) > INTENT_LIMIT
+        or raw["format"] != _INIT_ANSWER
+        or raw["result"] != "BOUND"
+        or raw["state_id"] != intent["state_id"]
+        or raw["intent_sha256"] != intent_sha256
+        or raw["pins_sha256"] != intent["pins_sha256"]
+        or not _hex(raw["sbox_db_genesis_sha256"], 64)
+        or raw["sbox_db_genesis_sha256"] == _ZERO_KEY
+        or type(raw["vault_generation"]) is not int
+        or raw["vault_generation"] < 1
+    ):
+        raise InitControlError("init answer refused")
+    return dict(raw)
+
+
+def _existing_directory(parent: int, name: str, uid: int, mode: int) -> int:
+    """An already existing private directory; never created here."""
+    fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
+    info = os.fstat(fd)
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (info.st_uid, info.st_gid) != (uid, uid)
+        or stat.S_IMODE(info.st_mode) != mode
+        or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
+    ):
+        os.close(fd)
+        raise InitControlError("init directory refused")
+    return fd
+
+
+def _state_mount() -> list[str]:
+    """Exactly one read-write /data/sb mount (the import's source mount is not required)."""
+    descriptor = os.open(
+        "/proc/self/mountinfo", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    )
+    try:
+        _native_proc(descriptor)
+        observed = bytearray()
+        while len(observed) <= LIMIT:
+            chunk = os.read(descriptor, min(65536, LIMIT + 1 - len(observed)))
+            if not chunk:
+                break
+            observed.extend(chunk)
+    finally:
+        os.close(descriptor)
+    if len(observed) > LIMIT:
+        raise InitControlError("init mounts unavailable")
+    rows = [
+        fields
+        for fields in (line.split() for line in bytes(observed).splitlines())
+        if len(fields) >= _MOUNT_PREFIX_FIELDS and fields[4] == b"/data/sb"
+    ]
+    if len(rows) != 1 or b"rw" not in rows[0][5].split(b","):
+        raise InitControlError("init private mount unavailable")
+    row = rows[0]
+    return [
+        row[0].decode("ascii"),
+        row[2].decode("ascii"),
+        row[3].decode("ascii"),
+        row[5].decode("ascii"),
+    ]
+
+
+def _held_unchanged(held: list[tuple[int, int, str, list[int]]]) -> None:
+    for fd, parent, name, before in held:
+        if (
+            snapshot(os.fstat(fd)) != before
+            or snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False)) != before
+        ):
+            raise InitControlError("init held record changed")
+
+
+def _hold(
+    parent: int, name: str, limit: int, descriptors: list[int]
+) -> tuple[int, bytes, list[int]]:
+    fd = _regular(parent, name, ROOT_UID, MODE_RECORD, single=True)
+    descriptors.append(fd)
+    raw = _read(fd, limit)
+    if not raw:
+        raise InitControlError("init record empty")
+    return fd, raw, snapshot(os.fstat(fd))
+
+
+def _prepare_init(
+    basis: bytes, clock: Clock, descriptors: list[int]
+) -> tuple[int, list[tuple[int, int, str, list[int]]], dict[str, str], str, bytes | None]:
+    """Hold the vault target, the init lock and the three records (creating only intent/basis)."""
+    mounted = _directory(MOUNT, ROOT_UID, 0o755)
+    descriptors.append(mounted)
+    state = _existing_directory(mounted, "state", SBOX_UID, MODE_DIRECTORY)
+    descriptors.append(state)
+    vault = _regular(state, "vault.tv1", SBOX_UID, MODE_FILE, single=False)
+    descriptors.append(vault)  # The existing imported vault; init never creates one.
+    if not os.fstat(vault).st_size:
+        raise InitControlError("init vault refused")
+    releases = _child_directory(mounted, "releases", ROOT_UID)
+    descriptors.append(releases)
+    trust = _existing_directory(mounted, "trust", ROOT_UID, MODE_DIRECTORY)
+    descriptors.append(trust)
+    lock = os.open(
+        INIT_LOCK,
+        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+        MODE_FILE,
+        dir_fd=releases,
+    )
+    descriptors.append(lock)
+    info = os.fstat(lock)
+    if (
+        snapshot(info) != snapshot(os.stat(INIT_LOCK, dir_fd=releases, follow_symlinks=False))
+        or not stat.S_ISREG(info.st_mode)
+        or (info.st_uid, info.st_gid, info.st_nlink, info.st_size, stat.S_IMODE(info.st_mode))
+        != (0, 0, 1, 0, MODE_FILE)
+    ):
+        raise InitControlError("init lock refused")
+    _flock(lock, fcntl.LOCK_EX, clock)
+    pins_fd, pins, pins_before = _hold(trust, PINS, PINS_LIMIT, descriptors)
+    parse_init_pins(pins)  # Missing, empty or incomplete genuine pins refuse the init.
+    try:
+        os.stat(INIT_BASIS, dir_fd=releases, follow_symlinks=False)
+    except FileNotFoundError:
+        _immutable(releases, INIT_BASIS, _basis_bytes(basis))
+    basis_fd, held_basis, basis_before = _hold(releases, INIT_BASIS, BASIS_LIMIT, descriptors)
+    _basis_bytes(held_basis)  # The original initial provenance stays, even after image updates.
+    expected = {
+        "basis_sha256": hashlib.sha256(held_basis).hexdigest(),
+        "pins_sha256": hashlib.sha256(pins).hexdigest(),
+    }
+    try:
+        os.stat(INIT_INTENT, dir_fd=releases, follow_symlinks=False)
+    except FileNotFoundError:
+        state_id = os.urandom(16).hex()
+        if state_id == "0" * 32:
+            raise InitControlError("init identity refused") from None
+        _immutable(
+            releases,
+            INIT_INTENT,
+            canonical({"format": _INIT_INTENT, "state_id": state_id, **expected}),
+        )
+    intent_fd, raw_intent, intent_before = _hold(releases, INIT_INTENT, INTENT_LIMIT, descriptors)
+    intent = parse_init_intent(raw_intent)
+    if {name: intent[name] for name in expected} != expected:
+        raise InitControlError("init intent differs")  # Changed pins or basis freeze the init.
+    try:
+        finished_fd, finished, _finished_before = _hold(
+            releases, INIT_RESULT, INTENT_LIMIT, descriptors
+        )
+    except FileNotFoundError:
+        finished = None
+    else:
+        del finished_fd
+    held = [
+        (intent_fd, releases, INIT_INTENT, intent_before),
+        (pins_fd, trust, PINS, pins_before),
+        (basis_fd, releases, INIT_BASIS, basis_before),
+    ]
+    return releases, held, intent, hashlib.sha256(raw_intent).hexdigest(), finished
+
+
+def run_init(
+    arguments: Sequence[str],
+    *,
+    clock: Clock,
+    live_role: Callable[[], Mapping[str, object]],
+    basis: bytes,
+) -> int:
+    """Closed explicit Root init; every FD, the lock and the transport belong to this call.
+
+    ``basis`` is the exact /opt/sbox-bootstrap/source.json bytes the IMAGE launcher has just
+    authenticated (full census, ancestry, member hashes); it is written once as INIT_BASIS.
+    """
+    if (
+        sys.platform != "linux"
+        or os.getresuid() != (0, 0, 0)
+        or os.getresgid() != (0, 0, 0)
+        or tuple(arguments) != ("init",)
+    ):
+        raise InitControlError("init operator refused")
+    _basis_bytes(basis)
+    mount = _state_mount()  # Before any Root metadata IO.
+    role = live_role()
+    descriptors: list[int] = []
+    try:
+        releases, held, intent, intent_hash, finished = _prepare_init(basis, clock, descriptors)
+        if finished is not None:
+            # Root finalization already happened: the identical receipt, never a second init.
+            init_answer(parse(finished), intent, intent_hash)
+            sys.stdout.write("BOUND\n")
+            return 0
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+            channel.settimeout(IDLE_SECONDS)
+            channel.connect(ADDRESS)
+            daemon = _peer(channel, role)
+            root = _stamp(os.getpid(), ROOT_UID)
+            if root["namespace"] != daemon["namespace"]:
+                raise InitControlError("init namespace differs")
+            raw = _exchange(
+                channel,
+                {
+                    "format": _INIT_REQUEST,
+                    "intent_sha256": intent_hash,
+                    "state_id": intent["state_id"],
+                },
+                (held[0][0], held[1][0], held[2][0]),
+                clock,
+                verb="init",
+            )
+            if _peer(channel, live_role()) != daemon:
+                raise InitControlError("init daemon generation changed")
+        answer = init_answer(raw, intent, intent_hash)
+        # Root's own rechecks before its durable completion: held records, mount, session, role.
+        _held_unchanged(held)
+        if _state_mount() != mount or _stamp(os.getpid(), ROOT_UID) != root:
+            raise InitControlError("init custody changed")
+        live_role()
+        _record(releases, INIT_RESULT, answer)
+        sys.stdout.write("BOUND\n")
+    except (OSError, ValueError, RuntimeError):
+        raise InitControlError("sbox init unconfirmed") from None
+    finally:
+        _close_owned(descriptors)
+    return 0
+
+
+def open_init_metadata() -> tuple[int, int, int] | None:
+    """Ordinary start: the Root-finalized INIT_INTENT, pins.json and INIT_BASIS, read-only.
+
+    None when no init was finalized (the no-binding IMAGE start). Records that disagree with
+    Root's INIT_RESULT are a refusal (the caller keeps the existing maintenance start). The
+    returned descriptors belong to the caller, who hands them to the child as 4/5/6.
+    """
+    if sys.platform != "linux" or os.getresuid() != (0, 0, 0):
+        raise InitControlError("init metadata operator refused")
+    descriptors: list[int] = []
+    returned: tuple[int, int, int] | None = None
+    try:
+        try:
+            mounted = _directory(MOUNT, ROOT_UID, 0o755)
+            descriptors.append(mounted)
+            releases = _existing_directory(mounted, "releases", ROOT_UID, MODE_DIRECTORY)
+            descriptors.append(releases)
+            _result_fd, finished, _ = _hold(releases, INIT_RESULT, INTENT_LIMIT, descriptors)
+        except FileNotFoundError:
+            return None
+        intent_fd, raw_intent, _ = _hold(releases, INIT_INTENT, INTENT_LIMIT, descriptors)
+        intent = parse_init_intent(raw_intent)
+        basis_fd, basis, _ = _hold(releases, INIT_BASIS, BASIS_LIMIT, descriptors)
+        trust = _existing_directory(mounted, "trust", ROOT_UID, MODE_DIRECTORY)
+        descriptors.append(trust)
+        pins_fd, pins, _ = _hold(trust, PINS, PINS_LIMIT, descriptors)
+        parse_init_pins(pins)
+        init_answer(parse(finished), intent, hashlib.sha256(raw_intent).hexdigest())
+        if (
+            hashlib.sha256(pins).hexdigest() != intent["pins_sha256"]
+            or hashlib.sha256(_basis_bytes(basis)).hexdigest() != intent["basis_sha256"]
+        ):
+            raise InitControlError("init metadata differs")
+        returned = (intent_fd, pins_fd, basis_fd)
+    except (OSError, ValueError, RuntimeError):
+        raise InitControlError("init metadata refused") from None
+    finally:
+        _close_owned([fd for fd in descriptors if returned is None or fd not in returned])
+    return returned

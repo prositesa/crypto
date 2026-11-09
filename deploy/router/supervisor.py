@@ -71,6 +71,9 @@ PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
 KEY_FD: Final = 3
 HELPER_READY_FD: Final = 4
+SBOX_METADATA_FDS: Final = (4, 5, 6)
+"""SI9 ordinary sbox start (supplement 1c5aa56b C3): read-only Root metadata slots INIT_INTENT,
+pins.json and INIT_BASIS beside the sole key FD3; never a key, never with a readiness pipe."""
 HELPER_READY_MARKER: Final = b"brain-helper-ready-v1\n"
 _HELPER_ENDPOINT: Final = Path("/run/brain/helper.sock")
 _HELPER_CLEANUP_MAX_MS: Final = 300_000
@@ -883,10 +886,21 @@ class InstallationOwner(Protocol):
 
 
 def _child_exec(
-    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    fds: tuple[int, ...],
+    metadata: tuple[int, ...] = (),
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
+    kept = (
+        frozenset(SBOX_METADATA_FDS)
+        if metadata
+        else frozenset({HELPER_READY_FD})
+        if readiness >= 0
+        else frozenset()
+    )
     try:
         os.setsid()
         os.umask(0o077)
@@ -902,12 +916,15 @@ def _child_exec(
                 os.close(KEY_FD)
         if readiness >= 0:
             os.dup2(readiness, HELPER_READY_FD, inheritable=True)
+        elif metadata:
+            for held, slot in zip(metadata, SBOX_METADATA_FDS, strict=True):
+                os.dup2(held, slot, inheritable=True)
         else:
             with suppress(OSError):
                 os.close(HELPER_READY_FD)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
-            if descriptor > KEY_FD and not (readiness >= 0 and descriptor == HELPER_READY_FD):
+            if descriptor > KEY_FD and descriptor not in kept:
                 with suppress(OSError):
                     os.close(descriptor)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
@@ -1709,7 +1726,7 @@ def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
     os.waitpid(pid, 0)
 
 
-def _fork_exec(
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots are its only addition.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1718,10 +1735,17 @@ def _fork_exec(
     ready_fd: int | None = None,
     track_pidfd: bool = False,
     helper_group: _HelperGroup | None = None,
+    metadata: tuple[int, ...] = (),
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
         raise SupervisorError("helper readiness descriptor refused")
+    if metadata and (
+        ready_fd is not None
+        or type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1742,10 +1766,15 @@ def _fork_exec(
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
+        held: list[int] = []
+        for descriptor in metadata:
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            held.append(duplicate)
+            opened.append(duplicate)
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe))
+            _child_exec(argv, cwd, env, tuple(safe), tuple(held))
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
@@ -4135,8 +4164,41 @@ class _SboxStop:
         return self.requested
 
 
-def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
-    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
+_SBOX_METADATA_MODE: Final = 0o400
+
+
+def _sbox_metadata(metadata: tuple[int, ...] | None) -> tuple[int, ...]:
+    """Root-held read-only regular files for slots 4/5/6, or none (the no-binding start)."""
+    if metadata is None:
+        return ()
+    if (
+        type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+        or len(set(metadata)) != len(metadata)
+        or any(type(fd) is not int or fd <= KEY_FD for fd in metadata)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    for descriptor in metadata:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (0, 0, 1)
+            or stat.S_IMODE(info.st_mode) != _SBOX_METADATA_MODE
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
+        ):
+            raise SupervisorError("sbox metadata descriptors refused")
+    return metadata
+
+
+def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
+    keys: KeyPayload, metadata: tuple[int, ...] | None = None
+) -> int:
+    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.
+
+    ``metadata`` (SI9 C3): the caller-owned Root-held INIT_INTENT, pins.json and INIT_BASIS
+    read-only descriptors handed to the uid1010 child as 4/5/6 beside the sole key FD3. They
+    stay the caller's; the child only proves an existing binding with them, never READY.
+    """
     if os.geteuid() != 0:
         raise SupervisorError("sbox supervisor root required")
     spec = ServiceSpec(
@@ -4155,6 +4217,7 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
         stopping.requested = True
 
     try:
+        held = _sbox_metadata(metadata)  # Before any signal, key pipe or child.
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             previous[signum] = signal.signal(signum, stop)
         if stopping.is_requested():
@@ -4164,7 +4227,12 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
             if stopping.is_requested():
                 return EXIT_CONFIG
             child = _fork_exec(
-                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
+                spec.command(),
+                spec.cwd,
+                spec.environment(),
+                incoming,
+                helper_group=group,
+                metadata=held,
             )
         finally:
             os.close(incoming)

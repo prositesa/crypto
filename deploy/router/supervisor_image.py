@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+KERNEL_SHA: Final = "5b715be29663af41229109df1e1fe101ba44a7a0d051bb8ba78856c1a035d479"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -111,9 +111,10 @@ _VERSION_RAW_STATUS_MAX: Final = 0xFFFF
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
-_WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
+_WRAPPERS: Final[dict[str, Literal["vault", "ctl", "safebox"]]] = {
     "--wrapper-vault": "vault",
     "--wrapper-ctl": "ctl",
+    "--wrapper-safebox": "safebox",
 }
 _FINGERPRINT: Final = re.compile(
     r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE
@@ -185,7 +186,7 @@ class Kernel(Protocol):
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
-    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
+    run_sbox_bootstrap: Callable[..., int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
@@ -3180,9 +3181,21 @@ class SboxImportModule(Protocol):
     ) -> int: ...
 
 
-def _import_legacy(arguments: Sequence[str]) -> int:
-    """The explicit import command uses only the current native SBOX Root owner."""
-    kernel = load_kernel()
+class SboxInitModule(Protocol):
+    def run_init(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+    def open_init_metadata(self) -> tuple[int, int, int] | None: ...
+
+
+def _sbox_live_role(kernel: Kernel) -> Callable[[], Mapping[str, object]]:
+    """The current native LIVE sbox role record, rechecked on every call."""
 
     def live_role() -> Mapping[str, object]:
         with _role_transaction() as directory:
@@ -3195,6 +3208,13 @@ def _import_legacy(arguments: Sequence[str]) -> int:
                 raise ImageError("IMAGE sbox import role unavailable")
             return dict(record)
 
+    return live_role
+
+
+def _import_legacy(arguments: Sequence[str]) -> int:
+    """The explicit import command uses only the current native SBOX Root owner."""
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
     live_role()
     module = cast("SboxImportModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
     try:
@@ -3203,8 +3223,33 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
-def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
-    """Run the fixed Root SBOX import or the activated receipt-consistent VPS wrapper."""
+def _sbox_init(arguments: Sequence[str]) -> int:
+    """The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).
+
+    The LIVE sbox role first, then the original IMAGE source authentication; its exact
+    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a
+    confirmed slot, READY or signing permission). safebox_state holds the native custody:
+    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.
+    """
+    if tuple(arguments) != ("init",):
+        raise ImageError("IMAGE safebox command refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    try:
+        return module.run_init(
+            arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis
+        )
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE sbox init unconfirmed") from None
+
+
+def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+    """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
+    if kind == "safebox":
+        return _sbox_init(arguments)
     if kind == "vault" and arguments and arguments[0] == "import-legacy":
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
             raise ImageError("IMAGE sbox import command refused")
@@ -3525,7 +3570,8 @@ def _require_live_role(k: Kernel, role: str) -> None:
             raise ImageError("IMAGE role unavailable")
 
 
-def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+    """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
     root = Path("/opt/sbox-bootstrap")
     for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
         info = directory.lstat()
@@ -3537,7 +3583,8 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         ):
             raise ImageError("IMAGE sbox bootstrap ancestry refused")
     _regular(root / "venv/bin/python", 0, 0o555, read=False)
-    census = _object(_regular(root / "source.json", 0, 0o444))
+    source = _regular(root / "source.json", 0, 0o444)
+    census = _object(source)
     if (
         set(census) != {"format", "files", "source_files", "source_bytes"}
         or census["format"] != "trader.sbox-bootstrap-source.v1"
@@ -3601,6 +3648,25 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         or "trader_safebox/bootstrap.py" not in expected
     ):
         raise ImageError("IMAGE sbox bootstrap census differs")
+    return source
+
+
+def _sbox_metadata(k: Kernel, *, mounted: bool) -> tuple[int, int, int] | None:
+    """Root-open the finalized init records for slots 4/5/6, or None (no-binding start).
+
+    Opened by Root BEFORE the child drops to 1010; any refusal keeps the existing UNRESTORED
+    maintenance start (no metadata), never a normal start or READY.
+    """
+    if not mounted:
+        return None
+    try:
+        module = cast(
+            "SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+        )
+        return module.open_init_metadata()
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        sys.stderr.write("SBOX_INIT_METADATA_REFUSED\n")
+        return None
 
 
 def _serve_sbox() -> int:
@@ -3624,10 +3690,18 @@ def _serve_sbox() -> int:
     ):
         raise ImageError("IMAGE sbox runtime refused")
     keys = k.take_root_key(3)
+    metadata = None
     try:
-        return k.run_sbox_bootstrap(keys)
+        metadata = _sbox_metadata(k, mounted=mounted)
+        if metadata is None:
+            return k.run_sbox_bootstrap(keys)
+        return k.run_sbox_bootstrap(keys, metadata)
     finally:
-        keys.close()
+        try:
+            keys.close()
+        finally:
+            for descriptor in metadata or ():
+                os.close(descriptor)
 
 
 def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.

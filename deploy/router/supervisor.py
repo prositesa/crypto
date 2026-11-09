@@ -126,6 +126,7 @@ _UIDS: Final = {
     "sshd": 0,
     "core": CORE_UID,
     "sbox": 1010,
+    "sbgk": 1011,
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
@@ -267,6 +268,8 @@ class ServiceSpec:
             raise SupervisorError("service groups refused")
         if self.name == "sbox" and self.supplementary_groups:
             raise SupervisorError("sbox groups refused")
+        if self.name == "sbgk" and self.supplementary_groups:
+            raise SupervisorError("sbgk groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
@@ -283,7 +286,7 @@ class ServiceSpec:
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
-        elif self.name in {"sshd", "brain-helper", "sbox"}:
+        elif self.name in {"sshd", "brain-helper", "sbox", "sbgk"}:
             home = "/"
         else:
             home = f"/home/{self.name}"

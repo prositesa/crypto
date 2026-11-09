@@ -41,8 +41,10 @@ if TYPE_CHECKING:
     from deploy.router import supervisor as kernel_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
+ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5b715be29663af41229109df1e1fe101ba44a7a0d051bb8ba78856c1a035d479"
+KERNEL_SHA: Final = "cf44192c65f04e0da057248f85a600b2082ad4bd7259c6758558bb38631fb397"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -3224,6 +3226,42 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
+def _sbgk_identity(k: Kernel) -> str | None:
+    """ROLE=sbox start: the literal sbgk 1011 owner's own ADV-12 identity (ACK a17c8d43).
+
+    Called only after the observed /data/sb mount and the original IMAGE census, before FD3:
+    the first start creates the key once (owner-generated, Root custody), every start derives
+    it again and compares the immutable identity and any pinned row. None when it is ready,
+    else the owner's fixed HOLD/FROZEN word (the start stops: no FD3, no child, no health).
+    """
+    state = _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    try:
+        keyowner.ensure_identity(k, state, "sbgk", generate=True)
+    except keyowner.KeyOwnerHold as hold:
+        return str(hold.word)
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        return str(keyowner.HELD_CUSTODY)
+    return None
+
+
+def _sbox_init_pins(kernel: Kernel, state: object) -> None:
+    """Explicit init step 0: publish or hold the genuine sbgk/bench pin table (Q7).
+
+    A missing or changed identity, an unqualified bench transport or key mode is a fixed HOLD
+    word and the init stops before INIT_BASIS or INIT_INTENT exist.
+    """
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    pins = _image_module(ADV12_PINS, "_trader_adv12_pins")
+    try:
+        pins.publish_pins(kernel, state=state, keyowner=keyowner)
+    except (keyowner.KeyOwnerHold, pins.PinsHold) as hold:
+        sys.stderr.write("SBOX_INIT_PINS_" + str(hold.word) + "\n")
+        raise ImageError("IMAGE sbox init held") from None
+    except (OSError, ValueError, RuntimeError, kernel.SupervisorError):
+        raise ImageError("IMAGE sbox init held") from None
+
+
 def _sbox_init(arguments: Sequence[str]) -> int:
     """The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).
 
@@ -3239,6 +3277,7 @@ def _sbox_init(arguments: Sequence[str]) -> int:
     live_role()
     basis = _sbox_program()
     module = cast("SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    _sbox_init_pins(kernel, module)  # Step 0: no INIT_BASIS/INIT_INTENT without genuine pins.
     try:
         return module.run_init(
             arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis
@@ -3700,6 +3739,11 @@ def _serve_sbox() -> int:
     if not mounted:
         sys.stderr.write("SBOX_UNRESTORED_MOUNT\n")
     _sbox_program()
+    if mounted:
+        held = _sbgk_identity(k)  # The owner's own identity, before FD3 is taken.
+        if held is not None:
+            sys.stderr.write("SBOX_SBGK_" + held + "\n")
+            return 78
     run = Path("/run/sbox-local")
     if not run.exists():
         run.mkdir(mode=0o700)

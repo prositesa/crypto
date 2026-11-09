@@ -1,0 +1,586 @@
+# IMAGE standalone deploy namespace.
+# ruff: noqa: INP001
+"""ADV-12 first-start key owners (sbgk 1011, bench 1210): Linux DATA controls.
+
+ROOT_SI9_KEY_OWNER_ABI_ACK a17c8d43. The owner rows' uids, Root's uid and the fixed paths are
+module literals projected onto a tmp tree owned by the test uid; the probe interpreter is this
+test Python (same ``cryptography`` raw32 Ed25519 calls as the bootstrap venv). The probes are
+REAL child processes started through the real ``supervisor._fork_exec`` (bench: a test-only
+spawner that provides the FD7 seam the kernel lacks). Crypto, no-follow checks and renameat2
+no-replace are real. Nothing here is native Root/1011/1210 custody, DAC or production
+provenance; those native controls stay owed to the router (C-SB-ADV12-1..3).
+"""
+
+from __future__ import annotations
+
+import ast
+import os
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from deploy.router import adv12_keyowner as keyowner
+from deploy.router import safebox_state as state
+from deploy.router import supervisor as sup
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+DEPLOY = Path(__file__).resolve().parents[3] / "deploy/router"
+
+
+def public_of(raw: bytes) -> str:
+    return (
+        Ed25519PrivateKey.from_private_bytes(raw)
+        .public_key()
+        .public_bytes(Encoding.Raw, PublicFormat.Raw)
+        .hex()
+    )
+
+
+def fresh_public() -> str:
+    return (
+        Ed25519PrivateKey.generate().public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+    )
+
+
+@dataclass
+class Spec:
+    """ServiceSpec stand-in: the argv is run unchanged as the test uid (DATA, not a drop)."""
+
+    name: str
+    argv: tuple[str, ...]
+    cwd: Path
+
+    def command(self) -> tuple[str, ...]:
+        return self.argv
+
+    def environment(self) -> dict[str, str]:
+        return sup.ServiceSpec("sshd", (sys.executable,), self.cwd).environment()
+
+
+@dataclass
+class Kernel:
+    """The kernel surface the owner uses; ``_fork_exec`` is the real supervisor spawner."""
+
+    spawned: list[tuple[str, str, str]] = field(default_factory=list)
+    fork: Callable[..., object] = sup._fork_exec
+    NativeClock: type = sup.NativeClock
+    SupervisorError: type = sup.SupervisorError
+
+    def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Spec:  # noqa: N802 -- Kernel API name.
+        program = argv[-1]
+        kind = "keygen" if "generate()" in program else "derive"
+        self.spawned.append((name, kind, str(cwd)))
+        return Spec(name, argv, cwd)
+
+    def _fork_exec(self, *args: object, **kwargs: object) -> object:
+        return self.fork(*args, **kwargs)
+
+
+@dataclass
+class World:
+    sb: Path
+    si: Path
+
+    @property
+    def keys(self) -> Path:
+        return self.sb / "keys"
+
+    @property
+    def directory(self) -> Path:
+        return self.keys / "sbgk"
+
+    @property
+    def key(self) -> Path:
+        return self.directory / "sbgk.key"
+
+    @property
+    def identity(self) -> Path:
+        return self.sb / "trust" / "sbgk.identity"
+
+
+@pytest.fixture
+def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
+    uid = os.getuid()
+    assert uid != 0  # the owner and Root uids are projected onto this non-root uid...
+    assert uid == os.getgid()  # ...whose group id is the same number
+    base = tmp_path.resolve()
+    sb = base / "sb"
+    sb.mkdir()
+    sb.chmod(0o755)
+    si = base / "si"
+    for name in ("ROOT_UID", "SBGK_UID", "BENCH_UID"):
+        monkeypatch.setattr(keyowner, name, uid)
+    monkeypatch.setattr(keyowner, "SB", sb)
+    monkeypatch.setattr(keyowner, "SI", si)
+    monkeypatch.setattr(keyowner, "PYTHON", sys.executable)
+    monkeypatch.setattr(state, "ROOT_UID", uid)
+    monkeypatch.setattr(state, "MOUNT", sb)
+    return World(sb, si)
+
+
+def ensure(kernel: Kernel, *, generate: bool = True) -> str:
+    return keyowner.ensure_identity(kernel, state, "sbgk", generate=generate)
+
+
+def held(kernel: Kernel, word: str, *, generate: bool = True) -> None:
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        ensure(kernel, generate=generate)
+    assert excinfo.value.word == word
+    assert str(excinfo.value) == word
+
+
+def mode(path: Path) -> int:
+    return path.lstat().st_mode & 0o7777
+
+
+def write_pins(world: World, sbgk: str, bench: str) -> None:
+    raw = (
+        b'{"format":1,"pins":{"bench":{"container":"trader-workshop","key":"'
+        + bench.encode()
+        + b'"},"sbgk":{"container":"trader-sbox","key":"'
+        + sbgk.encode()
+        + b'"}},"seq":1}'
+    )
+    path = world.sb / "trust" / "pins.json"
+    path.write_bytes(raw)
+    path.chmod(0o400)
+
+
+# --- first start, restart, crash recovery ---------------------------------------------------------
+
+
+def test_first_start_generates_one_owner_key_and_publishes_its_derived_identity(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kernel = Kernel()
+    public = ensure(kernel)
+    raw = world.key.read_bytes()
+    assert len(raw) == keyowner.KEY_BYTES
+    assert public == public_of(raw)
+    assert (mode(world.keys), mode(world.directory), mode(world.key)) == (0o711, 0o750, 0o600)
+    assert mode(world.sb / "trust") == 0o700
+    assert sorted(item.name for item in world.keys.iterdir()) == ["sbgk"]
+    assert sorted(item.name for item in world.directory.iterdir()) == ["sbgk.key"]
+    record = world.identity.read_bytes()
+    assert record == (
+        b'{"container":"trader-sbox","format":"trader.adv12-identity.v1","id":"sbgk","key":"'
+        + public.encode()
+        + b'"}\n'
+    )
+    assert (mode(world.identity), world.identity.stat().st_nlink) == (0o400, 1)
+    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
+        ("sbgk", "keygen"),
+        ("sbgk", "derive"),
+    ]
+    assert kernel.spawned[0][2] == str(world.keys / ".sbgk.new")
+    assert kernel.spawned[1][2] == str(world.directory)
+    captured = capsys.readouterr()
+    for secret in (raw.hex(), raw.hex().upper()):
+        assert secret not in record.decode()
+        assert secret not in captured.out + captured.err
+
+
+def test_restart_rederives_and_never_runs_the_generator(world: World) -> None:
+    public = ensure(Kernel())
+    before = (world.key.stat(), world.key.read_bytes(), world.identity.read_bytes())
+    restart = Kernel()
+    assert ensure(restart) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    after = world.key.stat()
+    assert (after.st_ino, after.st_mtime_ns) == (before[0].st_ino, before[0].st_mtime_ns)
+    assert (world.key.read_bytes(), world.identity.read_bytes()) == before[1:]
+
+
+def test_crash_after_key_publication_recovers_the_same_identity(world: World) -> None:
+    ensure(Kernel())
+    record = world.identity.read_bytes()
+    world.identity.unlink()  # power cut after the NOREPLACE rename, before the identity
+    restart = Kernel()
+    ensure(restart)
+    assert world.identity.read_bytes() == record
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+
+
+# --- frozen: changed or missing-pinned keys are never regenerated -----------------------------
+
+
+def test_identity_without_key_freezes_and_never_regenerates(world: World, tmp_path: Path) -> None:
+    ensure(Kernel())
+    world.directory.rename(tmp_path / "moved-away")
+    kernel = Kernel()
+    held(kernel, keyowner.FROZEN_KEY_MISSING)
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.keys.iterdir()) == []
+
+
+def test_pins_row_without_key_or_identity_freezes_and_never_regenerates(world: World) -> None:
+    for name, wanted in (("keys", 0o711), ("trust", 0o700)):
+        (world.sb / name).mkdir()
+        (world.sb / name).chmod(wanted)
+    write_pins(world, fresh_public(), fresh_public())
+    kernel = Kernel()
+    held(kernel, keyowner.FROZEN_KEY_MISSING)
+    assert kernel.spawned == []
+    assert not world.directory.exists()
+    assert not world.identity.exists()
+
+
+def test_key_rewritten_in_place_freezes(world: World) -> None:
+    ensure(Kernel())
+    record = world.identity.read_bytes()
+    world.key.chmod(0o600)
+    world.key.write_bytes(Ed25519PrivateKey.generate().private_bytes_raw())
+    held(Kernel(), keyowner.FROZEN_KEY_CHANGED)
+    assert world.identity.read_bytes() == record
+
+
+def test_a_different_pinned_row_freezes(world: World) -> None:
+    ensure(Kernel())
+    write_pins(world, fresh_public(), fresh_public())
+    held(Kernel(), keyowner.FROZEN_KEY_CHANGED)
+
+
+def test_the_matching_pinned_row_is_accepted(world: World) -> None:
+    public = ensure(Kernel())
+    write_pins(world, public, fresh_public())
+    assert ensure(Kernel()) == public
+
+
+# --- custody anomalies HOLD and are never repaired -------------------------------------------
+
+
+def _damage(world: World, tmp_path: Path, damage: str) -> Callable[[], object]:  # noqa: PLR0911 -- One closed anomaly table.
+    """Apply one anomaly; return an observation that must be unchanged by the refusal."""
+    if damage == "key-symlink":
+        world.key.rename(tmp_path / "real.key")
+        world.key.symlink_to(tmp_path / "real.key")
+        return world.key.readlink
+    if damage == "key-second-link":
+        os.link(world.key, tmp_path / "alias.key")
+        return lambda: world.key.stat().st_nlink
+    if damage == "key-mode":
+        world.key.chmod(0o640)
+        return lambda: mode(world.key)
+    if damage == "key-size":
+        world.key.write_bytes(world.key.read_bytes()[:31])
+        return world.key.read_bytes
+    if damage == "extra-entry":
+        (world.directory / "extra").write_bytes(b"")
+        return lambda: sorted(item.name for item in world.directory.iterdir())
+    if damage == "directory-mode":
+        world.directory.chmod(0o755)
+        return lambda: mode(world.directory)
+    if damage == "keys-mode":
+        world.keys.chmod(0o755)
+        return lambda: mode(world.keys)
+    if damage == "foreign-entry":
+        (world.keys / "stranger").mkdir()
+        return lambda: sorted(item.name for item in world.keys.iterdir())
+    record = world.identity.read_bytes()
+    replacement = {
+        "identity-noncanonical": record.replace(b'","', b'", "', 1),
+        "identity-wrong-id": record.replace(b'"id":"sbgk"', b'"id":"bench"'),
+        "identity-wrong-container": record.replace(b"trader-sbox", b"trader-vps"),
+        "identity-no-lf": record[:-1],
+        "identity-extra-field": record.replace(b'{"container"', b'{"by":"x","container"'),
+        "identity-oversize": record[:-1] + b" " * 1024 + b"\n",
+    }.get(damage)
+    if replacement is not None:
+        world.identity.unlink()
+        world.identity.write_bytes(replacement)
+        world.identity.chmod(0o400)
+        return world.identity.read_bytes
+    assert damage == "identity-mode"
+    world.identity.chmod(0o444)
+    return lambda: mode(world.identity)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "key-symlink",
+        "key-second-link",
+        "key-mode",
+        "key-size",
+        "extra-entry",
+        "directory-mode",
+        "keys-mode",
+        "foreign-entry",
+        "identity-noncanonical",
+        "identity-wrong-id",
+        "identity-wrong-container",
+        "identity-no-lf",
+        "identity-extra-field",
+        "identity-oversize",
+        "identity-mode",
+    ],
+)
+def test_custody_anomalies_are_held_never_repaired(
+    world: World, tmp_path: Path, damage: str
+) -> None:
+    ensure(Kernel())
+    observe = _damage(world, tmp_path, damage)
+    before = observe()
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert observe() == before  # never chmodded, chowned, rewritten or deleted
+    assert all(kind != "keygen" for _name, kind, _cwd in kernel.spawned)
+
+
+def test_a_leftover_staging_directory_holds_and_is_preserved(world: World) -> None:
+    (world.sb / "keys").mkdir()
+    (world.sb / "keys").chmod(0o711)
+    staging = world.keys / ".sbgk.new"
+    staging.mkdir()
+    (staging / "sbgk.key").write_bytes(b"\x01" * 32)
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_LEFTOVER)
+    assert kernel.spawned == []
+    assert (staging / "sbgk.key").read_bytes() == b"\x01" * 32  # preserved for recovery
+
+
+def test_missing_private_data_creates_nothing(world: World) -> None:
+    world.sb.rmdir()
+    kernel = Kernel()
+    held(kernel, keyowner.MISSING_IDENTITY)
+    assert kernel.spawned == []
+    assert not world.sb.exists()
+
+
+def test_init_step_zero_never_generates(world: World) -> None:
+    kernel = Kernel()
+    held(kernel, keyowner.MISSING_IDENTITY, generate=False)
+    assert kernel.spawned == []
+    assert sorted(item.name for item in world.sb.iterdir()) == []
+
+
+# --- the fixed probes: output, lifetime and DERIVE equality --------------------------------------
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        "import sys; sys.exit(3)",
+        "import sys; sys.stdout.write('not hex' + chr(10))",
+        "import sys; sys.stdout.write('0' * 64 + chr(10))",
+        "import sys; sys.stdout.write('ab' * 33)",
+        "import sys; sys.stdout.write('ab' * 32)",
+        "import sys; sys.stdout.write('AB' * 32 + chr(10))",
+        "import sys; sys.stdout.write('ab' * 32 + chr(10)); sys.exit(1)",
+        "import time; time.sleep(30)",
+    ],
+)
+def test_probe_output_and_lifetime_refusals_publish_nothing(
+    world: World, monkeypatch: pytest.MonkeyPatch, program: str
+) -> None:
+    monkeypatch.setattr(keyowner, "PROBE_SECONDS", 2)
+    monkeypatch.setattr(keyowner, "keygen_program", lambda _row: program)
+    started = sup.NativeClock.mono_ns()
+    held(Kernel(), keyowner.HELD_PROBE)
+    assert sup.NativeClock.mono_ns() - started < 10 * keyowner.NS  # killed and reaped
+    assert not world.directory.exists()
+    assert not world.identity.exists()
+    assert (world.keys / ".sbgk.new").exists()  # the next start HOLDs on it (Q5)
+
+
+def test_generation_stdout_alone_is_never_the_identity(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = fresh_public()
+    monkeypatch.setattr(
+        keyowner,
+        "derive_program",
+        lambda _row: f"import sys; sys.stdout.write({other!r} + chr(10))",
+    )
+    held(Kernel(), keyowner.HELD_PROBE)
+    assert not world.identity.exists()
+
+
+# --- literal rows, codec and import boundary ------------------------------------------------------
+
+
+def test_owner_rows_are_the_acknowledged_literals() -> None:
+    sbgk = keyowner.owner("sbgk")
+    assert (sbgk.peer, sbgk.container, sbgk.service, sbgk.uid) == (
+        "sbgk",
+        "trader-sbox",
+        "sbgk",
+        1011,
+    )
+    assert (sbgk.base, sbgk.keys, sbgk.keys_mode) == (Path("/data/sb"), "keys", 0o711)
+    assert (sbgk.directory, sbgk.directory_owner, sbgk.directory_mode) == ("sbgk", (0, 1011), 0o750)
+    assert (sbgk.key_name, sbgk.key_owner, sbgk.key_mode) == ("sbgk.key", (1011, 1011), 0o600)
+    assert (sbgk.identity_parent, sbgk.identity_name) == (("trust",), "sbgk.identity")
+    bench = keyowner.owner("bench")
+    assert (bench.peer, bench.container, bench.service, bench.uid) == (
+        "bench",
+        "trader-workshop",
+        "bench",
+        1210,
+    )
+    assert (bench.base, bench.keys, bench.keys_mode) == (Path("/data/si"), "keys", 0o700)
+    assert (bench.directory, bench.directory_owner, bench.directory_mode) == (
+        "bench",
+        (0, 0),
+        0o700,
+    )
+    assert (bench.key_name, bench.key_owner, bench.key_mode) == ("bench.key", (0, 0), 0o400)
+    assert (bench.identity_parent, bench.identity_name) == (("keys",), "bench.identity")
+    assert (sbgk.adopt_private, bench.adopt_private) == (False, True)
+    assert keyowner.PRIVATE_READ_FD == 7
+    for caller_chosen in ("core", "root", "../sbgk", "SBGK"):
+        with pytest.raises(keyowner.KeyOwnerHold):
+            keyowner.owner(caller_chosen)
+
+
+def test_identity_codec_is_the_closed_canonical_record() -> None:
+    row = keyowner.owner("sbgk")
+    public = fresh_public()
+    raw = keyowner.encode_identity(row, public)
+    assert raw.endswith(b"}\n")
+    assert keyowner.parse_identity(raw, row) == public
+    with pytest.raises(keyowner.KeyOwnerHold):
+        keyowner.parse_identity(raw, keyowner.owner("bench"))
+    for bad in ("0" * 64, public.upper(), public[:-1], public + "\n"):
+        with pytest.raises(keyowner.KeyOwnerHold):
+            keyowner.encode_identity(row, bad)
+    for damaged in (
+        raw.replace(b'"key":', b'"key":"x","key":', 1),
+        raw.replace(b'"format":"trader.adv12-identity.v1"', b'"format":1'),
+        raw + b"\n",
+    ):
+        with pytest.raises(keyowner.KeyOwnerHold):
+            keyowner.parse_identity(damaged, row)
+
+
+def test_module_imports_no_trader_package_and_no_pa2_generator() -> None:
+    for name in ("adv12_keyowner.py", "adv12_pins.py"):
+        tree = ast.parse((DEPLOY / name).read_text(encoding="utf-8"))
+        imported = {
+            alias.name.split(".")[0]
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Import)
+            for alias in node.names
+        } | {
+            (node.module or "").split(".")[0]
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+        }
+        assert imported <= {
+            "__future__",
+            "contextlib",
+            "dataclasses",
+            "json",
+            "os",
+            "pathlib",
+            "re",
+            "select",
+            "signal",
+            "stat",
+            "sys",
+            "types",
+            "typing",
+        }, name
+        source = (DEPLOY / name).read_text(encoding="utf-8")
+        for forbidden in ("trader_safebox", "peerauth", "_new_key", "write_offer", "pin_offers"):
+            assert forbidden not in source, (name, forbidden)
+    for program in (
+        keyowner.keygen_program(keyowner.owner("sbgk")),
+        keyowner.derive_program(keyowner.owner("sbgk")),
+        keyowner.derive_program(keyowner.owner("bench")),
+    ):
+        compile(program, "<probe>", "exec")
+        assert "trader" not in program
+        assert "argv" not in program
+        assert "print(" not in program  # one fixed stdout line written explicitly
+
+
+# --- the real kernel: the sbgk row exists, bench has neither a row nor the FD7 seam -----------
+
+
+def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
+    spec = sup.ServiceSpec("sbgk", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+    command = spec.command()
+    assert command[:3] == ("/usr/bin/setpriv", "--reuid=1011", "--regid=1011")
+    assert "--clear-groups" in command
+    assert spec.environment()["HOME"] == "/"
+    with pytest.raises(sup.SupervisorError, match=r"^sbgk groups refused$"):
+        sup.ServiceSpec("sbgk", ("/bin/true",), Path("/"), supplementary_groups=(1010,))
+    with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
+        sup.ServiceSpec("bench", ("/bin/true",), Path("/"))  # no ROLE=workshop wiring yet
+
+
+def test_bench_holds_on_the_missing_fd7_seam_before_any_effect(world: World) -> None:
+    assert not hasattr(sup, "PRIVATE_READ_FD")  # the original spawn seam keeps only 3 / 4,5,6
+    kernel = Kernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(kernel, state, "bench", generate=True)
+    assert excinfo.value.word == keyowner.HELD_SEAM
+    assert kernel.spawned == []
+    assert not world.si.exists()
+
+
+def _fork_with_private(
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: dict[str, str],
+    incoming: int | None,
+    *,
+    track_pidfd: bool = False,
+    private_read: int | None = None,
+) -> SimpleNamespace:
+    """Test-only spawner with the FD7 seam (the real kernel lacks it; see the HOLD above)."""
+    assert incoming is None
+    assert track_pidfd
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    pid = os.fork()
+    if pid == 0:  # pragma: no cover -- Child reports through its pipe and exit status only.
+        try:
+            os.chdir(cwd)
+            os.dup2(writer, 1)
+            os.dup2(writer, 2)
+            if private_read is not None:
+                os.dup2(private_read, keyowner.PRIVATE_READ_FD, inheritable=True)
+                os.set_inheritable(keyowner.PRIVATE_READ_FD, True)  # noqa: FBT003 -- dup2(7, 7) keeps CLOEXEC.
+            for entry in Path("/proc/self/fd").iterdir():
+                number = int(entry.name)
+                if number > 2 and number != keyowner.PRIVATE_READ_FD:
+                    try:
+                        os.close(number)
+                    except OSError:
+                        continue
+            os.execve(argv[0], argv, env)  # noqa: S606 -- The fixed probe argv of the test.
+        finally:
+            os._exit(127)
+    os.close(writer)
+    os.set_blocking(reader, False)
+    return SimpleNamespace(pid=pid, log_fd=reader, pid_fd=os.pidfd_open(pid))
+
+
+def test_bench_with_an_fd7_seam_adopts_root_0400_and_derives_through_fd7(world: World) -> None:
+    world.si.mkdir()
+    world.si.chmod(0o755)
+    kernel = Kernel(fork=_fork_with_private)
+    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
+    public = keyowner.ensure_identity(kernel, state, "bench", generate=True)
+    key = world.si / "keys" / "bench" / "bench.key"
+    assert public == public_of(key.read_bytes())
+    assert (mode(world.si / "keys"), mode(key.parent), mode(key)) == (0o700, 0o700, 0o400)
+    identity = world.si / "keys" / "bench.identity"
+    assert keyowner.parse_identity(identity.read_bytes(), keyowner.owner("bench")) == public
+    assert mode(identity) == 0o400
+    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
+        ("bench", "keygen"),
+        ("bench", "derive"),
+    ]
+    restart = Kernel(fork=_fork_with_private)
+    restart.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]
+    assert keyowner.ensure_identity(restart, state, "bench", generate=True) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]

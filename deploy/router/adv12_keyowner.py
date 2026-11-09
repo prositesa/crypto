@@ -1,0 +1,710 @@
+# IMAGE standalone namespace; no Core or SafeBox package import.
+# ruff: noqa: INP001
+"""ADV-12 first-start identity owners: sbgk (1011, trader-sbox) and bench (1210, workshop).
+
+Owner documents: ROOT_SI9_KEY_OWNER_ABI_ACK a17c8d43 (Q1-Q14, which override the proposal
+25e1cd32 where they differ), ROOT_SI9_ENGINEERING_ACK c49baf55 "key_provenance" and its C1-C5
+supplement 1c5aa56b "C5_complete_pins", .cache/si-design/PLAN.md ADV-12.
+
+Custody (literal, never caller input):
+
+- sbgk: /data/sb/keys root:root 0711, /data/sb/keys/sbgk root:1011 0750, sbgk.key 1011:1011
+  0600 raw32 Ed25519 private; public identity /data/sb/trust/sbgk.identity root 0400 (trust
+  root 0700). The key is created only when the key directory, the identity and any pinned sbgk
+  row are ALL absent, in the one fixed staging directory, by the owner itself; it is never
+  regenerated, repaired, re-owned, chmodded or deleted afterwards.
+- bench: /data/si/keys root 0700, /data/si/keys/bench root 0700, bench.key root:root 0400
+  raw32 (Root adopts the owner-generated file after the generator is reaped and only holds an
+  O_RDONLY descriptor, never reading it), identity /data/si/keys/bench.identity root 0400. The
+  DERIVE child reads it only through the literal private descriptor 7 (Q3).
+
+Every start derives the public key again in a fixed image-authenticated child running as the
+owner uid (the census-authenticated bootstrap venv Python and its hash-locked ``cryptography``;
+the same raw32 Ed25519 algorithm as the existing PA-2 generator, which is never invoked) and
+compares it with the immutable identity record (and the pinned row, when a table exists). A
+changed or missing-pinned key, a leftover staging directory or any custody anomaly HOLDs with
+one fixed word; private bytes never reach argv, stdout, stderr, logs or JSON. Generation stdout
+alone is never the committed identity (Q13). Nothing here writes sbox.db, pins.json, the vault
+or STATE, and nothing is READY.
+
+The identity record is the closed four-field IMAGE canonical form with one trailing LF, at most
+1024 bytes: {"container", "format": "trader.adv12-identity.v1", "id", "key": 64 lowerhex}.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import select
+import signal
+import stat
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Final
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+ROOT_UID = 0
+SBGK_UID = 1011
+BENCH_UID = 1210
+SB = Path("/data/sb")
+SI = Path("/data/si")
+PYTHON = "/opt/sbox-bootstrap/venv/bin/python"
+KEY_BYTES: Final = 32
+IDENTITY_FORMAT: Final = "trader.adv12-identity.v1"
+IDENTITY_LIMIT: Final = 1024
+PROBE_SECONDS: Final = 60
+PROBE_OUTPUT: Final = 65
+PRIVATE_READ_FD: Final = 7
+BASE_MODE: Final = 0o755
+RECORD_MODE: Final = 0o400
+OWNER_KEY_MODE: Final = 0o600
+STAGING_MODE: Final = 0o710
+PINS_LIMIT: Final = 16384
+NS: Final = 1_000_000_000
+_HEX64: Final = re.compile(r"[0-9a-f]{64}\n?")
+_ZERO: Final = "0" * 64
+
+READY: Final = "IDENTITY_READY"
+FROZEN_KEY_CHANGED: Final = "FROZEN_KEY_CHANGED"
+FROZEN_KEY_MISSING: Final = "FROZEN_KEY_MISSING"
+HELD_CUSTODY: Final = "HELD_CUSTODY_REFUSED"
+HELD_LEFTOVER: Final = "HELD_LEFTOVER_TEMPORARY"
+HELD_PROBE: Final = "HELD_PROBE_REFUSED"
+HELD_SEAM: Final = "HELD_DERIVE_SEAM_MISSING"
+MISSING_IDENTITY: Final = "MISSING_IDENTITY"
+WORDS: Final = frozenset(
+    {
+        FROZEN_KEY_CHANGED,
+        FROZEN_KEY_MISSING,
+        HELD_CUSTODY,
+        HELD_LEFTOVER,
+        HELD_PROBE,
+        HELD_SEAM,
+        MISSING_IDENTITY,
+    }
+)
+
+
+class KeyOwnerHold(Exception):  # noqa: N818 -- A fixed HOLD word, not a programming error.
+    """One fixed HOLD/FROZEN word; never a key, path, native error or completion claim."""
+
+    def __init__(self, word: str) -> None:
+        if word not in WORDS:
+            word = HELD_CUSTODY
+        super().__init__(word)
+        self.word = word
+
+
+@dataclass(frozen=True, slots=True)
+class Owner:
+    """One literal ADV-12 identity owner row (image literal, never caller input)."""
+
+    peer: str
+    container: str
+    service: str
+    uid: int
+    base: Path
+    keys: str
+    keys_mode: int
+    directory: str
+    directory_owner: tuple[int, int]
+    directory_mode: int
+    key_name: str
+    key_owner: tuple[int, int]
+    key_mode: int
+    identity_parent: tuple[str, ...]
+    identity_name: str
+    staging: str
+    adopt_private: bool
+
+
+def owner(peer: str) -> Owner:
+    """The literal row of ``peer`` ("sbgk" or "bench"), read from the module literals."""
+    if peer == "sbgk":
+        return Owner(
+            peer="sbgk",
+            container="trader-sbox",
+            service="sbgk",
+            uid=SBGK_UID,
+            base=SB,
+            keys="keys",
+            keys_mode=0o711,
+            directory="sbgk",
+            directory_owner=(ROOT_UID, SBGK_UID),
+            directory_mode=0o750,
+            key_name="sbgk.key",
+            key_owner=(SBGK_UID, SBGK_UID),
+            key_mode=0o600,
+            identity_parent=("trust",),
+            identity_name="sbgk.identity",
+            staging=".sbgk.new",
+            adopt_private=False,
+        )
+    if peer == "bench":
+        return Owner(
+            peer="bench",
+            container="trader-workshop",
+            service="bench",
+            uid=BENCH_UID,
+            base=SI,
+            keys="keys",
+            keys_mode=0o700,
+            directory="bench",
+            directory_owner=(ROOT_UID, ROOT_UID),
+            directory_mode=0o700,
+            key_name="bench.key",
+            key_owner=(ROOT_UID, ROOT_UID),
+            key_mode=0o400,
+            identity_parent=("keys",),
+            identity_name="bench.identity",
+            staging=".bench.new",
+            adopt_private=True,
+        )
+    raise KeyOwnerHold(HELD_CUSTODY)
+
+
+# --- the identity record --------------------------------------------------------------------------
+
+
+def _canonical(value: object) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+
+
+def _public(value: object) -> bool:
+    return type(value) is str and _HEX64.fullmatch(value) is not None and "\n" not in value
+
+
+def encode_identity(row: Owner, key: str) -> bytes:
+    """The canonical identity record of ``row`` (one trailing LF)."""
+    if not _public(key) or key == _ZERO:
+        raise KeyOwnerHold(HELD_PROBE)
+    return (
+        _canonical(
+            {"container": row.container, "format": IDENTITY_FORMAT, "id": row.peer, "key": key}
+        )
+        + b"\n"
+    )
+
+
+def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in items:
+        if name in result:
+            raise KeyOwnerHold(HELD_CUSTODY)
+        result[name] = value
+    return result
+
+
+def _not_text(_text: str) -> object:
+    raise KeyOwnerHold(HELD_CUSTODY)
+
+
+def parse_identity(raw: object, row: Owner) -> str:
+    """The public key of an exact closed canonical identity record of ``row``, else HOLD."""
+    if type(raw) is not bytes or not 0 < len(raw) <= IDENTITY_LIMIT or not raw.endswith(b"\n"):
+        raise KeyOwnerHold(HELD_CUSTODY)
+    try:
+        value: object = json.loads(
+            raw[:-1].decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_not_text,
+            parse_int=_not_text,
+            parse_constant=_not_text,
+        )
+    except (ValueError, RecursionError):
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    if (
+        type(value) is not dict
+        or set(value) != {"container", "format", "id", "key"}
+        or value["format"] != IDENTITY_FORMAT
+        or value["id"] != row.peer
+        or value["container"] != row.container
+        or not _public(value["key"])
+        or value["key"] == _ZERO
+        or encode_identity(row, value["key"]) != raw
+    ):
+        raise KeyOwnerHold(HELD_CUSTODY)
+    return str(value["key"])
+
+
+# --- native custody helpers ----------------------------------------------------------------------
+
+
+def _identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _dir_identity(info: os.stat_result) -> tuple[int, ...]:
+    # Creating children changes a directory's nlink/times; its owner and inode may not.
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _hold_dir(parent: int | None, name: str | Path, owned: tuple[int, int], mode: int) -> int:
+    """A no-follow directory descriptor of exact owner/mode whose name still names it."""
+    try:
+        fd = os.open(
+            name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=parent,
+        )
+    except FileNotFoundError:
+        raise
+    except OSError:
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    try:
+        info = os.fstat(fd)
+        named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != owned
+            or stat.S_IMODE(info.st_mode) != mode
+            or _dir_identity(info) != _dir_identity(named)
+        ):
+            raise KeyOwnerHold(HELD_CUSTODY)  # noqa: TRY301 -- Close the held descriptor first.
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def _publish_dir(
+    state: ModuleType, parent: int, name: str, owned: tuple[int, int], mode: int
+) -> None:
+    """Publish one finalized directory with no replace (the original renameat2 helper)."""
+    temporary = "." + name + "-" + os.urandom(16).hex()
+    os.mkdir(temporary, 0o700, dir_fd=parent)
+    fd = os.open(
+        temporary, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+    )
+    published = False
+    try:
+        os.fchmod(fd, mode)  # while Root still owns it (no CAP_FOWNER needed)
+        os.fchown(fd, *owned)
+        os.fsync(fd)
+        with suppress(FileExistsError):
+            state._rename_owned_entry(parent, temporary, name)  # noqa: SLF001 -- Same IMAGE owner.
+            published = True
+        os.fsync(parent)
+    finally:
+        try:
+            if not published:
+                os.rmdir(temporary, dir_fd=parent)
+                os.fsync(parent)
+        finally:
+            os.close(fd)
+
+
+def _child_dir(
+    state: ModuleType, parent: int, name: str, owned: tuple[int, int], mode: int, *, create: bool
+) -> int:
+    try:
+        return _hold_dir(parent, name, owned, mode)
+    except FileNotFoundError:
+        if not create:
+            raise
+    _publish_dir(state, parent, name, owned, mode)
+    return _hold_dir(parent, name, owned, mode)
+
+
+def _read_record(parent: int, name: str, limit: int) -> bytes | None:
+    """A root 0400 single-link regular record read whole, or None when absent."""
+    try:
+        fd = os.open(
+            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent
+        )
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (ROOT_UID, ROOT_UID)
+            or stat.S_IMODE(info.st_mode) != RECORD_MODE
+            or info.st_nlink != 1
+            or not 0 < info.st_size <= limit
+            or _identity(info) != _identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+        ):
+            raise KeyOwnerHold(HELD_CUSTODY)
+        raw = os.pread(fd, limit + 1, 0)
+        if len(raw) != info.st_size or _identity(os.fstat(fd)) != _identity(info):
+            raise KeyOwnerHold(HELD_CUSTODY)
+        return raw
+    finally:
+        os.close(fd)
+
+
+def _entries(directory: int) -> list[str]:
+    """The sorted names of one held directory (only the literal owned directory is listed)."""
+    with os.scandir(directory) as found:
+        return sorted(entry.name for entry in found)
+
+
+def _key_custody(directory: int, row: Owner) -> None:
+    """Stat-only custody of the published key directory: exactly the one key file."""
+    if _entries(directory) != [row.key_name]:
+        raise KeyOwnerHold(HELD_CUSTODY)
+    info = os.stat(row.key_name, dir_fd=directory, follow_symlinks=False)
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or (info.st_uid, info.st_gid) != row.key_owner
+        or stat.S_IMODE(info.st_mode) != row.key_mode
+        or info.st_nlink != 1
+        or info.st_size != KEY_BYTES
+    ):
+        raise KeyOwnerHold(HELD_CUSTODY)
+
+
+# --- the fixed owner probes -----------------------------------------------------------------------
+
+_KEYGEN: Final = r"""
+import os, stat, sys
+def main():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    here = os.open('.', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    info = os.fstat(here)
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) != 0o710 or os.listdir(here)):
+        raise ValueError
+    key = Ed25519PrivateKey.generate()
+    raw = key.private_bytes_raw()
+    public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    fd = os.open(@NAME@, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                 0o600, dir_fd=here)
+    try:
+        view = memoryview(raw)
+        while view:
+            view = view[os.write(fd, view):]
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    del raw, key
+    os.fsync(here)
+    os.close(here)
+    sys.stdout.write(public.hex() + '\n')
+    sys.stdout.flush()
+try:
+    main()
+except BaseException:
+    os._exit(1)
+"""
+
+_DERIVE: Final = r"""
+import fcntl, os, stat, sys
+def main():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    fd = @OPEN@
+    info = os.fstat(fd)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != 32
+            or (info.st_uid, info.st_gid) != @OWNER@ or stat.S_IMODE(info.st_mode) != @MODE@
+            or fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY):
+        raise ValueError
+    raw = os.pread(fd, 33, 0)
+    if len(raw) != 32:
+        raise ValueError
+    public = Ed25519PrivateKey.from_private_bytes(raw).public_key().public_bytes(
+        Encoding.Raw, PublicFormat.Raw)
+    del raw
+    sys.stdout.write(public.hex() + '\n')
+    sys.stdout.flush()
+try:
+    main()
+except BaseException:
+    os._exit(1)
+"""
+
+
+def keygen_program(row: Owner) -> str:
+    """The fixed generator run by the owner in its one empty owned staging directory (cwd)."""
+    return _KEYGEN.replace("@NAME@", repr(row.key_name))
+
+
+def derive_program(row: Owner) -> str:
+    """The fixed DERIVE child: sbgk opens its own file by name; bench reads only FD 7."""
+    if row.peer == "sbgk":
+        opened = (
+            f"os.open({row.key_name!r}, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)"
+        )
+        owned = "(os.getuid(), os.getgid())"
+    else:
+        opened = str(PRIVATE_READ_FD)
+        owned = repr(row.key_owner)
+    return (
+        _DERIVE.replace("@OPEN@", opened)
+        .replace("@OWNER@", owned)
+        .replace("@MODE@", oct(row.key_mode))
+    )
+
+
+def _probe(k: Any, row: Owner, program: str, cwd: Path, *, private: int | None = None) -> str:  # noqa: ANN401, C901, PLR0912, PLR0915 -- One fixed native child lifetime (registry probe shape).
+    """Run one fixed probe as the owner; exactly ``<64 lowerhex>\\n`` within 60 s, else HOLD."""
+    spec = k.ServiceSpec(row.service, (PYTHON, "-I", "-B", "-c", program), cwd)
+    options: dict[str, object] = {"track_pidfd": True}
+    if private is not None:
+        if getattr(k, "PRIVATE_READ_FD", None) != PRIVATE_READ_FD:
+            raise KeyOwnerHold(HELD_SEAM)
+        options["private_read"] = private
+    clock = k.NativeClock.mono_ns()
+    deadline = clock + PROBE_SECONDS * NS
+    child = k._fork_exec(spec.command(), spec.cwd, spec.environment(), None, **options)  # noqa: SLF001 -- Same native kernel owner.
+    reaped = False
+    status = None
+    output = bytearray()
+    eof = False
+    try:
+        if child.pid_fd is None:
+            raise KeyOwnerHold(HELD_PROBE)
+        while not (reaped and eof):
+            now = k.NativeClock.mono_ns()
+            if now < clock or now >= deadline:
+                raise KeyOwnerHold(HELD_PROBE)
+            clock = now
+            if not reaped:
+                found, observed = os.waitpid(child.pid, os.WNOHANG)
+                if found == child.pid:
+                    reaped, status = True, observed
+            watched = child.pid_fd if eof else child.log_fd
+            readable = select.select([watched], [], [], min((deadline - now) / NS, 0.1))[0]
+            if not eof and readable:
+                try:
+                    data = os.read(child.log_fd, PROBE_OUTPUT + 1 - len(output))
+                except BlockingIOError:
+                    continue
+                eof = not data
+                output.extend(data)
+                if len(output) > PROBE_OUTPUT:
+                    raise KeyOwnerHold(HELD_PROBE)
+    finally:
+        if not reaped:
+            with suppress(ProcessLookupError):
+                if child.pid_fd is not None:
+                    signal.pidfd_send_signal(child.pid_fd, signal.SIGKILL)
+                else:
+                    os.kill(child.pid, signal.SIGKILL)
+            with suppress(ChildProcessError):
+                os.waitpid(child.pid, 0)
+        for fd in (child.log_fd, child.pid_fd):
+            if fd is not None:
+                with suppress(OSError):
+                    os.close(fd)
+    text = bytes(output).decode("ascii", "replace")
+    if (
+        status != 0
+        or len(output) != PROBE_OUTPUT
+        or not text.endswith("\n")
+        or not _public(text[:-1])
+        or text[:-1] == _ZERO
+    ):
+        raise KeyOwnerHold(HELD_PROBE)
+    return text[:-1]
+
+
+# --- generation (first start only) ----------------------------------------------------------------
+
+
+def _generate(k: Any, state: ModuleType, keys: int, row: Owner) -> str:  # noqa: ANN401 -- Native kernel object.
+    """Create the key ONCE in the fixed staging directory, adopt it, publish with no replace.
+
+    A failure leaves the staging directory in place: the next start HOLDs on it (Q5), it is
+    never deleted, retried or regenerated automatically.
+    """
+    os.mkdir(row.staging, 0o700, dir_fd=keys)
+    fd = os.open(
+        row.staging, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=keys
+    )
+    try:
+        created = os.stat(row.staging, dir_fd=keys, follow_symlinks=False)
+        if _dir_identity(os.fstat(fd))[:2] != _dir_identity(created)[:2]:
+            raise KeyOwnerHold(HELD_CUSTODY)
+        os.fchmod(fd, STAGING_MODE)  # while Root still owns it
+        os.fchown(fd, row.uid, ROOT_UID)  # owner rwx; Root's group may only search (chdir)
+        os.fsync(fd)
+        public = _probe(k, row, keygen_program(row), row.base / row.keys / row.staging)
+        # The owner is reaped: Root adopts the directory (CAP_CHOWN only, no DAC override).
+        os.fchown(fd, *row.directory_owner)
+        os.fchmod(fd, row.directory_mode)
+        if _entries(fd) != [row.key_name]:
+            raise KeyOwnerHold(HELD_CUSTODY)
+        info = os.stat(row.key_name, dir_fd=fd, follow_symlinks=False)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (row.uid, row.uid)
+            or stat.S_IMODE(info.st_mode) != OWNER_KEY_MODE
+            or info.st_nlink != 1
+            or info.st_size != KEY_BYTES
+        ):
+            raise KeyOwnerHold(HELD_CUSTODY)
+        if row.adopt_private:
+            _adopt_private(fd, row)
+        _key_custody(fd, row)
+        os.fsync(fd)
+        held = os.fstat(fd)
+        if _dir_identity(held) != _dir_identity(
+            os.stat(row.staging, dir_fd=keys, follow_symlinks=False)
+        ):
+            raise KeyOwnerHold(HELD_CUSTODY)
+        try:
+            state._rename_owned_entry(keys, row.staging, row.directory)  # noqa: SLF001
+        except FileExistsError:
+            raise KeyOwnerHold(HELD_CUSTODY) from None
+        os.fsync(keys)
+        return public
+    finally:
+        os.close(fd)
+
+
+def _adopt_private(directory: int, row: Owner) -> None:
+    """bench: the reaped owner's file becomes Root 0400; Root never reads its contents."""
+    os.chown(row.key_name, *row.key_owner, dir_fd=directory, follow_symlinks=False)
+    fd = os.open(
+        row.key_name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != KEY_BYTES:
+            raise KeyOwnerHold(HELD_CUSTODY)
+        os.fchmod(fd, row.key_mode)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _private_fd(directory: int, row: Owner) -> int:
+    """bench: Root's held O_RDONLY no-follow descriptor of the adopted key (never read here)."""
+    fd = os.open(
+        row.key_name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory
+    )
+    info = os.fstat(fd)
+    if _identity(info) != _identity(os.stat(row.key_name, dir_fd=directory, follow_symlinks=False)):
+        os.close(fd)
+        raise KeyOwnerHold(HELD_CUSTODY)
+    return fd
+
+
+# --- the owner start ------------------------------------------------------------------------------
+
+
+def _pinned(state: ModuleType, parent: int, row: Owner) -> str | None:
+    """sbgk's row of Root's existing pin table in trust (None: no table yet)."""
+    if row.peer != "sbgk":
+        return None  # the workshop never sees trader-sbox's table
+    raw = _read_record(parent, "pins.json", PINS_LIMIT)
+    if raw is None:
+        return None
+    pins = state.parse_init_pins(raw)  # Root's genuine complete table only, else HOLD
+    container, key = pins[row.peer]
+    if container != row.container or not _public(key) or key == _ZERO:
+        raise KeyOwnerHold(HELD_CUSTODY)
+    return str(key)
+
+
+def ensure_identity(
+    k: Any,  # noqa: ANN401 -- Native kernel object (ServiceSpec, _fork_exec, NativeClock).
+    state: ModuleType,
+    peer: str,
+    *,
+    generate: bool,
+) -> str:
+    """Derive and compare this start's identity of ``peer``; return its public key, else HOLD.
+
+    Runs only after the caller observed the owner's private data mount and authenticated the
+    image census. ``generate`` allows the one first-start creation (ordinary owner start);
+    explicit init step 0 passes False. For sbgk, an existing Root pin table's sbgk row is
+    compared too (a changed or missing-pinned key freezes).
+    """
+    row = owner(peer)
+    if row.peer == "bench" and getattr(k, "PRIVATE_READ_FD", None) != PRIVATE_READ_FD:
+        raise KeyOwnerHold(HELD_SEAM)  # before any filesystem effect (Q3 missing seam)
+    owned: list[int] = []
+    try:
+        return _ensure(k, state, row, owned, generate=generate)
+    except KeyOwnerHold:
+        raise
+    except FileNotFoundError:
+        raise KeyOwnerHold(MISSING_IDENTITY) from None
+    except (OSError, ValueError, RuntimeError):
+        raise KeyOwnerHold(HELD_CUSTODY) from None
+    finally:
+        for fd in reversed(owned):
+            with suppress(OSError):
+                os.close(fd)
+
+
+def _ensure(
+    k: Any,  # noqa: ANN401 -- Native kernel object.
+    state: ModuleType,
+    row: Owner,
+    owned: list[int],
+    *,
+    generate: bool,
+) -> str:
+    base = _hold_dir(None, row.base, (ROOT_UID, ROOT_UID), BASE_MODE)
+    owned.append(base)
+    keys = _child_dir(state, base, row.keys, (ROOT_UID, ROOT_UID), row.keys_mode, create=generate)
+    owned.append(keys)
+    if row.identity_parent == ("trust",):
+        parent = _child_dir(state, base, "trust", (ROOT_UID, ROOT_UID), 0o700, create=generate)
+        owned.append(parent)
+        entries = set(_entries(keys))
+    else:
+        parent = keys
+        entries = set(_entries(keys)) - {row.identity_name}
+    if row.staging in entries:
+        raise KeyOwnerHold(HELD_LEFTOVER)  # preserved for explicit recovery, never deleted
+    if entries - {row.directory}:
+        raise KeyOwnerHold(HELD_CUSTODY)
+    raw = _read_record(parent, row.identity_name, IDENTITY_LIMIT)
+    recorded = None if raw is None else parse_identity(raw, row)
+    pinned = _pinned(state, parent, row)
+    generated = None
+    if row.directory not in entries:
+        if recorded is not None or pinned is not None:
+            raise KeyOwnerHold(FROZEN_KEY_MISSING)  # never regenerate a published key
+        if not generate:
+            raise KeyOwnerHold(MISSING_IDENTITY)
+        generated = _generate(k, state, keys, row)
+    directory = _hold_dir(keys, row.directory, row.directory_owner, row.directory_mode)
+    owned.append(directory)
+    _key_custody(directory, row)
+    private = None
+    if row.peer == "bench":
+        private = _private_fd(directory, row)
+        owned.append(private)
+    derived = _probe(
+        k, row, derive_program(row), row.base / row.keys / row.directory, private=private
+    )
+    if generated is not None and derived != generated:
+        raise KeyOwnerHold(HELD_PROBE)  # generation stdout alone is never the identity
+    if (recorded is not None and recorded != derived) or (pinned is not None and pinned != derived):
+        raise KeyOwnerHold(FROZEN_KEY_CHANGED)
+    _key_custody(directory, row)
+    if recorded is None:
+        _publish_identity(state, parent, row, derived)
+    return derived
+
+
+def _publish_identity(state: ModuleType, parent: int, row: Owner, key: str) -> None:
+    """The derived identity, written once as a root 0400 single-link record (no replace)."""
+    state._immutable(parent, row.identity_name, encode_identity(row, key))  # noqa: SLF001 -- Same IMAGE owner.
+    raw = _read_record(parent, row.identity_name, IDENTITY_LIMIT)
+    if raw is None or parse_identity(raw, row) != key:
+        raise KeyOwnerHold(HELD_CUSTODY)

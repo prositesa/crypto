@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -28,12 +29,16 @@ from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
 from trader.risk.durable_repository import NativeFinancialStore
 from trader.risk.inputs import RepositoryClock, RiskCollector
+from trader.store import connection as connection_module
 from trader.store import core_database_settings
+from trader.store import runtime as runtime_module
+from trader.store import writer_thread as writer_module
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service import operating_reader as operating_module
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
     restore_durable_binance_clock_bundle,
@@ -47,6 +52,14 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+if TYPE_CHECKING:
+    from types import FunctionType
+_store_health_donor_calls: list[str] = []
+
+
+def _snapshot_donor(_owner: object, *_args: object, **_kwargs: object) -> object:
+    _store_health_donor_calls.append("donor")
+    return None
 
 
 @dataclass
@@ -324,3 +337,54 @@ def test_missing_store_observation_never_consults_an_owned_clock_getter(
             patch.setattr(RepositoryClock, "now_utc_ns", property(donated))
             assert reader.operating() is None
         assert called == []
+
+
+@pytest.mark.parametrize("node", ["runtime", "writer", "connection", "binding"])
+def test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, node: str
+) -> None:
+    with _case(tmp_path) as case:
+        owner = ProductionExecutionBootstrap(case.settings, case.store)
+        inputs = None
+        try:
+            source = case.hub._store._source_operations._sink
+            assert type(source) is BinanceMarketSource
+            inputs = owner._restore_inputs(case.bundle, source, case.hub)
+            collector = inputs.risk._source
+            assert type(collector) is RiskCollector
+            reader, guard = collector._operating, collector._operating_guard
+            assert type(reader) is NativeOperatingReader
+            assert guard is not None
+            _calibrate(case)
+            assert _facts(reader).audit_ok is True
+            before = case.owner.call(lambda writer: AuditLog(writer, case.clock).verify())
+            target = cast(
+                "FunctionType",
+                {
+                    "runtime": runtime_module._NATIVE_OPERATING_STORE_HEALTH,
+                    "writer": writer_module._NATIVE_STORE_WRITER_HEALTH,
+                    "connection": connection_module._NATIVE_STORE_CONNECTION_HEALTH,
+                    "binding": operating_module._NATIVE_OPERATING_STORE_BINDING,
+                }[node],
+            )
+            calls: list[str] = []
+            with monkeypatch.context() as patch:
+                patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
+                patch.setattr(target, "__code__", _snapshot_donor.__code__)
+                refusal = (
+                    "ORIGINAL_DEFINITION_REQUIRED" if node == "binding" else "STORE_OWNER_CHANGED"
+                )
+                with pytest.raises(ValueError, match=refusal):
+                    guard(reader)
+                assert reader.operating() is None
+                with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
+                    _reader(case)  # The original constructor cannot bind changed Code either.
+                assert calls == []
+            guard(reader)
+            assert _facts(reader).audit_ok is True
+            assert case.owner.call(lambda writer: AuditLog(writer, case.clock).verify()) == before
+            assert calls == []
+        finally:
+            if inputs is not None:
+                asyncio.run(inputs.quiesce())
+            asyncio.run(owner.reap())

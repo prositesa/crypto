@@ -20,6 +20,7 @@ from trader.risk.memory_store import NativeRiskRepository
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import (
     _NATIVE_OPERATING_STORE_HEALTH,
+    _NATIVE_OPERATING_STORE_HEALTH_DEFINITION,
     ExecutionStoreRuntime,
     NativeStoreHealth,
 )
@@ -51,15 +52,36 @@ class NativeOperatingReader:
         if store is not None:
             if type(store) is not ExecutionStoreRuntime:
                 raise TypeError("the bootstrap's actual native Store is required")
+            original, code, globals_ = _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
+            if (
+                _NATIVE_OPERATING_STORE_HEALTH is not original
+                or original.__code__ is not code
+                or original.__globals__ is not globals_
+            ):
+                raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
             snapshot = _NATIVE_OPERATING_STORE_HEALTH(store)
             if snapshot is None or snapshot[0] is not clock:
                 raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
             self._store_core = snapshot[1]
+            binding, binding_code, binding_globals = _NATIVE_OPERATING_STORE_BINDING_DEFINITION
+            if (
+                _NATIVE_OPERATING_STORE_BINDING is not binding
+                or binding.__code__ is not binding_code
+                or binding.__globals__ is not binding_globals
+            ):
+                raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
             if _NATIVE_OPERATING_STORE_BINDING(self) is None:
                 raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
 
-    def _store_health(self) -> NativeStoreHealth | None:
+    def _store_health(self) -> NativeStoreHealth | None:  # noqa: PLR0911 -- All retained original owner/Code refusals precede value production.
         if self._store is None:
+            return None
+        original, code, globals_ = _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
+        if (
+            _NATIVE_OPERATING_STORE_HEALTH is not original
+            or original.__code__ is not code
+            or original.__globals__ is not globals_
+        ):
             return None
         snapshot = _NATIVE_OPERATING_STORE_HEALTH(self._store)
         repository = self.repository
@@ -98,6 +120,13 @@ class NativeOperatingReader:
 
     def operating(self) -> OperatingFacts | None:
         """Known native Store outcomes only; AI and malformed response stay unknown."""
+        original, code, globals_ = _NATIVE_OPERATING_STORE_BINDING_DEFINITION
+        if (
+            _NATIVE_OPERATING_STORE_BINDING is not original
+            or original.__code__ is not code
+            or original.__globals__ is not globals_
+        ):
+            return None
         snapshot = _NATIVE_OPERATING_STORE_BINDING(self)
         if snapshot is None:
             return None
@@ -150,3 +179,8 @@ _NATIVE_OPERATING_METHODS = tuple(
     )
 )
 _NATIVE_OPERATING_STORE_BINDING = NativeOperatingReader._store_health  # noqa: SLF001
+_NATIVE_OPERATING_STORE_BINDING_DEFINITION = (
+    _NATIVE_OPERATING_STORE_BINDING,
+    _NATIVE_OPERATING_STORE_BINDING.__code__,
+    _NATIVE_OPERATING_STORE_BINDING.__globals__,
+)

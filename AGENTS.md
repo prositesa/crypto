@@ -375,6 +375,8 @@ they stay where Claude Code keeps them and on claude.ai.
   never a verified prefix, a pending row, a rollback, a cumulative failure count or a caller flag.
   An audit verifier may call an abort callback: identify an actual original row/anchor failure
   before latching chain corruption; an equal exception message from a callback is not that proof.
+  Observe native BEGIN and ROLLBACK errors at their actual statement boundaries as well as COMMIT;
+  an inner caller may consume them before a general writer callback observes the exception.
   (30) Inbox acknowledgement consumes ONLY the immutable full snapshot actually read and answered; never refetch at ACK or let another poll overwrite that pending set. Serialize short state updates, preserve later arrivals as unread, and treat Git fetch/show failure as an error, never an empty inbox. Read full addressed lines, not truncated previews.
   (31) Equal derived state or verdicts do not authenticate the full original observation. Bind complete originally selected evidence (prices, classification and read metadata included), reusing the original selector rather than copying its priority. A field omitted from a reduced state can still affect durable rows. Fixtures consume the actual original selected evidence, not a separately reconstructed equivalent outcome.
   (32) Equal position business fields do not erase provenance. A genuine reported flat position must supersede a derived POSITION_ABSENT row with an ordinary audited successor, even when values match. Decide from the verified original row/audit linkage, never a caller flag; ordinary identical reported rows stay no-op, missing reports never imply zero or deletion.
@@ -513,6 +515,11 @@ they stay where Claude Code keeps them and on claude.ai.
   executing the donated callback.
   Consumer import is not the defining boundary: import a reference already frozen by the defining module. A replacement made before the first consumer import must not authenticate itself on both sides. Inventory every newly consumed closed call, reuse existing original censuses, and freeze only missing originals at their defining completion; test actual owners, no donated callback, and healthy access after restoration. An operating-fact or clock port must fence its original class/MRO slots, method Code/globals and instance method shadows BEFORE reading owner fields: matching owner references alone never authenticates a donated method or property. Recheck the retained source and its defining operations at each actual fact consumption: a constructor-only fence does not protect a later dynamic callback lookup. A refusal-only read guard carries no health, approval or new authority.
   A trusted module address is not tuple/callback issuance. Require the original concrete canonical capsule and completed-instance registry before effects; reject donated tuples and equal copied capsules before invoking their callbacks. Read immutable capsule cells through the original builtin rather than a replaceable dispatch method.
+  For a new finite producer/observer chain, a fixed function object also requires its original
+  defining Code/globals before each trusted call. A contextmanager's wrapper address alone is
+  insufficient: retain the actual underlying generator and closure reference as well. Exercise
+  actual post-construction Code replacement with donor0 and healthy restoration; do not add a
+  general registration framework or treat current matching owner pointers as the missing proof.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

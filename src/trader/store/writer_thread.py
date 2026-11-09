@@ -17,7 +17,9 @@ from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
 from trader.store.connection import (
     _NATIVE_STORE_CONNECTION_HEALTH,
+    _NATIVE_STORE_HEALTH_CONNECTION,
     _NATIVE_STORE_HEALTH_ERROR,
+    _NATIVE_STORE_IO_CODES,
     _NATIVE_STORE_QUICK_CHECK,
 )
 from trader.store.database_file import resolve_database_file
@@ -105,6 +107,11 @@ class WriterThread:
         store = Store(self.clock) if self._factory is None else self._factory()
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+            if any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            ):
+                raise WriterClosedError("STORE_HEALTH_ORIGINAL_DEFINITION_REQUIRED")  # noqa: TRY301 -- Retain original Store-close cleanup boundary; no helper extraction.
             _NATIVE_STORE_QUICK_CHECK(writer)
             observed = migrate(writer, self.clock)
             self._database = resolve_database_file(self.settings.path, create=False)
@@ -120,6 +127,12 @@ class WriterThread:
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
+        if any(
+            method.__code__ is not code or method.__globals__ is not globals_
+            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        ):
+            raise WriterClosedError("STORE_HEALTH_ORIGINAL_DEFINITION_REQUIRED")
+        _NATIVE_STORE_HEALTH_CONNECTION(self._writer)
         try:
             require_full(self._writer)
         except sqlite3.Error as error:
@@ -187,6 +200,11 @@ class WriterThread:
             or namespace.get("_closed") is not False
             or writer is None
             or writer is not namespace.get("_health_writer")
+        ):
+            return None, None
+        if any(
+            method.__code__ is not code or method.__globals__ is not globals_
+            for method, code, globals_ in _NATIVE_STORE_IO_CODES
         ):
             return None, None
         return _NATIVE_STORE_CONNECTION_HEALTH(writer)
@@ -371,3 +389,8 @@ class WriterThread:
 
 
 _NATIVE_STORE_WRITER_HEALTH = WriterThread.health_snapshot
+_NATIVE_STORE_WRITER_HEALTH_DEFINITION = (
+    _NATIVE_STORE_WRITER_HEALTH,
+    _NATIVE_STORE_WRITER_HEALTH.__code__,
+    _NATIVE_STORE_WRITER_HEALTH.__globals__,
+)

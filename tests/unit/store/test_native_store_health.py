@@ -2,26 +2,45 @@
 
 import asyncio
 import sqlite3
+import sys
 import threading
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
+from types import CodeType, FunctionType
+from typing import cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.marketdata.support import run_async
+from trader.store import connection as connection_module
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.errors import StoreError
 from trader.store.migrate import observe_schema, schema_digest
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.store.writer_thread import WriterThread
+from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.clock import SystemClock
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 CONTEXT = AuditContext("SYSTEM", "test.native.store.health")
+_store_health_donor_calls: list[str] = []
+
+
+def _producer_donor(_owner: object, *_args: object, **_kwargs: object) -> object:
+    _store_health_donor_calls.append("donor")
+    return None
+
+
+def _wrapper_donor(marker: object) -> FunctionType:
+    def donated(_owner: object, *_args: object, **_kwargs: object) -> object:
+        assert marker is not None  # Preserve the real contextmanager wrapper's one closure slot.
+        _store_health_donor_calls.append("donor")
+        return None
+
+    return cast("FunctionType", donated)
 
 
 @contextmanager
@@ -298,3 +317,120 @@ def test_closed_writer_withdraws_its_observations(data_dir: Path) -> None:
         _append(owner)
         assert owner.health_snapshot() == (True, True)
     assert owner.health_snapshot() == (None, None)
+
+
+@pytest.mark.parametrize(
+    "node",
+    [
+        "quick_check",
+        "append",
+        "receiver",
+        "native_error",
+        "chain_error",
+        "transaction_body",
+        "transaction_wrapper",
+    ],
+)
+def test_changed_producer_or_observer_code_never_becomes_a_health_source(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch, node: str
+) -> None:
+    with _owner(data_dir) as owner:
+        _append(owner)
+        before = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
+        target = cast(
+            "FunctionType",
+            {
+                "quick_check": connection_module._NATIVE_STORE_QUICK_CHECK,
+                "append": connection_module._NATIVE_STORE_APPEND_AUDIT,
+                "receiver": connection_module._NATIVE_STORE_HEALTH_CONNECTION,
+                "native_error": connection_module._NATIVE_STORE_HEALTH_ERROR,
+                "chain_error": connection_module._NATIVE_STORE_CHAIN_FAILURE,
+                "transaction_body": connection_module._NATIVE_STORE_TRANSACTION_BODY,
+                "transaction_wrapper": connection_module._NATIVE_STORE_TRANSACTION_WRAPPER,
+            }[node],
+        )
+        calls: list[str] = []
+        donor = _wrapper_donor(object()) if node == "transaction_wrapper" else _producer_donor
+        assert len(target.__code__.co_freevars) == len(donor.__code__.co_freevars)
+        with monkeypatch.context() as patch:
+            patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
+            patch.setattr(target, "__code__", donor.__code__)
+            assert owner.health_snapshot() == (None, None)
+            with pytest.raises(WriterClosedError, match="ORIGINAL_DEFINITION_REQUIRED"):
+                _append(owner, "NEVER_DONATED")
+            if node == "quick_check":
+                unopened = data_dir / "new-lifetime"
+                unopened.mkdir(mode=0o700)
+                candidate = None
+                try:
+                    with pytest.raises(WriterClosedError, match="ORIGINAL_DEFINITION_REQUIRED"):
+                        candidate = WriterThread(
+                            core_database_settings(
+                                unopened, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                            ),
+                            owner.clock,
+                        )
+                finally:
+                    if candidate is not None:
+                        candidate.close()
+            assert calls == []
+        assert owner.health_snapshot() == (True, True)
+        assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == before
+        _append(owner, "GENUINE_AFTER_RESTORATION")
+        assert owner.health_snapshot() == (True, True)
+        assert calls == []
+        if node == "quick_check":
+            with _owner(data_dir / "new-lifetime") as healthy:
+                assert healthy.health_snapshot() == (True, None)
+
+
+def test_actual_begin_failure_is_observed_before_an_inner_caller_consumes_it(
+    data_dir: Path,
+) -> None:
+    with _owner(data_dir) as owner:
+        code = connection_module._NATIVE_STORE_HEALTH_ERROR.__code__
+        monitor = sys.monitoring
+        tools = tuple(monitor.get_tool(index) for index in range(6))
+        tool = next(index for index, name in enumerate(tools) if name is None)
+        observed: list[sqlite3.Error] = []
+
+        def entered(actual: CodeType, _offset: int) -> None:
+            assert actual is code
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            error = frame.f_locals.get("error")  # One exact named native argument; no locals copy.
+            assert isinstance(error, sqlite3.Error)
+            observed.append(error)
+
+        monitor.use_tool_id(tool, "native-begin-error-boundary")
+        try:
+            assert monitor.get_events(tool) == 0
+            assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+            with closing(sqlite3.connect(owner.settings.path, autocommit=True)) as foreign:
+                foreign.execute("BEGIN IMMEDIATE")
+                try:
+
+                    def consume(writer: WriterConnection) -> None:
+                        with (
+                            pytest.raises(
+                                sqlite3.OperationalError, match="database is locked"
+                            ) as caught,
+                            writer.transaction(),
+                        ):
+                            pytest.fail("the actual foreign write lock must refuse BEGIN")
+                        assert caught.value.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY
+                        assert observed == [caught.value]
+
+                    owner.call(consume)
+                finally:
+                    foreign.execute("ROLLBACK")
+        finally:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.PY_START, None)
+            monitor.free_tool_id(tool)
+            assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+        # BUSY is an actual observed native refusal, not evidence of corruption.
+        assert owner.health_snapshot() == (True, None)
+        _append(owner)
+        assert owner.health_snapshot() == (True, True)

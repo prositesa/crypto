@@ -23,8 +23,8 @@ from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
 from threading import Lock
-from types import TracebackType
-from typing import Self
+from types import FunctionType, TracebackType
+from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict
 
@@ -318,9 +318,18 @@ class WriterConnection:
         self._health_chain_failed = False
         self._health_audit_pending = False
 
-    def _health_snapshot(self) -> tuple[bool | None, bool | None]:
+    def _health_snapshot(self) -> tuple[bool | None, bool | None]:  # noqa: PLR0911 -- Keep each original-source refusal before the scalar value.
         """Only this opened connection's observed outcomes; no future-write guarantee."""
         if type(self) is not WriterConnection:
+            return None, None
+        if any(
+            method.__code__ is not code or method.__globals__ is not globals_
+            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        ):
+            return None, None
+        try:
+            _NATIVE_STORE_HEALTH_CONNECTION(self)
+        except StoreError:
             return None, None
         namespace = object.__getattribute__(self, "__dict__")
         lock = namespace.get("_health_lock")
@@ -397,7 +406,20 @@ class WriterConnection:
                 name in namespace or vars(WriterConnection).get(name) is not method
                 for name, method in definitions
             )
-            or any(method.__code__ is not code for method, code in _NATIVE_STORE_IO_CODES)
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
+            or vars(_NATIVE_STORE_TRANSACTION_WRAPPER).get("__wrapped__")
+            is not _NATIVE_STORE_TRANSACTION_BODY
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(
+                    _NATIVE_STORE_TRANSACTION_WRAPPER.__closure__ or (),
+                    _NATIVE_STORE_TRANSACTION_CLOSURE,
+                    strict=True,
+                )
+            )
         ):
             raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health connection changed")
         connection = namespace.get("_conn")
@@ -639,7 +661,11 @@ class WriterConnection:
         conn = self._connection()
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
-        conn.execute("BEGIN IMMEDIATE").close()
+        try:
+            conn.execute("BEGIN IMMEDIATE").close()
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self, error)
+            raise
         self._in_transaction = True
         self._health_audit_pending = False
         try:
@@ -655,8 +681,12 @@ class WriterConnection:
             if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
                 with self._health_lock:
                     self._health_audit = False
-            if _in_transaction(conn):
-                conn.execute("ROLLBACK").close()
+            try:
+                if _in_transaction(conn):
+                    conn.execute("ROLLBACK").close()
+            except sqlite3.Error as rollback_error:
+                _NATIVE_STORE_HEALTH_ERROR(self, rollback_error)
+                raise
             raise
         finally:
             self._in_transaction = False
@@ -869,11 +899,31 @@ _NATIVE_STORE_HEALTH_CONNECTION = WriterConnection._health_connection  # noqa: S
 _NATIVE_STORE_HEALTH_DEFINITION = (
     tuple(
         (name, vars(WriterConnection).get(name))
-        for name in ("_connection", "__getattribute__", "__getattr__")
+        for name in ("_connection", "transaction", "__getattribute__", "__getattr__")
     ),
     WriterConnection.__mro__,
 )
+_NATIVE_STORE_TRANSACTION_WRAPPER = cast("FunctionType", WriterConnection.transaction)
+_NATIVE_STORE_TRANSACTION_BODY = cast(
+    "FunctionType", vars(_NATIVE_STORE_TRANSACTION_WRAPPER)["__wrapped__"]
+)
+_NATIVE_STORE_TRANSACTION_CLOSURE = tuple(
+    cell.cell_contents for cell in _NATIVE_STORE_TRANSACTION_WRAPPER.__closure__ or ()
+)
 _NATIVE_STORE_IO_CODES = tuple(
-    (method, method.__code__)
-    for method in (WriterConnection._connection, WriterConnection.query, WriterConnection.execute)  # noqa: SLF001 -- Actual original native I/O functions, before consumers.
+    (method, method.__code__, method.__globals__)
+    for method in (
+        WriterConnection._connection,  # noqa: SLF001 -- Actual original finite native I/O/health functions, before consumers.
+        WriterConnection.query,
+        WriterConnection.execute,
+        WriterConnection.executemany,
+        WriterConnection.transaction,
+        _NATIVE_STORE_TRANSACTION_BODY,
+        _NATIVE_STORE_HEALTH_CONNECTION,
+        _NATIVE_STORE_CONNECTION_HEALTH,
+        _NATIVE_STORE_QUICK_CHECK,
+        _NATIVE_STORE_APPEND_AUDIT,
+        _NATIVE_STORE_HEALTH_ERROR,
+        _NATIVE_STORE_CHAIN_FAILURE,
+    )
 )

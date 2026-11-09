@@ -26,7 +26,7 @@ flowchart LR
   SCH["Scheduler: cycle plan"] --> BUD["Budget: admit cycle"]
   BUD --> RTR["Router: provider_chain"]
   RTR --> GW["Gateway in harness"]
-  GW --> PLG["providers/claude, chatgpt, gemini, local, future"]
+  GW --> PLG["providers/claude, chatgpt, gemini, grok (planned, Phase 8), local, future"]
   PLG --> EXT["Provider CLI or Ollama"]
   GW -->|"AIResponse or classified failure"| SCH
   SCH -->|"cancel a lower class episode for a P0 or P1 slot, AP-38"| GW
@@ -42,7 +42,7 @@ flowchart LR
 
 ## 3. Provider abstraction and plugin system (M§3, M§68)
 
-Modules: `providers/chatgpt` (`codex_cli`, reserved `openai_api`), `providers/claude` (`claude_cli`, `anthropic_api`), `providers/gemini` (`agy_cli`, `gemini_api`), `providers/local` (`ollama`); a new directory is a `FutureAIProvider`.
+Modules: `providers/chatgpt` (`codex_cli`, reserved `openai_api`), `providers/claude` (`claude_cli`, `anthropic_api`), `providers/gemini` (`agy_cli`, `gemini_api`), `providers/grok` (`grok_cli`; PLANNED for Phase 8, GROK-P8-20261109, 6.7), `providers/local` (`ollama`); a new directory is a `FutureAIProvider`.
 
 ```toml
 # providers/<name>/manifest.toml, beside provider.py, classifier.py, fixtures/, README.md
@@ -232,6 +232,18 @@ Probe additions and extensions (the research register PRB-01..19 is unchanged; t
 
 Plain statement (2026-10-09 wording; ALIGNED 2026-10-29: the gate and the acceptance it names are void with AP-40, so nothing below holds a provider back; what stays true is the account risk: a provider may limit or suspend the account, possibly while positions are open, and the Claude account is the one that builds this software). The acceptance records a risk decision of the user; it does not make an unpermitted use permitted. With both gates closed the AAL is AI_LOCAL_ONLY or AI_NONE, so RUN analyses and decides nothing through an external provider until a reply or an acceptance exists. A provider that limits or suspends the account while positions are open is a provider loss (states EXHAUSTED, NEEDS_LOGIN or FAULTED, AAL downgrade: 12); exchange-side protection and wind-down do not depend on any provider, but the account itself cannot be recovered by this software, and the Claude account is shared with the assistant sessions that build it (CL-21). The GO LIVE package shows per provider the gate state (REPLY_RECORDED with date, ACCEPTED_RISK with date and covered items, or CLOSED), any register diff since, and the line "no per-decision human review exists in this design" next to RG-03; it is information, since the gate already applies before the first scheduled episode. USER DEPARTURE 2026-10-09 (RD-Q-22, RD-Q-23): the user accepted this risk from the start, with no second factor, and accepts that the Claude account that carries the trader is the account that builds this software; the package states each provider's gate as "risk accepted by the user, no second factor" and keeps the line "no per-decision human review exists in this design". The acceptance changes who carries the risk, not its size.
 
+### 6.7 Grok: `grok_cli` (`providers/grok`) - PLANNED for Phase 8 (GROK-P8-20261109)
+
+The user's decision of 2026-11-09 (`spec/readme-answers.md`, "Grok joins Phase 8") adds Grok to Phase 8 beside Gemini (6.3) and the local model (6.4). It is PLANNED, not connected: Phase 8 work stays paused until Phases 5 and 6 close, and the formal exit of Phase 8 still follows Phase 7's (ARCHITECTURE AR-P-08).
+
+| Aspect | Content |
+|---|---|
+| Vendor and tool | xAI; the official Grok Build CLI (command `grok`), run unmodified; already installed in trader-vps (AGENTS.md) |
+| Sign-in | The vendor's official subscription login relayed by the portal, like every provider (AP-02 as amended 2026-10-15). Recorded on 2026-10-15 (`spec/readme-answers.md`, the two Grok rows of that day): `grok login` opens a browser sign-in for a SuperGrok or X Premium+ subscription and has a headless mode, to be confirmed on xAI's own site at the provider phase. The exact sign-in command and what is still uncaptured of it are in the spec (`brain_specs.GROK_SPEC`). The program types no password and reads no credential |
+| API key | Not in the main path where that is possible (GROK-P8-20261109). The xAI console API key, recorded on 2026-10-15 as the official programmatic route before the subscription login was found, is not the main path, and the catalogue has no Grok API-key provider id |
+| Rules | The same as for the other providers: parsers and fixtures, runner wiring and a canary; READY after the official sign-in, its status probe and one canary (brain plan B6); the terms chip of each Grok plan (`trader_domain.brain_catalog.TERMS_REGISTER`) is shown beside the Enable switch as information and gates nothing; enabling is the user's explicit act (brain plan B7); no brain decides alone, because the moderator decides (brain plan C24) |
+| Current state | Pieces of the earlier brain plan B13 work are on main and are reused, not rebuilt (`spec/readme-answers.md`, 2026-10-25, item 3): the provider spec `brain_specs.GROK_SPEC`, the envelope parser `brain_cli.parse_grok_envelope` and the pre-call module `providers/grok` (account-directory metadata checks, `GROK_MEMORY=0`). Grok is not connected until Phase 8 completes its runner wiring, sign-in relay and canary and passes the acceptance of ARCHITECTURE AR-P-08 |
+
 ## 7. First-run provider setup (M§80)
 
 Each provider is connected and shown independently; one failure never blocks another. Displayed (M§80): CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED, ERROR.
@@ -243,6 +255,7 @@ Each provider is connected and shown independently; one failure never blocks ano
 | 2a | claude, codex | ALIGNED 2026-10-29: terms chip, not a gate. The terms status of the provider and its plan is shown beside the Enable switch (6.6; AP-40 void since 2026-10-10); enabling is the user's explicit act, journaled with the chip shown (amendment of M§4 and M§80, 2026-10-15; brain plan B7). Was (2026-10-09): a terms-gate step in which the user recorded written replies or a risk acceptance before scheduled use (RD-Q-22, RD-Q-19) | The chip never blocks; the status follows sign-in, status probe and canary (CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR) |
 | 3 | ollama | `GET /api/ps`, trivial `/api/chat`, residency tier, loopback check | CONNECTED with tier |
 | 4 | gemini | ALIGNED 2026-10-29: sign in through the official agy login relayed by the portal (the user opens the accounts.google.com link and pastes the code; the program types no password and refuses a host outside the allowed list, B6); the NOT_ALLOWED chip is shown beside Enable and enabling is the user's explicit act; health comes from the canary, since agy documents no status command. Was (2026-10-09): no action, the M§4 message, DISABLED in v1 by RD-Q-24, superseded on 2026-10-15 and 2026-10-23 | CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR, as for the other providers |
+| 5 | grok | PLANNED for Phase 8 (GROK-P8-20261109, 6.7): sign in through the official Grok Build login relayed by the portal; the terms chip is shown beside Enable and enabling is the user's explicit act; health from the status probe and the canary | CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR, as for the other providers |
 
 Logs carry variable names, never values; token-shaped strings are redacted. A helper-launched sign-in console under isolation level L2 is [R].
 
@@ -508,3 +521,14 @@ Source: `spec/RULES-PRECEDENCE.md` (2026-10-10 voids and the amendment of M§4 a
 | Amendments 2026-10-09 (RD-Q-22, RD-Q-24), Amendments 2026-10-15 (6.3) | Marked void or superseded; the Gemini chip updated to NOT_ALLOWED |
 
 Not rewritten here: the Codex chapter 6.2 (with its references to RG-06, PRB-08 to PRB-10 and the C-1 and C-2 rule of P-3) belongs to the Phase 6 lane; the AP-40 voiding above applies to it as well.
+
+## Amendments 2026-11-09 (GROK-P8-20261109: Grok joins Phase 8)
+
+Source: the user's decision of 2026-11-09 in `spec/readme-answers.md` ("Grok joins Phase 8"). Grok becomes a planned Phase 8 provider beside Gemini and the local model, under the same provider rules; nothing here says that it is built or connected, and the scope of Phases 5 and 6 is unchanged.
+
+| Passage | Change |
+|---|---|
+| 2 (component diagram) | The plugin node names `providers/grok`, planned for Phase 8 |
+| 3 (modules) | `providers/grok` (`grok_cli`) is listed as planned |
+| 6.7 (new) | The Grok chapter: vendor and tool, official sign-in relayed by the portal, no API key in the main path, the shared provider rules, the B13 pieces reused, status PLANNED |
+| 7 (step 5, new) | Grok's first-run step, planned for Phase 8 |

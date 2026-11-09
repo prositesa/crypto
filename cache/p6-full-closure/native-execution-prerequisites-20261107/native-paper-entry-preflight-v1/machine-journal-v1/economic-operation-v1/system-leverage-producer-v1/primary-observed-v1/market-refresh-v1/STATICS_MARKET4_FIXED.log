@@ -1,0 +1,8 @@
+COMMAND ['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe', '-I', '-m', 'ruff', 'check', 'src/trader/sys/service/paper_financial_source.py', 'src/trader/adapters/paper/state.py', 'src/trader/adapters/paper/venue.py', 'tests/unit/service/test_native_paper_market_refresh.py']
+All checks passed!
+
+COMMAND ['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe', '-I', '-m', 'ruff', 'format', '--check', 'src/trader/sys/service/paper_financial_source.py', 'src/trader/adapters/paper/state.py', 'src/trader/adapters/paper/venue.py', 'tests/unit/service/test_native_paper_market_refresh.py']
+4 files already formatted
+
+COMMAND ['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe', '-I', '-m', 'mypy', 'src/trader/sys/service/paper_financial_source.py', 'src/trader/adapters/paper/state.py', 'src/trader/adapters/paper/venue.py', 'tests/unit/service/test_native_paper_market_refresh.py', '--no-incremental']
+Success: no issues found in 4 source files

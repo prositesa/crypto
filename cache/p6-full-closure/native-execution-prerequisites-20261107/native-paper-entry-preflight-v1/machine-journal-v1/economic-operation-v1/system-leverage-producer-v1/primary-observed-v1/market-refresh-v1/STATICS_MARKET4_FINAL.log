@@ -1,0 +1,14 @@
+COMMAND ['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe', '-I', '-m', 'ruff', 'check', 'src/trader/sys/service/paper_financial_source.py', 'src/trader/adapters/paper/state.py', 'src/trader/adapters/paper/venue.py', 'tests/unit/service/test_native_paper_market_refresh.py']
+typing-only-standard-library-import: Move standard library import `types.FunctionType` into a type-checking block
+   --> src\trader\adapters\paper\state.py:132:35
+    |
+130 | # It issues no time, Source, Task, send or financial authority.
+131 | from collections.abc import Callable as _ClockCallable  # noqa: E402 -- defining EOF only
+132 | from types import FunctionType as _ClockFunction  # noqa: E402 -- defining EOF only
+    |                                   ^^^^^^^^^^^^^^
+133 | from typing import cast as _clock_cast  # noqa: E402 -- defining EOF only
+    |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

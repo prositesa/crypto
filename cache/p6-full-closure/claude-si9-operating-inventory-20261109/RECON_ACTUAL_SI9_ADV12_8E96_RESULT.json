@@ -1,0 +1,267 @@
+{
+  "format": "recon-actual-native-si9-adv12-result.v1",
+  "label": "ROOT-SI9-ADV12-8E96-ARM-A",
+  "grade": "ACTUAL_INSTALLED_ARM_ROUTE_A_COMPONENT_GREEN_CLEAN",
+  "verdict": "GREEN",
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "before_after_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "wrapper_exit": 0,
+  "complete": true,
+  "utc_before": "2026-11-09T20:03:39Z",
+  "utc_after": "2026-11-09T20:05:19Z",
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "route": "A",
+  "completed_native_component_controls": [
+    "C-SB-ADV12-1",
+    "C-SB-ADV12-2",
+    "C-SB-ADV12-3",
+    "C-SB-ADV12-4",
+    "C-WS-ADV12-1",
+    "C-WS-ADV12-3",
+    "C-WS-ADV12-5"
+  ],
+  "source_oracle": {
+    "functions": 29,
+    "assertion_census": 53,
+    "ast_sha256": "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
+    "interpretation": "53 is the exact source assertion census in29 pinned oracle functions, NOT53 pytest tests. Successful installed child and canonical receipt prove the mandatory component path; no whole pytest leg accepted."
+  },
+  "physical_evidence": {
+    "root_uid": [
+      0,
+      0,
+      0
+    ],
+    "root_gid": [
+      0,
+      0,
+      0
+    ],
+    "root_initial_dac_caps": "PRESENT",
+    "uncapped_before": {
+      "capped": [
+        "EACCES",
+        "EACCES"
+      ],
+      "uncapped_before_drop": "ABSENT"
+    },
+    "workshop_literal_observations": {
+      "literal_data_si": {
+        "capped": [
+          "EACCES",
+          "EACCES"
+        ],
+        "uncapped_before_drop": "ABSENT"
+      },
+      "literal_data_si_out": {
+        "capped": [
+          "EACCES",
+          "EACCES"
+        ],
+        "uncapped_before_drop": "ABSENT"
+      }
+    },
+    "uncapped_after": [
+      "ABSENT",
+      "ABSENT",
+      "ABSENT"
+    ],
+    "sbox_census": {
+      "capped_after_serve": [
+        "UNMOUNTED",
+        "UNMOUNTED"
+      ],
+      "uncapped_before_drop": [
+        "UNMOUNTED",
+        "UNMOUNTED"
+      ]
+    },
+    "workshop_census": [
+      "UNMOUNTED",
+      "UNMOUNTED"
+    ],
+    "mount_tables_unchanged": true,
+    "data_parent": "DENIED",
+    "dac_bite": {
+      "after_drop": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at_end": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dropped": [
+        "CAP_DAC_OVERRIDE",
+        "CAP_DAC_READ_SEARCH"
+      ],
+      "sbgk_key_open": "EACCES"
+    },
+    "native_custody_and_fd7_matrices": "All seven complete observation dictionaries in archived native-result.json match the original pinned source literals exactly.",
+    "layout_removed": true,
+    "namespace_removed": true,
+    "cleanup": "COMPLETE",
+    "namespace_census_entries": 3766,
+    "creation": {
+      "dev": 27,
+      "format": "linux-gate.role-staging.v1",
+      "ino": 27399923,
+      "run": "ROOT-SI9-ADV12-8E96-ARM-A--role-01bdf711473b0fc97172ccfe74c416e1"
+    }
+  },
+  "artifact_pins": [
+    {
+      "name": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+      "size": 222328
+    },
+    {
+      "name": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "size": 4737859
+    },
+    {
+      "name": "pycparser-3.0-py3-none-any.whl",
+      "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+      "size": 48172
+    },
+    {
+      "name": "safebox.lock",
+      "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "size": 2443
+    },
+    {
+      "name": "source.json",
+      "sha256": "219fb53f53318f57f687861fc3fd8eefa6a54deffcd0b455aa2246de4b8cb2bb",
+      "size": 20756
+    },
+    {
+      "name": "trader_safebox_bootstrap-0-py3-none-any.whl",
+      "sha256": "4174279c1f9c44833e1aff9b31ae335f0baef37e5820bfa3df414513d67fe856",
+      "size": 2349111
+    },
+    {
+      "name": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+      "size": 226676
+    }
+  ],
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ACTUAL_8E96_NATIVE_SOURCE_PROOF.json",
+    "sha256": "f02c09fba4b311011ba54c2776b02417f773e660bae99767fc9e2de03f738b6c"
+  },
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.json",
+    "sha256": "2cdf27a05aacd67c88d19db5db2084925855e0b9d3a0c157b48c5334f241f80e"
+  },
+  "raw_archive_files": [
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\root-role.log",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.raw.log",
+      "bytes": 11134,
+      "sha256": "982583af460969ab28053a31e3888438f67f680ff87a25f664958c31d0fbe5e4",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\root-role-cleanup.log",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.cleanup.log",
+      "bytes": 28,
+      "sha256": "8b937278d9ca23ed665833c3a96df2681c9f59e0f3d316f9c54f9d612e2a7d7b",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\result.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.native-result.json",
+      "bytes": 9071,
+      "sha256": "0702f1ea0d6f9645dd29e43352ce90bf5efab0d10e892f6e0c954fc97c62e128",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\summary.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.summary.json",
+      "bytes": 11336,
+      "sha256": "67b3a96d1407c2553155b8a299f0429f06f36559d79439abd4989b00e3c81f8f",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\source-guard.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.source-guard.json",
+      "bytes": 1441,
+      "sha256": "128d54630da4863acd692694cd162d0afd2d1fac964883840a5a95847f449320",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\creation.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.creation.json",
+      "bytes": 156,
+      "sha256": "8f8b0e51f9b3e31480a18a330c615d0e8b6ff26185819ab8af2c22911944c373",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\namespace-census.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.namespace-census.json",
+      "bytes": 579489,
+      "sha256": "91524baeb725fe442c8e7050915a3098cdd7c04b92e6daa099b2a72d6b9933d0",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\courier\\binding.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.binding.json",
+      "bytes": 347671,
+      "sha256": "9820300ceb0e03cbf577b9a32708ffa3916093f39c0fd136d74c5f0e4cf086d0",
+      "byte_exact": true
+    },
+    {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\courier\\role-payload.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.role-payload.json",
+      "bytes": 276491,
+      "sha256": "90fe88dbeb3b3d273a238a31c25ef24c5bc6ea46f1528c251573596c8e65a499",
+      "byte_exact": true
+    }
+  ],
+  "output_retention": {
+    "native_combined_raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.raw.log",
+    "outer_wrapper": "Streamed directly in Root session24244; subprocess.run did not capture a separate stdout/stderr file. No split, synthetic stream or absent transcript was manufactured.",
+    "actual_stderr_bearing_evidence": "Existing combined root-role.log and stderr arrays in full native report preserved exactly.",
+    "original_courier_archives": "Retained at original run/courier; hashed/verified, not rebuilt, installed or changed."
+  },
+  "historical_d856": {
+    "grade_unchanged": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+    "retirement_disposition": "Prior8768 RETIRED proof preserved separately; new receipt does not relabel original failure.",
+    "reported_old_stale_lock": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb",
+    "interpretation": "Retained raw metadata only; not treated as a new pending cleanup claim or native acceptance of d856."
+  },
+  "not_accepted": {
+    "pytest_leg": false,
+    "phase": false,
+    "product_runtime_creation": false,
+    "slot_or_initialization": false,
+    "final_arm_image": false,
+    "route_b_claimed": false
+  },
+  "remaining_open": [
+    "Route B actual mounted contrast and genuine full Root initialization",
+    "Final IMAGE/UID/mount/operating/default pipeline and complete Phase5/6 gates/review/merge/release/deployment",
+    "No accepted PAPER order/durable result/restart/recovery follows from this SI9 setup component"
+  ],
+  "unsupported_claims_found": [],
+  "unsupported_claims_explicitly_refused": [
+    "53 assertions as53 pytest passes",
+    "RouteA setup as RouteB initialization/full IMAGE or whole-phase acceptance",
+    "Separately retained outer stdout/stderr that the old wrapper never captured",
+    "Prior d856 failure upgraded by the later pass or its retirement"
+  ],
+  "actions": {
+    "source_handoff_docs_or_packets_changed": false,
+    "native_tests_deploy_or_ssh_run": false,
+    "only_cache_read_validation_and_byte_exact_archive": true
+  }
+}

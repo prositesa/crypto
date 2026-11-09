@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_paper_funding_provenance.py tests/unit/service/test_paper_funding.py tests/hardening/h3/test_write_paths.py
+........................................................................ [ 74%]
+.........................                                                [100%]
+97 passed in 48.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T19:43:32.044665+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 233788, "steps": {"snapshot": {"exit": 0, "seconds": 91.9, "tail": "{\"files\": 2549, \"directories\": 203, \"skipped\": 0}", "files": 2549, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 51.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 97}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

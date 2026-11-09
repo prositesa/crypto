@@ -1,0 +1,28 @@
+{
+  "head": "5755c20f360f37ab953ebf9603b23b977599cffb",
+  "status": "NEW product4 stable bytes; NEW whole test actively authoring; no readiness",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "ec808f700a1c422ac89801ce757424d133bd721d66c963a9fd3f52eb64d23545",
+      "archive": "SERVICE_REVIEW_INPUT_0.py"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "321f5a689f40a45f64464af467d0680e62faba908bff60ff1ca7eed490eb8d21",
+      "archive": "SERVICE_REVIEW_INPUT_1.py"
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+      "archive": "SERVICE_REVIEW_INPUT_2.py"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "sha256": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4",
+      "archive": "SERVICE_REVIEW_INPUT_3.py"
+    }
+  ],
+  "dependency": "ordinary5567 exact8 inputs/source proof; no MARKET supplier merge",
+  "static": "source4 actual Mypy GREEN after one defining helper import correction; no PG/native"
+}

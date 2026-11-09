@@ -1,0 +1,185 @@
+{
+  "grade": "SOURCE_STATIC_NEW16_UNRUN_NOT_CLEAN_COMMITTED_FREEZE_OR_NATIVE",
+  "author": "Recon /root/recon_takeover newtest only; Root owns2product/HF/commit/native",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-funding-transport-provenance",
+  "author_base_HEAD": "af72c9747539d270d96ccff1882be67edae7451f",
+  "base": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "status": "M src/trader/adapters/base/transport/httpx2_transport.py\n M src/trader/sys/service/paper_funding.py\n?? tests/unit/transport/test_paper_funding_provenance.py",
+  "Root_source2_frozen_hashes_and_newtest": {
+    "src/trader/adapters/base/transport/httpx2_transport.py": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216",
+    "src/trader/sys/service/paper_funding.py": "3c38865034b042d71a26bbe9cf4f242e99e6ce6b4c48c4c47bb9aebc6507081d",
+    "tests/unit/transport/test_paper_funding_provenance.py": "10f790bd92fe3087249631135bc0198993e0f4eb132b8f054e9ff57dbafedabe"
+  },
+  "new_test_cases": 16,
+  "assertion_AST_count_including_cold_script": 35,
+  "selectors": [
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_actual_factory_owner_keeps_the_same_clock_and_truthful_close_state_without_connect",
+      "line": 57,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_foreign_and_subclass_owners_refuse_before_any_donated_getter",
+      "line": 84,
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "damage",
+          "values": [
+            "foreign",
+            "subclass"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_changed_class_surface_refuses_before_the_hostile_getter_and_restores",
+      "line": 104,
+      "cases": 4,
+      "parameters": [
+        {
+          "names": "slot",
+          "values": [
+            "_clock",
+            "_closed",
+            "send",
+            "__getattribute__"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_instance_method_shadow_is_refused_without_invoking_it",
+      "line": 128,
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "method",
+          "values": [
+            "send",
+            "_new_client"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_same_original_method_object_with_changed_code_refuses_without_execution",
+      "line": 155,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_changed_original_method_defaults_are_not_adopted",
+      "line": 176,
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "attribute",
+          "values": [
+            "__defaults__",
+            "__kwdefaults__"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_consumer_checks_the_original_role_before_calling_a_changed_checker",
+      "line": 196,
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "damage",
+          "values": [
+            "export",
+            "code"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_a_nonboolean_closed_flag_refuses_without_coercing_its_truth",
+      "line": 230,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/transport/test_paper_funding_provenance.py::test_class_alias_replaced_before_cold_consumer_import_never_becomes_its_original",
+      "line": 292,
+      "cases": 1,
+      "parameters": []
+    }
+  ],
+  "reserved_param_request": [],
+  "cold_script_sha256": "142ad1a7fdf896c1afb1a75cd830c66a9000b400b23ea24958e632feee697f5a",
+  "cold_script_parses": true,
+  "actual_existing_run_bounded": {
+    "path": "tests/unit/scaffold/test_hypothesis.py",
+    "line": 148,
+    "end": 176,
+    "source_AST_sha256": "cc5ae8f76b1df0b216f72ebd3516350c5b2c2f7a4cf4cba94e090a9bad771fed",
+    "signature": "command:list[str], *,cwd:Path,env:dict[str,str],timeout_s:float -> CompletedProcess[str]",
+    "actual_call": "[sys.executable,-I,-X,utf8,-c,_COLD_ALIAS], cwd=PROJECT_ROOT,env=dict(os.environ),timeout_s=30.0",
+    "semantics": "Original ownsession/PIPE/textUTF8/killpg+boundedreap/originalTimeoutExpired; no new rawcapturedrun(timeout) or helperchange."
+  },
+  "own_static_checks": {
+    "FORMAT_V2.log": {
+      "sha256": "1dd2717ff253e2a4b96ebfd3258f1e73a83b9bf353fc8731f2b35465b3cce292",
+      "text": "1 file left unchanged\n"
+    },
+    "RUFF_V2.log": {
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "text": "All checks passed!\n"
+    },
+    "MYPY_V2.log": {
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "text": "Success: no issues found in 1 source file\n"
+    }
+  },
+  "mypy_actual_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-funding-transport-provenance\\src",
+  "original_tests_and_all_H3_oracles_byte_unchanged": true,
+  "expected_current_native_scope_order": [
+    "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+    "tests/unit/transport/test_paper_funding_provenance.py",
+    "tests/unit/service/test_paper_funding.py"
+  ],
+  "expected_wrapper_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "<ROOT_OWN_DETACHED_CLEAN_FROZEN_RUN_W>",
+    "<ROOT_LABEL>",
+    "--diagnostic",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "<ROOT_LABEL>",
+    "--",
+    "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+    "tests/unit/transport/test_paper_funding_provenance.py",
+    "tests/unit/service/test_paper_funding.py"
+  ],
+  "scope_limit": "Root decides current fullaffectedqualification vs officialdiagnostic; this packet does not convert known82inheritedguardRED or1329historicalpasses into newacceptance. Root must jointcommit then own detachedcleanrun with exactcurrentinputs.",
+  "tests_prove": "Actualoriginalfactory/SystemClock/sameclock+truthfulclose/noHTTPconnect; exactkind foreign/subclass zero-getter; classsurface/instance-shadow/code/defaults guards; actual consumerROLE export/code refusal beforecallback; nonboolclosed no__bool__; genuinefactoryowner createdbefore coldalias+consumerimport thenrestored/closed. No Root/SourceReady/nativeauthority from metadata.",
+  "preparation_retained": [
+    "First Ruff on NEWfile found7 broadraises/line/rawregex issues; exact existing selectedchecker errors now asserted, no lintwaiver.",
+    "Initial unused sys.modules alias refusal idea was replaced BEFOREanyexecution: genuine frozenfunction/globals may remainvalid; actual finiteROLE binding/code contract is tested instead.",
+    "No product or test imports/tests executed by author; only inertAST/fullconfigurationstatictools."
+  ],
+  "actions": "OnlyWHOLEnewtest authored; no existingtests/product/HF/AGENTS/ledger/commit/push/native by Recon.",
+  "previous_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\funding-provenance-tests-v1\\TEST_PACKET.json",
+    "sha256": "3c6b9341fcafbe6cc5d41c03934f51c3f0eb9d7daab81e523527aae740464592",
+    "preserved": true
+  },
+  "fixture_correction": {
+    "node": "test_instance_method_shadow_is_refused_without_invoking_it",
+    "cause": "pytest.setattr on inherited boundmethod undo installs a new instance shadow rather than removing the originally absent key.",
+    "delta": "patch.setitem on actual original instance dict; assert method initially absent and restored keyset plus every value identity before healthy original state.",
+    "whole_other_file_bytes_exact_after_inverse": true,
+    "inverse_sha256": "05994b896b285ff8571c305c1b89521b465d394e79f54839608afaff75d66e81",
+    "product_edits": false,
+    "case_count_held": 16
+  }
+}

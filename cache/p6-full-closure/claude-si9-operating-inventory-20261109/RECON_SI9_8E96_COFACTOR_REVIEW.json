@@ -1,0 +1,230 @@
+{
+  "format": "recon-si9-cofactor-integrated-source-review.v1",
+  "reviewer": "Recon /root/recon_takeover; independent nonauthor of SI9 cofactor and port delta",
+  "disposition": "CLOSED0_SOURCE_ONLY",
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "base": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+  "ordinary_port_supplier": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "scope": {
+    "tracked_files": 6,
+    "native_oracle_functions": 29,
+    "native_new_helpers": 4,
+    "native_changed_original_helpers_or_entry": 3,
+    "other_native_functions_source_exact": 22,
+    "old_pins_source_exact": 23,
+    "retirement_host_nodes_exact_8768": 24,
+    "source_files": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "reviewed_native_nodes": [
+      "_adv12_drain",
+      "_adv12_stat",
+      "_adv12_entries",
+      "_adv12_descriptors",
+      "_adv12_open",
+      "_adv12_mkdir",
+      "_adv12_bytes",
+      "_adv12_custody",
+      "_adv12_absent",
+      "_adv12_parent",
+      "_adv12_mounts",
+      "_adv12_public",
+      "_adv12_step",
+      "_adv12_caps",
+      "_adv12_dac_bits",
+      "_adv12_drop_dac",
+      "_adv12_image",
+      "_adv12_owner",
+      "_adv12_recorder",
+      "_adv12_paths",
+      "_adv12_observe",
+      "_adv12_fd7",
+      "_adv12_exec",
+      "_adv12_retire",
+      "_adv12_unwind",
+      "_adv12_failed",
+      "_adv12_sbgk",
+      "_adv12_bench",
+      "_root_adv12_controls"
+    ],
+    "reviewed_changed_host_nodes": [
+      "root_role_findings",
+      "_retire_link",
+      "_adv12_production_words",
+      "_adv12_layout_record",
+      "run_installed_role"
+    ],
+    "unchanged_original_host_context": [
+      "_adv12_receipt",
+      "_adv12_oracle",
+      "_adv12_layout_retire",
+      "_adv12_layout_cleanup",
+      "_role_cleanup",
+      "_role_source_census",
+      "_role_package_census",
+      "_role_pairs",
+      "_role_write",
+      "_RoleChildren",
+      "_OwnedPrefix",
+      "_RoleSignals"
+    ],
+    "kernel_context": [
+      "deploy/router/supervisor.py::sbox_mount_observation:4161-4175",
+      "deploy/router/supervisor.py::workshop_mount_observation:4197-4250"
+    ]
+  },
+  "findings": [],
+  "checks": [
+    {
+      "subject": "Q1 observation domains and ordering",
+      "conclusion": "Only original Path.lstat FileNotFoundError produces ABSENT. All three literal production paths are observed before the unchanged DAC drop; another OSError is its errno word, and an unknown non-OS error propagates. Capped observations remain separate EACCES pairs and are never used as absence. Original DAC drop/cap matrix stays exact.",
+      "anchors": [
+        "tests/unit/deploy/test_si9_native_controls.py:144-190",
+        "tests/unit/deploy/test_si9_native_controls.py:811-847",
+        "scripts/linux_si9_root_control.py:1504-1516"
+      ]
+    },
+    {
+      "subject": "Mount table and original kernel results",
+      "conclusion": "Whole bounded mountinfo read is compared byte-for-byte before/after original serve calls. Both words come from the installed original kernel census; OSError/SupervisorError are REFUSED and cannot satisfy exact UNMOUNTED expectations. Other errors propagate. UNMOUNTED labels the original census false predicate; it is not independent Route B mount/IMAGE acceptance. The separate uncapped literal path checks remain mandatory.",
+      "anchors": [
+        "tests/unit/deploy/test_si9_native_controls.py:173-190",
+        "tests/unit/deploy/test_si9_native_controls.py:917-968",
+        "tests/unit/deploy/test_si9_native_controls.py:1051-1097"
+      ]
+    },
+    {
+      "subject": "Child failure retirement and key custody",
+      "conclusion": "Recorded rows precede first public identity-byte reads in sbgk and bench; original exact-name identity guards are reused through retained directory FDs. New unwind removes newest row only after retirement returns; first refusal retains remaining rows and does not walk or adopt foreign entries. Handler attempts bounded diagnostic and recorded-name unwind before held-FD close and child exit. Unknown entries or partial owner creation remain honest retained failure. No new private-key-byte read is added; bench original custodian FD7/derive route remains byte-exact.",
+      "anchors": [
+        "tests/unit/deploy/test_si9_native_controls.py:554-585",
+        "tests/unit/deploy/test_si9_native_controls.py:588-675",
+        "tests/unit/deploy/test_si9_native_controls.py:678-808",
+        "tests/unit/deploy/test_si9_native_controls.py:1098-1136"
+      ]
+    },
+    {
+      "subject": "Creation record and retained layout",
+      "conclusion": "Actual created dev/ino is checked and root 0444 canonical creation record is written before child invocation. Same original layout guard, descendant retirement and empty-only retirement remain exact. On success the uncapped parent checks all three literals again before layout retirement; only after original source/artifact rechecks and cleanup can the final report be emitted. Failure path does not emit a success report.",
+      "anchors": [
+        "scripts/linux_si9_root_control.py:1519-1536",
+        "scripts/linux_si9_root_control.py:1769-1809",
+        "scripts/linux_si9_root_control.py:1834-1849"
+      ]
+    },
+    {
+      "subject": "Closed grammar, pin and bounded report",
+      "conclusion": "Independent AST recomputation equals 29 names / 53 assertions / 5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0. Seven oracle expected observations equal host expected observations exactly. Canonical receipt is 3872 bytes PRESENT / 3871 ABSENT under unchanged 4096 limit and pipe-capacity precondition. Strict duplicate-key/canonical receipt and host canonical comparison retain boolean-versus-integer/extra/missing field refusal. Code, source-head, source-sha and before/after pin checks remain original.",
+      "anchors": [
+        "scripts/linux_si9_root_control.py:1399-1501",
+        "scripts/linux_gate.py:6541-6825",
+        "tests/unit/scaffold/test_linux_gate_router.py:2809-2891"
+      ]
+    },
+    {
+      "subject": "Status and acceptance boundaries",
+      "conclusion": "Route A setup-component status, route_b_claimed=False, root_init_end_to_end=ROUTE_B_ONLY and all product runtime/initialization/final ARM acceptance flags remain false. Predicted native words are not converted into observations by the host DATA tests or this review.",
+      "anchors": [
+        "scripts/linux_gate.py:6617-6805",
+        "scripts/linux_si9_root_control.py:1810-1849"
+      ]
+    },
+    {
+      "subject": "Existing retirement and CLEAN custody",
+      "conclusion": "All 23 previously reviewed pinned source segments and full embedded retirement/CLEAN programs remain exact; all 24 retirement host nodes match Root port-fixed 8768. The original dfdd host-only-port finding is fixed before contact by host .3 plus exact-int port22 check; no changes to census, Root ACK, same-source phase2, pidfd/UID/ns/FD/marker-last semantics.",
+      "embedded_retire_sha256": "17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921",
+      "embedded_clean_sha256": "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51",
+      "anchors": [
+        "scripts/linux_gate.py:6049-6065"
+      ]
+    },
+    {
+      "subject": "Meaningful source controls",
+      "conclusion": "Read whole changed/new test bodies and parametrize operands, including rows-before-read order, newest-first retained unwind, innermost bounded closed-word diagnostic, DAC owner/group/other distinctions, bounded procfs drain and known-refusal-versus-unknown propagation, birth-before-child, strict report single-field damage, and port precontact positive/negative. Author original measured Q4 mutation controls and focused A/B results are reused without execution. DATA tests are not native permission."
+    }
+  ],
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_SI9_8E96_COFACTOR_SOURCE_PROOF.json",
+    "sha256": "6815429b1790a289924378bdcbf6c528c57d9cc61fe791effd4fd45b49fb9f0e"
+  },
+  "reused_author_evidence": {
+    "implementation_review_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\SI9_COFACTOR_IMPL_AND_REVIEW.json",
+      "sha256": "d9b2831f1500e232cd4562200464921c7afce02bbbeb6264f6ee3ba77979027b"
+    },
+    "receipts": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-si9-8e96-A.json",
+        "sha256": "24a25c3d18c4bb499cdac276cc0eac0d259e367a2f35bdd1748939b8d7dee751",
+        "exit": 0,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+        "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+        "affected_paths": [
+          "tests/architecture",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/deploy/test_si9_native_controls.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_retire.py",
+          "tests/unit/scaffold/test_linux_gate_retire_program.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_root_namespace_view.py"
+        ],
+        "result_lines": [
+          "GREEN PRE-si9-8e96-A: pytest-A"
+        ],
+        "counts": "2177 passed + 1 approved router-only skip each, per author full inbox; not re-executed by reviewer"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-si9-8e96-B.json",
+        "sha256": "8b8c9550aed7c5b432382fe346714a44287bdbd00ba7c27edd22dbf964e0df59",
+        "exit": 0,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+        "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+        "affected_paths": [
+          "tests/architecture",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/deploy/test_si9_native_controls.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_retire.py",
+          "tests/unit/scaffold/test_linux_gate_retire_program.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_root_namespace_view.py"
+        ],
+        "result_lines": [
+          "GREEN PRE-si9-8e96-B: pytest-B"
+        ],
+        "counts": "2177 passed + 1 approved router-only skip each, per author full inbox; not re-executed by reviewer"
+      }
+    ]
+  },
+  "remaining_limits": [
+    "Fresh source-bound seven-artifact packet and governed installed actual native run belong to Root; no installed 8e96 execution was performed or qualified by this review.",
+    "UNMOUNTED x6, table UNCHANGED, capped si/si-out EACCES and parent DENIED remain predictions until genuine governed observations. Contradiction stays RED, not a reason to tune the expectations.",
+    "No after-child uncapped absence evidence is promised on failure; Q3 asked success-path evidence. Failure cleanup/retention remains explicit.",
+    "Initial root_initial_dac_caps ABSENT can fail the initial literal-absence precondition under the measured inaccessible /data parent. This fails closed; the DATA codec allowing the closed ABSENT word is not evidence the native branch can succeed.",
+    "Route B mounted full Root initialization/final IMAGE, S9 operating acceptance, all Phase5/6 acceptance remain OPEN. This is one bounded source review, not a phase or deployment approval."
+  ],
+  "operations": {
+    "source_or_handoff_edits": false,
+    "test_or_module_imports": false,
+    "test_native_docker_or_ssh_execution": false,
+    "census_or_retirement_execution": false,
+    "private_key_read": false,
+    "inbox_full_read": true,
+    "inbox_ack_or_seed": false,
+    "only_writes": "These ignored canonical-cache review/proof artifacts"
+  },
+  "review_preparation_note": "One read-only source-print command hit Windows default cp1256 on a non-ASCII test literal; repeated the remaining read with explicit -X utf8. Source bytes and tests were not changed or executed."
+}

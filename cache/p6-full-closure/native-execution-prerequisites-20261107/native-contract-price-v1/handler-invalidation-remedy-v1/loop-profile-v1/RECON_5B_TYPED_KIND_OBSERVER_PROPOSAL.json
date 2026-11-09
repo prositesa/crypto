@@ -1,0 +1,471 @@
+{
+  "format": "recon-typed-market-copy-kind-observer-proposal.v1",
+  "grade": "READ_ONLY_SOURCE_AND_EXISTING_NATIVE_EVIDENCE; NOT_IMPLEMENTED; NO_NEW_EXECUTION",
+  "reviewer": "Recon /root/recon_takeover",
+  "head": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "tree": "f212df284f3aba0130da5c512c2d9021030c25c9",
+  "measured_evidence": {
+    "label": "DIAG-PRIMARY-FIRST-5B-X86-A",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-first-primary-5b-x86\\.cache\\linux-gate\\DIAG-PRIMARY-FIRST-5B-X86-A\\run-0001\\pytest-A.log",
+    "raw_sha256": "e9ca19f0360c9fd4fa2bc6c6c6f1677e527f9cbb303ebaa68ab1615c3ab60849",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRIMARY-FIRST-5B-X86-A.json",
+    "receipt_sha256": "6f3c8ea5b713176b27dceafcbdb140656f5399486e74f12943ff6f6930ee7970",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "cost_count_total_max_ns": {
+      "COST_TYPED_COPY": [
+        32387,
+        15248447386,
+        48826641
+      ],
+      "COST_RISK_PUBLISH": [
+        32320,
+        17120165719,
+        48933239
+      ],
+      "COST_QUALITY_PASS": [
+        21,
+        1625610478,
+        219069621
+      ]
+    },
+    "cost_open": [],
+    "cost_overlap": false,
+    "http_event_overflow": true,
+    "http_events_retained": 128,
+    "frontier": "Before P4/order subject: missing history/book, abnormal latency; book BUFFERING93 / snapshots loaded0 / three TIMEOUTs, BREADTH61 FRESH but loop p99 4887ms and latency lag p95 3581ms. Strict ResourceWarnings remain separate actual failures.",
+    "not_claimed": "No attribution of complete TCP timeout, PRIMARY source failure, or all CPU from the partial/profiled aggregates. Nested totals must not be added."
+  },
+  "exact_recorder": {
+    "file": "tests/unit/service/test_native_paper_order_records.py",
+    "holder": "_OriginalHttpObservation:800-877",
+    "record_cost": "813-828",
+    "context": "_observe_original_http:881-924",
+    "actual_codes": {
+      "COST_TYPED_COPY": "trader_domain.market_source._copy_market_value.__code__",
+      "COST_RISK_PUBLISH": "trader.risk.market_source.OwnedMarketController._publish.__code__",
+      "COST_QUALITY_PASS": "trader.marketdata.publisher.VerdictPublisher.run_pass.__code__"
+    },
+    "current_bounds": "HTTP task ordinals32/events128/faults16; fixed three cost aggregate keys; one open start per Code; no per-kind data today. HTTP overflow is separate from cost completeness.",
+    "scope": "Existing context enters before paper_runtime/hub start and spans original wait. Each of the three cost targets itself is synchronous, with no Await/Yield AST; no cost interval is an await-spanning timer."
+  },
+  "producer_chain": [
+    "LoopbackStreams genuine dedicated peer thread -> serve_peer reads real controls, per-subscribed-name synthetic_frames, actual send_text then sleep0.2s.",
+    "NEW _declared_native_streams preserves original server/cadence/sequence and wraps emitted frames; _expanded_universe_frames appends60 original declared synthetic top records on each !bookTicker and60 mark elements on each mark array. Actual delivery remains socket/decoder; pure schema probe is not a reception.",
+    "Original BinanceStreamCatalog uses aggregate FSTREAM PUBLIC top and FSTREAM MARKET mark canaries. DSTREAM canaries are symbol-specific depth/mark. Sharing one wrapper between the peer servers does not by itself prove duplicate aggregate subscriptions across hosts.",
+    "FrameIngest.handle -> apply_book_top creates INSTRUMENT producer; apply_mark -> _apply_one_mark creates one INSTRUMENT producer per accepted element. Each actual completed row captures one current OwnedInstrument and invokes controller publication.",
+    "After synchronous ingest, original _LinkRunner._read creates a separate CONNECTION producer for that actual frame; no old expected Root is reinterpreted or donated.",
+    "Original BinanceMarketSource._source_complete -> _updates -> _consume -> actual _MarketDelta -> OwnedMarketController._publish validates real original completion/owner/root/operations, then for each actual patch _copy_market_value(patch,type(patch)) -> _clone -> _typed -> _changed -> original locked root identity CAS + discard."
+  ],
+  "fixture_cadence_source_facts": {
+    "peer_period_seconds": 0.2,
+    "changed_top_rows_per_aggregate_turn": 61,
+    "nominal_all_top_rows_per_second_before_processing_backpressure": 305,
+    "nominal_same_symbol_top_per_second": 5,
+    "original_top_contract": "market_models.py:729-735 and market_quality.py:49-57: aggregate at most one row per symbol every5s and only on change; stream_names.py:309-311 about100messages/s universe.",
+    "top_same_symbol_cadence_multiplier_vs_stated_max": 25,
+    "mark_rows_per_aggregate_turn": 61,
+    "nominal_arrays_per_second": 5,
+    "original_mark_contract": "Actual subscribed name !markPrice@arr@1s and original catalog1s suffix; new peer emits an entire array each0.2s.",
+    "mark_cadence_multiplier": 5,
+    "captured_reference": {
+      "file": "tests/unit/binance_market/data/stream_runs.json::all_book_ticker_window",
+      "rows": 150,
+      "distinct_symbol_segment_pairs": 150,
+      "max_rows_of_one_pair": 1,
+      "event_ms_span": 1281,
+      "st1_rows": 146,
+      "st2_rows": 4
+    },
+    "qualification": "These are source-derived synthetic load facts and a finite original capture, not measured actual delivered rates or permission to change cadence/universe. Backpressure, decode rejection, per-frame CONNECTION publication and other sources affect actual call counts. Mixed st1/st2 in aggregate capture is legitimate, not evidence of cross-host aliasing."
+  },
+  "smallest_proposed_test_lease": {
+    "file": "tests/unit/service/test_native_paper_order_records.py",
+    "nodes": [
+      "existing _OriginalHttpObservation: append fixed kind/count/timing state and private aggregation methods; preserve existing events/faults/costs outputs",
+      "existing begin/returned: fixed synchronous-cost hooks only; original HTTP record path retained",
+      "NEW exact-code-first unwound callback",
+      "existing data: append bounded typed_kind_cost metadata",
+      "existing _observe_original_http: capture fixed original code/type references, register cost-only global PY_UNWIND, retire global/local events/callbacks/tool and all transient state"
+    ],
+    "not_requested": [
+      "No _declared_native_streams/frame/frames edits",
+      "No _controlled_manual_chain/test body/oracle change",
+      "No product, clocks/currentness, Source callback/CAS, quality math, universe, cadence, timers or budgets",
+      "No new cache, registry, already-copied marker, scope authority, wrappers/replaced product functions or profiling framework"
+    ]
+  },
+  "observer_design": {
+    "classification": "At original _copy_market_value PY_RETURN only, compare type(returned_value) by identity with a fixed explicit tuple of defining original _MarketUpdate classes. Retain only a constant label/bit, never the returned value or a field. Other direct copy results are one fixed OTHER_DIRECT bin. Attach the label to the nearest open actual publisher cost frame; zero-copy, multi-kind and unwind are separate fixed bins. No value/annotation/getter/frame/locals/payload access.",
+    "call_identity": "Freeze the actual three original functions and their original Codes from existing imports at observer entry; verify the held bindings/Codes before instrumentation and at exit. Callbacks filter exact Code first, then original captured observer thread. Diagnostic classification does not create or donate any native authority.",
+    "accounting": "Maintain a bounded synchronous stack for the same actual thread. At matching RETURN, elapsed_ns=clock_now-start; propagate only that elapsed to the nearest tracked parent and record exclusive_of_nested_tracked_cost_ns=elapsed-sum(direct tracked child intervals). Thus per-kind publisher residual excludes its real nested copy, while copy inclusive retains actual clone/type checking. The quality-pass row similarly excludes any tracked nested publisher/copy interval. Do not add nested inclusive totals.",
+    "own_cost_semantics": "Own cost here means exclusive of these nested tracked synchronous cost windows, NOT cProfile Python self-time and NOT pure CPU time under OS preemption. It is intentionally named exclusive_of_nested_tracked_cost_ns. No claim that _copy wrapper self-time excludes _clone/_typed. This minimal observer answers which real update kinds consume copy time and how much publisher time remains after copying without a broad new profiler.",
+    "timer": "Additional diagnostic timings use one original SystemClock captured once for this observer only; never pass it into product, Source, ports, receipts or deadlines. Preserve the existing trace outputs; no product clock/freshening. Observer overhead remains UNQUALIFIED.",
+    "bounds": "At most32 fixed output rows;13 exact update-kind bins plus OTHER_DIRECT/MIXED/NO_COPY/UNWOUND/UNKNOWN categories per applicable cost target; stack depth8; no event-per-copy output, no samples/values retained, numeric call counts only. Unexpected type/nesting/thread/negative residual/counter overflow is explicit UNKNOWN. Original HTTP128/event and16/fault caps remain unchanged and separate.",
+    "unwind": "Register PY_UNWIND only globally via set_events, never set_local_events. Callback must reject all other Codes BEFORE thread/clock/state access. A matching unwind retires the actual start, increments fixed UNWOUND attribution, marks kind indeterminate if no original return classification exists, and preserves the original exception; no guessed successful return or result.",
+    "await_and_cleanup": "The three original target ASTs have zero Await/Yield; no cProfile and no active synchronous timing frame across await. Unexpected missing finish, active frame at exit or partial observation is UNKNOWN. Finally disable global events then all locals, remove all callbacks, free only the claimed tool, retain existing timer cancellation/join and tool restoration assertions; no suppression/forced product close.",
+    "output": "Append one bounded typed_kind_cost object into existing original_http_trace.data() print. Per fixed row: calls, returned/unwound counts, inclusive_total_ns/max_ns, exclusive_total_ns/max_ns, linked-copy counts; booleans complete/overflow/thread_mismatch. No actual IDs, symbols, hashes, URLs, object names/reprs, frames, arguments or payload."
+  },
+  "future_preflight_after_explicit_test_lease": [
+    "Actual CPython3.14 stdlib-only monitor preflight with two nested synchronous sample Codes and typed returns, same original-error unwind, foreign thread, partial scope and full tool restoration; no Linux test imports on HOST and no source/runtime authority.",
+    "Inert AST/file proof: original test bodies/all assertions, peers, payloads, universe, cadence, timers and product source exact; only named diagnostic holder/context nodes change. Validate literal selector and reserved param names.",
+    "Current required static/gate input checks on an owned clean detached freeze, then Root dispatches only the failed original one selector when authorized. Expected diagnostic RED/performance overhead remains unqualified; no native by author."
+  ],
+  "literal_failed_selector": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "expected_decision_from_one_measurement": "Rank per-kind genuine copy cost and count, plus per-kind publisher residual. If instrument/connection rows dominate in proportion to the source-proven0.2s universe expansion, propose a separate exact fixture protocol-cadence correction before any product optimization; if genuine copy cost persists under qualified protocol volume, propose only that measured original leaf with all detachment/typed/CAS/authority invariants. No cadence or product change is authorized by this packet.",
+  "current_limits": [
+    "This is a request for a narrow test-only diagnostic lease; no Source/test/HF edit has been applied.",
+    "No performance improvement, sole TCP cause, healthy history/book/P4 or PRIMARY progress is inferred from current measured totals or static synthetic rates.",
+    "Earlier quality-only copy proposal remains pending; no blind adoption or primitive fastpath rerun.",
+    "The0.2s peer recipe predates full-universe extension, so it cannot be assumed a production-volume acceptance profile simply because its existing test helper is unchanged."
+  ],
+  "source_anchors": [
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_declared_universe_payloads",
+      "line": 477,
+      "end": 541,
+      "ast_sha256": "76036a7f1e5f7c1f05faf8f864cae863303f2eca67d204f66ec2ff59a368e2de",
+      "source_sha256": "b579f5b433c68458cb733996ffa0afe85a33da19e3bc3f52c522667954fd34b7",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_expanded_universe_frames",
+      "line": 544,
+      "end": 578,
+      "ast_sha256": "82f1e32e4ce8a300bf21e137dcd5821efb8069ed4d1419100cb0658e88c1f954",
+      "source_sha256": "67391dd126c13da8e267b45d0b931a635872a506b9ddad8885c515f3a551b319",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_declared_native_streams",
+      "line": 661,
+      "end": 796,
+      "ast_sha256": "b25e3eee63046388c3b924f866be5bdd044d4217cab079d8116fd618f3f644ab",
+      "source_sha256": "c6e09b6b14e0c09e438d25910722b962b10e30f00f0701f315ab7ff614b5e4a5",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 1
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_OriginalHttpObservation",
+      "line": 800,
+      "end": 877,
+      "ast_sha256": "59bc7b396fd880b4a8792b3a90764738ef71cceaba9bd24e898ec3d2613f2ac0",
+      "source_sha256": "6ea35793222d2d5dafd09a8533c8cc81a0e4d32ff3de333c7ac5cac957501783",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_observe_original_http",
+      "line": 881,
+      "end": 924,
+      "ast_sha256": "e4002dcbc75fa037abbe119b46b84119faf3681cf996a940dd35690e1702dd38",
+      "source_sha256": "b666eed37f519f8b9b85bf0c2dc926a2ab1fe38bce0a79135c97ec0d4c1e9d8b",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 1
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "_controlled_manual_chain",
+      "line": 1071,
+      "end": 1448,
+      "ast_sha256": "6308241bc10e8423732d066bf4046673d07ce451c65e56b7d9bfb3a6ddc07f5c",
+      "source_sha256": "955bc5d82c8c4db22097ae0f765049cdde7f4b1b1611521c56c2370d2cd85982",
+      "async": true,
+      "await_nodes": 14,
+      "yield_nodes": 1
+    },
+    {
+      "file": "tests/unit/ctl/test_market_loopback_hub.py",
+      "name": "synthetic_frame",
+      "line": 82,
+      "end": 116,
+      "ast_sha256": "b18c85b9c1334a810a88b72e33d46d60f12930f2674bc29ad4566f1a4b7e7468",
+      "source_sha256": "3c4b3815caacb2a26c0dbab93f8b9ea077d97abd22422e934b6d7979e6c48fc0",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/ctl/test_market_loopback_hub.py",
+      "name": "synthetic_frames",
+      "line": 213,
+      "end": 222,
+      "ast_sha256": "62114e03c49afd3f2c0e6a725372606ceed0b8ea25db2296d7af4bfd2d59a970",
+      "source_sha256": "6d7965fd7a7308393a580e8bf46c6349aa086b71b8c74d81efedaff671bf22bc",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/ctl/test_market_loopback_hub.py",
+      "name": "serve_peer",
+      "line": 119,
+      "end": 137,
+      "ast_sha256": "0a082355b834919afc01b37ca10a4f7b912eb0fa2835e36b9e3f69fa63a9c848",
+      "source_sha256": "1f6df6706962b552483ccef9e9bf17ade45e28d1b4644198ab9bceeb7578871d",
+      "async": true,
+      "await_nodes": 3,
+      "yield_nodes": 0
+    },
+    {
+      "file": "tests/unit/ctl/test_market_loopback_hub.py",
+      "name": "LoopbackStreams",
+      "line": 244,
+      "end": 320,
+      "ast_sha256": "f848491754e6f5c20ed88bfec1b1e3dd0c4435dbafce1999b76f51f92c950449",
+      "source_sha256": "403939e8d48584fc7854ffb18e7b901b7d228018f6bfac923bc75325dce29baf",
+      "async": false,
+      "await_nodes": 7,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/risk/market_source.py",
+      "name": "OwnedMarketController._publish",
+      "line": 473,
+      "end": 550,
+      "ast_sha256": "7d7585e05865fe72e9f76e8007eb61145ff969ae4c033fa2f98a09cca9a04277",
+      "source_sha256": "8700263122b6aa30002e80f72e88e4f5bf216d27bc44780f7aea1b9f18a3d8fe",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/risk/market_source.py",
+      "name": "_changed",
+      "line": 198,
+      "end": 259,
+      "ast_sha256": "0cf2cf1e633a26e1f0f53d9cc3012a81915a4baf5077b8691fa7aeac32916146",
+      "source_sha256": "d8d01fc88035507da9b34bc4b555017fec43fd61141266be36968fa88acf886f",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "name": "_typed",
+      "line": 107,
+      "end": 135,
+      "ast_sha256": "5a7f90832deaaa2bf2600f243021f338e1c576823dfc1b00204f475cce8b719e",
+      "source_sha256": "60699904d3129c2565a3d1d57e435c60dc8a7c38f6ce4dcb60654787593b8ae2",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "name": "_clone",
+      "line": 178,
+      "end": 259,
+      "ast_sha256": "27a227192b9e7e5e33d4b17fb9eb2c2a103512e512c1d83af5d01e1820fe0066",
+      "source_sha256": "db96f7f04b82465ecdb73df3b30faf4d67715d614e393186e27c00ebaccda16d",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "name": "_copy_market_value",
+      "line": 262,
+      "end": 265,
+      "ast_sha256": "5d52e415b254790b107ccfefb4a5852db720ed7551372358305494a0f5115940",
+      "source_sha256": "fec2611d15d570f237ab6307748df9eea827bd255b8dfcff10af58e0fea2cf50",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "name": "_MarketUpdate",
+      "line": 573,
+      "end": 587,
+      "ast_sha256": "58059fe64b31e7a30c92f8a9334dc8777dd58562624eddede12c00c49b702c2a",
+      "source_sha256": "57d36340fe0e5b5fc6ab4d88aacf5ae314ac44ca4a7f76807b60f2ff4fab040c",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._source_complete",
+      "line": 1143,
+      "end": 1154,
+      "ast_sha256": "8aa7de33d3dd66cc5ba2769b699724697fa5d1f6081522bfb0e4e9f511f73ba7",
+      "source_sha256": "f0bd1c9f4d3da18614631377eaa0762e4d13f2d296ec1e16f1bac29a36b72043",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._updates",
+      "line": 1125,
+      "end": 1141,
+      "ast_sha256": "36341c67fda40a91cb14d497435c93130cb602340a840fa126440c7e9f3c6102",
+      "source_sha256": "172160f0fc3540edda6856da4a2a7f2328f7f476d1b442c10ab4c350153b6a54",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._consume",
+      "line": 1156,
+      "end": 1164,
+      "ast_sha256": "2c3ab685acec09802390992b67a67bbb3933c27eb2f8f6f0fbabdbae02c21aa5",
+      "source_sha256": "739f09d86360caefaaf3e75eebd07b55bfcbf159b62af451b8f1ea99136e9e8d",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._instrument_updates",
+      "line": 983,
+      "end": 989,
+      "ast_sha256": "ee9389b9d3380128a7407f6c96f87bc03193201e5a34d28d0fd7c0452f075c9a",
+      "source_sha256": "599fb4866a78585cce594f935ab65dcb80413cfd67ff7cae2925e51699692f23",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._connection_updates",
+      "line": 994,
+      "end": 1018,
+      "ast_sha256": "5bc923789d0a26ad8f3045dca5f84bafa7a0b87a5645041d61fdbbf84504fd76",
+      "source_sha256": "9b02632096f48b7d67fc3b46f9f603029b285885a50e9eada9f71904b671d0f3",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "name": "BinanceMarketSource._quality_updates",
+      "line": 1073,
+      "end": 1101,
+      "ast_sha256": "45e63142d60e7e3b418fc1d9736015118961895eb60b188c9547523b2bdf66ae",
+      "source_sha256": "ecd408f57e007ba7afb3ec1a6df90e36189ee4c5eb2afaadb718de639596f8a1",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore.apply_book_top",
+      "line": 546,
+      "end": 601,
+      "ast_sha256": "d3dd5e6b43c3b8d967c6d32612ade38b9c8e0a8247e1bc3e623f1b76a8e5b94e",
+      "source_sha256": "c3c5e0ac0e1cad2df47c2b3587e42b4e97a8fa1775d946fe506994497b6c7b1e",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore.apply_mark",
+      "line": 603,
+      "end": 631,
+      "ast_sha256": "bd2c6484667cf0adfb3d1e29eec50be90373369c848114da70a2f57b895cd819",
+      "source_sha256": "d4190ff0d1369495f8aa3ae97ffca2d808cc001ba6264e590b8e6ea54120d34d",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/state.py",
+      "name": "MarketStateStore._apply_one_mark",
+      "line": 633,
+      "end": 669,
+      "ast_sha256": "443e50a40114b99fea273292691df75d4a7d0a898299d93f09b44917fabd59cd",
+      "source_sha256": "1a141f4f860bf0d93d1d8aaf50529ac05275364741c5343a39946b483fe45d57",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/supervisor.py",
+      "name": "_LinkRunner._read",
+      "line": 738,
+      "end": 784,
+      "ast_sha256": "5c80d09a17c119d90c039beaed370b668e204cc8a92a1fc575467a4f99e2366c",
+      "source_sha256": "f8a9b4b23b0f55af89bae0e3bed811e62a2e9606fca1098efd009384e1387bea",
+      "async": true,
+      "await_nodes": 1,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/ingest.py",
+      "name": "FrameIngest._book_top",
+      "line": 251,
+      "end": 267,
+      "ast_sha256": "ebfe167085933ad8c272078f8adc82afb983674416d7cd7f05bbdea6c7b9d9dd",
+      "source_sha256": "cff2ced9ee6fd8d82cd4b5ea30c1cafd9695d537f4341ea1be6b2cba33b6ef8f",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/marketdata/publisher.py",
+      "name": "VerdictPublisher.run_pass",
+      "line": 423,
+      "end": 494,
+      "ast_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c",
+      "source_sha256": "88b56cb32ef6bbfe5c6bcbd742c4a1db7d6c2c609a11dd4bf4a30b9efd551b05",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/adapters/binance/stream_names.py",
+      "name": "BinanceStreamCatalog.canary_for",
+      "line": 355,
+      "end": 390,
+      "ast_sha256": "8da7e35d2867b132a416eeb7e22cf2e9311849d456bfe4c04fe985bee3d1a693",
+      "source_sha256": "ec8c5deaa062638db0e60459289a294646b31baedbb664824ccc8c21961a154e",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/adapters/binance/stream_names.py",
+      "name": "BinanceStreamCatalog.build_all_book_tickers",
+      "line": 309,
+      "end": 311,
+      "ast_sha256": "11e3888ff8820c59147aa7be18f15ad4d6691c3d07e6805d85dd24832d4ebfe5",
+      "source_sha256": "1fd96a453cb37cc61e29788a141b1039d5b20e88480800fc53f2780a1c451b6e",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    },
+    {
+      "file": "src/trader/adapters/binance/stream_names.py",
+      "name": "BinanceStreamCatalog.build_all_mark_prices",
+      "line": 323,
+      "end": 326,
+      "ast_sha256": "1e9aded7c7140dda13d19be2f2468c207006e8c3e65efe7c9649ffd3dabf4040",
+      "source_sha256": "3c3f2dbb10cee18bde5125012cc601aa6115da739b20b73eeb1201f2e0cdb533",
+      "async": false,
+      "await_nodes": 0,
+      "yield_nodes": 0
+    }
+  ],
+  "operations": {
+    "imports_or_tests_or_native": false,
+    "source_or_handoff_edits": false,
+    "research_or_external_clone": false,
+    "write_scope": "This ignored cache-only proposal"
+  }
+}

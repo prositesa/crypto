@@ -1,0 +1,698 @@
+{
+  "grade": "INDEPENDENT_SOURCE_AST_AND_GIT_ONLY_NO_IMPORT_OR_NATIVE",
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "base": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c",
+  "port_supplier": "8768c2ca34ae0a523248902c43343dc42617b263",
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+      "changed_named_nodes": [
+        {
+          "name": "_retire_link",
+          "line": 6049,
+          "end": 6065,
+          "status": "CHANGED"
+        },
+        {
+          "name": "root_role_findings",
+          "line": 6541,
+          "end": 6825,
+          "status": "CHANGED"
+        }
+      ]
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1",
+      "changed_named_nodes": [
+        {
+          "name": "ADV12_ORACLE_NAMES",
+          "line": 154,
+          "end": 186,
+          "status": "CHANGED"
+        },
+        {
+          "name": "ADV12_ORACLE_AST_SHA256",
+          "line": 187,
+          "end": 187,
+          "status": "CHANGED"
+        },
+        {
+          "name": "ADV12_NATIVE_ASSERTIONS",
+          "line": 188,
+          "end": 188,
+          "status": "CHANGED"
+        },
+        {
+          "name": "ADV12_LAYOUT_FORMAT",
+          "line": 192,
+          "end": 192,
+          "status": "NEW"
+        },
+        {
+          "name": "ADV12_PRODUCTION",
+          "line": 194,
+          "end": 194,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_production_words",
+          "line": 1504,
+          "end": 1516,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_layout_record",
+          "line": 1519,
+          "end": 1528,
+          "status": "NEW"
+        },
+        {
+          "name": "run_installed_role",
+          "line": 1672,
+          "end": 1850,
+          "status": "CHANGED"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_si9_native_controls.py",
+      "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+      "changed_named_nodes": [
+        {
+          "name": "_adv12_parent",
+          "line": 155,
+          "end": 170,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_mounts",
+          "line": 173,
+          "end": 190,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_unwind",
+          "line": 566,
+          "end": 570,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_failed",
+          "line": 573,
+          "end": 585,
+          "status": "NEW"
+        },
+        {
+          "name": "_adv12_sbgk",
+          "line": 588,
+          "end": 675,
+          "status": "CHANGED"
+        },
+        {
+          "name": "_adv12_bench",
+          "line": 678,
+          "end": 808,
+          "status": "CHANGED"
+        },
+        {
+          "name": "_root_adv12_controls",
+          "line": 811,
+          "end": 1136,
+          "status": "CHANGED"
+        },
+        {
+          "name": "test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+          "line": 1190,
+          "end": 1246,
+          "status": "CHANGED"
+        },
+        {
+          "name": "_native_entry",
+          "line": 1276,
+          "end": 1281,
+          "status": "NEW"
+        },
+        {
+          "name": "test_native_entry_proves_uncapped_absence_before_the_drop_and_unwinds_before_exit",
+          "line": 1284,
+          "end": 1326,
+          "status": "NEW"
+        },
+        {
+          "name": "test_layout_rows_are_recorded_before_the_first_byte_read",
+          "line": 1330,
+          "end": 1361,
+          "status": "NEW"
+        },
+        {
+          "name": "test_unwind_retires_newest_first_and_keeps_every_row_from_the_first_refusal",
+          "line": 1364,
+          "end": 1389,
+          "status": "NEW"
+        },
+        {
+          "name": "_DataHoldError",
+          "line": 1392,
+          "end": 1397,
+          "status": "NEW"
+        },
+        {
+          "name": "_data_kernel",
+          "line": 1400,
+          "end": 1402,
+          "status": "NEW"
+        },
+        {
+          "name": "_data_hold",
+          "line": 1405,
+          "end": 1406,
+          "status": "NEW"
+        },
+        {
+          "name": "test_failed_line_carries_only_class_oracle_line_and_a_closed_word",
+          "line": 1424,
+          "end": 1445,
+          "status": "NEW"
+        },
+        {
+          "name": "test_failed_line_names_the_innermost_oracle_frame",
+          "line": 1448,
+          "end": 1460,
+          "status": "NEW"
+        },
+        {
+          "name": "test_parent_cofactor_follows_the_kernel_owner_group_other_order",
+          "line": 1475,
+          "end": 1488,
+          "status": "NEW"
+        },
+        {
+          "name": "_DataRefusalError",
+          "line": 1491,
+          "end": 1492,
+          "status": "NEW"
+        },
+        {
+          "name": "_data_census",
+          "line": 1495,
+          "end": 1501,
+          "status": "NEW"
+        },
+        {
+          "name": "test_mount_census_reads_the_whole_table_and_keeps_refused_distinct_from_unmounted",
+          "line": 1513,
+          "end": 1547,
+          "status": "NEW"
+        },
+        {
+          "name": "test_mount_census_never_folds_an_unknown_error",
+          "line": 1550,
+          "end": 1560,
+          "status": "NEW"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "sha256": "f5cb1ab03296a7e648eb04be2bbcfe6516d27ccf7cc75381bce18cf9f49889e7",
+      "changed_named_nodes": [
+        {
+          "name": "test_the_retirement_refuses_any_port_but_22_before_contact",
+          "line": 1702,
+          "end": 1717,
+          "status": "NEW"
+        },
+        {
+          "name": "test_the_retirement_port_control_admits_only_the_literal_target",
+          "line": 1720,
+          "end": 1728,
+          "status": "NEW"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "sha256": "2caf5743a2deb6576aaccb89ca275d4e2791d52616b4e29fd5074ed4a0132199",
+      "changed_named_nodes": [
+        {
+          "name": "_adv12_data_report",
+          "line": 2786,
+          "end": 2803,
+          "status": "CHANGED"
+        },
+        {
+          "name": "test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b",
+          "line": 2871,
+          "end": 2891,
+          "status": "CHANGED"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "sha256": "9c8f53ab221469279c6da801417e92f11e3b39dd88e8fd058d5cf1b5a123aff9",
+      "changed_named_nodes": [
+        {
+          "name": "_LiteralProbe",
+          "line": 1046,
+          "end": 1058,
+          "status": "NEW"
+        },
+        {
+          "name": "test_adv12_uncapped_after_oracle_words_name_only_file_not_found_as_absence",
+          "line": 1072,
+          "end": 1084,
+          "status": "NEW"
+        },
+        {
+          "name": "test_adv12_uncapped_after_oracle_words_propagate_a_non_os_error",
+          "line": 1087,
+          "end": 1096,
+          "status": "NEW"
+        },
+        {
+          "name": "test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout",
+          "line": 1099,
+          "end": 1122,
+          "status": "NEW"
+        },
+        {
+          "name": "_run_installed_role_calls",
+          "line": 1125,
+          "end": 1135,
+          "status": "NEW"
+        },
+        {
+          "name": "test_adv12_harness_records_the_layout_birth_before_the_child_and_checks_absence_after_it",
+          "line": 1138,
+          "end": 1153,
+          "status": "NEW"
+        }
+      ]
+    }
+  ],
+  "oracle_pin": {
+    "names": 29,
+    "ordered_names": [
+      "_adv12_drain",
+      "_adv12_stat",
+      "_adv12_entries",
+      "_adv12_descriptors",
+      "_adv12_open",
+      "_adv12_mkdir",
+      "_adv12_bytes",
+      "_adv12_custody",
+      "_adv12_absent",
+      "_adv12_parent",
+      "_adv12_mounts",
+      "_adv12_public",
+      "_adv12_step",
+      "_adv12_caps",
+      "_adv12_dac_bits",
+      "_adv12_drop_dac",
+      "_adv12_image",
+      "_adv12_owner",
+      "_adv12_recorder",
+      "_adv12_paths",
+      "_adv12_observe",
+      "_adv12_fd7",
+      "_adv12_exec",
+      "_adv12_retire",
+      "_adv12_unwind",
+      "_adv12_failed",
+      "_adv12_sbgk",
+      "_adv12_bench",
+      "_root_adv12_controls"
+    ],
+    "ast_sha256": "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
+    "native_assertions": 53,
+    "canonical_receipt_bytes": {
+      "PRESENT": 3872,
+      "ABSENT": 3871
+    },
+    "observations_exact_host_expected": true
+  },
+  "unchanged_23_pins": [
+    {
+      "node": "_ROOT_NATIVE_NAMESPACE_SOURCE",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5"
+    },
+    {
+      "node": "_ROOT_ROLE_MKRUN",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632"
+    },
+    {
+      "node": "_ROOT_ROLE_START",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa"
+    },
+    {
+      "node": "_ROOT_ROLE_CLEAN",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d"
+    },
+    {
+      "node": "root_role_clean_command",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae"
+    },
+    {
+      "node": "root_role_start_command",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1"
+    },
+    {
+      "node": "root_role_mkrun_command",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b"
+    },
+    {
+      "node": "_root_role_host_cleanup",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5"
+    },
+    {
+      "node": "_root_role_fetch",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430"
+    },
+    {
+      "node": "_router_role_run",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "df4c518be13fb3fb5571dfafa86dba7fb838d00171b98e7737568e20dcf73c71"
+    },
+    {
+      "node": "router_role_inner_main",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "de89abb4997f8e074cff7ab76f5a3bd2fcc9df2de49ddc923308143fcf36458f"
+    },
+    {
+      "node": "_root_role_remove_marker",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d"
+    },
+    {
+      "node": "_root_role_uncertain",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94"
+    },
+    {
+      "node": "_root_role_release",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e"
+    },
+    {
+      "node": "_root_role_namespace_census",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab"
+    },
+    {
+      "node": "_root_role_capture_namespace",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752"
+    },
+    {
+      "node": "_root_role_inner_retire",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13"
+    },
+    {
+      "node": "_RootRoleFence",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08"
+    },
+    {
+      "node": "_RootRoleScope",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1"
+    },
+    {
+      "node": "RouterLock",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9"
+    },
+    {
+      "node": "ROUTER_SIDE",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc"
+    },
+    {
+      "node": "validate_root_role_run",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f"
+    },
+    {
+      "node": "check_target",
+      "exact_dfdd_source_segment": true,
+      "source_segment_sha256": "e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2"
+    }
+  ],
+  "unchanged_retirement_24_nodes": [
+    {
+      "name": "root_role_retire_command",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_RetireRefusedError",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_pairs",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_json",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_expected_custody",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_custody",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_bind_evidence",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_check_census",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_check_layout",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_git",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_source_identity",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_router_word",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_report",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_write",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_finish",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_census_phase",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_acked_census",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_root_ack",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_progress",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_retained",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_retire_phase",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_prior",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    },
+    {
+      "name": "_retire_link",
+      "exact_dfdd_source": false,
+      "exact_8768_source": true
+    },
+    {
+      "name": "router_role_retire_main",
+      "exact_dfdd_source": true,
+      "exact_8768_source": true
+    }
+  ],
+  "embedded_programs": {
+    "_ROOT_ROLE_RETIRE": {
+      "sha256": "17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921",
+      "chars": 25529,
+      "exact_dfdd_ast": true
+    },
+    "_ROOT_ROLE_CLEAN": {
+      "sha256": "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51",
+      "chars": 15786,
+      "exact_dfdd_ast": true
+    }
+  },
+  "unchanged_native_oracle_functions": [
+    {
+      "name": "_adv12_drop_dac",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_absent",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_retire",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_drain",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_image",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_fd7",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_exec",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_observe",
+      "exact_dfdd_source": true
+    }
+  ],
+  "unchanged_closed_host_functions": [
+    {
+      "name": "_adv12_receipt",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_oracle",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_layout_retire",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_adv12_layout_cleanup",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_role_cleanup",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_role_source_census",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_role_package_census",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_role_pairs",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_role_write",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_RoleChildren",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_OwnedPrefix",
+      "exact_dfdd_source": true
+    },
+    {
+      "name": "_RoleSignals",
+      "exact_dfdd_source": true
+    }
+  ],
+  "no_runtime_execution": true,
+  "all_22_other_native_function_segments_exact_dfdd": [
+    "_adv12_drain",
+    "_adv12_stat",
+    "_adv12_entries",
+    "_adv12_descriptors",
+    "_adv12_open",
+    "_adv12_mkdir",
+    "_adv12_bytes",
+    "_adv12_custody",
+    "_adv12_absent",
+    "_adv12_public",
+    "_adv12_step",
+    "_adv12_caps",
+    "_adv12_dac_bits",
+    "_adv12_drop_dac",
+    "_adv12_image",
+    "_adv12_owner",
+    "_adv12_recorder",
+    "_adv12_paths",
+    "_adv12_observe",
+    "_adv12_fd7",
+    "_adv12_exec",
+    "_adv12_retire"
+  ]
+}

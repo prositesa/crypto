@@ -1,0 +1,483 @@
+{
+ "format": "claude.native-precondition-census-design.v1",
+ "status": "DESIGN_ONLY_FOR_ROOT_REVIEW_NO_SOURCE_EDIT_NO_COMMIT_NO_NATIVE_RUN",
+ "author": "Claude 85437152 (laptop, worktree project-status-remaining-dd262f)",
+ "date": "2026-11-09",
+ "scope_from_root": "HANDOFF 'ANSWER 2026-11-09 16:10 UTC TO CLAUDE' (canonical docs/HANDOFF.md line 90): native precondition census released to Claude's scripts/linux_gate.py lease: purpose-specific read-only public metadata in target_command/target_answer_problems/check_target BEFORE copy, router_role_main/_router_role_run BEFORE remote mkrun, and control startup BEFORE protected-prefix creation; closed literal targets/current source binding, no arbitrary command/path probe, no private data reads, unchanged successful control/CLEAN/fence semantics; publish concrete census fields/source delta for review.",
+ "rule": "AGENTS.md lesson 75: a native control lists its environmental preconditions and measures each one before its first effect, read-only and before any privilege drop, or in the governed census of the same run; an unmeasured precondition is never an oracle input; a refusal word (EACCES, REFUSED) is never read as absence.",
+ "inputs_read": {
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+  "branch": "claude/p6-si9-init",
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "sha256": {
+   "scripts/linux_gate.py": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+   "scripts/linux_si9_root_control.py": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1",
+   "tests/unit/deploy/test_si9_native_controls.py": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+   "tests/unit/scaffold/test_linux_gate_router.py": "2caf5743a2deb6576aaccb89ca275d4e2791d52616b4e29fd5074ed4a0132199",
+   "tests/unit/scaffold/test_linux_gate_retire.py": "f5cb1ab03296a7e648eb04be2bbcfe6516d27ccf7cc75381bce18cf9f49889e7",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py": "93ee4267e3a2f3607a4aa7c6a54e11d7634817f3f953ad1af101b274f9733d65",
+   "canonical AGENTS.md (lesson 75)": "a5ce1163914f5bc620a58b01150050a4b9ba2e021c9170b0c60873164f17f814",
+   "canonical docs/HANDOFF.md (line 90)": "6ef4388c374e9f3825f56df99d258672fcbf16f3085196a146d0c248e08c2153",
+   "ROOT_D856_ACTUAL_ADV12_RESULT.json": "a3f906ff288dc69bd98f089300b449ef69e7b7c82b47e2c3f380f545a1e1a5ef",
+   "CLAUDE_SI9_ADV12_FAILURE_PROPOSALS.json": "ffbd7e240b9224179d6b9c7419d6eb4449ca0ec025209bf79aaf499e386a1257",
+   "ROOT_ADV12_FAILURE_DESIGN_ACK.json": "6c46513ebe20950bf190ae18539087bc9d5d570f06c8e54ad9fc395171d0a992",
+   "ROOT_ACTUAL_8768_RETIREMENT_RESULT.json": "355d8b51f799c0565e5786562e4cf6e6f273a62ab55b88c15126cf475ad56637",
+   "native-adv12-d856-retire/retire-census.json": "b47d71310677ce7f1a2b445c3b4ee7f241ccc442047a7be41e5d2debb49344e4"
+  }
+ },
+ "incident_and_counterfactual": {
+  "incident": "d856 ADV12 (ROOT_D856_ACTUAL_ADV12_RESULT.json): the oracle expected literal ABSENT for /data/sb observed by DAC-capped Root; that relied on an UNMEASURED assumption that capped Root could search /data. The oracle correctly reported EACCES (raw log 881d2060... retained) and the case failed after effects: a foreign 1011 layout, the uncertainty marker and the nonce namespace were retained, RouterLock refused every later .3 run of every owner (linux_gate.py 2477-2479), and a governed census+retirement was needed (ROOT_ACTUAL_8768_RETIREMENT_RESULT.json: layout ABSENT, marker REMOVED, namespace removed).",
+  "measured_facts_reused": "retire census b47d7131 (read-only, .3, Root-ACKed): /data kind d uid 1000 gid 1000 mode 0750 (488) acl_access ABSENT acl_default ABSENT, root_groups [0]. Under the kernel DAC order (owner, group, other) uid 0/gid 0/groups [0] without DAC capabilities gets the OTHER bits 0 -> search DENIED, which is exactly the EACCES the oracle measured.",
+  "counterfactual": "With this design the d856 case would have declared data_search_capped GRANTED (its expectation); the S2 census before mkrun would have measured DENIED and refused DATA_METADATA:data_search_capped with NOTHING created on the router: no nonce, no layout, no marker, no .3 block, no governed retirement. The current oracle (8e96edfe4) pins capped EACCES and data_parent DENIED, so ADV12 now declares DENIED."
+ },
+ "principles": [
+  "One fixed literal stdlib program (_PRECONDITION_CENSUS_SOURCE) shared by the ssh form (sites S1/S2, the root login after the unchanged target check) and the in-process form (site S3, the control process), exactly like _ROOT_NATIVE_NAMESPACE_SOURCE is shared by START/CLEAN/RETIRE. No new framework, subcommand, path or command argument: argv is one closed purpose word (run|role); control is in-process only.",
+  "Read-only public metadata only: lstat, listxattr NAMES (never values), statvfs, directory NAMES of the two closed test-run prefixes, and the fixed /proc records /proc/self/status (Cap*/NoNewPrivs), /proc/self/mountinfo (digest + closed mount points), /proc/sys/kernel/random/boot_id, /proc/<pid>/status (Uid line only, as the Root-ACKed retire UID_LIVE reader). No byte of any file under /data, /scratch, /home, keys, payloads or layouts is read; a layout regular file is never opened.",
+  "Every reader turns a failure into a closed word: ABSENT only for FileNotFoundError, the errno name (EACCES, EPERM, ELOOP, ENOTDIR, EIO, ...) for any other OSError, REFUSED for a malformed record. A declaration accepts only MEASURED words of its field (PRECONDITION_WORDS); any other word is UNMEASURED and refuses. EACCES can never become ABSENT/OK/DENIED/GRANTED.",
+  "Each control declares its preconditions as a closed per-case tuple in its own source (linux_si9_root_control.ROLE_PRECONDITIONS); the ordinary router run's are linux_gate._RUN_PRECONDITIONS. A declaration may name only fields of its purpose with words of that field's vocabulary, else DECLARATION (a host test makes this impossible in committed source).",
+  "The census never replaces an existing guard: target_problems, START/CLEAN/RETIRE checks, RouterLock, _RootRoleFence, _role_parent, _RolePrefixes preabsence, _role_uid_preabsence and the oracle's own ROOT_UNCAPPED cofactor all stay byte-identical. The census moves the refusal of the same conditions BEFORE the first effect and records the evidence.",
+  "Declarations are limited to fields whose readers already ran natively on trader-test .3 (retire census /data lstat+listxattr and root_groups, retire UID_LIVE /proc reader, retire/fence global-prefix lstat, the shared namespace observer, the oracle's /proc/self/status caps reader, _root_role_uncertain's marker lstat). New readers (mountinfo points, statvfs, test-run counts, nonce rows, scratch/role_parent words, cap_dac) are RECORD-ONLY until Root reviews a native census that measured them."
+ ],
+ "census_program": {
+  "names": {
+   "_PRECONDITION_CENSUS_SOURCE": "class CensusExpired + def _precondition_census(purpose) (draft below)",
+   "_PRECONDITION_CENSUS_PROGRAM": "_ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE + ssh tail (draft below)",
+   "PRECONDITION_CENSUS_SHA256": "sha256 of _ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE (computed at import, recorded as program_sha256 in every record; never a hand-written pin)"
+  },
+  "command": "target_census_command(purpose) = shlex.join(('exec', ROUTER_PYTHON, '-I', '-S', '-B', '-c', _PRECONDITION_CENSUS_PROGRAM, purpose)), purpose in {run, role} else UsageError; sent through the unchanged RouterLink.remote (system PATH).",
+  "output": "exactly one line 'LINUX-GATE-CENSUS ' + canonical JSON (sort_keys, separators (',',':'), ASCII) of {format: linux-gate.precondition-census.v1, purpose, words, raw}; or SystemExit 'LINUX_GATE_CENSUS_REFUSED:<WORD>' with WORD in {ARGUMENTS, TIMER, SIZE, FD_RETIREMENT, REFUSED}.",
+  "bound": "own timerfd 2 s (the retire program's bound) -> TIMER; canonical line <= 4096 bytes -> else SIZE; mountinfo read <= 1 MiB (the oracle's _adv12_mounts bound); /proc/self/status and /proc/<pid>/status <= 65536 bytes; boot_id <= 128 bytes; nonce rows <= 4 (count kept); raw groups <= 32 (count kept).",
+  "os_surface_of_draft": [
+   "close",
+   "getegid",
+   "geteuid",
+   "getgroups",
+   "getresgid",
+   "getresuid",
+   "listdir",
+   "listxattr",
+   "open (O_RDONLY directory or fixed /proc record only)",
+   "read",
+   "stat (follow_symlinks=False)",
+   "statvfs",
+   "timerfd_create",
+   "timerfd_settime_ns",
+   "uname",
+   "plus the existing namespace observer (open/fstat/stat/close/getpid, ctypes fstatfs)"
+  ],
+  "never": [
+   "write",
+   "unlink",
+   "rmdir",
+   "mkdir",
+   "rename",
+   "chmod",
+   "chown",
+   "kill",
+   "setxattr",
+   "truncate",
+   "fsync",
+   "utime",
+   "symlink",
+   "link",
+   "subprocess",
+   "exec of anything else",
+   "a path from argv"
+  ],
+  "path_literals_of_draft": [
+   "/",
+   "/data",
+   "/data/test-runs",
+   "/data/test-runs/.runner.lock",
+   "/opt",
+   "/opt/bootstrap",
+   "/opt/sbox-bootstrap",
+   "/opt/wheels",
+   "/proc",
+   "/proc/<decimal pid>/status",
+   "/proc/self/mountinfo",
+   "/proc/self/status",
+   "/proc/sys/kernel/random/boot_id",
+   "/run",
+   "/run/sbox-local",
+   "/run/trader-image-control",
+   "/run/trader-sbox-channel",
+   "/scratch",
+   "/scratch/linux-gate-installed-role (+ per nonce: uncertainty.json, adv12, staging.json, result.json by lstat only)",
+   "/tmp (mount point name only)",
+   "/usr/local/lib",
+   "/usr/local/lib/trader-vps"
+  ],
+  "fields_per_purpose": {
+   "run": [
+    "container",
+    "credentials",
+    "markers",
+    "role_parent",
+    "scratch"
+   ],
+   "role": [
+    "cap_dac",
+    "cap_setpcap",
+    "container",
+    "credentials",
+    "data_acl",
+    "data_search_capped",
+    "groups",
+    "markers",
+    "prefix_metadata",
+    "prefix_parents",
+    "prefixes",
+    "role_parent",
+    "scratch",
+    "uids_adv12",
+    "uids_role"
+   ],
+   "control": "role minus markers (the lock is held; the run's own nonce is present)"
+  },
+  "word_sources": {
+   "credentials": "os.getresuid/getresgid: ROOT iff both (0,0,0), else NOT_ROOT",
+   "groups": "os.getgroups: ROOT_ONLY iff subset of {0}, else OTHER (raw: sorted, <=32, count)",
+   "container": "os.uname nodename/machine, /proc/sys/kernel/random/boot_id, _native_namespace_view(): TRADER_TEST iff nodename trader-test and machine aarch64 with a measured boot_id and namespace view; OTHER; a failed boot_id/view gives its errno/REFUSED word (python version recorded only)",
+   "cap_setpcap": "/proc/self/status CapEff bit 8 (PR_CAPBSET_DROP needs it: oracle _adv12_drop_dac)",
+   "cap_dac": "(CapBnd | CapEff) & 0b110, the oracle's root_initial_dac_caps rule (record-only; findings accept PRESENT and ABSENT)",
+   "prefix_parents": "lstat /usr/local/lib, /opt, /run: ROOT_SAFE iff each is a root:root directory without group/other write (the _role_parent rule), else UNSAFE; an errno word wins",
+   "prefixes": "lstat of the six ROLE_PREFIXES: PRESENT if any exists, ABSENT iff all FileNotFoundError, else the first errno word",
+   "prefix_metadata": "lstat /run/trader-sbox-channel (METADATA_PREFIX): ABSENT/PRESENT/errno",
+   "uids_role": "/proc/<pid>/status Uid line of every live pid (the retire UID_LIVE reader): PRESENT iff 1010 (ROLE_UID) is any of the 4 ids; malformed record REFUSED; exited pids skipped, never inferred",
+   "uids_adv12": "same scan, ADV12_UIDS (1010-1013, 1201-1206, 1210, 1221-1226)",
+   "data_acl": "listxattr('/data') NAMES: PRESENT if system.posix_acl_access or _default, ABSENT, UNSUPPORTED (EOPNOTSUPP), NO_PATH if /data is absent, else the errno word",
+   "data_search_capped": "lstat('/data') + data_acl + this process's euid/egid/groups, the kernel DAC order owner->group->other without DAC caps (the oracle's _adv12_parent rule): GRANTED/DENIED; NOT_DIR; ABSENT (no /data); ACL_UNMODELED when an ACL exists; an errno word otherwise",
+   "markers": "lstat of uncertainty.json in each directory under /scratch/linux-gate-installed-role whose name matches the nonce grammar (opened O_DIRECTORY|O_NOFOLLOW, never a file): PRESENT if any, ABSENT (also when the parent is absent), else the first errno word",
+   "scratch": "lstat /scratch with the scratch_problem rule (dir, uid 0, no group/other write): ROOT_SAFE/UNSAFE/ABSENT/errno (record-only)",
+   "role_parent": "lstat /scratch/linux-gate-installed-role: ROOT_PRIVATE iff root:root 0700, UNSAFE, ABSENT, errno (record-only)"
+  },
+  "raw_schema": {
+   "credentials": {
+    "uid": "[r,e,s]",
+    "gid": "[r,e,s]",
+    "groups": "sorted <=32",
+    "group_count": "int"
+   },
+   "container": {
+    "nodename": "<=64",
+    "machine": "<=32",
+    "python": "x.y.z",
+    "boot_id": "uuid|word",
+    "namespaces": "native-namespace-view.v1|word"
+   },
+   "paths": "{literal path: [kind d|l|f|o, uid, gid, mode, acl word] | word}",
+   "caps": "{CapInh, CapPrm, CapEff, CapBnd, CapAmb, NoNewPrivs: int} | word  (role/control)",
+   "prefixes": "{each of the 7 global prefixes: ABSENT|PRESENT|errno}  (role/control)",
+   "uids": "sorted live ids within ADV12_UIDS | word  (role/control)",
+   "role_runs": "{count, rows <=4: [nonce|FOREIGN_NAME, kind, uid, gid, mode, uncertainty.json, adv12, staging.json, result.json words]} | word  (run/role)",
+   "test_runs": "{count of /data/test-runs names, lock: lstat word of .runner.lock} | word  (run/role)",
+   "mounts": "{sha256 of /proc/self/mountinfo bytes, lines, points: {/, /data, /scratch, /run, /proc, /tmp: [maj:min, fstype, rw|ro] | NOT_MOUNTPOINT}} | word  (evidence only: the digest is never compared across runs, lesson 67)",
+   "space": "{/data, /scratch: [f_bavail*f_frsize, f_favail] | word}"
+  },
+  "draft_source_function": "class CensusExpired(Exception):\n    \"\"\"The two-second bound of the census program passed (word TIMER).\"\"\"\n\n\ndef _precondition_census(purpose):\n    \"\"\"Read-only public metadata of closed literal paths and of this process (AGENTS lesson 75).\n\n    lstat, listxattr NAMES, statvfs and directory names only; the only bytes read are fixed /proc\n    records. Every failure is a closed word (ABSENT only for FileNotFoundError), never absence.\n    \"\"\"\n    import errno\n    import hashlib\n    import os\n    import re\n    import select\n    import stat\n    import sys\n    import time\n\n    fields = {\n        \"run\": (\"container\", \"credentials\", \"markers\", \"role_parent\", \"scratch\"),\n        \"role\": (\"cap_dac\", \"cap_setpcap\", \"container\", \"credentials\", \"data_acl\",\n                 \"data_search_capped\", \"groups\", \"markers\", \"prefix_metadata\", \"prefix_parents\",\n                 \"prefixes\", \"role_parent\", \"scratch\", \"uids_adv12\", \"uids_role\"),\n    }\n    fields[\"control\"] = tuple(name for name in fields[\"role\"] if name != \"markers\")\n    if purpose not in fields:\n        raise ValueError(\"ARGUMENTS\")\n    paths = [\"/data\", \"/data/test-runs\", \"/scratch\", \"/scratch/linux-gate-installed-role\"]\n    if purpose != \"run\":\n        paths += [\"/usr/local/lib\", \"/opt\", \"/run\"]\n    parents = (\"/usr/local/lib\", \"/opt\", \"/run\")\n    prefixes = (\"/usr/local/lib/trader-vps\", \"/opt/wheels\", \"/opt/bootstrap\",\n                \"/opt/sbox-bootstrap\", \"/run/sbox-local\", \"/run/trader-image-control\")\n    metadata_prefix = \"/run/trader-sbox-channel\"\n    role_uids = frozenset({1010})\n    adv12_uids = frozenset({1010, 1011, 1012, 1013, 1201, 1202, 1203, 1204, 1205, 1206, 1210,\n                            1221, 1222, 1223, 1224, 1225, 1226})\n    mount_points = (\"/\", \"/data\", \"/scratch\", \"/run\", \"/proc\", \"/tmp\")\n    nonce = re.compile(\"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}\")\n    names_in_nonce = (\"uncertainty.json\", \"adv12\", \"staging.json\", \"result.json\")\n    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC\n    owned = []\n\n    def active():\n        if select.select([timer], [], [], 0)[0]:\n            raise CensusExpired()\n\n    def word(error):\n        if isinstance(error, FileNotFoundError):\n            return \"ABSENT\"\n        if isinstance(error, OSError):\n            return errno.errorcode.get(error.errno or 0, \"UNKNOWN\")\n        return \"REFUSED\"\n\n    def close_owned(fd):\n        owned.remove(fd)\n        os.close(fd)\n\n    def lstat(name, parent=None):\n        try:\n            info = os.stat(name, dir_fd=parent, follow_symlinks=False)\n        except (OSError, ValueError) as error:\n            return word(error)\n        mode = info.st_mode\n        kind = (\"d\" if stat.S_ISDIR(mode) else \"l\" if stat.S_ISLNK(mode)\n                else \"f\" if stat.S_ISREG(mode) else \"o\")\n        return [kind, info.st_uid, info.st_gid, stat.S_IMODE(mode)]\n\n    def acl(path):\n        try:\n            names = set(os.listxattr(path, follow_symlinks=False))\n        except OSError as error:\n            return \"UNSUPPORTED\" if error.errno == errno.EOPNOTSUPP else word(error)\n        found = names & {\"system.posix_acl_access\", \"system.posix_acl_default\"}\n        return \"PRESENT\" if found else \"ABSENT\"\n\n    def proc(path, limit):\n        # Only the fixed /proc records named below; never a file under /data or /scratch.\n        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n        owned.append(fd)\n        data = bytearray()\n        while chunk := os.read(fd, min(65536, limit + 1 - len(data))):\n            active()\n            data.extend(chunk)\n            if len(data) > limit:\n                raise ValueError(\"SIZE\")\n        close_owned(fd)\n        return bytes(data)\n\n    def root_dir(row, private=False):\n        if type(row) is not list:\n            return row  # ABSENT or the errno word, never inferred\n        kind, owner, group, mode = row[:4]\n        if kind != \"d\" or (owner, group) != (0, 0) or mode & 0o022:\n            return \"UNSAFE\"\n        if private:\n            return \"ROOT_PRIVATE\" if mode == 0o700 else \"UNSAFE\"\n        return \"ROOT_SAFE\"\n\n    def combined(values):\n        for value in values:\n            if value not in (\"ABSENT\", \"PRESENT\"):\n                return value  # The first unmeasured word wins; it is never absence.\n        return \"PRESENT\" if \"PRESENT\" in values else \"ABSENT\"\n\n    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)\n    owned.append(timer)\n    try:\n        os.timerfd_settime_ns(timer, initial=2000000000, interval=0)\n        words = {}\n        raw = {}\n        uid, gid = os.getresuid(), os.getresgid()\n        groups = sorted(set(os.getgroups()))\n        raw[\"credentials\"] = {\"uid\": list(uid), \"gid\": list(gid), \"groups\": groups[:32],\n                              \"group_count\": len(groups)}\n        words[\"credentials\"] = \"ROOT\" if uid == (0, 0, 0) and gid == (0, 0, 0) else \"NOT_ROOT\"\n        words[\"groups\"] = \"ROOT_ONLY\" if set(groups) <= {0} else \"OTHER\"\n        node = os.uname()\n        container = {\"nodename\": node.nodename[:64], \"machine\": node.machine[:32],\n                     \"python\": \".\".join(str(part) for part in sys.version_info[:3])}\n        try:\n            boot = proc(\"/proc/sys/kernel/random/boot_id\", 128).decode(\"ascii\").strip()\n            container[\"boot_id\"] = boot if re.fullmatch(\"[0-9a-f-]{36}\", boot) else \"REFUSED\"\n        except (OSError, ValueError) as error:\n            container[\"boot_id\"] = word(error)\n        try:\n            container[\"namespaces\"] = _native_namespace_view()\n        except (OSError, ValueError) as error:\n            container[\"namespaces\"] = word(error)\n        raw[\"container\"] = container\n        if type(container[\"namespaces\"]) is not dict:\n            words[\"container\"] = container[\"namespaces\"]\n        elif len(container[\"boot_id\"]) != 36:\n            words[\"container\"] = container[\"boot_id\"]\n        elif (container[\"nodename\"], container[\"machine\"]) == (\"trader-test\", \"aarch64\"):\n            words[\"container\"] = \"TRADER_TEST\"\n        else:\n            words[\"container\"] = \"OTHER\"\n        rows = {}\n        for path in paths:\n            active()\n            row = lstat(path)\n            if type(row) is list:\n                row.append(acl(path))\n            rows[path] = row\n        raw[\"paths\"] = rows\n        scratch = rows[\"/scratch\"]\n        if type(scratch) is not list:\n            words[\"scratch\"] = scratch\n        elif scratch[0] != \"d\" or scratch[1] != 0 or scratch[3] & 0o022:\n            words[\"scratch\"] = \"UNSAFE\"  # The scratch_problem rule: uid 0, no group/other write.\n        else:\n            words[\"scratch\"] = \"ROOT_SAFE\"\n        words[\"role_parent\"] = root_dir(rows[\"/scratch/linux-gate-installed-role\"], private=True)\n        if purpose != \"run\":\n            try:\n                caps = {}\n                status = proc(\"/proc/self/status\", 65536).decode(\"ascii\")\n                for line in status.splitlines():\n                    key, _, value = line.partition(\":\")\n                    if key in (\"CapInh\", \"CapPrm\", \"CapEff\", \"CapBnd\", \"CapAmb\", \"NoNewPrivs\"):\n                        if key in caps:\n                            raise ValueError(\"REFUSED\")\n                        caps[key] = int(value.strip(), 16)\n                if len(caps) != 6:\n                    raise ValueError(\"REFUSED\")\n            except (OSError, ValueError) as error:\n                raw[\"caps\"] = words[\"cap_setpcap\"] = words[\"cap_dac\"] = word(error)\n            else:\n                raw[\"caps\"] = caps\n                words[\"cap_setpcap\"] = \"PRESENT\" if caps[\"CapEff\"] >> 8 & 1 else \"ABSENT\"\n                words[\"cap_dac\"] = \"PRESENT\" if (caps[\"CapBnd\"] | caps[\"CapEff\"]) & 6 else \"ABSENT\"\n            safe = [root_dir(rows[path]) for path in parents]\n            unmeasured = [value for value in safe if value not in (\"ROOT_SAFE\", \"UNSAFE\", \"ABSENT\")]\n            if unmeasured:\n                words[\"prefix_parents\"] = unmeasured[0]\n            else:\n                words[\"prefix_parents\"] = (\n                    \"ROOT_SAFE\" if all(value == \"ROOT_SAFE\" for value in safe) else \"UNSAFE\")\n            data = rows[\"/data\"]\n            if type(data) is not list:\n                words[\"data_acl\"] = \"NO_PATH\" if data == \"ABSENT\" else data\n                words[\"data_search_capped\"] = data\n            else:\n                words[\"data_acl\"] = data[4]\n                if data[0] != \"d\":\n                    words[\"data_search_capped\"] = \"NOT_DIR\"\n                elif data[4] == \"PRESENT\":\n                    words[\"data_search_capped\"] = \"ACL_UNMODELED\"\n                elif data[4] not in (\"ABSENT\", \"UNSUPPORTED\"):\n                    words[\"data_search_capped\"] = data[4]\n                else:\n                    # The kernel DAC order without DAC capabilities: owner, group, other.\n                    if data[1] == os.geteuid():\n                        bit = 0o100\n                    elif data[2] == os.getegid() or data[2] in groups:\n                        bit = 0o010\n                    else:\n                        bit = 0o001\n                    words[\"data_search_capped\"] = \"GRANTED\" if data[3] & bit else \"DENIED\"\n            found = {}\n            for path in (*prefixes, metadata_prefix):\n                row = lstat(path)\n                found[path] = \"PRESENT\" if type(row) is list else row\n            raw[\"prefixes\"] = found\n            words[\"prefixes\"] = combined([found[path] for path in prefixes])\n            words[\"prefix_metadata\"] = combined([found[metadata_prefix]])\n            live = set()\n            try:\n                for name in os.listdir(\"/proc\"):\n                    active()\n                    if not name.isdecimal():\n                        continue\n                    try:\n                        record = proc(\"/proc/\" + name + \"/status\", 65536)\n                    except (FileNotFoundError, ProcessLookupError):\n                        continue  # An exited process is never inferred, signalled or adopted.\n                    lines = [line.split()[1:] for line in record.split(b\"\\n\")\n                             if line.startswith(b\"Uid:\")]\n                    if (len(lines) != 1 or len(lines[0]) != 4\n                            or not all(part.isdigit() for part in lines[0])):\n                        raise ValueError(\"REFUSED\")\n                    live |= {int(part) for part in lines[0]} & adv12_uids\n            except (OSError, ValueError) as error:\n                raw[\"uids\"] = words[\"uids_role\"] = words[\"uids_adv12\"] = word(error)\n            else:\n                raw[\"uids\"] = sorted(live)\n                words[\"uids_role\"] = \"PRESENT\" if live & role_uids else \"ABSENT\"\n                words[\"uids_adv12\"] = \"PRESENT\" if live & adv12_uids else \"ABSENT\"\n        if purpose != \"control\":\n            marked = \"ABSENT\"\n            problem = None\n            listed = []\n            try:\n                base = os.open(\"/scratch/linux-gate-installed-role\", directory_flags)\n            except (OSError, ValueError) as error:\n                problem = None if word(error) == \"ABSENT\" else word(error)\n            else:\n                owned.append(base)\n                for name in sorted(os.listdir(base)):\n                    active()\n                    row = lstat(name, base)\n                    if row == \"ABSENT\":\n                        continue  # Removed meanwhile; never inferred.\n                    if type(row) is not list:\n                        problem = problem or row\n                        continue\n                    seen = []\n                    if row[0] == \"d\" and nonce.fullmatch(name):\n                        try:\n                            child = os.open(name, directory_flags, dir_fd=base)\n                        except (OSError, ValueError) as error:\n                            problem = problem or word(error)\n                        else:\n                            owned.append(child)\n                            for entry in names_in_nonce:\n                                value = lstat(entry, child)\n                                seen.append(\"PRESENT\" if type(value) is list else value)\n                            close_owned(child)\n                            if seen[0] not in (\"ABSENT\", \"PRESENT\"):\n                                problem = problem or seen[0]\n                            elif seen[0] == \"PRESENT\":\n                                marked = \"PRESENT\"\n                    shown = name if nonce.fullmatch(name) else \"FOREIGN_NAME\"\n                    listed.append([shown, *row, *seen])\n                close_owned(base)\n            raw[\"role_runs\"] = {\"count\": len(listed), \"rows\": listed[:4]}\n            words[\"markers\"] = problem or marked\n            try:\n                entries = os.listdir(\"/data/test-runs\")\n            except (OSError, ValueError) as error:\n                raw[\"test_runs\"] = word(error)\n            else:\n                lock = lstat(\"/data/test-runs/.runner.lock\")\n                raw[\"test_runs\"] = {\"count\": len(entries),\n                                    \"lock\": \"PRESENT\" if type(lock) is list else lock}\n        try:\n            table = proc(\"/proc/self/mountinfo\", 1048576)\n            points = dict.fromkeys(mount_points, \"NOT_MOUNTPOINT\")\n            lines = [line for line in table.split(b\"\\n\") if line]\n            for line in lines:\n                parts = line.split(b\" \")\n                separator = parts.index(b\"-\", 6)\n                point = parts[4].decode(\"ascii\")\n                if point in points:\n                    options = parts[5].split(b\",\")\n                    points[point] = [parts[2].decode(\"ascii\")[:16],\n                                     parts[separator + 1].decode(\"ascii\")[:32],\n                                     \"ro\" if b\"ro\" in options else \"rw\"]\n            raw[\"mounts\"] = {\"sha256\": hashlib.sha256(table).hexdigest(), \"lines\": len(lines),\n                             \"points\": points}\n        except (OSError, ValueError, IndexError) as error:\n            raw[\"mounts\"] = word(error)\n        space = {}\n        for path in (\"/data\", \"/scratch\"):\n            try:\n                found_space = os.statvfs(path)\n            except (OSError, ValueError) as error:\n                space[path] = word(error)\n            else:\n                space[path] = [found_space.f_bavail * found_space.f_frsize, found_space.f_favail]\n        raw[\"space\"] = space\n        active()\n        return {\"format\": \"linux-gate.precondition-census.v1\", \"purpose\": purpose,\n                \"words\": {name: words[name] for name in fields[purpose]}, \"raw\": raw}\n    finally:\n        failure = None\n        for fd in reversed(owned):\n            try:\n                os.close(fd)\n            except OSError as error:\n                failure = failure or error\n        if failure is not None:\n            raise RuntimeError(\"FD_RETIREMENT\") from failure\n",
+  "draft_ssh_tail": "import json, sys\narguments = sys.argv[1:]\nif len(arguments) != 1 or arguments[0] not in (\"run\", \"role\"):\n    raise SystemExit(\"LINUX_GATE_CENSUS_REFUSED:ARGUMENTS\")\ntry:\n    census = _precondition_census(arguments[0])\nexcept CensusExpired:\n    raise SystemExit(\"LINUX_GATE_CENSUS_REFUSED:TIMER\") from None\nexcept RuntimeError:\n    raise SystemExit(\"LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT\") from None\nexcept (OSError, ValueError, LookupError, TypeError):\n    raise SystemExit(\"LINUX_GATE_CENSUS_REFUSED:REFUSED\") from None\nencoded = json.dumps(census, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True)\nif len(encoded) > 4096:\n    raise SystemExit(\"LINUX_GATE_CENSUS_REFUSED:SIZE\")\nprint(\"LINUX-GATE-CENSUS \" + encoded, flush=True)\n",
+  "draft_measurements": {
+   "compiled": "host compile() of namespace observer + function + tail: OK (no execution, no Docker, no router)",
+   "single_quotes_in_program": 0,
+   "program_characters": 21981,
+   "windows_command_line_characters": 22787,
+   "windows_command_line_limit_test": "< 32000 (the retire program's existing test rule)",
+   "worst_case_census_bytes": {
+    "role": 3269,
+    "control": 2524,
+    "how": "canonical JSON of a constructed maximal record: 7 paths, 32 groups, 64-char nodename, 4 nonce rows of 102-char names, all 7 prefixes as ENAMETOOLONG, all 17 uids, maximal caps/space/mount values, OBSERVED time namespace view"
+   },
+   "draft_function_sha256": "c894729d7b66e63d53d802055abf48d76b779bbc41e1125cc39cce6a261af0b9 (draft only; the implementation computes PRECONDITION_CENSUS_SHA256 from its committed text)"
+  }
+ },
+ "declarations": {
+  "control_module_text": "# Environmental preconditions each governed case relies on (AGENTS.md lesson 75). linux_gate\n# measures them in the read-only precondition census before mkrun and again in this control\n# process before the fence; a field whose word is not MEASURED (EACCES, REFUSED, ...) refuses.\nROLE_PRECONDITIONS = types.MappingProxyType(\n    {\n        ROLE_CASE: (\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_role\", (\"ABSENT\",)),\n        ),\n        METADATA_CASE: (\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"prefix_metadata\", (\"ABSENT\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_role\", (\"ABSENT\",)),\n        ),\n        ADV12_CASE: (\n            (\"cap_setpcap\", (\"PRESENT\",)),\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"data_acl\", (\"ABSENT\", \"UNSUPPORTED\")),\n            (\"data_search_capped\", (\"DENIED\",)),\n            (\"groups\", (\"ROOT_ONLY\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_adv12\", (\"ABSENT\",)),\n        ),\n    }\n)\n",
+  "where": "scripts/linux_si9_root_control.py after ADV12_NAMESPACE (line 227); pure DATA, run_installed_role unchanged",
+  "runner_run": {
+   "container": [
+    "TRADER_TEST"
+   ],
+   "credentials": [
+    "ROOT"
+   ],
+   "markers": [
+    "ABSENT"
+   ]
+  },
+  "runner_role_addition": {
+   "markers": [
+    "ABSENT"
+   ]
+  },
+  "evidence_for_each_entry": {
+   "container TRADER_TEST": "target_problems requires host trader-test; run_installed_role requires aarch64 (linux_si9_root_control.py 1677)",
+   "credentials ROOT": "run_installed_role requires resuid/resgid (0,0,0) (1675-1676); _RootRoleFence requires resuid 0",
+   "prefix_parents ROOT_SAFE": "_role_parent (554-585) requires root:root dirs without group/other write; it fails AFTER the fence today",
+   "prefixes ABSENT": "_RolePrefixes raises SBOX_ROLE_FIXED_PREFIX_ALREADY_EXISTS (636) AFTER the fence",
+   "prefix_metadata ABSENT": "metadata case adds METADATA_PREFIX to _RolePrefixes names (622)",
+   "uids_role ABSENT / uids_adv12 ABSENT": "_role_uid_preabsence() (1725) / _role_uid_preabsence(ADV12_UIDS) (1723) AFTER the fence",
+   "groups ROOT_ONLY": "the oracle's capped EACCES words hold only if Root's supplementary groups exclude 1000 (/data gid) and 1011 (sbgk.key gid): data_parent DENIED (test_si9_native_controls.py 962), sbgk_key_open EACCES (1112); measured root_groups [0] (retire census b47d7131)",
+   "cap_setpcap PRESENT": "_adv12_drop_dac PR_CAPBSET_DROP 'while SETPCAP holds' (oracle line 236); d856 ROOT_DAC after_drop [0,0,0,0,0] proves it held natively",
+   "data_acl ABSENT|UNSUPPORTED": "the DENIED derivation models DAC only; an ACL makes it ACL_UNMODELED (refused), measured ABSENT/ABSENT",
+   "data_search_capped DENIED": "C-SB-ADV12-2 capped [EACCES,EACCES] + data_parent DENIED (oracle 959-962), C-WS-ADV12-5 /data/si and /data/si-out capped EACCES (1089-1092); root_role_findings adv12 expected data_parent DENIED"
+  },
+  "not_declared_on_purpose": [
+   "ADV12 literal production paths /data/sb, /data/si, /data/si-out: they stay ONLY in the oracle's ROOT_UNCAPPED cofactor and the after-oracle _adv12_production_words (Root: do not duplicate); the census measures their parent generically.",
+   "mount census of sbox/workshop (UNMOUNTED/REFUSED): measured by the oracle itself (_adv12_mounts).",
+   "free space: recorded only; no measured requirement exists, so no bound is guessed.",
+   "role/metadata capability sets: recorded only until a native census and a source trace of the product spawn path name them."
+  ]
+ },
+ "evaluation": {
+  "function": "precondition_refusals(declared, census) -> list[str], pure DATA, used identically on the laptop (S1/S2) and in the control process (S3)",
+  "rule": "for each declared field (sorted): word not a str or not in PRECONDITION_WORDS[field] -> 'UNMEASURED:<field>'; measured but not accepted -> '<_PRECONDITION_REFUSAL[field]>:<field>'; every refusal is listed",
+  "refusal_map": {
+   "credentials": "CREDENTIALS",
+   "container": "TARGET",
+   "markers": "MARKER",
+   "prefixes": "PREFIX_PRESENT",
+   "prefix_metadata": "PREFIX_PRESENT",
+   "uids_role": "UID_LIVE",
+   "uids_adv12": "UID_LIVE",
+   "prefix_parents": "ANCESTOR",
+   "scratch": "ANCESTOR",
+   "role_parent": "ANCESTOR",
+   "data_acl": "DATA_METADATA",
+   "data_search_capped": "DATA_METADATA",
+   "groups": "MISMATCH",
+   "cap_setpcap": "MISMATCH",
+   "cap_dac": "MISMATCH"
+  },
+  "vocabulary_reuse": "CREDENTIALS, ANCESTOR, UID_LIVE, PREFIX_PRESENT, MARKER, DATA_METADATA, TIMER, FD_RETIREMENT, ARGUMENTS, OUTPUT, TRANSPORT, TARGET are the existing retire words (_RETIRE_ROUTER_WORDS/_RETIRE_HOST_WORDS); new: UNMEASURED, MISMATCH, DECLARATION, SIZE, REFUSED",
+  "all_refusal_words": {
+   "census_program": [
+    "ARGUMENTS",
+    "TIMER",
+    "SIZE",
+    "FD_RETIREMENT",
+    "REFUSED"
+   ],
+   "laptop_transport_and_grammar": [
+    "TRANSPORT",
+    "OUTPUT",
+    "SIZE",
+    "DECLARATION"
+   ],
+   "declaration": [
+    "UNMEASURED:<field>",
+    "CREDENTIALS:credentials",
+    "TARGET:container",
+    "MARKER:markers",
+    "PREFIX_PRESENT:prefixes|prefix_metadata",
+    "UID_LIVE:uids_role|uids_adv12",
+    "ANCESTOR:prefix_parents",
+    "DATA_METADATA:data_acl|data_search_capped",
+    "MISMATCH:groups|cap_setpcap"
+   ]
+  },
+  "printed_forms": {
+   "router_program": "SystemExit 'LINUX_GATE_CENSUS_REFUSED:<WORD>' (exit 1)",
+   "control_process": "line 'LINUX-GATE-PRECONDITION-REFUSED <WORD:field>[,...]' then PreconditionRefusedError (InfraError) -> START exits nonzero",
+   "laptop": "PreconditionRefusedError(InfraError): 'precondition census refused <purpose> before <effect>: <words> (<record path>)' -> RED infrastructure / summary INFRA with precondition_refusals"
+  }
+ },
+ "sites": [
+  {
+   "site": "S1 target check before copy (ordinary router runs: router-pytest, router-gate, si9-fd3 root-control jobs)",
+   "function_and_line": "scripts/linux_gate.py _router_run line 4768: 'check_target(link, staging)' becomes 'check_target_census(link, staging, purpose=\"run\", declared=_RUN_PRECONDITIONS, binding=_precondition_binding_run(label), evidence=run_dir / PRECONDITION_EVIDENCE)'. New siblings target_census_command / target_census_answer / precondition_census_problems after target_answer_problems (3071-3083) and check_target_census after check_target (4697-4707). target_command, target_answer_problems and check_target stay byte-identical (check_target is pinned in test_linux_gate_retire.py UNCHANGED), so _root_role_host_cleanup (4881) and _retire_link (6062) keep exactly today's single target probe.",
+   "before_effect": "write_pack (4770, laptop), _make_run (4774: uid-1000 mkdir under /data/test-runs), the snapshot scp upload (4778), start_command (router-inner: RouterLock, venv, tests) and _clean.",
+   "census_fields": [
+    "words: container, credentials, markers (DECLARED); role_parent, scratch (record-only)",
+    "raw: credentials, container {nodename, machine, python, boot_id, namespaces}, paths {/data, /data/test-runs, /scratch, /scratch/linux-gate-installed-role: [kind, uid, gid, mode, acl]}, role_runs {count, rows<=4}, test_runs {count, lock}, mounts {sha256, lines, points}, space {/data, /scratch}"
+   ],
+   "source": "record run_dir/precondition-census.json (O_EXCL, canonical, <= 8192 B) {format linux-gate.precondition-record.v1, site before-copy, purpose run, binding {label, head = git rev-parse HEAD, tree = HEAD^{tree}, linux_gate_sha256 of the working file, linux_gate_committed (working bytes == HEAD blob; recorded, never refused)}, target {host, port}, program_sha256, command_sha256, census_sha256, census, declared, refusals, verdict ADMITTED|REFUSED}; router_main summary gains 'precondition_census': {file, sha256, verdict}.",
+   "refusal_words": [
+    "ARGUMENTS",
+    "TIMER",
+    "SIZE",
+    "FD_RETIREMENT",
+    "REFUSED",
+    "TRANSPORT",
+    "OUTPUT",
+    "UNMEASURED:container|credentials|markers",
+    "TARGET:container",
+    "CREDENTIALS:credentials",
+    "MARKER:markers"
+   ],
+   "why": "A retained (or active) installed-role marker already makes RouterLock refuse every run of every owner (2477-2479; the d856 marker blocked .3 for all owners), but only after mkrun, upload and start. The census refuses the same state with the same INFRA verdict before any router effect, and records the container/source identity of every ordinary run (lesson 12). A wrong target is still refused by the unchanged check_target before the census program is ever sent."
+  },
+  {
+   "site": "S2 installed-role run before remote mkrun",
+   "function_and_line": "scripts/linux_gate.py _router_role_run: new statement between line 6116 'run = validate_root_role_run(...)' and line 6117 'creation: dict[str, Any] = {}' (so before the try at 6120 and 'link.remote(root_role_mkrun_command(run), cwd=staging)' at 6121): check_target_census(link, staging, purpose=\"role\", declared=_precondition_declared(\"role\", job.root_control), binding=_precondition_binding_role(run, job.root_control, inputs, source), evidence=run_dir / PRECONDITION_EVIDENCE). The first check_target at 6102 is unchanged. router_role_main (6845): findings += _precondition_findings(...); the except branch's summary adds precondition_refusals.",
+   "before_effect": "root_role_mkrun_command (mkdir of /scratch/linux-gate-installed-role if absent, the 0700 nonce and staging.json), _root_role_upload, START (bootstrap-owner, owner.json, RouterLock, fence uncertainty.json, global prefixes, installers, adv12 layout, oracle) and the host CLEAN; a refusal has no creation, so no CLEAN call and no source-guard row are made.",
+   "census_fields": [
+    "words (all 15): cap_dac, cap_setpcap, container, credentials, data_acl, data_search_capped, groups, markers, prefix_metadata, prefix_parents, prefixes, role_parent, scratch, uids_adv12, uids_role",
+    "declared = ROLE_PRECONDITIONS[case] + markers ABSENT",
+    "raw: S1 raw + caps, paths /usr/local/lib, /opt, /run, prefixes (7), uids"
+   ],
+   "source": "record run_dir/precondition-census.json {site before-mkrun, purpose role, binding {run nonce, case, head = inputs.head, tree of that head, source_pack_sha256, binding_sha256, linux_gate_sha256 and control_sha256 of the PACK source map (the exact bytes START verifies and runs)}, program_sha256, command_sha256, census_sha256, census, declared, refusals, verdict}; the declaration is read from the same working-tree control module bytes that are packed (_root_role_module(), unchanged loader).",
+   "refusal_words": [
+    "ARGUMENTS",
+    "TIMER",
+    "SIZE",
+    "FD_RETIREMENT",
+    "REFUSED",
+    "TRANSPORT",
+    "OUTPUT",
+    "DECLARATION",
+    "UNMEASURED:<declared field>",
+    "TARGET:container",
+    "CREDENTIALS:credentials",
+    "MARKER:markers",
+    "PREFIX_PRESENT:prefixes|prefix_metadata",
+    "UID_LIVE:uids_role|uids_adv12",
+    "ANCESTOR:prefix_parents",
+    "DATA_METADATA:data_acl|data_search_capped",
+    "MISMATCH:groups|cap_setpcap"
+   ],
+   "why": "Today each declared condition is discovered only inside run_installed_role AFTER the fence (prefix preabsence 636, UID preabsence 1723/1725, _role_parent 554-585) or inside the oracle after effects (d856), and any such failure retains the marker and blocks .3 (Q7 keeps failed-case fence retirement unbroadened). Refusing before mkrun creates nothing and needs no disposition."
+  },
+  {
+   "site": "S3 control startup before the fence and before protected-prefix creation",
+   "function_and_line": "scripts/linux_gate.py router_role_inner_main: between line 6374 'lock = RouterLock.acquire(Path(ROUTER_RUNS), run)' and line 6375 'fence = _RootRoleFence(scope, run)'; line 6376 'module = _root_role_module()' moves above the census (a pure load) so the declaration comes from the SAME loaded control module that later runs; new _root_role_precondition_census(run, job.root_control, module); result gains 'precondition_census'. Declaration: scripts/linux_si9_root_control.py new ROLE_PRECONDITIONS after line 227. run_installed_role (1672-1850), _RoleChildren (1726) and prefixes.create (1741) are unchanged.",
+   "before_effect": "_RootRoleFence (uncertainty.json), then everything in run_installed_role: the _RoleChildren subreaper prctl, _RolePrefixes/prefixes.create (protected-prefix creation), prefix records, tmp, installers, the adv12 layout, oracle children and the oracle's DAC drop. Only the existing bootstrap bookkeeping precedes it (initial-owner check, owner.json, the RouterLock record); a refusal releases the lock cleanly because _root_role_release finds no marker, and the namespace stays as a marker-free residue exactly like today's BUSY refusal (CLEAN needs namespace-census.json, unchanged).",
+   "census_fields": [
+    "purpose control, in-process, uncapped Root, before any privilege drop: words cap_dac, cap_setpcap, container, credentials, data_acl, data_search_capped, groups, prefix_metadata, prefix_parents, prefixes, role_parent, scratch, uids_adv12, uids_role",
+    "declared = ROLE_PRECONDITIONS[case] (no markers: the lock is held and the run's own nonce exists)",
+    "raw: credentials, container, paths (7), caps, prefixes, uids, mounts, space"
+   ],
+   "source": "printed 'LINUX-GATE-CENSUS <canonical>' (lands in the laptop root-role.log through the unchanged START stdout); record in result.json 'precondition_census' {site control-before-fence, purpose control, run, case, program_sha256 computed from the run's own source, linux_gate_sha256 and control_sha256 of /scratch/linux-gate-installed-role/<run>/source/work, census_sha256, census, declared, refusals [], verdict ADMITTED}; the laptop _precondition_findings binds it to the single log line, to the S2 record (same nonce, linux_gate/control sha) and to the same container (boot_id + namespace view).",
+   "refusal_words": [
+    "TIMER",
+    "FD_RETIREMENT",
+    "SIZE",
+    "DECLARATION",
+    "UNMEASURED:<declared field>",
+    "TARGET:container",
+    "CREDENTIALS:credentials",
+    "PREFIX_PRESENT:prefixes|prefix_metadata",
+    "UID_LIVE:uids_role|uids_adv12",
+    "ANCESTOR:prefix_parents",
+    "DATA_METADATA:data_acl|data_search_capped",
+    "MISMATCH:groups|cap_setpcap"
+   ],
+   "why": "Lesson 75's 'governed census of the same run': the control process itself (its credentials, caps, mount namespace) is the authoritative measurement, taken under the lock (exclusive view of prefixes/UIDs) and before any privilege drop. Placing it before the fence, not inside run_installed_role after the fence, is what makes a refusal leave no marker; S2 makes this refusal rare, S3 closes the time between S2 and the effects."
+  }
+ ],
+ "refused_before_effects": [
+  "a retained or active installed-role marker (markers PRESENT) - S1, S2",
+  "any global prefix or the metadata prefix already present - S2, S3",
+  "a live process of a declared fixed UID - S2, S3",
+  "a prefix parent that is not a root:root directory without group/other write - S2, S3",
+  "for ADV12: /data not DAC-DENIED to capped Root, an ACL on /data, supplementary groups other than 0, or no CAP_SETPCAP - S2, S3",
+  "a wrong container (nodename/machine) or a non-root login/process - S1, S2, S3",
+  "ANY declared field whose word is not measured (EACCES, EPERM, REFUSED, ...) - S1, S2, S3",
+  "a census program that times out, overflows, fails FD retirement, or answers outside the closed grammar - S1, S2, S3"
+ ],
+ "binding_and_evidence": {
+  "files": {
+   "laptop run_dir/precondition-census.json": "S1 or S2 record, O_EXCL via the existing _retire_write, canonical, <= 8192 bytes; written BEFORE a refusal is raised (refused runs keep their evidence)",
+   "laptop run_dir/root-role.log": "unchanged capture; gains the S3 census line (and the refusal line when refused)",
+   "router result.json / laptop summary.json": "result['precondition_census'] (S3 record, <= 8192 bytes) reaches summary.json through the existing {**result}"
+  },
+  "summary_additions": {
+   "router_main": "'precondition_census': {'file': 'precondition-census.json', 'sha256': <file sha>, 'verdict': 'ADMITTED'}",
+   "router_role_main success": "'precondition_census' from result (S3) plus 'precondition_census_before_mkrun': {'file', 'sha256'}",
+   "router_role_main INFRA": "'precondition_refusals': [words] (S2 from the exception; S3 from the single refusal line in root-role.log)"
+  },
+  "new_findings": "router_role_main appends _precondition_findings(run_dir, run, case, result): S3 record missing/not ADMITTED/not this run or case, program sha differs from PRECONDITION_CENSUS_SHA256, census_sha256 differs from the single log line, linux_gate/control sha differ from the S2 record, or the two censuses measured different containers. A healthy run adds none, so its verdict is unchanged.",
+  "receipt": "No change to run_with_receipt or the ADV12 child receipt (4096-byte receipt budget untouched: ~3880 used); the census is a separate record."
+ },
+ "size_bounds": {
+  "census_line": 4096,
+  "record": 8192,
+  "measured_worst_case_census": {
+   "role": 3269,
+   "control": 2524
+  },
+  "program_command_line": "22787 of < 32000 characters (Windows OpenSSH command line rule)"
+ },
+ "source_delta": {
+  "scripts/linux_gate.py_add": [
+   "constants PRECONDITION_CENSUS_FORMAT, PRECONDITION_RECORD_FORMAT, PRECONDITION_MARKER, PRECONDITION_REFUSED_LINE, PRECONDITION_CENSUS_LIMIT=4096, PRECONDITION_RECORD_LIMIT=8192, PRECONDITION_EVIDENCE, PRECONDITION_FIELDS, PRECONDITION_WORDS, _PRECONDITION_REFUSAL, _PRECONDITION_PROGRAM_WORDS, _RUN_PRECONDITIONS",
+   "_PRECONDITION_CENSUS_SOURCE: Final (literal), _PRECONDITION_CENSUS_PROGRAM: Final, PRECONDITION_CENSUS_SHA256: Final",
+   "class PreconditionRefusedError(InfraError): words: tuple[str, ...]",
+   "def target_census_command(purpose: str) -> str",
+   "def precondition_census_problems(purpose: str, raw: bytes) -> dict[str, Any]",
+   "def target_census_answer(purpose: str, code: int, output: str) -> tuple[bytes, dict[str, Any]]",
+   "def precondition_refusals(declared: Mapping[str, frozenset[str]], census: Mapping[str, Any]) -> list[str]",
+   "def _precondition_declared(purpose: str, case: str | None, module: _InstalledRoleControl | None = None) -> dict[str, frozenset[str]]",
+   "def _precondition_write(path: Path, record: Mapping[str, Any]) -> str",
+   "def check_target_census(link: RouterLink, cwd: Path, *, purpose: str, declared: Mapping[str, frozenset[str]], binding: Mapping[str, Any], evidence: Path) -> dict[str, Any]",
+   "def _precondition_binding_run(label: str) -> dict[str, Any]",
+   "def _precondition_binding_role(run: str, case: str, inputs: Mapping[str, Any], source: Mapping[str, bytes]) -> dict[str, Any]",
+   "def _root_role_precondition_census(run: str, case: str, module: _InstalledRoleControl) -> dict[str, Any]",
+   "def _precondition_findings(run_dir: Path, run: str, case: str, result: Mapping[str, Any]) -> list[str]",
+   "_InstalledRoleControl Protocol: ROLE_PRECONDITIONS attribute"
+  ],
+  "scripts/linux_gate.py_change": [
+   "_router_run line 4768 (S1 call replaces check_target; rest byte-identical)",
+   "_router_role_run after line 6116 (S2 call; rest byte-identical)",
+   "router_role_inner_main lines 6374-6376 (module load moved up, S3 census inserted before the fence) and the result dict (+precondition_census)",
+   "router_role_main (+_precondition_findings, +summary keys, +precondition_refusals on INFRA)",
+   "router_main (+summary key)"
+  ],
+  "scripts/linux_gate.py_unchanged_by_design": [
+   "target_command, target_answer_problems, check_target, target_problems, this_target_problems",
+   "_ROOT_NATIVE_NAMESPACE_SOURCE, _ROOT_ROLE_MKRUN, _ROOT_ROLE_START, _ROOT_ROLE_CLEAN, _ROOT_ROLE_RETIRE and their command builders",
+   "_root_role_host_cleanup, _root_role_fetch, _root_role_upload, _retire_* (router-role-retire), RouterLock, _RootRoleFence, _RootRoleScope, _root_role_uncertain, _root_role_release, _root_role_inner_retire, _root_role_namespace_census, _root_role_capture_namespace, root_role_findings expected reports, ROUTER_SIDE, _parser, dispatch"
+  ],
+  "scripts/linux_si9_root_control.py": "add ROLE_PRECONDITIONS (pure DATA, text below); no change to run_installed_role, _RolePrefixes, _role_uid_preabsence, ADV12 constants, oracle pins or the report",
+  "tests/unit/deploy/test_si9_native_controls.py": "unchanged (ROOT_UNCAPPED cofactor, oracle AST sha 5ffba11f... and 53 assertions stay)",
+  "draft_laptop_code": "# --- DRAFT for review: additions to scripts/linux_gate.py (placed after _ROOT_ROLE_START, which\n# --- already follows _ROOT_NATIVE_NAMESPACE_SOURCE; names resolve against linux_gate.py) -------\n\nPRECONDITION_CENSUS_FORMAT: Final = \"linux-gate.precondition-census.v1\"\nPRECONDITION_RECORD_FORMAT: Final = \"linux-gate.precondition-record.v1\"\nPRECONDITION_MARKER: Final = \"LINUX-GATE-CENSUS \"\nPRECONDITION_REFUSED_LINE: Final = \"LINUX-GATE-PRECONDITION-REFUSED \"\nPRECONDITION_CENSUS_LIMIT: Final = 4096  # canonical census line (measured worst case 3269)\nPRECONDITION_RECORD_LIMIT: Final = 8192  # census + binding + declaration + refusals\nPRECONDITION_EVIDENCE: Final = \"precondition-census.json\"\n# Each purpose's closed field set (the census program filters to exactly these words).\nPRECONDITION_FIELDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(\n    {\n        \"run\": frozenset({\"container\", \"credentials\", \"markers\", \"role_parent\", \"scratch\"}),\n        \"role\": frozenset(\n            {\n                \"cap_dac\", \"cap_setpcap\", \"container\", \"credentials\", \"data_acl\",\n                \"data_search_capped\", \"groups\", \"markers\", \"prefix_metadata\", \"prefix_parents\",\n                \"prefixes\", \"role_parent\", \"scratch\", \"uids_adv12\", \"uids_role\",\n            }\n        ),  # fmt: skip\n    }\n    | {\n        \"control\": frozenset(\n            {\n                \"cap_dac\", \"cap_setpcap\", \"container\", \"credentials\", \"data_acl\",\n                \"data_search_capped\", \"groups\", \"prefix_metadata\", \"prefix_parents\",\n                \"prefixes\", \"role_parent\", \"scratch\", \"uids_adv12\", \"uids_role\",\n            }\n        )  # fmt: skip\n    }\n)\n# The MEASURED vocabulary of each field. Any other word (an errno name such as EACCES, REFUSED,\n# UNKNOWN) is UNMEASURED: it never satisfies a declaration and is never read as ABSENT.\nPRECONDITION_WORDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(\n    {\n        \"cap_dac\": frozenset({\"PRESENT\", \"ABSENT\"}),\n        \"cap_setpcap\": frozenset({\"PRESENT\", \"ABSENT\"}),\n        \"container\": frozenset({\"TRADER_TEST\", \"OTHER\"}),\n        \"credentials\": frozenset({\"ROOT\", \"NOT_ROOT\"}),\n        \"data_acl\": frozenset({\"ABSENT\", \"PRESENT\", \"UNSUPPORTED\", \"NO_PATH\"}),\n        \"data_search_capped\": frozenset({\"GRANTED\", \"DENIED\", \"NOT_DIR\", \"ABSENT\", \"ACL_UNMODELED\"}),\n        \"groups\": frozenset({\"ROOT_ONLY\", \"OTHER\"}),\n        \"markers\": frozenset({\"ABSENT\", \"PRESENT\"}),\n        \"prefix_metadata\": frozenset({\"ABSENT\", \"PRESENT\"}),\n        \"prefix_parents\": frozenset({\"ROOT_SAFE\", \"UNSAFE\"}),\n        \"prefixes\": frozenset({\"ABSENT\", \"PRESENT\"}),\n        \"role_parent\": frozenset({\"ROOT_PRIVATE\", \"UNSAFE\", \"ABSENT\"}),\n        \"scratch\": frozenset({\"ROOT_SAFE\", \"UNSAFE\", \"ABSENT\"}),\n        \"uids_adv12\": frozenset({\"ABSENT\", \"PRESENT\"}),\n        \"uids_role\": frozenset({\"ABSENT\", \"PRESENT\"}),\n    }\n)\n# A measured word outside the declaration refuses with the existing retire vocabulary.\n_PRECONDITION_REFUSAL: Final[Mapping[str, str]] = MappingProxyType(\n    {\n        \"cap_dac\": \"MISMATCH\",\n        \"cap_setpcap\": \"MISMATCH\",\n        \"container\": \"TARGET\",\n        \"credentials\": \"CREDENTIALS\",\n        \"data_acl\": \"DATA_METADATA\",\n        \"data_search_capped\": \"DATA_METADATA\",\n        \"groups\": \"MISMATCH\",\n        \"markers\": \"MARKER\",\n        \"prefix_metadata\": \"PREFIX_PRESENT\",\n        \"prefix_parents\": \"ANCESTOR\",\n        \"prefixes\": \"PREFIX_PRESENT\",\n        \"role_parent\": \"ANCESTOR\",\n        \"scratch\": \"ANCESTOR\",\n        \"uids_adv12\": \"UID_LIVE\",\n        \"uids_role\": \"UID_LIVE\",\n    }\n)\n_PRECONDITION_PROGRAM_WORDS: Final = frozenset({\"ARGUMENTS\", \"TIMER\", \"SIZE\", \"FD_RETIREMENT\", \"REFUSED\"})\n# The ordinary router run (router-pytest/router-gate) relies on these; each role case adds its\n# own closed list (linux_si9_root_control.ROLE_PRECONDITIONS) plus \"markers\" before mkrun.\n_RUN_PRECONDITIONS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(\n    {\n        \"container\": frozenset({\"TRADER_TEST\"}),\n        \"credentials\": frozenset({\"ROOT\"}),\n        \"markers\": frozenset({\"ABSENT\"}),\n    }\n)\n\n_PRECONDITION_CENSUS_SOURCE: Final = r'''<census_source.py text, no single quote>'''\n_PRECONDITION_CENSUS_PROGRAM: Final = (\n    _ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE + r\"\"\"<census_tail.py text>\"\"\"\n)\nPRECONDITION_CENSUS_SHA256: Final = hashlib.sha256(\n    (_ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE).encode(\"utf-8\")\n).hexdigest()\n\n\nclass PreconditionRefusedError(InfraError):\n    \"\"\"A closed census/declaration refusal before the run's first router effect.\"\"\"\n\n    def __init__(self, words: tuple[str, ...], where: str = \"\") -> None:\n        self.words = words\n        super().__init__(f\"precondition census refused {where}: {', '.join(words)}\")\n\n\ndef target_census_command(purpose: str) -> str:\n    \"\"\"The fixed system Python runs the closed read-only census; only the purpose varies.\"\"\"\n    if purpose not in {\"run\", \"role\"}:  # \"control\" is in-process only (router_role_inner_main)\n        raise UsageError(\"invalid precondition census purpose\")\n    return shlex.join(\n        (\"exec\", ROUTER_PYTHON, \"-I\", \"-S\", \"-B\", \"-c\", _PRECONDITION_CENSUS_PROGRAM, purpose)\n    )\n\n\ndef precondition_census_problems(purpose: str, raw: bytes) -> dict[str, Any]:\n    \"\"\"The closed DATA grammar of one census line; any deviation is the word OUTPUT.\"\"\"\n    try:\n        if not 0 < len(raw) <= PRECONDITION_CENSUS_LIMIT:\n            raise ValueError(\"size\")\n        census = json.loads(raw, object_pairs_hook=_retire_pairs)\n        if (\n            type(census) is not dict\n            or set(census) != {\"format\", \"purpose\", \"words\", \"raw\"}\n            or census[\"format\"] != PRECONDITION_CENSUS_FORMAT\n            or census[\"purpose\"] != purpose\n            or type(census[\"words\"]) is not dict\n            or set(census[\"words\"]) != PRECONDITION_FIELDS[purpose]\n            or any(\n                type(value) is not str or re.fullmatch(r\"[A-Z0-9_]{1,32}\", value) is None\n                for value in census[\"words\"].values()\n            )\n            or type(census[\"raw\"]) is not dict\n            or raw != _role_canonical(census)\n        ):\n            raise ValueError(\"grammar\")\n    except ValueError as error:\n        raise PreconditionRefusedError((\"OUTPUT\",), purpose) from error\n    return census\n\n\ndef target_census_answer(purpose: str, code: int, output: str) -> tuple[bytes, dict[str, Any]]:\n    \"\"\"The one census line among ssh notices; a router refusal is one closed program word.\"\"\"\n    refused = re.findall(r\"LINUX_GATE_CENSUS_REFUSED:([A-Z_]+)\", output)\n    if refused:\n        word = refused[0] if len(refused) == 1 and refused[0] in _PRECONDITION_PROGRAM_WORDS else \"OUTPUT\"\n        raise PreconditionRefusedError((word,), purpose)\n    lines = [line for line in output.splitlines() if line.startswith(PRECONDITION_MARKER)]\n    if code != 0 or len(lines) != 1:\n        raise PreconditionRefusedError((\"OUTPUT\",), purpose)\n    raw = lines[0].removeprefix(PRECONDITION_MARKER).rstrip(\"\\r\").encode(\"ascii\", \"replace\")\n    return raw, precondition_census_problems(purpose, raw)\n\n\ndef precondition_refusals(\n    declared: Mapping[str, frozenset[str]], census: Mapping[str, Any]\n) -> list[str]:\n    \"\"\"Each declared field must hold a MEASURED word in its accepted set; nothing else passes.\"\"\"\n    words = census[\"words\"]\n    refusals: list[str] = []\n    for name in sorted(declared):\n        value = words.get(name)\n        if type(value) is not str or value not in PRECONDITION_WORDS[name]:\n            refusals.append(f\"UNMEASURED:{name}\")  # EACCES/REFUSED/missing: never absence\n        elif value not in declared[name]:\n            refusals.append(f\"{_PRECONDITION_REFUSAL[name]}:{name}\")\n    return refusals\n\n\ndef _precondition_declared(\n    purpose: str, case: str | None, module: _InstalledRoleControl | None = None\n) -> dict[str, frozenset[str]]:\n    \"\"\"The closed declaration the census is checked against (grammar refused as DECLARATION).\"\"\"\n    if case is None:\n        table = dict(_RUN_PRECONDITIONS)\n    else:\n        rows = (module or _root_role_module()).ROLE_PRECONDITIONS.get(case)\n        if type(rows) is not tuple:\n            raise PreconditionRefusedError((\"DECLARATION\",), purpose)\n        table = {name: frozenset(accepted) for name, accepted in rows}\n        if len(table) != len(rows):\n            raise PreconditionRefusedError((\"DECLARATION\",), purpose)\n        if purpose == \"role\":\n            table[\"markers\"] = frozenset({\"ABSENT\"})  # The runner's own rule before mkrun.\n    for name, accepted in table.items():\n        if (\n            name not in PRECONDITION_FIELDS[purpose]\n            or not accepted\n            or not accepted <= PRECONDITION_WORDS[name]\n        ):\n            raise PreconditionRefusedError((\"DECLARATION\",), purpose)\n    return table\n\n\ndef _precondition_write(path: Path, record: Mapping[str, Any]) -> str:\n    raw = _role_canonical(record)\n    if len(raw) > PRECONDITION_RECORD_LIMIT:\n        raise PreconditionRefusedError((\"SIZE\",), str(record.get(\"purpose\")))\n    _retire_write(path, raw + b\"\\n\")  # O_EXCL: written once, never replaced.\n    return hashlib.sha256(raw + b\"\\n\").hexdigest()\n\n\ndef check_target_census(\n    link: RouterLink,\n    cwd: Path,\n    *,\n    purpose: str,\n    declared: Mapping[str, frozenset[str]],\n    binding: Mapping[str, Any],\n    evidence: Path,\n) -> dict[str, Any]:\n    \"\"\"The UNCHANGED target check, then the read-only census of ``purpose`` against the\n    declared preconditions, before the run's first router effect. The record is written before\n    any refusal is raised; a refused run creates nothing on the router.\"\"\"\n    check_target(link, cwd)  # A wrong target is refused before the census program runs.\n    record: dict[str, Any] = {\n        \"format\": PRECONDITION_RECORD_FORMAT,\n        \"site\": \"before-copy\" if purpose == \"run\" else \"before-mkrun\",\n        \"purpose\": purpose,\n        \"binding\": dict(binding),\n        \"target\": {\"host\": link.target.host, \"port\": link.target.port},\n        \"program_sha256\": PRECONDITION_CENSUS_SHA256,\n        \"command_sha256\": hashlib.sha256(target_census_command(purpose).encode()).hexdigest(),\n        \"census_sha256\": None,\n        \"census\": None,\n        \"declared\": {name: sorted(accepted) for name, accepted in sorted(declared.items())},\n        \"refusals\": [],\n        \"verdict\": \"REFUSED\",\n    }\n    try:\n        try:\n            code, output = link.remote(target_census_command(purpose), cwd=cwd)\n        except (InfraError, OSError) as error:\n            raise PreconditionRefusedError((\"TRANSPORT\",), purpose) from error\n        raw, census = target_census_answer(purpose, code, output)\n        record.update(census_sha256=hashlib.sha256(raw).hexdigest(), census=census)\n        record[\"refusals\"] = precondition_refusals(declared, census)\n        if not record[\"refusals\"]:\n            record[\"verdict\"] = \"ADMITTED\"\n    except PreconditionRefusedError as refused:\n        record[\"refusals\"] = list(refused.words)\n    _precondition_write(evidence, record)\n    if record[\"verdict\"] != \"ADMITTED\":\n        effect = \"the run directory and the snapshot copy\" if purpose == \"run\" else \"mkrun\"\n        raise PreconditionRefusedError(\n            tuple(record[\"refusals\"]), f\"{purpose} before {effect} ({shown(evidence)})\"\n        )\n    return record\n\n\ndef _precondition_binding_run(label: str) -> dict[str, Any]:\n    \"\"\"Lesson 12 identity of the laptop source that runs the census (recorded, never refused).\"\"\"\n    current = (ROOT / \"scripts\" / \"linux_gate.py\").read_bytes()\n    return {\n        \"label\": label,\n        \"head\": _role_git_bytes(\"rev-parse\", \"HEAD\").decode(\"ascii\").strip(),\n        \"tree\": _role_git_bytes(\"rev-parse\", \"HEAD^{tree}\").decode(\"ascii\").strip(),\n        \"linux_gate_sha256\": hashlib.sha256(current).hexdigest(),\n        \"linux_gate_committed\": current == _role_git_bytes(\"show\", \"HEAD:scripts/linux_gate.py\"),\n    }\n\n\ndef _precondition_binding_role(\n    run: str, case: str, inputs: Mapping[str, Any], source: Mapping[str, bytes]\n) -> dict[str, Any]:\n    \"\"\"The exact courier source the router will run (pack inputs), bound to the run nonce.\"\"\"\n    return {\n        \"run\": run,\n        \"case\": case,\n        \"head\": inputs[\"head\"],\n        \"tree\": _role_git_bytes(\"rev-parse\", inputs[\"head\"] + \"^{tree}\").decode(\"ascii\").strip(),\n        \"source_pack_sha256\": inputs[\"source_pack_sha256\"],\n        \"binding_sha256\": inputs[\"binding_sha256\"],\n        \"linux_gate_sha256\": hashlib.sha256(source[\"scripts/linux_gate.py\"]).hexdigest(),\n        \"control_sha256\": hashlib.sha256(source[\"scripts/linux_si9_root_control.py\"]).hexdigest(),\n    }\n\n\ndef _root_role_precondition_census(\n    run: str, case: str, module: _InstalledRoleControl\n) -> dict[str, Any]:\n    \"\"\"Governed census of THIS control process after the lock and BEFORE the fence (lesson 75):\n    a refusal leaves no marker, no prefix and no child; the lock is released by the finally.\"\"\"\n    scope: dict[str, Any] = {}\n    exec(  # noqa: S102 - the fixed census literal, identical to the ssh program's function part\n        compile(\n            _ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE,\n            \"<linux-gate.precondition-census.v1>\",\n            \"exec\",\n        ),\n        scope,\n    )\n    try:\n        census = scope[\"_precondition_census\"](\"control\")\n    except scope[\"CensusExpired\"] as error:\n        raise PreconditionRefusedError((\"TIMER\",), \"control before the fence\") from error\n    except RuntimeError as error:\n        raise PreconditionRefusedError((\"FD_RETIREMENT\",), \"control before the fence\") from error\n    raw = _role_canonical(census)\n    if len(raw) > PRECONDITION_CENSUS_LIMIT:\n        raise PreconditionRefusedError((\"SIZE\",), \"control before the fence\")\n    print(PRECONDITION_MARKER + raw.decode(\"ascii\"), flush=True)  # -> laptop root-role.log\n    declared = _precondition_declared(\"control\", case, module)\n    refusals = precondition_refusals(declared, census)\n    if refusals:\n        print(PRECONDITION_REFUSED_LINE + \",\".join(refusals), flush=True)\n        raise PreconditionRefusedError(tuple(refusals), \"control before the fence\")\n    return {\n        \"format\": PRECONDITION_RECORD_FORMAT,\n        \"site\": \"control-before-fence\",\n        \"purpose\": \"control\",\n        \"run\": run,\n        \"case\": case,\n        \"program_sha256\": hashlib.sha256(\n            (_ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE).encode(\"utf-8\")\n        ).hexdigest(),\n        \"linux_gate_sha256\": hashlib.sha256((ROOT / \"scripts/linux_gate.py\").read_bytes()).hexdigest(),\n        \"control_sha256\": hashlib.sha256(\n            (ROOT / \"scripts/linux_si9_root_control.py\").read_bytes()\n        ).hexdigest(),\n        \"census_sha256\": hashlib.sha256(raw).hexdigest(),\n        \"census\": census,\n        \"declared\": {name: sorted(accepted) for name, accepted in sorted(declared.items())},\n        \"refusals\": [],\n        \"verdict\": \"ADMITTED\",\n    }\n\n\ndef _precondition_findings(\n    run_dir: Path, run: str, case: str, result: Mapping[str, Any]\n) -> list[str]:\n    \"\"\"Laptop DATA checks of the native census; a healthy run adds none (verdict unchanged).\"\"\"\n    failure = [\"the native precondition census is missing or not bound to this run's source\"]\n    native = result.get(\"precondition_census\")\n    try:\n        before = json.loads((run_dir / PRECONDITION_EVIDENCE).read_bytes())\n        log = (run_dir / \"root-role.log\").read_text(encoding=\"utf-8\", errors=\"replace\")\n    except (OSError, ValueError):\n        return failure\n    lines = [line for line in log.splitlines() if line.startswith(PRECONDITION_MARKER)]\n    if (\n        type(native) is not dict\n        or native.get(\"verdict\") != \"ADMITTED\"\n        or native.get(\"refusals\") != []\n        or native.get(\"run\") != run\n        or native.get(\"case\") != case\n        or native.get(\"program_sha256\") != PRECONDITION_CENSUS_SHA256\n        or len(lines) != 1\n        or native.get(\"census_sha256\")\n        != hashlib.sha256(lines[0].removeprefix(PRECONDITION_MARKER).rstrip(\"\\r\").encode()).hexdigest()\n        or native.get(\"linux_gate_sha256\") != before[\"binding\"][\"linux_gate_sha256\"]\n        or native.get(\"control_sha256\") != before[\"binding\"][\"control_sha256\"]\n        or before[\"binding\"][\"run\"] != run\n    ):\n        return failure\n    # Both censuses measured the same running container (boot and namespace identity).\n    same = native[\"census\"][\"raw\"][\"container\"] == before[\"census\"][\"raw\"][\"container\"]\n    return [] if same else [\"the pre-mkrun and native censuses measured different containers\"]\n\n\n# --- EDITS (exact sites) --------------------------------------------------------------------\n\n# _router_run, line 4768:   check_target(link, staging)\n#   becomes:\n#       census = check_target_census(\n#           link, staging, purpose=\"run\", declared=_RUN_PRECONDITIONS,\n#           binding=_precondition_binding_run(label), evidence=run_dir / PRECONDITION_EVIDENCE,\n#       )\n#   (the rest of _router_run is byte-identical; router_main adds one summary key\n#    \"precondition_census\": {\"file\": PRECONDITION_EVIDENCE, \"verdict\": \"ADMITTED\"})\n\n# _router_role_run, after line 6116 (run = validate_root_role_run(...)) and before line 6117:\n#       check_target_census(\n#           link, staging, purpose=\"role\",\n#           declared=_precondition_declared(\"role\", job.root_control),\n#           binding=_precondition_binding_role(run, job.root_control, inputs, source),\n#           evidence=run_dir / PRECONDITION_EVIDENCE,\n#       )\n#   (outside the try: a refusal has no creation, so no host cleanup and no source-guard row)\n\n# router_role_inner_main, lines 6374-6376:\n#       lock = RouterLock.acquire(Path(ROUTER_RUNS), run)\n#       module = _root_role_module()                     # moved up two lines: a pure load\n#       census = _root_role_precondition_census(run, job.root_control, module)   # NEW\n#       fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.\n#   and result gains \"precondition_census\": census (result.json; summary gets it via **result)\n\n# router_role_main: after root_role_findings(...):\n#       findings += _precondition_findings(run_dir, run, job.root_control, result or {})\n#   except-branch summary adds \"precondition_refusals\": list(error.words) when\n#   isinstance(error, PreconditionRefusedError) (site 2), else the words of the single\n#   PRECONDITION_REFUSED_LINE in run_dir/root-role.log when present (site 3).\n\n# _InstalledRoleControl Protocol gains:  ROLE_PRECONDITIONS: Mapping[str, tuple[tuple[str, tuple[str, ...]], ...]]\n",
+  "control_module_text": "# Environmental preconditions each governed case relies on (AGENTS.md lesson 75). linux_gate\n# measures them in the read-only precondition census before mkrun and again in this control\n# process before the fence; a field whose word is not MEASURED (EACCES, REFUSED, ...) refuses.\nROLE_PRECONDITIONS = types.MappingProxyType(\n    {\n        ROLE_CASE: (\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_role\", (\"ABSENT\",)),\n        ),\n        METADATA_CASE: (\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"prefix_metadata\", (\"ABSENT\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_role\", (\"ABSENT\",)),\n        ),\n        ADV12_CASE: (\n            (\"cap_setpcap\", (\"PRESENT\",)),\n            (\"container\", (\"TRADER_TEST\",)),\n            (\"credentials\", (\"ROOT\",)),\n            (\"data_acl\", (\"ABSENT\", \"UNSUPPORTED\")),\n            (\"data_search_capped\", (\"DENIED\",)),\n            (\"groups\", (\"ROOT_ONLY\",)),\n            (\"prefix_parents\", (\"ROOT_SAFE\",)),\n            (\"prefixes\", (\"ABSENT\",)),\n            (\"uids_adv12\", (\"ABSENT\",)),\n        ),\n    }\n)\n",
+  "pin_updates_required": [
+   "tests/unit/scaffold/test_linux_gate_retire.py UNCHANGED: exactly two entries change (_router_role_run, router_role_inner_main) to their new segment digests, with a comment that the census is the reviewed change; check_target and every other entry stay byte-identical (this documents the success-path nodes the census touches)",
+   "tests/unit/scaffold/test_linux_gate_router.py _FakeRouter learns the kind 'census' (command == target_census_command('run'|'role')); the router-pytest kind sequences gain 'census' after 'probe' (e.g. 1302, 1348, 1528, 1538); 1377 (wrong target) stays ['probe']",
+   "a fresh source-bound 7-artifact packet is needed for any installed-role native run on the new head (Root Q10 rule, Codex's reviewed producer)"
+  ]
+ },
+ "unchanged_semantics": "A successful run keeps identical verdicts, findings, reports, CLEAN, fence and lock behaviour; it only gains one read-only ssh census call after the unchanged target probe (S1/S2), one in-process census before the fence (S3), the census line in root-role.log, the record file precondition-census.json and the precondition_census summary/result keys. target_command, target_answer_problems and check_target are byte-identical, so the CLEAN host cleanup and router-role-retire paths make exactly today's calls. _ROOT_ROLE_MKRUN/START/CLEAN/RETIRE, RouterLock, _RootRoleFence, _root_role_uncertain/_release, run_installed_role, the oracle and root_role_findings' expected reports are unchanged. Every new refusal is a state that today already fails later (after mkrun/upload/start or after the fence), now refused earlier with no router effect (S1/S2) or no marker (S3); the only new failure class is an unmeasured declared precondition, which today would be an unqualified oracle input.",
+ "tests": [
+  "STATIC test_census_program_is_read_only: AST of _PRECONDITION_CENSUS_SOURCE - exact import set; os calls subset of {close, getegid, geteuid, getgroups, getresgid, getresuid, listdir, listxattr, open, read, stat, statvfs, timerfd_create, timerfd_settime_ns, uname}; never write/unlink/rmdir/mkdir/rename/chmod/chown/kill/setxattr/truncate/fsync/symlink/link/utime; os.open flags never contain O_WRONLY/O_RDWR/O_CREAT/O_TRUNC/O_APPEND; no subprocess/shutil/pathlib/importlib/exec/eval/getattr (pattern of test_retire_program_calls_only_its_closed_os_and_builtin_surface)",
+  "STATIC test_census_program_paths_are_closed_literals: every '/'-string constant is in the closed set; argv yields only a purpose word; no f-string/concatenated path except '/proc/' + decimal pid + '/status'",
+  "STATIC test_census_literals_equal_the_owners_constants: program prefixes == linux_si9_root_control.ROLE_PREFIXES, metadata prefix == METADATA_PREFIX, adv12 uids == ADV12_UIDS, role uid == ROLE_UID, role parent == ROOT_ROLE_RUNS, test runs == ROUTER_RUNS, marker name == ROOT_ROLE_FENCE, layout name == ADV12_LAYOUT, purposes' word sets == PRECONDITION_FIELDS",
+  "STATIC test_census_command_is_fixed: argv[:6] == ['exec', ROUTER_PYTHON, '-I', '-S', '-B', '-c'], argv[6] == _PRECONDITION_CENSUS_PROGRAM, argv[7] in {run, role}; 'control', '', 'run x' -> UsageError; no single quote; list2cmdline < 32000",
+  "STATIC test_declarations_are_closed: ROLE_PRECONDITIONS keys == {sbox-installed-role, sbox-installed-metadata, sbox-installed-adv12} (the router_main root_control set); every field in PRECONDITION_FIELDS['control'], every word in PRECONDITION_WORDS; _precondition_declared('role'|'control', case) never raises; ADV12 data_search_capped == {root_role_findings adv12 expected data_parent} ('DENIED')",
+  "STATIC test_success_path_nodes_unchanged: the updated UNCHANGED table (only _router_role_run and router_role_inner_main new digests); AST order pin: in router_role_inner_main the _root_role_precondition_census call follows RouterLock.acquire and precedes _RootRoleFence(...); in _router_role_run the check_target_census call precedes root_role_mkrun_command; in _router_run it precedes write_pack and _make_run",
+  "PROGRAM on the existing in-memory FakeLinux pattern (test_linux_gate_retire_program.py): healthy trader-test fake (/data 1000:1000 0750 no ACL, groups [0], CapEff with bit 8, prefixes absent, no fixed-UID process, no nonce) -> one canonical LINUX-GATE-CENSUS line <= 4096 bytes, words exactly the purpose's set, data_search_capped DENIED, and the fake records ZERO mutating calls and no open of a non-/proc regular file",
+  "PROGRAM refusal-word cases: lstat('/data') PermissionError -> data_search_capped 'EACCES' and data_acl 'EACCES' (never ABSENT/DENIED); listxattr EACCES -> 'EACCES'; listxattr EOPNOTSUPP -> UNSUPPORTED (accepted); ACL name present -> ACL_UNMODELED; /data missing -> data_search_capped ABSENT, data_acl NO_PATH; prefix lstat EACCES -> prefixes 'EACCES' (not ABSENT); a /proc pid vanishing (FileNotFoundError/ProcessLookupError) is skipped; malformed Uid line -> uids REFUSED; namespace observer ValueError -> container REFUSED",
+  "PROGRAM nonce rows: marker present -> markers PRESENT; nonce without marker -> markers ABSENT, count 1 (record-only residue); 6 nonces -> rows 4, count 6; a foreign name -> 'FOREIGN_NAME' row; a nonce whose open fails EACCES -> markers EACCES",
+  "PROGRAM bounds: timer readable -> 'LINUX_GATE_CENSUS_REFUSED:TIMER' and no census line; FD close failure -> FD_RETIREMENT; argv other than one purpose -> ARGUMENTS before any fake call; oversized scope LIMIT -> SIZE",
+  "EVALUATION table test of precondition_refusals: for every field x {accepted word, other measured word, errno word EACCES, REFUSED, missing} -> [], '<mapped>:<field>', 'UNMEASURED:<field>' x3; explicitly 'EACCES' declared ABSENT -> UNMEASURED (never ABSENT)",
+  "PARSER target_census_answer: one line among ssh notices -> ok; zero/two lines, nonzero exit, non-canonical JSON, duplicate key, extra/missing word key, lowercase word, > 4096 bytes -> OUTPUT; one closed program word -> that word; unknown or repeated word -> OUTPUT",
+  "WIRING S1 (_FakeRouter): healthy router-pytest -> kinds ['probe', 'census', 'mkrun', 'upload', 'start', 'fetch', 'clean'], record ADMITTED with head/tree/program sha, summary identical to the pre-change summary except the added key; census MARKER / UNMEASURED / TRANSPORT / OUTPUT -> kinds ['probe', 'census'] only (no mkrun, upload, start or clean), EXIT_INFRA, record REFUSED written; wrong target -> kinds ['probe'] (no census sent)",
+  "WIRING S2 (role fake): healthy -> census before role-mkrun with binding run nonce/head/pack/binding/linux_gate/control sha; each of PREFIX_PRESENT, UID_LIVE, DATA_METADATA (GRANTED), UNMEASURED (EACCES), MARKER, DECLARATION -> no mkrun, no upload, no START, no CLEAN, no creation.json/source-guard.json, summary INFRA with precondition_refusals",
+  "WIRING S3 (host DATA with fakes, like test_installed_role_data_job_leaf_reaches_real_closed_job_refusal): census refusal -> RouterLock released with an empty record, _RootRoleFence never constructed (no uncertainty.json), run_installed_role never called, refusal line printed, PreconditionRefusedError; positive -> fence constructed after the census and result.precondition_census ADMITTED with the program sha; the census sees fd 3 untouched",
+  "FINDINGS _precondition_findings: healthy pair -> []; missing S3 record, wrong run/case/program sha, log line mismatch, S2/S3 linux_gate or control sha mismatch, different boot_id/namespace view -> one finding each; root_role_findings unchanged for the healthy adv12 report",
+  "UNCHANGED PATHS: _root_role_host_cleanup and router-role-retire flows send exactly today's target probe (no census kind); existing exact-text test of target_command passes untouched",
+  "PRE-GATE and focused legs: _wf/claude-85437152/pregate.py on the frozen tree, then the import-graph affected set (tests/unit/scaffold, tests/unit/deploy, tests/architecture, tests/hardening if named) on both x86 legs with receipts; no native run is part of this design"
+ ],
+ "rollout": [
+  "Implement on a new Claude branch from the SI9 branch head (8e96edfe4 carries the cofactor oracle pins this declaration references), after a HANDOFF notice under parallel-law rule 4 (linux_gate.py is shared infrastructure) and only after Root reviews this design.",
+  "First native evidence comes from ordinary governed runs: the next router run records an S1 census; the next installed-role run records S2 and S3. Root reviews the first records before any record-only field becomes declared.",
+  "The d856 retained nonce disposition is already complete (ROOT_ACTUAL_8768_RETIREMENT_RESULT.json: layout ABSENT, marker REMOVED, namespace removed); .3 is no longer blocked by it."
+ ],
+ "open_questions_for_root": [
+  "Q1 S3 placement: router_role_inner_main after RouterLock.acquire and BEFORE _RootRoleFence (a refusal leaves no marker, lock released, marker-free residue like BUSY), instead of inside run_installed_role after the fence (a refusal there would retain the marker under Q7). It is still control startup before protected-prefix creation. Accept, including moving the pure module load two lines up?",
+  "Q2 S1 shape: the census is a second read-only ssh call sent only after the UNCHANGED target probe passed (check_target_census wraps check_target; target_command/target_answer_problems/check_target stay byte-identical, so CLEAN/retire paths are untouched). The alternative folds a shell-guarded census into target_command's single call. Accept the two-call form?",
+  "Q3 Should S1/S2 also require the literal host root@172.31.0.3 and int port 22 before the census (as _retire_link does), or keep today's manifest test_host/test_port for ordinary runs?",
+  "Q4 Marker-free residue nonce namespaces (left by any refused role run, because CLEAN requires namespace-census.json): record-only (proposed, unchanged semantics) or refuse role runs with NAMESPACE_FOREIGN until a disposition?",
+  "Q5 Declarations limited to natively-qualified readers (list in principles). May record-only fields (scratch, role_parent, cap_dac, mounts, space, test_runs) be promoted only after you ACK a native census record that measured them? Is a free-space minimum wanted (it needs a measured basis first)?",
+  "Q6 ADV12 literal production paths stay only in ROOT_UNCAPPED (not duplicated, per your instruction), so a present /data/sb is still found after the fence. Keep that, or add a generic 'children of /data' presence field?",
+  "Q7 Evidence: add the summary keys and result key as proposed, and the new router_role_main findings (S3 record binding, log-line digest, same-container check across S2/S3)? Or file + log only?",
+  "Q8 si9-fd3 (root_control via _router_run) gets only the run-purpose declaration now; should it declare uids_role ABSENT and caps after a source trace?",
+  "Q9 Lease: confirm the node list in source_delta (linux_gate.py additions plus edits to _router_run, _router_role_run, router_role_inner_main, router_role_main, router_main; linux_si9_root_control.py ROLE_PRECONDITIONS; the two UNCHANGED pin entries) and the HANDOFF notice under parallel-law rule 4."
+ ],
+ "not_done_here": [
+  "No source edit, commit, push, Docker, pytest, ssh or router contact; only host compile() and a size computation of the drafts in the session scratchpad.",
+  "The ADV12 ledger wording correction Root requested (EACCES was correctly REFUSED; the fault was the unmeasured capped-search assumption) is a separate docs step, not part of this design file."
+ ]
+}

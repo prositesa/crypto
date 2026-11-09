@@ -1,0 +1,476 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_paper_peer_cadence.py:1:92
+    |
+    - """Peer protocol DATA only: complete universe and real sockets, never native permission."""
+    -
+    - from __future__ import annotations
+    -
+    - import asyncio
+    - import json
+    - from typing import cast
+    - from unittest.mock import patch
+    -
+    - import pytest
+    - from websockets.asyncio.client import connect
+    -
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from tests.unit.ctl import test_market_loopback_hub as peer
+    - from tests.unit.service import test_native_paper_order_records as original
+    - from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+    - from trader_domain.market_models import StreamHost
+    -
+    - Universe = dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]
+    -
+    -
+    - @pytest.fixture
+    - def universe() -> Universe:
+    -     """The actual captured sixty remaining TRADING contracts; no Runtime or owner."""
+    -     return original._declared_universe_payloads(1_794_200_000_000)
+    -
+    -
+    - def _wire(topic: str, now_ms: int, sequence: int = 1) -> str:
+    -     """Original peer JSON, with the default array's declared name only when requested."""
+    -     actual_topic = "!markPrice@arr@1s" if topic == "!markPrice@arr" else topic
+    -     wire = peer.synthetic_frame(actual_topic, now_ms, sequence)
+    -     assert wire is not None
+    -     document = json.loads(wire)
+    -     document["stream"] = topic
+    -     return json.dumps(document)
+    -
+    -
+    - def _topics(wires: list[str]) -> list[str]:
+    -     return [cast("str", json.loads(wire)["stream"]) for wire in wires]
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("topic", "period_s", "rows"),
+    -     [
+    -         ("!bookTicker", 5, 61),
+    -         ("!markPrice@arr@1s", 1, 1),
+    -         ("!markPrice@arr", 3, 1),
+    -         ("btcusd_perp@markPrice@1s", 1, 1),
+    -     ],
+    - )
+    - def test_topic_is_immediate_then_due_at_the_exact_monotonic_boundary(
+    -     universe: Universe, topic: str, period_s: int, rows: int
+    - ) -> None:
+    -     due: dict[str, int] = {}
+    -     anchor = 7 * NS_PER_S
+    -     first = [_wire(topic, 1_794_200_000_000)]
+    -     assert len(
+    -         original._expanded_universe_frames(
+    -             first, 1_794_200_000_000, 1, universe, now_mono_ns=anchor, due=due
+    -         )
+    -     ) == rows
+    -     later = [_wire(topic, 1_794_200_010_000, 2)]
+    -     assert original._expanded_universe_frames(
+    -         later,
+    -         1_794_200_010_000,
+    -         2,
+    -         universe,
+    -         now_mono_ns=anchor + period_s * NS_PER_S - 1,
+    -         due=due,
+    -     ) == []
+    -     eligible = original._expanded_universe_frames(
+    -         later,
+    -         1_794_200_010_000,
+    -         2,
+    -         universe,
+    -         now_mono_ns=anchor + period_s * NS_PER_S,
+    -         due=due,
+    -     )
+    -     assert len(eligible) == rows
+    -     if topic in ("!markPrice@arr", "!markPrice@arr@1s"):
+    -         assert len(json.loads(eligible[0])["data"]) == 61
+    -     else:
+    -         assert json.loads(eligible[0])["data"] == json.loads(later[0])["data"]
+    -
+    -
+    - def test_topics_are_independent_and_other_frames_are_byte_exact(universe: Universe) -> None:
+    -     due: dict[str, int] = {}
+    -     untouched = [
+    -         _wire("btcusd_perp@depth@100ms", 1000),
+    -         json.dumps({"stream": "btcusdt@kline_1m", "data": {"e": "kline", "E": 1000}}),
+    -     ]
+    -     top = _wire("!bookTicker", 1000)
+    -     mark = _wire("!markPrice@arr@1s", 1000)
+    -     scalar = _wire("btcusd_perp@markPrice@1s", 1000)
+    -     first = original._expanded_universe_frames(
+    -         [top, mark, scalar, *untouched], 1000, 1, universe, now_mono_ns=0, due=due
+    -     )
+    -     assert first[-2:] == untouched
+    -     blocked = original._expanded_universe_frames(
+    -         [top, mark, scalar, *untouched],
+    -         1200,
+    -         2,
+    -         universe,
+    -         now_mono_ns=200 * NS_PER_MS,
+    -         due=due,
+    -     )
+    -     assert blocked == untouched
+    -     marks_due = original._expanded_universe_frames(
+    -         [top, mark, scalar, *untouched], 2000, 3, universe, now_mono_ns=NS_PER_S, due=due
+    -     )
+    -     assert _topics(marks_due) == ["!markPrice@arr@1s", "btcusd_perp@markPrice@1s", *_topics(untouched)]
+    -     assert marks_due[-2:] == untouched
+    -
+    -
+    - def test_new_connection_is_immediate_and_delayed_turn_never_catches_up(universe: Universe) -> None:
+    -     first: dict[str, int] = {}
+    -     second: dict[str, int] = {}
+    -     wire = [_wire("!bookTicker", 1000)]
+    -     for due in (first, second):
+    -         assert len(
+    -             original._expanded_universe_frames(wire, 1000, 1, universe, now_mono_ns=0, due=due)
+    -         ) == 61
+    -     assert original._expanded_universe_frames(
+    -         wire, 1001, 2, universe, now_mono_ns=1, due=first
+    -     ) == []
+    -     fresh = [_wire("!bookTicker", 31_000, 20)]
+    -     caught = original._expanded_universe_frames(
+    -         fresh, 31_000, 20, universe, now_mono_ns=30 * NS_PER_S, due=first
+    -     )
+    -     assert len(caught) == 61
+    -     assert caught[0] == fresh[0]
+    -     assert original._expanded_universe_frames(
+    -         fresh, 31_000, 20, universe, now_mono_ns=30 * NS_PER_S + 1, due=first
+    -     ) == []
+    -
+    -
+    - def test_original_overrate_control_and_complete_eligible_payloads(universe: Universe) -> None:
+    -     due: dict[str, int] = {}
+    -     old_top_count = new_top_count = old_mark_rows = new_mark_rows = 0
+    -     for turn in range(5):
+    -         now_ms = 1_794_200_000_000 + 200 * turn
+    -         wires = [_wire("!bookTicker", now_ms, turn + 1), _wire("!markPrice@arr@1s", now_ms)]
+    -         # Independent old-recipe control: every0.2s turn selected all61 rows.
+    -         old_top_count += 1 + len(universe)
+    -         old_mark_rows += len(json.loads(wires[1])["data"]) + len(universe)
+    -         selected = original._expanded_universe_frames(
+    -             wires, now_ms, turn + 1, universe, now_mono_ns=turn * 200 * NS_PER_MS, due=due
+    -         )
+    -         new_top_count += _topics(selected).count("!bookTicker")
+    -         new_mark_rows += sum(
+    -             len(json.loads(wire)["data"])
+    -             for wire in selected
+    -             if json.loads(wire)["stream"] == "!markPrice@arr@1s"
+    -         )
+    -         if turn == 0:
+    -             original._check_declared_universe_wire(selected, universe)
+    -     assert old_top_count == old_mark_rows == 305
+    -     assert new_top_count == new_mark_rows == 61
+    -
+    -
+    - def test_original_peer_real_clock_preserves_all61_and_independent_topic_schedules() -> None:
+    -     """Real original server/thread/control/socket; fixture DATA, no Source or risk permission."""
+    -     clock = SystemClock()
+    -     universe = original._declared_universe_payloads(clock.now_utc_ns() // NS_PER_MS)
+    -     old_frames = peer.synthetic_frames
+    -     held: dict[int, tuple[dict[str, int], dict[str, int]]] = {}
+    -     sent: dict[str, list[int]] = {"!bookTicker": [], "!markPrice@arr@1s": []}
+    -
+    -     def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+    -         connection = held.setdefault(id(counters), (counters, {}))
+    -         assert connection[0] is counters
+    -         now = clock.monotonic_ns()
+    -         result = original._expanded_universe_frames(
+    -             old_frames(names, now_ms, counters),
+    -             now_ms,
+    -             counters.get("!bookTicker", 0),
+    -             universe,
+    -             now_mono_ns=now,
+    -             due=connection[1],
+    -         )
+    -         selected = set(_topics(result))
+    -         for topic in sent:
+    -             if topic in selected:
+    -                 sent[topic].append(now)
+    -         return result
+    -
+    -     async def receive(origin: str) -> None:
+    -         tops: dict[int, set[tuple[str, int]]] = {}
+    -         marks: list[set[tuple[str, int]]] = []
+    -         depths = 0
+    -         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), connect(origin) as socket:
+    -             await socket.send(
+    -                 json.dumps(
+    -                     {
+    -                         "method": "SUBSCRIBE",
+    -                         "params": ["!bookTicker", "!markPrice@arr@1s", "btcusd_perp@depth@100ms"],
+    -                         "id": 1,
+    -                     }
+    -                 )
+    -             )
+    -             assert json.loads(await socket.recv()) == {"result": None, "id": 1}
+    -             while len(tops) < 2 or min(map(len, tops.values()), default=0) < 61:
+    -                 document = json.loads(await socket.recv())
+    -                 topic = document["stream"]
+    -                 data = document["data"]
+    -                 if topic == "!bookTicker":
+    -                     tops.setdefault(data["E"], set()).add((data["s"], data["st"]))
+    -                 elif topic == "!markPrice@arr@1s":
+    -                     marks.append({(row["s"], row["st"]) for row in data})
+    -                 else:
+    -                     assert topic == "btcusd_perp@depth@100ms"
+    -                     depths += 1
+    -         expected = {("BTCUSDT", 1), *universe}
+    -         assert len(expected) == 61
+    -         assert all(members == expected for members in tops.values())
+    -         assert len(marks) >= 2
+    -         assert all(members == expected for members in marks)
+    -         assert depths > len(marks)  # Original0.2s healthy depth loop was not gated by mark/top.
+    -
+    -     # Fixture creation stays outside the running test loop; original server cleanup owns threads.
+    -     with peer.LoopbackStreams() as servers, patch.object(peer, "synthetic_frames", frames):
+    -         asyncio.run(receive(servers.origins[StreamHost.FSTREAM]))
+    -     assert peer.synthetic_frames is old_frames
+    -     assert len(sent["!bookTicker"]) >= 2
+    -     assert all(b - a >= 5 * NS_PER_S for a, b in zip(sent["!bookTicker"], sent["!bookTicker"][1:]))
+    -     assert all(b - a >= NS_PER_S for a, b in zip(sent["!markPrice@arr@1s"], sent["!markPrice@arr@1s"][1:]))
+    -     held.clear()
+1   + """Peer protocol DATA only: complete universe and real sockets, never native permission."""
+2   +
+3   + from __future__ import annotations
+4   +
+5   + import asyncio
+6   + import json
+7   + from typing import cast
+8   + from unittest.mock import patch
+9   +
+10  + import pytest
+11  + from websockets.asyncio.client import connect
+12  +
+13  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+14  + from tests.unit.ctl import test_market_loopback_hub as peer
+15  + from tests.unit.service import test_native_paper_order_records as original
+16  + from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+17  + from trader_domain.market_models import StreamHost
+18  +
+19  + Universe = dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]
+20  +
+21  +
+22  + @pytest.fixture
+23  + def universe() -> Universe:
+24  +     """The actual captured sixty remaining TRADING contracts; no Runtime or owner."""
+25  +     return original._declared_universe_payloads(1_794_200_000_000)
+26  +
+27  +
+28  + def _wire(topic: str, now_ms: int, sequence: int = 1) -> str:
+29  +     """Original peer JSON, with the default array's declared name only when requested."""
+30  +     actual_topic = "!markPrice@arr@1s" if topic == "!markPrice@arr" else topic
+31  +     wire = peer.synthetic_frame(actual_topic, now_ms, sequence)
+32  +     assert wire is not None
+33  +     document = json.loads(wire)
+34  +     document["stream"] = topic
+35  +     return json.dumps(document)
+36  +
+37  +
+38  + def _topics(wires: list[str]) -> list[str]:
+39  +     return [cast("str", json.loads(wire)["stream"]) for wire in wires]
+40  +
+41  +
+42  + @pytest.mark.parametrize(
+43  +     ("topic", "period_s", "rows"),
+44  +     [
+45  +         ("!bookTicker", 5, 61),
+46  +         ("!markPrice@arr@1s", 1, 1),
+47  +         ("!markPrice@arr", 3, 1),
+48  +         ("btcusd_perp@markPrice@1s", 1, 1),
+49  +     ],
+50  + )
+51  + def test_topic_is_immediate_then_due_at_the_exact_monotonic_boundary(
+52  +     universe: Universe, topic: str, period_s: int, rows: int
+53  + ) -> None:
+54  +     due: dict[str, int] = {}
+55  +     anchor = 7 * NS_PER_S
+56  +     first = [_wire(topic, 1_794_200_000_000)]
+57  +     assert (
+58  +         len(
+59  +             original._expanded_universe_frames(
+60  +                 first, 1_794_200_000_000, 1, universe, now_mono_ns=anchor, due=due
+61  +             )
+62  +         )
+63  +         == rows
+64  +     )
+65  +     later = [_wire(topic, 1_794_200_010_000, 2)]
+66  +     assert (
+67  +         original._expanded_universe_frames(
+68  +             later,
+69  +             1_794_200_010_000,
+70  +             2,
+71  +             universe,
+72  +             now_mono_ns=anchor + period_s * NS_PER_S - 1,
+73  +             due=due,
+74  +         )
+75  +         == []
+76  +     )
+77  +     eligible = original._expanded_universe_frames(
+78  +         later,
+79  +         1_794_200_010_000,
+80  +         2,
+81  +         universe,
+82  +         now_mono_ns=anchor + period_s * NS_PER_S,
+83  +         due=due,
+84  +     )
+85  +     assert len(eligible) == rows
+86  +     if topic in ("!markPrice@arr", "!markPrice@arr@1s"):
+87  +         assert len(json.loads(eligible[0])["data"]) == 61
+88  +     else:
+89  +         assert json.loads(eligible[0])["data"] == json.loads(later[0])["data"]
+90  +
+91  +
+92  + def test_topics_are_independent_and_other_frames_are_byte_exact(universe: Universe) -> None:
+93  +     due: dict[str, int] = {}
+94  +     untouched = [
+95  +         _wire("btcusd_perp@depth@100ms", 1000),
+96  +         json.dumps({"stream": "btcusdt@kline_1m", "data": {"e": "kline", "E": 1000}}),
+97  +     ]
+98  +     top = _wire("!bookTicker", 1000)
+99  +     mark = _wire("!markPrice@arr@1s", 1000)
+100 +     scalar = _wire("btcusd_perp@markPrice@1s", 1000)
+101 +     first = original._expanded_universe_frames(
+102 +         [top, mark, scalar, *untouched], 1000, 1, universe, now_mono_ns=0, due=due
+103 +     )
+104 +     assert first[-2:] == untouched
+105 +     blocked = original._expanded_universe_frames(
+106 +         [top, mark, scalar, *untouched],
+107 +         1200,
+108 +         2,
+109 +         universe,
+110 +         now_mono_ns=200 * NS_PER_MS,
+111 +         due=due,
+112 +     )
+113 +     assert blocked == untouched
+114 +     marks_due = original._expanded_universe_frames(
+115 +         [top, mark, scalar, *untouched], 2000, 3, universe, now_mono_ns=NS_PER_S, due=due
+116 +     )
+117 +     assert _topics(marks_due) == [
+118 +         "!markPrice@arr@1s",
+119 +         "btcusd_perp@markPrice@1s",
+120 +         *_topics(untouched),
+121 +     ]
+122 +     assert marks_due[-2:] == untouched
+123 +
+124 +
+125 + def test_new_connection_is_immediate_and_delayed_turn_never_catches_up(universe: Universe) -> None:
+126 +     first: dict[str, int] = {}
+127 +     second: dict[str, int] = {}
+128 +     wire = [_wire("!bookTicker", 1000)]
+129 +     for due in (first, second):
+130 +         assert (
+131 +             len(original._expanded_universe_frames(wire, 1000, 1, universe, now_mono_ns=0, due=due))
+132 +             == 61
+133 +         )
+134 +     assert (
+135 +         original._expanded_universe_frames(wire, 1001, 2, universe, now_mono_ns=1, due=first) == []
+136 +     )
+137 +     fresh = [_wire("!bookTicker", 31_000, 20)]
+138 +     caught = original._expanded_universe_frames(
+139 +         fresh, 31_000, 20, universe, now_mono_ns=30 * NS_PER_S, due=first
+140 +     )
+141 +     assert len(caught) == 61
+142 +     assert caught[0] == fresh[0]
+143 +     assert (
+144 +         original._expanded_universe_frames(
+145 +             fresh, 31_000, 20, universe, now_mono_ns=30 * NS_PER_S + 1, due=first
+146 +         )
+147 +         == []
+148 +     )
+149 +
+150 +
+151 + def test_original_overrate_control_and_complete_eligible_payloads(universe: Universe) -> None:
+152 +     due: dict[str, int] = {}
+153 +     old_top_count = new_top_count = old_mark_rows = new_mark_rows = 0
+154 +     for turn in range(5):
+155 +         now_ms = 1_794_200_000_000 + 200 * turn
+156 +         wires = [_wire("!bookTicker", now_ms, turn + 1), _wire("!markPrice@arr@1s", now_ms)]
+157 +         # Independent old-recipe control: every0.2s turn selected all61 rows.
+158 +         old_top_count += 1 + len(universe)
+159 +         old_mark_rows += len(json.loads(wires[1])["data"]) + len(universe)
+160 +         selected = original._expanded_universe_frames(
+161 +             wires, now_ms, turn + 1, universe, now_mono_ns=turn * 200 * NS_PER_MS, due=due
+162 +         )
+163 +         new_top_count += _topics(selected).count("!bookTicker")
+164 +         new_mark_rows += sum(
+165 +             len(json.loads(wire)["data"])
+166 +             for wire in selected
+167 +             if json.loads(wire)["stream"] == "!markPrice@arr@1s"
+168 +         )
+169 +         if turn == 0:
+170 +             original._check_declared_universe_wire(selected, universe)
+171 +     assert old_top_count == old_mark_rows == 305
+172 +     assert new_top_count == new_mark_rows == 61
+173 +
+174 +
+175 + def test_original_peer_real_clock_preserves_all61_and_independent_topic_schedules() -> None:
+176 +     """Real original server/thread/control/socket; fixture DATA, no Source or risk permission."""
+177 +     clock = SystemClock()
+178 +     universe = original._declared_universe_payloads(clock.now_utc_ns() // NS_PER_MS)
+179 +     old_frames = peer.synthetic_frames
+180 +     held: dict[int, tuple[dict[str, int], dict[str, int]]] = {}
+181 +     sent: dict[str, list[int]] = {"!bookTicker": [], "!markPrice@arr@1s": []}
+182 +
+183 +     def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+184 +         connection = held.setdefault(id(counters), (counters, {}))
+185 +         assert connection[0] is counters
+186 +         now = clock.monotonic_ns()
+187 +         result = original._expanded_universe_frames(
+188 +             old_frames(names, now_ms, counters),
+189 +             now_ms,
+190 +             counters.get("!bookTicker", 0),
+191 +             universe,
+192 +             now_mono_ns=now,
+193 +             due=connection[1],
+194 +         )
+195 +         selected = set(_topics(result))
+196 +         for topic in sent:
+197 +             if topic in selected:
+198 +                 sent[topic].append(now)
+199 +         return result
+200 +
+201 +     async def receive(origin: str) -> None:
+202 +         tops: dict[int, set[tuple[str, int]]] = {}
+203 +         marks: list[set[tuple[str, int]]] = []
+204 +         depths = 0
+205 +         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), connect(origin) as socket:
+206 +             await socket.send(
+207 +                 json.dumps(
+208 +                     {
+209 +                         "method": "SUBSCRIBE",
+210 +                         "params": ["!bookTicker", "!markPrice@arr@1s", "btcusd_perp@depth@100ms"],
+211 +                         "id": 1,
+212 +                     }
+213 +                 )
+214 +             )
+215 +             assert json.loads(await socket.recv()) == {"result": None, "id": 1}
+216 +             while len(tops) < 2 or min(map(len, tops.values()), default=0) < 61:
+217 +                 document = json.loads(await socket.recv())
+218 +                 topic = document["stream"]
+219 +                 data = document["data"]
+220 +                 if topic == "!bookTicker":
+221 +                     tops.setdefault(data["E"], set()).add((data["s"], data["st"]))
+222 +                 elif topic == "!markPrice@arr@1s":
+223 +                     marks.append({(row["s"], row["st"]) for row in data})
+224 +                 else:
+225 +                     assert topic == "btcusd_perp@depth@100ms"
+226 +                     depths += 1
+227 +         expected = {("BTCUSDT", 1), *universe}
+228 +         assert len(expected) == 61
+229 +         assert all(members == expected for members in tops.values())
+230 +         assert len(marks) >= 2
+231 +         assert all(members == expected for members in marks)
+232 +         assert depths > len(marks)  # Original0.2s healthy depth loop was not gated by mark/top.
+233 +
+234 +     # Fixture creation stays outside the running test loop; original server cleanup owns threads.
+235 +     with peer.LoopbackStreams() as servers, patch.object(peer, "synthetic_frames", frames):
+236 +         asyncio.run(receive(servers.origins[StreamHost.FSTREAM]))
+237 +     assert peer.synthetic_frames is old_frames
+238 +     assert len(sent["!bookTicker"]) >= 2
+239 +     assert all(b - a >= 5 * NS_PER_S for a, b in zip(sent["!bookTicker"], sent["!bookTicker"][1:]))
+240 +     assert all(
+241 +         b - a >= NS_PER_S for a, b in zip(sent["!markPrice@arr@1s"], sent["!markPrice@arr@1s"][1:])
+242 +     )
+243 +     held.clear()
+    |
+
+1 file would be reformatted, 1 file already formatted

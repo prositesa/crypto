@@ -1,0 +1,29 @@
+{
+  "grade": "SOURCE_STATIC_WIP_NATIVE_AND_CHANGED_CONTROLS_UNRUN",
+  "base": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "src/trader/adapters/base/transport/httpx2_transport.py": {
+    "changed_old_functions": [],
+    "unchanged_old_functions": 24,
+    "new_functions": [
+      "_original_paper_funding_transport_state"
+    ],
+    "sha256": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216"
+  },
+  "src/trader/sys/service/paper_funding.py": {
+    "changed_old_functions": [
+      "NativePaperFunding.__init__",
+      "_check"
+    ],
+    "unchanged_old_functions": 12,
+    "new_functions": [
+      "_transport_state"
+    ],
+    "sha256": "3c38865034b042d71a26bbe9cf4f242e99e6ce6b4c48c4c47bb9aebc6507081d"
+  },
+  "factory_H3_existing_funding_tests_exact": true,
+  "test_sha256": "10f790bd92fe3087249631135bc0198993e0f4eb132b8f054e9ff57dbafedabe",
+  "new_cases": 16,
+  "static": "Ruff/format/mypy product2 and wholeNEW1 GREEN; source hashes held in TEST_PACKET_V2",
+  "head": "5567bb1274cf55ed434bd1b06a8a67f0718917ea",
+  "tree": "bba99bf77dc1c14c829f172e6ab0591aadaae685"
+}

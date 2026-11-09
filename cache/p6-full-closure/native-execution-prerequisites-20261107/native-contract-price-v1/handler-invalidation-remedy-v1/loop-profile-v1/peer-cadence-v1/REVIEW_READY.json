@@ -1,0 +1,108 @@
+{
+  "format": "recon-native-paper-peer-cadence-review-ready.v1",
+  "status": "CLEAN_SOURCE_AND_STATIC_ONLY; ROOT_SOURCE_REVIEW_BEFORE_ANY_TEST_OR_DEFAULT_PG",
+  "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "tree": "c895cb69c1682bd8bd1e0a3b848bd0160dd49460",
+  "base": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "branch": "codex/p5-paper-peer-cadence",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-peer-cadence",
+  "pushed": true,
+  "source_sha256": "9feb354ce026242f3456b98c9cda8d29b0ea7eaea8d5e3c2c7e144ae1d449ce6",
+  "test_sha256": "489992408cced397065aa39779a12d234162f96360f8d4ed04f5694ef58505f6",
+  "new_cases": 8,
+  "literal_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_topic_is_immediate_then_due_at_the_exact_monotonic_boundary",
+      "cases": 4,
+      "line": 51
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_topics_are_independent_and_other_frames_are_byte_exact",
+      "cases": 1,
+      "line": 92
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_new_connection_is_immediate_and_delayed_turn_never_catches_up",
+      "cases": 1,
+      "line": 125
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_original_overrate_control_and_complete_eligible_payloads",
+      "cases": 1,
+      "line": 151
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_original_peer_real_clock_preserves_all61_and_independent_topic_schedules",
+      "cases": 1,
+      "line": 175
+    }
+  ],
+  "original_assertion_count": 213,
+  "original_assertions_ordered_ast_exact": true,
+  "other_old_module_nodes_and_metrics_exact": true,
+  "all_product_and_deploy_exact_base5b": true,
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\SOURCE_INVERSE.json",
+    "sha256": "94cbeaa48a98f659e578c5afb1ce83115847645156b359baf7062a9e2494db04"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\SOURCE_TEST_DELTA.patch",
+    "sha256": "3408b82ebdbc7a966aa71539bdbe3a52d0eb041681ba59c5c11e05f0a4f46994"
+  },
+  "claim": {
+    "head": "d9af302af3e5e5569c24434689547aefd5044824",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\CLAIM.json"
+  },
+  "checks": {
+    "RUFF_CURRENT.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\RUFF_CURRENT.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "text": "All checks passed!"
+    },
+    "MYPY_CURRENT.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\MYPY_CURRENT.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "text": "Success: no issues found in 2 source files"
+    },
+    "FORMAT_APPLY.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\peer-cadence-v1\\FORMAT_APPLY.log",
+      "sha256": "aa1d1e99257f1375564760254c0c0b8eae0c7cc96ff1eb94a2064d5ff7601cea",
+      "text": "2 files reformatted"
+    }
+  },
+  "protocol_contract": {
+    "first_eligible": "Immediate for each actual connection+topic",
+    "all_top": "5 seconds",
+    "all_mark_selected_1s": "1 second",
+    "all_mark_default": "3 seconds if this topic is supplied",
+    "scalar_mark_1s": "1 second independently per actual subscribed scalar topic",
+    "other_frames": "Original timing/content unchanged",
+    "payload": "Each eligible aggregate still contains BTC+all60 original declared contracts; freshly formed at original peer turn, no held payload replay/restamp.",
+    "connection_identity": "Native fixture retains each actual serve_peer counters dictionary in its context-local due map, preventing id reuse; topic deadlines come from an original SystemClock constructed once for the external peer only. Context owns no native product authority.",
+    "no_catchup": "Next due is actual selected monotonic now+period, not a replay queue."
+  },
+  "new_controls": [
+    "4 exact topic boundary cases including default3s and independent scalar1s",
+    "Independent topics, byte-exact other frame pass-through",
+    "Separate connection due state + one fresh delayed turn/no backlog replay",
+    "Independent old recipe5turn overrate305vs61 payload completeness control",
+    "Actual original LoopbackStreams control/socket/thread/SystemClock with all61 membership, >=5s top and >=1s mark selections, and faster untouched depth path"
+  ],
+  "execution": "ALL8 NEW tests UNRUN; original PRIMARY retry UNRUN on this source; no pytest/native/default pre-gate or test-module imports executed by author",
+  "root_review_points": [
+    "Real-clock socket unit wraps the original peer feed solely for fixture DATA and uses no Source/runtime/approval/owner substitute. It does not claim default startup or native permission.",
+    "Original old213 assertions/test bodies and quality/metric recorder Code remain exact. Two leased fixture functions plus SystemClock import are the only old-module AST changes.",
+    "Existing5b H3 failure is separately fixed and natively qualified on Root supplier; this test carrier intentionally keeps all5b product bytes and must be ordinarily composed/qualified with Root current H3 input before a qualifying coherent run.",
+    "Per-kind observer proposal ae9574 remains NOT_APPLIED; original high-rate diagnostic baseline and failures retained.",
+    "No production throughput, TCP sole cause, accepted order, FULL result, restore or phase acceptance follows from this fixture fix."
+  ],
+  "sync": {
+    "claim_normal_sync_session": 99514,
+    "result": "LOCK_HELD exit1; no bypass",
+    "code_push": "Succeeded to origin/codex/p5-paper-peer-cadence",
+    "cache_mirror": "UNCONFIRMED until existing normal synchronizer completes",
+    "status_process_session": 48538,
+    "status_process_state": "Still tracked pending at last observation; no kill/lock break."
+  },
+  "next": "Root one source review of exact frozen head, then current tool-chosen gates/owned detached official new8 and failed first PRIMARY when released; no author test/native."
+}

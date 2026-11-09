@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-first-primary-5b-x86",
+ "label": "DIAG-PRIMARY-FIRST-5B-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-FIRST-5B-X86-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+ ],
+ "before": {
+  "utc": "2026-11-09T19:23:02Z",
+  "head": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "tree": "f212df284f3aba0130da5c512c2d9021030c25c9",
+  "status_porcelain": [],
+  "tracked_files": 2552,
+  "tracked_index_sha256": "f00de34b6eb7a9bcf02487190eb5d424f8139d15af90f33b46c54d7e2204e000"
+ },
+ "after": {
+  "utc": "2026-11-09T19:25:43Z",
+  "head": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "tree": "f212df284f3aba0130da5c512c2d9021030c25c9",
+  "status_porcelain": [],
+  "tracked_files": 2552,
+  "tracked_index_sha256": "f00de34b6eb7a9bcf02487190eb5d424f8139d15af90f33b46c54d7e2204e000"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - error: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "RED DIAG-PRIMARY-FIRST-5B-X86-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

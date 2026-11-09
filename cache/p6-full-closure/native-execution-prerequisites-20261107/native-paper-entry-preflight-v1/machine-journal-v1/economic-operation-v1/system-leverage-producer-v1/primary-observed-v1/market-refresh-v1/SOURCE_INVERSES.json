@@ -1,0 +1,71 @@
+{
+  "status": "SOURCE_INVERSE_ONLY_NO_IMPORT_PG_OR_NATIVE",
+  "base": "9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1",
+  "modules": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "old_function_count": 128,
+      "unchanged_functions": 112,
+      "declared_inverse_exact": [
+        "NativePaperFinancialSource.economic_in_task",
+        "NativePaperFinancialSource.check_economic_lock",
+        "NativePaperFinancialSource._economic_contract_price",
+        "NativePaperFinancialSource.economic_operation",
+        "NativePaperFinancialSource.economic_installed",
+        "NativePaperFinancialSource.enroll_economic",
+        "NativePaperFinancialSource.economic_commit_operation",
+        "NativePaperFinancialSource._prepare_economic_commit",
+        "NativePaperFinancialSource.capture",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.quiesce_economic",
+        "NativePaperFinancialSource.close",
+        "_economic_task_operation",
+        "_economic_transition_operation",
+        "_economic_issued",
+        "_economic_worker_current"
+      ],
+      "new_functions": [
+        "NativePaperFinancialSource._new_market_operation",
+        "NativePaperFinancialSource._prepare_market_commit",
+        "NativePaperFinancialSource._retire_market",
+        "NativePaperFinancialSource._run_market",
+        "NativePaperFinancialSource.market_operation_clock",
+        "NativePaperFinancialSource.refresh_market",
+        "_market_clock_definition",
+        "_market_current",
+        "_market_issued",
+        "_market_pending_current",
+        "_market_pending_issued",
+        "_market_pending_permission",
+        "_market_task_operation",
+        "_physical_operation_current"
+      ],
+      "sha256": "f1a9f1c0ee51625eb3a01cc5bd2aee7d1810a5be7f2137f9c0ee38856d6ef113"
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "old_function_count": 84,
+      "unchanged_functions": 82,
+      "declared_inverse_exact": [
+        "PaperVenue._clock",
+        "PaperVenue.refresh"
+      ],
+      "new_functions": [],
+      "sha256": "a2946f93be5afe35e7c2393503696f56c72b84f48b63669ccd272b24e0a98ed0"
+    },
+    "src/trader/adapters/paper/state.py": {
+      "whole_original_byte_prefix_exact": true,
+      "sha256": "78566ce1a6a031fe69f659b1c4afdc0ea808e702b5f3052038e9d37c7135277f"
+    }
+  },
+  "all_other_old_src_test_blobs_exact": 2423,
+  "literal_selectors": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier"
+  ],
+  "expected_cases": 17,
+  "new_test_sha256": "bdec4d5d9e5ecadb06e2d52289435940e46cb052954ee00ebf6a43b36ff2b254"
+}

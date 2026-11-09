@@ -1,0 +1,566 @@
+[
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 45,
+      "row": 459
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\store\\runtime.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 459
+    },
+    "message": "`_make_paper_service_provider_completions` is too complex (35 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 459,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 45,
+      "row": 459
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\store\\runtime.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 459
+    },
+    "message": "Too many statements (97 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 459,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 88,
+      "row": 523
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\store\\runtime.py",
+    "fix": null,
+    "location": {
+      "column": 87,
+      "row": 523
+    },
+    "message": "Magic value used in comparison, consider replacing `7` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 523,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 47,
+      "row": 46
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport weakref\nfrom contextlib import AsyncExitStack\nfrom dataclasses import dataclass\nfrom types import FunctionType, GetSetDescriptorType, MappingProxyType\nfrom typing import TYPE_CHECKING, cast\n\nfrom trader.admin.ctl import clock_service, market_real_wiring, market_source, paper_clock_binding\nfrom trader.admin.ctl.clock_service import BinanceNativeClockParts\nfrom trader.admin.ctl.market_real_wiring import BinanceMarketWiring\nfrom trader.admin.ctl.market_source import BinanceMarketSource\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS, RUNTIME_DB_BUSY_TIMEOUT_MS\nfrom trader.config.settings import Settings\nfrom trader.risk.native_paper import NativePaperRiskRepository\nfrom trader.risk.paper_config import NativePaperConfigurationOwner\nfrom trader.risk.paper_prepared import _RuntimeMetadata\nfrom trader.store import runtime as store_runtime\nfrom trader.store.migrate import paper_database_settings\nfrom trader.store.repos.paper import (\n    _NATIVE_FLAT_PORTS_CANONICAL,\n)\nfrom trader.store.runtime import ExecutionStoreRuntime\nfrom trader.sys.service import paper_financial_source, paper_runtime\nfrom trader.sys.service.paper_clock import NativePaperClockBundle\nfrom trader.sys.service.paper_financial_source import (\n    NativePaperFinancialSource,\n    NativePaperFinancialUnavailableError,\n)\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader.sys.service.retained_job import RetainedJob\nfrom trader_domain.clock import NS_PER_MS, SystemClock\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.paper_config import PaperConfigAvailability\nfrom trader_domain.risk_intent import RiskBook\nfrom trader_domain.venues import InstrumentKey\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 48
+          },
+          "location": {
+            "column": 1,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 10
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 44,
+      "row": 24
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import TYPE_CHECKING, cast",
+          "end_location": {
+            "column": 39,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 25
+          },
+          "location": {
+            "column": 1,
+            "row": 24
+          }
+        },
+        {
+          "content": "    from trader.config.settings import Settings\n",
+          "end_location": {
+            "column": 1,
+            "row": 49
+          },
+          "location": {
+            "column": 1,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 36,
+      "row": 24
+    },
+    "message": "Move application import `trader.config.settings.Settings` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 24,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 66,
+      "row": 35
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import TYPE_CHECKING, cast",
+          "end_location": {
+            "column": 39,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 36
+          },
+          "location": {
+            "column": 1,
+            "row": 35
+          }
+        },
+        {
+          "content": "    from trader.sys.service.paper_clock import NativePaperClockBundle\n",
+          "end_location": {
+            "column": 1,
+            "row": 49
+          },
+          "location": {
+            "column": 1,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 44,
+      "row": 35
+    },
+    "message": "Move application import `trader.sys.service.paper_clock.NativePaperClockBundle` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 64,
+      "row": 40
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import TYPE_CHECKING, cast",
+          "end_location": {
+            "column": 39,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 41
+          },
+          "location": {
+            "column": 1,
+            "row": 40
+          }
+        },
+        {
+          "content": "    from trader.sys.service.paper_runtime import NativePaperRuntime\n",
+          "end_location": {
+            "column": 1,
+            "row": 49
+          },
+          "location": {
+            "column": 1,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 46,
+      "row": 40
+    },
+    "message": "Move application import `trader.sys.service.paper_runtime.NativePaperRuntime` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 40,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 61,
+      "row": 53
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    from collections.abc import Callable\n    from contextlib import AbstractAsyncContextManager\n\n    from trader.admin.ctl.market_wiring import MarketRuntime\n",
+          "end_location": {
+            "column": 1,
+            "row": 54
+          },
+          "location": {
+            "column": 1,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 49
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 49,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "N818",
+    "end_location": {
+      "column": 37,
+      "row": 60
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 7,
+      "row": 60
+    },
+    "message": "Exception name `NativePaperServiceRecoveryHeld` should be named with an Error suffix",
+    "name": "error-suffix-on-exception-name",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 49,
+      "row": 85
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 48,
+      "row": 85
+    },
+    "message": "Magic value used in comparison, consider replacing `5` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 85,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 262
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 262
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 262,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 21,
+      "row": 413
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 413
+    },
+    "message": "`_start` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 413,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 460
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 460
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 460,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 122,
+      "row": 481
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 481
+    },
+    "message": "Line too long (121 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 481,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 21,
+      "row": 516
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 516
+    },
+    "message": "`_close` is too complex (15 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 516,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 21,
+      "row": 516
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 516
+    },
+    "message": "Too many branches (14 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 516,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 522
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 522
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 522,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 528
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 528
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 528,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 534
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 534
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 534,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "B904",
+    "end_location": {
+      "column": 95,
+      "row": 538
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 538
+    },
+    "message": "Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling",
+    "name": "raise-without-from-inside-except",
+    "noqa_row": 538,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-without-from-inside-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 544
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 544
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 544,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 559
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-service\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 559
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 559,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  }
+]

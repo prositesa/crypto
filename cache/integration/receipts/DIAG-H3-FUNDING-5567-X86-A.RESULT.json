@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-H3-FUNDING-5567-X86-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-09T19:43:32.044665+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 233788,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 91.9,
+   "tail": "{\"files\": 2549, \"directories\": 203, \"skipped\": 0}",
+   "files": 2549,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 51.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 97
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

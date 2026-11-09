@@ -1,0 +1,264 @@
+{
+  "grade": "ACTUAL_X86_FIRST_NEW_PATH_BLOCKED_PRE_P4_NOT_NATIVE_ACCEPTANCE",
+  "head": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "label": "DIAG-PRIMARY-FIRST-5B-X86-A",
+  "source_held": true,
+  "seconds": 52.8,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "before_primary_economic_code": true,
+  "paired_quality": {
+    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+    "same_stored_symbol": true,
+    "same_pass": true,
+    "global_state": "NO_TRADE",
+    "global_reasons": [
+      "MD-05.LAG_ABOVE_MAX",
+      "MD-06.LAG_EXCESS_WARN",
+      "MD-08.LOOP_LAG_FAIL",
+      "MD-07.REST_RTT_WARN"
+    ],
+    "global_codes": [
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "global_inputs": [
+      [
+        "LATENCY",
+        "STALE",
+        "FAIL",
+        [
+          "MD-05.LAG_ABOVE_MAX",
+          "MD-06.LAG_EXCESS_WARN"
+        ],
+        [
+          [
+            "samples",
+            5771
+          ],
+          [
+            "lag_p95_ms",
+            3581
+          ],
+          [
+            "excess_ms",
+            2167
+          ],
+          [
+            "lag_plus_uncertainty_ms",
+            3584
+          ]
+        ]
+      ],
+      [
+        "REST_RTT",
+        "LAGGING",
+        "WARN",
+        [
+          "MD-07.REST_RTT_WARN"
+        ],
+        [
+          [
+            "rtt_dapi_ms",
+            1776
+          ],
+          [
+            "rtt_fapi_ms",
+            50
+          ]
+        ]
+      ],
+      [
+        "LOOP_LAG",
+        "STALE",
+        "FAIL",
+        [
+          "MD-08.LOOP_LAG_FAIL"
+        ],
+        [
+          [
+            "samples",
+            17
+          ],
+          [
+            "loop_p99_ms",
+            4887
+          ]
+        ]
+      ],
+      [
+        "RECONNECTS",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "reconnects",
+            0
+          ],
+          [
+            "storm_n",
+            5
+          ]
+        ]
+      ],
+      [
+        "RESUME",
+        "FRESH",
+        "PASS",
+        [],
+        []
+      ],
+      [
+        "BREADTH",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "scored",
+            61
+          ],
+          [
+            "counted",
+            61
+          ],
+          [
+            "bad",
+            1
+          ]
+        ]
+      ]
+    ],
+    "symbol_inputs": [
+      [
+        "CONNECTION",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "silence_ms",
+            356
+          ],
+          [
+            "limit_ms",
+            3000
+          ]
+        ]
+      ],
+      [
+        "MARK",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "age_ms",
+            1764
+          ],
+          [
+            "limit_ms",
+            4000
+          ]
+        ]
+      ],
+      [
+        "BOOK_TOP",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "silence_ms",
+            29209
+          ],
+          [
+            "limit_ms",
+            180000
+          ],
+          [
+            "rate_milli",
+            3
+          ],
+          [
+            "local_update_id",
+            11781065283009
+          ],
+          [
+            "proof_age_ms",
+            29209
+          ],
+          [
+            "rest_update_id",
+            11781065283009
+          ]
+        ]
+      ],
+      [
+        "PRICE",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "deviation_cbps",
+            75
+          ]
+        ]
+      ],
+      [
+        "BOOK",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-30.BOOK_SYNCING"
+        ],
+        [
+          [
+            "resyncs",
+            0
+          ],
+          [
+            "mismatch_streak",
+            0
+          ]
+        ]
+      ],
+      [
+        "CANDLES",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-13.CANDLES_MISSING"
+        ],
+        [
+          [
+            "frames",
+            3
+          ]
+        ]
+      ]
+    ]
+  },
+  "original_trace_costs": {
+    "COST_TYPED_COPY": [
+      32387,
+      15248447386,
+      48826641
+    ],
+    "COST_RISK_PUBLISH": [
+      32320,
+      17120165719,
+      48933239
+    ],
+    "COST_QUALITY_PASS": [
+      21,
+      1625610478,
+      219069621
+    ]
+  },
+  "trace_overflow": true,
+  "limits": "Inclusive diagnostic timings/observer overhead not separately qualified. Do not add nested costs or infer sole cause. BREADTH61 fresh; book/history/latency fail. No PRIMARY accepted/scalar or native-axis progress."
+}

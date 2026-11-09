@@ -1,0 +1,53 @@
+{
+  "format": "recon-peer-cadence-source-inverse.v1",
+  "base": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+  "claim_head": "d9af302af3e5e5569c24434689547aefd5044824",
+  "changed_old_functions": [
+    "_expanded_universe_frames",
+    "_declared_native_streams"
+  ],
+  "whole_old_module_inverse_after_only_2_function_restorations_and_SystemClock_import": true,
+  "all_old_assertions_ordered_AST_exact": true,
+  "old_assertion_count": 213,
+  "all_other_old_named_nodes_exact": true,
+  "existing_OriginalHttpObservation_whole_source_bytes_exact": true,
+  "all_product_and_deploy_bytes_exact": true,
+  "new_test_cases": 8,
+  "new_test_assertion_nodes": 29,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_topic_is_immediate_then_due_at_the_exact_monotonic_boundary",
+      "cases": 4,
+      "line": 51
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_topics_are_independent_and_other_frames_are_byte_exact",
+      "cases": 1,
+      "line": 92
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_new_connection_is_immediate_and_delayed_turn_never_catches_up",
+      "cases": 1,
+      "line": 125
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_original_overrate_control_and_complete_eligible_payloads",
+      "cases": 1,
+      "line": 151
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_peer_cadence.py::test_original_peer_real_clock_preserves_all61_and_independent_topic_schedules",
+      "cases": 1,
+      "line": 175
+    }
+  ],
+  "reserved_parametrize_names": [],
+  "source_sha256": "9feb354ce026242f3456b98c9cda8d29b0ea7eaea8d5e3c2c7e144ae1d449ce6",
+  "new_test_sha256": "489992408cced397065aa39779a12d234162f96360f8d4ed04f5694ef58505f6",
+  "ledger_canonical_main": "b43c0356b7752ec303ad060999d8a7f0a26c4968",
+  "ledger_canonical_blob_sha256": "8c0b0ead293d80e2d16b2e99f551b3176e2c788fc44ec97a64bcc38753cae731",
+  "ledger_prefix_exact": true,
+  "tests_executed": false,
+  "default_pregate_executed": false,
+  "native_executed": false
+}

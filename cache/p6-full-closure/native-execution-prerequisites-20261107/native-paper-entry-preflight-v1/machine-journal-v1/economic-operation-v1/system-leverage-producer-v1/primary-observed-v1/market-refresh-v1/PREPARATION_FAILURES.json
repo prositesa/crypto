@@ -1,0 +1,43 @@
+{
+  "status": "HISTORICAL_PREPARATION_ONLY_NOT_NATIVE",
+  "ruff_first": {
+    "exit": 1,
+    "findings": "new source formatting/statement-count/broad-catch annotations; new refresh preparation split into concrete owned helper, original branches unchanged"
+  },
+  "mypy_first": {
+    "exit": 1,
+    "count": 26,
+    "cause": "new distinct operation union narrowing before explicit branch/overload and exact original-clock return type"
+  },
+  "mypy_new_tests": {
+    "exit": 1,
+    "count": 5,
+    "cause": "new helper incorrectly assumed _Active.venue; corrected to actual plans._owned().venue, no old helper edit"
+  },
+  "ruff_new_test": {
+    "exit": 1,
+    "cause": "TYPE_CHECKING import ordering, corrected"
+  },
+  "ignored_patch_preparation": {
+    "exit": 1,
+    "cause": "substring insertion anchor did not match formatter output; no source write occurred"
+  },
+  "checks_repeated_only_after_changes": true,
+  "native_or_product_imports": false,
+  "final_static_prep_red": {
+    "receipt": "STATICS_MARKET4_FINAL_RECEIPT.json",
+    "cause": "EOF FunctionType helper became type-only after narrower guards; added exact typed defining-function extraction before code/globals access, no lint waiver",
+    "fixed_receipt": "STATICS_MARKET4_FIXED_RECEIPT.json"
+  },
+  "retained_source_preparation": {
+    "cause": "new cleanup split into concrete helper for actual complexity limits; temporary indentation F821 caught/corrected before final statics, no code ran",
+    "no_rule_waiver": true
+  },
+  "later_preparations": [
+    "state defining function/helper optional Any narrowing and redundant casts refused by mypy then corrected without waiver",
+    "new positive fee assertion used optional VenueFill.commission without explicit nonNone; mypy refused, exact nonNone+positive assertion added",
+    "new pure assertions extracted into concrete repeat helper to retain original complexity limits; no old test/source edits"
+  ],
+  "current_source_static_reuse": "STATICS_MARKET4_FIXED_RECEIPT.json exactsource3",
+  "current_changed_test_static": "STATICS_TEST_CURRENT_RECEIPT.json GREEN/hashheld"
+}

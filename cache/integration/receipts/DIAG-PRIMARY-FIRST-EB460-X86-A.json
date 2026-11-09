@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-first-primary-eb460-x86",
+ "label": "DIAG-PRIMARY-FIRST-EB460-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-FIRST-EB460-X86-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+ ],
+ "before": {
+  "utc": "2026-11-09T20:21:19Z",
+  "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "tree": "c895cb69c1682bd8bd1e0a3b848bd0160dd49460",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "f9f07a169375ef0a5a31a9a52fd2065738836af68d8d6f1f028b50e45b0f9162"
+ },
+ "after": {
+  "utc": "2026-11-09T20:23:05Z",
+  "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "tree": "c895cb69c1682bd8bd1e0a3b848bd0160dd49460",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "f9f07a169375ef0a5a31a9a52fd2065738836af68d8d6f1f028b50e45b0f9162"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "RED DIAG-PRIMARY-FIRST-EB460-X86-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

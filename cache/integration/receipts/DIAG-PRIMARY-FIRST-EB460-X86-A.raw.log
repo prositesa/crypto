@@ -1,0 +1,440 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt
+F
+=================================== FAILURES ===================================
+_ test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt _
+
+active = _Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x70a1e4a73cb0>, owner...tems=()), cash_holds=()), configured=<trader.risk.paper_config.NativePaperConfigurationOwner object at 0x70a1e4b81940>)
+initial = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x70a1ea765160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x70a1e4d6a7b0>)
+
+    @asynccontextmanager
+    async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+        active: read_cases._Active, initial: InitialInputs
+    ) -> AsyncIterator[_ControlledManualChain]:
+        case = active.case
+        settings = case.runtime._settings
+        initial_snapshot = case.owner.read(RiskBook.PAPER)
+        assert initial_snapshot is not None
+        source2 = await case.owner.capture_source_async(initial_snapshot.stamp)
+        projection = native_paper_projection(source2)
+        assert all(
+            not account.positions and not account.working_entries for account in projection.accounts
+        )
+        assert case.owner.machine_snapshot().dispatches == ()
+        cycle = _ScriptedM78Cycle()
+        intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+        assert intent.origin is IntentOrigin.MANUAL
+        cycle.begin()
+        db_ok, audit_ok = await _actual_scripted_health(active)
+        assert db_ok
+        assert audit_ok
+        case.peer_quiet[0] = False
+        case.peer_emitting[0] = True
+        http_owner = case.public_source._bundle._transport
+        assert type(http_owner) is Httpx2Transport
+        with (
+            _declared_history_peer(initial) as pages,
+            _declared_native_streams(active, initial),
+            _observe_original_http(http_owner) as http_trace,
+        ):
+            async with case.wiring.paper_runtime(case.clock) as market:
+                source = market.hub._store._source_operations._sink
+                assert type(source) is original_market_source.BinanceMarketSource
+                assert source._controller is case.owner.market_source()
+                await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                streams = initial[1]
+                prior_peers = tuple(
+                    peer
+                    for server in (streams.fstream, streams.dstream)
+                    if server is not None
+                    for peer in server.peers
+                )
+                await market.hub.start()
+                try:
+                    await case.clock.metered_rest.fetch_server_time()
+                    cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                    while market.hub.view.symbol(intent.symbol) is None:
+                        assert market.clock.monotonic_ns() < cutoff, (
+                            "actual native listing unavailable before watch admission"
+                        )
+                        await asyncio.sleep(0.002)
+                    watch_result = market.hub.watch((intent.symbol,))
+                    assert intent.symbol in (*watch_result.added, *watch_result.already)
+                    assert not watch_result.unknown
+                    assert not watch_result.not_trading
+                    assert not watch_result.over_limit
+                    while True:
+                        candles = market.hub.candles
+                        coverage = (
+                            None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                        )
+                        if (
+                            coverage is not None
+                            and coverage.count >= case.wiring.market_settings().history.min_days
+                            and not coverage.incomplete
+                            and market.hub.view.verdict(intent.symbol).gate_open
+                        ):
+                            break
+                        if market.clock.monotonic_ns() >= cutoff:
+                            verdict = market.hub.view.verdict(intent.symbol)
+                            quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                            try:
+                                paired_quality = market.hub._store._published_quality_values()
+                            except ValueError:
+                                paired_quality = None
+                            if paired_quality is not None:
+                                paired_symbols, paired_global = paired_quality
+                                evidence_keys = {
+                                    "age_ms",
+                                    "bad",
+                                    "counted",
+                                    "cover_age_ms",
+                                    "deadline_ms",
+                                    "deviation_cbps",
+                                    "excess_ms",
+                                    "frames",
+                                    "lag_p95_ms",
+                                    "lag_plus_uncertainty_ms",
+                                    "limit_ms",
+                                    "local_update_id",
+                                    "loop_p99_ms",
+                                    "minimum",
+                                    "mismatch_streak",
+                                    "proof_age_ms",
+                                    "proof_pending",
+                                    "rate_milli",
+                                    "reconnects",
+                                    "rest_update_id",
+                                    "resyncs",
+                                    "rtt_fapi_ms",
+                                    "rtt_dapi_ms",
+                                    "samples",
+                                    "scored",
+                                    "silence_ms",
+                                    "storm_n",
+                                    "verify_age_ms",
+                                    "waited_ms",
+                                }
+                                quality_supported = (
+                                    paired_symbols.get(intent.symbol) is verdict
+                                    and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                    and len(paired_global.inputs) == 6
+                                    and len(verdict.inputs) <= 6
+                                    and len(paired_global.reasons) <= 16
+                                    and len(paired_global.ntc_codes) <= 6
+                                    and all(
+                                        len(row.reasons) <= 16
+                                        and len(row.evidence) <= 16
+                                        and all(
+                                            type(name) is str
+                                            and name in evidence_keys
+                                            and type(number) is int
+                                            and -(1 << 63) <= number < (1 << 63)
+                                            for name, number in row.evidence
+                                        )
+                                        for row in (*paired_global.inputs, *verdict.inputs)
+                                    )
+                                )
+                                if quality_supported:
+                                    quality_data = {
+                                        "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+                                        "same_stored_symbol": True,
+                                        "same_pass": True,
+                                        "global_state": paired_global.state.value,
+                                        "global_reasons": tuple(
+                                            reason.value for reason in paired_global.reasons
+                                        ),
+                                        "global_codes": tuple(
+                                            code.value for code in paired_global.ntc_codes
+                                        ),
+                                        "global_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in paired_global.inputs
+                                        ),
+                                        "symbol_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in verdict.inputs
+                                        ),
+                                    }
+                            diagnostics = market.hub.diagnostics()
+                            keeper = diagnostics.keeper
+                            frame_coverage = tuple(
+                                (
+                                    frame.value,
+                                    None
+                                    if candles is None
+                                    or (covered := candles.coverage(intent.symbol, frame)) is None
+                                    else (covered.count, covered.incomplete, len(covered.gaps)),
+                                )
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                            )
+                            books = tuple(
+                                (
+                                    book.state.value,
+                                    book.last_update_id,
+                                    book.buffered_events,
+                                    book.building,
+                                )
+                                for book in diagnostics.books
+                                if book.symbol == intent.symbol
+                            )
+                            peers = tuple(
+                                peer
+                                for server in (streams.fstream, streams.dstream)
+                                if server is not None
+                                for peer in server.peers
+                                if peer not in prior_peers
+                            )
+                            subscribed = {
+                                name: sum(
+                                    name in json.loads(message).get("params", ())
+                                    for peer in peers[:8]
+                                    for message in peer.received[:100]
+                                    if isinstance(message, str)
+                                    and json.loads(message).get("method") == "SUBSCRIBE"
+                                )
+                                for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                            }
+                            faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                            page_counts = tuple(
+                                (frame.value, sum(page[0] == frame.value for page in pages))
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                            )
+                            http_owner = case.public_source._bundle._transport
+                            http_fields = object.__getattribute__(http_owner, "__dict__")
+                            in_flight = http_fields.get("_in_flight")
+                            holders = http_fields.get("_holders")
+                            http_state = (
+                                type(http_owner).__name__,
+                                in_flight if type(in_flight) is int else None,
+                                len(holders) if type(holders) is set else None,
+                            )
+                            pytest.fail(
+                                "actual native history/quality unavailable; "
+                                f"coverage_count={None if coverage is None else coverage.count}; "
+                                "coverage_incomplete="
+                                f"{None if coverage is None else coverage.incomplete}; "
+                                f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                                f"required_days={case.wiring.market_settings().history.min_days}; "
+                                f"http_pages={len(pages)}; state={verdict.state.value}; "
+                                f"watch_added={len(watch_result.added)}; "
+                                f"watch_already={len(watch_result.already)}; "
+                                f"watch_unknown={len(watch_result.unknown)}; "
+                                f"watch_not_trading={len(watch_result.not_trading)}; "
+                                f"watch_over_limit={len(watch_result.over_limit)}; "
+                                f"watched_count={len(market.hub.watched)}; "
+                                f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                                f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                                f"paired_quality={json.dumps(quality_data)}; "
+                                "boot_started="
+                                f"{None if keeper is None else keeper.bootstraps_started}; "
+                                "boot_complete="
+                                f"{None if keeper is None else keeper.bootstraps_complete}; "
+                                "boot_partial="
+                                f"{None if keeper is None else keeper.bootstraps_partial}; "
+                                f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                                f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                                f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                                f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                                f"; critical={frame_coverage}; books={books[:8]}; "
+                                f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                                f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                                f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                                f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                                f"snapshot_faults={faults}; history_pages={page_counts}; "
+                                f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                                f"http_owner_inflight_holders={http_state}; "
+                                f"original_http_trace={json.dumps(http_trace.data())}; "
+                                f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                                f"peer_overflow={len(peers) > 8}; "
+                                f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                            )
+                        await asyncio.sleep(0.002)
+                    assert pages, "history must have crossed the real HTTP peer"
+                    funding = NativePaperFunding(source, (intent.instrument_key,))
+                    try:
+                        await funding.refresh(
+                            intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                        )
+                        reads = _NativeHubReads(active, market.hub, funding)
+                        instruments = OwnedInstruments(case.owner.market_source())
+                        brackets = SyntheticBrackets(instruments)
+                        snapshot = market.hub.view.symbol(intent.symbol)
+                        assert snapshot is not None
+                        depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+                        reads.depths[intent.instrument_key] = depth_sample(
+                            intent.symbol,
+                            reads.moment(depth.taken_mono_ns),
+                            depth.snapshot.bids,
+                            depth.snapshot.asks,
+                            bids_whole=len(depth.snapshot.bids) < depth.limit,
+                            asks_whole=len(depth.snapshot.asks) < depth.limit,
+                            band_fraction=DEPTH_BAND_FRACTION,
+                            contract_size=snapshot.record.contract_size,
+                            contract_value=None,
+                        )
+                        # Stop only the declared test peer, then observe its actual
+                        # native reception drain. No production Root/clock is frozen.
+                        case.peer_quiet[0] = True
+                        case.peer_emitting[0] = False
+                        await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
+                        received = original_bootstrap._actual_native_mark(source)
+                        await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
+                        assert original_bootstrap._actual_native_mark(source) == received
+                        current = case.owner.read(RiskBook.PAPER)
+                        assert current is not None
+                        source2 = await case.owner.capture_source_async(current.stamp)
+                        ceilings = _ActualPolicyCeilings(source2)
+                        bounds = PaperLeverageBound(
+                            RiskBook.PAPER,
+                            guard=ceilings,
+                            brackets=brackets,
+                            clock=RepositoryClock(case.owner),
+                        )
+                        collector = RiskCollector(
+                            case.owner,
+                            venues={
+                                VenueId.BINANCE: VenueSources(
+                                    account=_NoLegacyAccount(),
+                                    instruments=instruments,
+                                    brackets=brackets,
+                                    fees=active.configured,
+                                    candles=reads,
+                                    depth=reads,
+                                    sessions=reads,
+                                    quotes=reads,
+                                    funding=reads,
+                                    status=_ControlledVenueStatus(reads, source2),
+                                )
+                            },
+                            operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
+                            clock=RepositoryClock(case.owner),
+                            terms=policy_terms_from_settings(settings),
+                            offline_limits=RiskLimitSet.from_values(
+                                settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+                            ),
+                            guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
+                            stage_a=source.collect_stage_a,
+                        )
+                        risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+                        intake = IntentIntake(risk)
+                        scope = VenueScope(
+                            book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
+                        )
+                        plans = NativePaperPlans(
+                            runtime=case.runtime,
+                            financial=case.financial,
+                            clock_bundle=case.clock,
+                            market=source,
+                            intake=intake,
+                            scope=scope,
+                        )
+                        publication = NativePaperEntryPublication(
+                            runtime=case.runtime, risk=risk, plans=plans
+                        )
+                        admission = NativePaperEntryAdmission(
+                            runtime=case.runtime, risk=risk, publication=publication
+                        )
+                        records = NativePaperOrderRecords(case.runtime, admission)
+                        unavailable = _NoVenueAcknowledgement()
+                        venue = plans._owned().venue
+                        assert type(venue) is PaperVenue
+                        engine = ExecEngine(
+                            clock=case.paper.owner.clock,
+                            journal=records,
+                            writes=venue,
+                            rows=WRITE_TABLE,
+                            admission=admission,
+                            plans=plans,
+                            uncertainty=_ActualUncertainty(case.clock),
+                            orders=records,
+                            oms=unavailable,
+                            outcomes=unavailable,
+                            occupancy=_ActualPaperOccupancy(records),
+                            intake=intake,
+>                           timing=_registered_timing(active),
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            boot_id=read_boot_id(),
+                            settlement=records,
+                        )
+
+tests/unit/service/test_native_paper_order_records.py:1463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_native_paper_order_records.py:1086: in _registered_timing
+    recv_window_write_ms=number("exec.recv_window_write_ms"),
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'exec.recv_window_write_ms'
+
+    def number(name: str) -> int:
+>       key = next(key for key in REGISTERED_KEYS if key.name == name)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/unit/service/test_native_paper_order_records.py:1080: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x70a1ea765160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x70a1e4d6a7b0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70a1e4d57ce0>
+
+    def test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       completed = asyncio.run(_actual_primary_scenario(initial_inputs, monkeypatch))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_paper_primary_observed.py:538: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:439: in _actual_primary_scenario
+    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:512: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(active, initial) as original:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._AsyncGeneratorContextManager object at 0x70a1e4b79630>
+
+    async def __aenter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return await anext(self.gen)
+                   ^^^^^^^^^^^^^^^^^^^^^
+E           RuntimeError: async generator raised StopIteration
+
+/usr/local/lib/python3.14/contextlib.py:214: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 23.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T20:21:22.711024+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 252920, "steps": {"snapshot": {"exit": 0, "seconds": 74.0, "tail": "{\"files\": 2554, \"directories\": 203, \"skipped\": 0}", "files": 2554, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 25.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt", "kind": "failed", "fingerprint": "20f586584f6736b923d3c31ed261577b0b8e7dae31ddc1b9d76fbeab4bab3efd", "lines": ["E       StopIteration", "E           RuntimeError: async generator raised StopIteration"]}], "skips": {}, "skip_ids": {}}}}}

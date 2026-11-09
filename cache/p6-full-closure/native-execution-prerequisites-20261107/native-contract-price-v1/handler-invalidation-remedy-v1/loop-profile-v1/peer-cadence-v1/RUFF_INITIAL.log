@@ -1,0 +1,69 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\service\test_native_paper_order_records.py:681:5
+    |
+680 | @contextmanager
+681 | def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+682 |     """All sixty-one declared contracts through the original socket/parser path."""
+683 |     rig = initial[0]
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_peer_cadence.py:111:101
+    |
+109 |         [top, mark, scalar, *untouched], 2000, 3, universe, now_mono_ns=NS_PER_S, due=due
+110 |     )
+111 |     assert _topics(marks_due) == ["!markPrice@arr@1s", "btcusd_perp@markPrice@1s", *_topics(untouched)]
+    |                                                                                                     ^^^
+112 |     assert marks_due[-2:] == untouched
+    |
+
+dict-index-missing-items: Extracting value from dictionary without calling `.items()`
+   --> tests\unit\service\test_native_paper_peer_cadence.py:182:13
+    |
+180 |         )
+181 |         selected = set(_topics(result))
+182 |         for topic in sent:
+    |             ^^^^^^^^^^^^^
+183 |             if topic in selected:
+184 |                 sent[topic].append(now)
+    |                 -----------
+185 |         return result
+    |
+help: Use `for topic, value in sent.items()` instead
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> tests\unit\service\test_native_paper_peer_cadence.py:225:50
+    |
+223 |     assert peer.synthetic_frames is old_frames
+224 |     assert len(sent["!bookTicker"]) >= 2
+225 |     assert all(b - a >= 5 * NS_PER_S for a, b in zip(sent["!bookTicker"], sent["!bookTicker"][1:]))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+226 |     assert all(b - a >= NS_PER_S for a, b in zip(sent["!markPrice@arr@1s"], sent["!markPrice@arr@1s"][1:]))
+227 |     held.clear()
+    |
+help: Add explicit value for parameter `strict=`
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> tests\unit\service\test_native_paper_peer_cadence.py:226:46
+    |
+224 |     assert len(sent["!bookTicker"]) >= 2
+225 |     assert all(b - a >= 5 * NS_PER_S for a, b in zip(sent["!bookTicker"], sent["!bookTicker"][1:]))
+226 |     assert all(b - a >= NS_PER_S for a, b in zip(sent["!markPrice@arr@1s"], sent["!markPrice@arr@1s"][1:]))
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 |     held.clear()
+    |
+help: Add explicit value for parameter `strict=`
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_paper_peer_cadence.py:226:101
+    |
+224 |     assert len(sent["!bookTicker"]) >= 2
+225 |     assert all(b - a >= 5 * NS_PER_S for a, b in zip(sent["!bookTicker"], sent["!bookTicker"][1:]))
+226 |     assert all(b - a >= NS_PER_S for a, b in zip(sent["!markPrice@arr@1s"], sent["!markPrice@arr@1s"][1:]))
+    |                                                                                                     ^^^^^^^
+227 |     held.clear()
+    |
+
+Found 6 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

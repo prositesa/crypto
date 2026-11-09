@@ -1,0 +1,41 @@
+src\trader\store\runtime.py:560: error: Argument 1 to "function_role" has incompatible type "Callable[[tuple[object, ...]], None]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:561: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration], None]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:592: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration, object], object]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:592: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration, object, DatabaseSettings], object]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:632: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration, object], object]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:676: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration, object], object]"; expected "FunctionType"  [arg-type]
+src\trader\store\runtime.py:676: error: Argument 1 to "function_role" has incompatible type "Callable[[_PaperServiceProviderDeclaration, object, object], object]"; expected "FunctionType"  [arg-type]
+src\trader\sys\service\paper_service.py:115: error: No overload variant of "__getitem__" of "tuple" matches argument types "object", "int"  [call-overload]
+src\trader\sys\service\paper_service.py:115: note: Possible overload variants:
+src\trader\sys\service\paper_service.py:115: note:     def [_T_co] __getitem__(tuple[_T_co, ...], SupportsIndex, /) -> _T_co
+src\trader\sys\service\paper_service.py:115: note:     def [_T_co] __getitem__(tuple[_T_co, ...], slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> tuple[_T_co, ...]
+src\trader\sys\service\paper_service.py:127: error: No overload variant of "__getitem__" of "tuple" matches argument types "object", "int"  [call-overload]
+src\trader\sys\service\paper_service.py:127: note: Possible overload variants:
+src\trader\sys\service\paper_service.py:127: note:     def [_T_co] __getitem__(tuple[_T_co, ...], SupportsIndex, /) -> _T_co
+src\trader\sys\service\paper_service.py:127: note:     def [_T_co] __getitem__(tuple[_T_co, ...], slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> tuple[_T_co, ...]
+src\trader\sys\service\paper_service.py:129: error: No overload variant of "__getitem__" of "tuple" matches argument types "object", "int"  [call-overload]
+src\trader\sys\service\paper_service.py:129: note: Possible overload variants:
+src\trader\sys\service\paper_service.py:129: note:     def [_T_co] __getitem__(tuple[_T_co, ...], SupportsIndex, /) -> _T_co
+src\trader\sys\service\paper_service.py:129: note:     def [_T_co] __getitem__(tuple[_T_co, ...], slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> tuple[_T_co, ...]
+src\trader\sys\service\paper_service.py:134: error: No overload variant of "__getitem__" of "tuple" matches argument types "object", "int"  [call-overload]
+src\trader\sys\service\paper_service.py:134: note: Possible overload variants:
+src\trader\sys\service\paper_service.py:134: note:     def [_T_co] __getitem__(tuple[_T_co, ...], SupportsIndex, /) -> _T_co
+src\trader\sys\service\paper_service.py:134: note:     def [_T_co] __getitem__(tuple[_T_co, ...], slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> tuple[_T_co, ...]
+src\trader\sys\service\paper_service.py:153: error: "object" object is not iterable  [misc]
+src\trader\sys\service\paper_service.py:155: error: Cannot determine type of "operation"  [has-type]
+src\trader\sys\service\paper_service.py:156: error: Cannot determine type of "operation"  [has-type]
+src\trader\sys\service\paper_service.py:156: error: Cannot determine type of "code"  [has-type]
+src\trader\sys\service\paper_service.py:157: error: Cannot determine type of "operation"  [has-type]
+src\trader\sys\service\paper_service.py:157: error: Cannot determine type of "namespace"  [has-type]
+src\trader\sys\service\paper_service.py:158: error: Cannot determine type of "namespace"  [has-type]
+src\trader\sys\service\paper_service.py:158: error: Cannot determine type of "operation"  [has-type]
+src\trader\sys\service\paper_service.py:161: error: Cannot determine type of "operation"  [has-type]
+src\trader\sys\service\paper_service.py:161: error: "None" not callable  [misc]
+src\trader\sys\service\paper_service.py:196: error: "object" has no attribute "keys"  [attr-defined]
+src\trader\sys\service\paper_service.py:196: error: Value of type "object" is not indexable  [index]
+src\trader\sys\service\paper_service.py:196: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\trader\sys\service\paper_service.py:269: error: Too many arguments for "object"  [call-arg]
+src\trader\sys\service\paper_service.py:269: error: Unexpected keyword argument "financial_policy" for "object"  [call-arg]
+src\trader\sys\service\paper_service.py:269: error: Unexpected keyword argument "financial_source" for "object"  [call-arg]
+src\trader\sys\service\paper_service.py:345: error: Redundant cast to "SystemClock"  [redundant-cast]
+Found 28 errors in 2 files (checked 4 source files)

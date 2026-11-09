@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-peer-cadence-eb460-x86",
+ "label": "DIAG-PEER-CADENCE-EB460-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PEER-CADENCE-EB460-X86-A",
+  "--",
+  "tests/unit/service/test_native_paper_peer_cadence.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T20:18:43Z",
+  "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "tree": "c895cb69c1682bd8bd1e0a3b848bd0160dd49460",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "f9f07a169375ef0a5a31a9a52fd2065738836af68d8d6f1f028b50e45b0f9162"
+ },
+ "after": {
+  "utc": "2026-11-09T20:19:51Z",
+  "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "tree": "c895cb69c1682bd8bd1e0a3b848bd0160dd49460",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "f9f07a169375ef0a5a31a9a52fd2065738836af68d8d6f1f028b50e45b0f9162"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-PEER-CADENCE-EB460-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

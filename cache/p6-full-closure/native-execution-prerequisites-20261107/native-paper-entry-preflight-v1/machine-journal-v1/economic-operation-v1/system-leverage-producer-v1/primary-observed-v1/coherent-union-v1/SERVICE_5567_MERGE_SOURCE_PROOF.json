@@ -1,0 +1,62 @@
+{
+  "parents": [
+    "9460cf177f24a49b06460efa8818c4aea542e712",
+    "5567bb1274cf55ed434bd1b06a8a67f0718917ea"
+  ],
+  "merge_base": "734895543212553118961928b045df0ea58f6141",
+  "incoming8_actual_source_and_test_files": [
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "qualification": "incoming byte exact",
+      "sha256": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "qualification": "incoming byte exact",
+      "sha256": "2f63fcf58a0f594fbd774c89e5cc264dde74030caf40720c3c15b899c490c54c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "qualification": "incoming byte exact",
+      "sha256": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "qualification": "incoming byte exact",
+      "sha256": "3c38865034b042d71a26bbe9cf4f242e99e6ce6b4c48c4c47bb9aebc6507081d"
+    },
+    {
+      "path": "tests/unit/risk/test_market_source_quality_copy.py",
+      "qualification": "incoming byte exact",
+      "sha256": "b8f573eeb0b7c45a65ffd2490168b948b04b70a715c33d487b3864ffcb67555c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "qualification": "incoming byte exact",
+      "sha256": "e78b11f2942c80ecbb8d6847cb54e99a9aadf1f0f002c439c38806ebe6708021"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "qualification": "exact conflict-free ordinary three-way composition; incoming diagnostics + retained own original Saved opt-in",
+      "sha256": "b3761b281a1a352d5ea4a4e3c19c0dfda7002ec93980b4b34c653a439c1ee3e3"
+    },
+    {
+      "path": "tests/unit/transport/test_paper_funding_provenance.py",
+      "qualification": "incoming byte exact",
+      "sha256": "10f790bd92fe3087249631135bc0198993e0f4eb132b8f054e9ff57dbafedabe"
+    }
+  ],
+  "own4_bytes_exact": [
+    "src/trader/sys/service/paper_service.py",
+    "src/trader/store/runtime.py",
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader/admin/ctl/market_real_wiring.py"
+  ],
+  "docs": "all11 existing conflict stages archived/readback; AGENTS/dev-error/ledger entry-wise union; HF incoming foreign status +exact3 own service fields",
+  "claim": "SOURCE_WIP_NOT_READY",
+  "checks": "Root97 bounded transport/funding/H3 reused only supplier scope; no quality throughput or whole phase claim; no new native/PG; service tests not yet authored",
+  "proof_preparation_failures": [
+    "incoming-whole-file assertion rejected valid initial-state three-way composition",
+    "git merge-file file API rejected extended Windows paths exit255; object-ID merge API now exact; no source or native failure"
+  ]
+}

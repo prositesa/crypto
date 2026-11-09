@@ -2006,6 +2006,10 @@ def test_classifier_names_a_left_socket_and_refuses_unmeasured_init_pins() -> No
         assert _si9b_classify(_si9b_tables(), _synthetic(stage)["census"])["sb"] == "UNCLASSIFIED"
     same = _TEST_TABLES | {"post_serve_state": _TEST_TABLES["post_init_state"]}
     assert _si9b_classify(same, _synthetic(5)["census"])["sb"] == "UNCLASSIFIED"  # ambiguous
+    # One pin measured, one UNMEASURED: each guard bites alone, never masked by the ambiguity one.
+    half = _TEST_TABLES | {"post_serve_state": None}
+    assert _si9b_classify(half, _synthetic(5)["census"])["sb"] == "INIT_BOUND"
+    assert _si9b_classify(half, _synthetic(6)["census"])["sb"] == "UNCLASSIFIED"
     assert set(_si9b_classify(_TEST_TABLES, {"si9b": None, "si9b-xfer": None}).values()) == {
         "ABSENT"
     }

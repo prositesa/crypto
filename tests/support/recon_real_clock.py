@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from tests.unit.binance_read.scripted import response
 from tests.unit.execution.test_reservations_handoff import live_world
 from trader.adapters.base.transport import TransportFault
+from trader.marketdata.state import Receipt
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.guard_wire import GuardFacts
@@ -47,6 +48,13 @@ class SystemClockTimeData:
     async def server_time_ms(self) -> int:
         assert type(self.clock) is SystemClock
         return self.clock.now_utc_ns() // NS_PER_MS
+
+
+def system_clock_receipt(clock: SystemClock) -> Receipt:
+    """Original two-field public frame DATA sampled now; no Source capability."""
+    assert type(clock) is SystemClock
+    utc = clock.now_utc_ns()
+    return Receipt(mono_ns=clock.monotonic_ns(), utc_ns=utc)
 
 
 @dataclass

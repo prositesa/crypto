@@ -28,6 +28,8 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 | 2026-11-06 | Claude | SI8 change broke older pins (approve/static without `__init__.py`, the single-writer rule, a third pin) | TRAIN2-97276118d RED, 3 tests on both legs; another gate | Affected whole-tree tests not run | L17 (import graph); PRE-GATE | c25991149, e704227d0 |
 | 2026-11-07 | Claude | Picked the train's focused legs by hand; tests/unit/paper was left out although PR141 changed the Store audit path | PR141's regression appeared only in the full gate (TRAIN6D RED) | Hand-picked focused set | L17 (import graph), L74; PRE-GATE | 3705cf9c6, 2df4637c9 |
 | 2026-11-07 | Claude | Changed the safe-box file test_web_pins_leaf.py without updating its MANIFEST.toml row | TRAIN6E-f8bc009c9 RED (50317 passed, 1 failed per leg, about 3 h 15 min with the other owners kept off Docker); TRAIN6F rerun | Manifest row and its frozen test not checked | L33; PRE-GATE MANIFEST check | bbd6be7c6, 9cc1c52fe |
+| 2026-11-09 | Claude | Hostile git controls for the image-census producer set one row to the literal 'ok' instead of running diff-index 0/1 | Root caught it in review; controls rewritten, no wrong result used | A control written as a statement, not an exercised case | L81; PRE-GATE literal-pass guard and --check-controls; mutants (equal != 0, diff-index without 1) turn the new controls RED | route-b/si9b_census_s1_controls.py 681d0f9c; v1 884f8796 kept as superseded |
+| 2026-11-09 | Claude | New census tests passed on the Windows host (295) but called the real runner that asks git in a leg snapshot without .git, and a fake fs that did not create the Linux tmp-path ancestors | PRE-precond-a1a9-A/B RED (2227 passed, 28 failed, 23 errors each); fixture fix and rerun | Host pass taken as fixture qualification for the Linux legs | L80 | 38148d4c0; .cache/claude-85437152/si9/PRE-precond-a1a9 |
 | 2026-11-07 | Claude, Codex/Root | Defects that cheap static checks catch (ruff, MANIFEST, sha pins, affected tests) were found only by full gates of about 3 h | Several 3 h REDs in one day | No mandatory pre-gate | PRE-GATE rule (pregate.py plus a focused leg with a receipt) | af493b8f5; RA 2026-11-07 |
 | 2026-11-07 | Claude | The new H2-D1 guard on PR124 overlapped the torn-tail refusal and made mutant H2-M09 equivalent | Train 7 failure; router probes; fix 9b40645a9 | Mutants on the same refusal path not rerun | L46 | 1ffb21c81, 9b40645a9 |
 | 2026-11-07 | Codex/Root | Import-graph check in a task worktree used the shared venv, which loaded the canonical checkout | Result came from the wrong source; redone | Working directory assumed to set module origin | L36 | 12b8884f8 |
@@ -169,6 +171,8 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
+| 2026-11-09 | Claude | Launched a workflow while the session's directory was a frozen receipt worktree; the agent committed there | Commit moved to its branch, the frozen W returned to its recorded head; Root's own W untouched | Agents inherit the coordinator's directory as their writable worktree | L78 | 87a3fb34c; c85-si9-dfdd restored to dfdd0edb4 |
+| 2026-11-09 | Claude | The image-build identity probe ran a plain git status, which rewrote the W index, so the record said 'W changed' | Build run 1 kept UNQUALIFIED; run 2 repeated (same tar sha) | git status refreshes the index stat cache | L79 (GIT_OPTIONAL_LOCKS=0 for every identity probe) | route-b/IMAGE_BUILD_RUN1_NOTE.txt |
 | 2026-10-17 | Claude | The cloud Kraken round-2 reviser was cut off, and the plan header claimed a round-2 log that did not exist | Round 2 reopened; every finding re-audited | Stopped without a handover; result claimed before it existed | AGENTS §5; HANDOFF rule; L55 | ccd0dac61 |
 | 2026-10-24 | Codex/Root | Did not update HANDOFF after each resolved step | Confusion for the others; the user objected | Updates put off | AGENTS "HANDOFF is part of every completed step"; RA 2026-10-24 | 3d1eba406 |
 | 2026-10-26 | Codex/Root | Ran L8 checks on a stale archive; the PowerShell script kept going after the proof failed | 4 FAIL + 1 PASS kept with no source credit; rerun | PowerShell does not stop on a native nonzero exit | AGENTS fail-fast and archive-identity rules | fe3ad29a2, 630b15ec4, 2ae9b1e0c |
@@ -255,7 +259,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 Entry counts (an entry shared by two or three assistants counts once for each):
 
-- Claude: 53 entries (8 shared, 1 usage-limit event).
+- Claude: 57 entries (8 shared, 1 usage-limit event).
 - Codex/Root: 107 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
 - Root helpers (E11, P6, Recon): 7 entries.
 - Kimi: 6 entries (3 shared, 1 subscription event).

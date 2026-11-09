@@ -429,7 +429,7 @@ they stay where Claude Code keeps them and on claude.ai.
   focused leg it prints (every affected test by the import graph, the safe-box MANIFEST test, tests/architecture,
   tests/hardening when named) is GREEN with a source receipt. The tool checks in seconds what cost 3 h gates on
   2026-11-07: ruff/format/mypy on changed files, the safe-box MANIFEST against the committed bytes, every literal
-  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
+  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers, and (lesson 81) no literal pass word assigned to a control row in added test lines. A full gate started without both is a process
   violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
   in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
   Clarification (Claude, 2026-11-07, for cost only, never to skip a check): when the printed affected set is the whole
@@ -676,6 +676,12 @@ they stay where Claude Code keeps them and on claude.ai.
   stubs its git inputs (the leg runs a snapshot without .git), and a fake filesystem creates the ancestors of a tmp
   path (/scratch/basetemp/... on Linux, C:/... on Windows). Measured on PRE-precond-a1a9-A/B 2026-11-09 (23 errors
   'installed-role Git input unavailable' + 28 KeyError 'basetemp', host 295 passed).
+  (81) A control row is produced by running its subject on a concrete input and comparing the actual output. A literal
+  success word assigned into a results/checks map, or a row that cannot fail, is not a control: it hides the case it
+  claims to cover. Every new control shows one mutant of its subject that turns it RED (L46). Measured 2026-11-09: the
+  CENSUS-S1 controls set 'healthy_dirty_is_1_not_infra' = 'ok' without running diff-index 0/1 (Root found it). The
+  pre-gate now flags a literal pass word assigned to a subscript in ADDED test lines outside a try success path, and
+  `pregate.py --check-controls FILE...` checks untracked producers/controls the same way.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

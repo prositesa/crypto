@@ -21,13 +21,14 @@ import pytest
 from tests.safebox.approve.support import PHRASE
 from tests.safebox.consent.support import Book, book
 from tests.safebox.gate.wirepeer import Peer, served
+from trader_safebox.approve.fingerprints import FINGERPRINT_HEX, ApprovalKind, content_sha256
 from trader_safebox.approve.pairing import PairingError
 from trader_safebox.approve.views import NumbersView
 from trader_safebox.consent.live import ROOT_WRAPPER
-from trader_safebox.gate.rootsock import root_verbs, serve_root
+from trader_safebox.gate.rootsock import ROOT_SOCKET, root_verbs, serve_root
 from trader_safebox.gate.server import ConnectionHandler
 from trader_safebox.gate.stops import Stops, UnstableLatch
-from trader_safebox.gate.web import DeviceError
+from trader_safebox.gate.web import WEB_SOCKET, DeviceError
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="sbx is the Linux entry point")
 if sys.platform == "linux":
@@ -113,10 +114,18 @@ def test_a_device_pairs_over_the_composed_sockets_and_reads_every_composed_secti
                 "items": [],
                 "section": "approvals",
             }
-            assert view(sbweb, cookie, section="approval", approval_id="none") == {
-                "available": False,
-                "section": "approval",
-            }
+            content = {"release": "a" * 64}
+            approval_id = b.consent.open_approval(ApprovalKind.SB_RELEASE, content)
+            item = view(sbweb, cookie, section="approval", approval_id=approval_id)
+            assert item["available"] is True
+            assert item["kind"] == "SB_RELEASE"
+            assert item["content"] == content
+            assert item["fingerprint"] == content_sha256(content)[:FINGERPRINT_HEX]
+            listed = view(sbweb, cookie, section="approvals")["items"]
+            assert [row["approval_id"] for row in listed] == [approval_id]  # type: ignore[attr-defined]
+            # his SI7 consent acts are in the same device table (a stale page is refused)
+            stale = {"args": {"numbers": {}, "version": -1}, "cookie": cookie}
+            assert sbweb.ask("ceilings.save", stale) == {"refused": "STALE"}
             devices = view(sbweb, cookie, section="devices")
             assert devices["section"] == "devices"
             assert devices["pending"] == []
@@ -209,3 +218,66 @@ def test_closing_the_stores_closes_both_connections(tmp_path: Path) -> None:
             web.pairing.pending(b.clock.now_utc_ns())
         with pytest.raises(DeviceError, match=r"^device store unavailable$"):
             web.devices.listing(b.clock.now_utc_ns())
+
+
+class _Io:
+    def __init__(self, *, fail: bool = False) -> None:
+        self.fail = fail
+        self.stopped = 0
+
+    def stop(self) -> None:
+        self.stopped += 1
+        if self.fail:
+            raise RuntimeError("io stop failed")
+
+
+def test_the_run_stop_closes_the_stores_after_the_venue_io_even_when_it_fails(
+    tmp_path: Path,
+) -> None:
+    with book(tmp_path) as b:
+        for fail in (False, True):
+            web = sbx._web_stores(b.path, ledger=b.ledger, clock=b.clock)
+            io = _Io(fail=fail)
+            if fail:
+                with pytest.raises(RuntimeError, match=r"^io stop failed$"):
+                    sbx._stop_run(None, io, web)  # type: ignore[arg-type]
+            else:
+                sbx._stop_run(None, io, web)  # type: ignore[arg-type]
+            assert io.stopped == 1
+            with pytest.raises(PairingError, match=r"^pairing store unavailable$"):
+                web.pairing.pending(b.clock.now_utc_ns())
+            with pytest.raises(DeviceError, match=r"^device store unavailable$"):
+                web.devices.listing(b.clock.now_utc_ns())
+        sbx._stop_run(None, _Io(), None)  # type: ignore[arg-type]  # no web.sock, nothing to close
+
+
+def test_the_composed_listeners_serve_pairing_on_root_sock_and_web_sock(tmp_path: Path) -> None:
+    with book(tmp_path) as b, composed(b) as (web, _handler, _root):
+        layout = SimpleNamespace(
+            gate_address=str(tmp_path / "sbox.sock"),
+            root_address=str(tmp_path / "root.sock"),
+            web_address=str(tmp_path / "web.sock"),
+            attest_address=None,
+            trust=tmp_path,
+        )
+        listeners = sbx._listeners(
+            layout,  # type: ignore[arg-type]
+            sbox=lambda _lease: None,
+            seams=sbx.default_seams(),
+            stops=Stops(b.ledger, b.clock, book=b.consent),
+            unstable=UnstableLatch(None, b.clock),
+            consent=b.consent,
+            ready=lambda _venue: False,
+            ledger=b.ledger,
+            clock=b.clock,
+            web=web,
+        )
+        names = [listener._name for listener in listeners]
+        assert names == ["sbox.sock", ROOT_SOCKET, WEB_SOCKET]
+        root, web_sock = listeners[1]._handler, listeners[2]._handler
+        with served("root.sock", "root", root) as wrapper:
+            assert wrapper.ask("pair.list", {}) == {"pending": []}
+        with served("web.sock", "sbweb", web_sock) as sbweb:
+            code, _pre = start(sbweb)
+        with served("root.sock", "root", root) as wrapper:
+            assert must(wrapper.ask("pair.reject", {"display_id": code}))["decision"] == "REJECTED"

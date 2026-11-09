@@ -1222,6 +1222,51 @@ class PaperRiskRepository:
             graph.commit(prepared, raw)
             self._risk_graph = graph
 
+    def system_origin_pending(
+        self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication
+    ) -> tuple[DispatchRecord, str]:
+        """Verified CREATED setting origin DATA for original recovery, never send authority."""
+        self._home(writer)
+        self.check_complete(writer)
+        if writer.transaction_active or self._publication is not current:
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CURRENT_PUBLICATION_REQUIRED")
+        body = dict(current.machine.dispatches).get(key)
+        if (
+            body is None
+            or dict(current.machine.dispatch_states).get(key) != "CREATED"
+            or key in dict(current.machine.orders)
+        ):
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CREATED_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+        head = self._event(writer, current.event_id)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? "
+            "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND, head.sequence, body),
+        )
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        origin = value.plan_origin_json
+        if origin is None:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        parsed = loads_strict(origin.encode("ascii"))
+        if (
+            value.operation != "JOURNAL"
+            or value.dispatch_json != body
+            or value.order_json is not None
+            or value.order_evidence_json is not None
+            or type(parsed) is not dict
+            or parsed.get("format") != "trader.native-setting-origin.v1"
+            or parsed.get("phase") != "TX1"
+        ):
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
+        _native_setting_origin(value, parsed)
+        if record.key != key:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_KEY_CHANGED")
+        return record, origin
+
     def current_digest(self, writer: WriterConnection) -> str:
         """Bounded original verified graph identity, without a ROOT serialization."""
         self._home(writer)

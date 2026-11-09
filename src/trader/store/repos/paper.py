@@ -128,7 +128,7 @@ from trader.store.repos.paper_risk import (
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_journal import note_payload
+from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import EvidenceSource, LocalAction, OrderRecord
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
@@ -153,6 +153,7 @@ if TYPE_CHECKING:
 
     from trader.adapters.paper.venue import PaperVenue
     from trader.store.connection import WriterConnection
+    from trader_domain.exec_ids import DispatchKey
     from trader_domain.paper_financial import (
         PaperFinancialCut,
         PaperFinancialInputs,
@@ -863,6 +864,32 @@ class PaperRepository:
             raise RepositoryError("PAPER_CONFIGURATION_ACTUAL_READ_REQUIRED")
         self._verify_native_return(work, result)
         return self._configuration_read_scopes.get(work)
+
+    def _native_system_origin(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+    ) -> tuple[DispatchRecord, str]:
+        """Same original Writer turn; returned origin is recovery DATA, not a grant."""
+        self._home(writer)
+        if writer.transaction_active:
+            raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+        if type(expected_machine) is not native_paper_machine_snapshot_type():
+            raise RepositoryError("PAPER_SYSTEM_ORIGIN_MACHINE_REQUIRED")
+        before = self._fingerprint(writer)
+        self._sync(writer, self._financial_scopes)
+        journal, publication = self._risk, self._risk_publication
+        if journal is None or publication is None or self._financial_cut is None:
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CURRENT_PUBLICATION_REQUIRED")
+        actual = self._capture_machine_pending(writer, journal.current_digest(writer))
+        if actual != expected_machine:
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_MACHINE_CHANGED")
+        result = journal.system_origin_pending(writer, key, publication)
+        if self._fingerprint(writer) != before:
+            self._trust = None
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CAPTURE_CHANGED")
+        return result
 
     def _capture_machine_pending(
         self,

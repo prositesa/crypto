@@ -1,0 +1,56 @@
+{
+  "grade": "ACTUAL_NATIVE_RED_CLEAN_FIRST_EVAL_COST_NOT_HOTSPOT_PROOF",
+  "head": "3c7f0da32bbfd37042ec0fda1209e19087cf4c50",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-FIRST3C7-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "186cce5f7be1efaba8430f5a1be5e5a7383ec7efa88fbf6049c001b1dde7ec46",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-N1-FIRST3C7-ARM.json",
+  "receipt_sha256": "1cf029f55f605df4e26d490c150bdfe00b10b8409a3676e2a642f64dbd56094f",
+  "diagnostic": {
+    "status": "REFUSED",
+    "code": "NTC.STALE_MARKET_DATA",
+    "order_state": null,
+    "intake_refusal": null,
+    "decision": "APPROVED",
+    "approval_present": true,
+    "reason_codes": [],
+    "reason_overflow": false,
+    "submit_elapsed_ns": 356531597,
+    "submit_before_mono_ns": 1431771820908961,
+    "submit_after_mono_ns": 1431772177439678,
+    "submit_deadline_ns": 1431801820908961,
+    "remaining_ns": 29643469283,
+    "actual_utc_ns": 1794211311632795692,
+    "intent_created_utc_ns": 1794211307456980289,
+    "new_observed_utc_ns": 1794211307483093373,
+    "new_top_received_mono_ns": 1431768028778659,
+    "new_mark_received_mono_ns": 1431768033261587,
+    "declared_inputs_utc_ns": 1794211307456980289,
+    "corrected_before_ns": 1794211311275755385,
+    "corrected_after_ns": 1794211311632271289,
+    "phase_returns": [
+      [
+        "PRECONDITIONS",
+        309887176,
+        "RETURNED",
+        null
+      ],
+      [
+        "PLAN_INPUTS",
+        356582450,
+        "NONE",
+        null
+      ],
+      [
+        "STORED",
+        356602356,
+        "RISK_CODE",
+        "NTC.STALE_MARKET_DATA"
+      ]
+    ],
+    "phase_overflow": false
+  },
+  "actual_frontier": "original intake APPROVED; Engine Plans returned NTC.STALE_MARKET_DATA before actor; original CancelledError predicate not reached",
+  "timing": "top received mono1431768028778659 -> before submit1431771820908961 =3.792130302s; actual plan356.5ms later crosses4s, guard correct",
+  "limits": "Old ReturnDiagdeclared_inputs points initial actual.world; actual first observedSourceWorld not emitted there. Do not infer missing source freshness from that old value; correct metadata only next. No more observation refresh/approval renewal/age relaxation.",
+  "next": "Root exact release standard cProfile onlyaround existing first await intake.evaluate; disablefinally; <=20 fixedCode metadata+counts/self/cumulative seconds; no production/performanceacceptance."
+}

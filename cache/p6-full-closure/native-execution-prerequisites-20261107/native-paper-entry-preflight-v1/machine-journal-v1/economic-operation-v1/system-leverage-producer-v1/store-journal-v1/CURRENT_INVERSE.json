@@ -1,0 +1,41 @@
+{
+  "src/trader/store/repos/paper.py": {
+    "original_functions_including_async": 69,
+    "all_inverse_exact": true,
+    "declared_modified": [
+      "PaperRepository.__init__",
+      "PaperRepository._verify_native_commit",
+      "PaperRepository._verify_native_return",
+      "PaperRepository._retire_native_commit",
+      "PaperRepository._publish_native_decision",
+      "PaperRepository._reset",
+      "PaperRepository._consume",
+      "PaperRepository._financial_event"
+    ],
+    "new_functions": [
+      "PaperRepository._publish_native_system",
+      "PaperRepository._verify_native_system_return"
+    ],
+    "sha256": "a357eba46004822ea9667531812a75e50fe5e059034ce06a9c8e58f529fb71d8"
+  },
+  "src/trader/store/repos/paper_risk.py": {
+    "original_functions_including_async": 40,
+    "all_inverse_exact": true,
+    "declared_modified": [
+      "PaperRiskEvent.origin_bindings",
+      "_next_machine",
+      "PaperRiskRepository.verify",
+      "PaperRiskRepository.publish_pending"
+    ],
+    "new_functions": [
+      "PaperRiskRepository._check_setting_economic",
+      "_native_setting_h5",
+      "_native_setting_origin",
+      "_native_setting_outcome",
+      "_native_system_journal_value",
+      "_setting_dispatch_outcome"
+    ],
+    "sha256": "64be6bf543b6654ab25a7914f2d74fe7a7a18d110d5100feebb2361bceba0870",
+    "original18_fields_exact": true
+  }
+}

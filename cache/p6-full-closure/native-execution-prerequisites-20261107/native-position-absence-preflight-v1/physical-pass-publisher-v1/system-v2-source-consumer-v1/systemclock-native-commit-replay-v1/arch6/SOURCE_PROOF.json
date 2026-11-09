@@ -1,0 +1,93 @@
+{
+  "grade": "SOURCE_ONLY_CURRENT_SIX_NODE_COMPLIANCE_AND_PROFILE_NATIVE_UNRUN",
+  "old_head": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+  "whole_product_module_AST_and_byte_inverse_exact": true,
+  "six_methods": [
+    {
+      "node": "_prepare_native_recon_absence",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    },
+    {
+      "node": "_prepare_native_recon_algo",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    },
+    {
+      "node": "_prepare_native_recon_algo_group",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    },
+    {
+      "node": "_prepare_native_recon_algo_chain",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    },
+    {
+      "node": "_checkpoint",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    },
+    {
+      "node": "_checkpoint_adjustment",
+      "old_operations_ordered_exact": true,
+      "original_cleanup_exact_once_finally": true,
+      "success_after_last_original_operation": true,
+      "exception_implicitly_propagates": true
+    }
+  ],
+  "tests": {
+    "tests/unit/execution/test_protection.py": {
+      "whole_old_nodes_AST_exact": true,
+      "whole_old_module_byte_prefix_inverse_exact": true,
+      "all_old_assertions_preserved": true,
+      "sha256": "eed9bc25c25da19a364476406f30ddb3c064454d1b87412921db9fa3dcfc840f"
+    },
+    "tests/unit/service/test_native_recon_algo_receiver.py": {
+      "whole_old_nodes_AST_exact": true,
+      "whole_old_module_byte_prefix_inverse_exact": true,
+      "all_old_assertions_preserved": true,
+      "sha256": "f54aae4a30a9e3c01a4bef302f6d1a7f5d0ec2460c5bc773322378c711813db0"
+    }
+  },
+  "changed_product_sha256": "32c54a1e76a1c04bfa51b73b6bc5212cdd0174be5f5d8765aaa7247eacd1d4a9",
+  "held_bytes": {
+    "src/trader/risk/durable_repository.py": "a19294ab3fdd7b982963942ca75cf2eaee98f0dc54a4544a7c2856456b4c2406",
+    "src/trader/risk/replay_scope.py": "7cccd7e2c4eea9b593280b189686c88a2b46891770413edea7174a59b520c321",
+    "src/trader/sys/service/recon_runtime.py": "64a822e2eb3a9321af4dba1e39a55c878b5357056613bed9ea93c35714b43a09",
+    "src/trader/store/repos/recon_runtime.py": "3e8801427dcc690abbc43a6c7b07656c9feae98ad9723c6712aa26b59cbf4c03",
+    "tests/unit/risk/test_native_commit_replay_scope.py": "a91baaeb7c40f92d99269004b2c18fce03a7eea3a3107cd6360275a318c8be4f",
+    "tests/unit/risk/test_snapshot_replay_scope.py": "aecd63d451993c8e0e4e0d18aa013c845972cee7946f5f9e5b76aac9387caf12"
+  },
+  "new_controls": "8 MODEL constructor error/cancel+healthy retry/abort; 2 actual Task cancellation after real owner entry; neither grants native authority",
+  "old_152_arch_passes_retained": true,
+  "current_H1H5": "UNRUN after prior-x; current input qualification still required",
+  "native9": "actualCLEAN9PASS originalcca retained; no replay for profile metadata",
+  "profile": {
+    "whole_module_byte_inverse": true,
+    "all_asserts_ordered_exact": 170,
+    "test_body_ordered_AST_exact": true,
+    "test_body_asserts": 116,
+    "old_test_sha256": "e0644bc7fdbe520d930ededd3cf0942b94179f272afbb9ee7452a864af7d7c4d",
+    "new_test_sha256": "6f9ff3caae27d5da78356b85c5f2041c6e833522f7bedd0b6ae6bad3f4536be3",
+    "original_evaluate_call_once": true,
+    "only_profile_enable_explicit_flags": true,
+    "budgets_observations_product_unchanged": true,
+    "no_native": true
+  },
+  "source_scanner_grants_unchanged": true,
+  "TRY301_comments": "Only9 now-unused comments removed inside six owned nodes under complete Ruff config; no selective autofix",
+  "sync72217": "LOCK_HELD, nooverride",
+  "no_author_native": true,
+  "proof_preparation": "Earlier proof failed solely AST Store-vs-Load target comparison then extra trailing-newline reconstruction; source unchanged, both corrected by exact identifier and whole-old-prefix byte check"
+}

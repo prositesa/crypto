@@ -1,0 +1,32 @@
+{
+  "base": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "old_functions": 69,
+      "unchanged_functions": 64,
+      "declared_additive_modified_nodes": [
+        "PaperRepository.__init__",
+        "PaperRepository._verify_native_commit",
+        "PaperRepository._verify_native_return",
+        "PaperRepository._retire_native_commit",
+        "PaperRepository._publish_native_decision"
+      ],
+      "new_functions": [
+        "PaperRepository._publish_native_system",
+        "PaperRepository._verify_native_system_return"
+      ],
+      "sha256": "c4a59f13365cd2f1777508a3511ac3d50c7a207dbf99bb7d10e7a911500128a3"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "old_functions": 40,
+      "unchanged_functions": 40,
+      "declared_additive_modified_nodes": [],
+      "new_functions": [
+        "_native_system_journal_value"
+      ],
+      "sha256": "ae48f71889da5646d12d37751aec2ec6fb5fa718c1d02e6093ed45795d8163f7"
+    }
+  },
+  "status": "EXPLICIT WIP; Risk confirmed ABI types not yet delivered; OUTCOME grammar agreed not implemented; tests/currentPG/nativeUNRUN",
+  "ruff": "initial sort/C901 prepRED retained; import fix/new System-return helper then GREEN2; format pending final"
+}

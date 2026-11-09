@@ -1,0 +1,40 @@
+{
+ "label": "PRE-bybitdoc-4930-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-09T09:50:53.616839+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 439308,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.2,
+   "tail": "{\"files\": 2487, \"directories\": 203, \"skipped\": 0}",
+   "files": 2487,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2716.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3185
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+machine x86_64 kernel 6.6.87.2-microsoft-standard-WSL2
+ready line b'ready\n'
+0 ['State:\tS (sleeping)', 'SigBlk:\t0000000000000000']
+   syscall ['128']
+   wchan ['do_sigtimedwait']
+1 ['State:\tS (sleeping)', 'SigBlk:\t0000000000000000']
+   syscall ['128']
+   wchan ['do_sigtimedwait']
+2 ['State:\tS (sleeping)', 'SigBlk:\t0000000000000000']
+   syscall ['128']
+   wchan ['do_sigtimedwait']
+rc 0 out b'returned 0 mask [1, 2, 15]\n' err b''
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T08:23:30.623351+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55448, "steps": {"snapshot": {"exit": 0, "seconds": 28.6, "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}", "files": 2505, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 1.0, "tail": ""}}}

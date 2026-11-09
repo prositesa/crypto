@@ -1,0 +1,196 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+  --> src\trader\sys\service\paper_settings.py:9:1
+   |
+ 7 | from __future__ import annotations
+ 8 |
+ 9 | # ruff: noqa: SLF001 -- The existing closed native completions authenticate these owners.
+   | ^^^^^^^^^^^^^^^^^^^^
+10 | import asyncio
+11 | import weakref
+   |
+help: Remove unused `noqa` directive
+   |
+8  |
+   - # ruff: noqa: SLF001 -- The existing closed native completions authenticate these owners.
+9  +
+10 | import asyncio
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `5` with a constant variable
+  --> src\trader\sys\service\paper_settings.py:71:48
+   |
+70 | def _definition(name: str, operation: FunctionType, role: _DefinitionRole) -> object:
+71 |     if type(role) is not tuple or len(role) != 5:
+   |                                                ^
+72 |         raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_DEFINING_ORIGINAL_REQUIRED")
+73 |     original, code, namespace, closure, contents = role
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_settings.py:142:101
+    |
+140 |         raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_ACTOR_REQUIRED")
+141 |     _JOURNAL_ISSUER_CHECK(issuer)
+142 |     method = next(operation for name, operation, _code, _namespace in issuer.operations if name == "_owned")
+    |                                                                                                     ^^^^^^^^
+143 |     return cast("_ActorOwner", method(records))
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_settings.py:164:101
+    |
+162 |                 or function.__globals__ is not namespace
+163 |             ):
+164 |                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+    |                                                                                                     ^^
+165 |         _SETTINGS_SURFACE.check()
+166 |         _OWNERS_SURFACE.check()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_settings.py:172:101
+    |
+170 |             or self in _CONSTRUCTED
+171 |         ):
+172 |             raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_CONSTRUCTION_REQUIRED")
+    |                                                                                                     ^^
+173 |         _definitions()
+174 |         planning, actor = _planning_owner(plans), _actor_owner(records)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_settings.py:186:101
+    |
+184 |             or actor.state.engine() is None
+185 |         ):
+186 |             raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_SAME_ORIGINAL_OWNERS_REQUIRED")
+    |                                                                                                     ^
+187 |         owners = _Owners(runtime, records, plans, actor, planning, loop)
+188 |         self._owners: _Owners | None = owners
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_settings.py:200:101
+    |
+198 |                 or function.__globals__ is not namespace
+199 |             ):
+200 |                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+    |                                                                                                     ^^
+201 |         _owned(self)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_settings.py:211:101
+    |
+209 |                 or function.__globals__ is not namespace
+210 |             ):
+211 |                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+    |                                                                                                     ^^
+212 |         _SETTINGS_SURFACE.check()
+213 |         _OWNERS_SURFACE.check()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_settings.py:259:101
+    |
+257 | _COORDINATOR_FUNCTIONS = tuple(
+258 |     (name, operation, operation.__code__, operation.__globals__)
+259 |     for name in ("_definition", "_definitions", "_planning_owner", "_actor_owner", "_require", "_owned")
+    |                                                                                                     ^^^^
+260 |     for operation in (globals()[name],)
+261 | )
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader_domain\exec_plan.py:861:101
+    |
+860 | # Defining completion precedes every native settings consumer import.
+861 | def _complete_native_paper_setting_envelope() -> _SettingCallable[[], _SettingCallable[[ApprovedOrderIntent], GateEnvelope]]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+862 |     namespace = globals()
+863 |     original = _envelope
+    |
+
+line-too-long: Line too long (112 > 100)
+    --> src\trader_domain\risk_evaluate.py:4175:101
+     |
+4174 | # Original H5 DATA check, captured before a service can replace its public name.
+4175 | def _complete_native_paper_setting_check() -> _SettingCallable[[], _SettingCallable[..., tuple[RiskCode, ...]]]:
+     |                                                                                                     ^^^^^^^^^^^^
+4176 |     namespace = globals()
+4177 |     original = check_setting_change
+     |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> tests\unit\service\test_native_paper_system_settings.py:17:21
+   |
+15 |   from tests.unit.scaffold.test_hypothesis import run_bounded
+16 |
+17 |   _DEFINING_CONTROL = r'''
+   |  _____________________^
+18 | | import importlib
+19 | | import sys
+20 | | from pathlib import Path
+21 | |
+22 | | root = Path(sys.argv[1])
+23 | | sys.path.insert(0, str(root / "src"))
+24 | | producer, mutation = sys.argv[2:]
+25 | | module_name, public_name = {
+26 | |     "envelope": ("trader_domain.exec_plan", "_envelope"),
+27 | |     "h5": ("trader_domain.risk_evaluate", "check_setting_change"),
+28 | |     "writer": ("trader.execution.settings_writes", "SettingsWriter"),
+29 | | }[producer]
+30 | | module = importlib.import_module(module_name)
+31 | | original = vars(module)[public_name]
+32 | | calls = 0
+33 | | def donor(*args, **kwargs):
+34 | |     global calls
+35 | |     calls += 1
+36 | |     raise AssertionError("donated operation executed")
+37 | |
+38 | | if mutation == "before-import":
+39 | |     setattr(module, public_name, donor)
+40 | | settings = importlib.import_module("trader.sys.service.paper_settings")
+41 | | if mutation == "after-import":
+42 | |     setattr(module, public_name, donor)
+43 | | try:
+44 | |     try:
+45 | |         settings._definitions()
+46 | |     except ValueError as error:
+47 | |         assert str(error).startswith("PAPER_SETTINGS_ORIGINAL_"), str(error)
+48 | |     else:
+49 | |         raise AssertionError("replaced defining operation was accepted")
+50 | |     assert calls == 0
+51 | | finally:
+52 | |     setattr(module, public_name, original)
+53 | | settings._definitions()
+54 | | assert calls == 0
+55 | | print("PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK")
+56 | | '''
+   | |___^
+help: Replace single multiline quotes with double quotes
+   |
+16 |
+   - _DEFINING_CONTROL = r'''
+17 + _DEFINING_CONTROL = r"""
+18 | import importlib
+--------------------------------------------------------------------------------
+55 | print("PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK")
+   - '''
+56 + """
+57 |
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\service\test_native_paper_system_settings.py:66:101
+   |
+64 |     root = Path(__file__).resolve().parents[3]
+65 |     result = run_bounded(
+66 |         [sys.executable, "-I", "-W", "error", "-c", _DEFINING_CONTROL, str(root), producer, mutation],
+   |                                                                                                     ^^
+67 |         cwd=root,
+68 |         env=dict(os.environ),
+   |
+
+Found 13 errors.
+[*] 2 fixable with the `--fix` option.

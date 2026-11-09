@@ -1,0 +1,73 @@
+{
+  "status": "CONCRETE_RISK_SYSTEM_ABI_SOURCE_WIP_NOT_READY",
+  "base": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
+  "source_sha256": "ffcacb641a96e934c03fed3018ae1fb55448edb83715c45334f9f1d6ae43e365",
+  "declared_changed_old": [
+    "NativePaperBackend.verify_physical",
+    "NativePaperWork.__init__",
+    "NativePaperWork._issued",
+    "NativePaperWork.check",
+    "NativePaperRiskRepository._account_journal_physical",
+    "NativePaperRiskRepository._retire_journal_physical",
+    "NativePaperRiskRepository._retire_accounted_work"
+  ],
+  "unchanged_old_functions": 104,
+  "new_functions": [
+    "NativePaperSystemCommitReceipt.__init__",
+    "NativePaperSystemCommitReceipt.check",
+    "_account_native_paper_system",
+    "_check_native_paper_system",
+    "_finish_native_paper_system",
+    "_issue_native_paper_system_commit",
+    "_retire_native_paper_system",
+    "_system_actor_operation",
+    "_system_data_originals",
+    "_system_receipt_originals",
+    "native_paper_system_calculation_type",
+    "native_paper_system_commit_type",
+    "native_paper_system_input_type",
+    "prepare_native_paper_system"
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/risk/native_paper.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RISK_ABI_ruff_check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/native_paper.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RISK_ABI_ruff_format.log",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/risk/native_paper.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RISK_ABI_mypy.log",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "open": [
+    "H5/rawrole counterfeit HOST donor1 remedy",
+    "Actualactor capture/current/finish callbacks",
+    "coordinator.prepare/settings READ +Source operation",
+    "actualSystem observer/commit integration",
+    "genuineSystem FULL/OUTCOME/positive/focusednative/currentPG/review/finaltrain"
+  ],
+  "native": 0,
+  "head": "1b70234504d6b14fceb596e5c99e52f68400d5ee"
+}

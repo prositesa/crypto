@@ -1,0 +1,59 @@
+{
+  "status": "SOURCE_PREPARATION_ONLY_GREEN8",
+  "runs": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_entry.py",
+        "src/trader/execution/dispatch.py",
+        "tests/unit/service/test_native_paper_economic_operation.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\primary-handover-v1\\ruff_check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_entry.py",
+        "src/trader/execution/dispatch.py",
+        "tests/unit/service/test_native_paper_economic_operation.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\primary-handover-v1\\ruff_format_--check.log",
+      "sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_entry.py",
+        "src/trader/execution/dispatch.py",
+        "tests/unit/service/test_native_paper_economic_operation.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\primary-handover-v1\\mypy_types.log",
+      "sha256": "157a09cfcdfdfb5977479c5a1c08345149263a3e990a2ec976ef28aaeec9cae6"
+    }
+  ],
+  "native": "UNRUN",
+  "currentPG": "UNRUN"
+}

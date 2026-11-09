@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-N1-FIRST3C7-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-N1-FIRST3C7-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T08:01:05Z",
+  "head": "3c7f0da32bbfd37042ec0fda1209e19087cf4c50",
+  "tree": "6fdad3bfbe68e94b6e983226289a56787f70ebf0",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "a9a90765a2026ab20f1c61f9f7a92a133fb03a924371818b76edec48be0f5db6"
+ },
+ "after": {
+  "utc": "2026-11-09T08:01:55Z",
+  "head": "3c7f0da32bbfd37042ec0fda1209e19087cf4c50",
+  "tree": "6fdad3bfbe68e94b6e983226289a56787f70ebf0",
+  "status_porcelain": [],
+  "tracked_files": 2517,
+  "tracked_index_sha256": "a9a90765a2026ab20f1c61f9f7a92a133fb03a924371818b76edec48be0f5db6"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once",
+  "RED ROOT-N1-FIRST3C7-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-N1-FIRST3C7-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

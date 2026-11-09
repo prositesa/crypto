@@ -1,0 +1,95 @@
+{
+  "summary": "Independent read-only review of the SI9 x86 RED test-oracle fixes (3ace40125)",
+  "agentCount": 1,
+  "logs": [],
+  "result": {
+    "verdict": "PASS",
+    "findings": [
+      {
+        "test": "tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child (kernel and syscall facts)",
+        "severity": "note",
+        "claim": "The measured cause holds up, and the syscall numbers and the libc path are right.",
+        "evidence": "In kernel/signal.c, do_sigtimedwait with no signal ready runs `tsk->real_blocked = tsk->blocked; sigandsets(&tsk->blocked, &tsk->blocked, &mask)` where mask = ~which. It sleeps, then restores blocked from real_blocked. /proc/<pid>/status SigBlk shows p->blocked, so the awaited signals drop out of SigBlk for the whole wait. The old poll could only catch them in the gap of a few microseconds between pthread_sigmask and sigwait, which a 10 ms poll practically never hits. The syscall numbers check out: x86_64 syscall_64.tbl lists 128 rt_sigtimedwait, and asm-generic unistd.h (arm64) lists __NR_rt_sigtimedwait 137, between 136 rt_sigpending and 138 rt_sigqueueinfo. CPython signal_sigwait_impl calls sigwait(3) with the GIL released. glibc __sigwait loops __sigtimedwait(set,&si,NULL) on EINTR, which issues rt_sigtimedwait (on 64-bit, __NR_rt_sigtimedwait_time64 is mapped to __NR_rt_sigtimedwait). /proc/<pid>/syscall prints the number with %d only when task_current_syscall finds the task inactive, otherwise it prints \"running\". Seeing 128 or 137 therefore means the child is asleep inside the wait. _workshop_idle is unchanged: the commit stat lists only the 4 test and MANIFEST files."
+      },
+      {
+        "test": "tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child (oracle strength)",
+        "severity": "note",
+        "claim": "The new oracle proves at least what the old one intended, and no simple product break slips through.",
+        "evidence": "WAITED: the old test never observed the wait. The new one sees the rt_sigtimedwait number before sending TERM. BLOCKED: the child reads its mask after return and must report exactly [1, 2, 15], and rc must be 0 after TERM. In complete_signal, a default-action fatal signal not in t->real_blocked kills the whole group. rc 0 therefore proves TERM was blocked before the wait. Mutations: (a) remove pthread_sigmask: TERM kills the child (rc -15) and the mask would read [], so RED. (b) replace sigwait with pause(): the syscall is 34 on x86_64 (ppoll 73 on aarch64), so the poll fails; TERM stays blocked and pending, so communicate times out. RED. (c) unblock after the wait: the mask check fails, RED. (d) block only TERM: the mask is [15], RED. NO CHILD: the same os.waitpid(-1, WNOHANG) ChildProcessError check as before, and the exact out bytes also fix the order. err == b\"\" is kept. An unknown machine gives pytest.fail, not a skip, so it fails closed. Possible strengthening (not required, the old test lacked it too): the test does not prove that INT and HUP are in the AWAITED set. While at syscall 128, asserting SigBlk & wanted == 0 would prove they are, because during the wait SigBlk is real_blocked & ~which. A HUP-delivery parametrization would also do it: HUP's default action is fatal, so rc 0 would prove it was blocked and awaited."
+      },
+      {
+        "test": "tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child (/proc/<pid>/syscall access)",
+        "severity": "note",
+        "claim": "Reading /proc/<pid>/syscall needs ptrace ATTACH_FSCREDS access. That holds for a same-uid child under Yama scope 0 or 1. If access is denied the read raises PermissionError, so the test goes RED rather than falsely GREEN. The arm64 RouterOS leg has not run this test yet.",
+        "evidence": "proc_pid_syscall calls lock_trace, which calls ptrace_may_access(task, PTRACE_MODE_ATTACH_FSCREDS). The checks are: same fsuid/fsgid as the target's uid/gid; the child is dumpable (after execve with euid==uid, begin_new_exec sets SUID_DUMP_USER); and cap_ptrace_access_check, where the child's permitted caps are a subset of the parent's. Yama applies because the mode includes PTRACE_MODE_ATTACH. At scope 1, task_is_descendant(pytest, child) is true, since the test Popen'd the child. Docker's default AppArmor profile allows `ptrace (trace,read,...) peer=docker-default`. The diagnostic in the gate image read syscall 128. On trader-test, Yama scope 2 or 3 or another LSM would raise PermissionError (RED). The exact-equality mask check also assumes the runner's spawning thread blocks no signals, since _posixsubprocess passes the parent's mask to the child. A runner that blocks signals would also make this RED, never a false pass."
+      },
+      {
+        "test": "tests/unit/deploy/test_image_supervisor.py finally block",
+        "severity": "note",
+        "claim": "The finally block closes both pipes on every path and cannot hide the original failure.",
+        "evidence": "On success, communicate() has already closed stdout and stderr (_communicate closes each fileobj at EOF), so the later close() is a no-op. On the readline-assert, pytest.fail or TimeoutExpired paths, poll() is None, so the child is killed and waited for, then both BufferedReaders are closed. Closing a pipe's read end does not realistically raise, so the original exception propagates. The asserts after the finally run only on success. wait() does not read the pipes, so a grandchild holding them could not hang the test. stdin is not piped. This removes the unclosed-fd ResourceWarning measured in test_brain_image attestd (leg A) and source_reap[drain] (leg B)."
+      },
+      {
+        "test": "tests/unit/deploy/test_adv12_keyowner.py::test_a_leftover_staging_directory_holds_and_is_preserved",
+        "severity": "note",
+        "claim": "Replacing `spawned == []` with `forks == []` plus exactly the two declarations is a faithful oracle. The old assertion stood for 'no probe ran', and Kernel.spawned records ServiceSpec construction, not processes.",
+        "evidence": "Every probe goes through _probe(declared, ...) and k._fork_exec. _Declared.__getattr__ forwards to the test Kernel._fork_exec, which appends to forks. _generate also receives `declared`, so forks == [] directly proves no process ran. Before c483559d9, _probe was the only ServiceSpec caller, so the old spawned == [] meant the same thing indirectly. The new check also pins the declarations to exactly [(sbgk,keygen),(sbgk,derive)] from declared.declare(), called in _child_dir (adv12_keyowner.py:376) before _publish_dir of the absent trust directory (line 819). It keeps the HELD_LEFTOVER word check (held()) and the preserved staging key bytes."
+      },
+      {
+        "test": "deploy/router/adv12_keyowner.py order: trust is published before the staging-leftover HOLD (sbgk only)",
+        "severity": "non-blocking",
+        "claim": "Publishing the absent trust directory before the staging HOLD does not break the module's docstrings as written. It predates both c483559d9 and this commit. It does differ from the 'nothing made' pattern of the sibling leftover tests, and the test does not assert it. This is for the owner to decide, not a defect of this test-only commit.",
+        "evidence": "Code order: _ensure calls _directories (line 808 onward), whose `parent = _child_dir(state, base, \"trust\", root, 0o700, create=create, declared=declared)` (line 819) runs declare() and then _publish_dir. Only afterwards does _ensure reach `entries = set(_entries(keys))` and `if row.staging in entries: raise KeyOwnerHold(HELD_LEFTOVER)` (line 846). Docstrings: _directories says \"Leftover directory temporaries HOLD before any directory is published ... (exact lstats, nothing listed)\". That covers the _publish_dir temporaries .keys.new and .trust.new that _publish_leftovers lstats; its own docstring reads \"A leftover ``_publish_dir`` temporary of this owner's directories HOLDs (Q5), kept\". The staging directory is found by LISTING keys. \"HOLDs with nothing created\" (module docstring and _Declared) is scoped to \"a service the kernel refuses\". The module docstring only says a crash-time leftover \"HOLDs and is kept: never ignored, reused or deleted\". The c483559d9 diff shows the same _directories-before-staging order existed before it. The layout here (keys plus staging, no trust) cannot come from this owner's own crash, because a creating start publishes keys, then trust, then the staging directory, so it needs an external removal of trust. However, the sibling tests (lines 1352-1400) assert \"nothing made\" through tree listings, and this test leaves the trust creation unasserted. Suggestion: either assert sorted(world.sb.iterdir()) == ['keys','trust'] and keys == ['.sbgk.new'] so the effect is explicit, or have the owner decide whether to lstat keys/.sbgk.new before publishing trust."
+      },
+      {
+        "test": "tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused",
+        "severity": "note",
+        "claim": "Creating other/ with mode 0700 removes a setup FileNotFoundError, and the test then reaches the intended guard and no earlier refusal.",
+        "evidence": "record() calls path.parent.mkdir(mode=0o700, exist_ok=True) without parents=True, so other/releases needed other/ to exist first. OTHER differs from INTENT only in state_id; the basis and pins bytes and hashes are the same. held_metadata therefore passes: owner OWNER, mode 0400, nlink 1, and /proc/self/fd readlink equals the resolved path record() returns. FileVault.open/check and the sbox.db lstat/_same_ledger pass as in the positive test. bound_state reads the existing binding (not None) and then calls verified_genesis. The first row is SBOX_INIT with INTENT fields, so decode_genesis_fields(row.fields) != OTHER raises StateBindingError(\"state binding genesis refused\") at state_binding.py:419. This happens before binding_matches can raise 'differs'."
+      },
+      {
+        "test": "src/trader_safebox/data/MANIFEST.toml row for tests/safebox/test_bound_start.py",
+        "severity": "note",
+        "claim": "The MANIFEST row equals the sha256 of the committed bytes, and no stale pins remain.",
+        "evidence": "`git show 3ace40125:tests/safebox/test_bound_start.py | sha256sum` gives 941d5d5a2f99674814adf84e815ff0539f0b07e2d8d00d8e5a5a7093eabf12ae (24434 bytes, 0 CR bytes). MANIFEST.toml line 2004 has the same value. The old hash 2becc53b... equals the parent's file. git grep finds no remaining references to the old hashes of the three changed test files, and no pin of MANIFEST.toml's own sha256."
+      },
+      {
+        "test": "tests/architecture/rules/encoding.py ENC-3",
+        "severity": "note",
+        "claim": "The ENC-3 rule accepts the new read_text(encoding=\"utf-8\").",
+        "evidence": "METHOD_APIS['read_text'] has encoding_position=0. _check_open sees the literal 'utf-8', which is in ALLOWED_ENCODINGS {'utf-8','utf8','utf-8-sig'}, so it reports no violation. The previous read_text(\"ascii\") was the ENC-3 hit, and it is gone. The Popen call has no text=True, so ENC-4 does not apply. No architecture or hardening rule mentions the platform module or /proc/<pid>/syscall."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:si9-3ace",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ad5065bac8e0f92c0",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794213095324,
+      "queuedAt": 1794213095287,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PASS",
+      "promptPreview": "You are an independent skeptical reviewer. READ ONLY: do not edit, commit, checkout, or write any file in the worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f (a receipt run is active there and the tree must stay frozen; read with git show / git diff / cat only, and use GIT_OPTIONAL_LOCKS=0 for every git command). Do not run Docker, pytest or the router.\n\nReview com…",
+      "promptFramed": true,
+      "lastProgressAt": 1794213673952,
+      "tokens": 168661,
+      "toolCalls": 33,
+      "durationMs": 578601,
+      "resultPreview": "{\"verdict\":\"PASS\",\"findings\":[{\"test\":\"tests/unit/deploy/test_image_supervisor.py::test_workshop_idle_returns_0_on_term_without_any_child (kernel and syscall facts)\",\"severity\":\"note\",\"claim\":\"The measured cause holds up, and the syscall numbers and the libc path are right.\",\"evidence\":\"In kernel/signal.c, do_sigtimedwait with no signal ready runs `tsk->real_blocked = tsk->blocked; sigandsets(&tsk…"
+    }
+  ],
+  "totalTokens": 168661,
+  "totalToolCalls": 33
+}

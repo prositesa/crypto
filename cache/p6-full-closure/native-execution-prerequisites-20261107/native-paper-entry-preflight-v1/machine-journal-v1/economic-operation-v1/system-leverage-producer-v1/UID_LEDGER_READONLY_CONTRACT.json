@@ -1,0 +1,42 @@
+{
+  "scope": "READONLY_MINIMAL_CONTRACT_NO_SOURCE_RELEASE_YET",
+  "read_head": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
+  "working_tree": "other E11 engine/plans/newSYS test WIP; read only committed HEAD",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "blob_sha256": "264a1f160f8d94d3c36bfc23eb9165ac4bab086da9217f4fd7954b62f5fa17f4",
+      "nodes": {
+        "_publish_native_journal": 1073,
+        "_publish_native_decision": 1204
+      }
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "blob_sha256": "6878f1e95f0df2b490b3599bdb84bd5cb96225bd91b88df2f841eeb5322b256b",
+      "nodes": {
+        "_next_machine": 353,
+        "_next_dispatch_state": 423,
+        "publish_pending": 729,
+        "publish_economic_pending": 883
+      }
+    }
+  },
+  "owned_candidate": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "NEW whole ledger test pending exact lease"
+  ],
+  "contract": [
+    "Distinct actually issued SYSTEM input/calculation; no PRIMARY alias/OrderRecord/H1 STEP",
+    "TX1 exact DispatchRecord SYSTEM SETTING/noOrder, original _next_machine CREATED; TX2/O2 original LocalEvidence/_next_dispatch_state",
+    "Retain exact original18-field v2 schema, original full transaction/publish_pending/replay",
+    "Store authenticates actual work/backend/owner/Task/root/config/horizon/current machine, financial predecessor; no callback or DTO grants",
+    "Register actual FULL receipt/machine+physical account before replay/currentness; observer cancellation cannot erase physical truth",
+    "SETTING_OUTCOME references actual setting economic FULL/result plus original readback/audit; no invented LocalAction/ACK or fake order"
+  ],
+  "blocked_until": [
+    "E11 clean explicit two-file release",
+    "Exact frozen system capture/calculation/check/receipt ABI",
+    "Exact original setting outcome DATA and audit references"
+  ],
+  "native": "NONE"
+}

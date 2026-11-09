@@ -1,0 +1,28 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\execution\settings_writes.py:309:1
+    |
+309 | / from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+310 | | import copyreg as _setting_copyreg  # noqa: E402 - stdlib cache before census
+311 | | from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+    | |______________________________________________________^
+help: Organize imports
+    |
+308 |
+309 + import copyreg as _setting_copyreg  # noqa: E402 - stdlib cache before census
+310 | from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+    - import copyreg as _setting_copyreg  # noqa: E402 - stdlib cache before census
+311 | from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+    |
+
+typing-only-standard-library-import: Move standard library import `types.FunctionType` into a type-checking block
+   --> src\trader_domain\exec_plan.py:858:35
+    |
+857 | from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+858 | from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+    |                                   ^^^^^^^^^^^^^^^^^^^^
+859 | from typing import cast as _setting_cast  # noqa: E402 - defining EOF only
+    |
+help: Move into type-checking block
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,40 @@
+{
+ "label": "PRE-si9-3ace-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-09T08:36:33.261953+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 344320,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 100.8,
+   "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}",
+   "files": 2505,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 506.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2281
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

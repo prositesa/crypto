@@ -1,0 +1,75 @@
+{
+  "grade": "READONLY_ACTUAL_ARCHITECTURE_INPUT_QUALIFICATION_NO_FIX_YET",
+  "head": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+  "accepted_train7": "2c463a9767ef97a152718a60f6014241ea954bc1",
+  "observed_main": "83d2f8484050d3c1853f6a12f52375bbc2851ff3",
+  "actual": "ROOT-REPLAY-H1H5-CCA-ARM RED1+152PASS/CLEAN; H1H5 unrun due-x",
+  "EXC1_implementation_same_AST_cca_train7_currentmain": true,
+  "rule_behavior": "Any BaseException handler isunconditionallyreported, regardless cleanup+bareRaise. Not a missingacceptedgrant orfixedsupplier. Currentmain rulediff onlysigningASTpin unrelated.",
+  "source_handlers": [
+    {
+      "node": "ProtectionDesk._prepare_native_recon_absence",
+      "line": 1102,
+      "body": [
+        "lock.release()",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    },
+    {
+      "node": "ProtectionDesk._prepare_native_recon_algo",
+      "line": 1253,
+      "body": [
+        "lock.release()",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    },
+    {
+      "node": "ProtectionDesk._prepare_native_recon_algo_group",
+      "line": 1352,
+      "body": [
+        "lock.release()",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    },
+    {
+      "node": "ProtectionDesk._prepare_native_recon_algo_chain",
+      "line": 1505,
+      "body": [
+        "lock.release()",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    },
+    {
+      "node": "ProtectionDesk._checkpoint",
+      "line": 1672,
+      "body": [
+        "self._checkpoint_failed = True",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    },
+    {
+      "node": "ProtectionDesk._checkpoint_adjustment",
+      "line": 1697,
+      "body": [
+        "self._checkpoint_failed = True",
+        "raise"
+      ],
+      "has_terminal_bare_reraise": true,
+      "present_in_accepted_train7": false
+    }
+  ],
+  "source_disposition": "Allsix arecleanup/debt-mark +mandatorybareRaise, not suppressing exceptions; nevertheless currentenforcedEXC1 blanketpolicy rejects them. MainTRAIN7 doesnotcarrythisnativeprepared/checkpointaddition; ordinarymainmerge willnotfixthese6.",
+  "minimal_product_compliance_proposal": "Preservealloriginaloperations/debt/lock/reducer/ownership; expresscleanup withtry/finally andlocal successful-completion bookkeeping instead ofbroadcatch. Neverrelaxscanner/grants ordropcleanup/cancellationdebt. Need exactProtection nodelease/owner release before edit.",
+  "remaining": "Root decidesprecisecompliancelease; currentcca frozen, all9passedretained. Newprofile enabledsubcalls=False,builtins=False explicitly onlyafterarchitecturequalification/Rootrelease.",
+  "no_author_native": true
+}

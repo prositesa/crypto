@@ -1,0 +1,34 @@
+{
+  "scope": "AST source anchors only no import/native/cause claim",
+  "coarse_label_correction": "COST_RISK_PUBLISH is OwnedMarketController._publish, not NativePaperBackend.publish",
+  "anchors": [
+    {
+      "file": "src/trader/risk/market_source.py",
+      "class": "OwnedMarketController",
+      "function": "_publish",
+      "line": 456,
+      "end_line": 533,
+      "file_sha256": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+      "function_ast_sha256": "7d7585e05865fe72e9f76e8007eb61145ff969ae4c033fa2f98a09cca9a04277"
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "class": null,
+      "function": "_copy_market_value",
+      "line": 260,
+      "end_line": 263,
+      "file_sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "function_ast_sha256": "5d52e415b254790b107ccfefb4a5852db720ed7551372358305494a0f5115940"
+    },
+    {
+      "file": "src/trader_domain/market_source.py",
+      "class": null,
+      "function": "_clone",
+      "line": 178,
+      "end_line": 257,
+      "file_sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "function_ast_sha256": "af591ad74de58457d02c6c674d4a02c0f39f1f8c8410fb4e9e336e40fb469300"
+    }
+  ],
+  "product_change": "NONE; wait actual bounded profile"
+}

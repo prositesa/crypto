@@ -1,0 +1,95 @@
+{
+  "summary": "Independent read-only review of the SI8 production composition commit 43b176d13",
+  "agentCount": 1,
+  "logs": [],
+  "result": {
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/data/MANIFEST.toml",
+        "claim": "Both MANIFEST rows match the committed bytes.",
+        "evidence": "`git show 43b176d13:src/trader_safebox/sbx.py | sha256sum` gives 9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b, which equals MANIFEST line 1099. `git show 43b176d13:tests/safebox/approve/test_sbx_si8.py | sha256sum` gives aefcedc591f35b847eb97592d047dcabf1b91ff82ff51dcf157ce074f4821986, which equals the new row. The old sbx.py sha (00d0f1fc...) is pinned nowhere else in the tree. build_sbox_bootstrap.py and linux_si9_root_control.py name sbx.py only as a file they require, not by digest."
+      },
+      {
+        "severity": "non-blocking",
+        "file": "tests/safebox/approve/test_sbx_si8.py",
+        "claim": "The check of the 'approval' section passes even when the section is missing. If 'approval' were left out of the WebActs sections, the test would still pass.",
+        "evidence": "test_sbx_si8.py:116 expects view(section=\"approval\", approval_id=\"none\") == {\"available\": False, \"section\": \"approval\"}. That is exactly what WebActs.view returns for a section with no data (gate/web.py:277-278 `return {\"available\": False, \"section\": section}`), and also what ApprovalViews.item returns for an unknown id (approve/views.py:93). To make it a real check, test an approval that exists (opened through consent/Approvals) and expect available True with its fingerprint."
+      },
+      {
+        "severity": "non-blocking",
+        "file": "tests/safebox/approve/test_sbx_si8.py",
+        "claim": "No test covers how _run, _listeners and _stop_run connect the stores. Deleting web.close() from _stop_run, passing web=None to _root_table inside _listeners, or never calling _served_web_stores in _run would not fail any test. Dropping his.handlers() from _web_handler would not fail any test either.",
+        "evidence": "test_closing_the_stores_closes_both_connections (line 204) calls _WebStores.close() directly, not _stop_run (sbx.py:670-678). The test reaches _root_table directly, but not through _listeners (sbx.py:718 serve_root(_root_table(seams, consent, web), clock)). No test calls sbx.serve/_run with a Layout whose web_address is set: `git grep web_address` in tests finds only the SimpleNamespace layouts in this file. production_layout() always sets web_address, so a regression at sbx.py:805 would only show up when production starts and raises ValueError('web.sock without its stores'). No ConsentActs verb (ceilings.save, golive, ...) is sent through the composed handler. Before this commit the web branch of _run was not covered either, so this gap is not new."
+      },
+      {
+        "severity": "non-blocking",
+        "file": "src/trader_safebox/sbx.py",
+        "claim": "At shutdown, a web.sock handler thread that survives Listener.stop's 5 s join can still use the stores after web.close(). The locks prevent a close in the middle of a statement, so this is narrow. The thread's next store call then fails: Pairing's call reports HANDLER_FAILED, and Devices.known records a false DEVICE_MISMATCH SECURITY_EVENT.",
+        "evidence": "Listener.stop joins each connection thread with THREAD_JOIN_S=5.0 (gate/server.py:1400), and the threads are daemon threads. Then _stop_run calls web.close() at sbx.py:678. Pairing.close and Devices.close take their own locks, so an operation already running finishes first. A later call raises sqlite3.ProgrammingError: Pairing turns it into PairingError, and Listener._run records HANDLER_FAILED. Devices.known catches sqlite3.Error and returns False, so serve_web records DEVICE_MISMATCH. To happen, a handler must stall for more than 5 s between read_request and the device check. Straggling threads already have the same exposure to the ledger closing in serve()."
+      },
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/approve/pairing.py",
+        "claim": "Composing pairing now makes two read verbs write to sbox.db: root pair.list and the web view {section: devices}. Under write contention they can wait up to 5 s for the lock and end in PairingError (HANDLER_FAILED).",
+        "evidence": "pairing.py:324-327: pending() runs self._expire(now_ns), an autocommit UPDATE, and both list_root and view_devices call it. pair.status itself stays read-only. The expiry update is idempotent derived state, and this code was there before the commit; the commit only makes it reachable in production."
+      },
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/sbx.py",
+        "claim": "The ARGS adapter is correct. Pairing's root handlers return None only for malformed arguments, and a store failure closes only that one root connection.",
+        "evidence": "list_root returns None only when args is non-empty. approve_root and reject_root return None only when the key set or code is malformed. _decide always returns a mapping, refused UNKNOWN included. sbx.py:560 maps None to {\"refused\": \"ARGS\"}, which matches RootActs.mail_set and phrase_set (consent/acts.py:223, 225, 240). serve_root sends whatever the handler returns, so a None from a handler is never sent as an answer. PairingError (sqlite) propagates to Listener._run's `except Exception`, which records HANDLER_FAILED and closes the lease; sbox keeps running and the single root.sock slot is freed. pair.list, pair.approve and pair.reject are in root's peers.toml row (line 162), so root_handlers accepts them at composition."
+      },
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/sbx.py",
+        "claim": "The start and stop order and the error paths are unchanged, except that the stores are now closed.",
+        "evidence": "The stores open after protect and shell.start (sbx.py:805), and the listeners still start in the order gate, root, web, attest, each through listener.start(protected). If Devices fails to open, DeviceError propagates as it did before. If Pairing fails, _web_stores closes Devices first (sbx.py:538-544). Any exception after the open is covered by the outer finally, which runs _stop_run. If shell.stop raises, io.stop is skipped exactly as in the old code, and web.close still runs in the finally. serve_sbox now runs before load_pins, but it only builds a closure (gate/relay.py:262). Production seams have root_handlers={}, so _unique adds no startup refusal."
+      },
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/sbx.py",
+        "claim": "The composition exposes nothing the design forbids, and adds no new SQLite lock risk.",
+        "evidence": "Only pair.start, pair.status and pair.finish run without a device; serve_web enforces this with NO_DEVICE_VERBS and disjoint tables. view, with header and the other sections, device.add and device.remove are all behind devices.known, which matches PLAN 4.4 'never returns header without a valid device'. Every verb is in the web.sock and root.sock rows of peers.toml. Ledger, Devices and Pairing each use their own WAL connection with synchronous=FULL and the default 5 s busy timeout. Ledger is opened with create=True in serve(). Locks are never nested: Pairing calls ledger.record and devices.add outside Pairing._lock, and Devices.require_in uses the ledger's own connection. Nothing in sbox.db's schema checks rejects the new pair_request table."
+      },
+      {
+        "severity": "note",
+        "file": "src/trader_safebox/approve/pairing.py",
+        "claim": "Pairing is now reachable in production without the pairing receipt mail or the expiry reminders. PLAN 4.8 relies on that receipt for detection: 'if this was not you, press STOP and remove the device'. The commit lists receipts as later work, so this is open SI8 scope, not a defect of this commit.",
+        "evidence": "PLAN.md 4.8: 'sbox e-mails a receipt with no code: source, device, time ...' and 'Reminder e-mails ... 14, 3 and 1 days before the last device expires'. Pairing.finish and device_add send no mail."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:si8-43b1",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a2bf84527ab0346ba",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794216259004,
+      "queuedAt": 1794216258981,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PASS",
+      "promptPreview": "You are an independent skeptical code reviewer. READ ONLY: never edit, commit, checkout, stash or write in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f (a receipt run is active and the tree must stay frozen). Use only \"GIT_OPTIONAL_LOCKS=0 git -C <worktree> show/diff/grep\" and cat. Do not run Docker, pytest or the router.\n\nReview commit 43b176d13 (branch claude/p5-si8-co…",
+      "promptFramed": true,
+      "lastProgressAt": 1794216736591,
+      "tokens": 183343,
+      "toolCalls": 43,
+      "durationMs": 477586,
+      "resultPreview": "{\"verdict\":\"PASS\",\"findings\":[{\"severity\":\"note\",\"file\":\"src/trader_safebox/data/MANIFEST.toml\",\"claim\":\"Both MANIFEST rows match the committed bytes.\",\"evidence\":\"`git show 43b176d13:src/trader_safebox/sbx.py | sha256sum` gives 9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b, which equals MANIFEST line 1099. `git show 43b176d13:tests/safebox/approve/test_sbx_si8.py | sha256sum` g…"
+    }
+  ],
+  "totalTokens": 183343,
+  "totalToolCalls": 43
+}

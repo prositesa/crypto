@@ -1,0 +1,78 @@
+{
+  "status": "CONFIRMED_PARALLEL_ABI_IMPLEMENTATION_PENDING_NO_NATIVE",
+  "base": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
+  "uid_owned": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "NEW tests/unit/service/test_native_paper_system_journal.py"
+  ],
+  "e11_owned": "Risk/coordinator/actor/Source/Runtime/Plans +system_settings tests; no concurrentStoreedits",
+  "kind": "NativePaperWorkKind.SYSTEM",
+  "capture": "work._capture.system: _NativePaperSystemInput",
+  "input_fields": {
+    "repository": "NativePaperRiskRepository",
+    "actor": "ReferenceType[object]",
+    "engine": "ReferenceType[object]",
+    "task": "ReferenceType[Task[object]]",
+    "lease": "actual original actorTask lease",
+    "root": "original _Root",
+    "machine": "NativePaperMachineSnapshot",
+    "record": "DispatchRecord",
+    "phase": "NativePaperSystemPhase(TX1,TX2,O2,SETTING_OUTCOME)",
+    "evidence": "LocalEvidence|None (TX1 None; originalTX2/NOT_SENT/RESTART_NO_TX2)",
+    "origin_json": "canonical str actual original parentP4/H5/SettingRequest",
+    "outcome": "opaque originalSource-issued outcome orNone, neverDTOgrant",
+    "deadline_ns": "captured original min horizon"
+  },
+  "calculation": "PaperSystemCalculation(before,after=None,step=None,record,phase,evidence,origin_json,outcome_json,applied); NO order/previous_order",
+  "functions": [
+    "native_paper_system_input_type()",
+    "native_paper_system_calculation_type()",
+    "_check_native_paper_system(value,*,caller:bool)",
+    "prepare_native_paper_system(captured,machine,*,parent:str)->PaperSystemCalculation",
+    "_issue_native_paper_system_commit(work,calculated,owner,publication_id,checkpoint)->NativePaperSystemCommitReceipt",
+    "_account_native_paper_system(repository,work,receipt)",
+    "native_paper_system_commit_type()",
+    "_system_receipt_originals()"
+  ],
+  "receipt_fields": [
+    "work",
+    "capture",
+    "writer",
+    "calculation",
+    "publication_id",
+    "digest",
+    "machine"
+  ],
+  "receipt_contract": "original actualStore registeredFULL/return/machine evidence independentobserverTask/horizon; constructor aloneNOTissuance; no-effectactualreturn hasno syntheticFULLreceipt",
+  "origin_variant": {
+    "format": "trader.native-setting-origin.v1",
+    "keys": [
+      "format",
+      "phase",
+      "intent_json",
+      "answer_json",
+      "inputs_json",
+      "limits_json",
+      "request_json",
+      "record_json",
+      "outcome_json"
+    ],
+    "semantics": "allpayload canonicalstrings except outcome_json nullable beforeSETTING_OUTCOME; answer_json originalGateAnswer JSON verifiesverdict+sealedapproval, NO inventedcommittedH1/parentaudit; originalSettingRequest/frame/scope/key/body+H5 models exact. Existing18-keyPaperRiskEvent/v2 unchanged, oldnative-plan-origin.v1 PRIMARY unchanged."
+  },
+  "outcome_variant": {
+    "format": "trader.native-setting-outcome.v1",
+    "keys": [
+      "format",
+      "setting_publication_id",
+      "economic_event_id",
+      "economic_audit_sequence",
+      "economic_cut_sha256",
+      "result_json",
+      "readback_json",
+      "audit_json"
+    ],
+    "semantics": "resolve actualsamePaper ECONOMIC LEVERAGE FULL+exactrequest; opaqueSource-issued actualresult/readback; originalSettingAuditEntry storedwithinactualOUTCOME auditedpublish_pending FULL, then bounded SENT->OUTCOME. NoLocalAction/ACK/fakeorder/targetequality-alone; oldreducersbranches preserved."
+  },
+  "next": "E11 publishes actualRisktypes/getters/check/receipt ABI; UIDimplements TX1/TX2/O2 now, typedOUTCOME decoder once real reference validation exact. Wholeproducer/genuinepositive/default/gates remainOPEN."
+}

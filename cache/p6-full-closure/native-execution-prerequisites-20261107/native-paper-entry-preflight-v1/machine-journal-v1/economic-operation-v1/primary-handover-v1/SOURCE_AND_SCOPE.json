@@ -1,0 +1,127 @@
+{
+  "status": "PRIMARY_SOURCE_WIP_HANDOVER_NO_NATIVE_OR_OPERATIONAL_CREDIT",
+  "source_sha256": {
+    "src/trader/sys/service/paper_financial_source.py": "db203215de6996d502b8029566649665b83debd51d86899bffc7bb53add11426",
+    "src/trader/adapters/paper/venue.py": "28243feb408ed6df3ec36c815c66e61801894c5a77b801521622958970e67ba8",
+    "src/trader/store/repos/paper.py": "264a1f160f8d94d3c36bfc23eb9165ac4bab086da9217f4fd7954b62f5fa17f4",
+    "src/trader/risk/native_paper.py": "b5abb4e27765f900b66bb4a83ded657f2a3ca3f3ba1f7a090ce5908611a0fada",
+    "src/trader/sys/service/paper_plans.py": "03b2833d27bc494396bc39e1d483d8b1dc9e686bc6eac03ef3fcf5e5a4a0535b",
+    "src/trader/sys/service/paper_entry.py": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+    "src/trader/execution/dispatch.py": "04e1e404e493e5ce4323dafda2cfbf6c9d41063d9887de5ddddd0548d1dd258a",
+    "tests/unit/service/test_native_paper_economic_operation.py": "5032ed09890ddd4a9737fddaf1455833c7ea9efbd9b2026e2ce2688d296ee563"
+  },
+  "base": "e2a1bcd2e136cef0cd0a168842c7f8861acdede8",
+  "function_census": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "db203215de6996d502b8029566649665b83debd51d86899bffc7bb53add11426",
+      "original_count": 39,
+      "changed": [
+        "NativePaperFinancialSource.capture",
+        "NativePaperFinancialSource.bootstrap",
+        "NativePaperFinancialSource.bootstrap.construct",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.prepare_commit",
+        "NativePaperFinancialSource.before_full",
+        "NativePaperFinancialSource.after_full",
+        "NativePaperFinancialSource.close"
+      ],
+      "missing": []
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "28243feb408ed6df3ec36c815c66e61801894c5a77b801521622958970e67ba8",
+      "original_count": 81,
+      "changed": [
+        "PaperVenue._install",
+        "PaperVenue._persist",
+        "PaperVenue._write",
+        "PaperVenue.submit_order"
+      ],
+      "missing": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "264a1f160f8d94d3c36bfc23eb9165ac4bab086da9217f4fd7954b62f5fa17f4",
+      "original_count": 82,
+      "changed": [
+        "_make_native_flat_declaration_factory",
+        "_make_native_flat_declaration_factory.declare",
+        "PaperRepository.commit",
+        "PaperRepository.commit.apply"
+      ],
+      "missing": []
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "b5abb4e27765f900b66bb4a83ded657f2a3ca3f3ba1f7a090ce5908611a0fada",
+      "original_count": 108,
+      "changed": [
+        "_NativePaperIssuer.canonical",
+        "_make_native_paper_issuer"
+      ],
+      "missing": []
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "03b2833d27bc494396bc39e1d483d8b1dc9e686bc6eac03ef3fcf5e5a4a0535b",
+      "original_count": 22,
+      "changed": [
+        "_venue_inputs"
+      ],
+      "missing": []
+    },
+    "src/trader/sys/service/paper_entry.py": {
+      "sha256": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+      "original_count": 12,
+      "changed": [],
+      "missing": []
+    },
+    "src/trader/execution/dispatch.py": {
+      "sha256": "04e1e404e493e5ce4323dafda2cfbf6c9d41063d9887de5ddddd0548d1dd258a",
+      "original_count": 10,
+      "changed": [],
+      "missing": []
+    }
+  },
+  "dispatch_original_prefix_exact": true,
+  "paper_entry_all_original_bodies_exact": true,
+  "test_top_nodes": [
+    "tests/unit/service/test_native_paper_economic_operation.py::test_actual_native_entry_owners_bind_without_issuing_an_operation",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_refuses_venue_field_descriptor_before_getter",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_actual_admission_owner_check_runs_on_original_writer_without_loop",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_actual_queued_writer_observes_admission_close_before_owner_return",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_defining_dispatch_metadata_refuses_replacement_before_consumer_import",
+    "tests/unit/service/test_native_paper_economic_operation.py::test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores"
+  ],
+  "literal_parametrize": [
+    {
+      "node": "test_native_plan_owns_every_original_bootstrap_reference",
+      "names": [
+        "field_name"
+      ],
+      "values": "VENUE_FIELDS"
+    },
+    {
+      "node": "test_defining_dispatch_metadata_refuses_replacement_before_consumer_import",
+      "names": [
+        "component"
+      ],
+      "values": "['getter', 'roles', 'holder']"
+    },
+    {
+      "node": "test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores",
+      "names": [
+        "field_name",
+        "code"
+      ],
+      "values": "[('_paper', 'PAPER_RUNTIME_LIFETIME_CHANGED'), ('_store', 'PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED')]"
+    }
+  ],
+  "expected_cases": 17,
+  "native": "ALL_UNRUN",
+  "open": [
+    "Actual PRIMARY SUBMIT_ORDER financialFULL positive needs genuine SYSTEM setting source and real operation controls",
+    "Current architecture/defaultPG not yet run on this composed source",
+    "isolated price734 all8 nativeUNRUN/development only",
+    "current actual MANUAL f3 HTTP failure remains Root transport diagnosis; no fixture replay",
+    "no ACK/fill settlement/default/reopen acceptance"
+  ],
+  "handover": "All7 product files frozen/released to serialized E11 SYSTEM continuation after commit; UID retains ONLY new economic test module/test-only fixtures."
+}

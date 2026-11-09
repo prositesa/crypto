@@ -1,0 +1,16 @@
+{
+  "grade": "READONLY_NEW_FIXTURE_CALLCHAIN_PREFLIGHT_NOT_RUNTIME_RESULT",
+  "head": "6e07ddc7ec531764bfc9875ea022a8e52ec5052c",
+  "sync_fixture_setup": "Both NEW outer synchronous tests create filled_rig before entering asyncio.run; nested async helpers reuse original instantiated Rig, never call asyncio.run",
+  "original_helpers": "_case/_group_case/_real_child_case unchanged, native request codecs/real Sim opaque-child producer retained",
+  "actual_task_cancellation": "Events allocated inside real scenario loop; actual Recorder await is entered before task.cancel; no timeout/deadline mutation",
+  "adjustment_image_oracle": "Original _move_stop awaits actual _checkpoint_adjustment before every direct Cover assignment; no changed Cover/venue image is expected when that await is cancelled",
+  "checkpoint_line": 2604,
+  "first_cover_write_line": 2607,
+  "source_nodes": {
+    "_move_stop": "9f237587c9cf40d8b1a8c4455dfaa7a254ac0455535cc6fee57c653b7932fac4",
+    "move_stop": "c2136f7894f61405e82c2d22403d33593f0cf79e1eed238a59098822d61f96b9"
+  },
+  "preparation_constructor_boundary": "Each trap is only inside original acquired-lock constructor; checks exact original desk/owner/task/lock/cover; healthy original constructor and abort run after restoration",
+  "no_native_claim_no_source_edits": true
+}

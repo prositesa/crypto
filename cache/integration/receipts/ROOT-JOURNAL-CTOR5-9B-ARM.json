@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled",
+ "label": "ROOT-JOURNAL-CTOR5-9B-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-JOURNAL-CTOR5-9B-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access[never_sent]",
+  "tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access[commit_async]",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_repository_rejects_an_unissued_journal_before_capture_getters",
+  "tests/unit/service/test_native_paper_order_records.py::test_original_repository_guard_refuses_descriptor_before_getter_and_restores",
+  "tests/unit/service/test_native_paper_order_records.py::test_an_exact_capsule_copy_is_not_a_completed_concrete_issuer"
+ ],
+ "before": {
+  "utc": "2026-11-09T08:37:32Z",
+  "head": "9b3658c7b31bf219724ec5ccc206d62bf0d78283",
+  "tree": "8d18e91065040a5f0efd6bcea27ff66f8fd4d8e3",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "e595b5df74e117d7b5157368a0c326d3bf38a4b2a9d085f55cd4b7ce63dad5bd"
+ },
+ "after": {
+  "utc": "2026-11-09T08:39:29Z",
+  "head": "9b3658c7b31bf219724ec5ccc206d62bf0d78283",
+  "tree": "8d18e91065040a5f0efd6bcea27ff66f8fd4d8e3",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "e595b5df74e117d7b5157368a0c326d3bf38a4b2a9d085f55cd4b7ce63dad5bd"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-JOURNAL-CTOR5-9B-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 5}; .cache/linux-gate/ROOT-JOURNAL-CTOR5-9B-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

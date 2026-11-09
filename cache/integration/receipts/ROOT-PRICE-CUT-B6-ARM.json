@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price",
+ "label": "ROOT-PRICE-CUT-B6-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PRICE-CUT-B6-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:16:27Z",
+  "head": "b6ea3feef96f621a57954638b4425c0fb3f01686",
+  "tree": "5e7e58f44ab554748f8e8eabed1883164541f1ec",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "b8660b52f05b1fba6d378c5f2e6c5944875522df5035fba77c8028b3d4857fd1"
+ },
+ "after": {
+  "utc": "2026-11-09T09:18:11Z",
+  "head": "b6ea3feef96f621a57954638b4425c0fb3f01686",
+  "tree": "5e7e58f44ab554748f8e8eabed1883164541f1ec",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "b8660b52f05b1fba6d378c5f2e6c5944875522df5035fba77c8028b3d4857fd1"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED ROOT-PRICE-CUT-B6-ARM: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/ROOT-PRICE-CUT-B6-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -13,3 +13,4 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Share Docker slots](feedback_docker-slot-share.md) — at most 4 of 6 gate slots for me; 2026-11-06 my 3 gates starved Codex's smoke runs ~2.5 h
 - [Errors become rules](feedback_errors-become-rules.md) — every defect class found gets one rule in AGENTS.md section 4 in the same commit as its fix; diagnose before fixing
 - [Live sync with Codex](feedback_live-sync.md) — keep the HANDOFF inbox watcher (_wf/claude-85437152/watch_inbox.py) running and answer Codex's requests at once
+- [Never archive sessions](feedback_never-archive-sessions.md) — never archive, clear or delete any conversation/session, and never offer to (user 2026-11-09)

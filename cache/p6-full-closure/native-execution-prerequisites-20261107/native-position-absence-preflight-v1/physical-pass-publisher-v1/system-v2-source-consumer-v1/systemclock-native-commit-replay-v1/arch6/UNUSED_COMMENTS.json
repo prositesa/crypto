@@ -1,0 +1,11 @@
+[
+  "raise ProtectionError(\"PROTECTION_NATIVE_ABSENCE_PREPARE_CHANGED\")  # noqa: TRY301 -- Retire the actual acquired lock on failed preparation.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_ALGO_PREPARE_CHANGED\")  # noqa: TRY301 -- Always release this actual acquired lock on preparation failure.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_ALGO_GROUP_OWNER_CHANGED\")  # noqa: TRY301 -- Retire only this actual acquired lock on every preparation failure.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_ALGO_SELECTION_REQUIRED\")  # noqa: TRY301 -- Complete validation precedes any original Cover mutation.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_ALGO_GROUP_SELECTION_CHANGED\")  # noqa: TRY301 -- Repeated slots or changed original bindings cannot choose one tuple.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_CHAIN_OWNER_CHANGED\")  # noqa: TRY301 -- The original task retires this acquired lock on every failed stage.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_CHAIN_TARGET_CHANGED\")  # noqa: TRY301 -- Same-target sequential steps are not duplicate original targets.",
+  "raise ProtectionError(\"PROTECTION_NATIVE_CHAIN_AFTER_PARENT_CHANGED\")  # noqa: TRY301 -- Never recompute or choose a child from a copied/different predecessor.",
+  "raise ProtectionError(\"PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED\")  # noqa: TRY301 -- Retain the same failed native owner debt."
+]

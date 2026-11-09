@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+ "label": "PRE-si9-3a37-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-si9-3a37-A",
+  "--",
+  "tests/unit/deploy/test_image_supervisor.py",
+  "tests/architecture/test_tripwires.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T08:48:41Z",
+  "head": "3a377af5f1b431ae1a7df01b0e7745e31a9e7810",
+  "tree": "c8787f5c707e75185e2cccb342cfc6afbf3c1cda",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "e39c103ded1ad3bf1de30f573cacf88beb9544309736c6c9ba42c054c0098e24"
+ },
+ "after": {
+  "utc": "2026-11-09T08:52:19Z",
+  "head": "3a377af5f1b431ae1a7df01b0e7745e31a9e7810",
+  "tree": "c8787f5c707e75185e2cccb342cfc6afbf3c1cda",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "e39c103ded1ad3bf1de30f573cacf88beb9544309736c6c9ba42c054c0098e24"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-si9-3a37-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

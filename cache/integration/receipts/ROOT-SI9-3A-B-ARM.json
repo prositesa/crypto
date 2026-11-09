@@ -1,0 +1,60 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f",
+ "label": "ROOT-SI9-3A-B-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-SI9-3A-B-ARM",
+  "--",
+  "-x",
+  "tests/safebox/vault/test_init_owner.py",
+  "tests/safebox/test_bound_start.py",
+  "tests/safebox/test_ledger_genesis.py",
+  "tests/safebox/gate/test_held_pins.py",
+  "tests/safebox/gate/test_root_init_frame.py",
+  "tests/safebox/vault/test_state_binding.py",
+  "tests/safebox/vault/test_state_binding_custody.py",
+  "tests/safebox/test_root_initialization_transport.py",
+  "tests/safebox/test_unrestored_root_runtime.py",
+  "tests/safebox/frozen/test_boundary.py",
+  "tests/unit/deploy/test_safebox_init_custody.py",
+  "tests/unit/deploy/test_safebox_init_root.py",
+  "tests/unit/deploy/test_adv12_keyowner.py",
+  "tests/unit/deploy/test_adv12_pins.py",
+  "tests/unit/deploy/test_safebox_role.py",
+  "tests/unit/deploy/test_sbox_health.py",
+  "tests/unit/deploy/test_image_context.py",
+  "tests/unit/deploy/test_container_checks.py",
+  "tests/unit/deploy/test_entrypoint_static.py",
+  "tests/unit/deploy/test_image_supervisor.py",
+  "tests/unit/deploy/test_supervisor.py",
+  "tests/unit/deploy/test_brain_image.py",
+  "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:07:28Z",
+  "head": "3a377af5f1b431ae1a7df01b0e7745e31a9e7810",
+  "tree": "c8787f5c707e75185e2cccb342cfc6afbf3c1cda",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "e39c103ded1ad3bf1de30f573cacf88beb9544309736c6c9ba42c054c0098e24"
+ },
+ "after": {
+  "utc": "2026-11-09T09:09:24Z",
+  "head": "3a377af5f1b431ae1a7df01b0e7745e31a9e7810",
+  "tree": "c8787f5c707e75185e2cccb342cfc6afbf3c1cda",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "e39c103ded1ad3bf1de30f573cacf88beb9544309736c6c9ba42c054c0098e24"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-SI9-3A-B-ARM: router pytest-B: strict checks passed; pytest-B {'passed': 1513}; .cache/linux-gate/ROOT-SI9-3A-B-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-bybit-doc",
+ "label": "PRE-bybitdoc-4930-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-bybitdoc-4930-A",
+  "--",
+  "tests/architecture",
+  "tests/contract/venue/test_fake_fidelity_bybit.py",
+  "tests/hardening",
+  "tests/unit/adapters/bybit/test_signed_reads.py",
+  "tests/unit/adapters/bybit/test_user_stream.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:02:01Z",
+  "head": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+  "tree": "4b59d9c011d86d32d356fa8826ae1d7dbd1fe0fa",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "db5670b9b12a9688537221af3936808ed2dde2737a243e34394d2ba47ba950c6"
+ },
+ "after": {
+  "utc": "2026-11-09T09:50:48Z",
+  "head": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+  "tree": "4b59d9c011d86d32d356fa8826ae1d7dbd1fe0fa",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "db5670b9b12a9688537221af3936808ed2dde2737a243e34394d2ba47ba950c6"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-bybitdoc-4930-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

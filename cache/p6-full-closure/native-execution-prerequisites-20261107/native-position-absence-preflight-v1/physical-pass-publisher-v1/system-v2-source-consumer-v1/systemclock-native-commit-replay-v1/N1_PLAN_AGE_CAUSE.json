@@ -1,0 +1,73 @@
+{
+  "grade": "ACTUAL_NATIVE_RED_PLUS_SOURCE_QUALIFIED_SUFFICIENT_REFUSAL_NOT_UNIQUE_BRANCH_TRACE",
+  "head": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-N1-COMMIT-CCA-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "d850af1cf4a2b5d88d52ebdfbe8ee20d33c7d4553db506ce1f0166914473fd8e",
+  "receipt_sha256": "48f140fc2801709b3efd0348c65f5942df5825d566d76f7eb3d6f90951d8ab19",
+  "result": "RED1/CLEAN29.20s NTC.STALE_MARKET_DATA before actor/Source; P4APPROVED",
+  "actual_fixed_data": {
+    "status": "REFUSED",
+    "code": "NTC.STALE_MARKET_DATA",
+    "order_state": null,
+    "intake_refusal": null,
+    "decision": "APPROVED",
+    "approval_present": true,
+    "reason_codes": [],
+    "reason_overflow": false,
+    "submit_elapsed_ns": 355771682,
+    "submit_before_mono_ns": 1438109677078400,
+    "submit_after_mono_ns": 1438110032848843,
+    "submit_deadline_ns": 1438139677078400,
+    "remaining_ns": 29644229557,
+    "actual_utc_ns": 1794217649488200336,
+    "intent_created_utc_ns": 1794217646863014703,
+    "new_observed_utc_ns": 1794217646889107480,
+    "new_top_received_mono_ns": 1438107434776633,
+    "new_mark_received_mono_ns": 1438107439252922,
+    "declared_inputs_utc_ns": 1794217646922111436,
+    "original_approval_valid_until_utc_ns": 1794217651922111436,
+    "corrected_before_ns": 1794217649131853616,
+    "corrected_after_ns": 1794217649487609045,
+    "phase_returns": [
+      [
+        "PRECONDITIONS",
+        308948037,
+        "RETURNED",
+        null
+      ],
+      [
+        "PLAN_INPUTS",
+        355828135,
+        "NONE",
+        null
+      ],
+      [
+        "STORED",
+        355845055,
+        "RISK_CODE",
+        "NTC.STALE_MARKET_DATA"
+      ]
+    ],
+    "phase_overflow": false
+  },
+  "derived": {
+    "top_age_before_submit_ns": 2242301767,
+    "active_top_limit_ns": 2000000000,
+    "minimum_top_limit_excess_before_submit_ns": 242301767,
+    "source_input_age_before_submit_utc_ns": 2209742180,
+    "source_input_age_after_submit_utc_ns": 2565497609,
+    "approval_remaining_after_submit_utc_ns": 2434502391
+  },
+  "exact_source_chain": [
+    "NEWseed applies top101 via original MarketStateStore.apply_book_top with SourceClass.REALTIME and actualClockReceipt",
+    "state.py584-588 stores that receipt mono and top_throttled=False",
+    "_native_parts retains native_world config unchanged; native_world uses make_policy() with no overrides",
+    "make_policy() uses QualityPolicy.from_values(REGISTRY_VALUES); keys.py803-804 defaultbooktop2000,mark4000/throttled12000",
+    "NativeMarketPlans.inputs623-632 selects nonthrottledmax_age_book_top_ms and requires observed-top_at<=2s; monotonicobserved aftersubmit cannot make already2.242s-oldtop valid"
+  ],
+  "limits": "No actual LINE/RETURN-site probe distinguishes earlier refusal. Source+immutabletimestamps prove thismarket guard cannot accept the current packet if reached, not a unique reached line. No age/5s/3s/30s relaxation or new observations/re-evaluation permitted.",
+  "scope_fix_status": "Actualnative9PASS/CLEAN andoneoriginalscopeddecode+twoindependentL0checks retained; no9replay or performanceacceptance",
+  "next_proposal": "Reuse exact previouslyqualified standardcProfile first original await intake.evaluate ONCE on currentpost-cache input tolocate remainingCPUcost; no broaderdiagnostic/framework",
+  "policy_note": "keys.py805-808 documents2000 asP3D10silencefloor notagecutoff. This is a separate contract qualification question, notauthorization to changecurrentNativeMarketPlans hardguard.",
+  "native_next": "Root currentH1H5+architecture underway; sourcecca frozen, no authornative"
+}

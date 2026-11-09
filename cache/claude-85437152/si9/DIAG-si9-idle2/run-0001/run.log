@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+parent ['State:\tR (running)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000001001000', 'SigCgt:\t0000000000000002']
+ready line b'ready\n'
+0 ['State:\tS (sleeping)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000181001000', 'SigCgt:\t0000000000000002']
+poll None
+1 ['State:\tS (sleeping)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000181001000', 'SigCgt:\t0000000000000002']
+poll None
+2 ['State:\tS (sleeping)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000181001000', 'SigCgt:\t0000000000000002']
+poll None
+3 ['State:\tS (sleeping)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000181001000', 'SigCgt:\t0000000000000002']
+poll None
+4 ['State:\tS (sleeping)', 'Threads:\t1', 'SigPnd:\t0000000000000000', 'ShdPnd:\t0000000000000000', 'SigBlk:\t0000000000000000', 'SigIgn:\t0000000181001000', 'SigCgt:\t0000000000000002']
+poll None
+rc -9 out b'' err b''
+python /opt/venv/bin/python 3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T08:22:12.965000+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55696, "steps": {"snapshot": {"exit": 0, "seconds": 30.6, "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}", "files": 2505, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 1.4, "tail": ""}}}

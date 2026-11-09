@@ -1,0 +1,18 @@
+{
+  "base": "9b3658c7b31bf219724ec5ccc206d62bf0d78283",
+  "all_product_and_old_tests_exact_base": true,
+  "new_test_sha256": "ec480de65234bc9c8113f9c614946c645c70dc2ed853dd4da9ed70d1d21c3052",
+  "selector": "tests/unit/service/test_native_market_publication_cost.py::test_actual_native_market_publication_current_thread_cost_diagnostic",
+  "static": {
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "format": "PASS"
+  },
+  "native": "UNRUN_ROOT_ONLY",
+  "scope": "current-thread cProfile setup READ only; maximum20 scalar rows; subcalls/builtins False; no ENTRY; diagnostic overhead unqualified",
+  "prep_failures": [
+    "pregate --help treated as worktree BEFORE TARGET git exit128",
+    "initial newtest Ruff stdout print and mypy CodeType narrowing corrected before freeze"
+  ],
+  "host_api_probe": "Python3.14.6 cProfile subcalls=False builtins=False; profile restored; metadata-only no native acceptance"
+}

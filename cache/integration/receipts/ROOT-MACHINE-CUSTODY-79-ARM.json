@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-machine-custody",
+ "label": "ROOT-MACHINE-CUSTODY-79-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-MACHINE-CUSTODY-79-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_machine_custody.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:29:24Z",
+  "head": "79ea08fbd020260eade70e3864c4a2ef95970897",
+  "tree": "6f373628fea192494de2886f3350a1f8821893cf",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "cf1c691058e5a6da8003041b26f4e56ca44fcc4e27886bb964e8b47082091611"
+ },
+ "after": {
+  "utc": "2026-11-09T09:30:53Z",
+  "head": "79ea08fbd020260eade70e3864c4a2ef95970897",
+  "tree": "6f373628fea192494de2886f3350a1f8821893cf",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "cf1c691058e5a6da8003041b26f4e56ca44fcc4e27886bb964e8b47082091611"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-MACHINE-CUSTODY-79-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 2}; .cache/linux-gate/ROOT-MACHINE-CUSTODY-79-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

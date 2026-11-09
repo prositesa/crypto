@@ -1,0 +1,40 @@
+{
+  "grade": "ORDINARY_SYSTEM_STORE_DEVELOPMENT_UNION_NOT_READY",
+  "parents": [
+    "9828eec22e3939559e7d4ac0903113632c1ce6e9",
+    "de8a73af029c571272c15284d920489d0baa5f68"
+  ],
+  "conflict_stages": [
+    {
+      "stage": 1,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\merge-de8-v1\\HANDOFF.stage1.md",
+      "sha256": "ad14ec7511e36aae2870c025b3d7b83d6f5dd74f847b207df5bb5ffb130de097"
+    },
+    {
+      "stage": 2,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\merge-de8-v1\\HANDOFF.stage2.md",
+      "sha256": "4669fde6cf54853538099bb5eac2d11916d0ab8719a41971267ba43f7377d987"
+    },
+    {
+      "stage": 3,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\merge-de8-v1\\HANDOFF.stage3.md",
+      "sha256": "d1c578bbab26a256f959798eeb74b64a741a5da940ccdc589fdb51f4e0862834"
+    }
+  ],
+  "incoming_exact": {
+    "src/trader/store/repos/paper.py": "b1e9aaa0514f814ff187735902741535a60eff3fda0eb27077d0b9604b2db83a",
+    "src/trader/store/repos/paper_risk.py": "64be6bf543b6654ab25a7914f2d74fe7a7a18d110d5100feebb2361bceba0870",
+    "tests/unit/service/test_native_paper_system_journal.py": "8fdcb01cf89e6fad390be843dc94a95f5524134a534abd369689b01659d8c6af"
+  },
+  "own_exact": {
+    "method": "git byte diff entire tracked src/tests against own immutable parent",
+    "only_changed_paths": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "all_other_tracked_source_and_tests_byte_exact": true
+  },
+  "native": 0,
+  "head": "903da964868a4babafedd6a433be1aca10e414d8"
+}

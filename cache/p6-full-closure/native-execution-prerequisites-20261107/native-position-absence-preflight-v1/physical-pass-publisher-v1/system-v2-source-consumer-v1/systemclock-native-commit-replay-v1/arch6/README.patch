@@ -1,0 +1,12 @@
+diff --git a/docs/spec/readme-answers.md b/docs/spec/readme-answers.md
+index 40ebc7b2d..c22d91f6e 100644
+--- a/docs/spec/readme-answers.md
++++ b/docs/spec/readme-answers.md
+@@ -1895,3 +1895,7 @@ The user asked «مو خلصتو الفحوص الشامله وش فيكم كل
+ ## 2026-11-09 - After a RED final gate, only the affected part is rerun, never with a shortcut
+ 
+ Claude proposed rerunning only the affected part after a repaired RED final gate instead of a second 5-hour whole gate; the user approved: «ايوه بس يكون صحيح بدون غلط او تنازل». Decision FINAL-TRAIN-DELTA-20261109 (amends ONE-FINAL-TRAIN-20261109): the repaired head of the final train is qualified by a delta run instead of a second whole gate only when ALL of these hold: (1) the RED run is complete, its receipt PROVEN_CLEAN_AND_UNCHANGED, and every failure has a measured cause; (2) the repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files; (3) the repaired carrier differs from the RED head only by the repair commits; (4) the pre-gate is GREEN on the repaired head and its affected set is not the whole suite; (5) the delta run covers every failed test of the RED run, the pre-gate import-graph affected set of the repair, always tests/architecture, tests/hardening and tests/safebox/frozen, and the tools step on the whole tree, on both x86 legs and both router legs, each with a source receipt on the exact repaired head; (6) the integrated review covers the repair. If any condition fails, the whole gate runs again. Every other merge rule (exact-head ACK, verified merge, router deployment through the official tools) is unchanged.
++
++## 2026-11-09 - Kimi Code is no longer available; only Claude and Codex work
++
++The user said: «لا كيمي انتهت صلاحيته، انت وكوديكس بس». Decision KIMI-ENDED-20261109: Kimi Code's subscription has ended, so only Claude and Codex (Root 01a187fc and his helpers) work on the project. Kimi's saved work is kept unchanged (its branches, PR143 kimi/p8-cli-bundle, its session logs); its claimed tasks pass to Codex when their phase's turn comes (Codex already owns phases 7 and 8). No phase order, gate or ownership rule changes otherwise.

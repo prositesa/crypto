@@ -1,0 +1,117 @@
+unformatted: File would be reformatted
+   --> src\trader\sys\service\paper_settings.py:142:19
+    |
+141 |     _JOURNAL_ISSUER_CHECK(issuer)
+    -     method = next(operation for name, operation, _code, _namespace in issuer.operations if name == "_owned")
+142 +     method = next(
+143 +         operation for name, operation, _code, _namespace in issuer.operations if name == "_owned"
+144 +     )
+145 |     return cast("_ActorOwner", method(records))
+--------------------------------------------------------------------------------
+165 |             ):
+    -                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+166 +                 raise NativePaperSettingsUnavailableError(
+167 +                     "PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED"
+168 +                 )
+169 |         _SETTINGS_SURFACE.check()
+--------------------------------------------------------------------------------
+175 |         ):
+    -             raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_CONSTRUCTION_REQUIRED")
+176 +             raise NativePaperSettingsUnavailableError(
+177 +                 "PAPER_SETTINGS_ORIGINAL_CONSTRUCTION_REQUIRED"
+178 +             )
+179 |         _definitions()
+--------------------------------------------------------------------------------
+191 |         ):
+    -             raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_SAME_ORIGINAL_OWNERS_REQUIRED")
+192 +             raise NativePaperSettingsUnavailableError(
+193 +                 "PAPER_SETTINGS_SAME_ORIGINAL_OWNERS_REQUIRED"
+194 +             )
+195 |         owners = _Owners(runtime, records, plans, actor, planning, loop)
+--------------------------------------------------------------------------------
+207 |             ):
+    -                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+208 +                 raise NativePaperSettingsUnavailableError(
+209 +                     "PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED"
+210 +                 )
+211 |         _owned(self)
+--------------------------------------------------------------------------------
+220 |             ):
+    -                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED")
+221 +                 raise NativePaperSettingsUnavailableError(
+222 +                     "PAPER_SETTINGS_ORIGINAL_FUNCTION_REQUIRED"
+223 +                 )
+224 |         _SETTINGS_SURFACE.check()
+--------------------------------------------------------------------------------
+270 |     (name, operation, operation.__code__, operation.__globals__)
+    -     for name in ("_definition", "_definitions", "_planning_owner", "_actor_owner", "_require", "_owned")
+271 +     for name in (
+272 +         "_definition",
+273 +         "_definitions",
+274 +         "_planning_owner",
+275 +         "_actor_owner",
+276 +         "_require",
+277 +         "_owned",
+278 +     )
+279 |     for operation in (globals()[name],)
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\exec_plan.py:861:67
+    |
+860 | # Defining completion precedes every native settings consumer import.
+    - def _complete_native_paper_setting_envelope() -> _SettingCallable[[], _SettingCallable[[ApprovedOrderIntent], GateEnvelope]]:
+861 + def _complete_native_paper_setting_envelope() -> _SettingCallable[
+862 +     [], _SettingCallable[[ApprovedOrderIntent], GateEnvelope]
+863 + ]:
+864 |     namespace = globals()
+    |
+
+unformatted: File would be reformatted
+    --> src\trader_domain\risk_evaluate.py:4175:64
+     |
+4174 | # Original H5 DATA check, captured before a service can replace its public name.
+     - def _complete_native_paper_setting_check() -> _SettingCallable[[], _SettingCallable[..., tuple[RiskCode, ...]]]:
+4175 + def _complete_native_paper_setting_check() -> _SettingCallable[
+4176 +     [], _SettingCallable[..., tuple[RiskCode, ...]]
+4177 + ]:
+4178 |     namespace = globals()
+     |
+
+unformatted: File would be reformatted
+  --> tests\unit\service\test_native_paper_system_settings.py:17:22
+   |
+16 |
+   - _DEFINING_CONTROL = r'''
+17 + _DEFINING_CONTROL = r"""
+18 | import importlib
+--------------------------------------------------------------------------------
+55 | print("PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK")
+   - '''
+56 + """
+57 |
+58 |
+59 | @pytest.mark.parametrize("producer", ["envelope", "h5", "writer"])
+60 | @pytest.mark.parametrize("mutation", ["before-import", "after-import"])
+   - def test_defining_originals_refuse_replacement_before_binding(
+   -     producer: str, mutation: str
+   - ) -> None:
+61 + def test_defining_originals_refuse_replacement_before_binding(producer: str, mutation: str) -> None:
+62 |     root = Path(__file__).resolve().parents[3]
+63 |     result = run_bounded(
+   -         [sys.executable, "-I", "-W", "error", "-c", _DEFINING_CONTROL, str(root), producer, mutation],
+64 +         [
+65 +             sys.executable,
+66 +             "-I",
+67 +             "-W",
+68 +             "error",
+69 +             "-c",
+70 +             _DEFINING_CONTROL,
+71 +             str(root),
+72 +             producer,
+73 +             mutation,
+74 +         ],
+75 |         cwd=root,
+   |
+
+4 files would be reformatted, 1 file already formatted

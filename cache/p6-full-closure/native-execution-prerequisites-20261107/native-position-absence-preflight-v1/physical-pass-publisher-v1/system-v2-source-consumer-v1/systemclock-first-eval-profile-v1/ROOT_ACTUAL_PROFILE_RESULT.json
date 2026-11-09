@@ -1,0 +1,174 @@
+{
+  "grade": "ACTUAL_PROFILE_REPLAY_DECODE_HOTPATH_NOT_PERFORMANCE_ACCEPTANCE",
+  "head": "70ff10f397a744a695d40928b7faf6df74781f7d",
+  "receipt_sha256": "c9c2db2fcab857e32f7b874e3b35fba5c30c91b147f88b4192962846b6e56b15",
+  "raw_sha256": "1911a45a293337b0f67a742a047745d9665a8e1f7f86d439ffd270df97a48322",
+  "profile": {
+    "current_thread_only": true,
+    "profile_overhead_unqualified": true,
+    "rows": [
+      {
+        "callcount": 3,
+        "filename": "src/trader/execution/intake.py",
+        "function": "evaluate",
+        "inlinetime_seconds": 5.0746000000000005e-05,
+        "line": 99,
+        "totaltime_seconds": 10.638333808
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/execution/intake.py",
+        "function": "_decide",
+        "inlinetime_seconds": 6.421500000000001e-05,
+        "line": 149,
+        "totaltime_seconds": 10.637439255
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/risk/engine.py",
+        "function": "evaluate",
+        "inlinetime_seconds": 0.000133707,
+        "line": 965,
+        "totaltime_seconds": 10.635009631
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/risk/engine.py",
+        "function": "_increase",
+        "inlinetime_seconds": 9.733300000000001e-05,
+        "line": 1244,
+        "totaltime_seconds": 8.905342395
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/engine.py",
+        "function": "_settle",
+        "inlinetime_seconds": 1.5919e-05,
+        "line": 1283,
+        "totaltime_seconds": 8.83128786
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/memory_store.py",
+        "function": "invoke",
+        "inlinetime_seconds": 7.8118e-05,
+        "line": 1686,
+        "totaltime_seconds": 8.831271408000001
+      },
+      {
+        "callcount": 15,
+        "filename": "src/trader_domain/risk_replay.py",
+        "function": "_decode_replayed_context",
+        "inlinetime_seconds": 0.002034681,
+        "line": 1227,
+        "totaltime_seconds": 7.509838930000001
+      },
+      {
+        "callcount": 13,
+        "filename": "src/trader/risk/replay_scope.py",
+        "function": "_decode_replayed_context",
+        "inlinetime_seconds": 0.00012736800000000002,
+        "line": 64,
+        "totaltime_seconds": 6.5100035510000005
+      },
+      {
+        "callcount": 13,
+        "filename": "src/trader/risk/replay_scope.py",
+        "function": "original",
+        "inlinetime_seconds": 6.0585000000000004e-05,
+        "line": 73,
+        "totaltime_seconds": 6.509849463
+      },
+      {
+        "callcount": 11,
+        "filename": "src/trader/risk/cash.py",
+        "function": "_derive",
+        "inlinetime_seconds": 0.000641008,
+        "line": 158,
+        "totaltime_seconds": 5.59433115
+      },
+      {
+        "callcount": 192792,
+        "filename": "src/trader_domain/canonical_json.py",
+        "function": "_plain",
+        "inlinetime_seconds": 0.958861645,
+        "line": 115,
+        "totaltime_seconds": 2.3408489550000002
+      },
+      {
+        "callcount": 196771,
+        "filename": "src/trader_domain/risk_records.py",
+        "function": "plain",
+        "inlinetime_seconds": 0.8864079690000001,
+        "line": 87,
+        "totaltime_seconds": 2.299442543
+      },
+      {
+        "callcount": 207166,
+        "filename": "typing.py",
+        "function": "get_origin",
+        "inlinetime_seconds": 0.443156284,
+        "line": 2495,
+        "totaltime_seconds": 0.768008452
+      },
+      {
+        "callcount": 269214,
+        "filename": "src/trader_domain/canonical_json.py",
+        "function": "_text",
+        "inlinetime_seconds": 0.39630305000000005,
+        "line": 79,
+        "totaltime_seconds": 0.559063662
+      },
+      {
+        "callcount": 19183,
+        "filename": "src/trader_domain/risk_records.py",
+        "function": "_plain_object",
+        "inlinetime_seconds": 0.37614066300000004,
+        "line": 119,
+        "totaltime_seconds": 2.14939254
+      },
+      {
+        "callcount": 52343,
+        "filename": "src/trader_domain/guard_wire.py",
+        "function": "_plain",
+        "inlinetime_seconds": 0.35444235,
+        "line": 811,
+        "totaltime_seconds": 1.9154622060000002
+      },
+      {
+        "callcount": 66607,
+        "filename": "src/trader_domain/contract_family.py",
+        "function": "decimal_text",
+        "inlinetime_seconds": 0.29084480700000004,
+        "line": 488,
+        "totaltime_seconds": 0.535723576
+      },
+      {
+        "callcount": 58715,
+        "filename": "src/trader_domain/guard_wire.py",
+        "function": "_fits",
+        "inlinetime_seconds": 0.179191237,
+        "line": 777,
+        "totaltime_seconds": 0.612323279
+      },
+      {
+        "callcount": 103241,
+        "filename": "src/trader_domain/guard_wire.py",
+        "function": "_is_record_type",
+        "inlinetime_seconds": 0.16802451200000001,
+        "line": 773,
+        "totaltime_seconds": 0.43473792800000005
+      },
+      {
+        "callcount": 80512,
+        "filename": "src/trader_domain/guard_wire.py",
+        "function": "_union_arms",
+        "inlinetime_seconds": 0.149196457,
+        "line": 766,
+        "totaltime_seconds": 0.51274641
+      }
+    ],
+    "selection": "top10 cumulative plus top10 inline"
+  },
+  "scope": "15Domaincontextdecodes/13scopewrapper/11cashderive repeated; timingsinclusiveNOTadditive/observeroverhead. No schemaTypeAdapter rootcausefromthisdata. Reconowns exactreplayscope remediationproposal, no financial/source guard waiver."
+}

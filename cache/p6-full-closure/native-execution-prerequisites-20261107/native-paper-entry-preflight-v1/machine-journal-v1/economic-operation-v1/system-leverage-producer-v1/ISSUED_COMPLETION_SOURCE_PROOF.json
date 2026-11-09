@@ -1,0 +1,89 @@
+{
+  "grade": "ISSUED_DEFINING_COMPLETION_SOURCE_REMEDY_NOT_NATIVE_OR_READY",
+  "base": "1b70234504d6b14fceb596e5c99e52f68400d5ee",
+  "native": 0,
+  "new_native_cases_unrun": 22,
+  "files": [
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "before_sha256": "9aa2b0011c0264fa4855a3a0e208c1d2ac70a7b9d11d60387e3dc09aea643f66",
+      "sha256": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+      "old_literal_prefix_exact": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "before_sha256": "4b88f50ea34604405b111179b7bdc7c3c4b3d9b5a22d47124e7e875e10adc1c4",
+      "sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+      "old_literal_prefix_exact": true
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "before_sha256": "5b2dbc5ef8f806bbb54cadc29184cde106ccbc0f47cbec68ea774676d487dcff",
+      "sha256": "321a5c194ce41fb145e3c02131d317eabb8c1d51e45724c9e7784c5af91c0da1",
+      "old_literal_prefix_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "before_sha256": "3023397a96291fb67e2ca5946de10bb25982c602749f918c532887db0d44876a",
+      "sha256": "cc67d6e9db0638568681cdb46b16d021d4bf3b978f7dfb1181504d19c13cde4f",
+      "old_literal_prefix_exact": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "before_sha256": "fb87bcef5fa508d46f78db084175f9e8cf8ed8fba5e6600e3e7082e85dd54033",
+      "sha256": "91d6c612333c0f51b954441bccf7a8f01841c60ce3557fdd9b5543b2b6c431ee",
+      "old_literal_prefix_exact": false
+    }
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ISSUED_COMPLETION_ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ISSUED_COMPLETION_format.log",
+      "sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ISSUED_COMPLETION_mypy.log",
+      "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+    }
+  ],
+  "host_metadata": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ISSUED_COMPLETION_HOST_METADATA.json",
+    "sha256": "d5190be92db00a71d5aefdadb56dfa45ae2a32d0521057297432950dde7dc8bf",
+    "boundary": "HOST_EXACT_FACTORY_METADATA_ONLY_NOT_NATIVE_OR_FINANCIAL"
+  },
+  "head": "9828eec22e3939559e7d4ac0903113632c1ce6e9"
+}

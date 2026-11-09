@@ -13,6 +13,7 @@
   "sync-backup/win-naji/c85-pr69-uid",
   "sync-backup/win-naji/claude/diag-stop-stages",
   "sync-backup/win-naji/claude/diag-stop-stages-fix",
+  "sync-backup/win-naji/claude/p5-bybit-recon-doc",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
   "sync-backup/win-naji/dsa-review-fix",
@@ -284,7 +285,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "a3b564057ee7c8a2efcebe60dd6eac16c837dfa7",
+ "commit": "83d2f8484050d3c1853f6a12f52375bbc2851ff3",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -16021,6 +16022,221 @@
    "bytes": 72495,
    "path": "cache/claude-85437152/read-surface-20261107/gil-starvation-diag/rsdiag1-router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 23254,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 35080,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/claude-85437152/si9-context-3a37/context-input/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 222328,
+   "path": "cache/claude-85437152/si9-context-3a37/context/safe-box-wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4737859,
+   "path": "cache/claude-85437152/si9-context-3a37/context/safe-box-wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48172,
+   "path": "cache/claude-85437152/si9-context-3a37/context/safe-box-wheels/pycparser-3.0-py3-none-any.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 226676,
+   "path": "cache/claude-85437152/si9-context-3a37/context/safe-box-wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2349111,
+   "path": "cache/claude-85437152/si9-context-3a37/context/sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 222328,
+   "path": "cache/claude-85437152/si9-context-3a37/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4737859,
+   "path": "cache/claude-85437152/si9-context-3a37/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48172,
+   "path": "cache/claude-85437152/si9-context-3a37/wheels/pycparser-3.0-py3-none-any.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 226676,
+   "path": "cache/claude-85437152/si9-context-3a37/wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 1732608,
@@ -136058,6 +136274,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 2250,
+   "path": "cache/integration/receipts/ROOT-JOURNAL-CTOR5-9B-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5876,
+   "path": "cache/integration/receipts/ROOT-JOURNAL-CTOR6-A027-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 5153,
    "path": "cache/integration/receipts/ROOT-JOURNAL-MODEL6-419-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136065,6 +136291,11 @@
   {
    "bytes": 11604,
    "path": "cache/integration/receipts/ROOT-JOURNAL-MODEL6-DBE-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1682,
+   "path": "cache/integration/receipts/ROOT-MACHINE-CUSTODY-79-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -136078,6 +136309,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 15258,
+   "path": "cache/integration/receipts/ROOT-MARKET-COST78-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 4743,
    "path": "cache/integration/receipts/ROOT-MODEL5-CACHE-5FF-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136088,6 +136324,21 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 22066,
+   "path": "cache/integration/receipts/ROOT-N1-COMMIT-CCA-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 29793,
+   "path": "cache/integration/receipts/ROOT-N1-EVAL70-PROFILE-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 22001,
+   "path": "cache/integration/receipts/ROOT-N1-FIRST3C7-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 20760,
    "path": "cache/integration/receipts/ROOT-N1-FUNCTIONAL-229-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136095,6 +136346,11 @@
   {
    "bytes": 21347,
    "path": "cache/integration/receipts/ROOT-N1-LIFETIME80-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1677,
+   "path": "cache/integration/receipts/ROOT-NATIVE-COMMIT9-CCA-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -136128,6 +136384,41 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 59893,
+   "path": "cache/integration/receipts/ROOT-PRICE-BASELINE-803-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 70526,
+   "path": "cache/integration/receipts/ROOT-PRICE-BINDING-3B8-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 48974,
+   "path": "cache/integration/receipts/ROOT-PRICE-CUT-B6-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 60692,
+   "path": "cache/integration/receipts/ROOT-PRICE-HANDLER-533-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27566,
+   "path": "cache/integration/receipts/ROOT-PRICE-OWNER-E705-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 20515,
+   "path": "cache/integration/receipts/ROOT-PRICE-ROOT22-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 47182,
+   "path": "cache/integration/receipts/ROOT-PRICE-WATCH35-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 26803,
    "path": "cache/integration/receipts/ROOT-PRICE8-734-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136145,6 +136436,11 @@
   {
    "bytes": 4296946,
    "path": "cache/integration/receipts/ROOT-RECON-PHYSICAL-SCHEMA13-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 8935,
+   "path": "cache/integration/receipts/ROOT-REPLAY-H1H5-CCA-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -136193,6 +136489,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 5939,
+   "path": "cache/integration/receipts/ROOT-SI9-3A-A-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4355,
+   "path": "cache/integration/receipts/ROOT-SI9-3A-B-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 4970,
    "path": "cache/integration/receipts/ROOT-SI9-CD7-A-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136235,6 +136541,11 @@
   {
    "bytes": 1768,
    "path": "cache/integration/receipts/ROOT-SOURCE-HEALTHY1-614-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2017,
+   "path": "cache/integration/receipts/ROOT-STAGEA3-CB858-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -200013,6 +200324,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 2698,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/ROOT_CTOR6_FIRST_RESULT.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1916,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/ROOT_CTOR_DISTINCT8_RESULT.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 2883,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/ROOT_JOURNAL_MODEL6_SETUP_RED.json",
    "reason": "possible secret (secret assignment)"
@@ -200050,6 +200371,11 @@
   {
    "bytes": 10890,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_WATCH_RETRY_RED.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10923,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/native-market-publication-cost-v1/extraction-remedy-v1/ROOT_MARKET_COST41_RAW.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -200150,6 +200476,11 @@
   {
    "bytes": 30240,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/h1margin/RAW.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5802,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/systemclock-native-commit-replay-v1/ROOT_H1H5_ARCH_FIRST_RESULT.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -276033,13 +276364,19 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 3642,
+   "path": "claude-memory/project_pr-workflow.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-paper-economic-operation",
+  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
+  "sync-wip/win-naji/codex/p5-paper-system-journal",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -276048,7 +276385,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "a3b564057ee7c8a2efcebe60dd6eac16c837dfa7",
+   "commit": "83d2f8484050d3c1853f6a12f52375bbc2851ff3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276183,6 +276520,12 @@
    "commit": "9060a84328738ff8321d7bd8799ecb75c7ec0d74",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-b3"
+  },
+  {
+   "branch": "claude/p5-bybit-recon-doc",
+   "commit": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-bybit-doc"
   },
   {
    "branch": "claude/p5-bybit-no-expiry",
@@ -276924,7 +277267,7 @@
   },
   {
    "branch": "codex/p5-native-contract-price",
-   "commit": "734895543212553118961928b045df0ea58f6141",
+   "commit": "803d6df24705258d84798a3d393be4904d856000",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price"
   },
@@ -276939,6 +277282,12 @@
    "commit": "3554f177450cd70cc421cc772c5896f3395ecfcd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-guard-group"
+  },
+  {
+   "branch": "codex/p5-native-market-publication-cost",
+   "commit": "b4101bb52273e92abc51e66faafc83e4959d264a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-market-publication-cost"
   },
   {
    "branch": "codex/p5-native-order-machine",
@@ -276983,6 +277332,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-plans"
   },
   {
+   "branch": "codex/p5-native-paper-system-settings",
+   "commit": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings"
+  },
+  {
    "branch": "codex/p5-native-position-facts",
    "commit": "15ff8fbf25ba36f747dd5142bfd9e3e3ba70e86c",
    "dirty": false,
@@ -277002,8 +277357,8 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "80b6634f5b3eacd4b7c74584db4b7f573f39587e",
-   "dirty": false,
+   "commit": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {
@@ -277020,13 +277375,13 @@
   },
   {
    "branch": "codex/p5-paper-economic-operation",
-   "commit": "f1e1a8c7091d198c67ddd0668e7edee264add67c",
-   "dirty": true,
+   "commit": "cb3f1dc4910e93f86be757af9b2c5baaff064aee",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-economic-operation"
   },
   {
    "branch": "codex/p5-paper-journal-controlled",
-   "commit": "a027abde24cea876b5535b75b62d4519559a2e38",
+   "commit": "9b3658c7b31bf219724ec5ccc206d62bf0d78283",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled"
   },
@@ -277065,6 +277420,12 @@
    "commit": "4c704f78f79d247c77ea166ed1f4b863e73ffe2a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon"
+  },
+  {
+   "branch": "codex/p5-paper-system-journal",
+   "commit": "86fb3e7ac5b954295db2edf9271a5f0a6d96f36c",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-system-journal"
   },
   {
    "branch": "codex/p5-plan-liquidation-none",
@@ -277194,7 +277555,7 @@
   },
   {
    "branch": "claude/p6-si9-init",
-   "commit": "cd7b6c4bbe54bfff99f44b56b1a57d35b2d8ce97",
+   "commit": "b34786de5bd9f754de841901d290829eb8bfb784",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },

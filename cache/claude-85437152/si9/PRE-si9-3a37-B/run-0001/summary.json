@@ -1,0 +1,40 @@
+{
+ "label": "PRE-si9-3a37-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-09T08:52:27.451827+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105148,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.9,
+   "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}",
+   "files": 2505,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 177.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 282
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

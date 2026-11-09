@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-NATIVE-COMMIT9-CCA-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-NATIVE-COMMIT9-CCA-ARM",
+  "--",
+  "-x",
+  "tests/unit/risk/test_native_commit_replay_scope.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:43:19Z",
+  "head": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+  "tree": "fc5c6a28004edd59dac11042a8337e178212d69d",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "8cd38015f6fb4bd6f71cb5fcc26102bb10578a6bd4e444db8e2be76c8c155d9f"
+ },
+ "after": {
+  "utc": "2026-11-09T09:45:02Z",
+  "head": "cca98868e19b6e96278f892b396c4ee2cb05d381",
+  "tree": "fc5c6a28004edd59dac11042a8337e178212d69d",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "8cd38015f6fb4bd6f71cb5fcc26102bb10578a6bd4e444db8e2be76c8c155d9f"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-NATIVE-COMMIT9-CCA-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 9}; .cache/linux-gate/ROOT-NATIVE-COMMIT9-CCA-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

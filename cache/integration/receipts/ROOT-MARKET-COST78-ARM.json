@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-market-publication-cost",
+ "label": "ROOT-MARKET-COST78-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-MARKET-COST78-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_market_publication_cost.py::test_actual_native_market_publication_current_thread_cost_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-09T09:12:45Z",
+  "head": "b4101bb52273e92abc51e66faafc83e4959d264a",
+  "tree": "3e2d0acea36f062e2062c9da4e90a3500f070ba5",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "003a8bd91673a6bfeeb1c2194fcc60cd8e1a29480119a7356402016a31d99c7b"
+ },
+ "after": {
+  "utc": "2026-11-09T09:13:53Z",
+  "head": "b4101bb52273e92abc51e66faafc83e4959d264a",
+  "tree": "3e2d0acea36f062e2062c9da4e90a3500f070ba5",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "003a8bd91673a6bfeeb1c2194fcc60cd8e1a29480119a7356402016a31d99c7b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_market_publication_cost.py::test_actual_native_market_publication_current_thread_cost_diagnostic",
+  "RED ROOT-MARKET-COST78-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-MARKET-COST78-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

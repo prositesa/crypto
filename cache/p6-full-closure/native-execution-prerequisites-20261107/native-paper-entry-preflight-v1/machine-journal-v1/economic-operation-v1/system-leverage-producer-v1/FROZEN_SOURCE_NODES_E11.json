@@ -1,0 +1,572 @@
+{
+  "grade": "IMMUTABLE_SOURCE_AND_AST_ONLY",
+  "source": "0f4bf8edc6a152f63126503cc9c3c6f4c97f7763",
+  "claim": "f59b890818643ecfe68bf1e24892c8f99bc5b6a8",
+  "normal_sync_13781": "TERMINAL_LOCK_HELD; no override; cache mirror unconfirmed",
+  "product_imports_or_execution": 0,
+  "files": {
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "970e55546040db9cbf7277816c8cd5929e355427e05c5e61a72ea487fa2b2d68",
+      "nodes": [
+        {
+          "name": "_snapshot",
+          "line": 534,
+          "end": 536,
+          "source_sha256": "9a71bee867eec272131307c2341ea3d1925e3dc98e9a241b8217857141f3c60d",
+          "ast_sha256": "1d008e373597f711f07cc9fe0cfde979d3f440635aa0f6dac7d89bb3526e55af"
+        },
+        {
+          "name": "_journal_request",
+          "line": 577,
+          "end": 646,
+          "source_sha256": "f679524cd8c48cade0e7d1409c7000ecfa522bdb419b0ee4cfbdd46185eaf1d9",
+          "ast_sha256": "81b3b2a7fa683e3bc81831054f5982e4b73b3d7ea12c44b5a34385501d5a73ce"
+        },
+        {
+          "name": "_journal_capture_current",
+          "line": 649,
+          "end": 693,
+          "source_sha256": "5d2b98cd8cca285d123379109959df3f2fdabc38585298b8da5cbf29e90b4414",
+          "ast_sha256": "dd7ccda08425e615b2ae4f7ac25f39658f3e31e2f1c80ef41e3656a76a7f4662"
+        },
+        {
+          "name": "bind_engine",
+          "line": 158,
+          "end": 195,
+          "source_sha256": "04c4e7466485bcd8fc2e55c7818e92395d7eb76e569889b7d1bd999731d1a629",
+          "ast_sha256": "bffb0e1f7c399d75af7bade12d1fcc22828677fb5a080c018d7862858162edc6"
+        },
+        {
+          "name": "enter_primary",
+          "line": 201,
+          "end": 205,
+          "source_sha256": "30e8ec143306909fd12088e87ec11451b285258de1cb846aee3ede583e58d058",
+          "ast_sha256": "860ef690cecfd2d72736f2a2ae088f683b63ebef6f9c67f6423eac0dca92d77c"
+        },
+        {
+          "name": "enter_system",
+          "line": 207,
+          "end": 210,
+          "source_sha256": "d49bb0438e95592b255bbc85918a322dd1c48d8e1c7819340b455088ebdc6ef1",
+          "ast_sha256": "94f77ebeb9a1e9c49156451ca103f3dc87f4128dc05128627c249dc33defa3b2"
+        },
+        {
+          "name": "claim_sent_async",
+          "line": 299,
+          "end": 321,
+          "source_sha256": "2ee1795c61f71bdf9cbd3a62a92d84da1b5f8c72594e8e46a1910346ed2fb984",
+          "ast_sha256": "0af83140f3fd4b5bcc3a7fd7ef926470d653a318256c25820b2002c54b7015ba"
+        },
+        {
+          "name": "never_sent",
+          "line": 323,
+          "end": 356,
+          "source_sha256": "dd584b2bed10cbe9d8e66aa5db046ad33812a8956c7ab0f11b2d7f90d44f4f9e",
+          "ast_sha256": "1993f4ee9b511890942865ac6e71c9c8c91f57fa6069fd9b3a8cd7d77edbe8b0"
+        },
+        {
+          "name": "commit_async",
+          "line": 394,
+          "end": 424,
+          "source_sha256": "3e9bd14a80a2752494afa936b670c606d49e88bd14c833d82350fa255511e25f",
+          "ast_sha256": "7b304b8d1846e9ae56dd6ed5c4c10161d1a743e60786f460d6ab84c08f43ccef"
+        }
+      ]
+    },
+    "src/trader/execution/engine.py": {
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "nodes": [
+        {
+          "name": "__init__",
+          "line": 558,
+          "end": 622,
+          "source_sha256": "b55ffb7fd1976f0d06c7ced42c82d88973d1758db120e4a2f13271b021ac8e7a",
+          "ast_sha256": "f3d1135c0ade5b56df79da09d5ce81453738bb1f7a92f50b52a89129ab93ae55"
+        },
+        {
+          "name": "_submit",
+          "line": 675,
+          "end": 749,
+          "source_sha256": "eade8030c87c58be8f51d6e2383276e07382c5cd2d5520546bf6344b2d5c91ee",
+          "ast_sha256": "550b713bb1c49bfe7a49bd2183bac64bd3a2dcd8b710d8094b878f61e65b40e5"
+        },
+        {
+          "name": "resume_system",
+          "line": 1203,
+          "end": 1212,
+          "source_sha256": "4c8faed0782f64b73a6ecf2cfe057b71369ce1b22682afd1e69f9d692a9f7924",
+          "ast_sha256": "e038ee739e3046ddfd1830938e65d420e615d52989619e0dcb9dacad2ce82bc3"
+        },
+        {
+          "name": "_resume_system",
+          "line": 1214,
+          "end": 1250,
+          "source_sha256": "c8408c7346058f7ec91bcaec955a5a1edcd6ebd9956bb784ddcdfc209c636ca3",
+          "ast_sha256": "392f72be3d08254648447440414a87fde68c7590c2b34f1c70c890f6df1169a0"
+        },
+        {
+          "name": "submit_system",
+          "line": 1252,
+          "end": 1279,
+          "source_sha256": "eace34903668442df35b10deeefdeff7d0ffcbcbd9bd3ebafc5eb0a6077906a0",
+          "ast_sha256": "4db884b118fc26913e594e333ba29fca185fb1ae89e15f2f385d436da03ec896"
+        },
+        {
+          "name": "_submit_system",
+          "line": 1281,
+          "end": 1357,
+          "source_sha256": "b0679ce266e6e61f63a17294fd80408f142cf993e2dd4d12a56f2fa325010c80",
+          "ast_sha256": "427d64b99c92cc337b8531b75cbdc1d11beb554bfd22635911ef48fe5242de89"
+        },
+        {
+          "name": "_system_record",
+          "line": 1359,
+          "end": 1416,
+          "source_sha256": "c57a91bebf810e2d88e494506d278675b49b0a972b30bc65a651653548cbeffa",
+          "ast_sha256": "564b9b73ada2667183d7a8e6acd719e7e2a0909ed9d159e228cfdbafd517326f"
+        },
+        {
+          "name": "_system_handoff",
+          "line": 1418,
+          "end": 1468,
+          "source_sha256": "ee5927fe7a187ac59f921b74e2dde7d2c96bb9de5e73bbd6f05e4970f4822839",
+          "ast_sha256": "51a0aacd28271a57fb9a685a74b78b59e3a95952653a187f2ff914a0ffdb1b8d"
+        }
+      ]
+    },
+    "src/trader/execution/settings_writes.py": {
+      "sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031",
+      "nodes": [
+        {
+          "name": "SettingAudit",
+          "line": 70,
+          "end": 71,
+          "source_sha256": "a816a2872b1dbd9510215aadf906caf7b9d83d4c2025afdc2901aa39dd037b52",
+          "ast_sha256": "c6fb1e63f34e1a2f2ba63575c3524b6530aa8f97a2352e536470efd9bb351b6e"
+        },
+        {
+          "name": "SettingTarget",
+          "line": 80,
+          "end": 106,
+          "source_sha256": "18c812c9845418956846a67fe23ef9c6e1e00c3aed7a9e240483660b9721d4c9",
+          "ast_sha256": "52eaed003051e8bdc368795332135809011b2efb579f6b2fd6eb6090c38cadc8"
+        },
+        {
+          "name": "SettingsWriter",
+          "line": 119,
+          "end": 285,
+          "source_sha256": "b52614bb44cf68664be63e3e227889e6943fbd3ebbde7dd46372f6ef10820617",
+          "ast_sha256": "8decaaffd5cef74b5ddabddcc3e98b405ccbf97c64df2aa8e9f4c95687676aa7"
+        },
+        {
+          "name": "prepare",
+          "line": 144,
+          "end": 174,
+          "source_sha256": "beb83aeab102672844279b966ba6b9e3db0e643c6f12ec591e0bf50e9b3c2002",
+          "ast_sha256": "073a5fda04afb02ee240bb7fc57439f58797ad56a9f4f7b345bd60bf963ee267"
+        },
+        {
+          "name": "_write",
+          "line": 222,
+          "end": 264,
+          "source_sha256": "ab975ebdce0cef8d07eff5dbaf38f2ab93bafa26cda02b02735438d11a3ecc39",
+          "ast_sha256": "af0a7900ad22da0725e835a3b6e7739386bde671048f892995679b983b86f3c2"
+        },
+        {
+          "name": "_read_back",
+          "line": 266,
+          "end": 285,
+          "source_sha256": "83f2f3b9e1f18989f8557b8077a842e58d86ae140016ea7b27505e7f8827b02f",
+          "ast_sha256": "9ec2df91a22a6c59a6a308276a792911cd115dcf9a2f3b9c9baccd565cf0543f"
+        }
+      ]
+    },
+    "src/trader/execution/system.py": {
+      "sha256": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+      "nodes": [
+        {
+          "name": "SystemLedger",
+          "line": 55,
+          "end": 65,
+          "source_sha256": "f6ab52a645461680d4b55ab4c132c7b9d96ee71779056450ee009c6ee8ae68da",
+          "ast_sha256": "796e1c8ad1cbd93d737b4184dfe354afe3fadbbb6cec419481df5275571495c1"
+        },
+        {
+          "name": "AsyncSystemLedger",
+          "line": 69,
+          "end": 80,
+          "source_sha256": "a3305d12df57a4bdf8a7718c85ddda6668a3758ea58bde69fc5086c11e8bcf89",
+          "ast_sha256": "c1d33d5be11c1356509e8d7dfc922dc237c6bc04f20350d5f0af8dfcf7f9e7fa"
+        }
+      ]
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "4f68c0a1e70d2da4dbf527ec4840e58984fb4a44bde0eccf5fabf9fccd8d0155",
+      "nodes": [
+        {
+          "name": "_genesis",
+          "line": 258,
+          "end": 334,
+          "source_sha256": "eea3117fd3f956ed6fe9f3112a9928df838340d1a9505da531ac609f96338674",
+          "ast_sha256": "85125ebc37979344fe1137a9b807ef23dd834a0f759971c34342e3730fb3c60e"
+        },
+        {
+          "name": "_persist",
+          "line": 563,
+          "end": 631,
+          "source_sha256": "41f6e8be27b1c6abf352c9a6854dbaea4f6d4a8c7d4bf5cd9cdcaf0ba8cd0072",
+          "ast_sha256": "69b826eb015582637b1e25fd4e98823f4d05a388c67a209151ddbaa51999b177"
+        },
+        {
+          "name": "_context",
+          "line": 832,
+          "end": 841,
+          "source_sha256": "25316bb62a4c92fb81fef83d3f4acb4ca9bc6c73e7f7b68dc6e9240636e88894",
+          "ast_sha256": "e92c1ad14c9972140278bfdbe7c71158657ab48dba9bce2ab2fb16a8452861ac"
+        },
+        {
+          "name": "_write",
+          "line": 843,
+          "end": 946,
+          "source_sha256": "0117777f8b63422bef4e1d85dc89f81f58c13d759b20305591eb40402363f24e",
+          "ast_sha256": "ae99e7c9a85fb05a13b027eb98b6552d6b478c46f4d320e882cf6dd88e0030bc"
+        },
+        {
+          "name": "_setting",
+          "line": 1089,
+          "end": 1106,
+          "source_sha256": "012a6d9a64098e6b3da978318c489a2f5988471adb09ec96d96e331c750e935f",
+          "ast_sha256": "cc6213be02a49053fd37a7ae19168585fdae8e0620cb71f30f07a13f55589d8e"
+        },
+        {
+          "name": "set_leverage",
+          "line": 1108,
+          "end": 1118,
+          "source_sha256": "cbe7e45f14f31a2586be469e64af3dee7bff566acb17c4a6f030796a8e43b321",
+          "ast_sha256": "3722f9a174a16242e1937529cb9aeae2e0b6579ce4e87f76a2d811173bb2fab2"
+        },
+        {
+          "name": "_config",
+          "line": 1132,
+          "end": 1161,
+          "source_sha256": "e5d1d444174eb56080f237db09bc3a246cece65d429625dadbb6b8a81fc30486",
+          "ast_sha256": "b53287a960fa0fc3ec0d31620ffb5c59c68cd3f3a6c57a8630433cb5759ae578"
+        },
+        {
+          "name": "_read",
+          "line": 1170,
+          "end": 1191,
+          "source_sha256": "17c16ef74f863490d205dbb8a2fc9c91a840dafc19e4c1d424893a9d67163e9c",
+          "ast_sha256": "30b7bc10d0230007241e8ac2e1e79137d1a144d778b497a45bb9c006a8b6f789"
+        }
+      ]
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "3dcaa35de2e28bb2257db7adc10b7b9341eb6d2ea20b28c3b027d3363e9dce8f",
+      "nodes": [
+        {
+          "name": "_task",
+          "line": 1917,
+          "end": 1927,
+          "source_sha256": "f290b988022f81bf8c8b67495ab6826a9d24180a9aec117856014d0aac3c23a8",
+          "ast_sha256": "d3feabd068022e7b4df6744ee4c8bfdbe956fb868d341f743b025678668e147b"
+        },
+        {
+          "name": "context",
+          "line": 195,
+          "end": 196,
+          "source_sha256": "0c9ab3173d8a42c99854c06ae21b91f3bf88cc8bc4df3351e64eaa2d86364f58",
+          "ast_sha256": "fb78e00f559458a84c4016cfa79552e72434fa89456c22fb24043bac042e1313"
+        },
+        {
+          "name": "latest",
+          "line": 200,
+          "end": 201,
+          "source_sha256": "d4f8cbbd121c8bdf56caf037a5a43a145dc8a05146c926c49eb37faa86105e8d",
+          "ast_sha256": "292ecc9e8411fccfbae20ea2b8303fc4f78db81cdce07e404a842bc50ebbfcab"
+        },
+        {
+          "name": "latest",
+          "line": 328,
+          "end": 333,
+          "source_sha256": "3eb872d7b5d382b94b8f7a0d7cc5c9165c60727bde64f1e3086f0dedbc1d816f",
+          "ast_sha256": "9a98bd6277c87f0bc5595a72d083490518bc6300eacf2522f50058212d8c8fc7"
+        },
+        {
+          "name": "bind_entry",
+          "line": 560,
+          "end": 622,
+          "source_sha256": "6aa40a579362b2fa621701ed6be419ab1ea6e38af6a25246303a3646b73a24f0",
+          "ast_sha256": "6503fe2d535af71b0adb1bc7036dd1b4f401994392a75c3713432ff40b3ea0c2"
+        },
+        {
+          "name": "context",
+          "line": 665,
+          "end": 695,
+          "source_sha256": "8208af5c428df2a267c66e90bd1723533be245306112bca09eeb4a523cb6917b",
+          "ast_sha256": "4dd4388d0b833d0fef6803770992a208b04f9ab852aa5b2201d9ea2761e11121"
+        },
+        {
+          "name": "submit_economic",
+          "line": 841,
+          "end": 989,
+          "source_sha256": "444dbaed99dd35f0021df85c2fda809583b72a03a94801b483699b31a466e091",
+          "ast_sha256": "9dd6dd0d1ee6f9d3e2d9c0a92b9908027f52ca3f7264279e7e57b837d958efe6"
+        },
+        {
+          "name": "_run_economic",
+          "line": 991,
+          "end": 1038,
+          "source_sha256": "12123cc887959035cc23d7e9a4dfb798781fb215eb4dd27b5540014b4ab84181",
+          "ast_sha256": "310fe292bba12f62f21044b83e66b279792248c7a604ae362da469f9c427ff90"
+        },
+        {
+          "name": "enroll_economic",
+          "line": 1040,
+          "end": 1054,
+          "source_sha256": "9ce4e68151450e0d1367bf7106909ba585c706cc99e88f6a5ad9ed41e0b37652",
+          "ast_sha256": "56a88450034391881cb26c1294f62beb3f7763353273828926f53a6c482557a0"
+        },
+        {
+          "name": "_prepare_economic_commit",
+          "line": 1071,
+          "end": 1135,
+          "source_sha256": "a7f007f464d59a1c9587f89d6df6e91b0edf106e884cc0dc10ad417941012ab5",
+          "ast_sha256": "6fd614ff9a9351b0770eeeb658cf564d13fa75de375bb669a723c61949b7e0e6"
+        },
+        {
+          "name": "latest",
+          "line": 1303,
+          "end": 1320,
+          "source_sha256": "7ccfc5b9ecfab34dca7e6a97e84c5b15cae0705d54e79dfbe62ad753b3c95ef1",
+          "ast_sha256": "ce452a0c52ac4b641a84f3b425b5e7a91b82a5bd3c03b561d83ce92a16941e7d"
+        }
+      ]
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "03b2833d27bc494396bc39e1d483d8b1dc9e686bc6eac03ef3fcf5e5a4a0535b",
+      "nodes": [
+        {
+          "name": "_Owners",
+          "line": 151,
+          "end": 169,
+          "source_sha256": "290777f822a0f52e3528a9d755ae85395c75c7ea0c8e384281c55838fb3ea81e",
+          "ast_sha256": "534b9e99747d8942abe1de4fc615cc9e8f6f8a38fc3579b5e9dc6877d42c1ebd"
+        },
+        {
+          "name": "NativePaperPlans",
+          "line": 208,
+          "end": 449,
+          "source_sha256": "444cd1c5d4ba65cf27e68aa6a22668e7de45b95f374b4cf7996c9c2232a3c6c3",
+          "ast_sha256": "12b7c742eccc1a27b61cbe3088c272fc8f8123e0282e7173e85b617d2173dd99"
+        },
+        {
+          "name": "_check_owners",
+          "line": 497,
+          "end": 563,
+          "source_sha256": "9e7b98f5c5e04a69d1a3a4a3ef522f0c1e6aa0427b5499adc4735993cd467b83",
+          "ast_sha256": "48aeaa015fdffb9aab0768c78824d527595d34d6115ef246c5ababa880cdf346"
+        },
+        {
+          "name": "_check_risk",
+          "line": 566,
+          "end": 571,
+          "source_sha256": "301316e36eb74c5eb21fafe66f8cae048fe967adfb2728614acb9ab8450580b7",
+          "ast_sha256": "993e4d897f7871a68fd8f481a96820ca86cd4ce2a36ae3bec6870123230fb9d9"
+        },
+        {
+          "name": "_held",
+          "line": 574,
+          "end": 591,
+          "source_sha256": "ec8aec88d5d31259fd5f7680ef7121713bfd00ae1bb0065536a158372bf303d2",
+          "ast_sha256": "5ac5fcd1ae254962764288e8cce6ce776b3a4eb4395606f59a74c76ac59ee576"
+        },
+        {
+          "name": "inputs",
+          "line": 321,
+          "end": 378,
+          "source_sha256": "0aabafa4e701e5b9e31b32471183982af584acdaf5ba6bd36c2d9b5de25edfc9",
+          "ast_sha256": "cebd7cd591e1ce9c45259f48732f606414cb1096d3432ca7b2f81b7c723a39e2"
+        }
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "a5b223d3c2f218e576bfe7e6697f0bf36b5603996f797c046a355dc87e84617f",
+      "nodes": [
+        {
+          "name": "NativePaperMachineSnapshot",
+          "line": 714,
+          "end": 764,
+          "source_sha256": "fe9380c70583a053dbd215c867a6e2e88d2eb319e60de79a5ecfeb54dd19cf41",
+          "ast_sha256": "dbf3a6e9d20142715563e4d95c1c17562abdb3a776391908d2dd6530608ffc1b"
+        },
+        {
+          "name": "prepare_native_paper_journal",
+          "line": 868,
+          "end": 935,
+          "source_sha256": "e8dca6fa7b79e9439e308197298b8257199f2707dace27bf7faf7e12318eea92",
+          "ast_sha256": "6f4e79bd9b11ee13cbb6eb3cf0ce6d4f60c8e67a0c8d5305e2ab86638fd88c95"
+        },
+        {
+          "name": "machine_snapshot",
+          "line": 2039,
+          "end": 2080,
+          "source_sha256": "44d5a37f544c31cf2071ac85143eeb0106a1d9e455af885b8cbf2296a3fa5406",
+          "ast_sha256": "c551af1d0233dbe191fc79a323009617dd3edf96527d7f11bf60ddedd958e88d"
+        },
+        {
+          "name": "commit_journal_async",
+          "line": 2419,
+          "end": 2475,
+          "source_sha256": "df27421a5dc0434cdb657d3868f6a0b41056ed6a150b4f9987a5abfb3d70ab45",
+          "ast_sha256": "c1eeaaee048033045a9a3ff51cfe43639d07c64c90a47bba894dc596af5c88af"
+        }
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+      "nodes": [
+        {
+          "name": "_observe",
+          "line": 432,
+          "end": 479,
+          "source_sha256": "0b5f3e7c1a020d0d8d4d7d89589935b86168875a081427941371dc540f2961b8",
+          "ast_sha256": "4c7bb47c6d7ae3cfc5c53a504e6308c28287500b212091845793bdd69abeebef"
+        },
+        {
+          "name": "_publish",
+          "line": 490,
+          "end": 523,
+          "source_sha256": "40a8f183df0bd9376754b52f285ca05d6072c03d4586b6a011998cdf077b112e",
+          "ast_sha256": "f7ad40789a30156aef49e9bf03355d2f283a186bded949acfe8bf6c145fde5c6"
+        }
+      ]
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "264a1f160f8d94d3c36bfc23eb9165ac4bab086da9217f4fd7954b62f5fa17f4",
+      "nodes": [
+        {
+          "name": "_publish_native_journal",
+          "line": 1073,
+          "end": 1202,
+          "source_sha256": "1d6700260924492423d3630353c5bdb27b04f57dc563e1f64ed40ad180f51724",
+          "ast_sha256": "df8d42c16caaa46ccfe63833e39d4db19f6ac59824d05b341e97ee60c2bc5a46"
+        }
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "6878f1e95f0df2b490b3599bdb84bd5cb96225bd91b88df2f841eeb5322b256b",
+      "nodes": [
+        {
+          "name": "PaperRiskEvent",
+          "line": 117,
+          "end": 341,
+          "source_sha256": "e98be16195d71ad0196a299d7c861ad26129ea4c0ea52cc46d8eadc1a60f66ad",
+          "ast_sha256": "44cd3fdf2ca9a4ee24e156708d4e82f78821400d9f853febeb501bd9e6c1a6e9"
+        },
+        {
+          "name": "_next_machine",
+          "line": 353,
+          "end": 389,
+          "source_sha256": "a4d7fbc435b89056a032cdfea0ba776386822a5f0e766ea3192426f153b899f9",
+          "ast_sha256": "7ec23a105c48623094384abbd4c71bafbed23044acfa3aa6d47472cfaefb9160"
+        },
+        {
+          "name": "_next_dispatch_state",
+          "line": 423,
+          "end": 459,
+          "source_sha256": "58e9c9bfb9a0e0ea7e3df8592df3de8a5215e2f8e2e690ebd0844b1724e86324",
+          "ast_sha256": "1c7433c2b9aa20802cae2e6ebadd0097d3969e4dd66796566a8e1eff0a418cf4"
+        },
+        {
+          "name": "origin_bindings",
+          "line": 219,
+          "end": 256,
+          "source_sha256": "eb93475c1854029552dac58247e4eb6124f9f109bbded9037afc8e527eaf21e0",
+          "ast_sha256": "2769c8dfc8b678ba6f45cce3a0eb797551152f7c5e804c2ddacc3b85a15006d5"
+        }
+      ]
+    },
+    "src/trader_domain/venue_core.py": {
+      "sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+      "nodes": [
+        {
+          "name": "select_native_leverage",
+          "line": 822,
+          "end": 837,
+          "source_sha256": "7b7cb780d8eb732eece52af1b321448cb03889990cd3c018ceb45b59ec1de8d8",
+          "ast_sha256": "f80ba9ec51e0629a97ea4aba75c4814122486de8d409d84bc518ad2d152dc893"
+        }
+      ]
+    },
+    "src/trader_domain/exec_plan.py": {
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "nodes": [
+        {
+          "name": "_envelope",
+          "line": 264,
+          "end": 285,
+          "source_sha256": "50f39e942cbf9808b9cd59d947a00b37d5e7cdc1b27830811a7b7fcc707a1d5b",
+          "ast_sha256": "4c793b43e0ed28e333cec84163e74792d29e6880d349c219a2877540e6e6b9b3"
+        }
+      ]
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+      "nodes": [
+        {
+          "name": "check_setting_change",
+          "line": 4124,
+          "end": 4168,
+          "source_sha256": "5d51cfec7c7111a4785ea7d9ca55ee3978cbf8e3f4fca8122709b9e54cca1869",
+          "ast_sha256": "18217eddb162cbdfcfe3e3574bb95f8bf32c23989c1b81b79e947a0ae02f2715"
+        }
+      ]
+    },
+    "src/trader/risk/engine.py": {
+      "sha256": "c9cb9a9a97919c95ec7a4cde3dcb71fcd27ebf416a86b197f4541d615e0d3b59",
+      "nodes": [
+        {
+          "name": "_retained_entry_root",
+          "line": 946,
+          "end": 977,
+          "source_sha256": "bec7ee365113b400ac370c0c0a45cf07328774477617e48e2ee934f242a09805",
+          "ast_sha256": "3a6a14ad968ff68e8ad4f255c7b2f3035d7249484d1365bf0518e3cf12c90ccf"
+        },
+        {
+          "name": "_prior",
+          "line": 1571,
+          "end": 1592,
+          "source_sha256": "647dcf647a7f5667e26af5296e3d762c8efe6695dee2f2860283ffd5ed6b04a1",
+          "ast_sha256": "9657d9c78d3f335a51fd622e68702fc7045db8b89c3314e310fea6b7b3d771dd"
+        },
+        {
+          "name": "_reread",
+          "line": 1707,
+          "end": 1736,
+          "source_sha256": "61d2f4a20a7949591e4971c5803ec92575cff5603dcb0515f560d14e747e3683",
+          "ast_sha256": "a75c16bfdba885980dc1db621b2c934cc84e0c4f874a0532f202c7bf5b87d0dc"
+        }
+      ]
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "sha256": "99213f4649cb0dc1122129a6469e160d7088a1346054138cbc7fc5750b5de013",
+      "nodes": [
+        {
+          "name": "_EngineMetadata",
+          "line": 252,
+          "end": 278,
+          "source_sha256": "3036b4428f38ab52c5f09de586ce2a3edae0df9b7345aba2027fced1f71e2835",
+          "ast_sha256": "a4d4a24387f63320149ecca553b1bad8fc9e925302ca299b9b43a0709372ae4d"
+        },
+        {
+          "name": "_prepare_native_paper_entry",
+          "line": 562,
+          "end": 651,
+          "source_sha256": "f5ff5816cfc67df92b1b4981584200f5d4dae3d054c67b56a08ce1c4fa3f1201",
+          "ast_sha256": "3a0302d3b724db4793e4fb4ef3d9ba2a6b336ac06c8c58d3cfcbb5d7d23648d1"
+        }
+      ]
+    }
+  }
+}

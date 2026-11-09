@@ -1,0 +1,78 @@
+{
+  "grade": "DISJOINT_SOURCE_WIP_NOT_OPERATIONAL",
+  "base": "0f4bf8edc6a152f63126503cc9c3c6f4c97f7763",
+  "conditional_shared9": "NO_EDITS_YET; UID now handed back c16 for next ordinary merge",
+  "native": "NEW6_UNRUN; no factory/SYSTEM/default/phase acceptance",
+  "files": {
+    "src/trader_domain/exec_plan.py": {
+      "sha256": "9aa2b0011c0264fa4855a3a0e208c1d2ac70a7b9d11d60387e3dc09aea643f66",
+      "old_prefix_byte_exact": true,
+      "old_top_level_nodes": 57,
+      "old_ast_exact": true
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "4b88f50ea34604405b111179b7bdc7c3c4b3d9b5a22d47124e7e875e10adc1c4",
+      "old_prefix_byte_exact": true,
+      "old_top_level_nodes": 98,
+      "old_ast_exact": true
+    },
+    "src/trader/execution/settings_writes.py": {
+      "sha256": "5b2dbc5ef8f806bbb54cadc29184cde106ccbc0f47cbec68ea774676d487dcff",
+      "old_prefix_byte_exact": true,
+      "old_top_level_nodes": 29,
+      "old_ast_exact": true
+    },
+    "src/trader/sys/service/paper_settings.py": {
+      "sha256": "3023397a96291fb67e2ca5946de10bb25982c602749f918c532887db0d44876a"
+    },
+    "tests/unit/service/test_native_paper_system_settings.py": {
+      "sha256": "f85267e5ca7c9e0261d0e25faf2755a64545aeca9c1ba4c71ca841aaacc224e2"
+    }
+  },
+  "statics": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\DISJOINT_ruff_check.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\DISJOINT_ruff_format.log",
+      "sha256": "c6054335d9571c0c59ef2b8af5223d2f5d56a9db5aba43b6f39217add8928601"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/sys/service/paper_settings.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\DISJOINT_mypy.log",
+      "sha256": "2657eaaa9fd3bd1e174b21e81df32c0b795442dd9af39d0741d31cdf1bbd4d80"
+    }
+  ],
+  "head": "6434a6e7c4bb7a6c594a11447ed780fda451e9a6"
+}

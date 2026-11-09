@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+ "label": "PRE-si9-3ace-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-si9-3ace-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/frozen",
+  "tests/safebox/test_bound_start.py",
+  "tests/unit/deploy/test_adv12_keyowner.py",
+  "tests/unit/deploy/test_adv12_pins.py",
+  "tests/unit/deploy/test_image_supervisor.py",
+  "tests/unit/deploy/test_supervisor.py",
+  "tests/unit/deploy/test_brain_image.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T08:36:28Z",
+  "head": "3ace4012591487863e837b2405d2c12f4e1e2012",
+  "tree": "798ab1af5331d0719e06b9506698bf89770e1c34",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "466c0326f8203c81d6f5136e4f8028c1eb6af81649c21ddac6ad8390ecaa2605"
+ },
+ "after": {
+  "utc": "2026-11-09T08:46:44Z",
+  "head": "3ace4012591487863e837b2405d2c12f4e1e2012",
+  "tree": "798ab1af5331d0719e06b9506698bf89770e1c34",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "466c0326f8203c81d6f5136e4f8028c1eb6af81649c21ddac6ad8390ecaa2605"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-si9-3ace-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

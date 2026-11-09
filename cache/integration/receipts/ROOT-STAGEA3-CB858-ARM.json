@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stagea-native-account",
+ "label": "ROOT-STAGEA3-CB858-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-STAGEA3-CB858-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_stage_a_account.py::test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_guards",
+  "tests/unit/service/test_native_stage_a_account.py::test_native_account_observation_refuses_copied_source_at_actual_read_return",
+  "tests/unit/service/test_native_stage_a_account.py::test_actual_native_account_reader_refuses_replaced_operations_before_binding"
+ ],
+ "before": {
+  "utc": "2026-11-09T10:11:39Z",
+  "head": "cb858f7a91cfde263c14a4f244bd903b4c133a47",
+  "tree": "4bfb76e932948fb6df4f54aeff0b6ac92de3277b",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "a93119e093ca98197e455901a54064298799aa6fec12ec5c6061d422356a13b6"
+ },
+ "after": {
+  "utc": "2026-11-09T10:15:10Z",
+  "head": "cb858f7a91cfde263c14a4f244bd903b4c133a47",
+  "tree": "4bfb76e932948fb6df4f54aeff0b6ac92de3277b",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "a93119e093ca98197e455901a54064298799aa6fec12ec5c6061d422356a13b6"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-STAGEA3-CB858-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 3}; .cache/linux-gate/ROOT-STAGEA3-CB858-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

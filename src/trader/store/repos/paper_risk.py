@@ -1272,7 +1272,7 @@ class PaperRiskRepository:
                 ):
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
                 full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
-                expected = full.model_dump(mode="python")
+                expected = {name: getattr(full, name) for name in OrderRequest.model_fields}
                 expected["envelope"] = None
                 projected = OrderRequest.model_validate(expected, strict=True)
                 if (

@@ -2994,19 +2994,28 @@ class PaperRepository:
         if type(receipt.publication) is not PaperRiskPublication:
             raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_PUBLICATION_REQUIRED")
         value = receipt.publication.value
+        digest_length = 64
         if (
             value.operation != "ECONOMIC"
             or value.risk_codec != "UNCHANGED"
-            or value.parent_publication_id != full.previous_digest
+            or value.parent_publication_id != full.machine_before.publication_id
+            or type(full.machine_before.publication_id) is not str
+            or len(full.machine_before.publication_id) != digest_length
+            or any(c not in "0123456789abcdef" for c in full.machine_before.publication_id)
+            or type(receipt.publication.event_id) is not str
+            or len(receipt.publication.event_id) != digest_length
+            or any(c not in "0123456789abcdef" for c in receipt.publication.event_id)
+            or receipt.publication.event_id == full.machine_before.publication_id
+            or full.machine_before.risk_digest != full.previous_digest
             or receipt.source.risk_publication_id != receipt.publication.event_id
             or receipt.machine.publication_id != receipt.publication.event_id
-            or receipt.machine.risk_digest != receipt.publication.event_id
+            or receipt.machine.risk_digest != full.previous_digest
         ):
             raise RepositoryError("PAPER_ECONOMIC_ORIGINAL_UNCHANGED_PAIR_REQUIRED")
         return (
             full.before,
             full.previous_digest,
-            receipt.publication.event_id,
+            receipt.machine.risk_digest,
             receipt.source,
             full.machine_before,
             receipt.machine,

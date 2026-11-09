@@ -4197,21 +4197,26 @@ def _mount_within(outer: tuple[bytes, ...], inner: tuple[bytes, ...]) -> bool:
 def workshop_mount_observation() -> bool:
     """ROLE=workshop: exactly one rw /data/si and one rw /data/si-out, SEPARATE, nothing else.
 
-    Actual guarded procfs census and literal paths only (ROOT_BENCH_LEAF_ACK Q-B9), never a
-    caller flag or a filesystem scan. No other mount may lie below /data: the known foreign
-    private paths (/data/sb, /data/state, /data/vault), a nested alias under /data/si or
-    /data/si-out, or any other one (/data itself, the image directory or Docker's volume, may be
-    its own mount). Separate: when both are one filesystem (mountinfo field 3, major:minor),
-    neither root (field 4, decoded, compared by whole components in EITHER direction) may equal
-    or contain the other, else bench.key (root 0400 under /data/si) would show through the
-    si-out transport that trader-sbox and later trader-vps mount, or si-out would lie inside the
-    private mount. Sibling roots on one device stay valid. Refused, never repaired.
+    Actual guarded procfs census and literal paths only (ROOT_BENCH_LEAF_ACK Q-B9, tightened by
+    ROOT_BENCH_REVIEW_ACK c00d7001 decision2), never a caller flag or a filesystem scan. No
+    other mount may lie at or below /data: /data itself (a foreign private source mounted
+    there, or a mount stacked over the leaves that hides them), the known foreign private paths
+    (/data/sb, /data/state, /data/vault), a nested alias under /data/si or /data/si-out, or any
+    other one. Provenance is the kernel's mount IDs, never line order: exactly one visible
+    container root mount (decoded mount point ``/``), and each leaf's parent mount ID (field 2)
+    is exactly that root's mount ID (field 1). Separate: when both are one filesystem
+    (mountinfo field 3, major:minor), neither root (field 4, decoded, compared by whole
+    components in EITHER direction) may equal or contain the other, else bench.key (root 0400
+    under /data/si) would show through the si-out transport that trader-sbox and later
+    trader-vps mount, or si-out would lie inside the private mount. Sibling roots on one device
+    stay valid. Refused, never repaired.
     """
     if os.geteuid() != 0:
         raise SupervisorError("workshop mount observer root required")
     view = _ProcCensus()
     try:
         found: dict[bytes, list[list[bytes]]] = {name: [] for name in _WORKSHOP_MOUNTS}
+        roots: list[list[bytes]] = []
         foreign = False
         for line in view.mounts.splitlines():
             fields = line.split()
@@ -4222,12 +4227,16 @@ def workshop_mount_observation() -> bool:
                 found[path].append(fields)
                 continue
             components = _mount_components(path)
-            if _mount_within(_WORKSHOP_DATA, components) and components != _WORKSHOP_DATA:
-                foreign = True  # below /data: a foreign private path or a nested alias
+            if not components:
+                roots.append(fields)  # a container root mount (stacked roots are all listed)
+            elif _mount_within(_WORKSHOP_DATA, components):
+                foreign = True  # /data itself or below it: foreign, stacked or a nested alias
         view.check()
-        if foreign or any(len(rows) != 1 for rows in found.values()):
+        if foreign or len(roots) != 1 or any(len(rows) != 1 for rows in found.values()):
             return False
         si, si_out = (found[name][0] for name in _WORKSHOP_MOUNTS)
+        if si[1] != roots[0][0] or si_out[1] != roots[0][0]:
+            return False  # each leaf sits directly on the one container root mount (mount IDs)
         if si[2] == si_out[2]:  # one filesystem: the two roots must be disjoint
             si_root = _mount_components(_proc_mount_path(si[3]))
             out_root = _mount_components(_proc_mount_path(si_out[3]))

@@ -2254,14 +2254,26 @@ class _MountOs:
         return getattr(os, name)
 
 
-def _mount_line(mount_id: int, device: str, root: str, point: str, options: str = "rw") -> bytes:
+_ROOT_ID = 24  # the one visible container root mount's kernel mount ID (field 1)
+
+
+def _mount_line(
+    mount_id: int,
+    device: str,
+    root: str,
+    point: str,
+    options: str = "rw",
+    *,
+    parent: int = _ROOT_ID,
+) -> bytes:
+    """One mountinfo line; ``parent`` is field 2, the kernel ID of the mount it sits on."""
     return (
-        f"{mount_id} 25 {device} {root} {point} {options},relatime shared:{mount_id} - ext4 "
-        "/dev/nvme1n1 rw"
+        f"{mount_id} {parent} {device} {root} {point} {options},relatime shared:{mount_id} - "
+        "ext4 /dev/nvme1n1 rw"
     ).encode("ascii")
 
 
-_ROOTFS = b"24 1 0:31 / / rw,relatime - overlay overlay rw"
+_ROOTFS = f"{_ROOT_ID} 1 0:31 / / rw,relatime - overlay overlay rw".encode("ascii")
 _SI = _mount_line(36, "259:3", "/workshop/data", "/data/si")
 _SI_OUT = _mount_line(37, "259:3", "/si-out", "/data/si-out")
 
@@ -2286,18 +2298,14 @@ def _with(*extra: bytes) -> list[bytes]:
 _NONE: frozenset[bytes] = frozenset()
 _LAYOUTS: dict[str, tuple[list[bytes], frozenset[bytes], bool]] = {
     "the-two-leaf-mounts": (_with(), _NONE, True),
-    "docker-data-volume-itself": (
-        _with(_mount_line(30, "259:3", "/docker/volume", "/data")),
-        _NONE,
-        True,
-    ),
+    "the-two-leaf-mounts-in-another-line-order": ([_SI_OUT, _SI, _ROOTFS], _NONE, True),
     "a-mount-outside-data-is-not-counted": (
         _with(_mount_line(40, "0:50", "/", "/run/elsewhere")),
         _NONE,
         True,
     ),
     "si-missing": ([_ROOTFS, _SI_OUT], _NONE, False),
-    "si-twice": (_with(_mount_line(38, "259:4", "/again", "/data/si")), _NONE, False),
+    "si-twice": (_with(_mount_line(38, "259:4", "/again", "/data/si", parent=36)), _NONE, False),
     "si-ro-option": (
         [_ROOTFS, _mount_line(36, "259:3", "/workshop/data", "/data/si", "ro"), _SI_OUT],
         _NONE,
@@ -2305,7 +2313,11 @@ _LAYOUTS: dict[str, tuple[list[bytes], frozenset[bytes], bool]] = {
     ),
     "si-ro-statvfs": (_with(), frozenset({b"/data/si"}), False),
     "si-out-missing": ([_ROOTFS, _SI], _NONE, False),
-    "si-out-twice": (_with(_mount_line(39, "259:4", "/again", "/data/si-out")), _NONE, False),
+    "si-out-twice": (
+        _with(_mount_line(39, "259:4", "/again", "/data/si-out", parent=37)),
+        _NONE,
+        False,
+    ),
     "si-out-ro-option": (
         [_ROOTFS, _SI, _mount_line(37, "259:3", "/si-out", "/data/si-out", "ro")],
         _NONE,
@@ -2316,9 +2328,13 @@ _LAYOUTS: dict[str, tuple[list[bytes], frozenset[bytes], bool]] = {
     "foreign-state": (_with(_mount_line(40, "259:3", "/vps/state", "/data/state")), _NONE, False),
     "foreign-vault": (_with(_mount_line(40, "259:3", "/vps/vault", "/data/vault")), _NONE, False),
     "other-data-mount": (_with(_mount_line(40, "259:4", "/brain", "/data/brain")), _NONE, False),
-    "nested-under-si": (_with(_mount_line(40, "259:4", "/x", "/data/si/keys")), _NONE, False),
+    "nested-under-si": (
+        _with(_mount_line(40, "259:4", "/x", "/data/si/keys", parent=36)),
+        _NONE,
+        False,
+    ),
     "nested-alias-under-si-out": (
-        _with(_mount_line(40, "259:3", "/workshop/data", "/data/si-out/alias")),
+        _with(_mount_line(40, "259:3", "/workshop/data", "/data/si-out/alias", parent=37)),
         _NONE,
         False,
     ),
@@ -2350,6 +2366,68 @@ def test_workshop_mount_observation_requires_root_before_any_census(
     monkeypatch.setattr(sup, "os", _MountOs(1000, _NONE))
     with pytest.raises(sup.SupervisorError, match=r"^workshop mount observer root required$"):
         sup.workshop_mount_observation()
+
+
+def _leaves(si_parent: int, out_parent: int) -> list[bytes]:
+    return [
+        _mount_line(36, "259:3", "/workshop/data", "/data/si", parent=si_parent),
+        _mount_line(37, "259:3", "/si-out", "/data/si-out", parent=out_parent),
+    ]
+
+
+_DATA_MOUNT = _mount_line(30, "259:3", "/sb", "/data")  # nvme1/sb mounted at /data, first
+_STACKED_DATA = _mount_line(40, "259:5", "/elsewhere", "/data")  # mounted after the leaves
+_ELSEWHERE = _mount_line(41, "0:50", "/", "/run/elsewhere")
+_STACKED_ROOT = b"50 24 0:60 / / rw,relatime - overlay overlay rw"
+
+# ROOT_BENCH_REVIEW_ACK c00d7001 decision2: no mount at /data at all, exactly one visible
+# container root mount, and each leaf's parent mount ID is exactly that root's mount ID.
+_PROVENANCE: dict[str, tuple[list[bytes], bool]] = {
+    "valid-two-leaf-baseline": ([_ROOTFS, *_leaves(_ROOT_ID, _ROOT_ID)], True),
+    "foreign-private-source-at-data-under-the-leaves": (
+        [_ROOTFS, _DATA_MOUNT, *_leaves(30, 30)],
+        False,
+    ),
+    "docker-data-volume-under-the-leaves": (
+        [_ROOTFS, _mount_line(30, "259:3", "/docker/volume", "/data"), *_leaves(30, 30)],
+        False,
+    ),
+    "data-stacked-over-the-leaves-hides-them": (
+        [_ROOTFS, *_leaves(_ROOT_ID, _ROOT_ID), _STACKED_DATA],
+        False,
+    ),
+    "data-stacked-over-the-leaves-listed-first": (
+        [_ROOTFS, _STACKED_DATA, *_leaves(_ROOT_ID, _ROOT_ID)],
+        False,
+    ),
+    "si-parent-is-an-unlisted-mount": ([_ROOTFS, *_leaves(99, _ROOT_ID)], False),
+    "si-out-parent-is-another-visible-mount": (
+        [_ROOTFS, _ELSEWHERE, *_leaves(_ROOT_ID, 41)],
+        False,
+    ),
+    "si-parent-is-si-out": ([_ROOTFS, *_leaves(37, _ROOT_ID)], False),
+    "si-out-parent-is-the-roots-own-parent": ([_ROOTFS, *_leaves(_ROOT_ID, 1)], False),
+    "root-mount-missing": (_leaves(_ROOT_ID, _ROOT_ID), False),
+    "root-mount-stacked-leaves-on-the-first": (
+        [_ROOTFS, _STACKED_ROOT, *_leaves(_ROOT_ID, _ROOT_ID)],
+        False,
+    ),
+    "root-mount-stacked-leaves-on-the-second": (
+        [_ROOTFS, _STACKED_ROOT, *_leaves(50, 50)],
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("layout", sorted(_PROVENANCE))
+def test_workshop_mount_observation_requires_both_leaves_on_the_one_container_root_mount(
+    monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    """Kernel mount IDs, never line order: a /data mount, hidden parent or second root refuse."""
+    lines, expected = _PROVENANCE[layout]
+    observed, census = _observe(monkeypatch, lines)
+    assert observed is expected
+    assert (census.checked, census.closed) == (1, 1)
 
 
 def _pair(si_device: str, si_root: str, out_device: str, out_root: str) -> list[bytes]:

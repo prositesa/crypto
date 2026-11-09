@@ -1,0 +1,636 @@
+{
+  "status": "HOST_METADATA_BOOLEAN_PARITY_AND_COST_ONLY_NO_VALUES_TEST_IMPORTS_PRODUCT_EDITS_OR_NATIVE_SPEED_CLAIM",
+  "source_sha256": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be",
+  "prototype_scope": "Original selector AST with only bool dependency comparison redirected; exact same fresh fallback/declaration checks. Direct model comparison checks all3 compiledrefs +FULLordered MRO +each hook slot/function/Code; nonmodels use unchanged original equality. No memo/hoist/shared eligibility state.",
+  "dependency_classes_checked": 96,
+  "base_model_dependency_classes": 32,
+  "controls": [
+    {
+      "control": "actual_compiled_reference:__pydantic_core_schema__",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_compiled_reference:__pydantic_core_schema__",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_compiled_reference:__pydantic_validator__",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_compiled_reference:__pydantic_validator__",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_compiled_reference:__pydantic_serializer__",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_compiled_reference:__pydantic_serializer__",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_model_slot:classmethod",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_actual_model_slot:classmethod",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_model_slot:staticmethod",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_actual_model_slot:staticmethod",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_inherited_MRO_slot:classmethod",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_actual_inherited_MRO_slot:classmethod",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_inherited_MRO_slot:staticmethod",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_actual_inherited_MRO_slot:staticmethod",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_inherited_MRO_same_descriptor_function_new_Code",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_inherited_original_Code",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_model_rebuild_force_current_compiled_refs",
+      "original": false,
+      "direct": false
+    },
+    {
+      "control": "restored_rebuild_compiled_refs",
+      "original": true,
+      "direct": true
+    },
+    {
+      "control": "actual_model_property_slot_refusal_without_getter",
+      "original": false,
+      "direct": false
+    }
+  ],
+  "property_donor_calls": 0,
+  "rows": [
+    {
+      "index": 1,
+      "native_completed_count": 924,
+      "timings": {
+        "original": {
+          "median_ns": 2720.0,
+          "min_ns": 2680.0,
+          "max_ns": 5880.0
+        },
+        "direct_match": {
+          "median_ns": 2720.0,
+          "min_ns": 2700.0,
+          "max_ns": 3240.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 0.0
+    },
+    {
+      "index": 2,
+      "native_completed_count": 928,
+      "timings": {
+        "original": {
+          "median_ns": 59460.0,
+          "min_ns": 56240.0,
+          "max_ns": 69340.0
+        },
+        "direct_match": {
+          "median_ns": 60140.0,
+          "min_ns": 57780.0,
+          "max_ns": 64660.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -631040.0
+    },
+    {
+      "index": 3,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 42640.0,
+          "min_ns": 41020.0,
+          "max_ns": 52580.0
+        },
+        "direct_match": {
+          "median_ns": 40160.0,
+          "min_ns": 39520.0,
+          "max_ns": 47140.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 932480.0
+    },
+    {
+      "index": 4,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 119160.0,
+          "min_ns": 115600.0,
+          "max_ns": 163980.0
+        },
+        "direct_match": {
+          "median_ns": 177800.0,
+          "min_ns": 173080.0,
+          "max_ns": 190540.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -22048640.0
+    },
+    {
+      "index": 5,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 172500.0,
+          "min_ns": 163640.0,
+          "max_ns": 215900.0
+        },
+        "direct_match": {
+          "median_ns": 194680.0,
+          "min_ns": 109060.0,
+          "max_ns": 207380.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -8339680.0
+    },
+    {
+      "index": 10,
+      "native_completed_count": 1096,
+      "timings": {
+        "original": {
+          "median_ns": 1500.0,
+          "min_ns": 1400.0,
+          "max_ns": 2000.0
+        },
+        "direct_match": {
+          "median_ns": 1500.0,
+          "min_ns": 1400.0,
+          "max_ns": 1540.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 0.0
+    },
+    {
+      "index": 15,
+      "native_completed_count": 1096,
+      "timings": {
+        "original": {
+          "median_ns": 1580.0,
+          "min_ns": 1560.0,
+          "max_ns": 1760.0
+        },
+        "direct_match": {
+          "median_ns": 1580.0,
+          "min_ns": 1560.0,
+          "max_ns": 1700.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 0.0
+    },
+    {
+      "index": 19,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 27600.0,
+          "min_ns": 27400.0,
+          "max_ns": 30180.0
+        },
+        "direct_match": {
+          "median_ns": 27620.0,
+          "min_ns": 27220.0,
+          "max_ns": 48980.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -7520.0
+    },
+    {
+      "index": 20,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 15940.0,
+          "min_ns": 14960.0,
+          "max_ns": 19260.0
+        },
+        "direct_match": {
+          "median_ns": 15280.0,
+          "min_ns": 14780.0,
+          "max_ns": 17220.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 248160.0
+    },
+    {
+      "index": 21,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 22840.0,
+          "min_ns": 22300.0,
+          "max_ns": 24740.0
+        },
+        "direct_match": {
+          "median_ns": 23200.0,
+          "min_ns": 22900.0,
+          "max_ns": 24860.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -135360.0
+    },
+    {
+      "index": 22,
+      "native_completed_count": 376,
+      "timings": {
+        "original": {
+          "median_ns": 17420.0,
+          "min_ns": 17060.0,
+          "max_ns": 18960.0
+        },
+        "direct_match": {
+          "median_ns": 17760.0,
+          "min_ns": 17260.0,
+          "max_ns": 18560.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -127840.0
+    },
+    {
+      "index": 24,
+      "native_completed_count": 1648,
+      "timings": {
+        "original": {
+          "median_ns": 62860.0,
+          "min_ns": 61660.0,
+          "max_ns": 71040.0
+        },
+        "direct_match": {
+          "median_ns": 61360.0,
+          "min_ns": 59980.0,
+          "max_ns": 63120.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 2472000.0
+    },
+    {
+      "index": 26,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 14700.0,
+          "min_ns": 14400.0,
+          "max_ns": 17540.0
+        },
+        "direct_match": {
+          "median_ns": 12780.0,
+          "min_ns": 12360.0,
+          "max_ns": 14660.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 1059840.0
+    },
+    {
+      "index": 27,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 25720.0,
+          "min_ns": 25380.0,
+          "max_ns": 28660.0
+        },
+        "direct_match": {
+          "median_ns": 24020.0,
+          "min_ns": 23640.0,
+          "max_ns": 26040.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 938400.0
+    },
+    {
+      "index": 28,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 34820.0,
+          "min_ns": 34360.0,
+          "max_ns": 58940.0
+        },
+        "direct_match": {
+          "median_ns": 36020.0,
+          "min_ns": 32340.0,
+          "max_ns": 39420.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -662400.0
+    },
+    {
+      "index": 29,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 263340.0,
+          "min_ns": 241720.0,
+          "max_ns": 401660.0
+        },
+        "direct_match": {
+          "median_ns": 272960.0,
+          "min_ns": 247680.0,
+          "max_ns": 329020.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -5310240.0
+    },
+    {
+      "index": 30,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 4340.0,
+          "min_ns": 4240.0,
+          "max_ns": 4980.0
+        },
+        "direct_match": {
+          "median_ns": 4560.0,
+          "min_ns": 4480.0,
+          "max_ns": 6820.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -120560.0
+    },
+    {
+      "index": 33,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 15000.0,
+          "min_ns": 14900.0,
+          "max_ns": 17120.0
+        },
+        "direct_match": {
+          "median_ns": 12920.0,
+          "min_ns": 12440.0,
+          "max_ns": 38500.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 1148160.0
+    },
+    {
+      "index": 34,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 547920.0,
+          "min_ns": 484400.0,
+          "max_ns": 839360.0
+        },
+        "direct_match": {
+          "median_ns": 492400.0,
+          "min_ns": 476740.0,
+          "max_ns": 547960.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 30647040.0
+    },
+    {
+      "index": 35,
+      "native_completed_count": 552,
+      "timings": {
+        "original": {
+          "median_ns": 61600.0,
+          "min_ns": 58500.0,
+          "max_ns": 122880.0
+        },
+        "direct_match": {
+          "median_ns": 58420.0,
+          "min_ns": 55020.0,
+          "max_ns": 82860.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 1755360.0
+    },
+    {
+      "index": 38,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 57740.0,
+          "min_ns": 56300.0,
+          "max_ns": 68100.0
+        },
+        "direct_match": {
+          "median_ns": 56400.0,
+          "min_ns": 55960.0,
+          "max_ns": 68960.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 734320.0
+    },
+    {
+      "index": 39,
+      "native_completed_count": 1644,
+      "timings": {
+        "original": {
+          "median_ns": 91360.0,
+          "min_ns": 83760.0,
+          "max_ns": 131820.0
+        },
+        "direct_match": {
+          "median_ns": 84600.0,
+          "min_ns": 78740.0,
+          "max_ns": 163160.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 11113440.0
+    },
+    {
+      "index": 43,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 522600.0,
+          "min_ns": 463640.0,
+          "max_ns": 868380.0
+        },
+        "direct_match": {
+          "median_ns": 500860.0,
+          "min_ns": 471780.0,
+          "max_ns": 559180.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 11913520.0
+    },
+    {
+      "index": 46,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 252340.0,
+          "min_ns": 235860.0,
+          "max_ns": 285940.0
+        },
+        "direct_match": {
+          "median_ns": 218040.0,
+          "min_ns": 215260.0,
+          "max_ns": 271720.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 18796400.0
+    },
+    {
+      "index": 49,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 53540.0,
+          "min_ns": 52600.0,
+          "max_ns": 81820.0
+        },
+        "direct_match": {
+          "median_ns": 53460.0,
+          "min_ns": 52960.0,
+          "max_ns": 55600.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 43840.0
+    },
+    {
+      "index": 53,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 51320.0,
+          "min_ns": 48620.0,
+          "max_ns": 77160.0
+        },
+        "direct_match": {
+          "median_ns": 42460.0,
+          "min_ns": 39840.0,
+          "max_ns": 54200.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 4855280.0
+    },
+    {
+      "index": 54,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 24800.0,
+          "min_ns": 24140.0,
+          "max_ns": 29900.0
+        },
+        "direct_match": {
+          "median_ns": 22940.0,
+          "min_ns": 22420.0,
+          "max_ns": 24940.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 1019280.0
+    },
+    {
+      "index": 55,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 48660.0,
+          "min_ns": 47840.0,
+          "max_ns": 52480.0
+        },
+        "direct_match": {
+          "median_ns": 47820.0,
+          "min_ns": 46580.0,
+          "max_ns": 48800.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 460320.0
+    },
+    {
+      "index": 56,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 64720.0,
+          "min_ns": 62700.0,
+          "max_ns": 70000.0
+        },
+        "direct_match": {
+          "median_ns": 65160.0,
+          "min_ns": 63060.0,
+          "max_ns": 79020.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -241120.0
+    },
+    {
+      "index": 57,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 64760.0,
+          "min_ns": 64120.0,
+          "max_ns": 67900.0
+        },
+        "direct_match": {
+          "median_ns": 65040.0,
+          "min_ns": 64300.0,
+          "max_ns": 68300.0
+        }
+      },
+      "host_weighted_potential_saving_ns": -153440.0
+    },
+    {
+      "index": 58,
+      "native_completed_count": 548,
+      "timings": {
+        "original": {
+          "median_ns": 21960.0,
+          "min_ns": 21680.0,
+          "max_ns": 26020.0
+        },
+        "direct_match": {
+          "median_ns": 19640.0,
+          "min_ns": 19360.0,
+          "max_ns": 23660.0
+        }
+      },
+      "host_weighted_potential_saving_ns": 1271360.0
+    }
+  ],
+  "host_weighted_potential_saving_ns": 51631360.0,
+  "limits": "HOSTmetadata-only construction/comparison cost; actualnative frequency weighting is not a native prediction. Values, all percall validation/dump/final JSON, data math, actors, Root/freshness/authority are untouched; native failedACTIVE and codec controls still required after sourcelease/review/currentPG."
+}

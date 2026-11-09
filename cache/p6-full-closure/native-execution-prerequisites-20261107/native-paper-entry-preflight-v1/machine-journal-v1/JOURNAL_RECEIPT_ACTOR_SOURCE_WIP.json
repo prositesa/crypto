@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "parent": "6ca47983c",
+  "native": false,
+  "statics": "Ruff/format/mypy4 PASS",
+  "unchanged": {
+    "src/trader/risk/native_paper.py::NativePaperPhysicalCommit": true,
+    "src/trader/risk/native_paper.py::prepare_native_paper_journal": true,
+    "src/trader/risk/native_paper.py::PaperJournalCalculation": true,
+    "src/trader/risk/native_paper.py::NativePaperMachineSnapshot": true,
+    "src/trader/store/repos/paper_risk.py::_next_machine": true,
+    "src/trader/store/repos/paper_risk.py::_next_order": true,
+    "src/trader/store/repos/paper_risk.py::_next_dispatch_state": true
+  },
+  "remaining": [
+    "closed Engine/Task journal loan issuance",
+    "actual JOURNAL work kind and Runtime publication",
+    "same-paper FULL emission and receipt registration",
+    "TX2/O2/recovery physical completion caller",
+    "two new whole test modules and current pregate"
+  ],
+  "implemented": [
+    "distinct JOURNAL receipt preserves old financial receipt after+STEP invariants",
+    "immutable predecessor risk digest in actual work capture",
+    "independent actual receipt-registry machine accounting/retirement branch",
+    "concrete completed records owner and original admission TX1 delegate/attested metadata reads; actor binding unavailable until full async protocol implementation"
+  ],
+  "sources": {
+    "src/trader/risk/native_paper.py": "d7d87b5f4f7b858e608843bffc60c9fcc513d60d1125191ff4eb0c8c04f39d2c",
+    "src/trader/store/repos/paper.py": "6bf2705519bf9a2478325dcf2f07cc24b886e7a3c4d74fd2b42b6f7062e9b377",
+    "src/trader/store/repos/paper_risk.py": "6878f1e95f0df2b490b3599bdb84bd5cb96225bd91b88df2f841eeb5322b256b",
+    "src/trader/sys/service/paper_order_records.py": "55add48a89dbd85ec0d1e71f3d1bb3bcc5db50dce86e414935402082fe02bc83"
+  }
+}

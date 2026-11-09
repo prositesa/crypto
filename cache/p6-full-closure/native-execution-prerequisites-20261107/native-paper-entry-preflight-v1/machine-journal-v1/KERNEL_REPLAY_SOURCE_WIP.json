@@ -1,0 +1,41 @@
+{
+  "status": "SOURCE_WIP_NOT_NATIVE_READY",
+  "base": "580ab888ba88e8db6ed0a882062d2b2dbe1e97e6",
+  "rows": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "317e60d95428eff468b02c16bc3517b4c85ea69473734b59d1c9c98b28dfee28",
+      "all_old_function_AST_exact_except_declared_additive_call": true,
+      "allowed_call_site": [],
+      "new_functions": [
+        "NativePaperMachineSnapshot.__post_init__",
+        "PaperRiskGraph.check_journal_step",
+        "_paper_machine_rows",
+        "_paper_terminal_event",
+        "prepare_native_paper_journal"
+      ]
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "ef124d242dec7908d702b3dc55e017a3fe8dda2d33671e1c02d5e317ce77a6b5",
+      "all_old_function_AST_exact_except_declared_additive_call": true,
+      "allowed_call_site": [
+        "PaperRiskRepository._check_risk"
+      ],
+      "new_functions": [
+        "PaperRiskRepository._check_journal_binding"
+      ]
+    }
+  ],
+  "statics": "Ruff/format/mypy2GREEN",
+  "still_required": [
+    "actual closed records issuer/loan",
+    "distinct unchanged-risk FULL receipt",
+    "complete attested machine checkpoint restore/read/full install",
+    "original Store+Runtime JOURNAL publication",
+    "actualPaperOrderRecords Actor/Journal/TX2/O2/recovery",
+    "new2wholecontrols/currentPG/review/nativeRootqueue"
+  ],
+  "new_native": "NONE_AUTHORED_OR_RUN_YET",
+  "math": "original apply_evidence/_transition/_lifecycle(Terminal)/_lifecycle_unit/Graph.prepare; no fakeSTEP for TX2"
+}

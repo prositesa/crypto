@@ -1,0 +1,64 @@
+{
+  "grade": "ROOT_LITERAL_SOURCE_LEASE_SUPPLEMENT_NOT_PRODUCTION_AUTHORIZATION",
+  "supersedes_only": "Clarifies missing C1-C5 literals and extends c49baf55 source leases. Original keycustody/Rootproof/bounds/STATE4/E17-before-SI9 and QSI3A3 remain.",
+  "C1": "RELEASE src/trader_safebox/ledger.py: SBOX_INIT closed LedgerKind plus minimal verified-first-row accessor if needed; retain all original chain/WAL/FULL/unknownkind guards. No emptyLedger/SBOX_START genesis substitute.",
+  "C2": "RELEASE gate/server.py additive init_owner to actual start_root_maintenance+closedhandler path; gate/rootsock.py and gate/conn.py narrowly init-specific native3descriptor exchange. Existing import/generic bytes/admission/table/budgets remain.",
+  "C3": "RELEASE deploy/router/supervisor.py and supervisor_image.py real Root-open metadata handoff for default bootstrap BEFORE dropping1010: solekeyFD3 +separate readonlymetadata slots4intent/5pins/6basis, nativechecks/lifetime/closeall inherited-fds discipline. No readable-by1010 Rootpaths or environmentkey forwarding. Ordinary startup consumes actualmetadata binding proof and opens existing DB/vault only.",
+  "C4": "Root init client belongs in supervisor_image.py with native safebox_state.py custody helpers (newsmall deploy module permitted onlyifneeded/claimed); wrappers.sh is forwarding only. RELEASE actual --sbox-init client/native root/role/mount/held-file transaction and keep legacywrappermatrixclosed.",
+  "C5_request": {
+    "outer": "UNCHANGED generic v1 canonical frame {payload,v:1,verb:init}",
+    "inner_exact": {
+      "format": "trader.sbox-init-request.v1",
+      "state_id": "heldINIT_INTENT state_id lowerhex32(nonzero)",
+      "intent_sha256": "SHA256 exact held canonicalINTENT bytes includingLF"
+    },
+    "max_inner_bytes": 1024,
+    "descriptors": 3,
+    "order": [
+      "INIT_INTENT",
+      "pins.json",
+      "INIT_BASIS"
+    ],
+    "authority": "NativeRoot0/PIDnamespace admission and actualreadonlyRootmetadataFds ONLY; JSON correlates, no paths/booleans/Callerexpectedhash permission"
+  },
+  "C5_answer": {
+    "outer": "UNCHANGED genericv1/verbinit",
+    "inner_fields": [
+      "format",
+      "result",
+      "state_id",
+      "intent_sha256",
+      "sbox_db_genesis_sha256",
+      "pins_sha256",
+      "vault_generation"
+    ],
+    "format": "trader.sbox-init-result.v1",
+    "result": "BOUND",
+    "max_inner_bytes": 1024,
+    "semantics": "Onlyafter genuine DBfirstFULL +exact3 FileVault generationCAS/check/authenticatedreadback +actualoriginalledgerproof. Correlationreceipt notRootfinalization/READY/slotconfirmation; Root independentlyrechecks retainednativeintents/pins/basis/role/mount/session beforedurablecompletion. Unknown/crash remainsSTUCK; onlysameauthenticatedtransaction mayrecover."
+  },
+  "C5_complete_pins": {
+    "path": "/data/sb/trust/pins.json",
+    "custody": "Root0 regular0400/nlink1/Rootonlyprivatepath, durableatomicnoreplace, max16384bytes",
+    "format": "Reuse canonical existing format1 PinTable closed {format:1,pins:{id:{container,key}},seq:int>=0}; no new envelope. Literal genuineADV12 entries sbgk->{container:trader-sbox,key:64lowerhex Ed25519 raw32public}, bench->{container:trader-workshop,key:64lowerhex Ed25519 raw32public}. Both required/nonzero/distinct and trace to actual separate native image-root keyowner/publication producers. PA1 currentimage requires no fabricatedPA2peerentries; PA2 actualmode requires its actual pinnedpeerrows too.",
+    "parser_lease": "RELEASE peerauth.py ONLY read-specific additionalADV12 pin-ID/container parsing/Root0400 pinpublication integration if necessary. Existing CONTAINER_PEERS/offer/key-generation authorization must NOT start generating sbgk/bench peer.key as a substitute: keep genericPA2offer producer roles unchanged. Same canonicaltable may carry genuineADV12 identities; PA2offers never mint them. RootFD validatedpin table feeds actualkey-mode listener whenneeded; daemon cannotopenRoot0400 path itself.",
+    "keyowner": "Concrete privatekey custody/publication ABI proposal still follows separately; missing genuinekeys HOLD actualinit, not authoringsteps2-4. Existingapprovalkey/export/MANIFEST are notADV12 key provenance."
+  },
+  "C5_basis": {
+    "kind": "IMAGE ONLY for initial explicitinit; slotkind notimplementedbythisfirsttransaction",
+    "source": "Actual /opt/sbox-bootstrap/source.json bytes AFTER original supervisor_image._sbox_program() authenticates currentRoot0444 fullsourcecensus/ancestry/memberhashes. SourceJSONformat trader.sbox-bootstrap-source.v1 staysunchanged.",
+    "durable": "Root writes exact authenticated source.json bytes once to /data/sb/releases/INIT_BASIS Root0400/nlink1/atomicfsync/noreplace; intent.basis_sha256 hashes EXACT held bytes. Daemon receives this actualRootmetadataFD, not callerJSON/filepath.",
+    "max_bytes": 65536,
+    "restart": "Preserve originalINIT_BASIS as immutable initialprovenance across laterimageupdates. Currentimage/selectedslot is independentlyauthenticated bynormalbootstrap/releaseprotocol; do notrequire newimage source.json bytes equaloldinitialbasis or callinitialIMAGE a confirmedslot. Genuine unconfirmedslot/healthconfirmation remainsseparate acceptance."
+  },
+  "binding_custody": "Stateless binding/intent/genesis codecs remain DATA helpers. Effectful write_binding takes actual original verified Ledger handle plus InitIntent, rechecks actualfirstverifiedrow SBOX_INIT/closedpayload/hash matchesbinding beforeeffect andafterreadback; init_owner additionally owns native rootmetadata/session/lock+DB/vault association. Do not accept a caller suppliedgenesis hash as effectauthority. Minimal Ledger accessor maystaybelowvault dependency; no genericproof/callback/verified=true substitute.",
+  "health": "RELEASE supervisor_image.py --health-sbox: loadKernel ->original _require_live_role(k,sbox) underroletransaction ->actual trader-sbox-health. health.sh mustnever directexecute statusreader basedonrawroleJSON; a shellmatch mayonly choose nonauthoritative --health-sbox dispatch, whose fullnativeguard decides. Preserve brain/vps paths; no newmarker ifhelper suffices. This keeps literal30s freshnessgrace, no promiseinstantchildfailure/READY. ActualRouter DAC override/U26/nativeRoot owed; nevergrantcapabilityjusttopass.",
+  "file_owner": "CLAUDE SI9-init is single implementation owner of shared supervisor_image.py/supervisor.py/safebox_state.py/server/ledger; health branch supplies its requireddelta for ordinaryintegration bythatowner toavoidconcurrent sharedfile edits. Each branch exactclaim/review/receipt; frozenTRAIN7F untouched. UpdateaffectedMANIFEST/actualimagebake sources/tests only.",
+  "delivery": "Continue actual root.sock reachableinit ->FD3 retainedowner/explicitDB+binding ->default verifier ->normal serve with actualvaultkeys/root handlers. No stoppingatdisconnectedclass/alwaysunavailablefactory. Missingreal slot/key/RootUID/PID target obligation staysvisible anddoesnotbecomeREADY.",
+  "not_authorized": [
+    "productioninit/keymove/Corevaultdelete",
+    "RouterOS/container/mount acts",
+    "LIVE/paidrequests",
+    "turninglaptopoff"
+  ]
+}

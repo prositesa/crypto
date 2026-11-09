@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-operating-consumer",
+ "label": "ROOT-OPERATING40-7BB-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-OPERATING40-7BB-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_operating_composition.py",
+  "tests/unit/service/test_operating_reader.py",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation"
+ ],
+ "before": {
+  "utc": "2026-11-09T00:31:21Z",
+  "head": "7bba8d029afbea8bec3767a65e83d515587aeadc",
+  "tree": "f022dd36aabece4958081a24e89e788e40edb36b",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "a6164996d0e62e185ff8f02c671452737aadf738fd1477af9d748876575cdffa"
+ },
+ "after": {
+  "utc": "2026-11-09T00:33:00Z",
+  "head": "7bba8d029afbea8bec3767a65e83d515587aeadc",
+  "tree": "f022dd36aabece4958081a24e89e788e40edb36b",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "a6164996d0e62e185ff8f02c671452737aadf738fd1477af9d748876575cdffa"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_native_operating_composition.py::test_actual_collector_rechecks_reader_before_each_later_consumption[instance_operating]",
+  "RED ROOT-OPERATING40-7BB-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 19}; .cache/linux-gate/ROOT-OPERATING40-7BB-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

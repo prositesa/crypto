@@ -1,0 +1,171 @@
+{
+  "src/trader/store/repos/execution.py": {
+    "before_sha256": "5fbeafef6c7a10e96efc5e17a8232123e8e1c59c57afd32ada9672d0731eac33",
+    "after_sha256": "9648912b61073a56df71ff0608d146da3f144e6331a1bc39e579b57b495733fb",
+    "whole_module_inverse_except_exact_owned_nodes_and_additions": true,
+    "changed_owned_methods": [
+      "_ownership_history"
+    ],
+    "additive_top_level_nodes": [
+      "OwnershipSystemQueryCause",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_ABSENT",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_CACHE_CLASS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_CAUSE_CLASS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_DEFINITIONS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_FUNCTIONS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_INTENTS_CLASS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_NAMESPACE",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE",
+      "_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL",
+      "_native_system_query_history_protocol_pending",
+      "_system_query_history_cache_type",
+      "_system_query_history_cause_type"
+    ],
+    "new_imports": []
+  },
+  "src/trader/store/repos/recon_runtime.py": {
+    "before_sha256": "c0ae800e36bba1d8071b428621cedf1d68a8d351d49a6824ba0f2e44914b5ab7",
+    "after_sha256": "aee362de9eb53500b250d177cb32a41b056adcb4d08a96ab8aa4a992c0415032",
+    "whole_module_inverse_except_exact_owned_nodes_and_additions": true,
+    "changed_owned_methods": [
+      "NativeReconRepository._inventory_pending",
+      "_native_trade_close_pending_rows"
+    ],
+    "additive_top_level_nodes": [
+      "NativeTradeFillHistoricalReference",
+      "NativeTradeFillHistoryCloseData",
+      "_NATIVE_FILL_HISTORY_CLOSE_DATA_CODEC",
+      "_NATIVE_TRADE_FILL_HISTORY_ABSENT",
+      "_NATIVE_TRADE_FILL_HISTORY_CAPSULE",
+      "_NATIVE_TRADE_FILL_HISTORY_CODEC_ORIGINAL",
+      "_NATIVE_TRADE_FILL_HISTORY_DEFINITIONS",
+      "_NATIVE_TRADE_FILL_HISTORY_FUNCTIONS",
+      "_NATIVE_TRADE_FILL_HISTORY_NAMESPACE",
+      "_NATIVE_TRADE_FILL_HISTORY_ORIGINALS",
+      "_NATIVE_TRADE_FILL_HISTORY_STORE_CLASS",
+      "_check_native_system_query_history_protocol",
+      "_check_native_trade_fill_history_definitions",
+      "_native_trade_fill_history_close_data_bytes",
+      "_native_trade_fill_history_financial_link",
+      "_native_trade_fill_history_first_marker",
+      "_native_trade_fill_history_fresh_view",
+      "_native_trade_fill_history_parent_view",
+      "_native_trade_fill_history_reference_binding",
+      "_native_trade_fill_history_rows_pending",
+      "_native_trade_fill_history_shape_view"
+    ],
+    "new_imports": [
+      [
+        "trader.store.repos.execution",
+        "OwnershipSystemQueryCause",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_CAPSULE",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_CODE",
+        null
+      ],
+      [
+        "trader.store.repos.execution",
+        "_NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL",
+        null
+      ],
+      [
+        "types",
+        "FunctionType",
+        null
+      ]
+    ]
+  },
+  "src/trader/sys/service/recon_runtime.py": {
+    "before_sha256": "00f98cfcd464f783150dc57951cb3d6540e37a051358a0ed229ce289ab086cd3",
+    "after_sha256": "9def5793ee2c636efc3e3d18aea7ce228c1e4ccaae3cb8c4c17401a2eaa5d090",
+    "whole_module_inverse_except_exact_owned_nodes_and_additions": true,
+    "changed_owned_methods": [
+      "NativeLocalStateSource._capture_native_close_contexts",
+      "NativeLocalStateSource._validate_native_system_trade_fills",
+      "NativeLocalStateSource._validate_native_close_commit",
+      "NativeLocalStateSource._check_native_system_query",
+      "NativeLocalStateSource._publish_full_owned"
+    ],
+    "additive_top_level_nodes": [
+      "_NativeHistoricalSystemTradeFill",
+      "_SOURCE_HISTORY_FILL_ABSENT",
+      "_SOURCE_HISTORY_FILL_CHECK",
+      "_SOURCE_HISTORY_FILL_CHECK_CODE",
+      "_SOURCE_HISTORY_FILL_DEFINITIONS",
+      "_SOURCE_HISTORY_FILL_NAMESPACE",
+      "_SOURCE_HISTORY_STORE_CHECK",
+      "_check_native_historical_system_fill_definitions"
+    ],
+    "new_imports": [
+      [
+        "trader.store.repos.execution",
+        "OwnershipSystemQueryCause",
+        null
+      ],
+      [
+        "trader.store.repos.models",
+        "FillRow",
+        null
+      ],
+      [
+        "trader.store.repos.recon_runtime",
+        "NativeTradeFillHistoryCloseData",
+        null
+      ],
+      [
+        "trader.store.repos.recon_runtime",
+        "_NATIVE_TRADE_FILL_HISTORY_ORIGINALS",
+        null
+      ],
+      [
+        "trader.store.repos.recon_runtime",
+        "_check_native_trade_fill_history_definitions",
+        null
+      ],
+      [
+        "trader.store.repos.recon_runtime",
+        "_native_trade_fill_history_close_data_bytes",
+        null
+      ],
+      [
+        "types",
+        "FunctionType",
+        null
+      ]
+    ]
+  },
+  "tests": {
+    "old_whole_receiver_prefix_ast_exact": true,
+    "new_control_nodes": [
+      "test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback"
+    ],
+    "old_test_sha256": "9235fcbbbbb29d78527744c6a9d4b74b356531fb1a79f85443aa6eb02b6cd9ea",
+    "new_receiver_sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01"
+  }
+}

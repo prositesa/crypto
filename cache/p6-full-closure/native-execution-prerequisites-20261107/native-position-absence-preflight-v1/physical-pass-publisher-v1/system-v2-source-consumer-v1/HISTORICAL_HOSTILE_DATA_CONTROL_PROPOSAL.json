@@ -1,0 +1,16 @@
+{
+  "grade": "TEST_ONLY_FOLLOWUP_DESIGN_NO_SOURCE_EDITS",
+  "frozen_head": "655235b83447797723bf7a5831d11502a2467af2",
+  "first": "Original unchanged historicalONE/113 assertions FIRST after Root review/currentPG; do not delay it for these new controls.",
+  "file": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+  "next_one_new_case": "Use original historical test function as genuine setup, wrapping ONLY test module _historical_system_receiver contextmanager with its captured original. Yield the SAME actual world/history unchanged; when original scenario returns (allSource/FULL/financial assertions+quiesce/reap passed), execute original Store checks in the still-open SAME actual Writer before the original fixture finalizers. No product port/callback/class/Clock/owner substitution.",
+  "subject": "Actual persisted history-v1 record decoded by original reader plus actual audit/FillRows/currentSource/full markers. Baseline original binder passes; DATA-only one-field invalid references must refuse without SQL/financial/effect changes.",
+  "planned_negatives": [
+    "old first FULL sequence replaced by actual current FULL -> exact prior interval guard, later current observation guard differs",
+    "old first FULL hash replaced by actual other marker hash -> exact prior interval guard",
+    "history query hash replaced by another real row hash -> exact query-hash guard",
+    "old reception sequence replaced by genuine current observation sequence -> exact original first-reception guard"
+  ],
+  "oracles": "Bound real original guard code/site if messages collide; genuine original unchanged Source+financial positive first; no generic raises. Preserve audit head, FillRows, OrderRows, financial rows,total_changes. New control does not publish Source/RootREADY or clear effects.",
+  "limits": "Author only after current frozenPG/review/first positive sequencing; no native by author. Historical-only/no-current-fresh producer and complete production-volume B3 consumer remain OPEN."
+}

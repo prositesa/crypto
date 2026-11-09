@@ -1,0 +1,15 @@
+{
+  "grade": "SOURCE_CAUSE_ONLY_NO_NATIVE",
+  "head": "d4979728d48203142804d2bd0f2e79cd9f8d2433",
+  "source_sha256": "92fda2f6575f9af5b36b7bc805767fe0a3019235780d5786863f364f97271275",
+  "original_copy_path": [
+    "venue_models._Record188-190 strict frozen revalidate_instances always",
+    "VenueResult.__post_init__ calls _copy_snapshot at729, which reconstructs declared native models from fields at695-696",
+    "Recon._combined1972-1983 builds a NEW VenueResult",
+    "CapturedRead.__post_init__311-337 calls recon_model._copy_result206-224 and reconstructs native records",
+    "ReadSet.segment530 returns that declared read segment, not the original raw result"
+  ],
+  "new_source_cause": "Two new predicates require a ReadSet VenueFill object to be identical to a raw reception tuple member, despite original deliberate model copying. Original fresh helper uses closed value membership for this exact boundary.",
+  "remedy": "Change ONLY new capture and postvalidator raw-fill membership predicates to value membership. Keep original Source/Task/issued context/actual reception object/cause/native row identity joins and actual ReadSet packet-row identities unchanged. DATA equality grants no authority.",
+  "native_status": "No candidate native ran; original014RED remains historical; d497 defaultPG actualGREEN159/CLEAN preserved."
+}

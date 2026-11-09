@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-actor",
+ "label": "ROOT-PAPER-READ44-8D27-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-PAPER-READ44-8D27-ARM",
+  "--",
+  "-x",
+  "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "tests/unit/service/test_native_paper_read_deadline.py",
+  "tests/unit/service/test_native_paper_entry_publication.py",
+  "tests/unit/service/test_native_paper_entry_admission.py"
+ ],
+ "before": {
+  "utc": "2026-11-08T22:59:32Z",
+  "head": "8d27e1f52cb5b2354dff23a88adb266f837f6bc7",
+  "tree": "33015dd92b31555bb7083e4629d34ae0e9533652",
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "5bf669e31f0bc2af3639259790543733bd8b4232f742f7bf52fc6a12d975e50e"
+ },
+ "after": {
+  "utc": "2026-11-08T23:05:05Z",
+  "head": "8d27e1f52cb5b2354dff23a88adb266f837f6bc7",
+  "tree": "33015dd92b31555bb7083e4629d34ae0e9533652",
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "5bf669e31f0bc2af3639259790543733bd8b4232f742f7bf52fc6a12d975e50e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-PAPER-READ44-8D27-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 44}; .cache/linux-gate/ROOT-PAPER-READ44-8D27-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

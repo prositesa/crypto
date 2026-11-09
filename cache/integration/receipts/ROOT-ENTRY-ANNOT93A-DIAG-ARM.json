@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-entry-cost-frontier",
+ "label": "ROOT-ENTRY-ANNOT93A-DIAG-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ENTRY-ANNOT93A-DIAG-ARM",
+  "--",
+  "tests/unit/risk/test_native_paper_entry_annotation_cost.py::test_native_entry_annotation_cost_diagnostic_only"
+ ],
+ "before": {
+  "utc": "2026-11-08T23:23:02Z",
+  "head": "93aacbf414f6253377b05836700de6ea5ec2a714",
+  "tree": "1e840243647f38678b1bb401c7326870d71007f0",
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "f652f50229ae2f7082d5dc1b98ad3c0f7fc24efb961fed148683b81afc090d8d"
+ },
+ "after": {
+  "utc": "2026-11-08T23:24:27Z",
+  "head": "93aacbf414f6253377b05836700de6ea5ec2a714",
+  "tree": "1e840243647f38678b1bb401c7326870d71007f0",
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "f652f50229ae2f7082d5dc1b98ad3c0f7fc24efb961fed148683b81afc090d8d"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/risk/test_native_paper_entry_annotation_cost.py::test_native_entry_annotation_cost_diagnostic_only",
+  "RED ROOT-ENTRY-ANNOT93A-DIAG-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-ENTRY-ANNOT93A-DIAG-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

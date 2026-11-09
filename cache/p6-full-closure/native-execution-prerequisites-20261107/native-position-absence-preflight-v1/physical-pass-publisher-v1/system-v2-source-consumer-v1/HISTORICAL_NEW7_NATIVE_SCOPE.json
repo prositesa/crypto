@@ -1,0 +1,58 @@
+{
+  "grade": "PREPARED_NEW_SEVEN_ONLY_NOT_DISPATCHED",
+  "head": "4404d385b7626f4adbb5afd451e0eca435496a08",
+  "test_files_sha256": {
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": "ae35d7e1daad3ee6390b98c845a1cb48587f4d965a8c06724debdb803a1430b4",
+    "tests/unit/service/test_native_system_query_receiver.py": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01"
+  },
+  "nodes": [
+    {
+      "file": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "node": "test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+      "line": 104,
+      "cases": 1,
+      "ast_sha256": "343a2f09768a3045c3f93751a2ba81108a9daec8f5ee96d718783aba7c51bad0",
+      "parameter_names": []
+    },
+    {
+      "file": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "node": "test_actual_system_history_checks_defining_originals_before_constructor_or_getter",
+      "line": 200,
+      "cases": 4,
+      "ast_sha256": "cb39ff3a065b7f9ab99acb4d160691ac05afcbc5f3aadcf4b2985be089854246",
+      "parameter_names": [
+        "damage"
+      ]
+    },
+    {
+      "file": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback",
+      "line": 2239,
+      "cases": 2,
+      "ast_sha256": "9cbd157e6542c1ffcd3f3ffe78f330e57ec261d0da3bc9cd873269a80e7e9e9b",
+      "parameter_names": [
+        "method_name"
+      ]
+    }
+  ],
+  "selectors_in_order": [
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-constructor]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-field]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[history-fold]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[supplier-method]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_capture_native_historical_system_trade_fills]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_validate_native_historical_system_trade_fills]"
+  ],
+  "case_count": 7,
+  "healthy_first": "Actual Engine/OMS cause+SystemClock public ownership20k retention test first; NO originalONE or old14 replay",
+  "fixture_qualification": [
+    "_real_clock_risk constructed synchronously before asyncio.run (originalSystemClock/Writer/financial owner)",
+    "New test-local request DATA Maker matches original reducing serializer; original Engine-issued identity/Task/journal origin intact; shared fixture bytes unchanged",
+    "Negative4 call defining original pending helper under same actual Writer FULL, zero trap calls, exact closed metadata error and unchanged physical rows/head/total_changes",
+    "Source2 use genuine historical native PRIMARY/reopen/current runtime startup, original Source._check baseline then class swap/trap0; no Source permission fabricated"
+  ],
+  "current_pregate": "historical-model-copy-pg/PG_RECEIPT.json",
+  "native_dispatch": "Root only AFTER Operating40 per release; actual pytest collection still authoritative",
+  "producer_limit": "Original historical mixed path1 actualPASS; new7 NOT full B3 causal-note consumer volume nor fullphase acceptance"
+}

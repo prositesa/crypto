@@ -1,0 +1,175 @@
+{
+  "grade": "HOST_STDLIB_OBSERVER_METADATA_ONLY",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "test_source_sha256": "071a4b77cccd7357117c4385a6e0e31d3c15a206a1c8a30e14463f928581e66a",
+  "results": [
+    {
+      "nonprefix_metadata_control": false,
+      "actual_observer_note": {
+        "grade": "BOUNDED_DIAGNOSTIC_ONLY",
+        "call_overflow": false,
+        "event_overflow": false,
+        "events": [
+          [
+            "CHECK_START",
+            238308,
+            1,
+            35600
+          ],
+          [
+            "ORIGINAL_DIRECT_ROOT_RETURN",
+            238308,
+            1,
+            69100
+          ],
+          [
+            "CHECK_START",
+            238308,
+            2,
+            90500
+          ],
+          [
+            "ORIGINAL_DIRECT_ROOT_RETURN",
+            238308,
+            2,
+            105600
+          ],
+          [
+            "ORIGINAL_GUARD_RAISE_LINE",
+            238308,
+            2,
+            111800
+          ]
+        ],
+        "guard": {
+          "grade": "MATCHED_ORIGINAL_GUARD_FRAME",
+          "thread": 238308,
+          "call": 2,
+          "clause_path_grade": "COALESCED_PREFIX",
+          "last_guard_clause": 8,
+          "last_guard_line": 1292,
+          "unique_guard_lines": [
+            1284,
+            1285,
+            1286,
+            1287,
+            1288,
+            1289,
+            1290,
+            1291,
+            1292
+          ],
+          "repeated_lines": 1,
+          "repeats_capped": false,
+          "lifetime": {
+            "work_type_current": true,
+            "not_consumed": true,
+            "owner_open": true,
+            "store_current": true,
+            "configuration_current": true,
+            "store_clock_current": true,
+            "controller_current": true,
+            "controller_clock_current": true,
+            "caller": false,
+            "task_clause_inapplicable": true
+          },
+          "actual_original_return": {
+            "root_is_expected": false,
+            "clock_is_expected": true,
+            "market_is_expected": false,
+            "books_is_expected": true,
+            "head_is_expected": true,
+            "receipts_is_expected": true,
+            "contexts_is_expected": true,
+            "records_is_expected": true
+          }
+        },
+        "limits": "original returned immutable roots compared only to original stored work; no recapture/root-frame retention; observer overhead/not performance or authority"
+      }
+    },
+    {
+      "nonprefix_metadata_control": true,
+      "actual_observer_note": {
+        "grade": "BOUNDED_DIAGNOSTIC_ONLY",
+        "call_overflow": false,
+        "event_overflow": false,
+        "events": [
+          [
+            "CHECK_START",
+            238308,
+            1,
+            21800
+          ],
+          [
+            "ORIGINAL_DIRECT_ROOT_RETURN",
+            238308,
+            1,
+            34800
+          ],
+          [
+            "CHECK_START",
+            238308,
+            2,
+            48900
+          ],
+          [
+            "ORIGINAL_DIRECT_ROOT_RETURN",
+            238308,
+            2,
+            58700
+          ],
+          [
+            "ORIGINAL_GUARD_RAISE_LINE",
+            238308,
+            2,
+            64800
+          ]
+        ],
+        "guard": {
+          "grade": "MATCHED_ORIGINAL_GUARD_FRAME",
+          "thread": 238308,
+          "call": 2,
+          "clause_path_grade": "UNKNOWN",
+          "last_guard_clause": null,
+          "last_guard_line": null,
+          "unique_guard_lines": [
+            1285,
+            1286,
+            1287,
+            1288,
+            1289,
+            1290,
+            1291,
+            1292
+          ],
+          "repeated_lines": 1,
+          "repeats_capped": false,
+          "lifetime": {
+            "work_type_current": true,
+            "not_consumed": true,
+            "owner_open": true,
+            "store_current": true,
+            "configuration_current": true,
+            "store_clock_current": true,
+            "controller_current": true,
+            "controller_clock_current": true,
+            "caller": false,
+            "task_clause_inapplicable": true
+          },
+          "actual_original_return": {
+            "root_is_expected": false,
+            "clock_is_expected": true,
+            "market_is_expected": false,
+            "books_is_expected": true,
+            "head_is_expected": true,
+            "receipts_is_expected": true,
+            "contexts_is_expected": true,
+            "records_is_expected": true
+          }
+        },
+        "limits": "original returned immutable roots compared only to original stored work; no recapture/root-frame retention; observer overhead/not performance or authority"
+      }
+    }
+  ],
+  "limits": "DATA stubs/sourceAST only/no product imports/nativeauthority. Actualnative3.14.8 originalRootpredicate remainsUNKNOWN untilboundedrun; this qualifiescounter/correlationmechanism only."
+}

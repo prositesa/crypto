@@ -1,0 +1,21 @@
+from pathlib import Path
+import hashlib
+import json
+import subprocess
+from datetime import UTC, datetime
+R=Path('C:/Users/NSDAA/CRYPTO'); Q=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/paper-read-v1/actor-union-v1'; label='ROOT-PAPER-READ44-8D27-ARM'
+rp=R/f'.cache/integration/receipts/{label}.json'; rec=json.loads(rp.read_text(encoding='utf-8'))
+assert rec['identity']=='PROVEN_CLEAN_AND_UNCHANGED' and rec['exit']==0 and rec['before']['head']=='8d27e1f52cb5b2354dff23a88adb266f837f6bc7'
+raw=R/f'.claude/worktrees/p5-native-paper-actor/.cache/linux-gate/{label}/run-0001/router-pytest-A.log'; b=raw.read_bytes(); dest=R/f'.cache/integration/receipts/{label}.router.log'; dest.write_bytes(b)
+report=json.loads(next(x.split('LINUX-GATE-RESULT ',1)[1] for x in b.decode('utf-8').splitlines() if x.startswith('LINUX-GATE-RESULT ')))
+assert report['complete'] and report['steps']['pytest-A']['report']['outcomes']=={'passed':44}
+doc={'grade':'ACTUAL_NATIVE44_PASS_BOUNDED_NOT_FULL_PHASE','source':rec['before']['head'],'scope':{'previously_failed_original_H3_M04':1,'new_restrictive_READ_controls':12,'previously_uncollected_ENTRY_publication_controls':24,'previously_uncollected_admission_controls':7}, 'seconds':269.43,'receipt_sha256':hashlib.sha256(rp.read_bytes()).hexdigest(),'identity':rec['identity'],'raw':str(dest.relative_to(R)),'raw_sha256':hashlib.sha256(b).hexdigest(),'report':report,'diagnostic_output':'Original faulthandler120s Timeout dump retained verbatim; pytest itself completed exit0/PASS44, strict official GREEN. Not a discarded failure or changed timeout.', 'still_open':['originalkernel31/38 whole INTERRUPTED; no repeat or acceptance upgrade','genuineapprovedENTRY/fullactor/machine/journal/TX2/O2/SENT/recovery/default','remaining affected H3/H4/H5/fullgate/review/verifiedmerge/deploy/fullphase']}
+p=Q/'ROOT_ACTUAL_NATIVE44_PASS.json'; p.write_text(json.dumps(doc,indent=2)+'\n',encoding='utf-8',newline='\n'); sha=hashlib.sha256(p.read_bytes()).hexdigest()
+h=R/'docs/HANDOFF.md'; old=h.read_text(encoding='utf-8'); lines=old.splitlines(); stamp=datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')
+for i,line in enumerate(lines):
+    if line.startswith('ANSWER ') and 'RootcurrentREADunionf92/HFcarrier8d27' in line:
+        lines[i]=f'ANSWER {stamp} TO UID/E11/RECON/CLAUDE/ROOT: Actual ROOT-PAPER-READ44-8D27-ARM TERMINAL GREEN44PASS/CLEAN/complete269.43s, ROOT_ACTUAL_NATIVE44_PASS SHA{sha}. OriginalfailedH3-M04 FIRST nowPASS, READ12/publication24/admission7 allPASS/no skip/deselect; original120sfaulthandlerdump retained/no pytestfailure. Sourcef92/HF8d27/inputqualificationde5bf322 andPG171CLEAN/reviews held. Originalkernel31/38 remainINTERRUPTED_UNQUALIFIED/no replay; genuineapprovedENTRY/actor/journal/TX2/O2/SENT/recovery/default/remainingH3H4H5/fullgate/phaseOPEN. ActorW freezeRELEASED toUID resultHFonly; Rootoperatingconsumer distinctW/sourcelease, E11costannotationdiagnostic active andReconhistoricalproducer active. Routerfreefornextqualifiedpacket; RootDocker0/Claude7Fexclusive.'
+    elif line.startswith('| Phase 5 full closure |'):
+        lines[i]='| Phase 5 full closure | Root01a187fc / Claude85437152 carrier / E11+UID+Recon owned prerequisites / win-naji | OPEN. TRAIN6F/8 verifiedmerged; TRAIN7E fullA/B56623+approvedskip1each andARM1983GREEN; TRAIN7F actualmaincomposition/checks active. Native44PASS includes originalfailedH3-M04 +READ12/publication24/admission7, exact8d27/CLEAN; originalslowkernel31/38 INTERRUPTED andnotaccepted. E11marketreadcause identified root/market swap/financialcost annotation attribution next; UIDactualsamepaper machineproducer preflight; Recongenuinehistorical producer active; RootactualOperatingReader consumer sourceclaim. ApprovedENTRY/fullactor/machine/journal/TX2/O2/SENT/recovery/4OperatingFacts/default/remainingH1H5/fullgates/review/verifiedmerge/deploy/finalacceptance OPEN. |'
+new='\n'.join(lines)+'\n'; assert h.read_text(encoding='utf-8')==old; h.write_text(new,encoding='utf-8',newline='\n'); subprocess.run(['git','add','docs/HANDOFF.md'],cwd=R,check=True); subprocess.run(['git','commit','-m','Record native PAPER read and admission scope 44 pass'],cwd=R,check=True); subprocess.run(['git','push','origin','HEAD'],cwd=R,check=True)
+print(sha)

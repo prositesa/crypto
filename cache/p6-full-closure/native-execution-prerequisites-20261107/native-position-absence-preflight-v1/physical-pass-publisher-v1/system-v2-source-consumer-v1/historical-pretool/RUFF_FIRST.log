@@ -1,0 +1,515 @@
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\execution.py:1793:101
+     |
+1791 |                     )
+1792 |                     if len(hashes) != 1 or type(hashes[0][0]) is not str:
+1793 |                         raise RepositoryConflictError("OWNERSHIP_SYSTEM_QUERY_HISTORY_HASH_REQUIRED")
+     |                                                                                                     ^
+1794 |                     system_queries.append(
+1795 |                         cause_type(
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\execution.py:2882:101
+     |
+2880 |                 or original.__kwdefaults__ is not keywords
+2881 |             ):
+2882 |                 raise RepositoryConflictError("OWNERSHIP_SYSTEM_ORIGINAL_HISTORY_DEFINITION_CHANGED")
+     |                                                                                                     ^
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\store\repos\execution.py:2895:101
+     |
+2893 |         ("_system_query_history_cause_type", _system_query_history_cause_type),
+2894 |         ("_system_query_history_cache_type", _system_query_history_cache_type),
+2895 |         ("_native_system_query_history_protocol_pending", _native_system_query_history_protocol_pending),
+     |                                                                                                     ^^^^^
+2896 |         ("IntentRepository._system_query_history_pending", IntentRepository._system_query_history_pending),
+2897 |     )
+     |
+
+private-member-access: Private member accessed: `_system_query_history_pending`
+    --> src\trader\store\repos\execution.py:2896:60
+     |
+2894 |         ("_system_query_history_cache_type", _system_query_history_cache_type),
+2895 |         ("_native_system_query_history_protocol_pending", _native_system_query_history_protocol_pending),
+2896 |         ("IntentRepository._system_query_history_pending", IntentRepository._system_query_history_pending),
+     |                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2897 |     )
+2898 | )
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> src\trader\store\repos\execution.py:2896:101
+     |
+2894 |         ("_system_query_history_cache_type", _system_query_history_cache_type),
+2895 |         ("_native_system_query_history_protocol_pending", _native_system_query_history_protocol_pending),
+2896 |         ("IntentRepository._system_query_history_pending", IntentRepository._system_query_history_pending),
+     |                                                                                                     ^^^^^^^
+2897 |     )
+2898 | )
+     |
+
+private-member-access: Private member accessed: `_system_query_history_pending`
+    --> src\trader\store\repos\execution.py:2961:49
+     |
+2959 |     _NATIVE_SYSTEM_QUERY_HISTORY_DEFINITIONS,
+2960 | )
+2961 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL = IntentRepository._system_query_history_pending
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2962 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE = (
+2963 |     IntentRepository._system_query_history_pending.__code__
+     |
+
+private-member-access: Private member accessed: `_system_query_history_pending`
+    --> src\trader\store\repos\execution.py:2963:5
+     |
+2961 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_ORIGINAL = IntentRepository._system_query_history_pending
+2962 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_CODE = (
+2963 |     IntentRepository._system_query_history_pending.__code__
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2964 | )
+2965 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS = (
+     |
+
+private-member-access: Private member accessed: `_system_query_history_pending`
+    --> src\trader\store\repos\execution.py:2966:5
+     |
+2964 | )
+2965 | _NATIVE_SYSTEM_QUERY_HISTORY_PENDING_GLOBALS = (
+2966 |     IntentRepository._system_query_history_pending.__globals__
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2967 | )
+2968 | _NATIVE_SYSTEM_QUERY_HISTORY_PROTOCOL_ORIGINAL = _native_system_query_history_protocol_pending
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2192:101
+     |
+2190 |         references = []
+2191 |         seen: set[tuple[str, str, str, str]] = set()
+2192 |         if any(type(cause) is not OwnershipSystemQueryCause for cause in inventory.system_query_history):
+     |                                                                                                     ^^^^^
+2193 |             raise RepositoryConflictError("RECON_HISTORY_CLOSE_HISTORY_DEFINITION_CHANGED")
+2194 |         # One original reception-note read for this batch, not one history
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2222:101
+     |
+2220 |             )
+2221 |             links = writer.query(
+2222 |                 "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? AND symbol=? AND trade_id=?",
+     |                                                                                                     ^^
+2223 |                 key,
+2224 |             )
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2241:101
+     |
+2239 |                 raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_QUERY_REQUIRED")
+2240 |             cause = causes[0]
+2241 |             if writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (cause.query_sequence,)) != [
+     |                                                                                                     ^^^
+2242 |                 (cause.query_row_hash,)
+2243 |             ]:
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2261:101
+     |
+2259 |             matches = []
+2260 |             for change in document["orders"]:
+2261 |                 if type(change) is not dict or set(change) != {"key", "before", "after", "evidence"}:
+     |                                                                                                     ^
+2262 |                     raise RepositoryConflictError("RECON_HISTORY_CLOSE_CURRENT_SOURCE_REQUIRED")
+2263 |                 before = decode_order(canonical_bytes(change["before"]).decode("ascii"))
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2292:101
+     |
+2290 |             evidence = TypeAdapter(OrderEvidence).validate_json(encoded_evidence, strict=True)
+2291 |             encoded = note_payload(dispatch_key, evidence)
+2292 |             event_id = content_hash({"dk": key_text(dispatch_key), "evidence": loads_strict(encoded)})
+     |                                                                                                     ^^
+2293 |             events = writer.query("SELECT audit_seq FROM order_event WHERE event_id=?", (event_id,))
+2294 |             fill_body = audit.payload(fill_sequence)
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> src\trader\store\repos\recon_runtime.py:2303:101
+     |
+2301 |                 raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_EVENT_REQUIRED")
+2302 |             original = _original_query_fill_reception(embedded, evidence, record, physical)
+2303 |             fill_json = canonical_bytes(loads_strict(TypeAdapter(VenueFill).dump_json(fill))).decode("ascii")
+     |                                                                                                     ^^^^^^^^^
+2304 |             packet = read.segment(fill.scope)
+2305 |             if (
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4351:101
+     |
+4349 |                 type(value) is not int or not 0 < value <= MAX_SQL_INT
+4350 |                 for value in (
+4351 |                     old_reference.event_sequence, old_reference.fill_sequence, old_reference.snapshot_sequence,
+     |                                                                                                     ^^^^^^^^^^^
+4352 |                     old_reference.reception_sequence, old_reference.first_full_marker_sequence,
+4353 |                     cause.before_sequence, cause.before_economic_sequence, cause.query_sequence,
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4421:101
+     |
+4419 |     fills = tuple(
+4420 |         fill for fill in data.fills.fills
+4421 |         if (fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id) in keys
+     |                                                                                                     ^^
+4422 |     )
+4423 |     if not fills or type(observed_mono_ns) is not int or observed_mono_ns < 0:
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4490:101
+     |
+4488 |             != [(cause.query_row_hash,)]
+4489 |             or writer.query(
+4490 |                 "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? AND symbol=? AND trade_id=?",
+     |                                                                                                     ^^
+4491 |                 old_reference.fill_key,
+4492 |             ) != [(old_reference.fill_sequence,)]
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4493:101
+     |
+4491 |                 old_reference.fill_key,
+4492 |             ) != [(old_reference.fill_sequence,)]
+4493 |             or writer.query("SELECT action FROM audit_log WHERE seq=?", (old_reference.fill_sequence,))
+     |                                                                                                     ^^^
+4494 |             != [("OMS_SYSTEM_QUERY_FILL_RECORDED",)]
+4495 |         ):
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4511:101
+     |
+4509 |             (cause.before, cause.before_sequence, cause.before_economic_sequence),
+4510 |         )
+4511 |         dispatch = load_row(writer, DispatchRow, (key_text(old_reference.dispatch_key),), audit.clock)
+     |                                                                                                     ^^
+4512 |         physical = load_row(writer, FillRow, old_reference.fill_key, audit.clock)
+4513 |         if dispatch is None or physical is None or physical.trade_ref != data.before.trade_id:
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4531:101
+     |
+4529 |         evidence = TypeAdapter(OrderEvidence).validate_json(encoded_evidence, strict=True)
+4530 |         encoded = note_payload(old_reference.dispatch_key, evidence)
+4531 |         event_id = content_hash({"dk": key_text(old_reference.dispatch_key), "evidence": loads_strict(encoded)})
+     |                                                                                                     ^^^^^^^^^^^^
+4532 |         if writer.query("SELECT audit_seq FROM order_event WHERE event_id=?", (event_id,)) != [
+4533 |             (old_reference.event_sequence,)
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4540:101
+     |
+4538 |             raise RepositoryConflictError("RECON_HISTORY_CLOSE_ORIGINAL_RECEPTION_REQUIRED")
+4539 |         original = _original_query_fill_reception(embedded, evidence, record, physical)
+4540 |         fill_json = canonical_bytes(loads_strict(TypeAdapter(VenueFill).dump_json(fill))).decode("ascii")
+     |                                                                                                     ^^^^^
+4541 |         matching = tuple(
+4542 |             (at, body) for at, body in notes.get((read.boot_id, fill_json), ())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4671:101
+     |
+4669 |         or current_before[1] > through_sequence
+4670 |         or writer.query(
+4671 |             "SELECT snapshot_sha256 FROM risk_publication WHERE audit_seq<? ORDER BY seq DESC LIMIT 1",
+     |                                                                                                     ^^^
+4672 |             (marker_sequence,),
+4673 |         ) != [(hashes[1],)]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\recon_runtime.py:4677:101
+     |
+4675 |         raise RepositoryConflictError("RECON_HISTORY_CLOSE_FINANCIAL_INTERVAL_CHANGED")
+4676 |     rows = writer.query(
+4677 |         "SELECT seq,book,snapshot_json,snapshot_sha256,previous_snapshot_sha256,risk_head,audit_seq "
+     |                                                                                                     ^
+4678 |         "FROM risk_publication WHERE seq>=? AND seq<=? ORDER BY seq",
+4679 |         (old_before[0], current_before[0]),
+     |
+
+private-member-access: Private member accessed: `_trade_fill_history_references_pending`
+    --> src\trader\store\repos\recon_runtime.py:5483:74
+     |
+5481 | …, function.__globals__)
+5482 | …
+5483 | …_fill_history_references_pending", NativeReconRepository._trade_fill_history_references_pending),
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5484 | …_fill_history_checkpoint_pending", NativeReconRepository._trade_fill_history_checkpoint_pending),
+5485 | …hape_view", _native_trade_fill_history_shape_view),
+     |
+
+line-too-long: Line too long (135 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5483:101
+     |
+5481 | …lobals__)
+5482 | …
+5483 | …references_pending", NativeReconRepository._trade_fill_history_references_pending),
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5484 | …checkpoint_pending", NativeReconRepository._trade_fill_history_checkpoint_pending),
+5485 | …ative_trade_fill_history_shape_view),
+     |
+
+private-member-access: Private member accessed: `_trade_fill_history_checkpoint_pending`
+    --> src\trader\store\repos\recon_runtime.py:5484:74
+     |
+5482 | …
+5483 | …_fill_history_references_pending", NativeReconRepository._trade_fill_history_references_pending),
+5484 | …_fill_history_checkpoint_pending", NativeReconRepository._trade_fill_history_checkpoint_pending),
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5485 | …hape_view", _native_trade_fill_history_shape_view),
+5486 | …lose_data_bytes", _native_trade_fill_history_close_data_bytes),
+     |
+
+line-too-long: Line too long (135 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5484:101
+     |
+5482 | …
+5483 | …references_pending", NativeReconRepository._trade_fill_history_references_pending),
+5484 | …checkpoint_pending", NativeReconRepository._trade_fill_history_checkpoint_pending),
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5485 | …ative_trade_fill_history_shape_view),
+5486 | …s", _native_trade_fill_history_close_data_bytes),
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5486:101
+     |
+5484 | …     ("NativeReconRepository._trade_fill_history_checkpoint_pending", NativeReconRepository._trade_fill_history_checkpoint_pending),
+5485 | …     ("_native_trade_fill_history_shape_view", _native_trade_fill_history_shape_view),
+5486 | …     ("_native_trade_fill_history_close_data_bytes", _native_trade_fill_history_close_data_bytes),
+     |                                                                                                   ^
+5487 | …     ("_native_trade_fill_history_fresh_view", _native_trade_fill_history_fresh_view),
+5488 | …     ("_native_trade_fill_history_parent_view", _native_trade_fill_history_parent_view),
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5489:101
+     |
+5487 |         ("_native_trade_fill_history_fresh_view", _native_trade_fill_history_fresh_view),
+5488 |         ("_native_trade_fill_history_parent_view", _native_trade_fill_history_parent_view),
+5489 |         ("_native_trade_fill_history_reference_binding", _native_trade_fill_history_reference_binding),
+     |                                                                                                     ^^^
+5490 |         ("_native_trade_fill_history_first_marker", _native_trade_fill_history_first_marker),
+5491 |         ("_native_trade_fill_history_financial_link", _native_trade_fill_history_financial_link),
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5493:101
+     |
+5491 |         ("_native_trade_fill_history_financial_link", _native_trade_fill_history_financial_link),
+5492 |         ("_native_trade_fill_history_rows_pending", _native_trade_fill_history_rows_pending),
+5493 |         ("_check_native_trade_fill_history_definitions", _check_native_trade_fill_history_definitions),
+     |                                                                                                     ^^^
+5494 |         ("_check_native_system_query_history_protocol", _check_native_system_query_history_protocol),
+5495 |         ("_native_trade_fill_close_data_bytes", _native_trade_fill_close_data_bytes),
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5494:101
+     |
+5492 |         ("_native_trade_fill_history_rows_pending", _native_trade_fill_history_rows_pending),
+5493 |         ("_check_native_trade_fill_history_definitions", _check_native_trade_fill_history_definitions),
+5494 |         ("_check_native_system_query_history_protocol", _check_native_system_query_history_protocol),
+     |                                                                                                     ^
+5495 |         ("_native_trade_fill_close_data_bytes", _native_trade_fill_close_data_bytes),
+5496 |         ("_native_trade_fill_close_reference_binding", _native_trade_fill_close_reference_binding),
+     |
+
+line-too-long: Line too long (168 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5504:101
+     |
+5502 | …
+5503 | …SENT))
+5504 | …ute__", "__getattr__", "__hash__", "__eq__", "__setattr__", "__delattr__", "__slots__", "__dict__")
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5505 | …
+5506 | …
+     |
+
+line-too-long: Line too long (142 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5509:101
+     |
+5507 | …
+5508 | …
+5509 | …"__getattribute__", "__getattr__", "__hash__", "__eq__", "__setattr__", "__delattr__")
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5510 | …
+5511 | …
+     |
+
+line-too-long: Line too long (184 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5514:101
+     |
+5512 | …
+5513 | …
+5514 | …ter", "fills", "evidence", "effects", "source", "parent_algo_key", "references", "historical_references")),
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5515 | …story", "event_sequence", "fill_sequence", "snapshot_sequence", "reception_sequence", "first_full_marker_sequence", "first_full_mar…
+5516 | …fills", "evidence", "effects", "source", "parent_algo_key", "references")),
+     |
+
+line-too-long: Line too long (224 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5515:101
+     |
+5513 | …
+5514 | …idence", "effects", "source", "parent_algo_key", "references", "historical_references")),
+5515 | …uence", "fill_sequence", "snapshot_sequence", "reception_sequence", "first_full_marker_sequence", "first_full_marker_row_hash")),
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5516 | …, "effects", "source", "parent_algo_key", "references")),
+5517 | …or_economic_sequence", "event_sequence", "fill_sequence", "query_sequence", "reception_sequence")),
+     |
+
+line-too-long: Line too long (152 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5516:101
+     |
+5514 | …", "before", "after", "fills", "evidence", "effects", "source", "parent_algo_key", "references", "historical_references")),
+5515 | … "fill_key", "history", "event_sequence", "fill_sequence", "snapshot_sequence", "reception_sequence", "first_full_marker_sequence",…
+5516 | …ore", "after", "fills", "evidence", "effects", "source", "parent_algo_key", "references")),
+     |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5517 | …", "prior", "prior_sequence", "prior_economic_sequence", "event_sequence", "fill_sequence", "query_sequence", "reception_sequence")…
+5518 | …, "after", "evidence", "effects", "source", "parent_algo_key")),
+     |
+
+line-too-long: Line too long (194 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5517:101
+     |
+5515 | …", "event_sequence", "fill_sequence", "snapshot_sequence", "reception_sequence", "first_full_marker_sequence", "first_full_marker_r…
+5516 | …", "evidence", "effects", "source", "parent_algo_key", "references")),
+5517 | …quence", "prior_economic_sequence", "event_sequence", "fill_sequence", "query_sequence", "reception_sequence")),
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5518 | …, "effects", "source", "parent_algo_key")),
+5519 | …
+     |
+
+line-too-long: Line too long (125 > 100)
+    --> src\trader\store\repos\recon_runtime.py:5518:101
+     |
+5516 |         (NativeTradeFillCloseData, ("previous", "image", "before", "after", "fills", "evidence", "effects", "source", "parent_algo_k…
+5517 |         (NativeTradeFillReference, ("dispatch_key", "fill_key", "prior", "prior_sequence", "prior_economic_sequence", "event_sequenc…
+5518 |         (NativeTradeCloseData, ("previous", "image", "before", "after", "evidence", "effects", "source", "parent_algo_key")),
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+5519 |     )
+5520 | )
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\sys\service\recon_runtime.py:3063:101
+     |
+3061 |                 row for row in inventory.fills
+3062 |                 if (row.venue_id, row.venue, row.symbol, row.order_id, row.trade_id)
+3063 |                 == (fill.scope.venue_id, fill.key.segment, fill.key.symbol, fill.order_id, fill.trade_id)
+     |                                                                                                     ^^^^^
+3064 |             )
+3065 |             if not rows:
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> src\trader\sys\service\recon_runtime.py:3067:101
+     |
+3065 |             if not rows:
+3066 |                 continue  # Fresh fills remain owned by the original current-FULL producer.
+3067 |             candidates = tuple(context for context in selected if context.record.client_id == fill.client_id)
+     |                                                                                                     ^^^^^^^^^
+3068 |             if not candidates:
+3069 |                 continue  # A different trade's physical fill cannot be borrowed by this Cover.
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\sys\service\recon_runtime.py:3091:101
+     |
+3089 |                 or row.client_id != record.client_id or row.side != fill.side.value
+3090 |                 or row.qty != fill.quantity or row.price != fill.price
+3091 |                 or row.commission != fill.commission or row.commission_asset != fill.commission_asset
+     |                                                                                                     ^
+3092 |                 or row.realized_pnl != fill.realized_pnl or row.event_time_ms != fill.event_time_ms
+3093 |             ):
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\sys\service\recon_runtime.py:3127:101
+     |
+3125 |             )
+3126 |             or len(context.fills.fills) != len(all_fills)
+3127 |             or len({(item.fill.order_id, item.fill.trade_id) for item in all_fills}) != len(all_fills)
+     |                                                                                                     ^^
+3128 |             or context.fills.observed_mono_ns
+3129 |             != min(item.reception.received_mono_ns for item in all_fills)
+     |
+
+complex-structure: `_check_native_system_query` is too complex (15 > 12)
+    --> src\trader\sys\service\recon_runtime.py:3692:9
+     |
+3690 |         return tuple(chains)
+3691 |
+3692 |     def _check_native_system_query(self) -> NativeSystemQuery | None:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+3693 |         """Authenticate original metadata before invoking any borrowed supplier."""
+3694 |         native = self._native
+     |
+
+too-many-branches: Too many branches (14 > 12)
+    --> src\trader\sys\service\recon_runtime.py:3692:9
+     |
+3690 |         return tuple(chains)
+3691 |
+3692 |     def _check_native_system_query(self) -> NativeSystemQuery | None:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+3693 |         """Authenticate original metadata before invoking any borrowed supplier."""
+3694 |         native = self._native
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> src\trader\sys\service\recon_runtime.py:3706:101
+     |
+3704 |             ):
+3705 |                 raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_STORE_CHANGED")
+3706 |             if history_original.__qualname__.startswith("NativeReconRepository.") and not native_method_matches(
+     |                                                                                                     ^^^^^^^^^^^^
+3707 |                 getattr(native, history_original.__name__), native, history_original
+3708 |             ):
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\sys\service\recon_runtime.py:4735:101
+     |
+4733 | …                     close_context = close_staged.context
+4734 | …                     if type(close_context) is not _NativeCloseContext:
+4735 | …                         raise NativeReconHeldError("RECON_HISTORY_CLOSE_ISSUED_CONTEXT_REQUIRED")
+     |                                                                                               ^^^^^
+4736 | …                     fresh = close_context.system_fills
+4737 | …                     references = self._native._trade_fill_close_references_pending(
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\sys\service\recon_runtime.py:5936:101
+     |
+5934 |             raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+5935 |         actual = vars(kind)
+5936 |         if any(actual.get(name, _SOURCE_HISTORY_FILL_ABSENT) is not value for name, value in fields):
+     |                                                                                                     ^
+5937 |             raise NativeReconHeldError("RECON_HISTORY_CLOSE_ORIGINAL_SOURCE_CHANGED")
+5938 |         if any(
+     |
+
+Found 51 errors (4 fixed, 47 remaining).

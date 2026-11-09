@@ -1,0 +1,20 @@
+from pathlib import Path
+import ast,hashlib,json,subprocess
+from datetime import UTC,datetime
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p5-operating-consumer';Q=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/operating-consumer-v1/origin-remedy-v1'; head='a07aa3a90591dfba68bc38134966cf13c9d7076c'
+def git(*a):return subprocess.check_output(['git','-C',str(W),*a])
+assert git('rev-parse','HEAD').decode().strip()==head and not git('status','--porcelain').strip()
+pg=json.loads((Q/'PG_OPERATING_ORIGIN_A07_RECEIPT.json').read_text(encoding='utf-8'));assert pg['exit']==0 and pg['identity']=='PROVEN_CLEAN_UNCHANGED_TOOL_AND_INPUTS' and pg['before']['head']==head
+proof=json.loads((Q/'SOURCE_PROOF.json').read_text(encoding='utf-8'))
+for p,sha in proof['sha256'].items():assert hashlib.sha256((W/p).read_bytes()).hexdigest()==sha
+selectors=['tests/unit/service/test_native_operating_composition.py','tests/unit/service/test_operating_reader.py','tests/unit/service/test_runtime_inputs.py::test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation']
+for selector in selectors:
+    path,*name=selector.split('::');tree=ast.parse((W/path).read_text(encoding='utf-8'))
+    if name:assert any(isinstance(n,ast.FunctionDef) and n.name==name[0] for n in tree.body)
+    for n in ast.walk(tree):
+        if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='parametrize' and n.args and isinstance(n.args[0],ast.Constant) and isinstance(n.args[0].value,str):assert 'request' not in n.args[0].value.replace(' ','').split(',')
+doc={'source':head,'grade':'FOCUSED_NATIVE_QUALIFIED_SOURCE_REVIEW_DEBT_RETAINED','currentPG':'GREEN171/CLEAN actualsource/tool/plans held','scope':{'new_consumer_controls':19,'supplier_native_unrun':9,'affected_actual_intake_oldNone_control':1},'sourceproof_sha256':hashlib.sha256((Q/'SOURCE_PROOF.json').read_bytes()).hexdigest(),'old_source_review':'OPEN1 at4cc preserved; exactfix authored statics5GREEN/currentPGGREEN; SAMEindependentdelta review pending beforemerge. User waived per-slicepeerreview as prerequisite; meaningful focusednative now, no acceptanceupgrade.', 'selectors':selectors,'not_claimed':['fourhealthfacts','approvedENTRY/fullPAPER','fullgate/merged/deployed/phase']}
+(Q/'ROOT_NATIVE29_SOURCE_QUALIFICATION.json').write_text(json.dumps(doc,indent=2)+'\n',encoding='utf-8',newline='\n')
+h=R/'docs/HANDOFF.md';old=h.read_text(encoding='utf-8');stamp=datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC');line=f'ANSWER {stamp} TO CLAUDE/UID/E11/RECON/ROOT: RootOPERATING a07currentPG GREEN171/CLEAN/toolplanssourceheld. START ONLY ROOT-OPERATING29-A07-ARM frozena07: NEWconsumer19 +supplier9previouslynativeUNRUN +actualoldNoneintake1 affected, literalAST/hashqualified. Original4ccOPEN1review preserved; sourcefixmetadata-only+donor0controls authored/static5GREEN, SAMEintegrateddelta reviewdebt carriedbeforemerge underuserper-slicewaiver, no waitingforSourceauthoring. No4healthfacts/approvedENTRY/fullphaseclaim. E11annotationterminalintentionalRED currenthotlookupdata no HOSTfreshwinner/tinycomparatornotselected; exactREAD/configgrant contractaudit active. UIDrealJOURNAL5paths+Reconhistoricalproducer active; ClaudeSI9new5concreteABIquestions received/answerbeingqualified, no userhandover needed.'
+new=old.replace('## Now (current entries only)\n','## Now (current entries only)\n\n'+line+'\n',1);assert h.read_text(encoding='utf-8')==old;h.write_text(new,encoding='utf-8',newline='\n');subprocess.run(['git','add','docs/HANDOFF.md'],cwd=R,check=True);subprocess.run(['git','commit','-m','Dispatch actual operating consumer and producer native controls'],cwd=R,check=True);subprocess.run(['git','push','origin','HEAD'],cwd=R,check=True)
+subprocess.run(['C:/Python314/python.exe','-I','-B','-X','utf8',str(R/'_wf/claude-85437152/run_with_receipt.py'),str(W),'ROOT-OPERATING29-A07-ARM','router-pytest','--leg','A','--label','ROOT-OPERATING29-A07-ARM','--','-x',*selectors],cwd=R,check=True)

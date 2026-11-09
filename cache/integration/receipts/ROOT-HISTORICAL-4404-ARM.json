@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-HISTORICAL-4404-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-HISTORICAL-4404-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_close_adopts_system_fills_from_two_physical_full_intervals_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T00:24:00Z",
+  "head": "4404d385b7626f4adbb5afd451e0eca435496a08",
+  "tree": "27d75d33163b1c4caf01e0435990f5a4220bf5e8",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "ba3c22cb6d807f5e405aab014cdfdbd6527f2400abf35f52ae9825843bec6a8c"
+ },
+ "after": {
+  "utc": "2026-11-09T00:27:24Z",
+  "head": "4404d385b7626f4adbb5afd451e0eca435496a08",
+  "tree": "27d75d33163b1c4caf01e0435990f5a4220bf5e8",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "ba3c22cb6d807f5e405aab014cdfdbd6527f2400abf35f52ae9825843bec6a8c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-HISTORICAL-4404-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/ROOT-HISTORICAL-4404-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

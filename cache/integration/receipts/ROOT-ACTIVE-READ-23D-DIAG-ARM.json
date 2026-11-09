@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+ "label": "ROOT-ACTIVE-READ-23D-DIAG-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ACTIVE-READ-23D-DIAG-ARM",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market"
+ ],
+ "before": {
+  "utc": "2026-11-08T22:50:55Z",
+  "head": "23d70e68f3470812bf4e931bc4deda4de823d760",
+  "tree": "7b1599cf6a8ab62d0e6be92a69c5fa07f6f1dc72",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "4a69f7996f723c40261da237779613662b5885447f0f4f33a2b7f8d55597409b"
+ },
+ "after": {
+  "utc": "2026-11-08T22:52:25Z",
+  "head": "23d70e68f3470812bf4e931bc4deda4de823d760",
+  "tree": "7b1599cf6a8ab62d0e6be92a69c5fa07f6f1dc72",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "4a69f7996f723c40261da237779613662b5885447f0f4f33a2b7f8d55597409b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+  "RED ROOT-ACTIVE-READ-23D-DIAG-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-ACTIVE-READ-23D-DIAG-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

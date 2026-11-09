@@ -1,0 +1,223 @@
+{
+  "status": "ACTUAL_CHANGED_MARKET_ROOT_PROVEN_SPECIFIC_PRODUCER_UNMEASURED",
+  "source_head": "23d70e68f3470812bf4e931bc4deda4de823d760",
+  "source_status": [],
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-ACTIVE-READ-23D-DIAG-ARM.json",
+    "sha256": "39d51c09827492550e2578c84010384b7f88472afc78a7a2c023050276dc4cd7",
+    "value": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+      "label": "ROOT-ACTIVE-READ-23D-DIAG-ARM",
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--label",
+        "ROOT-ACTIVE-READ-23D-DIAG-ARM",
+        "--",
+        "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market"
+      ],
+      "before": {
+        "utc": "2026-11-08T22:50:55Z",
+        "head": "23d70e68f3470812bf4e931bc4deda4de823d760",
+        "tree": "7b1599cf6a8ab62d0e6be92a69c5fa07f6f1dc72",
+        "status_porcelain": [],
+        "tracked_files": 2526,
+        "tracked_index_sha256": "4a69f7996f723c40261da237779613662b5885447f0f4f33a2b7f8d55597409b"
+      },
+      "after": {
+        "utc": "2026-11-08T22:52:25Z",
+        "head": "23d70e68f3470812bf4e931bc4deda4de823d760",
+        "tree": "7b1599cf6a8ab62d0e6be92a69c5fa07f6f1dc72",
+        "status_porcelain": [],
+        "tracked_files": 2526,
+        "tracked_index_sha256": "4a69f7996f723c40261da237779613662b5885447f0f4f33a2b7f8d55597409b"
+      },
+      "exit": 1,
+      "result_lines": [
+        "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+        "  - new pytest failed in leg A: tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+        "RED ROOT-ACTIVE-READ-23D-DIAG-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-ACTIVE-READ-23D-DIAG-ARM/run-0001"
+      ],
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    }
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\.cache\\linux-gate\\ROOT-ACTIVE-READ-23D-DIAG-ARM\\run-0001\\router-pytest-A.log",
+    "sha256": "22e351b36754747da43f97f1c5e600d83cacbb834f2637e1505cefcb92d41d2d"
+  },
+  "actual_marker": {
+    "grade": "BOUNDED_DIAGNOSTIC_ONLY",
+    "call_overflow": false,
+    "event_overflow": false,
+    "events": [
+      [
+        "CHECK_START",
+        281474842444992,
+        1,
+        383011
+      ],
+      [
+        "ORIGINAL_DIRECT_ROOT_RETURN",
+        281474842444992,
+        1,
+        538836
+      ],
+      [
+        "CHECK_START",
+        281474842444992,
+        2,
+        667449
+      ],
+      [
+        "ORIGINAL_DIRECT_ROOT_RETURN",
+        281474842444992,
+        2,
+        796781
+      ],
+      [
+        "CHECK_START",
+        281474406019424,
+        3,
+        1103312
+      ],
+      [
+        "ORIGINAL_DIRECT_ROOT_RETURN",
+        281474406019424,
+        3,
+        1266138
+      ],
+      [
+        "CHECK_START",
+        281474414473568,
+        4,
+        997104205
+      ],
+      [
+        "ORIGINAL_DIRECT_ROOT_RETURN",
+        281474414473568,
+        4,
+        997299884
+      ],
+      [
+        "ORIGINAL_GUARD_RAISE_LINE",
+        281474414473568,
+        4,
+        997330337
+      ]
+    ],
+    "guard": {
+      "grade": "MATCHED_ORIGINAL_GUARD_FRAME",
+      "thread": 281474414473568,
+      "call": 4,
+      "clause_path_grade": "COALESCED_PREFIX",
+      "last_guard_clause": 8,
+      "last_guard_line": 1292,
+      "unique_guard_lines": [
+        1284,
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292
+      ],
+      "repeated_lines": 1,
+      "repeats_capped": false,
+      "lifetime": {
+        "work_type_current": true,
+        "not_consumed": true,
+        "owner_open": true,
+        "store_current": true,
+        "configuration_current": true,
+        "store_clock_current": true,
+        "controller_current": true,
+        "controller_clock_current": true,
+        "caller": false,
+        "task_clause_inapplicable": true
+      },
+      "actual_original_return": {
+        "root_is_expected": false,
+        "clock_is_expected": true,
+        "market_is_expected": false,
+        "books_is_expected": true,
+        "head_is_expected": true,
+        "receipts_is_expected": true,
+        "contexts_is_expected": true,
+        "records_is_expected": true
+      }
+    },
+    "limits": "original returned immutable roots compared only to original stored work; no recapture/root-frame retention; observer overhead/not performance or authority"
+  },
+  "source_sha256": {
+    "tests/unit/service/test_native_paper_initial_state.py": "071a4b77cccd7357117c4385a6e0e31d3c15a206a1c8a30e14463f928581e66a",
+    "src/trader/risk/native_paper.py": "1bcf307789ad85f8325255d4297f2e5957bf1ed5f8a11abdbe9286b855a247e6",
+    "src/trader/store/repos/paper.py": "72390f09f9ebb6551fedaaec4dbe21656474edb24b19c8acdeb5add9e12627ba",
+    "src/trader/risk/market_source.py": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/admin/ctl/market_source.py": "4e367669656bc575eb5abf4af50b4b4e8f034eda5be851bd686008d750df57ef",
+    "src/trader/sys/service/paper_runtime.py": "e938b386953dc71026e69d76e9ddad3c34af1840280adb9adf5bfec40a4c8943"
+  },
+  "source_cause_facts": [
+    {
+      "file": "tests/unit/service/test_native_paper_initial_state.py",
+      "lines": [
+        323,
+        324,
+        781,
+        782
+      ],
+      "fact": "quiet flag suppresses only synthetic external frames and waits two synthetic peer periods; it does not stop or synchronize internal hub jobs"
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "lines": [
+        731,
+        745,
+        820,
+        824
+      ],
+      "fact": "original real hub independently schedules quality publication every PUBLISH_PERIOD_NS, plus universe/maintenance/fallback/reconcile/clock/schedule jobs"
+    },
+    {
+      "file": "src/trader/risk/market_source.py",
+      "lines": [
+        372,
+        453,
+        456,
+        528,
+        535,
+        624
+      ],
+      "fact": "original controller close and successful normal/native publish each construct a new market child and Root while sharing other seven Root parts"
+    },
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "lines": [
+        1124,
+        1133,
+        1149,
+        1162
+      ],
+      "fact": "READ captures original work Root before retained physical source capture, then exact original work.check enforces unchanged Root after journal capture; actual refusal is correct"
+    }
+  ],
+  "causal_limit": "No existing marker identifies the actual source callsite/family responsible. Near-one-second elapsed is not attribution. Quiet peer is not quiet producer, but no particular task or fixture remedy is proven. No product/test schedule/budget/guard edit made.",
+  "minimal_next_measurement": {
+    "scope": "ONLY already failing ACTIVE test observer; same original case/schedule/budgets/product/oracles",
+    "fixed_original_local_return_nodes": [
+      "OwnedMarketController._close",
+      "OwnedMarketController._publish",
+      "OwnedMarketController._publish_native"
+    ],
+    "facts": "original return PUBLISHED or actual close return, exact controller.repository identity against observed original Work owner, original invocation closed callsite/family scalar and relative timestamp; no root/frame/owner/payload retention or recapture",
+    "correlation": "Store scalar original owner identity at observed Work.check; record ONLY original same-owner controller calls during the one READ window, including actual successful writes and closes; unknown on missing/overflow/mismatch",
+    "caps": "keep existing 64-call and256 scalar event caps distinct, add bounded scalar producer events under same total cap, unknown on overflow",
+    "proof_target": "Identify exact original completed/closed producer(s) between READ work Root capture and matched guard refusal before deciding fixture scheduling vs necessary producer/read-point integration",
+    "prohibited": "no stopping/suppressing production task, source capture retry, current-root refresh, timestamp restamp, guard/age/horizon waiver or task identity donation"
+  }
+}

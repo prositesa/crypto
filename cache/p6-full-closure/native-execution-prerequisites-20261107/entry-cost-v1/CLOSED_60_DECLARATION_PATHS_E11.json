@@ -1,0 +1,306 @@
+{
+  "scope": "HOST defining-class declaration metadata only; no model/owner/runtime values",
+  "financial_source_sha256": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be",
+  "rows": [
+    {
+      "index": 0,
+      "source_declaration_path": "PaperFinancialPolicy",
+      "annotation_text": "<class 'trader_domain.paper_financial.PaperFinancialPolicy'>"
+    },
+    {
+      "index": 1,
+      "source_declaration_path": "PaperFinancialPolicy.version",
+      "annotation_text": "typing.Literal[1]"
+    },
+    {
+      "index": 2,
+      "source_declaration_path": "PaperFinancialPolicy.policy_id",
+      "annotation_text": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>)]"
+    },
+    {
+      "index": 3,
+      "source_declaration_path": "PaperFinancialPolicy.pools",
+      "annotation_text": "typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]"
+    },
+    {
+      "index": 4,
+      "source_declaration_path": "PaperFinancialPolicy.instruments",
+      "annotation_text": "typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)]"
+    },
+    {
+      "index": 5,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings",
+      "annotation_text": "<class 'trader_domain.guard_wire.CeilingView'>"
+    },
+    {
+      "index": 6,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.values",
+      "annotation_text": "collections.abc.Mapping[trader_domain.guard_wire.CeilingKey, decimal.Decimal | trader_domain.guard_wire.MarginMode]"
+    },
+    {
+      "index": 7,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.liquidity",
+      "annotation_text": "<class 'trader_domain.guard_wire.LiquidityLimits'>"
+    },
+    {
+      "index": 8,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.max_slippage_bps",
+      "annotation_text": "collections.abc.Mapping[trader_domain.contract_family.ContractFamily, decimal.Decimal]"
+    },
+    {
+      "index": 9,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.allowed_families",
+      "annotation_text": "tuple[trader_domain.contract_family.ContractFamily, ...]"
+    },
+    {
+      "index": 10,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.gap_budget_on",
+      "annotation_text": "<class 'bool'>"
+    },
+    {
+      "index": 11,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.f_v",
+      "annotation_text": "collections.abc.Mapping[trader_domain.venues.VenueId, decimal.Decimal]"
+    },
+    {
+      "index": 12,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.slippage_allowance",
+      "annotation_text": "<class 'decimal.Decimal'>"
+    },
+    {
+      "index": 13,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.m_min",
+      "annotation_text": "<class 'decimal.Decimal'>"
+    },
+    {
+      "index": 14,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.band_tol_bps",
+      "annotation_text": "decimal.Decimal | trader_domain.guard_wire.BandToleranceRule"
+    },
+    {
+      "index": 15,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.version",
+      "annotation_text": "<class 'int'>"
+    },
+    {
+      "index": 16,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.sha256",
+      "annotation_text": "<class 'str'>"
+    },
+    {
+      "index": 17,
+      "source_declaration_path": "PaperFinancialPolicy.ceilings->CeilingView.as_of_ns",
+      "annotation_text": "<class 'int'>"
+    },
+    {
+      "index": 18,
+      "source_declaration_path": "PaperFinancialPolicy.steps",
+      "annotation_text": "<class 'trader_domain.risk_ceilings.PaperSteps'>"
+    },
+    {
+      "index": 19,
+      "source_declaration_path": "PaperFinancialPolicy.steps->PaperSteps.venues",
+      "annotation_text": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.VenueSteps]"
+    },
+    {
+      "index": 20,
+      "source_declaration_path": "PaperFinancialPolicy.steps->PaperSteps.fast",
+      "annotation_text": "<class 'trader_domain.guard_wire.GlobalSteps'>"
+    },
+    {
+      "index": 21,
+      "source_declaration_path": "PaperFinancialPolicy.steps->PaperSteps.pending",
+      "annotation_text": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.StepsPending]"
+    },
+    {
+      "index": 22,
+      "source_declaration_path": "PaperFinancialPolicy.steps->PaperSteps.b3",
+      "annotation_text": "collections.abc.Mapping[trader_domain.venues.VenueId, trader_domain.guard_wire.B3Steps]"
+    },
+    {
+      "index": 23,
+      "source_declaration_path": "PaperFinancialInputs",
+      "annotation_text": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>"
+    },
+    {
+      "index": 24,
+      "source_declaration_path": "PaperFinancialInputs.utc_ns",
+      "annotation_text": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]"
+    },
+    {
+      "index": 25,
+      "source_declaration_path": "PaperFinancialInputs.source",
+      "annotation_text": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>)]"
+    },
+    {
+      "index": 26,
+      "source_declaration_path": "PaperFinancialInputs.prices",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperPoolPrice, ...]"
+    },
+    {
+      "index": 27,
+      "source_declaration_path": "PaperFinancialInputs.funding",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperFundingForecast, ...]"
+    },
+    {
+      "index": 28,
+      "source_declaration_path": "PaperFinancialInputs.intents",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperIntentFinancial, ...]"
+    },
+    {
+      "index": 29,
+      "source_declaration_path": "PaperFinancialInputs.reservation_ledger",
+      "annotation_text": "<class 'trader_domain.risk_reservations.ReservationLedger'>"
+    },
+    {
+      "index": 30,
+      "source_declaration_path": "PaperFinancialInputs.reservation_ledger->ReservationLedger.book",
+      "annotation_text": "<enum 'RiskBook'>"
+    },
+    {
+      "index": 31,
+      "source_declaration_path": "PaperFinancialInputs.reservation_ledger->ReservationLedger.revision",
+      "annotation_text": "<class 'int'>"
+    },
+    {
+      "index": 32,
+      "source_declaration_path": "PaperFinancialInputs.reservation_ledger->ReservationLedger.items",
+      "annotation_text": "tuple[trader_domain.risk_reservations.ReservationItem, ...]"
+    },
+    {
+      "index": 33,
+      "source_declaration_path": "PaperFinancialInputs.flows",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperCashFlow, ...]"
+    },
+    {
+      "index": 34,
+      "source_declaration_path": "PaperFinancialInputs.day_openings",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperDayOpening, ...]"
+    },
+    {
+      "index": 35,
+      "source_declaration_path": "PaperFinancialInputs.registered_authorities",
+      "annotation_text": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]"
+    },
+    {
+      "index": 36,
+      "source_declaration_path": "PaperFinancialCut",
+      "annotation_text": "<class 'trader_domain.paper_financial.PaperFinancialCut'>"
+    },
+    {
+      "index": 37,
+      "source_declaration_path": "PaperFinancialCut.version",
+      "annotation_text": "typing.Literal[1]"
+    },
+    {
+      "index": 38,
+      "source_declaration_path": "PaperFinancialCut.revision",
+      "annotation_text": "typing.Annotated[int, Ge(ge=1), Strict(strict=True)]"
+    },
+    {
+      "index": 39,
+      "source_declaration_path": "PaperFinancialCut.previous_sha256",
+      "annotation_text": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]"
+    },
+    {
+      "index": 40,
+      "source_declaration_path": "PaperFinancialCut.policy_sha256",
+      "annotation_text": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]"
+    },
+    {
+      "index": 41,
+      "source_declaration_path": "PaperFinancialCut.transition_sha256",
+      "annotation_text": "typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>), _PydanticGeneralMetadata(pattern='^[0-9a-f]{64}$')]"
+    },
+    {
+      "index": 42,
+      "source_declaration_path": "PaperFinancialCut.inputs",
+      "annotation_text": "<class 'trader_domain.paper_financial.PaperFinancialInputs'>"
+    },
+    {
+      "index": 43,
+      "source_declaration_path": "PaperFinancialCut.states",
+      "annotation_text": "tuple[trader_domain.paper_ports.PaperState, ...]"
+    },
+    {
+      "index": 44,
+      "source_declaration_path": "PaperFinancialCut.account_graph",
+      "annotation_text": "<class 'trader_domain.risk_ceilings.PaperAccount'>"
+    },
+    {
+      "index": 45,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.book",
+      "annotation_text": "<enum 'RiskBook'>"
+    },
+    {
+      "index": 46,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.venues",
+      "annotation_text": "tuple[trader_domain.risk_ceilings.PaperVenueAccount, ...]"
+    },
+    {
+      "index": 47,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.as_of_ns",
+      "annotation_text": "<class 'int'>"
+    },
+    {
+      "index": 48,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.facts_seq",
+      "annotation_text": "<class 'int'>"
+    },
+    {
+      "index": 49,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.registered_authorities",
+      "annotation_text": "collections.abc.Mapping[str, trader_domain.guard_wire.RegisteredAuthority]"
+    },
+    {
+      "index": 50,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.total_latch",
+      "annotation_text": "<class 'bool'>"
+    },
+    {
+      "index": 51,
+      "source_declaration_path": "PaperFinancialCut.account_graph->PaperAccount.fast_latch_total",
+      "annotation_text": "<class 'bool'>"
+    },
+    {
+      "index": 52,
+      "source_declaration_path": "PaperFinancialCut.genesis_utc_ns",
+      "annotation_text": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]"
+    },
+    {
+      "index": 53,
+      "source_declaration_path": "PaperFinancialCut.pools",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperPoolLedger, ...]"
+    },
+    {
+      "index": 54,
+      "source_declaration_path": "PaperFinancialCut.instruments",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperInstrumentLedger, ...]"
+    },
+    {
+      "index": 55,
+      "source_declaration_path": "PaperFinancialCut.settlements",
+      "annotation_text": "tuple[trader_domain.paper_financial.PaperReservationSettlement, ...]"
+    },
+    {
+      "index": 56,
+      "source_declaration_path": "PaperFinancialCut.fill_ids",
+      "annotation_text": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>)], ...]"
+    },
+    {
+      "index": 57,
+      "source_declaration_path": "PaperFinancialCut.income_ids",
+      "annotation_text": "tuple[typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x0000012848BD2C40>)], ...]"
+    },
+    {
+      "index": 58,
+      "source_declaration_path": "PaperFinancialCut.unpublished_scopes",
+      "annotation_text": "tuple[trader_domain.venue_models.VenueScope, ...]"
+    },
+    {
+      "index": 59,
+      "source_declaration_path": "PaperFinancialCut.day_start_utc_ns",
+      "annotation_text": "typing.Annotated[int, Ge(ge=0), Strict(strict=True)]"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "grade": "SOURCE_CAUSE_ONLY_NO_NATIVE",
+  "head": "6baccd991b60bd9b50f336a2a53d4b6ddd0caddf",
+  "source_sha256": "aee362de9eb53500b250d177cb32a41b056adcb4d08a96ab8aa4a992c0415032",
+  "cause": "New history binder compares captured Source raw reception time with a distinct later combined ReadSet capture time. Original Recon calls Source.capture_fills at2067-2072, awaits orders at2073 then algo/force reads, only then calls _capture on combined fills2093-2099. Source.capture_fills samples actual _sample_now at2205; that original receipt is used by close.fills and unchanged freshB2 binder. Equality of the later combined capture time is not guaranteed.",
+  "remedy": "Only new _native_trade_fill_history_reference_binding: original historical receipt/FIRSTFULL remains exact. For each old fill authenticate CURRENT note matching actual fresh-reference note received+result hash for sameDK/currentQUERY, original closed decoder and audit owner, oldFULL<currentNote<currentEvent. Use min authenticated actual current note times, never packet capture time. Existing old/fresh APIs and field lists untouched.",
+  "open": "No native result for6bacc; no assertion that this was an observed native failure. PG6bacc actualGREEN159 retained. Other review/performance/default debts OPEN."
+}

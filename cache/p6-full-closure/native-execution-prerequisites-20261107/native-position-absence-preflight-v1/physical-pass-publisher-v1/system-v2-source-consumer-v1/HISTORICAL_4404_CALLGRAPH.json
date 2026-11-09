@@ -1,0 +1,141 @@
+{
+  "grade": "READONLY_ACTUAL_SOURCE_CALLGRAPH_INDEX",
+  "head": "4404d385b7626f4adbb5afd451e0eca435496a08",
+  "nodes": [
+    {
+      "file": "src/trader/store/repos/execution.py",
+      "node": "_ownership_history",
+      "line": 1621,
+      "end_line": 1919
+    },
+    {
+      "file": "src/trader/store/repos/execution.py",
+      "node": "IntentRepository._system_query_history_pending",
+      "line": 2665,
+      "end_line": 2730
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "NativeReconRepository._inventory_pending",
+      "line": 997,
+      "end_line": 1096
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "NativeReconRepository._trade_fill_history_references_pending",
+      "line": 2163,
+      "end_line": 2372
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "NativeReconRepository._trade_fill_history_checkpoint_pending",
+      "line": 2374,
+      "end_line": 2434
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_history_shape_view",
+      "line": 4332,
+      "end_line": 4452
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_history_reference_binding",
+      "line": 4521,
+      "end_line": 4716
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_history_first_marker",
+      "line": 4719,
+      "end_line": 4773
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_history_financial_link",
+      "line": 4776,
+      "end_line": 4873
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_close_pending_rows",
+      "line": 5209,
+      "end_line": 5357
+    },
+    {
+      "file": "src/trader/store/repos/recon_runtime.py",
+      "node": "_native_trade_fill_history_rows_pending",
+      "line": 5360,
+      "end_line": 5454
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._capture_native_close_contexts",
+      "line": 2741,
+      "end_line": 2922
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._capture_native_historical_system_trade_fills",
+      "line": 3017,
+      "end_line": 3132
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._validate_native_historical_system_trade_fills",
+      "line": 3134,
+      "end_line": 3183
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._validate_native_close_commit",
+      "line": 3286,
+      "end_line": 3345
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._check_native_system_query",
+      "line": 3721,
+      "end_line": 3781
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._publish_full_owned",
+      "line": 4486,
+      "end_line": 4869
+    },
+    {
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "node": "NativeLocalStateSource._complete_native_algo_publication",
+      "line": 5169,
+      "end_line": 5285
+    },
+    {
+      "file": "src/trader/execution/protection.py",
+      "node": "ProtectionDesk._prepare_native_recon_close",
+      "line": 870,
+      "end_line": 944
+    },
+    {
+      "file": "src/trader/execution/protection.py",
+      "node": "ProtectionDesk._install_native_recon_close",
+      "line": 1008,
+      "end_line": 1030
+    },
+    {
+      "file": "src/trader/execution/protection.py",
+      "node": "ProtectionDesk._retire_native_recon_close",
+      "line": 1048,
+      "end_line": 1067
+    }
+  ],
+  "flow": [
+    "Original incremental ownership fold ->retained original cause DATA ->actual sameWriter census",
+    "Original current SourceTask/read/currentselectedSYSTEM +rawreceipt ->historical candidates (not permission)",
+    "Original same sortedCover locks ->actualSource proof ->original live fill+flat reducer once",
+    "SameWriter FULL: historical original interval prevalidation BEFORE first currenteffect; original OMS fresh writes; source_read; optional A; new closedhistoryB; financialcomplete; actualFULLmarker",
+    "Original sameFULL pending reader proves current marker and old FIRSTFULL separately, original financial chain and closed old/current receptions; independent historical originalFSM verification",
+    "Physical COMMIT actual receipt ->original-loop finalB installation ->same original retained closure receipt ->retirement releases ONE real lock"
+  ],
+  "limits": "No candidate native yet. Public ownership20k prepared control does NOT qualify complete B3 causal-note reader volume; hostile semantic controls draft later after genuine positive. No allhistorical-only/default/fullphase claim."
+}

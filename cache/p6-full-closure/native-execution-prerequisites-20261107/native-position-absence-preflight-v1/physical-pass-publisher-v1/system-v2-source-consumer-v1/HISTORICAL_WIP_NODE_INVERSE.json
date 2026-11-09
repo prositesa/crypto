@@ -1,0 +1,50 @@
+{
+  "src/trader/store/repos/execution.py": {
+    "changed": [
+      "_ownership_history"
+    ],
+    "added": [
+      "IntentRepository._system_query_history_pending",
+      "_native_system_query_history_protocol_pending",
+      "_system_query_history_cache_type",
+      "_system_query_history_cause_type"
+    ],
+    "removed": []
+  },
+  "src/trader/store/repos/recon_runtime.py": {
+    "changed": [
+      "NativeReconRepository._inventory_pending",
+      "_native_trade_close_pending_rows"
+    ],
+    "added": [
+      "NativeReconRepository._trade_fill_history_checkpoint_pending",
+      "NativeReconRepository._trade_fill_history_references_pending",
+      "_check_native_system_query_history_protocol",
+      "_check_native_trade_fill_history_definitions",
+      "_native_trade_fill_history_close_data_bytes",
+      "_native_trade_fill_history_financial_link",
+      "_native_trade_fill_history_first_marker",
+      "_native_trade_fill_history_fresh_view",
+      "_native_trade_fill_history_parent_view",
+      "_native_trade_fill_history_reference_binding",
+      "_native_trade_fill_history_rows_pending",
+      "_native_trade_fill_history_shape_view"
+    ],
+    "removed": []
+  },
+  "src/trader/sys/service/recon_runtime.py": {
+    "changed": [
+      "NativeLocalStateSource._capture_native_close_contexts",
+      "NativeLocalStateSource._validate_native_system_trade_fills",
+      "NativeLocalStateSource._validate_native_close_commit",
+      "NativeLocalStateSource._check_native_system_query",
+      "NativeLocalStateSource._publish_full_owned"
+    ],
+    "added": [
+      "NativeLocalStateSource._capture_native_historical_system_trade_fills",
+      "NativeLocalStateSource._validate_native_historical_system_trade_fills",
+      "_check_native_historical_system_fill_definitions"
+    ],
+    "removed": []
+  }
+}

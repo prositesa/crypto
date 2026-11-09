@@ -1,0 +1,108 @@
+{
+  "grade": "SOURCE_WIP_NATIVE_UNRUN",
+  "parent": "2cc426222942ec10b20bb676ad7c168e00ecd481",
+  "lease": "ROOT_HISTORICAL_SOURCE_LEASE.json",
+  "lease_sha256": "d9b96bd567cdf41d9edee746711016a20a43e9267bb6538274880258111acd4e",
+  "product_and_tests_sha256": {
+    "src/trader/store/repos/execution.py": "9648912b61073a56df71ff0608d146da3f144e6331a1bc39e579b57b495733fb",
+    "src/trader/store/repos/recon_runtime.py": "aee362de9eb53500b250d177cb32a41b056adcb4d08a96ab8aa4a992c0415032",
+    "src/trader/sys/service/recon_runtime.py": "9def5793ee2c636efc3e3d18aea7ce228c1e4ccaae3cb8c4c17401a2eaa5d090",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": "ae35d7e1daad3ee6390b98c845a1cb48587f4d965a8c06724debdb803a1430b4",
+    "tests/unit/service/test_native_system_query_receiver.py": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01"
+  },
+  "closed_field_counts": {
+    "OwnershipSystemQueryCause": 8,
+    "NativeTradeFillHistoricalReference": 9,
+    "NativeTradeFillHistoryCloseData": 11
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/repos/execution.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/store/test_native_system_trade_fill_close_history.py",
+        "tests/unit/service/test_native_system_query_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/repos/execution.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/store/test_native_system_trade_fill_close_history.py",
+        "tests/unit/service/test_native_system_query_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "5 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "mypy_five_source_files": "actual PASS before this packet; final default pregate pending",
+  "actual_task_import_contracts": "actual 32 KEPT,0broken; raw tool result only; no native claim",
+  "whole_module_inverse": "HISTORICAL_SOURCE_INVERSE.json",
+  "inverse_sha256": "4031f47658c0a39a701d3e9be3220fbdd5c51c565e2e95b2cd4cac8a15aa6cf9",
+  "native_first": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_close_adopts_system_fills_from_two_physical_full_intervals_once",
+  "native_first_original_113_asserts_unchanged": true,
+  "new_native_scope": [
+    {
+      "selector": "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+      "count": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter",
+      "count": 4,
+      "params": [
+        {
+          "names": "damage",
+          "values": [
+            "cause-constructor",
+            "cause-field",
+            "history-fold",
+            "supplier-method"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback",
+      "count": 2,
+      "params": [
+        {
+          "names": "method_name",
+          "values": [
+            "_capture_native_historical_system_trade_fills",
+            "_validate_native_historical_system_trade_fills"
+          ]
+        }
+      ]
+    }
+  ],
+  "new_native_count": 7,
+  "producer_limit": "Actual mixed old+fresh same-record selected current proof; historical-only/no-fresh and full default remain held",
+  "tests_preflight": "New file paired test request DATA uses reducing Maker validated by original OrderRequest; original Engine issuer retained. Shared system_request bytes unchanged. Not an old native cause verdict.",
+  "native_dispatch": "Root only after current pregate and integrated review; author no native",
+  "open": [
+    "full historical hostile interval/root/money acceptance",
+    "historical-only/no-current-selected fresh proof",
+    "metadata16",
+    "STREAM unknown boot",
+    "default pipeline",
+    "full gates/merge/release/phases5+6"
+  ]
+}

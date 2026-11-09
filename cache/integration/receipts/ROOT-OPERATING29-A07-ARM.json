@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-operating-consumer",
+ "label": "ROOT-OPERATING29-A07-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-OPERATING29-A07-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_operating_composition.py",
+  "tests/unit/service/test_operating_reader.py",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation"
+ ],
+ "before": {
+  "utc": "2026-11-08T23:46:16Z",
+  "head": "a07aa3a90591dfba68bc38134966cf13c9d7076c",
+  "tree": "c20a128514d5ad769400a536c6ef5eaabab33f42",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "0dc65b590be0a3df8f871ca165e4fc0f9ed59190ddcdde18ad6861954138dbaa"
+ },
+ "after": {
+  "utc": "2026-11-08T23:47:22Z",
+  "head": "a07aa3a90591dfba68bc38134966cf13c9d7076c",
+  "tree": "c20a128514d5ad769400a536c6ef5eaabab33f42",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "0dc65b590be0a3df8f871ca165e4fc0f9ed59190ddcdde18ad6861954138dbaa"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-OPERATING29-A07-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 29}; .cache/linux-gate/ROOT-OPERATING29-A07-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

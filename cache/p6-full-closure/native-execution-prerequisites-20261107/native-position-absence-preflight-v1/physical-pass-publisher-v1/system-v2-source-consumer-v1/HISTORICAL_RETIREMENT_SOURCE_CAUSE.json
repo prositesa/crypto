@@ -1,0 +1,13 @@
+{
+  "grade": "SOURCE_CAUSE_ONLY_NOT_NATIVE",
+  "head": "655235b83447797723bf7a5831d11502a2467af2",
+  "source_sha256": "9def5793ee2c636efc3e3d18aea7ce228c1e4ccaae3cb8c4c17401a2eaa5d090",
+  "original_callgraph": [
+    "ProtectionDesk._install_native_recon_close1008: owner._validate_native_close_commit before cover.trade=staged.trade1026",
+    "ProtectionDesk._retire_native_recon_close1048: same owner._validate_native_close_commit1060 then exact actual final B image required1062",
+    "Source._validate_native_close_commit invokes _validate_native_close_captures -> _validate_native_system_trade_fills -> new _validate_native_historical_system_trade_fills"
+  ],
+  "new_source_cause": "The new postcommit validator requires a captured historical fill NOT be in mutable current cover.trade.fill_ids. After correct installation the IDs must be present, so it refuses valid original retirement.",
+  "exact_remedy": "Remove ONLY new live fill_ids membership conjunct from that reused validator. Original capture still excludes previously adopted IDs, original physical beforeimage CAS and B2 closed shape require IDs absent from immutable data.before, original reducer once/FULL/receipt/finalB guards unchanged. No API/clock/economic change.",
+  "actual_native_status": "No655 native dispatched; original014 RED preserved; Source-only defect caught before native."
+}

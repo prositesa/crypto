@@ -1,0 +1,46 @@
+{
+  "grade": "SOURCE_BATCH_REVIEW_AND_ORIGINAL_NATIVE_FIRST_PREPARED",
+  "head": "4404d385b7626f4adbb5afd451e0eca435496a08",
+  "tree": "27d75d33163b1c4caf01e0435990f5a4220bf5e8",
+  "status": "",
+  "files": {
+    "src/trader/store/repos/execution.py": "9648912b61073a56df71ff0608d146da3f144e6331a1bc39e579b57b495733fb",
+    "src/trader/store/repos/recon_runtime.py": "3e8801427dcc690abbc43a6c7b07656c9feae98ad9723c6712aa26b59cbf4c03",
+    "src/trader/sys/service/recon_runtime.py": "64a822e2eb3a9321af4dba1e39a55c878b5357056613bed9ea93c35714b43a09",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": "ae35d7e1daad3ee6390b98c845a1cb48587f4d965a8c06724debdb803a1430b4",
+    "tests/unit/service/test_native_system_query_receiver.py": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01"
+  },
+  "current_pg": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\system-v2-source-consumer-v1\\historical-model-copy-pg\\PG_RECEIPT.json",
+  "current_pg_sha256": "ca0bd9def65ec8f8ec11f486915c153fda354cfa85c00ddfee1c37fbbeb82da9",
+  "current_pg_exit": 0,
+  "current_pg_identity_exact": true,
+  "printed_affected_paths": 159,
+  "current_pg_log_sha256": "0f06d01f3f1a230f48de80210e7cc79997e49b76a48c01e69beea889283e31f2",
+  "composed_proofs": [
+    "HISTORICAL_SOURCE_INVERSE.json",
+    "HISTORICAL_RECEPTION_FIXED_DELTA.json",
+    "HISTORICAL_RETIREMENT_FIXED_DELTA.json",
+    "HISTORICAL_MODEL_COPY_FIXED_DELTA.json"
+  ],
+  "causes_source_only": [
+    "HISTORICAL_CURRENT_RECEPTION_SOURCE_CAUSE.json",
+    "HISTORICAL_RETIREMENT_SOURCE_CAUSE.json",
+    "HISTORICAL_MODEL_COPY_SOURCE_CAUSE.json"
+  ],
+  "native_first": "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_close_adopts_system_fills_from_two_physical_full_intervals_once",
+  "original_asserts": 113,
+  "native_first_original_ast_exact": true,
+  "native_first_leg": "A (actual retained014b official argv)",
+  "suggested_label": "ROOT-HISTORICAL-4404-ARM",
+  "new7_native_unrun": true,
+  "none_schema_fault14_historical_passes_no_replay": true,
+  "merge_or_phase_ready": false,
+  "reviews_and_native_owner": "Root; author remains active for actualRED repair",
+  "known_open": [
+    "Historical-only/no-current-fresh/other-record proof held",
+    "Full B3 consumer-volume/hostile interval-root-money acceptance",
+    "metadata16",
+    "STREAM receiveboot unknown",
+    "default/fullgates/merge/deploy/phases5+6"
+  ]
+}

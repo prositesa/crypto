@@ -1,0 +1,91 @@
+{
+  "status": "READONLY_PRE_SOURCE_LEASE_PROPOSAL_NOT_IMPLEMENTED",
+  "goal": "One genuine same-paper PRIMARY machine: actual Engine ENTRY -> audited CREATED -> one FULL TX2 CAS/SENT or original CREATED-only O2 plus retained unknown/recovery. Not full default/ACK/fill/TWAP acceptance.",
+  "current_head": "580ab888ba88e8db6ed0a882062d2b2dbe1e97e6",
+  "source_basis": "f92+reviewed633 READ; original44 actualPASS at8d27; onlyHF carrier changed afterwards",
+  "phase5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_boundary": "P5 E11/E17/AM5 PAPER-owned original algorithms; no Core exchange writes, LIVE/Durable/Memory alias, new ledger/Writer/pool, no financial assumptions",
+  "source_sha256": {
+    "src/trader/risk/native_paper.py": "3a3763db8ae036e48fb8ab86f4b67342178702c827982e4e00b68eda91754c5f",
+    "src/trader/sys/service/paper_runtime.py": "69317dddb4eeb932d1a79b71404aad44bcdcbd3c0e57ea6392e06e717235d47f",
+    "src/trader/store/repos/paper.py": "e5792003781ffad207cf07757cff3b78feaf7f5a75338bec2151539ba37a824d",
+    "src/trader/store/repos/paper_risk.py": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+    "src/trader/sys/service/paper_entry.py": "934d7aa361144029b723291381edfc21b6732fc6a5981ee32076b8559a0ea73d",
+    "src/trader/execution/engine.py": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+    "src/trader/execution/dispatch.py": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+  },
+  "anchors": {
+    "current_paper_codec": "src/trader/store/repos/paper_risk.py:117-255,345-459,681-761",
+    "existing_verified_machine_read": "src/trader/store/repos/paper.py:1258-1267 (owner.call; NOT a Core-loop getter)",
+    "current_no_journal_emitter": "src/trader/store/repos/paper.py:950-1157 (kind branches; actual event gated on calculated.after)",
+    "existing_entry_actor": "src/trader/sys/service/paper_entry.py:105-123,173-199",
+    "generic_engine_ports": "src/trader/execution/engine.py:260-307,322-334,773-788,1174-1200,1475-1510",
+    "original_dispatch_clone": "src/trader/execution/dispatch.py:280-315 (canonical clone then actual asyncclaim)",
+    "original_local_fsm": "src/trader_domain/exec_machine.py:343-369,880-915",
+    "original_o2_financial_math": "src/trader/execution/oms.py:602-690; src/trader/risk/durable_repository.py:1004-1060; src/trader_domain/risk_reservations.py:938",
+    "not_a_paper_alias": "src/trader/sys/service/order_records.py:76-121,461-529; src/trader/sys/service/oms_runtime.py:615-649 (concrete LIVE+NativeOrderRecords guards)",
+    "current_receipt_requires_real_risk_step": "src/trader/risk/native_paper.py:767-829 (after and step required; cannot represent unchanged-risk TX2)"
+  },
+  "measured_source_gaps": [
+    "PaperRiskEvent already contains JOURNAL and original replay _next_machine/apply_evidence; no actual NativePaperWork JOURNAL kind/publisher exists.",
+    "Current publication writes only when calculated.after exists: TX2 has unchanged risk root and still needs a genuine distinct FULL event/physical receipt. Do NOT create fake H1 STEP just to reuse NativePaperPhysicalCommit, whose current constructor requires after+step.",
+    "ExecJournal.load_keys/record/dispatch_state and OrderRecords.order are synchronous. Existing PaperRepository.risk_publication() runs owner.call and cannot be used on the Core loop; true empty inventory needs actual complete verified machine capture, not ().",
+    "Current AsyncOmsRuntime.claim_sent_async and NativeOrderRecords are concrete LIVE owners: keep exact refusals and do not alias them.",
+    "Dispatch canonicalizes the PRIMARY record before claim. Authenticate actual original actor/Task + complete canonical audited TX1 body/key; do not demand original Python record identity at TX2 or weaken canonicalclone."
+  ],
+  "proposed_public_service": "NEW src/trader/sys/service/paper_order_records.py remains ROOT-owned until explicit source lease; concrete completed instance only, no generic registration/callback/ready flag.",
+  "proposed_api": [
+    "NativePaperOrderRecords(*, runtime: NativePaperRuntime, admission: NativePaperEntryAdmission) (no I/O; derive actual pub/risk/plans/scope from original closed admission owner, no donated Scope/Writer)",
+    "async start(*, deadline_ns: int) -> None (capture actual full audited machine through SAME retained Runtime/Writer before sync view is usable; absence of actual capture refuses, never fake empty)",
+    "bind_engine(engine: ExecEngine) -> None (once; actual original class/code/complete owner graph, engine._journal/_orders/_machine_port/_admission/_plans and same PAPER face/scope/Clock)",
+    "commit_async(admitted, record, *, deadline_ns) -> RiskCode|None (actual original admission commit, same original Task; no second TX1, no caller None/DTO receipt permission)",
+    "claim_sent_async(record, *, deadline_ns) -> bool (original send_window cutoff, CREATED-only full canonical CAS, True only actual new FULL/one-use current physical receipt; False for already handed/terminal; pending/cancel never returns permission)",
+    "load_keys() -> tuple[DispatchKey,...]; record(key) -> DispatchRecord|None; dispatch_state(key) -> str|None; order(key) -> OrderRecord|None (read only actual owner-installed complete machine projection; zero SQL/Writer on loop)",
+    "check_available/enter_primary/enter_system/leave + begin_recovery/owns_recovery/end_recovery/finish_recovery_async (actual scoped Engine/Task loans; logical leave never drops pending physical work)",
+    "async never_sent(record, observed_ns) -> OrderState (actual CREATED only; original terminal reservation math + REJECTED/NOT_SENT in SAME FULL)",
+    "async observed(record,evidence) -> OrderState|None needs genuine original Paper write/observation custody before ACK/fill credit; unsupported proof remains explicit held, no fake successful observation"
+  ],
+  "necessary_named_changes": {
+    "src/trader/risk/native_paper.py": "Add JOURNAL issued work/closed loan, pure prepare_native_paper_journal, typed actual machine projection/checkpoint and distinct JOURNAL physical receipt allowing unchanged risk. Extend actual restore/read/physical-accounting checkpoint transport; no fake STEP, schema or legacy guard weakening. Loan issuance must originate actual closed records actor and original Task, not arbitrary event DATA. Risk imports no Sys/Store.",
+    "src/trader/sys/service/paper_runtime.py": "Existing original _publish/_observe additive JOURNAL result/receipt union using SAME retained job/backend/Writer. TX2 uses original captured send cutoff; O2/recovery cleanup uses original registered report-wait captured once. No new pool/timeout policy.",
+    "src/trader/store/repos/paper.py": "Explicit original publication branch for JOURNAL even when risk unchanged; SAME paper.db FULL, current economic/risk/machine parent + dispatch/order hash CAS, actual backend/owner/Clock/config preeffect joins. Actual receipt after transaction exit BEFORE fallible replay; registered machine+financial finalization despite observer loss. Actual restore/READ returns attest complete existing machine checkpoint; never trust mutable work result pointer alone.",
+    "src/trader/store/repos/paper_risk.py": "Keep v2 18keys and _next_machine/_next_order/_next_dispatch_state original bodies. Add bounded JOURNAL semantic crossjoin at publish+replay: TX2 no risk change; O2 original terminal STEP must match this exact dispatch/order/reservation/evidence cause, not merely separately valid unrelated risk STEP.",
+    "NEW tests/unit/service/test_native_paper_order_records.py": "Actual real-owner startup/TX1->TX2/O2/SENT/retirement/reopen controls; Root owns until lease.",
+    "NEW tests/unit/risk/test_native_paper_journal_kernel.py": "Pure original replay/terminal-binding math DATA tests, no authority claim."
+  },
+  "closed_transaction_contract": [
+    "Capture original actor/Task/Runtime/backend/Writer/Clock/config, root generation, machine publication and canonical dispatch/order predecessor hashes BEFORE queue; worker uses captured Task identity, never asyncio.current_task/reflection on Writer.",
+    "TX2: actual corrected PAPER RepositoryClock sample with original clock validity/bounds, once-owned cut before await; no host/zero/private-signing alias. Original stored boot/horizon immutable. Keep sign_ts_ms=None unless original actual producer supplies it; use genuine PAPER virtual exchange-time LocalEvidence, not fabricate LIVE signing.",
+    "Apply original apply_evidence. TX2 risk_codec=UNCHANGED, no RISK_RECORD/financial revaluation. O2 NOT_SENT/RESTART_NO_TX2 on actual CREATED -> original REJECTED/RELEASE_RESERVATION; exact unique binding/known_filled/conflict checks + confirm_terminal/_transition/_lifecycle_unit original; serialize original STEP plus order/evidence in same JOURNAL v2 FULL.",
+    "Runtime machine view is detached replay DATA installed only from original attested restore/READ/physical FULL checkpoint, including late committed SENT despite observer loss. No new authoritative ledger/cache. Actual current owner/Task/CAS/physical receipt independently grants claim, never snapshot shape or caller Boolean.",
+    "Recovery actual complete same-paper census, owned scope/key and original kernel boot/settle/horizon; CREATED only O2, SENT/UNKNOWN held/no resend. Existing TWAP END/scoped schedules need original producer; unsupported nonempty obligations remain held, never fake empty or config disable."
+  ],
+  "positive_and_hostile_controls": [
+    "Prereqs genuine G1/S9/ACTIVE + original retained approved entry/finalplan/native Paper write adapter; if unavailable record blocked positive, never build approved DTO. Actual ENTRY FULL -> original Engine claim -> actual paper JOURNAL SENT FULL before write; independent reopen verifies machine/ledger/audit/outbox once.",
+    "Actual CREATED restart O2 -> original REJECTED+NOT_SENT and correct original full reservation release same FULL; repeat duplicate no second effect. SENT restart keeps holds/UNKNOWN, no O2/resend/oldboot restamp.",
+    "Canonical clone from actual original dispatch is accepted; changed body/key/request/client/scope, unissued key, foreign registered actor/backend equal roots, hostile class/instance getters refuse before effects/getter0.",
+    "Actual held TX2 FULL -> observer cancel/expire/close: no permission/second write, exact physical SENT/machine+financial checkpoint finalized and reaped, no stale CREATED. CAS race/rollback/no-effect must not issue receipt.",
+    "Actual attested zero-row census vs uninitialized/foreign/stale snapshot; sync journal access no Writer I/O; wrong valid H1 terminal STEP on another reservation rejected by JOURNAL replay crossjoin.",
+    "Functional setup/writes registered30s and same audited Core rows; only intended500/cutoff subjects short. Requalify only genuinely changed callers after this new source; no replay of current44 merely for proposal."
+  ],
+  "open_not_silently_solved": [
+    "Actual PAPER token/observation bridge from earlier accepted boundary map remains a separate genuine prerequisite; no Legacy/LIVE alias.",
+    "ACK/stream-fill financial producer, TWAP complete async slice ledger/END, full machine/default/gates/deploy require actual scope/evidence; metadata or interface completeness is not readiness.",
+    "Root retains new paper_order_records and consumer RuntimeInputs/ExecutionBootstrap ownership. No source edited under this proposal."
+  ],
+  "preparation_metadata": "Bounded path guesses for execution/order_records/journal_db/order_fsm and financial helpers were absent; resolved to original store/journal_db, sys/service/order_records and Domain exec_machine. No imports/native or source mutation.",
+  "original_checkpoint": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\NATIVE_PAPER_PRIMARY_JOURNAL_PRODUCER_PROPOSAL.json",
+    "sha256": "d18eb1e46eef1915336547b9a715a7654f3af9e25d45cc5b36856d4dbe4a58cc"
+  },
+  "actor_lifetime_precision": {
+    "source": "src/trader/execution/engine.py:664-674,714-750",
+    "fact": "Actual settlement enter_primary spans original submit Task; original admission context closes immediately after _commit and BEFORE venue handoff. NativePaperAdmittedEntry/PreparedEntry lease cannot be reused as TX2 authority after its scope ends.",
+    "required": "Concrete records actor retains its own original Engine/Task + actual completed TX1 identity/body/physical checkpoint for later claim. TX2/O2 acquire actual current native operation ownership, not a retired prepared lease or caller None."
+  },
+  "tx2_o2_math_precision": {
+    "tx2": "apply_evidence TX2_COMMITTED needs actual corrected PAPER exchange-time and unchanged original acceptance horizon; no risk lifecycle STEP solely for TX2.",
+    "o2": "Original apply_evidence NOT_SENT/RESTART_NO_TX2 yields REJECTED+INTENT_FAILED+RELEASE_RESERVATION. Original OMS terminal event uses actual unique reservation, OrderBinding(original trade_ref/client/key), known_filled equality/conflict checks, original note_payload/content_hash cause; Terminal via _transition/_lifecycle_unit yields the exact STEP. Never use RESERVED-only revoke for a DISPATCHED H1 reservation.",
+    "receipt": "Current NativePaperPhysicalCommit requires after+step; distinct actual JOURNAL receipt is necessary for risk-UNCHANGED FULL, with machine before/after/event ID and original risk digest; old receipt constraints remain unchanged."
+  }
+}

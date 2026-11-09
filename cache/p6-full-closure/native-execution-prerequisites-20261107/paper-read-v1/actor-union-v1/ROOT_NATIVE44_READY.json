@@ -1,0 +1,53 @@
+{
+  "status": "CURRENT_UNION_READY_FOR_ROOT_REVIEW_AND_OFFICIAL_NATIVE44",
+  "source_head": "f92a094e3b57f99612adb5b1158d4886c6499545",
+  "carrier_head": "8d27e1f52cb5b2354dff23a88adb266f837f6bc7",
+  "carrier_only_diff": [
+    "docs/HANDOFF.md"
+  ],
+  "all_non_handoff_tracked_inputs_exact_pg": true,
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-actor",
+  "branch": "codex/p5-native-paper-actor",
+  "pg_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-read-v1\\actor-union-v1\\PG_F92A094E3_RESULT.json",
+  "pg_receipt_sha256": "03d175797341ff725e6621d2e476715894d4e2278b1992f71072b615fd78cb62",
+  "pg_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-read-v1\\actor-union-v1\\PREGATE_F92A094E3.log",
+  "pg_log_sha256": "5c88114de3ef5a5f14e0efebffe1f806431841b080d4cf01dc5128d2ce7b0ac4",
+  "source_union_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-read-v1\\actor-union-v1\\SOURCE_UNION_PROOF.json",
+  "source_union_proof_sha256": "3d8cef3bc1e9818d35d303dbd65cd12055f3aace8ee1efa312dbe2e314d55608",
+  "conflict_stages": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-read-v1\\actor-union-v1\\CONFLICT_STAGES.json",
+  "case_count": 44,
+  "ordered_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-actor",
+    "ROOT-PAPER-READ44-F92-ARM",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "ROOT-PAPER-READ44-F92-ARM",
+    "--",
+    "-x",
+    "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+    "tests/unit/service/test_native_paper_read_deadline.py",
+    "tests/unit/service/test_native_paper_entry_publication.py",
+    "tests/unit/service/test_native_paper_entry_admission.py"
+  ],
+  "input_sha256": {
+    "src/trader/risk/native_paper.py": "3a3763db8ae036e48fb8ab86f4b67342178702c827982e4e00b68eda91754c5f",
+    "src/trader/sys/service/paper_runtime.py": "69317dddb4eeb932d1a79b71404aad44bcdcbd3c0e57ea6392e06e717235d47f",
+    "src/trader/sys/service/paper_plans.py": "2d804d52694eb23c78c32bdd3942ae5f01bb20e9a9830da3b6f8346c3eb1982b",
+    "tests/unit/service/test_native_paper_read_deadline.py": "4d004e768b92aee8afad6a565ce180d7ce379bfb4ec3ae14a92ece42af021313",
+    "tests/unit/risk/test_native_paper_entry_kernel.py": "564d4a3f211e7c84f26e47fe9a1812b7997267e1e13677c85129bf69ea333a88",
+    "tests/unit/service/test_native_paper_entry_publication.py": "cf03cf8d3b8b87abd0fa712f937fcf7d2459183cda7a29c6957840a85e7daa53",
+    "tests/unit/service/test_native_paper_entry_admission.py": "8a171bccc6a1656b588b63df3183270ca83e14f5c7078f532375c0d87fd47a54",
+    "src/trader_domain/paper_financial.py": "7a4305f73966a806fd532f5ccc5d85d73ed0426b442de82b6c22d664adf7e6be"
+  },
+  "phase5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "linux_gate_sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+  "official_wrapper_sha256": "86740533380742afd47eaae0fcc55aa44f73b9cd7b7ccefa11f10614fd268a3b",
+  "native": "ALL44_UNRUN_CURRENT_UNION; Root only, author never launches",
+  "exclude": "kernel7 and all old slow31/38; originalwhole interrupted/unqualified histories preserved",
+  "remaining": "Root review/currentnative44 +cost diagnostic separate +actual machine/JOURNAL/ENTRY/default/full5-6"
+}

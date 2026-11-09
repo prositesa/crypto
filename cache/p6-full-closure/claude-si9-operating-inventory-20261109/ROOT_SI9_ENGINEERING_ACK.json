@@ -1,0 +1,88 @@
+{
+  "recorded_utc": "2026-11-08T22:49:11.244695+00:00",
+  "owner": "Root01a187fc/win-naji",
+  "grade": "ENGINEERING_ACK_SOURCE_RELEASE_NOT_DEPLOYMENT_OR_PHASE_ACCEPTANCE",
+  "inventory_sha256": [
+    "9170d933674b0fa8cee2475b8f6d40dc289fe7644e3abba8939e61f93f8a1ef2",
+    "1eac1e5371b87bb9105f8752df830d1fcf2a5bd1d98399d5d6a6d5314ef2064b"
+  ],
+  "init_intent": {
+    "path": "/data/sb/releases/INIT_INTENT",
+    "custody": "Root0 regular0400 in Root-only directory, native nofollow/nlink/identity checks, atomic durable no-replace",
+    "canonical_closed_fields": [
+      "format",
+      "state_id",
+      "basis_sha256",
+      "pins_sha256"
+    ],
+    "format": "trader.sbox-init-intent.v1",
+    "state_id": "128-bit CSPRNG lowerhex32, identity not a credential or permission",
+    "STATE": "Unchanged exactly confirmed/previous/pending/tries; never confirm before actual slot local health"
+  },
+  "genesis": {
+    "first_event": "SBOX_INIT",
+    "closed_payload_fields": [
+      "format",
+      "state_id",
+      "basis_sha256",
+      "pins_sha256"
+    ],
+    "format": "trader.sbox-init.v1",
+    "binding_hash": "actual first verified ledger row hash, never empty-ledger/zero/SBOX_START substitute"
+  },
+  "binding": {
+    "entry": "si9_state_binding_v1",
+    "namespace": "trader",
+    "closed_fields": [
+      "sbox_db_genesis_sha256",
+      "pins_sha256",
+      "state_id"
+    ],
+    "codec": "canonical ASCII JSON; exact3 fields; valid fixed SHA256 lowercasehex and state_id lowerhex32",
+    "custody": "actual imported existing FileVault under tvk1; original generation-CAS batch, authenticated readback and full ledger verification"
+  },
+  "bootstrap_basis": "Allow actual immutable IMAGE provenance for explicit INIT ONLY, authenticated by Root image launcher. This is never a confirmed slot, normal READY or permission for signing; first genuine unconfirmed slot and health/confirmation producers remain required.",
+  "transport": {
+    "admission": "same actual native Root0/PID-namespace root.sock admission; JSON only correlation",
+    "fds": 3,
+    "fd_roles": [
+      "held readonly INIT_INTENT",
+      "held readonly trust pins",
+      "held readonly immutable IMAGE-or-selected-slot basis"
+    ],
+    "bounds": {
+      "max_frame_bytes": 65536,
+      "frame_deadline_ms": 1000,
+      "idle_close_s": 300,
+      "connections": 1
+    },
+    "discipline": "Purpose-specific closed init handshake only; no arbitrary file service, no key descriptor; master key remains sole sbox FD3. Close all ancillary fds on malformed/cancel/disconnect. Root retains/rechecks native identity before completion; UID1010 cannot write Root files."
+  },
+  "key_provenance": "Actual ADV12 sbgk signing key owned by sbgk1011 and actual bench1210 verdict key, produced/published by their genuine image-root first-start owners. Not approval key, package MANIFEST, arbitrary caller public key, PA2 replacement identity, empty pins or fake bench. Root publishes trust/pins.json root0400 from these actual public identities; different key freezes. Explicit init requires genuine complete pins. Minimal missing first-start crypto identity/publication producer is an authorized SI9 prerequisite, not full SI22 policy implementation. Claude must freeze the concrete native key custody/publication ABI after inspecting existing defining crypto APIs; send that bounded source proposal before editing only those NEW producer files. The init implementation is RELEASED now and must refuse missing real pins, rather than waiting to author the entire transaction.",
+  "completion": "durable intent -> explicit init existing vault/real DB genesis -> exact3 AEAD CAS/readback/full ledger -> native Root finalization. Crash/unknown remains STUCK; recovery only same immutable intent/native anchors/identical authenticated binding. No overwrite/reinitialize/automatic import/create.",
+  "leases": {
+    "claude_source": [
+      "root.sock explicit init handler and narrowly init-only ancillary exchange in rootsock/conn",
+      "native trader-safebox init wrapper",
+      "NEW vault/state_binding.py and whole controls",
+      "bootstrap binding verifier and actual normal-serve selector",
+      "sbox health reader PLUS actual role-aware health.sh/Dockerfile/.dockerignore/build_image_context/container_checks/whole image tests wiring"
+    ],
+    "discipline": "Use claimed separate SI9 source branch from qualified current integration; preserve all existing draft implementations. Do not edit frozen TRAIN7F. Claim exact files/branch before source edits; update MANIFEST only affected rows. Ask Root only about concrete unexpected same-file ownership conflict.",
+    "operating_reader": "NEW producer/tests release accepted; global_quality only from genuine Hub/Clock, all four operating facts remain None until real owners exist. Root owns actual RuntimeInputs/execution_bootstrap consumer integration and missing Store/Audit/AI producer prerequisites. No approval/default fallback."
+  },
+  "health": {
+    "malformed_symlink_oversize": "treat as missing; no data/arbitrary path reads",
+    "future_at_ns": "Not older than30s under literal health contract; not readiness proof",
+    "word": "one allowed closed word; live UNRESTORED is not READY",
+    "role_dispatch": "wire actual ROLE=sbox through trusted image role selection, following existing brain role convention"
+  },
+  "not_authorized": [
+    "production init or key move",
+    "RouterOS/container/mount change",
+    "Core vault deletion or cross-import",
+    "LIVE or paid requests",
+    "normal READY from binding alone"
+  ],
+  "sequence": "E17-before-SI9 production order and Q-SI3-1/A3 remain; disjoint source/native prerequisite prep continues."
+}

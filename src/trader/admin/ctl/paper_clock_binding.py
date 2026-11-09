@@ -243,3 +243,37 @@ def _defining_operations() -> tuple[
     _original_native_paper_market_bundle_values,
     _original_native_paper_market_owned_reader,
 ) = _defining_operations()
+
+
+_NATIVE_PAPER_MARKET_WRAPPERS = (
+    ("_original_is_native_paper_market_bundle", _original_is_native_paper_market_bundle),
+    ("_original_native_paper_market_bundle_values", _original_native_paper_market_bundle_values),
+    ("_original_native_paper_market_owned_reader", _original_native_paper_market_owned_reader),
+)
+_NATIVE_PAPER_MARKET_SHARED_CURRENT = cast(
+    "FunctionType",
+    next(
+        cell.cell_contents
+        for name, cell in zip(
+            _original_is_native_paper_market_bundle.__code__.co_freevars,
+            _original_is_native_paper_market_bundle.__closure__ or (),
+            strict=True,
+        )
+        if name == "current"
+    ),
+)
+_NATIVE_PAPER_MARKET_CLOSED_ROLES = tuple(
+    (
+        name,
+        operation,
+        operation.__code__,
+        operation.__globals__,
+        operation.__closure__,
+        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
+    )
+    for name, value in (
+        *_NATIVE_PAPER_MARKET_WRAPPERS,
+        ("_NATIVE_PAPER_MARKET_SHARED_CURRENT", _NATIVE_PAPER_MARKET_SHARED_CURRENT),
+    )
+    for operation in (cast("FunctionType", value),)
+)

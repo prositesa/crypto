@@ -26,7 +26,11 @@ from pydantic import TypeAdapter
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
 from trader.adapters.paper.state import PaperOperationClock
-from trader.adapters.paper.venue import _NATIVE_FLAT_VENUE_DECLARATION, PaperVenue
+from trader.adapters.paper.venue import (
+    _NATIVE_FLAT_VENUE_DECLARATION,
+    _NATIVE_PAPER_ECONOMIC_VENUE_CODES,
+    PaperVenue,
+)
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import BinanceMarketSource
@@ -42,8 +46,18 @@ from trader.config.keys import (
     PHASE_5_JOURNAL_KEYS,
 )
 from trader.config.settings import Settings
-from trader.execution.dispatch import _bind as _dispatch_bind
-from trader.execution.dispatch import send_window
+from trader.execution.dispatch import (
+    _DISPATCH_BINDING_CHECK,
+    _DISPATCH_BINDING_CHECK_ROLE,
+    _DISPATCH_BINDING_KIND,
+    _DISPATCH_BINDING_LAYOUT,
+    _DISPATCH_BINDING_ORIGINALS,
+    _DispatchBindingOriginals,
+    send_window,
+)
+from trader.execution.dispatch import (
+    _bind as _dispatch_bind,
+)
 from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents
@@ -57,6 +71,7 @@ from trader.risk.native_paper import (
     _native_paper_issuer,
     _OriginCheck,
 )
+from trader.risk.paper_config import _native_configuration_source
 from trader.risk.paper_prepared import _entry_plan_metadata, _runtime_capture, _surface
 from trader.risk.prepared import _fingerprint
 from trader.store.repos.paper import (
@@ -598,7 +613,7 @@ class NativePaperFinancialSource:
             owners.venue,
             origin.funding,
         )
-        actor_owner, _engine, _operations = _economic_actor(economic)
+        actor_owner, _engine, _operations = _economic_actor(economic, source=self)
         if (
             actor_owner.repository is not owners.repository
             or actor_owner.runtime is not runtime
@@ -776,7 +791,7 @@ class NativePaperFinancialSource:
         venue = actual.binding.venue
         # This is the original Venue installation on the same actual Writer.
         # Its captured operation clock is DATA, not a new freshness grant.
-        _class_declaration(_NATIVE_FLAT_VENUE_DECLARATION)
+        _economic_venue_binding(self, venue, allow_closed=True)
         PaperVenue._install(venue, receipt.full.saved)
         if venue._saved is not receipt.full.saved:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_INSTALL_REQUIRED")
@@ -859,7 +874,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_ECONOMIC_ACTUAL_PRIMARY_CALL_REQUIRED"
             )
-        owner, engine, methods = _economic_actor(economic)
+        owner, engine, methods = _economic_actor(economic, source=self)
         caller, actor_lease = methods["_task"](economic.records, owner, engine)
         if actor_lease.recovery:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RECOVERY_CANNOT_SEND")
@@ -871,20 +886,13 @@ class NativePaperFinancialSource:
         record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
         if (record.key, canonical_bytes(record.body())) not in actor_lease.entries:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_TX1_TASK_REQUIRED")
-        bind, code, namespace = _ECONOMIC_BIND_ORIGINAL
-        if (
-            bind.__code__ is not code
-            or bind.__globals__ is not namespace
-            or namespace.get("_bind") is not bind
-        ):
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_ECONOMIC_ORIGINAL_COMMAND_BIND_REQUIRED"
-            )
+        originals = _economic_dispatch_originals()
+        bind = originals["_bind"]
         row = engine._row(WriteOperation.ORDER_NEW, record.scope.segment)
         command = bind(WriteOperation.ORDER_NEW, row, request, record, venue, engine._boot_id)
         if command != request:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_COMMAND_CHANGED")
-        _cutoff, latest_sign = send_window(record, engine.bounds)
+        _cutoff, latest_sign = originals["send_window"](record, engine.bounds)
         # Capture the caller's actual original bound once, before any admission await.
         deadline = min(deadline_ns, latest_sign)
         read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
@@ -1432,6 +1440,13 @@ class NativePaperFinancialSource:
                 "PAPER_FINANCIAL_ACTUAL_PREPARATION_REQUIRED"
             )
         _core_metadata(origin)
+        if operation is not None:
+            # The original Core observation runs off-loop on this actual worker;
+            # it does not create a cross-database transaction or renew the cut.
+            configured = _native_configuration_source(binding.configuration)
+            check_generation = cast("Callable[..., None]", configured["check_generation"])
+            check_generation(binding.configuration, deadline_ns=operation.deadline_ns)
+            _economic_worker_current(self, operation)
         _NATIVE_FLAT_CHECK_HISTORY(paper, prepared.history, writer)
         _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
 
@@ -2054,6 +2069,34 @@ def _require_source_policy(
         raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED")
 
 
+def _economic_venue_binding(
+    source: NativePaperFinancialSource, venue: PaperVenue, *, allow_closed: bool = False
+) -> None:
+    _economic_originals()
+    for operation, code, namespace in _NATIVE_PAPER_ECONOMIC_VENUE_CODES:
+        if operation.__code__ is not code or operation.__globals__ is not namespace:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_ECONOMIC_ORIGINAL_VENUE_CODE_REQUIRED"
+            )
+    origin = _CHECK_SOURCE(source, allow_closed=allow_closed)
+    if len(origin.bound) != 1:
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_VENUE_BINDING_REQUIRED")
+    binding = origin.bound[0]
+    original = binding.venue_inputs.get(id(venue))
+    # Reuse the original defining field-descriptor fence before any field read.
+    settings, market, wire, store, intents, waiter, financial, lock, _saved, _state = (
+        _initial_venue_inputs(venue)
+    )
+    actual = (settings, market, wire, store, intents, waiter, financial, lock)
+    if (
+        type(original) is not tuple
+        or len(original) != len(actual)
+        or any(before is not after for before, after in zip(original, actual, strict=True))
+        or not any(venue is owned for owned in binding.venues)
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_VENUE_BINDING_CHANGED")
+
+
 def _economic_bound(source: NativePaperFinancialSource) -> tuple[_SourceOrigin, _RuntimeBinding]:
     _economic_originals()
     origin = _CHECK_SOURCE(source)
@@ -2147,9 +2190,11 @@ def _economic_prices(binding: _EconomicBinding) -> dict[str, FunctionType]:
 def _economic_actor(
     binding: _EconomicBinding,
     *,
+    source: NativePaperFinancialSource,
     worker: bool = False,
 ) -> tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]:
     _economic_originals()
+    _economic_venue_binding(source, binding.venue)
     _journal_issuer_definition()
     module = sys.modules.get("trader.sys.service.paper_order_records")
     if type(module) is not ModuleType:
@@ -2227,6 +2272,40 @@ def _economic_transition_operation(
     return _economic_issued(source, _paper(binding), matches[0])
 
 
+def _economic_dispatch_originals() -> dict[str, FunctionType]:
+    kind = _DISPATCH_BINDING_KIND
+    if (
+        kind is not _DispatchBindingOriginals
+        or type(_DISPATCH_BINDING_ORIGINALS) is not kind
+        or any(vars(kind).get(name) is not original for name, original in _DISPATCH_BINDING_LAYOUT)
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_DEFINITION_REQUIRED")
+    operation, code, namespace, closure, contents = _DISPATCH_BINDING_CHECK_ROLE
+    original_slot = vars(kind).get("check")
+    if (
+        type(operation) is not FunctionType
+        or type(original_slot) is not staticmethod
+        or operation.__code__ is not code
+        or operation.__globals__ is not namespace
+        or operation.__closure__ is not closure
+        or any(
+            cell.cell_contents is not original
+            for cell, original in zip(closure or (), contents, strict=True)
+        )
+        or original_slot.__func__ is not operation
+        or operation is not _DISPATCH_BINDING_CHECK
+        or namespace.get("_DISPATCH_BINDING_CHECK") is not operation
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_CHECKER_REQUIRED")
+    # This actual defining closure rejects a substituted holder/getter/tuple
+    # before returning the two originals. The tuple itself is not authority.
+    roles = cast("FunctionType", operation)(_DISPATCH_BINDING_ORIGINALS)
+    originals = {name: function for name, function, _code, _globals in roles}
+    if originals != {"_bind": _dispatch_bind, "send_window": send_window}:
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_ALIAS_CHANGED")
+    return cast("dict[str, FunctionType]", originals)
+
+
 def _economic_store_method(paper: PaperRepository, name: str) -> FunctionType:
     _economic_backend_originals()
     issuer = _native_paper_issuer()
@@ -2245,9 +2324,6 @@ def _economic_barrier(paper: PaperRepository, writer: WriterConnection) -> None:
     _economic_store_method(paper, "_home")(paper, writer)
     if writer.transaction_active:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PHYSICAL_BARRIER_REQUIRED")
-
-
-_ECONOMIC_BIND_ORIGINAL = (_dispatch_bind, _dispatch_bind.__code__, _dispatch_bind.__globals__)
 
 
 # Only original submit_economic installs a completed operation here. The
@@ -2300,8 +2376,11 @@ def _economic_worker_current(
     origin, binding = _economic_bound(source)
     if binding.economic is not operation.binding:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
-    actor_owner, _engine, _methods = _economic_actor(operation.binding, worker=True)
+    actor_owner, _engine, _methods = _economic_actor(operation.binding, source=source, worker=True)
     repository = actor_owner.repository
+    _journal_repository_definition(repository)
+    if repository.machine_snapshot() is not operation.machine_before:
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_INSTALLED_MACHINE_CHANGED")
     if (
         operation.phase.revoked
         or operation.caller.done()
@@ -2332,6 +2411,7 @@ def _economic_operation_current(
     if type(operation) is not _EconomicOperation:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNISSUED_OPERATION")
     _economic_issued(source, _paper(binding), operation)
+    _economic_venue_binding(source, venue)
     witness = economic.issued.get(id(operation))
     if (
         witness is None
@@ -2354,7 +2434,7 @@ def _economic_operation_current(
         or not venue._lock.locked()
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
-    actor_owner, _engine, _methods = _economic_actor(economic)
+    actor_owner, _engine, _methods = _economic_actor(economic, source=source)
     if (
         actor_owner.state.tasks.get(operation.caller) is not operation.actor_lease
         or actor_owner.repository._capture_root() is not operation.before

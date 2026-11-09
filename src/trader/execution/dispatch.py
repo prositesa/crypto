@@ -338,3 +338,87 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
             None,
         )
     return DispatchObservation(record.key, DispatchStage.OBSERVED, result)
+
+
+class _DispatchBindingOriginals:
+    """Opaque pure-function provenance, never a caller's write capability."""
+
+    __slots__ = ()
+    check: object
+
+    def __init__(self) -> None:
+        raise DispatchBindingError("DISPATCH_ORIGINALS_CLOSED_COMPLETION_REQUIRED")
+
+
+type _DispatchPureRoles = tuple[tuple[str, object, object, object], ...]
+type _DispatchCheckerRole = tuple[object, object, object, object, tuple[object, ...]]
+
+
+def _complete_dispatch_binding_originals() -> tuple[
+    _DispatchBindingOriginals,
+    _DispatchPureRoles,
+    object,
+    object,
+    type[_DispatchBindingOriginals],
+    tuple[tuple[str, object], ...],
+    _DispatchCheckerRole,
+]:
+    kind = _DispatchBindingOriginals
+    namespace: dict[str, object] = globals()
+    holder = object.__new__(kind)
+    function_type = type(_bind)
+    roles: _DispatchPureRoles = tuple(
+        (name, operation, operation.__code__, operation.__globals__)
+        for name, operation in (("_bind", _bind), ("send_window", send_window))
+    )
+
+    def getter() -> _DispatchPureRoles:
+        return check(holder)
+
+    def check(candidate: object) -> _DispatchPureRoles:
+        if (
+            candidate is not holder
+            or type(candidate) is not kind
+            or namespace.get("_DispatchBindingOriginals") is not kind
+            or namespace.get("_DISPATCH_BINDING_ORIGINALS") is not holder
+            or namespace.get("_DISPATCH_BINDING_ROLES") is not roles
+            or namespace.get("_dispatch_binding_originals") is not getter
+            or getter.__code__ is not getter_code
+            or getter.__globals__ is not getter_globals
+            or namespace.get("_DISPATCH_BINDING_CHECK") is not check
+            or kind.__mro__ != mro
+            or any(vars(kind).get(name) is not original for name, original in layout)
+            or any(
+                type(operation) is not function_type
+                or namespace.get(name) is not operation
+                or getattr(operation, "__code__", None) is not code
+                or getattr(operation, "__globals__", None) is not owner
+                for name, operation, code, owner in roles
+            )
+        ):
+            raise DispatchBindingError("DISPATCH_ORIGINAL_DEFINING_ROLES_REQUIRED")
+        return roles
+
+    getter_code, getter_globals = getter.__code__, getter.__globals__
+    # Independent class slot plus closed singleton origin, not tuple self-assertion.
+    kind.check = staticmethod(check)
+    mro, layout = kind.__mro__, tuple(vars(kind).items())
+    role: _DispatchCheckerRole = (
+        check,
+        check.__code__,
+        check.__globals__,
+        check.__closure__,
+        tuple(cell.cell_contents for cell in check.__closure__ or ()),
+    )
+    return holder, roles, getter, check, kind, layout, role
+
+
+(
+    _DISPATCH_BINDING_ORIGINALS,
+    _DISPATCH_BINDING_ROLES,
+    _dispatch_binding_originals,
+    _DISPATCH_BINDING_CHECK,
+    _DISPATCH_BINDING_KIND,
+    _DISPATCH_BINDING_LAYOUT,
+    _DISPATCH_BINDING_CHECK_ROLE,
+) = _complete_dispatch_binding_originals()

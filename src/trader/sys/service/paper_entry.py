@@ -19,6 +19,7 @@ from trader.risk.memory_store import InvalidCommit, _model
 from trader.risk.paper_prepared import (
     _ENGINE_METADATA_CHECK,
     NativePaperPreparedEntry,
+    _configuration_association,
     _prepared_capture,
     _runtime_capture,
     _runtime_storage,
@@ -271,6 +272,7 @@ def _venue_handoff_owner(admission: NativePaperEntryAdmission) -> _AdmissionOwne
     storage = _runtime_storage(_PUBLICATION_RUNTIME, owner.runtime)
     repository = _PUBLICATION_RUNTIME.started(owner.runtime)
     store = _PUBLICATION_RUNTIME.store(owner.runtime)
+    _configuration_association(_PUBLICATION_RUNTIME, storage, repository, owner.runtime)
     _PUBLICATION_SURFACE.check()
     published_kind = _publication_owner_type()
     published = _PUBLICATIONS.get(owner.publication)

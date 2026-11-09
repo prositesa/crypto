@@ -304,3 +304,70 @@ __all__ = (
     "SettingsVerdict",
     "SettingsWriter",
 )
+
+
+import copyreg as _setting_copyreg  # noqa: E402 - stdlib cache before census
+from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+
+
+# No settings algorithm changes: consumers obtain the originals from this completion.
+def _complete_native_paper_settings_writer() -> _SettingCallable[[], tuple[type[object], ...]]:
+    namespace = globals()
+    kinds = (SettingsWriter, SettingTarget, SettingsOutcome, SettingAuditEntry)
+    for kind in kinds:
+        vars(_setting_copyreg)["_slotnames"](kind)
+    classes = tuple(
+        (kind.__name__, kind, kind.__mro__, tuple(vars(kind).items())) for kind in kinds
+    )
+    functions = tuple(
+        (kind, name, value, operation, operation.__code__, operation.__globals__)
+        for kind in kinds
+        for name, value in vars(kind).items()
+        if isinstance(value, (_SettingFunctionType, property, classmethod, staticmethod))
+        for operation in (
+            value.fget
+            if isinstance(value, property)
+            else value.__func__
+            if isinstance(value, (classmethod, staticmethod))
+            else value,
+        )
+        if isinstance(operation, _SettingFunctionType)
+    )
+    exchange_code = _exchange_code
+    exchange_role = (exchange_code.__code__, exchange_code.__globals__)
+
+    def definition() -> tuple[type[object], ...]:
+        if (
+            any(
+                namespace.get(name) is not kind
+                or kind.__mro__ != mro
+                or tuple(vars(kind)) != tuple(name for name, _value in layout)
+                or any(vars(kind).get(name) is not value for name, value in layout)
+                for name, kind, mro, layout in classes
+            )
+            or any(
+                vars(kind).get(name) is not value
+                or operation.__code__ is not code
+                or operation.__globals__ is not original_globals
+                for kind, name, value, operation, code, original_globals in functions
+            )
+            or namespace.get("_exchange_code") is not exchange_code
+            or exchange_code.__code__ is not exchange_role[0]
+            or exchange_code.__globals__ is not exchange_role[1]
+        ):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_WRITER_REQUIRED")
+        return kinds
+
+    return definition
+
+
+_native_paper_settings_writer = _complete_native_paper_settings_writer()
+_NATIVE_PAPER_SETTINGS_WRITER_ROLE = (
+    _native_paper_settings_writer,
+    _native_paper_settings_writer.__code__,
+    _native_paper_settings_writer.__globals__,
+    _native_paper_settings_writer.__closure__,
+    tuple(cell.cell_contents for cell in _native_paper_settings_writer.__closure__ or ()),
+)
+del _complete_native_paper_settings_writer

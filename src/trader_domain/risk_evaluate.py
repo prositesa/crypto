@@ -4166,3 +4166,46 @@ def check_setting_change(
     if not 1 <= leverage <= maximum:
         codes.append(RiskCode.LIMIT_LEVERAGE)
     return catalogue_order(set(codes))
+
+
+from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+from typing import cast as _setting_cast  # noqa: E402 - defining EOF only
+
+
+# Original H5 DATA check, captured before a service can replace its public name.
+def _complete_native_paper_setting_check() -> _SettingCallable[
+    [], _SettingCallable[..., tuple[RiskCode, ...]]
+]:
+    namespace = globals()
+    original = _setting_cast("_SettingFunctionType", check_setting_change)
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+
+    def definition() -> _SettingCallable[..., tuple[RiskCode, ...]]:
+        if (
+            namespace.get("check_setting_change") is not original
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_ORIGINAL_H5_REQUIRED")
+        return _setting_cast("_SettingCallable[..., tuple[RiskCode, ...]]", original)
+
+    return definition
+
+
+_native_paper_setting_check = _complete_native_paper_setting_check()
+_NATIVE_PAPER_SETTING_CHECK_ROLE = (
+    _native_paper_setting_check,
+    _native_paper_setting_check.__code__,
+    _native_paper_setting_check.__globals__,
+    _native_paper_setting_check.__closure__,
+    tuple(cell.cell_contents for cell in _native_paper_setting_check.__closure__ or ()),
+)
+del _complete_native_paper_setting_check

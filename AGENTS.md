@@ -772,3 +772,10 @@ Controlled scripted-agent test observations must record the actual parsed/runnin
 - Controlled history readiness failures must preserve separate actual coverage count/gaps and original quality reason codes plus bounded keeper counters. A combined timeout alone does not identify missing history or authorize longer waits, favorable quality DATA, or a producer change. Capture fixed scalars only on failure before repairing the measured fixture.
 
 - Starting a real market session is not listing readiness. Controlled native fixtures must await the original listing then assert the original watch admission under the same once-captured functional deadline. Guard started resources immediately, including pre-yield failures; stop/reap actual tasks and preserve transport warnings until physically requalified.
+
+Native PAPER settings preparation binds the actual original latest/prepared P4
+answer/provenance supported by intake; it must not invent an already committed
+H1 reservation for a pre-ENTRY preview. Keep setting READ DATA separate from
+SYSTEM send custody. Only the actual original setting FULL/result/read-back
+and committed audit can close a SENT setting outcome; equality to a target
+or an operational metadata capsule is neither an ACK nor physical completion.

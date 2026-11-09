@@ -16,7 +16,7 @@ import sys
 import threading
 import weakref
 from asyncio import selector_events, transports
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
@@ -822,7 +822,7 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     assert not watched.not_trading
                     assert not watched.over_limit
                     book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
-                    with _profile_loop_callbacks(capsys):
+                    with nullcontext():
                         while runtime.hub.view.book(BTC.symbol, None) is None:
                             if runtime.clock.monotonic_ns() >= book_deadline:
                                 report = _book_wait_report(

@@ -1,0 +1,413 @@
+"""SI9 default start: the binding verifier and the normal-serve selector (Linux).
+
+Real FileVault and sbox.db objects in tmp directories with test-owned held records (the
+production records are root 0400 at fixed /data/sb paths). Normal serve is selected only with a
+matching authenticated binding; anything else keeps the existing UNRESTORED maintenance. A
+selected start is never READY by itself, and the no-binding IMAGE start is unchanged.
+"""
+
+import ast
+import hashlib
+import json
+import os
+from collections.abc import Iterator
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+from tests.safebox.vault.writer_support import ManualClock
+from trader_safebox import bootstrap
+from trader_safebox import sbx as sbox
+from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.vault.filekeys import FileKeys
+from trader_safebox.vault.filevault import FileVault
+from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import (
+    BoundState,
+    InitOwner,
+    InitRefusedError,
+    held_metadata,
+    initialize,
+    verify_bound_state,
+)
+from trader_safebox.vault.secret import Secret
+from trader_safebox.vault.state_binding import (
+    InitIntent,
+    StateBindingError,
+    binding_for,
+    encode_intent,
+    genesis_fields,
+)
+from trader_safebox.vault.subkeys import derive
+from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
+
+ROOT = Path(__file__).resolve().parents[2]
+OWNER = (os.getuid(), os.getgid())
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
+
+
+PINS = canonical(
+    {
+        "format": 1,
+        "pins": {
+            "bench": {"container": "trader-workshop", "key": "2b" * 32},
+            "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
+        },
+        "seq": 0,
+    }
+)
+BASIS = canonical(
+    {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
+)
+
+
+def keys() -> FileKeys:
+    master = VaultKey(b"B" * 32)
+    try:
+        return FileKeys(derive(master), None, ())
+    finally:
+        master.wipe()
+
+
+def intent_for(state_id: str) -> InitIntent:
+    return InitIntent(
+        state_id=state_id,
+        basis_sha256=hashlib.sha256(BASIS).hexdigest(),
+        pins_sha256=hashlib.sha256(PINS).hexdigest(),
+    )
+
+
+INTENT = intent_for("0123456789abcdef0123456789abcdef")
+OTHER = intent_for("fedcba9876543210fedcba9876543210")
+
+
+@dataclass
+class World:
+    state: Path
+    material: FileKeys
+    paths: tuple[str, str, str]
+    fds: tuple[int, int, int]
+
+
+def record(path: Path, data: bytes) -> str:
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    path.write_bytes(data)
+    path.chmod(0o400)
+    return str(path.resolve())
+
+
+def held_records(root: Path, intent: InitIntent) -> tuple[tuple[str, str, str], tuple[int, ...]]:
+    paths = (
+        record(root / "releases" / "INIT_INTENT", encode_intent(intent)),
+        record(root / "trust" / "pins.json", PINS),
+        record(root / "releases" / "INIT_BASIS", BASIS),
+    )
+    return paths, tuple(os.open(path, os.O_RDONLY | os.O_CLOEXEC) for path in paths)
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> Iterator[World]:
+    material = keys()
+    state = tmp_path / "state"
+    state.mkdir(mode=0o700)
+    state.chmod(0o700)
+    vault = FileVault.create(
+        str(state), material, expected_uid=os.getuid(), namespace="trader", clock=ManualClock(100)
+    )
+    with Secret(b"synthetic public fixture") as value:
+        vault.store("example", value)
+    paths, fds = held_records(tmp_path, INTENT)
+    try:
+        yield World(state, material, paths, fds)  # type: ignore[arg-type]  # Exactly three.
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
+def initialized(world: World) -> None:
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+    initialize(held, world.material, state=world.state, uid=os.getuid(), clock=ManualClock(7))
+
+
+def verify(world: World, fds: tuple[int, ...] | None = None, paths: object = None) -> BoundState:
+    return verify_bound_state(
+        world.fds if fds is None else fds,
+        world.material,
+        state=world.state,
+        uid=os.getuid(),
+        clock=ManualClock(9),
+        owner=OWNER,
+        paths=world.paths if paths is None else paths,  # type: ignore[arg-type]
+    )
+
+
+# --- the verifier ---------------------------------------------------------------------------------
+
+
+def test_a_matching_authenticated_binding_is_verified(world: World) -> None:
+    initialized(world)
+    bound = verify(world)
+    ledger = Ledger(world.state / "sbox.db", clock=ManualClock(10))
+    try:
+        row = ledger.first_row()
+        assert row is not None
+    finally:
+        ledger.close()
+    assert type(bound) is BoundState
+    assert bound.binding == binding_for(INTENT, row.sha256)
+    assert set(bound.table.pins) == {"sbgk", "bench"}
+
+
+def test_an_existing_state_without_a_binding_is_stuck(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader_safebox.vault import init_owner as module  # noqa: PLC0415
+
+    def crash(*_args: object) -> object:
+        raise RuntimeError("power cut after the genesis")
+
+    monkeypatch.setattr(module, "write_binding", crash)
+    with pytest.raises(RuntimeError):
+        initialized(world)
+    monkeypatch.undo()
+    with pytest.raises(StateBindingError, match=r"^state binding missing$"):
+        verify(world)
+
+
+def test_a_missing_sbox_db_is_refused_and_never_created(world: World) -> None:
+    initialized(world)
+    (world.state / "sbox.db").unlink()
+    for sidecar in ("sbox.db-wal", "sbox.db-shm"):
+        (world.state / sidecar).unlink(missing_ok=True)
+    with pytest.raises(FileNotFoundError):
+        verify(world)
+    assert not (world.state / "sbox.db").exists()
+
+
+def test_a_binding_of_another_genesis_is_refused(world: World) -> None:
+    initialized(world)
+    path = world.state / "sbox.db"
+    for name in ("sbox.db", "sbox.db-wal", "sbox.db-shm"):
+        (world.state / name).unlink(missing_ok=True)
+    replacement = Ledger(path, clock=ManualClock(999))  # same intent, another genesis row
+    replacement.record(LedgerKind.SBOX_INIT, genesis_fields(INTENT))
+    replacement.close()
+    with pytest.raises(StateBindingError, match=r"^state binding differs$"):
+        verify(world)
+
+
+def test_held_records_of_another_intent_are_refused(world: World, tmp_path: Path) -> None:
+    initialized(world)
+    other_root = tmp_path / "other"
+    paths, fds = held_records(other_root, OTHER)
+    try:
+        with pytest.raises(StateBindingError, match=r"^state binding genesis refused$"):
+            verify(world, fds, paths)
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
+def test_changed_pins_are_refused_before_the_vault(world: World) -> None:
+    initialized(world)
+    pins = Path(world.paths[1])
+    pins.chmod(0o600)
+    pins.write_bytes(PINS.replace(b'"seq":0', b'"seq":1'))
+    pins.chmod(0o400)
+    fds = (
+        world.fds[0],
+        os.open(world.paths[1], os.O_RDONLY | os.O_CLOEXEC),
+        world.fds[2],
+    )
+    try:
+        with pytest.raises(InitRefusedError, match=r"^init metadata differs$"):
+            verify(world, fds)
+    finally:
+        os.close(fds[1])
+
+
+def test_a_vault_under_another_key_is_refused(world: World) -> None:
+    initialized(world)
+    master = VaultKey(b"W" * 32)
+    try:
+        foreign = FileKeys(derive(master), None, ())
+    finally:
+        master.wipe()
+    from trader_safebox.vault.errors import VaultUnavailableError  # noqa: PLC0415
+
+    with pytest.raises(VaultUnavailableError):
+        verify_bound_state(
+            world.fds,
+            foreign,
+            state=world.state,
+            uid=os.getuid(),
+            clock=ManualClock(9),
+            owner=OWNER,
+            paths=world.paths,
+        )
+
+
+# --- the selector ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def owners() -> Iterator[tuple[KeyIntake, ImportOwner, InitOwner]]:
+    key = VaultKey(b"Q" * 32)
+    intake = KeyIntake(key, None, ())
+    importer = ImportOwner(intake, ManualClock(1))
+    initializer = InitOwner(intake, ManualClock(1))
+    try:
+        yield intake, importer, initializer
+    finally:
+        initializer.close()
+        importer.close()
+        key.wipe()
+
+
+def test_no_metadata_keeps_the_unchanged_maintenance_start(
+    monkeypatch: pytest.MonkeyPatch, owners: tuple[KeyIntake, ImportOwner, InitOwner]
+) -> None:
+    intake, importer, initializer = owners
+    seen: list[object] = []
+
+    def maintenance(*, import_owner: ImportOwner, init_owner: InitOwner) -> int:
+        seen.append((import_owner, init_owner))
+        return 78
+
+    def forbidden(*_args: object) -> object:
+        raise AssertionError("no binding check or normal serve without the held slots")
+
+    monkeypatch.setattr(sbox, "bootstrap_maintenance", maintenance)
+    monkeypatch.setattr(sbox, "bootstrap_bound", forbidden)
+    monkeypatch.setattr(bootstrap, "_bound", forbidden)
+    assert bootstrap._start(intake, None, importer, initializer) == 78
+    assert seen == [(importer, initializer)]
+
+
+def test_an_unverified_binding_keeps_the_maintenance_start(
+    monkeypatch: pytest.MonkeyPatch, owners: tuple[KeyIntake, ImportOwner, InitOwner]
+) -> None:
+    intake, importer, initializer = owners
+    seen: list[str] = []
+    monkeypatch.setattr(bootstrap, "_bound", lambda _intake, _metadata: None)
+
+    def maintenance(**_owners: object) -> int:
+        seen.append("maintenance")
+        return 78
+
+    monkeypatch.setattr(sbox, "bootstrap_maintenance", maintenance)
+
+    def forbidden(_bound: object) -> int:
+        raise AssertionError("an unverified binding never selects normal serve")
+
+    monkeypatch.setattr(sbox, "bootstrap_bound", forbidden)
+    assert bootstrap._start(intake, (4, 5, 6), importer, initializer) == 78
+    assert seen == ["maintenance"]
+
+
+def test_only_a_verified_binding_selects_normal_serve(
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    owners: tuple[KeyIntake, ImportOwner, InitOwner],
+) -> None:
+    intake, importer, initializer = owners
+    initialized(world)
+    bound = verify(world)
+    seen: list[object] = []
+    monkeypatch.setattr(bootstrap, "_bound", lambda _intake, _metadata: bound)
+
+    def normal(value: object) -> int:
+        seen.append(value)
+        return 0
+
+    monkeypatch.setattr(sbox, "bootstrap_bound", normal)
+
+    def forbidden(**_owners: object) -> int:
+        raise AssertionError("a verified binding does not fall back to maintenance")
+
+    monkeypatch.setattr(sbox, "bootstrap_maintenance", forbidden)
+    assert bootstrap._start(intake, (4, 5, 6), importer, initializer) == 0
+    assert seen == [bound]
+
+
+def test_the_bound_check_refuses_and_closes_test_owned_slots(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    key = VaultKey(b"Q" * 32)
+    paths, fds = held_records(tmp_path, INTENT)
+    try:
+        assert bootstrap._bound(KeyIntake(key, None, ()), fds) is None  # type: ignore[arg-type]
+    finally:
+        key.wipe()
+    assert capsys.readouterr().err == "SBOX_BINDING_UNVERIFIED\n"
+    for fd in fds:
+        with pytest.raises(OSError):  # noqa: PT011 -- EBADF: the slots were closed.
+            os.fstat(fd)
+    assert all(Path(path).exists() for path in paths)
+
+
+@pytest.mark.parametrize("layout", ["none", "partial", "test-owned"])
+def test_metadata_slots_are_all_root_records_or_none(tmp_path: Path, layout: str) -> None:
+    paths, fds = held_records(tmp_path, INTENT)
+    pid = os.fork()
+    if pid == 0:  # pragma: no cover -- Child reports through its exit status only.
+        code = 1
+        try:
+            for slot in (4, 5, 6):
+                with suppress(OSError):
+                    os.close(slot)
+            chosen = {"none": (), "partial": fds[:1], "test-owned": fds}[layout]
+            for slot, fd in zip((4, 5, 6), chosen, strict=False):
+                os.dup2(fd, slot)
+            result = bootstrap._metadata_slots()
+            closed = True
+            for slot in (4, 5, 6):
+                try:
+                    os.fstat(slot)
+                except OSError:
+                    continue
+                closed = False
+            code = 0 if result is None and closed else 2
+        finally:
+            os._exit(code)
+    try:
+        _, status = os.waitpid(pid, 0)
+        assert os.waitstatus_to_exitcode(status) == 0
+    finally:
+        for fd in fds:
+            os.close(fd)
+    assert all(Path(path).exists() for path in paths)
+
+
+def test_bootstrap_bound_takes_only_a_verified_state() -> None:
+    assert sbox.bootstrap_bound({"binding": "claimed"}) == 78  # type: ignore[arg-type]
+
+
+def test_normal_serve_is_reachable_only_through_the_verified_selector() -> None:
+    source = (ROOT / "src/trader_safebox/bootstrap.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    calls: dict[str, list[str]] = {}
+    for function in (node for node in tree.body if isinstance(node, ast.FunctionDef)):
+        calls[function.name] = [
+            ast.unparse(node.func) for node in ast.walk(function) if isinstance(node, ast.Call)
+        ]
+    holders = [name for name, found in calls.items() if "sbx.bootstrap_bound" in found]
+    assert holders == ["_start"]
+    start = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_start")
+    guarded = [
+        node
+        for node in ast.walk(start)
+        if isinstance(node, ast.If) and ast.unparse(node.test) == "bound is not None"
+    ]
+    assert len(guarded) == 1
+    assert "sbx.bootstrap_bound" in [
+        ast.unparse(node.func) for node in ast.walk(guarded[0]) if isinstance(node, ast.Call)
+    ]
+    assert "_bound" in calls["_start"]
+    assert "verify_bound_state" in calls["_bound"]
+    assert all("sbx.serve" not in found and "sbx.main" not in found for found in calls.values())

@@ -70,6 +70,7 @@ from trader_safebox.gate.rootsock import (
 )
 from trader_safebox.gate.senders import (
     KeySource,
+    VaultKeys,
 )
 from trader_safebox.gate.server import (
     Dispatcher,
@@ -116,7 +117,8 @@ from trader_safebox.mail.smtp import SmtpError, SmtpTransport
 from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
-from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.init_owner import BoundState, InitOwner
+from trader_safebox.vault.keys import KeyManager
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -228,6 +230,9 @@ class Seams:
     release_sha256: Callable[[], str] = lambda: ""
     """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12); an
     empty or malformed one refuses GO LIVE."""
+    held_pins: PinTable | None = None
+    """SI9: Root's held pin table from its read-only descriptor (the daemon never opens the Root
+    0400 path); in PA-2 key mode it replaces the trust-folder read. None: unchanged behaviour."""
 
 
 def guard_seams(base: Seams, config: GuardConfig) -> Seams:
@@ -625,7 +630,11 @@ def _run(
         if shell is not None:
             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
         pins = (
-            load_pins(layout.trust, security_event=lambda _code: None)
+            (
+                seams.held_pins
+                if seams.held_pins is not None
+                else load_pins(layout.trust, security_event=lambda _code: None)
+            )
             if PEER_AUTH == "key"
             else None
         )
@@ -784,6 +793,40 @@ def bootstrap_maintenance(
     return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
 
 
+def _serve_main(layout: Layout, clock: Clock, seams: Seams) -> int:
+    """The process settings and signal stop of a normal serve run (``main`` and SI9's start)."""
+    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+    sys.setswitchinterval(SWITCH_INTERVAL_S)
+    threading.stack_size(THREAD_STACK_BYTES)
+    stop = threading.Event()
+
+    def _terminate(_signum: int, _frame: FrameType | None) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGTERM, _terminate)
+    signal.signal(signal.SIGINT, _terminate)
+    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=seams)
+
+
+def bootstrap_bound(bound: BoundState) -> int:
+    """SI9 default start once the bootstrap proved the binding: normal serve, never READY.
+
+    Only ``trader_safebox.bootstrap`` reaches this, with the BoundState that
+    ``init_owner.verify_bound_state`` built from the Root-finalized held records, the existing
+    vault and the existing sbox.db. The vault's own KeyManager supplies the venue keys; the
+    status word stays the run's own (KEY_MISSING, LIVE_OFF or HALT), never READY.
+    """
+    if type(bound) is not BoundState:
+        return 78
+    clock = SystemClock()
+    seams = replace(
+        production_seams(),
+        keys=VaultKeys(KeyManager(bound.vault, clock)),
+        held_pins=bound.table,
+    )
+    return _serve_main(production_layout(), clock, seams)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """The closed command line: exactly one of COMMANDS, no other argument."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -806,17 +849,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write("SBOX_STARTUP_UNRESTORED\n")
         return _unrestored_main(layout, clock)
 
-    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
-    sys.setswitchinterval(SWITCH_INTERVAL_S)
-    threading.stack_size(THREAD_STACK_BYTES)
-    stop = threading.Event()
-
-    def _terminate(_signum: int, _frame: FrameType | None) -> None:
-        stop.set()
-
-    signal.signal(signal.SIGTERM, _terminate)
-    signal.signal(signal.SIGINT, _terminate)
-    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=production_seams())
+    return _serve_main(layout, clock, production_seams())
 
 
 if __name__ == "__main__":

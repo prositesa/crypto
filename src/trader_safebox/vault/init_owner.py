@@ -47,7 +47,9 @@ from trader_safebox.vault.state_binding import (
     MAX_RECORD_BYTES,
     InitIntent,
     InitResult,
+    StateBinding,
     StateBindingError,
+    bound_state,
     decode_init_request,
     decode_intent,
     encode_init_result,
@@ -240,6 +242,52 @@ def initialize(
         pins_sha256=held.intent.pins_sha256,
         vault_generation=receipt.generation,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class BoundState:
+    """An existing state whose authenticated binding matched every held fact (DATA, not READY).
+
+    Built only by ``verify_bound_state``; the default start selects normal serve with it.
+    """
+
+    vault: FileVault
+    binding: StateBinding
+    table: PinTable
+
+
+def verify_bound_state(
+    descriptors: tuple[int, ...],
+    keys: FileKeys,
+    *,
+    state: Path,
+    uid: int,
+    clock: Clock,
+    owner: tuple[int, int] = (ROOT_UID, ROOT_UID),
+    paths: tuple[str, str, str] = HELD_PATHS,
+) -> BoundState:
+    """The default-start binding verifier (supplement 1c5aa56b "delivery", ACK SF-P).
+
+    The Root-finalized held records (slots 4/5/6), the EXISTING vault (every entry
+    authenticates) and the EXISTING sbox.db (never created: its whole chain verifies) must agree:
+    binding genesis = the actual first SBOX_INIT row hash, pins = the held pin table's hash,
+    state_id = INIT_INTENT's. Any difference is a refusal (STUCK), never a re-initialisation.
+    """
+    if type(keys) is not FileKeys:
+        raise InitRefusedError("bound inputs refused")
+    held = held_metadata(descriptors, owner=owner, paths=paths)
+    vault = FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
+    vault.check()
+    path = state / LEDGER_NAME
+    info = path.lstat()  # An absent sbox.db is a refusal, never a created ledger.
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
+        raise InitRefusedError("bound ledger refused")
+    ledger = Ledger(path, clock=clock)
+    try:
+        binding = bound_state(vault, ledger, held.intent, held.pins)
+    finally:
+        ledger.close()
+    return BoundState(vault, binding, held.table)
 
 
 class InitOwner:

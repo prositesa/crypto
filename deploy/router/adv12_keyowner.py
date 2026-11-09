@@ -25,10 +25,17 @@ owner uid (the census-authenticated bootstrap venv Python and its hash-locked ``
 the same raw32 Ed25519 algorithm as the existing PA-2 generator, which is never invoked) and
 compares it with the immutable identity record (and the pinned row, when a table exists). A
 changed or missing-pinned key, a leftover staging directory or any custody anomaly HOLDs with
-one fixed word; private bytes never reach argv, stdout, stderr, logs or JSON. A crash-time
-temporary of this owner's own publications (``.keys-<32 hex>``/``.trust-<32 hex>`` beside the
-directories, ``.<32 hex>.tmp`` beside the identity record) HOLDs like the staging directory and
-is kept: never ignored, reused or deleted. Generation stdout alone is never the committed
+one fixed word; private bytes never reach argv, stdout, stderr, logs or JSON. Every publication
+of this owner uses one FIXED temporary name, ``.<name>.new``: ``.keys.new``/``.trust.new``
+beside the directories (in /data/sb or /data/si), the staging directory ``.sbgk.new``/
+``.bench.new`` in keys, and ``.sbgk.identity.new``/``.bench.identity.new`` beside the identity
+record. A crash-time leftover of any of them HOLDs and is kept: never ignored, reused or
+deleted. Leftovers are found only by a no-follow lstat of those exact names; only the literal
+owned directories (keys, the staging and the key directory) are ever listed, never the base
+mount or trust (Q5 "No scan outside the literal owned directory"). Root decision point:
+adv12_pins' own crash-time temporary of pins.json in trust (the shared ``_immutable``'s random
+``.<32 hex>.tmp``) is not this owner's publication and is not held here; whether Root's pin
+publication HOLDs on it is Root's to decide. Generation stdout alone is never the committed
 identity (Q13). Nothing here writes sbox.db, pins.json, the vault or STATE, and nothing is
 READY.
 
@@ -73,7 +80,6 @@ RELEASES: Final = "releases"
 INIT_RECORDS: Final = ("INIT_INTENT", "INIT_RESULT")  # Root's init records under releases
 NS: Final = 1_000_000_000
 _HEX64: Final = re.compile(r"[0-9a-f]{64}\n?")
-_HEX32: Final = re.compile(r"[0-9a-f]{32}")
 _ZERO: Final = "0" * 64
 
 READY: Final = "IDENTITY_READY"
@@ -291,11 +297,25 @@ def _hold_dir(parent: int | None, name: str | Path, owned: tuple[int, int], mode
     return fd
 
 
+def _temporary(name: str) -> str:
+    """The one fixed crash-time temporary name of the publication of ``name`` (never random)."""
+    return "." + name + ".new"
+
+
+def _leftover(parent: int, name: str) -> None:
+    """A no-follow lstat of one exact fixed temporary: any entry there HOLDs (Q5) and is kept."""
+    try:
+        os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise KeyOwnerHold(HELD_LEFTOVER)
+
+
 def _publish_dir(
     state: ModuleType, parent: int, name: str, owned: tuple[int, int], mode: int
 ) -> None:
     """Publish one finalized directory with no replace (the original renameat2 helper)."""
-    temporary = "." + name + "-" + os.urandom(16).hex()
+    temporary = _temporary(name)
     os.mkdir(temporary, 0o700, dir_fd=parent)
     fd = os.open(
         temporary, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
@@ -366,19 +386,12 @@ def _entries(directory: int) -> list[str]:
 
 
 def _publish_leftovers(base: int, row: Owner) -> None:
-    """A leftover ``_publish_dir`` temporary of this owner's directories HOLDs (Q5), kept."""
-    for name in _entries(base):
-        for published in {row.keys, *row.identity_parent}:
-            prefix = "." + published + "-"
-            if name.startswith(prefix) and _HEX32.fullmatch(name[len(prefix) :]):
-                raise KeyOwnerHold(HELD_LEFTOVER)
+    """A leftover ``_publish_dir`` temporary of this owner's directories HOLDs (Q5), kept.
 
-
-def _record_leftovers(parent: int) -> None:
-    """A leftover ``_immutable`` temporary beside the identity record HOLDs (Q5), kept."""
-    for name in _entries(parent):
-        if name.startswith(".") and name.endswith(".tmp") and _HEX32.fullmatch(name[1:-4]):
-            raise KeyOwnerHold(HELD_LEFTOVER)
+    Only the exact fixed names are lstat'ed; the base mount itself is never listed.
+    """
+    for name in dict.fromkeys((row.keys, *row.identity_parent)):
+        _leftover(base, _temporary(name))
 
 
 def _init_started(base: int) -> bool:
@@ -700,9 +713,11 @@ def _directories(
 ) -> tuple[int, int, bool]:
     """The held keys and identity-parent directories, and whether Root's init has started.
 
-    Leftover temporaries HOLD before any directory is published. Once Root's init recorded the
-    pinned table's hash (INIT_INTENT or INIT_RESULT), the sbgk key is never generated again and
-    a missing keys or trust directory is a missing pinned identity, never re-created.
+    Leftover directory temporaries HOLD before any directory is published, and the identity
+    record's own temporary before the record is read (exact lstats, nothing listed). Once Root's
+    init recorded the pinned table's hash (INIT_INTENT or INIT_RESULT), the sbgk key is never
+    generated again and a missing keys or trust directory is a missing pinned identity, never
+    re-created.
     """
     _publish_leftovers(base, row)
     started = row.peer == "sbgk" and _init_started(base)
@@ -718,7 +733,7 @@ def _directories(
         if started:
             raise KeyOwnerHold(FROZEN_KEY_MISSING) from None
         raise
-    _record_leftovers(parent)
+    _leftover(parent, _temporary(row.identity_name))
     return keys, parent, started
 
 
@@ -772,8 +787,48 @@ def _ensure(
 
 
 def _publish_identity(state: ModuleType, parent: int, row: Owner, key: str) -> None:
-    """The derived identity, written once as a root 0400 single-link record (no replace)."""
-    state._immutable(parent, row.identity_name, encode_identity(row, key))  # noqa: SLF001 -- Same IMAGE owner.
-    raw = _read_record(parent, row.identity_name, IDENTITY_LIMIT)
-    if raw is None or parse_identity(raw, row) != key:
+    """The derived identity, written once as a root 0400 single-link record (no replace).
+
+    The bytes go to the one fixed temporary ``.<identity>.new`` (the exact name the next start
+    lstats) and are published by renameat2 no-replace. On this call's own failure only the very
+    inode it created is unlinked; a crash leaves it in place to HOLD (Q5).
+    """
+    raw = encode_identity(row, key)
+    temporary = _temporary(row.identity_name)
+    fd = os.open(
+        temporary,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        RECORD_MODE,
+        dir_fd=parent,
+    )
+    created = os.fstat(fd)
+    published = False
+    try:
+        view = memoryview(raw)
+        while view:
+            view = view[os.write(fd, view) :]
+        os.fsync(fd)
+        state._rename_owned_entry(parent, temporary, row.identity_name)  # noqa: SLF001 -- Same IMAGE owner.
+        published = True
+        os.fsync(parent)
+    finally:
+        try:
+            if not published:
+                _discard(parent, temporary, created)
+        finally:
+            os.close(fd)
+    stored = _read_record(parent, row.identity_name, IDENTITY_LIMIT)
+    if stored is None or parse_identity(stored, row) != key:
         raise KeyOwnerHold(HELD_CUSTODY)
+
+
+def _discard(parent: int, name: str, created: os.stat_result) -> None:
+    """Unlink this call's own unpublished temporary: only the very inode it created, else HOLD."""
+    try:
+        named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        raise KeyOwnerHold(HELD_CUSTODY) from None  # never MISSING_IDENTITY for a vanished temp
+    if (named.st_dev, named.st_ino) != (created.st_dev, created.st_ino):
+        raise KeyOwnerHold(HELD_CUSTODY)  # another entry took the fixed name: kept, never unlinked
+    os.unlink(name, dir_fd=parent)
+    os.fsync(parent)

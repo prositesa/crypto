@@ -14,6 +14,7 @@ provenance; those native controls stay owed to the router (C-SB-ADV12-1..3).
 from __future__ import annotations
 
 import ast
+import errno
 import os
 import sys
 from dataclasses import dataclass, field
@@ -996,27 +997,64 @@ def test_a_symlinked_releases_directory_holds_before_any_effect(
 
 
 # --- review R7: this owner's own crash-time temporaries HOLD like the staging directory ---------
+# Round 3 finding 1: each publication has ONE fixed temporary name, found only by an exact
+# no-follow lstat; the base mount and trust are never listed (ACK Q5 "No scan outside the
+# literal owned directory").
 
 
-@pytest.mark.parametrize("prefix", [".keys-", ".trust-"])
+def _bench_kernel() -> Kernel:
+    kernel = Kernel(fork=_fork_with_private)
+    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
+    return kernel
+
+
+def _bench_start() -> str:
+    return keyowner.ensure_identity(_bench_kernel(), state, "bench", generate=True)
+
+
+def _bench_held(word: str) -> Kernel:
+    kernel = _bench_kernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(kernel, state, "bench", generate=True)
+    assert excinfo.value.word == word
+    return kernel
+
+
+def _plant(path: Path, kind: str) -> Callable[[], object]:
+    """One leftover entry of ``kind`` at ``path``; return an observation the HOLD must keep."""
+    if kind == "directory":
+        path.mkdir()
+        path.chmod(0o700)
+        (path / "kept").write_bytes(b"partial")
+        return (path / "kept").read_bytes
+    if kind == "file":
+        path.write_bytes(b"partial")
+        path.chmod(0o400)
+        return path.read_bytes
+    assert kind == "dangling-symlink"  # found by an lstat, never by a stat that follows it
+    path.symlink_to(path.parent / "absent-target")
+    return path.readlink
+
+
+@pytest.mark.parametrize("kind", ["directory", "file", "dangling-symlink"])
+@pytest.mark.parametrize("name", [".keys.new", ".trust.new"])
 def test_a_leftover_directory_publication_temporary_holds_and_is_kept(
-    world: World, prefix: str
+    world: World, name: str, kind: str
 ) -> None:
-    leftover = world.sb / (prefix + "0123456789abcdef" * 2)
-    leftover.mkdir()
-    leftover.chmod(0o700)
+    observe = _plant(world.sb / name, kind)
+    before = observe()
     kernel = Kernel()
     held(kernel, keyowner.HELD_LEFTOVER)
     assert kernel.spawned == []
-    assert sorted(item.name for item in world.sb.iterdir()) == [leftover.name]  # nothing made
-    assert leftover.is_dir()
+    assert sorted(item.name for item in world.sb.iterdir()) == [name]  # nothing made
+    assert observe() == before
 
 
 def test_a_leftover_identity_record_temporary_holds_and_is_kept(world: World) -> None:
     ensure(Kernel())
     record = world.identity.read_bytes()
-    world.identity.unlink()  # power cut inside the identity's _immutable publication
-    leftover = world.sb / "trust" / ("." + "fedcba9876543210" * 2 + ".tmp")
+    world.identity.unlink()  # power cut inside the identity's publication, before its rename
+    leftover = world.sb / "trust" / ".sbgk.identity.new"
     leftover.write_bytes(record)
     leftover.chmod(0o400)
     kernel = Kernel()
@@ -1026,15 +1064,183 @@ def test_a_leftover_identity_record_temporary_holds_and_is_kept(world: World) ->
     assert leftover.read_bytes() == record
 
 
+def test_a_leftover_bench_identity_record_temporary_holds_before_any_probe(world: World) -> None:
+    world.si.mkdir()
+    world.si.chmod(0o755)
+    _bench_start()
+    identity = world.si / "keys" / "bench.identity"
+    record = identity.read_bytes()
+    identity.unlink()
+    leftover = world.si / "keys" / ".bench.identity.new"
+    leftover.write_bytes(record)
+    leftover.chmod(0o400)
+    kernel = _bench_held(keyowner.HELD_LEFTOVER)  # never the generic custody word
+    assert kernel.spawned == []
+    assert not identity.exists()
+    assert leftover.read_bytes() == record
+
+
 def test_a_leftover_bench_key_directory_temporary_holds_before_any_probe(world: World) -> None:
     world.si.mkdir()
     world.si.chmod(0o755)
-    leftover = world.si / (".keys-" + "00112233445566778899aabbccddeeff")
+    leftover = world.si / ".keys.new"
     leftover.mkdir()
-    kernel = Kernel(fork=_fork_with_private)
-    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
-    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-        keyowner.ensure_identity(kernel, state, "bench", generate=True)
-    assert excinfo.value.word == keyowner.HELD_LEFTOVER
+    kernel = _bench_held(keyowner.HELD_LEFTOVER)
     assert kernel.spawned == []
     assert sorted(item.name for item in world.si.iterdir()) == [leftover.name]
+
+
+def _recording_renames(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
+    real = state._rename_owned_entry
+    renamed: list[tuple[str, str]] = []
+
+    def recording(parent: int, source: str, target: str) -> None:
+        renamed.append((source, target))
+        real(parent, source, target)
+
+    monkeypatch.setattr(state, "_rename_owned_entry", recording)
+    return renamed
+
+
+def _names(path: Path) -> list[str]:
+    return sorted(item.name for item in path.iterdir())
+
+
+def test_every_sbgk_publication_uses_its_one_fixed_temporary_name(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    renamed = _recording_renames(monkeypatch)
+    ensure(Kernel())
+    assert renamed == [
+        (".keys.new", "keys"),
+        (".trust.new", "trust"),
+        (".sbgk.new", "sbgk"),
+        (".sbgk.identity.new", "sbgk.identity"),
+    ]
+    assert (_names(world.sb), _names(world.keys)) == (["keys", "trust"], ["sbgk"])
+    assert _names(world.sb / "trust") == ["sbgk.identity"]  # no temporary survives
+
+
+def test_every_bench_publication_uses_its_one_fixed_temporary_name(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.si.mkdir()
+    world.si.chmod(0o755)
+    renamed = _recording_renames(monkeypatch)
+    _bench_start()
+    assert renamed == [
+        (".keys.new", "keys"),
+        (".bench.new", "bench"),
+        (".bench.identity.new", "bench.identity"),
+    ]
+    assert (_names(world.si), _names(world.si / "keys")) == (["keys"], ["bench", "bench.identity"])
+
+
+def _same(info: os.stat_result, path: Path) -> bool:
+    try:
+        return os.path.samestat(info, path.stat())
+    except FileNotFoundError:
+        return False
+
+
+@pytest.mark.parametrize("peer", ["sbgk", "bench"])
+def test_the_owner_never_lists_its_base_mount_or_trust(
+    world: World, monkeypatch: pytest.MonkeyPatch, peer: str
+) -> None:
+    """Q5: a first start and a restart list only keys, the staging and the key directory."""
+    base = world.sb if peer == "sbgk" else world.si
+    if peer == "bench":
+        base.mkdir()
+        base.chmod(0o755)
+    forbidden = (base, base / "trust")
+    listed: list[str] = []
+
+    def guarded(real: Callable[[int], object]) -> Callable[[int], object]:
+        def listing(target: int) -> object:  # keyowner lists only held descriptors
+            info = os.fstat(target)
+            if any(_same(info, path) for path in forbidden):
+                raise AssertionError("a directory outside the literal owned ones was listed")
+            listed.append(str(Path(f"/proc/self/fd/{target}").readlink()))
+            return real(target)
+
+        return listing
+
+    view = OsView(scandir=guarded(os.scandir), listdir=guarded(os.listdir))
+    monkeypatch.setattr(keyowner, "os", view)
+    first = ensure(Kernel()) if peer == "sbgk" else _bench_start()
+    keys = base / "keys"
+    owned = {str(keys), str(keys / ("." + peer + ".new")), str(keys / peer)}
+    assert set(listed) == owned  # the staging directory is listed by the generation only
+    listed.clear()
+    assert (ensure(Kernel()) if peer == "sbgk" else _bench_start()) == first
+    assert set(listed) == {str(keys), str(keys / peer)}
+
+
+def _publication_failing(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> bytes:
+    """The identity's NOREPLACE rename fails in one way; every other publication is real."""
+    real = state._rename_owned_entry
+    temporary = world.sb / "trust" / ".sbgk.identity.new"
+    foreign = b"another entry took the fixed name\n"
+
+    def failing(parent: int, source: str, target: str) -> None:
+        if source != temporary.name:
+            real(parent, source, target)
+            return
+        if failure == "exists":
+            world.identity.write_bytes(foreign)  # appears just before the NOREPLACE rename
+            real(parent, source, target)
+        if failure == "replaced":
+            temporary.rename(tmp_path / "moved.identity")
+            temporary.write_bytes(foreign)
+        elif failure == "vanished":
+            temporary.unlink()
+        raise OSError(errno.EIO, "native text")
+
+    monkeypatch.setattr(state, "_rename_owned_entry", failing)
+    return foreign
+
+
+@pytest.mark.parametrize("failure", ["refused", "exists", "replaced", "vanished"])
+def test_an_identity_publication_failure_removes_only_its_own_temporary(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    real = state._rename_owned_entry
+    foreign = _publication_failing(world, tmp_path, monkeypatch, failure)
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)  # never MISSING_IDENTITY, never a raw native error
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["keygen", "derive"]
+    trust = world.sb / "trust"
+    monkeypatch.setattr(state, "_rename_owned_entry", real)
+    if failure == "replaced":
+        assert _names(trust) == [".sbgk.identity.new"]
+        assert (trust / ".sbgk.identity.new").read_bytes() == foreign  # not its inode: kept
+        held(Kernel(), keyowner.HELD_LEFTOVER)  # the kept entry holds the next start
+        return
+    if failure == "exists":
+        assert _names(trust) == ["sbgk.identity"]
+        assert world.identity.read_bytes() == foreign  # never replaced
+        return
+    assert _names(trust) == []  # its own temporary removed (refused) or already gone (vanished)
+    restart = Kernel()
+    assert ensure(restart) == public_of(world.key.read_bytes())  # nothing stale blocks a restart
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert _names(trust) == ["sbgk.identity"]
+
+
+def test_the_identity_temporary_is_created_exclusively(world: World) -> None:
+    """A racing entry at the fixed name is never opened, written or published (O_EXCL)."""
+    public = ensure(Kernel())
+    world.identity.unlink()
+    planted = world.sb / "trust" / ".sbgk.identity.new"
+    planted.write_bytes(b"racing entry\n")
+    planted.chmod(0o600)  # writable: only O_CREAT|O_EXCL keeps it from being reused
+    trust = os.open(world.sb / "trust", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(FileExistsError):
+            keyowner._publish_identity(state, trust, keyowner.owner("sbgk"), public)
+    finally:
+        os.close(trust)
+    assert planted.read_bytes() == b"racing entry\n"
+    assert not world.identity.exists()

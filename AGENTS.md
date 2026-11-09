@@ -908,3 +908,8 @@ required cross-key constraints and export/glossary rows in the same fix. When a
 constructor consumes an existing original clock policy, use that same policy's
 cap; do not invent a proposed registry key, copy a numeric fallback, or enlarge a
 deadline to make composition pass.
+
+Registration preflight also includes the independent default-decision and type
+oracle tables. Add new entries to those tables without deriving their answers
+from the registry under test. A key belongs in its existing glossary namespace;
+individual key documentation is not a new namespace rule.

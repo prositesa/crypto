@@ -32,6 +32,13 @@ and GuardFacts) and binds G2's PermissionBook to his GO LIVE and START (a fresh 
 root.sock serves the root wrappers mail.set and phrase.set. Every 5 s the loop trips a venue whose
 withdrawal permission G2 read ON (a human-only stop: only his START after a fresh OFF read clears
 it) and queues the daily digest of sbox.db's chain head.
+
+SI8 (when web.sock is served): sbox.db's device and pairing stores are opened once per run and
+closed after the listeners stop. web.sock serves pair.start, pair.status and pair.finish without a
+device, and after the device check his SI5 and SI7 acts, device.add and device.remove and the view
+sections header (his phrase), numbers, approvals, approval and devices; root.sock adds pair.list,
+pair.approve and pair.reject (a malformed request answers refused ARGS, as mail.set does). Each
+socket's table refuses a verb composed twice.
 """
 
 import hashlib
@@ -48,6 +55,8 @@ from typing import Final
 
 from trader_safebox import selftest
 from trader_safebox.approve.fingerprints import Approvals
+from trader_safebox.approve.pairing import Pairing
+from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
 from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
 from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
@@ -73,6 +82,7 @@ from trader_safebox.gate.senders import (
     VaultKeys,
 )
 from trader_safebox.gate.server import (
+    ConnectionHandler,
     Dispatcher,
     GateWrite,
     Guard,
@@ -98,7 +108,14 @@ from trader_safebox.gate.verbs import (
     VenueStop,
     WriteStatus,
 )
-from trader_safebox.gate.web import WEB_MODE, WEB_SOCKET, Devices, WebActs, serve_web
+from trader_safebox.gate.web import (
+    WEB_MODE,
+    WEB_SOCKET,
+    Devices,
+    WebActs,
+    WebHandler,
+    serve_web,
+)
 from trader_safebox.gate.weight import RateBook, WeightBook
 from trader_safebox.guard.shell import (
     GuardConfig,
@@ -504,6 +521,97 @@ def _guard_seams(seams: Seams, shell: GuardShell | None) -> tuple[Guard, OrderVi
     return shell.runtime, shell.runtime, GuardProtectSteps(shell)
 
 
+@dataclass(frozen=True)
+class _WebStores:
+    """SI8: sbox.db's device and pairing stores, opened once per run when web.sock is served."""
+
+    devices: Devices
+    pairing: Pairing
+
+    def close(self) -> None:
+        try:
+            self.pairing.close()
+        finally:
+            self.devices.close()
+
+
+def _web_stores(database: Path, *, ledger: Ledger, clock: Clock) -> _WebStores:
+    devices = Devices(database)
+    try:
+        return _WebStores(devices, Pairing(database, devices, ledger, clock))
+    except BaseException:
+        devices.close()
+        raise
+
+
+def _unique[H](*tables: Mapping[str, H]) -> dict[str, H]:
+    """One socket's handler table; a verb composed twice is a composition error."""
+    composed: dict[str, H] = {}
+    for table in tables:
+        if set(composed) & set(table):
+            raise ValueError("a verb composed twice")
+        composed.update(table)
+    return composed
+
+
+def _refused_args(handler: WebHandler) -> RootHandler:
+    def answer(args: Mapping[str, object]) -> Mapping[str, object]:
+        found = handler(args)
+        return {"refused": "ARGS"} if found is None else found
+
+    return answer
+
+
+def _root_table(seams: Seams, consent: Consent, web: _WebStores | None) -> dict[str, RootHandler]:
+    """root.sock: the seams' verbs, mail.set and phrase.set, and with web.sock pair.*."""
+    pairing: dict[str, RootHandler] = (
+        {}
+        if web is None
+        else {verb: _refused_args(found) for verb, found in web.pairing.root_handlers().items()}
+    )
+    return _unique(seams.root_handlers, RootActs(consent).handlers(), pairing)
+
+
+def _web_handler(  # noqa: PLR0913 - every part explicit
+    web: _WebStores,
+    *,
+    seams: Seams,
+    stops: Stops,
+    unstable: UnstableLatch,
+    consent: Consent,
+    ready: Callable[[Venue], bool],
+    ledger: Ledger,
+    clock: Clock,
+) -> ConnectionHandler:
+    """web.sock: pairing without a device; his acts, the devices and the views after the check."""
+    approvals = ApprovalViews(ledger, clock)
+    acts = WebActs(
+        stops,
+        unstable,
+        pass_freeze=seams.pass_freeze,
+        sections={
+            "header": HeaderView(consent.phrase),
+            "numbers": NumbersView(consent),
+            "approvals": approvals,
+            "approval": approvals,
+            "devices": web.pairing.view_devices,
+        },
+    )
+    his = ConsentActs(
+        consent,
+        active=lambda: {v for v in Venue if ready(v)},
+        release_sha256=seams.release_sha256,
+        activate=seams.key_activation,
+    )
+    return serve_web(
+        _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
+        web.devices,
+        ledger,
+        clock,
+        no_device=web.pairing.web_handlers(),
+    )
+
+
 def _side_listeners(  # noqa: PLR0913 - every part explicit
     layout: Layout,
     *,
@@ -515,19 +623,17 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
     ledger: Ledger,
     clock: Clock,
     pins: PinTable | None,
+    web: _WebStores | None,
 ) -> list[Listener]:
-    """web.sock (his SI5 and SI7 acts, after the device check) and attest.sock, when served."""
+    """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
     found: list[Listener] = []
     if layout.web_address is not None:
-        devices = Devices(layout.state / "sbox.db")
-        acts = WebActs(stops, unstable, pass_freeze=seams.pass_freeze)
-        his = ConsentActs(
-            consent,
-            active=lambda: {v for v in Venue if ready(v)},
-            release_sha256=seams.release_sha256,
-            activate=seams.key_activation,
-        )
-        handler = serve_web({**acts.handlers(), **his.handlers()}, devices, ledger, clock)
+        if web is None:
+            raise ValueError("web.sock without its stores")
+        handler = _web_handler(
+            web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+            ledger=ledger, clock=clock,
+        )  # fmt: skip
         found.append(
             Listener(
                 WEB_SOCKET,
@@ -552,6 +658,73 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
             )
         )
     return found
+
+
+def _served_web_stores(layout: Layout, *, ledger: Ledger, clock: Clock) -> _WebStores | None:
+    """The run's device and pairing stores, only when web.sock is served."""
+    if layout.web_address is None:
+        return None
+    return _web_stores(layout.state / "sbox.db", ledger=ledger, clock=clock)
+
+
+def _stop_run(shell: GuardShell | None, io: VenueIo, web: _WebStores | None) -> None:
+    """After the listeners stopped: the guard shell, the venue IO, then the web stores."""
+    try:
+        if shell is not None:
+            shell.stop()
+        io.stop()
+    finally:
+        if web is not None:
+            web.close()
+
+
+def _listeners(  # noqa: PLR0913 - every part explicit
+    layout: Layout,
+    *,
+    sbox: ConnectionHandler,
+    seams: Seams,
+    stops: Stops,
+    unstable: UnstableLatch,
+    consent: Consent,
+    ready: Callable[[Venue], bool],
+    ledger: Ledger,
+    clock: Clock,
+    web: _WebStores | None,
+) -> list[Listener]:
+    """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
+    pins = (
+        (
+            seams.held_pins
+            if seams.held_pins is not None
+            else load_pins(layout.trust, security_event=lambda _code: None)
+        )
+        if PEER_AUTH == "key"
+        else None
+    )
+    listeners = [
+        Listener(
+            GATE_SOCKET,
+            layout.gate_address,
+            handler=sbox,
+            events=ledger,
+            clock=clock,
+            mode=GATE_MODE,
+            peer_auth=PEER_AUTH,
+            pins=pins,
+        ),
+        Listener(
+            ROOT_SOCKET,
+            layout.root_address,
+            handler=serve_root(_root_table(seams, consent, web), clock),
+            events=ledger,
+            clock=clock,
+            mode=ROOT_MODE,
+        ),
+    ]
+    return listeners + _side_listeners(
+        layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+        ledger=ledger, clock=clock, pins=pins, web=web,
+    )  # fmt: skip
 
 
 def _run(
@@ -624,45 +797,16 @@ def _run(
     )
     io.start()
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
-    listeners: list[Listener] = []
+    web: _WebStores | None = None
     try:
         protected = protect(journal, steps)
         if shell is not None:
             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
-        pins = (
-            (
-                seams.held_pins
-                if seams.held_pins is not None
-                else load_pins(layout.trust, security_event=lambda _code: None)
-            )
-            if PEER_AUTH == "key"
-            else None
-        )
-        listeners.append(
-            Listener(
-                GATE_SOCKET,
-                layout.gate_address,
-                handler=serve_sbox(pipeline, relay, clock, verbs),
-                events=ledger,
-                clock=clock,
-                mode=GATE_MODE,
-                peer_auth=PEER_AUTH,
-                pins=pins,
-            )
-        )
-        listeners.append(
-            Listener(
-                ROOT_SOCKET,
-                layout.root_address,
-                handler=serve_root({**seams.root_handlers, **RootActs(consent).handlers()}, clock),
-                events=ledger,
-                clock=clock,
-                mode=ROOT_MODE,
-            )
-        )
-        listeners += _side_listeners(
-            layout, seams=seams, stops=stops, unstable=unstable, consent=consent,
-            ready=io.dispatcher.ready, ledger=ledger, clock=clock, pins=pins,
+        web = _served_web_stores(layout, ledger=ledger, clock=clock)
+        listeners = _listeners(
+            layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
+            unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
+            clock=clock, web=web,
         )  # fmt: skip
         started: list[Listener] = []
         try:
@@ -683,9 +827,7 @@ def _run(
             for listener in reversed(started):
                 listener.stop()
     finally:
-        if shell is not None:
-            shell.stop()
-        io.stop()
+        _stop_run(shell, io, web)
     return EXIT_OK
 
 

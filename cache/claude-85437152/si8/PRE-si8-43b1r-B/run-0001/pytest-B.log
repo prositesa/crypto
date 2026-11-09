@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/safebox/approve/test_sbx_si8.py tests/safebox/consent/test_sbx_si7.py tests/safebox/frozen tests/safebox/gate/test_ledger_sbx.py tests/safebox/test_bound_start.py tests/safebox/test_unrestored_root_runtime.py tests/unit/deploy/test_safebox_role.py tests/unit/deploy/test_sbox_health.py tests/safebox/approve
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+...........................................F............................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________ test_main_serves_the_production_seams_built_from_the_store __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_main_serves_the_productio0')
+
+    def test_main_serves_the_production_seams_built_from_the_store(tmp_path: Path) -> None:
+>       assert "seams=production_seams()" in inspect.getsource(sbx.main)
+E       assert 'seams=production_seams()' in 'def main(argv: Sequence[str] | None = None) -> int:\n    """The closed command line: exactly one of COMMANDS, no other argument."""\n    args = list(sys.argv[1:] if argv is None else argv)\n    if len(args) != 1 or args[0] not in COMMANDS:\n        sys.stderr.write("usage: python -I -m trader_safebox.sbx {selftest|serve}\\n")\n        return EXIT_USAGE\n    clock = SystemClock()\n    layout = production_layout()\n    if args[0] == "selftest":\n        report = selftest.run(\n            journal_dir=layout.state / "journal", ledger_path=layout.state / "sbox.db", clock=clock\n        )\n        words = ("OK" if report.ok else "FAIL", *report.failures, *report.notices)\n        sys.stdout.write(" ".join(words) + "\\n")\n        return EXIT_OK if report.ok else EXIT_FAILED\n\n    try:\n        observe_existing_ledger(layout.state / "sbox.db")\n    except LedgerError:\n        sys.stderr.write("SBOX_STARTUP_UNRESTORED\\n")\n        return _unrestored_main(layout, clock)\n\n    return _serve_main(layout, clock, production_seams())\n'
+E        +  where 'def main(argv: Sequence[str] | None = None) -> int:\n    """The closed command line: exactly one of COMMANDS, no other argument."""\n    args = list(sys.argv[1:] if argv is None else argv)\n    if len(args) != 1 or args[0] not in COMMANDS:\n        sys.stderr.write("usage: python -I -m trader_safebox.sbx {selftest|serve}\\n")\n        return EXIT_USAGE\n    clock = SystemClock()\n    layout = production_layout()\n    if args[0] == "selftest":\n        report = selftest.run(\n            journal_dir=layout.state / "journal", ledger_path=layout.state / "sbox.db", clock=clock\n        )\n        words = ("OK" if report.ok else "FAIL", *report.failures, *report.notices)\n        sys.stdout.write(" ".join(words) + "\\n")\n        return EXIT_OK if report.ok else EXIT_FAILED\n\n    try:\n        observe_existing_ledger(layout.state / "sbox.db")\n    except LedgerError:\n        sys.stderr.write("SBOX_STARTUP_UNRESTORED\\n")\n        return _unrestored_main(layout, clock)\n\n    return _serve_main(layout, clock, production_seams())\n' = <function getsource at 0x7cb4bcc00460>(<function main at 0x7cb4b801e2a0>)
+E        +    where <function getsource at 0x7cb4bcc00460> = inspect.getsource
+E        +    and   <function main at 0x7cb4b801e2a0> = sbx.main
+
+tests/safebox/consent/test_sbx_si7.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/consent/test_sbx_si7.py::test_main_serves_the_production_seams_built_from_the_store
+1 failed, 1954 passed in 539.73s (0:08:59)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T09:38:31.330036+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 333760, "steps": {"snapshot": {"exit": 0, "seconds": 96.1, "tail": "{\"files\": 2506, \"directories\": 203, \"skipped\": 0}", "files": 2506, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 541.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1954}, "deselected": 0, "failures": [{"id": "tests/safebox/consent/test_sbx_si7.py::test_main_serves_the_production_seams_built_from_the_store", "kind": "failed", "fingerprint": "be137e2ea79c05a8a2df8553a6780cc927228863ea88c0da37e79a9a93c017e8", "lines": ["E       assert 'seams=production_seams()' in 'def main(argv: Sequence[str] | None = None) -> int:\\n    \"\"\"The closed command line: exactly one of COMMANDS, no other argument.\"\"\"\\n    args = list(sys.argv[1:] if argv is None else argv)\\n    if len(args) != 1 or args[0] not in COMMANDS:\\n        sys.stderr.write(\"usage: python -I -m trader_safebox.sbx {selftest|serve}\\\\n\")\\n        return EXIT_USAGE", "E        +  where 'def main(argv: Sequence[str] | None = None) -> int:\\n    \"\"\"The closed command line: exactly one of COMMANDS, no other argument.\"\"\"\\n    args = list(sys.argv[1:] if argv is None else argv)\\n    if len(args) != 1 or args[0] not in COMMANDS:\\n        sys.stderr.write(\"usage: python -I -m trader_safebox.sbx {selftest|serve}\\\\n\")\\n        return EXIT_USAGE\\n    clock = SystemClock()", "E        +    where <function getsource at 0x?> = inspect.getsource", "E        +    and   <function main at 0x?> = sbx.main"]}], "skips": {}, "skip_ids": {}}}}}

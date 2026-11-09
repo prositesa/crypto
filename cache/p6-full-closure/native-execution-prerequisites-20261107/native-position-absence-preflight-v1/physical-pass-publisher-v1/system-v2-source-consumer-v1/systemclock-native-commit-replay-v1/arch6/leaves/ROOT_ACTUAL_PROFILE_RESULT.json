@@ -1,0 +1,168 @@
+{
+  "head": "667eab74019befb48cb40adb1a77501b7ba24cdb",
+  "grade": "ACTUAL_METADATA_PROFILE_RED_CLEAN_NOT_PERFORMANCE_ACCEPTANCE",
+  "receipt_sha256": "d56d57032d80e9f3cfd459d6cd2d4972653f2f7eea595729735a62bc91b573ef",
+  "raw_sha256": "78884edd7370d77ff6200a8de8d3d974ade3477cf45399a40d23ccfad7b05d85",
+  "profile": {
+    "builtins": false,
+    "current_thread_only": true,
+    "profile_overhead_unqualified": true,
+    "rows": [
+      {
+        "callcount": 2,
+        "filename": "src/trader/execution/intake.py",
+        "function": "evaluate",
+        "inlinetime_seconds": 3.9558e-05,
+        "line": 99,
+        "totaltime_seconds": 4.321214944
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/execution/intake.py",
+        "function": "_decide",
+        "inlinetime_seconds": 5.7774000000000006e-05,
+        "line": 149,
+        "totaltime_seconds": 4.320521670000001
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/risk/engine.py",
+        "function": "evaluate",
+        "inlinetime_seconds": 9.4412e-05,
+        "line": 965,
+        "totaltime_seconds": 4.318754868
+      },
+      {
+        "callcount": 2,
+        "filename": "src/trader/risk/engine.py",
+        "function": "_increase",
+        "inlinetime_seconds": 9.773400000000001e-05,
+        "line": 1244,
+        "totaltime_seconds": 4.3144282590000005
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/engine.py",
+        "function": "_settle",
+        "inlinetime_seconds": 1.6013e-05,
+        "line": 1283,
+        "totaltime_seconds": 3.07738252
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/memory_store.py",
+        "function": "invoke",
+        "inlinetime_seconds": 1.1853000000000002e-05,
+        "line": 1686,
+        "totaltime_seconds": 3.0773665070000003
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/durable_repository.py",
+        "function": "commit",
+        "inlinetime_seconds": 8.0732e-05,
+        "line": 754,
+        "totaltime_seconds": 3.077354654
+      },
+      {
+        "callcount": 6,
+        "filename": "src/trader_domain/risk_replay.py",
+        "function": "_decode_replayed_context",
+        "inlinetime_seconds": 0.000902352,
+        "line": 1227,
+        "totaltime_seconds": 2.07083654
+      },
+      {
+        "callcount": 388,
+        "filename": "pydantic/main.py",
+        "function": "model_validate",
+        "inlinetime_seconds": 0.10910605300000001,
+        "line": 693,
+        "totaltime_seconds": 1.723669721
+      },
+      {
+        "callcount": 1,
+        "filename": "src/trader/risk/memory_store.py",
+        "function": "_prepare",
+        "inlinetime_seconds": 0.000502316,
+        "line": 1965,
+        "totaltime_seconds": 1.547847403
+      },
+      {
+        "callcount": 116824,
+        "filename": "src/trader_domain/risk_records.py",
+        "function": "plain",
+        "inlinetime_seconds": 0.5055769410000001,
+        "line": 87,
+        "totaltime_seconds": 0.9342058390000001
+      },
+      {
+        "callcount": 112899,
+        "filename": "src/trader_domain/canonical_json.py",
+        "function": "_plain",
+        "inlinetime_seconds": 0.45751714200000004,
+        "line": 115,
+        "totaltime_seconds": 0.852096878
+      },
+      {
+        "callcount": 115375,
+        "filename": "typing.py",
+        "function": "get_origin",
+        "inlinetime_seconds": 0.2510935,
+        "line": 2495,
+        "totaltime_seconds": 0.2510935
+      },
+      {
+        "callcount": 11524,
+        "filename": "src/trader_domain/risk_records.py",
+        "function": "_plain_object",
+        "inlinetime_seconds": 0.198362206,
+        "line": 119,
+        "totaltime_seconds": 0.853985839
+      },
+      {
+        "callcount": 158514,
+        "filename": "src/trader_domain/canonical_json.py",
+        "function": "_text",
+        "inlinetime_seconds": 0.188311793,
+        "line": 79,
+        "totaltime_seconds": 0.188311793
+      },
+      {
+        "callcount": 37798,
+        "filename": "src/trader_domain/contract_family.py",
+        "function": "decimal_text",
+        "inlinetime_seconds": 0.17675663,
+        "line": 488,
+        "totaltime_seconds": 0.17675663
+      },
+      {
+        "callcount": 28952,
+        "filename": "src/trader_domain/guard_wire.py",
+        "function": "_plain",
+        "inlinetime_seconds": 0.14950279800000002,
+        "line": 811,
+        "totaltime_seconds": 0.653255903
+      },
+      {
+        "callcount": 753,
+        "filename": "pydantic/main.py",
+        "function": "model_dump",
+        "inlinetime_seconds": 0.099122913,
+        "line": 427,
+        "totaltime_seconds": 0.15567339700000002
+      },
+      {
+        "callcount": 266,
+        "filename": "src/trader_domain/canonical_json.py",
+        "function": "nesting_depth",
+        "inlinetime_seconds": 0.08767701700000001,
+        "line": 193,
+        "totaltime_seconds": 0.092203825
+      }
+    ],
+    "selection": "top10 cumulative plus top10 inline",
+    "subcalls": false
+  },
+  "limitations": "Currentthread only, explicitnobuiltin/nocaller, observeroverheadUNQUALIFIED/inclusiveoverlapnotadditive; originalN1stillSTALEREFUSED. SourceCPUcause requiresactualrowqualification beforepatch."
+}

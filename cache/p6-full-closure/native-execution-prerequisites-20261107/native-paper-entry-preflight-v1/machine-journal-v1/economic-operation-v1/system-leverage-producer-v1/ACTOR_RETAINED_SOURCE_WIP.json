@@ -1,0 +1,106 @@
+{
+  "grade": "ACTUAL_ACTOR_RETAINED_SYSTEM_SOURCE_WIP_NOT_READY",
+  "base": "903da964868a4babafedd6a433be1aca10e414d8",
+  "native": 0,
+  "open": [
+    "Source setting READ/economic issuance/physical outcome",
+    "coordinator.prepare with original SettingsWriter",
+    "actual genuine approved P4/SYSTEM/setting FULL/outcome positive",
+    "new port lifetime/hostile controls",
+    "currentpregate/integratedreview/focusednative/finaltrain"
+  ],
+  "modules": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "92799533aa32a7aae8c8f0d048a1bd1fc4d106b05086a6dd76a947387cac84c5",
+      "changed_old_nodes": [
+        "_complete_native_paper_journal_issuer",
+        "_finish_native_paper_system"
+      ],
+      "old_function_byte_ast_exact": 123,
+      "new_functions": [
+        "NativePaperRiskRepository.commit_system_async"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "00f15e109f14a53e2c490dacb5dea32b3e2e5173eadcaa45d4b8ca79b906652e",
+      "changed_old_nodes": [
+        "NativePaperRuntime._observe",
+        "NativePaperRuntime._publish"
+      ],
+      "old_function_byte_ast_exact": 20,
+      "new_functions": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "95cebe9aac321b319a933db042c5838fbc9b1ce5b050d2491bdf47f98798ae98",
+      "changed_old_nodes": [
+        "NativePaperOrderRecords.enter_system",
+        "NativePaperOrderRecords.claim_sent_async"
+      ],
+      "old_function_byte_ast_exact": 30,
+      "new_functions": [
+        "NativePaperOrderRecords.begin_settings",
+        "NativePaperOrderRecords.end_settings",
+        "NativePaperOrderRecords.never_sent_async",
+        "NativePaperOrderRecords.reserve",
+        "NativePaperOrderRecords.reserve_async",
+        "NativePaperOrderRecords.system_ledger",
+        "_SystemLedger.claim_sent_async",
+        "_SystemLedger.never_sent",
+        "_SystemLedger.never_sent_async",
+        "_SystemLedger.reserve",
+        "_SystemLedger.reserve_async",
+        "_finish_system_capture",
+        "_setting_plan_methods",
+        "_system_capture_current",
+        "_system_ledger_owner",
+        "_system_origin",
+        "_system_outcome_json",
+        "_system_request",
+        "_system_stage"
+      ]
+    }
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ACTOR_RETAINED_ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ACTOR_RETAINED_format.log",
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\ACTOR_RETAINED_mypy.log",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "head": "7305554b2a004cdde476e38533cc408a360fb8d0"
+}

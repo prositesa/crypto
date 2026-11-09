@@ -1,0 +1,165 @@
+class _TransportWatch:
+    """Two original stdlib Code events; all retained object links are weak."""
+
+    def __init__(self) -> None:
+        self.init_code = selector_events._SelectorSocketTransport.__init__.__code__
+        self.del_code = selector_events._SelectorTransport.__del__.__code__
+        self.contexts: list[tuple[weakref.ReferenceType[object], tuple[tuple[str, str, int], ...], int, int | None]] = []
+        self.rows: list[dict[str, object]] = []
+        self.overflow = False
+        self.incomplete = False
+        self.deallocations = 0
+        self.retired = False
+        self.lock = threading.Lock()
+        self.closing_default = vars(selector_events._SelectorTransport).get("_closing")
+
+    def state(self, value: object) -> dict[str, bool | int | None]:
+        fields: dict[str, object] = vars(value)
+        sock = fields.get("_sock")
+        loop = fields.get("_loop")
+        loop_closed = None if loop is None else vars(loop).get("_closed")
+        closing = fields.get("_closing", self.closing_default)
+        fd = socket.socket.fileno(sock) if type(sock) is socket.socket else None
+        if type(closing) is not bool or (sock is not None and type(loop_closed) is not bool):
+            self.incomplete = True
+        return {
+            "closing": closing if type(closing) is bool else None,
+            "loop_closed": loop_closed if type(loop_closed) is bool else None,
+            "loop_absent": loop is None,
+            "socket_present": sock is not None,
+            "fd": fd,
+        }
+
+    def add_row(self, event: str, value: object, observed: dict[str, bool | int | None]) -> None:
+        matches = [entry for entry in self.contexts if entry[0]() is value]
+        linked = len(matches) == 1
+        if not linked:
+            self.incomplete = True
+        if len(self.rows) >= 16:
+            self.overflow = True
+            return
+        entry = matches[0] if linked else None
+        self.rows.append({
+            "event": event,
+            "state": observed,
+            "event_thread": threading.get_ident(),
+            "allocation_linked": linked,
+            "allocation_thread": None if entry is None else entry[2],
+            "allocation_fd": None if entry is None else entry[3],
+            "allocation_frames": [] if entry is None else [
+                {"filename": filename, "function": function, "line": line}
+                for filename, function, line in entry[1]
+            ],
+        })
+
+    def initialized(self, code: CodeType, _offset: int, _result: object) -> None:
+        frame: FrameType | None = sys._getframe(1)
+        value: object = None
+        try:
+            if code is not self.init_code or frame.f_code is not self.init_code:
+                self.incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not selector_events._SelectorSocketTransport:
+                self.incomplete = True
+                return
+            frames: list[tuple[str, str, int]] = []
+            while frame is not None and len(frames) < 12:
+                filename = frame.f_code.co_filename.replace("\\", "/")
+                function = frame.f_code.co_name
+                if "://" in filename or len(filename) > 512 or len(function) > 128:
+                    self.incomplete = True
+                    break
+                frames.append((filename, function, frame.f_lineno))
+                frame = frame.f_back
+            observed = self.state(value)
+            entry = (weakref.ref(value), tuple(frames), threading.get_ident(), observed["fd"])
+            with self.lock:
+                if self.retired:
+                    return
+                if len(self.contexts) >= 128:
+                    self.overflow = True
+                else:
+                    self.contexts.append(entry)
+        finally:
+            del frame, value
+
+    def deallocated(self, code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        value: object = None
+        try:
+            if code is not self.del_code or frame.f_code is not self.del_code:
+                self.incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not selector_events._SelectorSocketTransport:
+                return
+            observed = self.state(value)
+            with self.lock:
+                if self.retired:
+                    return
+                self.deallocations += 1
+                # This is the original __del__ warning predicate, not closing=False.
+                if observed["socket_present"]:
+                    self.add_row("original_unclosed_deallocator", value, observed)
+        finally:
+            del frame, value
+
+    def finish(self, *, restored: bool) -> dict[str, object]:
+        open_loop_excluded = 0
+        with self.lock:
+            self.retired = True
+            for reference, _frames, _thread, _fd in self.contexts:
+                value = reference()
+                if value is None:
+                    continue
+                observed = self.state(value)
+                if observed["socket_present"]:
+                    if observed["loop_closed"] is True:
+                        self.add_row("postalive_closed_loop", value, observed)
+                    elif observed["loop_closed"] is False:
+                        open_loop_excluded += 1
+                    else:
+                        self.incomplete = True
+                del value
+            report = {
+                "grade": "UNKNOWN" if self.overflow or self.incomplete or not restored else "METADATA_ONLY",
+                "contexts": len(self.contexts),
+                "unclosed_rows": self.rows.copy(),
+                "deallocator_events": self.deallocations,
+                "alive_open_loop_excluded": open_loop_excluded,
+                "overflow": self.overflow,
+                "incomplete": self.incomplete,
+                "tools_restored": restored,
+            }
+            self.contexts.clear()
+            self.rows.clear()
+        return report
+
+
+@contextmanager
+def _transport_diagnostics() -> Iterator[None]:
+    """Observe original TCP lifetime without closing work or changing its exception."""
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    free = [index for index, owner in enumerate(before) if owner is None]
+    if not free:
+        raise RuntimeError("TRANSPORT_DIAGNOSTIC_TOOL_UNAVAILABLE")
+    tool = free[0]
+    watch = _TransportWatch()
+    monitor.use_tool_id(tool, "native-price-transport-metadata")
+    monitor.register_callback(tool, monitor.events.PY_RETURN, watch.initialized)
+    monitor.register_callback(tool, monitor.events.PY_START, watch.deallocated)
+    monitor.set_local_events(tool, watch.init_code, monitor.events.PY_RETURN)
+    monitor.set_local_events(tool, watch.del_code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        monitor.set_local_events(tool, watch.init_code, 0)
+        monitor.set_local_events(tool, watch.del_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        restored = tuple(monitor.get_tool(index) for index in range(6)) == before
+        report = watch.finish(restored=restored)
+        print("NATIVE_PRICE_TRANSPORT_DIAG " + json.dumps(report, sort_keys=True))

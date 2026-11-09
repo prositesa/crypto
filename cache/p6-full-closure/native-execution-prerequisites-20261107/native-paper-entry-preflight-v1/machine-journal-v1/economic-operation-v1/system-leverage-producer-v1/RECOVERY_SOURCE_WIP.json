@@ -1,0 +1,120 @@
+{
+  "grade": "NON_SEND_RECOVERY_SOURCE_WIP_PENDING_UID_ORIGIN_SUPPLIER_NOT_READY",
+  "base": "126c0e60afbddc9a623cf4ce74e5eef64cbe4eaf",
+  "native": 0,
+  "modules": [
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "changed_old": [
+        "RiskEngine.read_paper_setting_inputs",
+        "_read_native_paper_setting_inputs"
+      ],
+      "unchanged_old_byte_ast": 74,
+      "new": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "1229c9c8f1b1183f6b7e202fca1c0d11800bd5890b4bb9e4506a6e4c2ae43a24",
+      "changed_old": [
+        "_complete_native_paper_journal_issuer"
+      ],
+      "unchanged_old_byte_ast": 125,
+      "new": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "b908ae882d408dec17ef54f6b82ac8215fb59535eaa5b91f3b8f45ba28082f1e",
+      "changed_old": [
+        "NativePaperFinancialSource.submit_economic"
+      ],
+      "unchanged_old_byte_ast": 90,
+      "new": [
+        "NativePaperFinancialSource.read_system_origin",
+        "_setting_unconfirmed"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "0ffc6a70b04b1848fb6bb206bd1a90e6b367234c075c62bbb0c299851a0128f9",
+      "changed_old": [
+        "NativePaperOrderRecords.begin_settings",
+        "NativePaperOrderRecords.enter_system",
+        "NativePaperOrderRecords.reserve_async",
+        "NativePaperOrderRecords.never_sent_async",
+        "NativePaperOrderRecords.leave",
+        "NativePaperOrderRecords.claim_sent_async",
+        "_system_capture_current",
+        "_finish_system_capture"
+      ],
+      "unchanged_old_byte_ast": 45,
+      "new": [
+        "_SystemLedger.__getattribute__",
+        "_recover_system_created",
+        "_system_recovery_task"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "sha256": "018db493745f6025ab7c65d902338d1867023578e6ef3142f4e52ea1f6ce4a38",
+      "changed_old": [],
+      "unchanged_old_byte_ast": 7,
+      "new": [
+        "test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding",
+        "test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding.scenario"
+      ]
+    }
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RECOVERY_ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RECOVERY_format.log",
+      "sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\RECOVERY_mypy.log",
+      "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+    }
+  ],
+  "open": [
+    "ordinary integrate UID7bf verified-origin helper then append fixed existing issuer economic role",
+    "genuine normal P4 setting/outcome+CREATED/SENT/OUTCOME/repeated recovery+purpose tamper native controls",
+    "currentPG/integratedreview/default/finaltrain"
+  ],
+  "own35_native": "ALLUNRUN",
+  "head": "c57c985a627093c8d76090076feb7f45abd33daa"
+}

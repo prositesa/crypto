@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-H1H5-REMAINDER-667-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-H1H5-REMAINDER-667-ARM",
+  "--",
+  "-x",
+  "tests/architecture",
+  "tests/hardening/h1",
+  "tests/hardening/h2",
+  "tests/hardening/h3",
+  "tests/hardening/h4",
+  "tests/hardening/h5",
+  "-k",
+  "not test_current_phase5_packages_use_only_allowed_controls"
+ ],
+ "before": {
+  "utc": "2026-11-09T11:19:53Z",
+  "head": "667eab74019befb48cb40adb1a77501b7ba24cdb",
+  "tree": "d1196afdfdbf0acf7f2e6999a62dd131c500ed37",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a715e4f7380e9bee5e43b2e8ae1095125eecc9bd28ceac8f851c36b579ab9253"
+ },
+ "after": {
+  "utc": "2026-11-09T11:29:55Z",
+  "head": "667eab74019befb48cb40adb1a77501b7ba24cdb",
+  "tree": "d1196afdfdbf0acf7f2e6999a62dd131c500ed37",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a715e4f7380e9bee5e43b2e8ae1095125eecc9bd28ceac8f851c36b579ab9253"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+  "RED ROOT-H1H5-REMAINDER-667-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 904}; .cache/linux-gate/ROOT-H1H5-REMAINDER-667-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

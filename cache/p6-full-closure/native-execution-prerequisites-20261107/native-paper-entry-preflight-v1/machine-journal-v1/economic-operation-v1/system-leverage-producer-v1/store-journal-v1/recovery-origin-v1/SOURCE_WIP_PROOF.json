@@ -1,0 +1,23 @@
+{
+  "base": "9080a8d309afb1bcfc7e3b4a4269ef3781b6eecf",
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "files": {
+    "src/trader/store/repos/paper.py": "25b2cc36af12166edb71a00c4952b0d066f599184b80731ce2889c105396227c",
+    "src/trader/store/repos/paper_risk.py": "e7bfa049643dc53f071cc4cc5b51e293709d613948fb568d86e1dae31a547b0d",
+    "tests/unit/service/test_native_paper_system_journal.py": "8bc17b076f24bd39856bc0978684ea254be897772698a753e6451f3c0350d418"
+  },
+  "src/trader/store/repos/paper.py_all_existing_functions_exact": 80,
+  "src/trader/store/repos/paper_risk.py_all_existing_functions_exact": 45,
+  "literal_test_nodes": [
+    "test_model_system_tx1_replays_created_without_order_or_h1_step",
+    "test_model_system_tx2_reuses_original_local_evidence_and_no_order",
+    "test_model_system_o2_never_releases_a_primary_reservation",
+    "test_model_system_o2_cannot_rearm_an_original_sent_dispatch",
+    "test_model_system_refuses_missing_original_setting_origin",
+    "test_model_system_cannot_borrow_a_primary_order_row",
+    "test_real_native_store_refuses_unissued_system_before_donor_fields",
+    "test_store_replay_requires_defining_completion_before_first_import_donor",
+    "test_real_native_store_return_code_guard_refuses_before_donor",
+    "test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+  ]
+}

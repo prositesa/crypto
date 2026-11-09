@@ -1,0 +1,36 @@
+{
+  "whole_module_byte_inverse_exact": true,
+  "all170_asserts_exact": 170,
+  "functional116_body_AST_exact": true,
+  "leaf_only_rawpatch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\system-v2-source-consumer-v1\\systemclock-native-commit-replay-v1\\arch6\\PROFILE_LEAVES.patch",
+  "product_controls_all_other_testbytes_unchanged": "6e",
+  "before_sha256": "6f9ff3caae27d5da78356b85c5f2041c6e833522f7bedd0b6ae6bad3f4536be3",
+  "after_sha256": "1d61e300da5d5b45633451c5a687746ae3c7bd4717bd2a30a1ca87c42e18c384",
+  "checks": [
+    {
+      "args": [
+        "ruff",
+        "check"
+      ],
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "args": [
+        "ruff",
+        "format",
+        "--check"
+      ],
+      "exit": 0,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "args": [
+        "mypy"
+      ],
+      "exit": 0,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "no_native": true
+}

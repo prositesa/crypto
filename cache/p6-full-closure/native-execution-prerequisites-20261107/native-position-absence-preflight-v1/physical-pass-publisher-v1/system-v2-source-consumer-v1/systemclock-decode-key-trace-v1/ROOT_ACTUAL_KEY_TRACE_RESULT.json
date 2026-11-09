@@ -1,0 +1,133 @@
+{
+  "source": "36d00e01bc77370e07bbbc9f1884fc002d8815c1",
+  "grade": "ACTUAL_NATIVE_DIAGNOSTIC_RED_CLEAN_SOURCE",
+  "actual_trace": {
+    "event_limit": 128,
+    "events": [
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      },
+      {
+        "active_frame": true,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      },
+      {
+        "active_frame": true,
+        "entry_key": null,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": true,
+        "entry_key": 0,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "SCOPED_REQUEST"
+      },
+      {
+        "active_frame": false,
+        "entry_key": null,
+        "key": 0,
+        "kind": "FULL_VALIDATION"
+      }
+    ],
+    "finished": true,
+    "grade": "BOUNDED_DIAGNOSTIC",
+    "key_count": 1,
+    "key_limit": 32,
+    "limits": "entry equality is not ownership or acceptance; overhead unqualified",
+    "windows": 1
+  },
+  "raw_sha256": "87b641beeaca28f10d48bae48013bbd644ee51862e361858006e796d2955e341",
+  "actual_failure": "original Plan stale market data; expected cancellation not raised",
+  "conclusion": "one key, six full validations; three scoped fallbacks outside active frame. No multi-entry cache need shown.",
+  "limits": "diagnostic overhead unqualified; no performance or whole-case acceptance"
+}

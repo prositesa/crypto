@@ -1,0 +1,17 @@
+--- a/tests/unit/service/test_native_system_history_real_clock.py
++++ b/tests/unit/service/test_native_system_history_real_clock.py
+@@ -369,7 +369,13 @@
+                                         break
+                                 if shown_filename is None:
+                                     leaf = filename.rsplit("/", 1)[-1]
+-                                    if leaf in {"typing.py", "typing_extensions.py"}:
++                                    if leaf in {
++                                        "typing.py",
++                                        "typing_extensions.py",
++                                        "copy.py",
++                                        "copyreg.py",
++                                        "dataclasses.py",
++                                    }:
+                                         shown_filename = leaf
+                                 if shown_filename is None:
+                                     continue

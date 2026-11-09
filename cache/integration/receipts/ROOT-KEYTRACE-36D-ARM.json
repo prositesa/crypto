@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-live-decode-key-trace",
+ "label": "ROOT-KEYTRACE-36D-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-KEYTRACE-36D-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_decode_key_trace.py::test_original_first_evaluation_decoder_key_ordinals"
+ ],
+ "before": {
+  "utc": "2026-11-09T11:45:05Z",
+  "head": "36d00e01bc77370e07bbbc9f1884fc002d8815c1",
+  "tree": "5d8f02c7b29a753115920e5a81acb808b8af0cd4",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "a50617f6e5bc8de7b526686c7df799de889a431bffef1691ac3048b834686f5a"
+ },
+ "after": {
+  "utc": "2026-11-09T11:45:59Z",
+  "head": "36d00e01bc77370e07bbbc9f1884fc002d8815c1",
+  "tree": "5d8f02c7b29a753115920e5a81acb808b8af0cd4",
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "a50617f6e5bc8de7b526686c7df799de889a431bffef1691ac3048b834686f5a"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_decode_key_trace.py::test_original_first_evaluation_decoder_key_ordinals",
+  "RED ROOT-KEYTRACE-36D-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-KEYTRACE-36D-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,16 @@
+{
+  "grade": "CLOSED0_SOURCE_ONLY_CURRENT_COMPLETED_HANDLER_SEMANTICS",
+  "head": "3b8f02efff687dfe15846585646ba7504af73121",
+  "source_sha256": "2f63fcf58a0f594fbd774c89e5cc264dde74030caf40720c3c15b899c490c54c",
+  "original_causal_chain": [
+    "MarketStateStore.set_kline_handler begins CANDLE_BINDING/HANDLER, assigns supplied handler, then actual complete/end",
+    "BinanceMarketSource._binding_updates emits original _SeriesBindingUpdate(_series_source())",
+    "OwnedMarketController._publish validates exact completion/operations/expectedRoot/update identity and publishes its new rows; an actual blocked matching boundary is repaired closed=False",
+    "Current native source context authenticates actual Root first; a missing raw handler proceeds only for None+existing genuine HANDLER point+actual Root DIAGNOSTIC_ONLY",
+    "Original price scope retains native-source/fence/currentness checks and withholds price in diagnostic state; direct raw None on NATIVE Root refuses even after a genuine old HANDLER point",
+    "Binding stamp reads actual _FencePoint.sequence/closed/cause, never nonexistent kind"
+  ],
+  "prior_reports": "533/803 source-only reports preserved historical; their closed-point completion premise refuted and separately corrected",
+  "actual_native_limit": "Root3b CLEAN RED call+teardown86.49s; producer/DIAG/NATIVE/directtamper/ABA reached, later aged receipt equality race is test peer scheduling. Socket warnings remain actual unexplained cleanup bug. No whole-native/default/phase acceptance",
+  "no_product_edits_no_imports_no_native": true
+}

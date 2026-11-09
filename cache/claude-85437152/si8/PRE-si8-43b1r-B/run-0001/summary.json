@@ -1,0 +1,56 @@
+{
+ "label": "PRE-si8-43b1r-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/consent/test_sbx_si7.py::test_main_serves_the_production_seams_built_from_the_store"
+ ],
+ "started_utc": "2026-11-09T09:38:31.330036+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 333760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 96.1,
+   "tail": "{\"files\": 2506, \"directories\": 203, \"skipped\": 0}",
+   "files": 2506,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 541.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1954
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/consent/test_sbx_si7.py::test_main_serves_the_production_seams_built_from_the_store",
+      "kind": "failed",
+      "fingerprint": "be137e2ea79c05a8a2df8553a6780cc927228863ea88c0da37e79a9a93c017e8",
+      "lines": [
+       "E       assert 'seams=production_seams()' in 'def main(argv: Sequence[str] | None = None) -> int:\\n    \"\"\"The closed command line: exactly one of COMMANDS, no other argument.\"\"\"\\n    args = list(sys.argv[1:] if argv is None else argv)\\n    if len(args) != 1 or args[0] not in COMMANDS:\\n        sys.stderr.write(\"usage: python -I -m trader_safebox.sbx {selftest|serve}\\\\n\")\\n        return EXIT_USAGE",
+       "E        +  where 'def main(argv: Sequence[str] | None = None) -> int:\\n    \"\"\"The closed command line: exactly one of COMMANDS, no other argument.\"\"\"\\n    args = list(sys.argv[1:] if argv is None else argv)\\n    if len(args) != 1 or args[0] not in COMMANDS:\\n        sys.stderr.write(\"usage: python -I -m trader_safebox.sbx {selftest|serve}\\\\n\")\\n        return EXIT_USAGE\\n    clock = SystemClock()",
+       "E        +    where <function getsource at 0x?> = inspect.getsource",
+       "E        +    and   <function main at 0x?> = sbx.main"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

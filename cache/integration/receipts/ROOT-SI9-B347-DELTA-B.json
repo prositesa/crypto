@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-si9-b347",
+ "label": "ROOT-SI9-B347-DELTA-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-SI9-B347-DELTA-B",
+  "--",
+  "-x",
+  "tests/safebox/consent/test_sbx_si7.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T11:50:43Z",
+  "head": "b34786de5bd9f754de841901d290829eb8bfb784",
+  "tree": "c683572f5bb5cd09b6a8b978744ee07df944ae71",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "2df276755d90b08f04304cfe1cd84d0a1c131239a29aacf037c22d38687dcb2a"
+ },
+ "after": {
+  "utc": "2026-11-09T11:51:00Z",
+  "head": "b34786de5bd9f754de841901d290829eb8bfb784",
+  "tree": "c683572f5bb5cd09b6a8b978744ee07df944ae71",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "2df276755d90b08f04304cfe1cd84d0a1c131239a29aacf037c22d38687dcb2a"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-SI9-B347-DELTA-B: router pytest-B: strict checks passed; pytest-B {'passed': 11}; .cache/linux-gate/ROOT-SI9-B347-DELTA-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "SOURCE_ONLY_NATIVE_UNRUN",
+  "before": "cef53a021",
+  "caller": "PaperRepository.commit.apply",
+  "callee": "PaperRepository._capture_machine_pending",
+  "mismatch": "publication.event_id used as risk digest",
+  "remedy": "journal.current_digest(writer)",
+  "whole_module_inverse_exact": true,
+  "original_native_failure_claim": false,
+  "controls": "genuine MANUAL FULL outcome retains publication_id and risk_digest separately",
+  "prep_failure": "long evidence filename FileNotFoundError; source unchanged by failed artifact write"
+}

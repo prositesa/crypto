@@ -1,0 +1,59 @@
+{
+  "grade": "LITERAL_FAILED_PLUS_UNRUN_SOURCE_ORDER_PREFLIGHT_NO_PYTEST_IMPORT_OR_HOST_COLLECTION",
+  "original_receipt_command": [
+    "scripts/linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "ROOT-H1H5-REMAINDER-667-ARM",
+    "--",
+    "-x",
+    "tests/architecture",
+    "tests/hardening/h1",
+    "tests/hardening/h2",
+    "tests/hardening/h3",
+    "tests/hardening/h4",
+    "tests/hardening/h5",
+    "-k",
+    "not test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "original_904_passes_retained": true,
+  "original_expected_excluded": 1,
+  "failed_node": "tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+  "unrun_next_same_file": "tests/architecture/test_status_current_scope.py::test_current_status_keeps_fixed_kernel_roles_and_local_socket_family",
+  "later_architecture_files": [
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "entire_hardening_dirs_unrun_in_original_argument_order": [
+    "tests/hardening/h1",
+    "tests/hardening/h2",
+    "tests/hardening/h3",
+    "tests/hardening/h4",
+    "tests/hardening/h5"
+  ],
+  "minimal_file_directory_selectors": [
+    "tests/architecture/test_status_current_scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/hardening/h1",
+    "tests/hardening/h2",
+    "tests/hardening/h3",
+    "tests/hardening/h4",
+    "tests/hardening/h5"
+  ],
+  "no_old_904_prefix_in_new_selection": true,
+  "new_k_filter_not_needed": "Original excluded function lives in earlier test_exec_static.py, absent here",
+  "source_order_evidence": [
+    "Actual native raw firstfailure+stopafter904",
+    "Actual installed pytest Dir.collect uses scandir with defaultkeyentry.name; PyCollector definition order",
+    "Project only collection_modifyitems adds directorymarkers, no reorder/subdirconftest in scope"
+  ],
+  "pytest_scandir_source_sha256": "c9fe77dccbf52afa1196ff92870ed919e09f254c082710a86ed417fd3ca90329",
+  "raw_sha256": "b7f2bd0e39fdfc1c3f4895da45ee444660dffa968e199fc39eaba9746df8df8f",
+  "no_dynamic_case_count_claim": true,
+  "preparation": "Earlier literal sort lambda assertion was too strict; originalfunction has named sort_key default. Corrected actualAST defaultlambda + sort(key=sort_key) checks, no source/native inference."
+}

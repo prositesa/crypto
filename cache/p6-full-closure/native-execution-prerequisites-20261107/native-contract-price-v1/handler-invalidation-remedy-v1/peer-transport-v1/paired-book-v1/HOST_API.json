@@ -1,0 +1,300 @@
+{
+  "grade": "HOST_STDLIB_API_AND_HEALTHY_RESOURCE_PREFLIGHT_ONLY_NO_NATIVE_PERMISSION",
+  "python": "3.14.6",
+  "helper_sha256": "1df39c5202d092cd32775bb9029c423eb254164bd0a45b750a35e2e0b2262a08",
+  "original_init_code": {
+    "filename": "C:\\Python314\\Lib\\asyncio\\selector_events.py",
+    "function": "__init__",
+    "line": 935
+  },
+  "original_del_code": {
+    "filename": "C:\\Python314\\Lib\\asyncio\\selector_events.py",
+    "function": "__del__",
+    "line": 874
+  },
+  "actual_cases": [
+    {
+      "actual_selector_loopback": true,
+      "injected_original_exception_preserved": false,
+      "metadata": {
+        "alive_open_loop_excluded": 0,
+        "allocation_sites": [
+          {
+            "count": 1,
+            "frames": [
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "__init__",
+                "line": 957
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_make_socket_transport",
+                "line": 72
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_accept_connection2",
+                "line": 234
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/events.py",
+                "function": "_run",
+                "line": 94
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_run_once",
+                "line": 2056
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_forever",
+                "line": 677
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_until_complete",
+                "line": 706
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 128
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 205
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "<module>",
+                "line": 41
+              }
+            ]
+          },
+          {
+            "count": 1,
+            "frames": [
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "__init__",
+                "line": 957
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_make_socket_transport",
+                "line": 72
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_create_connection_transport",
+                "line": 1228
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "create_connection",
+                "line": 1198
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "actual_loopback",
+                "line": 23
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/events.py",
+                "function": "_run",
+                "line": 94
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_run_once",
+                "line": 2056
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_forever",
+                "line": 677
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_until_complete",
+                "line": 706
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 128
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 205
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "<module>",
+                "line": 41
+              }
+            ]
+          }
+        ],
+        "allocation_sites_are_not_unclosed_object_identity": true,
+        "allocation_sites_limit": 8,
+        "contexts": 2,
+        "deallocator_events": 2,
+        "grade": "METADATA_ONLY",
+        "incomplete": false,
+        "overflow": false,
+        "tools_restored": true,
+        "unclosed_rows": []
+      }
+    },
+    {
+      "actual_selector_loopback": true,
+      "injected_original_exception_preserved": true,
+      "metadata": {
+        "alive_open_loop_excluded": 0,
+        "allocation_sites": [
+          {
+            "count": 1,
+            "frames": [
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "__init__",
+                "line": 957
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_make_socket_transport",
+                "line": 72
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_accept_connection2",
+                "line": 234
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/events.py",
+                "function": "_run",
+                "line": 94
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_run_once",
+                "line": 2056
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_forever",
+                "line": 677
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_until_complete",
+                "line": 706
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 128
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 205
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "<module>",
+                "line": 41
+              }
+            ]
+          },
+          {
+            "count": 1,
+            "frames": [
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "__init__",
+                "line": 957
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/selector_events.py",
+                "function": "_make_socket_transport",
+                "line": 72
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_create_connection_transport",
+                "line": 1228
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "create_connection",
+                "line": 1198
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "actual_loopback",
+                "line": 23
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/events.py",
+                "function": "_run",
+                "line": 94
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "_run_once",
+                "line": 2056
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_forever",
+                "line": 677
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/base_events.py",
+                "function": "run_until_complete",
+                "line": 706
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 128
+              },
+              {
+                "filename": "C:/Python314/Lib/asyncio/runners.py",
+                "function": "run",
+                "line": 205
+              },
+              {
+                "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/peer-transport-v1/paired-book-v1/HOST_API.py",
+                "function": "<module>",
+                "line": 41
+              }
+            ]
+          }
+        ],
+        "allocation_sites_are_not_unclosed_object_identity": true,
+        "allocation_sites_limit": 8,
+        "contexts": 2,
+        "deallocator_events": 2,
+        "grade": "METADATA_ONLY",
+        "incomplete": false,
+        "overflow": false,
+        "tools_restored": true,
+        "unclosed_rows": []
+      }
+    },
+    {
+      "actual_foreign_accepted_server_excluded": true,
+      "actual_foreign_client_not_excluded": true,
+      "bounded_live_allocation_join": true
+    }
+  ],
+  "no_project_or_test_imports_no_gc_call": true,
+  "no_warnings_suppression_no_observed_transport_forced_close": true
+}

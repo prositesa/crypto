@@ -1,0 +1,89 @@
+{
+  "grade": "FINITE_OWN_READ_PARENT_COMPLETION_SOURCE_REMEDY_NOT_NATIVE",
+  "base": "b650ea97a2b5da6c5593cfb8179ab895f07a9c6b",
+  "native": 0,
+  "new12": "ALLUNRUN",
+  "total_new34": "ALLUNRUN",
+  "modules": [
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "35fc6ecd4d35ae042bbce893bb57c6e75b45652604eae69afaa4a50c92a3f50c",
+      "changed_old": [
+        "RiskEngine.read_paper_setting_inputs",
+        "_read_native_paper_setting_inputs"
+      ],
+      "old_byte_ast_exact": 72,
+      "new": [
+        "_issue_native_paper_setting_read_completion",
+        "_issue_native_paper_setting_read_completion.require"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "sha256": "8cd9bf26f4e261cff038ea2a895900200c366451016309659564f1bbb040cd50",
+      "changed_old": [
+        "NativePaperPlans.setting_inputs"
+      ],
+      "old_byte_ast_exact": 24,
+      "new": [
+        "_issue_native_paper_setting_parent_completion",
+        "_issue_native_paper_setting_parent_completion.require"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "sha256": "f0d1b7beed4b6b3983c1fcf7484918a18cca1922b2abc0555ce52a43a7051c63",
+      "changed_old": [],
+      "old_byte_ast_exact": 6,
+      "new": [
+        "test_native_read_parent_completions_refuse_before_callbacks"
+      ]
+    }
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/risk/engine.py",
+        "src/trader/sys/service/paper_plans.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\READ_PARENT_ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/engine.py",
+        "src/trader/sys/service/paper_plans.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\READ_PARENT_format.log",
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/risk/engine.py",
+        "src/trader/sys/service/paper_plans.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\READ_PARENT_mypy.log",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "host_metadata": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\READ_PARENT_COMPLETION_HOST_METADATA.json",
+    "sha256": "988488915cec0ddc0179eeaee43ad8b3c4279247472c6d3bd3dac6aef78b1184",
+    "native": 0,
+    "boundary": "exact factory AST only; no actual risk/runtime/financial proof"
+  },
+  "head": "126c0e60afbddc9a623cf4ce74e5eef64cbe4eaf"
+}

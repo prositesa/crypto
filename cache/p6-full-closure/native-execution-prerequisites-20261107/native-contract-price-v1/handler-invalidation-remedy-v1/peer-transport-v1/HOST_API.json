@@ -1,0 +1,52 @@
+{
+  "grade": "HOST_STDLIB_API_AND_HEALTHY_RESOURCE_PREFLIGHT_ONLY_NO_NATIVE_PERMISSION",
+  "python": "3.14.6",
+  "helper_sha256": "dbf9a867437a7eaf00897d306004b2be3be9162170998e79c3ccfbcdebfec8ab",
+  "original_init_code": {
+    "filename": "C:\\Python314\\Lib\\asyncio\\selector_events.py",
+    "function": "__init__",
+    "line": 935
+  },
+  "original_del_code": {
+    "filename": "C:\\Python314\\Lib\\asyncio\\selector_events.py",
+    "function": "__del__",
+    "line": 874
+  },
+  "actual_cases": [
+    {
+      "actual_selector_loopback": true,
+      "injected_original_exception_preserved": false,
+      "metadata": {
+        "alive_open_loop_excluded": 0,
+        "contexts": 2,
+        "deallocator_events": 2,
+        "grade": "METADATA_ONLY",
+        "incomplete": false,
+        "overflow": false,
+        "tools_restored": true,
+        "unclosed_rows": []
+      }
+    },
+    {
+      "actual_selector_loopback": true,
+      "injected_original_exception_preserved": true,
+      "metadata": {
+        "alive_open_loop_excluded": 0,
+        "contexts": 2,
+        "deallocator_events": 2,
+        "grade": "METADATA_ONLY",
+        "incomplete": false,
+        "overflow": false,
+        "tools_restored": true,
+        "unclosed_rows": []
+      }
+    },
+    {
+      "actual_foreign_accepted_server_excluded": true,
+      "actual_foreign_client_not_excluded": true,
+      "bounded_live_allocation_join": true
+    }
+  ],
+  "no_project_or_test_imports_no_gc_call": true,
+  "no_warnings_suppression_no_observed_transport_forced_close": true
+}

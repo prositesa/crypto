@@ -1,0 +1,18 @@
+{
+  "sha256": "0703fa93519283dba798ace1efd5ddecdb5f6eb514e18690bcfb6df69c3fdf21",
+  "all_existing_functions_exact_a586": 20,
+  "expected_cases": 14,
+  "scope": "genuine MANUAL P4/Engine TX1 CREATED plus original Writer readonly stored-origin, stale/missing machine negatives and no SQL changes",
+  "not_proof": [
+    "actual SQLite reopen",
+    "actual O2 after reopen",
+    "operational acceptance"
+  ],
+  "prep_failures": [
+    "ruff exception suffix/line3",
+    "mypy DispatchKey slice_id1"
+  ],
+  "mypy": 0,
+  "ruff": 0,
+  "native": "ALL_UNRUN"
+}

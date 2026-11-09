@@ -1,0 +1,60 @@
+from __future__ import annotations
+import asyncio, contextlib, hashlib, io, json, platform, socket, sys, threading, weakref
+from asyncio import selector_events, transports
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from types import CodeType, FrameType, FunctionType
+Q=Path(__file__).parent
+exec(compile((Q/"HELPER.pyfrag").read_text(encoding="utf-8"),str(Q/"HELPER.pyfrag"),"exec"),globals())
+before=tuple(sys.monitoring.get_tool(i) for i in range(6))
+async def actual_loopback() -> None:
+    accepted=[]
+    ready=asyncio.Event()
+    class Peer(asyncio.Protocol):
+        def connection_made(self, transport):
+            accepted.append(transport)
+            ready.set()
+    loop=asyncio.get_running_loop()
+    server=await loop.create_server(Peer,"127.0.0.1",0)
+    client=None
+    try:
+        port=server.sockets[0].getsockname()[1]
+        client,_protocol=await loop.create_connection(asyncio.Protocol,"127.0.0.1",port)
+        await asyncio.wait_for(ready.wait(),timeout=5)
+        assert type(client) is selector_events._SelectorSocketTransport
+        assert all(type(t) is selector_events._SelectorSocketTransport for t in accepted)
+    finally:
+        if client is not None:client.close()
+        for transport in accepted:transport.close()
+        server.close()
+        await server.wait_closed()
+        for _ in range(5):await asyncio.sleep(0)
+        accepted.clear()
+outputs=[]
+for inject in [False,True]:
+    failure=RuntimeError("HOST_ORIGINAL_FAILURE")
+    buffer=io.StringIO()
+    watch=_TransportWatch()
+    try:
+        with _transport_diagnostics(watch):
+            asyncio.run(actual_loopback(),loop_factory=asyncio.SelectorEventLoop)
+            if inject:raise failure
+    except RuntimeError as caught:
+        assert inject and caught is failure
+    assert watch.report is not None and watch.retired
+    assert watch.contexts==[] and watch.rows==[]
+    raw="NATIVE_PRICE_TRANSPORT_DIAG "+json.dumps(watch.report,sort_keys=True)+"\n"
+    (Q/("HOST_EXCEPTION.log" if inject else "HOST_HEALTHY.log")).write_text(raw,encoding="utf-8")
+    records=[json.loads(line.split(" ",1)[1]) for line in raw.splitlines() if line.startswith("NATIVE_PRICE_TRANSPORT_DIAG ")]
+    assert len(records)==1,raw
+    report=records[0]
+    assert report["contexts"]>=2,report
+    assert report["grade"]=="METADATA_ONLY",report
+    assert report["unclosed_rows"]==[],report
+    assert report["deallocator_events"]>=2,report
+    assert report["tools_restored"] and tuple(sys.monitoring.get_tool(i) for i in range(6))==before
+    outputs.append({"actual_selector_loopback":True,"injected_original_exception_preserved":inject,"metadata":report})
+result={"grade":"HOST_STDLIB_API_AND_HEALTHY_RESOURCE_PREFLIGHT_ONLY_NO_NATIVE_PERMISSION","python":platform.python_version(),"helper_sha256":hashlib.sha256((Q/"HELPER.pyfrag").read_bytes()).hexdigest(),"original_init_code":{ "filename":selector_events._SelectorSocketTransport.__init__.__code__.co_filename,"function":selector_events._SelectorSocketTransport.__init__.__code__.co_name,"line":selector_events._SelectorSocketTransport.__init__.__code__.co_firstlineno},"original_del_code":{"filename":selector_events._SelectorTransport.__del__.__code__.co_filename,"function":selector_events._SelectorTransport.__del__.__code__.co_name,"line":selector_events._SelectorTransport.__del__.__code__.co_firstlineno},"actual_cases":outputs,"no_project_or_test_imports_no_gc_call":True,"no_warnings_suppression_no_observed_transport_forced_close":True}
+(Q/"HOST_API.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+print(json.dumps(result,indent=2))

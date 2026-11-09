@@ -13,7 +13,6 @@
   "sync-backup/win-naji/c85-pr69-uid",
   "sync-backup/win-naji/claude/diag-stop-stages",
   "sync-backup/win-naji/claude/diag-stop-stages-fix",
-  "sync-backup/win-naji/claude/p5-bybit-recon-doc",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
   "sync-backup/win-naji/dsa-review-fix",
@@ -285,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "83d2f8484050d3c1853f6a12f52375bbc2851ff3",
+ "commit": "660c83014b0a3c8459cf1b9221675b53c188c1db",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -136069,6 +136068,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 2536,
+   "path": "cache/integration/receipts/ROOT-ARCH6-CONTROLS-6E-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 57184,
    "path": "cache/integration/receipts/ROOT-BOOK-DIAG1-862-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136229,6 +136233,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 4888,
+   "path": "cache/integration/receipts/ROOT-H1H5-REMAINDER-667-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 4309,
    "path": "cache/integration/receipts/ROOT-HEALTH21-A117-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136294,6 +136303,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 30823,
+   "path": "cache/integration/receipts/ROOT-KEYTRACE-36D-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 1682,
    "path": "cache/integration/receipts/ROOT-MACHINE-CUSTODY-79-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136346,6 +136360,11 @@
   {
    "bytes": 21347,
    "path": "cache/integration/receipts/ROOT-N1-LIFETIME80-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 29990,
+   "path": "cache/integration/receipts/ROOT-N1-PROFILE-667-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -136406,6 +136425,11 @@
   {
    "bytes": 27566,
    "path": "cache/integration/receipts/ROOT-PRICE-OWNER-E705-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 68904,
+   "path": "cache/integration/receipts/ROOT-PRICE-PEER-0FC-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -136496,6 +136520,16 @@
   {
    "bytes": 4355,
    "path": "cache/integration/receipts/ROOT-SI9-3A-B-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1651,
+   "path": "cache/integration/receipts/ROOT-SI9-B347-DELTA-A.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1651,
+   "path": "cache/integration/receipts/ROOT-SI9-B347-DELTA-B.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -187662,6 +187696,11 @@
    "bytes": 7211,
    "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/root-ssh-continuity-v3/static-context/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40486,
+   "path": "cache/p6-full-closure/claude-si9-operating-inventory-20261109/CLAUDE_SI9_ROUTE_A_DESIGN.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 2308,
@@ -276364,19 +276403,18 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 3642,
-   "path": "claude-memory/project_pr-workflow.md",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 8248,
+   "path": "wf/claude-85437152/inbox/seen.txt",
+   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
-  "sync-wip/win-naji/codex/p5-paper-system-journal",
+  "sync-wip/win-naji/codex/p5-native-paper-system-settings",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -276385,7 +276423,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "83d2f8484050d3c1853f6a12f52375bbc2851ff3",
+   "commit": "660c83014b0a3c8459cf1b9221675b53c188c1db",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -277248,6 +277286,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-financial-owner-facade"
   },
   {
+   "branch": "codex/p5-live-decode-key-trace",
+   "commit": "8ceed9c23e79c6e767febe747e0ef6d4bdaa727b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-decode-key-trace"
+  },
+  {
    "branch": "codex/p5-live-runtime-inputs",
    "commit": "b6d936ca1a0e0df0522c9c27cf280b6715684252",
    "dirty": false,
@@ -277267,7 +277311,7 @@
   },
   {
    "branch": "codex/p5-native-contract-price",
-   "commit": "803d6df24705258d84798a3d393be4904d856000",
+   "commit": "9bda67175d0dd9deb781ee8590ca73d31ae283b3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-contract-price"
   },
@@ -277333,8 +277377,8 @@
   },
   {
    "branch": "codex/p5-native-paper-system-settings",
-   "commit": "34a1c162cb94215496edb2d7ab85cde328bef5ba",
-   "dirty": false,
+   "commit": "126c0e60afbddc9a623cf4ce74e5eef64cbe4eaf",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-system-settings"
   },
   {
@@ -277357,8 +277401,8 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "cca98868e19b6e96278f892b396c4ee2cb05d381",
-   "dirty": true,
+   "commit": "667eab74019befb48cb40adb1a77501b7ba24cdb",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {
@@ -277423,8 +277467,8 @@
   },
   {
    "branch": "codex/p5-paper-system-journal",
-   "commit": "86fb3e7ac5b954295db2edf9271a5f0a6d96f36c",
-   "dirty": true,
+   "commit": "1276e471f97bb2ff8ffe80aa3ed23ce4b5005809",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-system-journal"
   },
   {
@@ -277554,8 +277598,8 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-train7-account-record-repair"
   },
   {
-   "branch": "claude/p6-si9-init",
-   "commit": "b34786de5bd9f754de841901d290829eb8bfb784",
+   "branch": "claude/p5-si8-compose",
+   "commit": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },

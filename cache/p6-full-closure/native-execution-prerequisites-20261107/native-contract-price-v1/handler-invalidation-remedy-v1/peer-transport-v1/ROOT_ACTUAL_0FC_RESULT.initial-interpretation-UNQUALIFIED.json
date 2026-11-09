@@ -1,0 +1,115 @@
+{
+  "grade": "ACTUAL_NATIVE_RED_CALL_AND_TEARDOWN_CLEAN_SOURCE",
+  "source": "0fc2a47b067be0d285c18d8cddfd5f4de6d46de6",
+  "receipt_sha256": "b973d7642a0fab767b2d5e47975965253999725f2ea1901891980356376740e7",
+  "raw_sha256": "06d8c8be95319522662ce410196ea9537fab2b470c4ee6d894c5f29c6ba71e65",
+  "actual_failure": "line745 expected exact listing snapshot and book are required; observed market publication is stale or from another monotonic chronology",
+  "actual_transport_diagnostic": {
+    "alive_open_loop_excluded": 0,
+    "contexts": 74,
+    "deallocator_events": 66,
+    "grade": "UNKNOWN",
+    "incomplete": true,
+    "overflow": false,
+    "tools_restored": true,
+    "unclosed_rows": [
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": 32,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": 40,
+          "loop_absent": false,
+          "loop_closed": false,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      },
+      {
+        "allocation_fd": null,
+        "allocation_frames": [],
+        "allocation_linked": false,
+        "allocation_thread": null,
+        "event": "original_unclosed_deallocator",
+        "event_thread": 281474842444992,
+        "state": {
+          "closing": false,
+          "fd": -1,
+          "loop_absent": false,
+          "loop_closed": true,
+          "server_accepted": false,
+          "socket_present": true
+        }
+      }
+    ]
+  },
+  "limits": "weak allocation links cleared before original deallocation; allocation owner UNKNOWN. One-shot schedule not accepted. Seven other cases still uncollected."
+}

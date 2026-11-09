@@ -1,0 +1,156 @@
+@contextmanager
+def _transport_diagnostics() -> Iterator[None]:
+    """Observe original TCP lifetime with weak metadata; never close observed work."""
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    free = [index for index, owner in enumerate(before) if owner is None]
+    if not free:
+        raise RuntimeError("TRANSPORT_DIAGNOSTIC_TOOL_UNAVAILABLE")
+    tool = free[0]
+    socket_kind = selector_events._SelectorSocketTransport
+    init_code = socket_kind.__init__.__code__
+    del_code = selector_events._SelectorTransport.__del__.__code__
+    contexts: list[tuple[weakref.ReferenceType[object], tuple[tuple[str, str, int], ...], int, int | None]] = []
+    rows: list[dict[str, object]] = []
+    overflow = False
+    incomplete = False
+    deallocations = 0
+    retired = False
+    lock = threading.Lock()
+
+    def state(value: object) -> dict[str, bool | int | None]:
+        fields: dict[str, object] = vars(value)
+        sock = fields.get("_sock")
+        loop = fields.get("_loop")
+        loop_closed = None if loop is None else vars(loop).get("_closed")
+        closing = fields.get("_closing")
+        fd = socket.socket.fileno(sock) if type(sock) is socket.socket else None
+        return {
+            "closing": closing if type(closing) is bool else None,
+            "loop_closed": loop_closed if type(loop_closed) is bool else None,
+            "loop_absent": loop is None,
+            "socket_present": sock is not None,
+            "fd": fd,
+        }
+
+    def add_row(event: str, value: object, observed: dict[str, bool | int | None]) -> None:
+        nonlocal overflow, incomplete
+        matches = [entry for entry in contexts if entry[0]() is value]
+        linked = len(matches) == 1
+        if not linked:
+            incomplete = True
+        if len(rows) >= 16:
+            overflow = True
+            return
+        entry = matches[0] if linked else None
+        rows.append({
+            "event": event,
+            "state": observed,
+            "event_thread": threading.get_ident(),
+            "allocation_linked": linked,
+            "allocation_thread": None if entry is None else entry[2],
+            "allocation_fd": None if entry is None else entry[3],
+            "allocation_frames": [] if entry is None else [
+                {"filename": filename, "function": function, "line": line}
+                for filename, function, line in entry[1]
+            ],
+        })
+
+    def initialized(code: CodeType, _offset: int, _result: object) -> None:
+        nonlocal overflow, incomplete
+        frame = sys._getframe(1)
+        value = None
+        try:
+            if code is not init_code or frame.f_code is not init_code:
+                incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not socket_kind:
+                incomplete = True
+                return
+            frames: list[tuple[str, str, int]] = []
+            while frame is not None and len(frames) < 12:
+                filename = frame.f_code.co_filename.replace("\\", "/")
+                function = frame.f_code.co_name
+                if "://" in filename or len(filename) > 512 or len(function) > 128:
+                    incomplete = True
+                    break
+                frames.append((filename, function, frame.f_lineno))
+                frame = frame.f_back
+            observed = state(value)
+            entry = (weakref.ref(value), tuple(frames), threading.get_ident(), observed["fd"])
+            with lock:
+                if retired:
+                    return
+                if len(contexts) >= 128:
+                    overflow = True
+                else:
+                    contexts.append(entry)
+        finally:
+            del frame, value
+
+    def deallocated(code: CodeType, _offset: int) -> None:
+        nonlocal deallocations, incomplete
+        frame = sys._getframe(1)
+        value = None
+        try:
+            if code is not del_code or frame.f_code is not del_code:
+                incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not socket_kind:
+                return
+            observed = state(value)
+            with lock:
+                if retired:
+                    return
+                deallocations += 1
+                # This is the original __del__ warning predicate, not closing=False.
+                if observed["socket_present"]:
+                    add_row("original_unclosed_deallocator", value, observed)
+        finally:
+            del frame, value
+
+    monitor.use_tool_id(tool, "native-price-transport-metadata")
+    monitor.register_callback(tool, monitor.events.PY_RETURN, initialized)
+    monitor.register_callback(tool, monitor.events.PY_START, deallocated)
+    monitor.set_local_events(tool, init_code, monitor.events.PY_RETURN)
+    monitor.set_local_events(tool, del_code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        monitor.set_local_events(tool, init_code, 0)
+        monitor.set_local_events(tool, del_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        open_loop_excluded = 0
+        with lock:
+            retired = True
+            for reference, _frames, _thread, _fd in contexts:
+                value = reference()
+                if value is None:
+                    continue
+                observed = state(value)
+                if observed["socket_present"]:
+                    if observed["loop_closed"] is True:
+                        add_row("postalive_closed_loop", value, observed)
+                    elif observed["loop_closed"] is False:
+                        open_loop_excluded += 1
+                    else:
+                        incomplete = True
+                del value
+            restored = tuple(monitor.get_tool(index) for index in range(6)) == before
+            report = {
+                "grade": "UNKNOWN" if overflow or incomplete or not restored else "METADATA_ONLY",
+                "contexts": len(contexts),
+                "unclosed_rows": rows.copy(),
+                "deallocator_events": deallocations,
+                "alive_open_loop_excluded": open_loop_excluded,
+                "overflow": overflow,
+                "incomplete": incomplete,
+                "tools_restored": restored,
+            }
+            contexts.clear()
+            rows.clear()
+        print("NATIVE_PRICE_TRANSPORT_DIAG " + json.dumps(report, sort_keys=True))

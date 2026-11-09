@@ -1,0 +1,465 @@
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index d5a0ae868..16f01b94a 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -3,21 +3,29 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import faulthandler
++import json
+ import sys
++import threading
+ from contextlib import asynccontextmanager, contextmanager
+-from dataclasses import dataclass, replace
++from dataclasses import dataclass, field, replace
++from time import perf_counter_ns
+ from typing import TYPE_CHECKING, cast
++from unittest.mock import patch
+ 
+ import pytest
+ from pydantic import TypeAdapter
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_market.rest_support import raw_body
+ from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
+ from tests.unit.ctl import test_market_loopback_hub as controlled_peer
+ from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
+ from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
+ from tests.unit.service import test_native_paper_read_data as read_cases
++from trader.adapters.base.transport.faults import TransportFault
++from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+ from trader.adapters.paper.venue import PaperVenue
+ from trader.admin.ctl import market_source as original_market_source
+@@ -29,6 +37,7 @@ from trader.execution import dispatch as original_dispatch
+ from trader.execution.dispatch import send_window
+ from trader.execution.engine import ExecEngine, ExecStatus, ExecTiming
+ from trader.execution.intake import IntentIntake, OccupiedInstruments
++from trader.marketdata.publisher import VerdictPublisher
+ from trader.risk import native_paper as native_module
+ from trader.risk.engine import RiskEngine
+ from trader.risk.inputs import (
+@@ -40,6 +49,7 @@ from trader.risk.inputs import (
+     SyntheticBrackets,
+     VenueSources,
+ )
++from trader.risk.market_source import OwnedMarketController
+ from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+ from trader.risk.paper_leverage import PaperLeverageBound
+ from trader.store.audit_db import AuditLog
+@@ -58,6 +68,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
++from trader_domain.market_source import _copy_market_value
+ from trader_domain.paper_financial import native_paper_projection
+ from trader_domain.risk_inputs import (
+     DEPTH_BAND_FRACTION,
+@@ -81,6 +92,7 @@ if TYPE_CHECKING:
+     from types import CodeType
+     from typing import NoReturn
+ 
++    from tests.contract.stream.scripted_server import ScriptedPeer
+     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+     from trader.execution.engine import AdmittedEntry
+     from trader.marketdata.session import MarketHub
+@@ -159,7 +171,7 @@ def test_unissued_actor_refuses_before_donated_record_access(operation: str) ->
+             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
+                 await actor.claim_sent_async(record, deadline_ns=0)
+         elif operation == "never_sent":
+-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
++            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_RETIREMENT_OWNER"):
+                 await actor.never_sent(record, 0)
+         else:
+             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
+@@ -458,6 +470,234 @@ def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, i
+         assert rig.futures.routes[path] is original
+ 
+ 
++@contextmanager
++def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
++    """One explicitly synthetic book/candle, through the original socket/parser path."""
++    rig = initial[0]
++    path = "/fapi/v1/depth"
++    original_route = rig.futures.routes[path]
++    original_frame = controlled_peer.synthetic_frame
++    captured = json.loads(raw_body("depth_btcusdt_l100.json"))
++    baseline = int(captured["lastUpdateId"])
++    depth_counter = [0]
++
++    def depth(message: Recorded) -> Reply:
++        assert message.method == "GET"
++        assert message.query["symbol"] == "BTCUSDT"
++        # Current declared snapshot of THIS synthetic stable book; these are
++        # not refreshed timestamps on any captured/native receipt.
++        now = rig.futures.server_time_ms()
++        return json_reply(
++            {
++                **captured,
++                "lastUpdateId": baseline + depth_counter[0],
++                "E": now,
++                "T": now,
++            }
++        )
++
++    def frame(name: str, now_ms: int, counter: int) -> str | None:
++        if name not in ("!bookTicker", "btcusdt@depth@100ms", "btcusdt@kline_1m"):
++            return original_frame(name, now_ms, counter)
++        if active.case.peer_quiet[0]:
++            return None
++        if name == "!bookTicker":
++            data: dict[str, object] = {
++                "e": "bookTicker",
++                "u": baseline + counter,
++                "s": "BTCUSDT",
++                "ps": "BTCUSDT",
++                "b": captured["bids"][0][0],
++                "B": captured["bids"][0][1],
++                "a": captured["asks"][0][0],
++                "A": captured["asks"][0][1],
++                "T": now_ms,
++                "E": now_ms,
++                "st": 1,
++            }
++        elif name == "btcusdt@depth@100ms":
++            depth_counter[0] = max(depth_counter[0], counter)
++            data = {
++                "e": "depthUpdate",
++                "E": now_ms,
++                "T": now_ms,
++                "s": "BTCUSDT",
++                "ps": "BTCUSDT",
++                "U": baseline + counter,
++                "u": baseline + counter,
++                "pu": baseline + counter - 1,
++                "b": [],
++                "a": [],
++                "st": 1,
++            }
++        else:
++            opened = (now_ms // 60_000 - 1) * 60_000
++            price = str(82750 + opened // 60_000 % 71)
++            data = {
++                "e": "kline",
++                "E": now_ms,
++                "s": "BTCUSDT",
++                "st": 1,
++                "k": {
++                    "t": opened,
++                    "T": opened + 60_000 - 1,
++                    "s": "BTCUSDT",
++                    "i": "1m",
++                    "f": 1,
++                    "L": 10,
++                    "o": price,
++                    "c": price,
++                    "h": "82830",
++                    "l": "82740",
++                    "v": "10",
++                    "n": 10,
++                    "x": True,
++                    "q": "827800",
++                    "V": "5",
++                    "Q": "413900",
++                    "B": "0",
++                },
++            }
++        return json.dumps({"stream": name, "data": data})
++
++    rig.futures.route(path, depth)
++    try:
++        with patch.object(controlled_peer, "synthetic_frame", frame):
++            yield
++    finally:
++        rig.futures.route(path, original_route)
++        assert rig.futures.routes[path] is original_route
++        assert controlled_peer.synthetic_frame is original_frame
++
++
++@dataclass(slots=True)
++class _OriginalHttpObservation:
++    codes: dict[CodeType, str]
++    started_ns: int
++    in_flight_at_entry: int
++    max_concurrent: int
++    events: list[tuple[int, str, str, int]] = field(default_factory=list)
++    faults: list[tuple[int, str, str, str, int]] = field(default_factory=list)
++    tasks: dict[int, int] = field(default_factory=dict)
++    overflow: bool = False
++    costs: dict[str, tuple[int, int, int]] = field(default_factory=dict)
++    cost_open: dict[CodeType, int] = field(default_factory=dict)
++    cost_overlap: bool = False
++
++    def record_cost(self, edge: str, code: CodeType) -> None:
++        now = perf_counter_ns()
++        if edge == "START":
++            if code in self.cost_open:
++                self.cost_overlap = True
++            else:
++                self.cost_open[code] = now
++            return
++        started = self.cost_open.pop(code, None)
++        if started is None:
++            self.cost_overlap = True
++            return
++        elapsed = now - started
++        name = self.codes[code]
++        count, total, maximum = self.costs.get(name, (0, 0, 0))
++        self.costs[name] = count + 1, total + elapsed, max(maximum, elapsed)
++
++    def record(self, edge: str, code: CodeType, value: object = None) -> None:
++        if self.codes[code].startswith("COST_"):
++            self.record_cost(edge, code)
++            return
++        task = asyncio.current_task()
++        identity = 0 if task is None else id(task)
++        ordinal = self.tasks.get(identity)
++        if ordinal is None:
++            if len(self.tasks) == 32:
++                self.overflow = True
++                return
++            ordinal = self.tasks[identity] = len(self.tasks) + 1
++        elapsed = perf_counter_ns() - self.started_ns
++        if len(self.events) < 128:
++            self.events.append((ordinal, self.codes[code], edge, elapsed))
++        else:
++            self.overflow = True
++        if self.codes[code] == "FAULT" and type(value) is TransportFault:
++            if len(self.faults) < 16:
++                self.faults.append(
++                    (
++                        ordinal,
++                        value.phase.value,
++                        value.fault_class.value,
++                        value.reason.value,
++                        elapsed,
++                    )
++                )
++            else:
++                self.overflow = True
++
++    def begin(self, code: CodeType, _offset: int) -> None:
++        self.record("START", code)
++
++    def returned(self, code: CodeType, _offset: int, value: object) -> None:
++        self.record("RETURN", code, value)
++
++    def data(self) -> dict[str, object]:
++        return {
++            "events": self.events,
++            "faults": self.faults,
++            "overflow": self.overflow,
++            "in_flight_at_entry": self.in_flight_at_entry,
++            "max_concurrent": self.max_concurrent,
++            "cost_count_total_max_ns": self.costs,
++            "cost_open": tuple(self.codes[code] for code in self.cost_open),
++            "cost_overlap": self.cost_overlap,
++        }
++
++
++@contextmanager
++def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttpObservation]:
++    """Fixed stage/fault data and one independent thread dump; original I/O stays intact."""
++    codes = {
++        Httpx2Transport._guarded.__code__: "GUARDED",
++        Httpx2Transport._exchange.__code__: "EXCHANGE",
++        Httpx2Transport._send_on.__code__: "SEND_ON",
++        Httpx2Transport._collect.__code__: "COLLECT",
++        Httpx2Transport._to_fault.__code__: "FAULT",
++        VerdictPublisher.run_pass.__code__: "COST_QUALITY_PASS",
++        OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
++        _copy_market_value.__code__: "COST_TYPED_COPY",
++    }
++    observation = _OriginalHttpObservation(
++        codes, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests
++    )
++    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
++    assert available
++    tool = available[0]
++    sys.monitoring.use_tool_id(tool, "original-http-native-diagnostic")
++    callbacks = (
++        (sys.monitoring.events.PY_START, observation.begin),
++        (sys.monitoring.events.PY_RETURN, observation.returned),
++    )
++    timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
++    timer.daemon = True
++    try:
++        for event, callback in callbacks:
++            sys.monitoring.register_callback(tool, event, callback)
++        flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
++        for code in codes:
++            sys.monitoring.set_local_events(tool, code, flags)
++        timer.start()
++        yield observation
++    finally:
++        timer.cancel()
++        if timer.ident is not None:
++            timer.join(timeout=1)
++        for code in codes:
++            sys.monitoring.set_local_events(tool, code, 0)
++        for event, _callback in callbacks:
++            sys.monitoring.register_callback(tool, event, None)
++        sys.monitoring.free_tool_id(tool)
++        assert not timer.is_alive()
++        assert sys.monitoring.get_tool(tool) is None
++
++
+ class _NativeHubReads(HubRiskInputs):
+     """Test DATA port: inherit original projections without a legacy account alias."""
+ 
+@@ -624,12 +864,25 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
+     assert audit_ok
+     case.peer_quiet[0] = False
+     case.peer_emitting[0] = True
+-    with _declared_history_peer(initial) as pages:
++    http_owner = case.public_source._bundle._transport
++    assert type(http_owner) is Httpx2Transport
++    with (
++        _declared_history_peer(initial) as pages,
++        _declared_native_streams(active, initial),
++        _observe_original_http(http_owner) as http_trace,
++    ):
+         async with case.wiring.paper_runtime(case.clock) as market:
+             source = market.hub._store._source_operations._sink
+             assert type(source) is original_market_source.BinanceMarketSource
+             assert source._controller is case.owner.market_source()
+             await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
++            streams = initial[1]
++            prior_peers = tuple(
++                peer
++                for server in (streams.fstream, streams.dstream)
++                if server is not None
++                for peer in server.peers
++            )
+             await market.hub.start()
+             try:
+                 await case.clock.metered_rest.fetch_server_time()
+@@ -658,7 +911,59 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
+                         break
+                     if market.clock.monotonic_ns() >= cutoff:
+                         verdict = market.hub.view.verdict(intent.symbol)
+-                        keeper = market.hub.diagnostics().keeper
++                        diagnostics = market.hub.diagnostics()
++                        keeper = diagnostics.keeper
++                        frame_coverage = tuple(
++                            (
++                                frame.value,
++                                None
++                                if candles is None
++                                or (covered := candles.coverage(intent.symbol, frame)) is None
++                                else (covered.count, covered.incomplete, len(covered.gaps)),
++                            )
++                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
++                        )
++                        books = tuple(
++                            (
++                                book.state.value,
++                                book.last_update_id,
++                                book.buffered_events,
++                                book.building,
++                            )
++                            for book in diagnostics.books
++                            if book.symbol == intent.symbol
++                        )
++                        peers = tuple(
++                            peer
++                            for server in (streams.fstream, streams.dstream)
++                            if server is not None
++                            for peer in server.peers
++                            if peer not in prior_peers
++                        )
++                        subscribed = {
++                            name: sum(
++                                name in json.loads(message).get("params", ())
++                                for peer in peers[:8]
++                                for message in peer.received[:100]
++                                if isinstance(message, str)
++                                and json.loads(message).get("method") == "SUBSCRIBE"
++                            )
++                            for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
++                        }
++                        faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
++                        page_counts = tuple(
++                            (frame.value, sum(page[0] == frame.value for page in pages))
++                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
++                        )
++                        http_owner = case.public_source._bundle._transport
++                        http_fields = object.__getattribute__(http_owner, "__dict__")
++                        in_flight = http_fields.get("_in_flight")
++                        holders = http_fields.get("_holders")
++                        http_state = (
++                            type(http_owner).__name__,
++                            in_flight if type(in_flight) is int else None,
++                            len(holders) if type(holders) is set else None,
++                        )
+                         pytest.fail(
+                             "actual native history/quality unavailable; "
+                             f"coverage_count={None if coverage is None else coverage.count}; "
+@@ -685,6 +990,18 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
+                             f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                             f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                             f"keeper_crashes={None if keeper is None else keeper.crashes}"
++                            f"; critical={frame_coverage}; books={books[:8]}; "
++                            f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
++                            f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
++                            f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
++                            f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
++                            f"snapshot_faults={faults}; history_pages={page_counts}; "
++                            f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
++                            f"http_owner_inflight_holders={http_state}; "
++                            f"original_http_trace={json.dumps(http_trace.data())}; "
++                            f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
++                            f"peer_overflow={len(peers) > 8}; "
++                            f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                         )
+                     await asyncio.sleep(0.002)
+                 assert pages, "history must have crossed the real HTTP peer"
+@@ -804,12 +1121,43 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
+                 finally:
+                     funding.close()
+             finally:
+-                await market.hub.stop()
+-                assert not market.hub.running
+-                assert market.hub.live_tasks == 0
++                try:
++                    await market.hub.stop()
++                    assert not market.hub.running
++                    assert market.hub.live_tasks == 0
++                finally:
++                    await _reap_new_market_peers(streams, prior_peers)
+     cycle.finish()
+ 
+ 
++async def _reap_new_market_peers(
++    streams: controlled_peer.LoopbackStreams, prior: tuple[ScriptedPeer, ...]
++) -> None:
++    """Close only this helper's accepted peers on their actual original server loop."""
++    peers = tuple(
++        peer
++        for server in (streams.fstream, streams.dstream)
++        if server is not None
++        for peer in server.peers
++        if peer not in prior
++    )
++    loop = streams._loop
++    assert loop is not None
++
++    async def close_owned() -> None:
++        for peer in peers:
++            if not peer.finished.is_set():
++                peer.abort()
++        await asyncio.gather(*(peer.connection.wait_closed() for peer in peers))
++        await asyncio.gather(*(peer.finished.wait() for peer in peers))
++        assert all(peer.finished.is_set() for peer in peers)
++
++    physical = asyncio.run_coroutine_threadsafe(close_owned(), loop)
++    await asyncio.wait_for(
++        asyncio.shield(asyncio.wrap_future(physical)), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++    )
++
++
+ @dataclass
+ class _ActualUncertainty:
+     clock: NativePaperClockBundle

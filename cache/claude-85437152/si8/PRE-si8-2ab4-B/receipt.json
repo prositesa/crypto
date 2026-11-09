@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+ "label": "PRE-si8-2ab4-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-si8-2ab4-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/approve",
+  "tests/safebox/consent/test_sbx_si7.py",
+  "tests/safebox/frozen",
+  "tests/safebox/gate/test_ledger_sbx.py",
+  "tests/safebox/test_bound_start.py",
+  "tests/safebox/test_unrestored_root_runtime.py",
+  "tests/unit/deploy/test_safebox_role.py",
+  "tests/unit/deploy/test_sbox_health.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T11:40:48Z",
+  "head": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "tree": "5ec108dc494370eb328c51f80b66d7a693184a58",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "ee3f8db17c9c7c4c7091063b853ea14a027dbfeacb0372827b22ca7a91fbbe7e"
+ },
+ "after": {
+  "utc": "2026-11-09T11:49:50Z",
+  "head": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "tree": "5ec108dc494370eb328c51f80b66d7a693184a58",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "ee3f8db17c9c7c4c7091063b853ea14a027dbfeacb0372827b22ca7a91fbbe7e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-si8-2ab4-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

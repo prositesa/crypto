@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-ARCH6-CONTROLS-6E-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-ARCH6-CONTROLS-6E-ARM",
+  "--",
+  "-x",
+  "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+  "tests/unit/service/test_native_recon_algo_receiver.py::test_preparation_constructor_failure_releases_only_its_actual_lock",
+  "tests/unit/execution/test_protection.py::test_actual_checkpoint_task_cancellation_keeps_sticky_debt",
+  "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+  "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+  "tests/unit/execution/test_protection.py::test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change",
+  "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+  "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window"
+ ],
+ "before": {
+  "utc": "2026-11-09T10:49:03Z",
+  "head": "6e07ddc7ec531764bfc9875ea022a8e52ec5052c",
+  "tree": "6d020d304096125b511c17fdf081cc3baf6d1d46",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "85dc0f45151517ba413832bb24cc874fba7e5be33bb8f9fbde061c58719dd9eb"
+ },
+ "after": {
+  "utc": "2026-11-09T10:50:02Z",
+  "head": "6e07ddc7ec531764bfc9875ea022a8e52ec5052c",
+  "tree": "6d020d304096125b511c17fdf081cc3baf6d1d46",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "85dc0f45151517ba413832bb24cc874fba7e5be33bb8f9fbde061c58719dd9eb"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-ARCH6-CONTROLS-6E-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 19}; .cache/linux-gate/ROOT-ARCH6-CONTROLS-6E-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

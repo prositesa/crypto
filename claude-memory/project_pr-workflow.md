@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-07T00:00:00.000Z
+  modified: 2026-11-09T09:47:46Z
 ---
 
 This note holds NO status. Current claims, owners, PR heads, gate results, blockers and exact next steps are only on the `docs/HANDOFF.md` work board. The dated checkpoints that grew this note to 138 KB (2026-10-21 to 2026-11-06, by Claude, Codex and Kimi Code) were removed by the 2026-11-07 memory cleanup; their full text stays in git: `git show 11ce0b8fba:claude-memory/project_pr-workflow.md` (sync-state commit of 2026-11-06 23:50). A full copy of every memory file as it was before the cleanup is in `.cache/memory-archive/2026-11-07/` (mirrored through sync-state). They are historical. Do not append dated status here again: write it in HANDOFF in the same commit as the work.
@@ -14,6 +14,10 @@ Where the rules are:
 - Actual contract preflight: AGENTS.md section 4, "Execution contract preflight" (user 2026-11-07). Before implementation and tests, inspect the real consumed path and concrete inputs; reuse valid preflight. This rule applies to every assistant and does not waive any gate.
 - PR rules: AGENTS.md section 4 ("Pull requests", "One PR, one goal", "Independent review", "Parallel work", "Dependency integration checks"). Ownership: AGENTS.md section 2 plus the newest HANDOFF "Now" and readme-answers rows (the 2026-11-06/07 rows move DB_WRITE_FAILED, the integration trains of Codex PRs, Bybit B2/B3 and MV21/MV23/MV24 to Claude, and make Claude and Codex close phases 5 and 6 together).
 - Integration trains (readme-answers 2026-11-06): Claude merges a Codex PR only with Codex's ACK for that exact head and never pushes to Codex branches. Example of a released conflict (Root, 2026-11-06): the PR98-vs-PR95 configuration conflict was released to Claude only on a `claude/*` follow-up branch that keeps both sides' keys, defaults and assertions.
+
+- Final Phase5/6 integration (user 2026-11-09, ONE-FINAL-TRAIN-20261109 in readme-answers): all remaining 5/6 PRs go into ONE final carrier, ONE serial x86 whole gate, ONE router A/B and ONE integrated review when every piece is ready. Until then use only pre-gate and focused changed scopes; an earlier whole gate needs a measured blocking dependency or urgent-defect reason written in HANDOFF first. Claude owns carrier/order/conflicts; owners send READY FOR FINAL TRAIN with each exact final PR head. This does not waive scope, physical acceptance, exact-head or verified-merge rules.
+
+- Repair of a RED final train (FINAL-TRAIN-DELTA-20261109): a delta may replace the next whole gate ONLY under ALL six conditions in the binding readme-answers decision. Require complete clean RED, measured failures, narrowly eligible Python-only repair/carrier delta, current pre-gate, failed+import-graph affected+architecture/hardening/safebox-frozen+whole-tree tools on BOTH x86 and BOTH native legs, and review of the repair. Shared infrastructure/data/config/fixture/path-read changes or any other unmet condition require the whole gate again. This exception never upgrades a focused component pass into whole-phase acceptance.
 
 Cautions not written elsewhere:
 - Merge with `gh pr merge <n> --merge --match-head-commit <sha>` (ordinary merge commit), then read `gh pr view <n> --json state,mergedAt,mergeCommit` and check the merged tree before HANDOFF says MERGED. `mergeable=true`, an empty CI list or a focused pass is never gate acceptance.

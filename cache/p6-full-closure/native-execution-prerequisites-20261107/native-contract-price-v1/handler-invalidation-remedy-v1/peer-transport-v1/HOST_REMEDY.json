@@ -1,0 +1,8 @@
+{
+  "grade": "ACTUAL_STDLIB_SOURCE_SLOT_CAUSE_PREPARATION_ONLY",
+  "original_source": "_SelectorTransport.__init__ writes _closing=False to instance, whereas _FlowControlMixin __slots__ owns _loop",
+  "first_classdefault_hypothesis_refuted": true,
+  "original_first_and_second_UNKNOWN_logs_preserved": true,
+  "minimal_remedy": "Capture defining _FlowControlMixin _loop slot descriptor and use its original __get__ against actual monitoredSocketTransport; same weak/no-resource-authority semantics",
+  "no_product_cause_no_native": true
+}

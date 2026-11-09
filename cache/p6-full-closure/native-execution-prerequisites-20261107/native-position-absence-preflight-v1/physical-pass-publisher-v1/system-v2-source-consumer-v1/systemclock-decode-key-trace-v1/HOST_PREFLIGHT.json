@@ -1,0 +1,30 @@
+{
+  "grade": "HOST_EXACT_NEW_HELPER_AST_API_PREFLIGHT_PASS",
+  "python": "3.14.6",
+  "helper_sha256": "27bd1e662ea40d5ac8199b3e04e99200f42b157bdae08fb876e025119abdccd7",
+  "cases": [
+    {
+      "mode": "normal",
+      "grade": "BOUNDED_DIAGNOSTIC",
+      "event_count": 3,
+      "tools_restored": true,
+      "original_error_identity_preserved": false
+    },
+    {
+      "mode": "wrong-type",
+      "grade": "UNKNOWN",
+      "event_count": 3,
+      "tools_restored": true,
+      "original_error_identity_preserved": false
+    },
+    {
+      "mode": "original-error",
+      "grade": "UNKNOWN",
+      "event_count": 3,
+      "tools_restored": true,
+      "original_error_identity_preserved": true
+    }
+  ],
+  "frozen_original_window_Code_nodes": 1,
+  "scope": "Stdlib/fakeprimitivefunctions only; no product/testimports/ROOT/financial/native/performance acceptance"
+}

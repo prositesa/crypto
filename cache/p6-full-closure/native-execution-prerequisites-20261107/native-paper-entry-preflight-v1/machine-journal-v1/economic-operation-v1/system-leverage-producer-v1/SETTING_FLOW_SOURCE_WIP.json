@@ -1,0 +1,161 @@
+{
+  "grade": "ACTUAL_SYSTEM_SETTING_FLOW_SOURCE_WIP_NOT_READY",
+  "base": "7305554b2a004cdde476e38533cc408a360fb8d0",
+  "native": 0,
+  "modules": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+      "declared_changed_old": [
+        "PaperVenue._local_clock",
+        "PaperVenue.set_leverage"
+      ],
+      "old_function_byte_ast_exact": 81,
+      "new_functions": []
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "4c614df194525087c83d397864664f3d407786287ce1b36b02cc77bd4677a051",
+      "declared_changed_old": [
+        "_read_native_paper_setting_inputs",
+        "_complete_native_paper_setting_read"
+      ],
+      "old_function_byte_ast_exact": 72,
+      "new_functions": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "776d60c3bc3f2cebb8634ba7db5b005d6968ad2c04be8d78a41b045675114e4d",
+      "declared_changed_old": [
+        "_complete_native_paper_journal_issuer"
+      ],
+      "old_function_byte_ast_exact": 125,
+      "new_functions": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "5cadffc85fa478dd6775cfea8885c38658d6914fbceaadbe5f9c5cf73263b6ee",
+      "declared_changed_old": [
+        "NativePaperFinancialSource.economic_in_task",
+        "NativePaperFinancialSource.capture_economic_clock",
+        "NativePaperFinancialSource.context",
+        "NativePaperFinancialSource.submit_economic",
+        "NativePaperFinancialSource._run_economic",
+        "NativePaperFinancialSource.enroll_economic",
+        "NativePaperFinancialSource._prepare_economic_commit",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.install",
+        "_economic_worker_current",
+        "_economic_operation_current"
+      ],
+      "old_function_byte_ast_exact": 66,
+      "new_functions": [
+        "NativePaperFinancialSource._retain_setting_result",
+        "NativePaperFinancialSource.finish_setting",
+        "NativePaperFinancialSource.retire_setting",
+        "NativePaperFinancialSource.setting_operation_clock",
+        "NativePaperFinancialSource.setting_outcome_details",
+        "NativePaperFinancialSource.setting_symbol_config",
+        "NativePaperFinancialSource.settings_reads",
+        "NativePaperFinancialSource.submit_setting",
+        "_SettingsReadScope.__aenter__",
+        "_SettingsReadScope.__aexit__",
+        "_operation_parent_fingerprint",
+        "_setting_parent",
+        "_setting_parent_fingerprint",
+        "_setting_read_current"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "01037e428efe376144738921d9c0993e7997860a299a04c0764f238bc2627aa4",
+      "declared_changed_old": [
+        "NativePaperOrderRecords.begin_settings",
+        "NativePaperOrderRecords.end_settings",
+        "NativePaperOrderRecords.enter_system",
+        "_system_stage",
+        "_system_outcome_json"
+      ],
+      "old_function_byte_ast_exact": 46,
+      "new_functions": [
+        "NativePaperOrderRecords.record_setting_outcome",
+        "_setting_source_method"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "sha256": "50c551e5e43432afe28ed7b74e157c8ba3d55c3c84675175bd6a8ac7a77987c1",
+      "declared_changed_old": [],
+      "old_function_byte_ast_exact": 8,
+      "new_functions": [
+        "NativePaperSettings.prepare",
+        "_SettingAudit.record",
+        "_SettingCheck.check",
+        "_actor_operation",
+        "_source_methods"
+      ]
+    }
+  ],
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "src/trader/sys/service/paper_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\SETTING_FLOW_ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "src/trader/sys/service/paper_settings.py"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\SETTING_FLOW_format.log",
+      "sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "src/trader/sys/service/paper_settings.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\SETTING_FLOW_mypy.log",
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62"
+    }
+  ],
+  "genuine_positive": "UNRUN; UID authors actual controlled native P4 fixture",
+  "open": [
+    "genuine approved P4\u2192setting FULL\u2192readback/audit\u2192OUTCOME control",
+    "closed port foreign/copied/code/withdrawal controls and source integrated review",
+    "new Risk read/Plan defining-role alias inventory before source-ready",
+    "PAPER SYSTEM restart recovery with no stage/CREATED cleanup exact producer",
+    "current pre-gate / focused native / final one train / default composition"
+  ],
+  "unchanged_inputs": {
+    "all_Store": "exact own730/de8 supplier; UID owns",
+    "all_Domain": "exact own730; original financial math unchanged",
+    "all_tests": "exact730, existing22newcontrols UNRUN"
+  },
+  "head": "b650ea97a2b5da6c5593cfb8179ab895f07a9c6b"
+}

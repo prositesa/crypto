@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-reconciliation-runtime",
+ "label": "ROOT-H1H5-STATUS-130-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-H1H5-STATUS-130-ARM",
+  "--",
+  "-x",
+  "tests/architecture/test_status_current_scope.py",
+  "tests/architecture/test_tripwires.py",
+  "tests/architecture/test_venue_static.py",
+  "tests/architecture/test_working_limits_writers.py",
+  "tests/hardening/h1",
+  "tests/hardening/h2",
+  "tests/hardening/h3",
+  "tests/hardening/h4",
+  "tests/hardening/h5"
+ ],
+ "before": {
+  "utc": "2026-11-09T11:57:14Z",
+  "head": "1307416f8667c83b1be12df0dc748cb9abf027b6",
+  "tree": "4b03ea91843d860cabe9fe0f840fe6183acec777",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "fb59fdfc65bb7d1ec375e217a659ba84c94d833327e2f5218bbdc68767315445"
+ },
+ "after": {
+  "utc": "2026-11-09T11:59:17Z",
+  "head": "1307416f8667c83b1be12df0dc748cb9abf027b6",
+  "tree": "4b03ea91843d860cabe9fe0f840fe6183acec777",
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "fb59fdfc65bb7d1ec375e217a659ba84c94d833327e2f5218bbdc68767315445"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+  "RED ROOT-H1H5-STATUS-130-ARM: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 3}; .cache/linux-gate/ROOT-H1H5-STATUS-130-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

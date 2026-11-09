@@ -1,0 +1,34 @@
+{
+  "sha256": "f70974b040a829385587b4e582ce71dbc452f46a10cf4ab4eb7a99b0f37b751e",
+  "literal_nodes": [
+    "test_model_system_tx1_replays_created_without_order_or_h1_step",
+    "test_model_system_tx2_reuses_original_local_evidence_and_no_order",
+    "test_model_system_o2_never_releases_a_primary_reservation",
+    "test_model_system_o2_cannot_rearm_an_original_sent_dispatch",
+    "test_model_system_refuses_missing_original_setting_origin",
+    "test_model_system_cannot_borrow_a_primary_order_row",
+    "test_real_native_store_refuses_unissued_system_before_donor_fields",
+    "test_store_replay_requires_defining_completion_before_first_import_donor",
+    "test_real_native_store_return_code_guard_refuses_before_donor",
+    "test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+    "test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt"
+  ],
+  "expected_cases": 13,
+  "earlier11_oracles_ast_exact": [
+    "test_model_system_tx1_replays_created_without_order_or_h1_step",
+    "test_model_system_tx2_reuses_original_local_evidence_and_no_order",
+    "test_model_system_o2_never_releases_a_primary_reservation",
+    "test_model_system_o2_cannot_rearm_an_original_sent_dispatch",
+    "test_model_system_refuses_missing_original_setting_origin",
+    "test_model_system_cannot_borrow_a_primary_order_row",
+    "test_real_native_store_refuses_unissued_system_before_donor_fields",
+    "test_store_replay_requires_defining_completion_before_first_import_donor",
+    "test_real_native_store_return_code_guard_refuses_before_donor"
+  ],
+  "positive_only_added_actual_checkpoint_and_no_H1_context_assertions": true,
+  "ruff": 0,
+  "format": 0,
+  "mypy": 0,
+  "native": "ALL_UNRUN",
+  "known_pending": "E11 setting context None source correction before actual chain"
+}

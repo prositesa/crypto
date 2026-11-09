@@ -123,7 +123,9 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 """
 
 import argparse
+import ast
 import builtins
+import errno
 import fnmatch
 import gzip
 import hashlib
@@ -4802,9 +4804,23 @@ def _router_run(
 
 
 class _InstalledRoleControl(Protocol):
+    # The loaded control's own declaration and read-only readers (the S3 precondition census).
+    ROLE_PRECONDITIONS: Mapping[str, object]
+    ROLE_UID: int
+    ADV12_UIDS: frozenset[int]
+    ControlError: type[Exception]
+
     def run_installed_role(
         self, *, metadata: bool = False, adv12: bool = False
     ) -> dict[str, Any]: ...
+
+    def _role_parent(self, path: Path) -> int: ...
+
+    def _role_close(self, fds: tuple[int, ...]) -> None: ...
+
+    def _role_uid_preabsence(self, uids: frozenset[int] = ...) -> None: ...
+
+    def _adv12_production_words(self) -> list[str]: ...
 
 
 def _root_role_cache() -> Path:
@@ -6091,6 +6107,1070 @@ def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256:
     )
 
 
+# --- Native precondition census of the installed-role controls (AGENTS.md lesson 75) -----------
+# Root's narrow lease (ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION Q8, R1, R2): S2 is one read-only ssh
+# census of the literal Root .3 after the unchanged check_target and the exact pack, before the
+# remote mkrun; S3 is the same census in the control process after RouterLock and before
+# _RootRoleFence. The ordinary router run (S1) and si9-fd3 are not part of this lease.
+PRECONDITION_CENSUS_FORMAT: Final = "linux-gate.precondition-census.v1"
+PRECONDITION_RECORD_FORMAT: Final = "linux-gate.precondition-record.v1"
+PRECONDITION_MARKER: Final = "LINUX-GATE-CENSUS "
+PRECONDITION_RECORD_LINE: Final = "LINUX-GATE-PRECONDITION-RECORD "
+PRECONDITION_CENSUS_LIMIT: Final = 4096  # one canonical census line
+PRECONDITION_RECORD_LIMIT: Final = 8192  # census + binding + declaration + native + refusals
+PRECONDITION_EVIDENCE: Final = "precondition-census.json"
+_PRECONDITION_HOST_LIMIT: Final = 128  # the recorded manifest host, bounded DATA
+# The separate reviewed promotion switch (Root Q5): (purpose, case, field) triples whose census
+# word refuses before the effect. EMPTY: every census word is recorded only; a triple is added
+# only by its own reviewed change with its hostile controls, never from one healthy record. The
+# control's own readers, its declaration and FD retirement are mandatory and never listed here.
+_PRECONDITION_ENFORCED: Final[frozenset[tuple[str, str, str]]] = frozenset()
+# The fields S3 reads with the control module's OWN readers (enforced from the start: the same
+# functions run_installed_role calls after the fence; Root Q1).
+_PRECONDITION_NATIVE_FIELDS: Final = frozenset(
+    {"adv12_production", "prefix_parents", "uids_adv12", "uids_role"}
+)
+_ROOT_ROLE_CASES: Final = frozenset(
+    {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+)
+_PRECONDITION_ROLE_FIELDS: Final = frozenset(
+    {
+        "adv12_mounts", "adv12_production", "caps_drop", "caps_required", "container",
+        "credentials", "data_acl", "data_search_capped", "groups", "prefix_metadata",
+        "prefix_parents", "prefixes", "uids_adv12", "uids_role",
+    }
+)  # fmt: skip
+# Each purpose's closed field set: role (S2, before mkrun) adds the markers of every nonce;
+# control (S3) runs under the lock with its own nonce present, so it has none.
+PRECONDITION_FIELDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
+    {"role": _PRECONDITION_ROLE_FIELDS | {"markers"}, "control": _PRECONDITION_ROLE_FIELDS}
+)
+# The MEASURED vocabulary of each field. Any other word (an errno name such as EACCES or ESRCH,
+# REFUSED, UNSAFE where not listed, UNSAMPLED) is UNMEASURED: it never satisfies a declaration
+# and is never read as ABSENT.
+PRECONDITION_WORDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
+    {
+        "adv12_mounts": frozenset({"ABSENT", "PRESENT"}),
+        "adv12_production": frozenset({"ABSENT", "PRESENT"}),
+        "caps_drop": frozenset({"PRESENT", "ABSENT"}),
+        "caps_required": frozenset({"PRESENT", "ABSENT"}),
+        "container": frozenset({"TRADER_TEST", "OTHER"}),
+        "credentials": frozenset({"ROOT", "NOT_ROOT"}),
+        "data_acl": frozenset({"ABSENT", "PRESENT", "UNSUPPORTED", "NO_PATH"}),
+        "data_search_capped": frozenset(
+            {"GRANTED", "DENIED", "NOT_DIR", "ABSENT", "ACL_UNMODELED"}
+        ),
+        "groups": frozenset({"ROOT_ONLY", "OTHER"}),
+        "markers": frozenset({"ABSENT", "PRESENT"}),
+        "prefix_metadata": frozenset({"ABSENT", "PRESENT"}),
+        "prefix_parents": frozenset({"ROOT_SAFE", "UNSAFE"}),
+        "prefixes": frozenset({"ABSENT", "PRESENT"}),
+        # LIVE_OR_MALFORMED: the native _role_uid_preabsence refused (one ControlError for both).
+        "uids_adv12": frozenset({"ABSENT", "PRESENT", "LIVE_OR_MALFORMED"}),
+        "uids_role": frozenset({"ABSENT", "PRESENT", "LIVE_OR_MALFORMED"}),
+    }
+)
+# A measured word outside the declaration refuses with the existing retire vocabulary.
+_PRECONDITION_REFUSAL: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "adv12_mounts": "DATA_METADATA",
+        "adv12_production": "DATA_METADATA",
+        "caps_drop": "MISMATCH",
+        "caps_required": "MISMATCH",
+        "container": "TARGET",
+        "credentials": "CREDENTIALS",
+        "data_acl": "DATA_METADATA",
+        "data_search_capped": "DATA_METADATA",
+        "groups": "MISMATCH",
+        "markers": "MARKER",
+        "prefix_metadata": "PREFIX_PRESENT",
+        "prefix_parents": "ANCESTOR",
+        "prefixes": "PREFIX_PRESENT",
+        "uids_adv12": "UID_LIVE",
+        "uids_role": "UID_LIVE",
+    }
+)
+_PRECONDITION_PROGRAM_WORDS: Final = frozenset(
+    {"ARGUMENTS", "TIMER", "SIZE", "FD_RETIREMENT", "REFUSED"}
+)
+_PRECONDITION_CENSUS_SOURCE: Final = r'''
+class CensusExpired(Exception):
+    """The two-second bound of the census program passed (word TIMER)."""
+
+
+class CensusUnretired(Exception):
+    """A census descriptor was not proven closed (word FD_RETIREMENT). It is no OSError or
+    ValueError, so no errno-folding handler can turn it into an observation word."""
+
+
+def _precondition_census(purpose):
+    """Read-only public metadata of closed literal paths and of this process (AGENTS lesson 75).
+
+    lstat, listxattr NAMES of /data and directory names only; the only bytes read are fixed
+    /proc records. Every failure is a closed word (ABSENT only for FileNotFoundError), never
+    absence. A close failure anywhere is recorded in retired, keeps its original error as the
+    cause and ends the census as CensusUnretired after every other known descriptor is closed.
+    """
+    import errno
+    import os
+    import re
+    import select
+    import stat
+    import time
+
+    role_fields = ("adv12_mounts", "adv12_production", "caps_drop", "caps_required", "container",
+                   "credentials", "data_acl", "data_search_capped", "groups", "prefix_metadata",
+                   "prefix_parents", "prefixes", "uids_adv12", "uids_role")
+    fields = {"role": (*role_fields, "markers"), "control": role_fields}
+    if purpose not in fields:
+        raise ValueError("ARGUMENTS")
+    # Every component _role_parent walks, in walk order; then the closed role paths.
+    walk = ("/", "/usr", "/usr/local", "/usr/local/lib", "/opt", "/run")
+    role_runs = "/scratch/linux-gate-installed-role"
+    paths = (*walk, "/data", "/scratch", role_runs) if purpose == "role" else (*walk, "/data")
+    prefixes = ("/usr/local/lib/trader-vps", "/opt/wheels", "/opt/bootstrap",
+                "/opt/sbox-bootstrap", "/run/sbox-local", "/run/trader-image-control")
+    metadata_prefix = "/run/trader-sbox-channel"
+    production = ("/data/sb", "/data/si", "/data/si-out")
+    role_uids = frozenset({1010})
+    adv12_uids = frozenset({1010, 1011, 1012, 1013, 1201, 1202, 1203, 1204, 1205, 1206, 1210,
+                            1221, 1222, 1223, 1224, 1225, 1226})
+    required_bits = (0, 5)  # CAP_CHOWN, CAP_KILL: the fchown and kill sites of the control
+    drop_bits = (6, 7, 8)  # CAP_SETGID, CAP_SETUID, CAP_SETPCAP: the uid and bounding drops
+    nonce = re.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}")
+    escapes = {b"040": b" ", b"011": b"\t", b"012": b"\n", b"134": b"\\"}
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    owned = []
+    retired = []
+    rows = {}
+
+    def active():
+        if select.select([timer], [], [], 0)[0]:
+            raise CensusExpired()
+
+    def word(error):
+        if isinstance(error, FileNotFoundError):
+            return "ABSENT"
+        if isinstance(error, OSError):
+            return errno.errorcode.get(error.errno or 0, "UNKNOWN")
+        return "REFUSED"
+
+    def close_owned(fd):
+        # Removed BEFORE the close: a failed close leaves an ambiguous number that is never
+        # closed again. The failure is retired, never folded into an errno word.
+        owned.remove(fd)
+        try:
+            os.close(fd)
+        except OSError as error:
+            retired.append(error)
+            raise CensusUnretired("FD_RETIREMENT") from error
+
+    def lstat(name, parent=None):
+        try:
+            info = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        except (OSError, ValueError) as error:
+            return word(error)
+        mode = info.st_mode
+        kind = ("d" if stat.S_ISDIR(mode) else "l" if stat.S_ISLNK(mode)
+                else "f" if stat.S_ISREG(mode) else "o")
+        return [kind, info.st_uid, info.st_gid, stat.S_IMODE(mode)]
+
+    def safe(row, private=False):
+        # _role_parent and _RootRoleScope.check_directory: a root:root directory without
+        # group/other write, and exactly 0700 where the fence requires a private one.
+        return (type(row) is list and row[0] == "d" and row[1:3] == [0, 0]
+                and not row[3] & 0o022 and (not private or row[3] == 0o700))
+
+    def unsafe(row):
+        # A measured unsafe row or a missing walked component; any other word stays itself.
+        return "UNSAFE" if type(row) is list or row == "ABSENT" else row
+
+    def present(row):
+        return "PRESENT" if type(row) is list else row
+
+    def combined(values):
+        for value in values:
+            if value not in ("ABSENT", "PRESENT"):
+                return value  # The first unmeasured word wins; it is never absence.
+        return "PRESENT" if "PRESENT" in values else "ABSENT"
+
+    def sampled(path):
+        # Root Q4: a closed absolute literal is sampled only below measured ancestors. Every
+        # proper ancestor but the parent is a root:root directory without group/other write and
+        # the parent is a measured directory, so no lstat resolves through an unmeasured or
+        # replaceable link. Otherwise UNSAMPLED: unmeasured, never absence.
+        if path == "/":
+            return lstat(path)
+        parts = path.split("/")[1:]
+        chain = ["/" + "/".join(parts[:index]) for index in range(len(parts))]
+        if not all(safe(rows.get(ancestor)) for ancestor in chain[:-1]):
+            return "UNSAMPLED"
+        parent = rows.get(chain[-1])
+        if type(parent) is not list or parent[0] != "d":
+            return "UNSAMPLED"
+        return lstat(path)
+
+    def proc(path, limit):
+        # Only the fixed /proc records named below; never a file under /data or /scratch. The
+        # descriptor is closed on every path, a reader failure included.
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        owned.append(fd)
+        try:
+            data = bytearray()
+            while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
+                active()
+                data.extend(chunk)
+                if len(data) > limit:
+                    raise ValueError("SIZE")
+        finally:
+            close_owned(fd)
+        return bytes(data)
+
+    def scan(counts):
+        # Each nonce-named entry must be a root:root 0700 directory; its fence marker is
+        # measured by lstat only. Unsafe or unreadable state is never absence. A nonce without
+        # a marker is a recorded residue, never a refusal (Root Q4).
+        try:
+            base = os.open(role_runs, directory_flags)
+        except FileNotFoundError:
+            return None  # Removed meanwhile: genuine absence under measured ancestors.
+        owned.append(base)
+        try:
+            problem = None
+            for name in sorted(os.listdir(base)):
+                active()
+                if not nonce.fullmatch(name):
+                    counts["foreign"] += 1
+                    continue
+                counts["nonces"] += 1
+                row = lstat(name, base)
+                if row == "ABSENT":
+                    continue  # Removed meanwhile; never inferred.
+                if not safe(row, private=True):
+                    problem = problem or unsafe(row)
+                    continue
+                try:
+                    child = os.open(name, directory_flags, dir_fd=base)
+                except FileNotFoundError:
+                    continue
+                owned.append(child)
+                try:
+                    fence = lstat("uncertainty.json", child)
+                finally:
+                    close_owned(child)
+                if type(fence) is list:
+                    counts["marked"] += 1
+                elif fence == "ABSENT":
+                    counts["residue"] += 1
+                else:
+                    problem = problem or fence
+            return problem
+        finally:
+            close_owned(base)
+
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    try:
+        os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+        words = {}
+        raw = {}
+        uid, gid = os.getresuid(), os.getresgid()
+        groups = sorted(set(os.getgroups()))
+        raw["credentials"] = {"uid": list(uid), "gid": list(gid), "groups": groups[:32],
+                              "group_count": len(groups)}
+        words["credentials"] = "ROOT" if uid == (0, 0, 0) and gid == (0, 0, 0) else "NOT_ROOT"
+        words["groups"] = "ROOT_ONLY" if set(groups) <= {0} else "OTHER"
+        node = os.uname()
+        container = {"nodename": node.nodename[:64], "machine": node.machine[:32]}
+        try:
+            boot = proc("/proc/sys/kernel/random/boot_id", 128).decode("ascii").strip()
+            container["boot_id"] = boot if re.fullmatch("[0-9a-f-]{36}", boot) else "REFUSED"
+        except (OSError, ValueError) as error:
+            container["boot_id"] = word(error)
+        try:
+            container["namespaces"] = _native_namespace_view()
+        except ValueError as error:
+            if error.args == ("NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED",):
+                # The shared observer could not prove its own descriptors closed: never REFUSED.
+                retired.append(error)
+                raise CensusUnretired("FD_RETIREMENT") from error
+            container["namespaces"] = word(error)
+        except OSError as error:
+            container["namespaces"] = word(error)
+        raw["container"] = container
+        if type(container["namespaces"]) is not dict:
+            words["container"] = container["namespaces"]
+        elif len(container["boot_id"]) != 36:
+            words["container"] = container["boot_id"]
+        elif (container["nodename"], container["machine"]) == ("trader-test", "aarch64"):
+            words["container"] = "TRADER_TEST"
+        else:
+            words["container"] = "OTHER"
+        for path in paths:
+            active()
+            rows[path] = sampled(path)
+        if type(rows["/data"]) is list:
+            try:
+                names = set(os.listxattr("/data", follow_symlinks=False))
+            except OSError as error:
+                acl = "UNSUPPORTED" if error.errno == errno.EOPNOTSUPP else word(error)
+            else:
+                found = names & {"system.posix_acl_access", "system.posix_acl_default"}
+                acl = "PRESENT" if found else "ABSENT"
+            rows["/data"].append(acl)
+        raw["paths"] = rows
+        if purpose == "role":
+            # The _root_role_uncertain view of every nonce, not only the lock holder.
+            counts = {"nonces": 0, "marked": 0, "residue": 0, "foreign": 0}
+            problem = None
+            for path in ("/", "/scratch"):
+                if not safe(rows[path]):
+                    problem = problem or unsafe(rows[path])
+            if problem is None and rows[role_runs] != "ABSENT":
+                if not safe(rows[role_runs], private=True):
+                    problem = unsafe(rows[role_runs])
+                else:
+                    try:
+                        problem = scan(counts)
+                    except (OSError, ValueError) as error:
+                        problem = word(error)
+            raw["role_runs"] = counts
+            words["markers"] = problem or ("PRESENT" if counts["marked"] else "ABSENT")
+        words["prefix_parents"] = "ROOT_SAFE"
+        for path in walk:
+            if not safe(rows[path]):
+                words["prefix_parents"] = unsafe(rows[path])  # The first non-safe decides.
+                break
+        data = rows["/data"]
+        if type(data) is not list:
+            words["data_acl"] = "NO_PATH" if data == "ABSENT" else data
+            words["data_search_capped"] = data
+        else:
+            words["data_acl"] = data[4]
+            if data[0] != "d":
+                words["data_search_capped"] = "NOT_DIR"
+            elif data[4] == "PRESENT":
+                words["data_search_capped"] = "ACL_UNMODELED"
+            elif data[4] not in ("ABSENT", "UNSUPPORTED"):
+                words["data_search_capped"] = data[4]
+            else:
+                # The kernel DAC order without DAC capabilities: owner, group, other.
+                if data[1] == os.geteuid():
+                    bit = 0o100
+                elif data[2] == os.getegid() or data[2] in groups:
+                    bit = 0o010
+                else:
+                    bit = 0o001
+                words["data_search_capped"] = "GRANTED" if data[3] & bit else "DENIED"
+        found = {path: present(sampled(path)) for path in (*prefixes, metadata_prefix)}
+        raw["prefixes"] = found
+        words["prefixes"] = combined([found[path] for path in prefixes])
+        words["prefix_metadata"] = combined([found[metadata_prefix]])
+        try:
+            caps = {}
+            status = proc("/proc/self/status", 65536).decode("ascii")
+            for line in status.splitlines():
+                key, _, value = line.partition(":")
+                if key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb", "NoNewPrivs"):
+                    if key in caps:
+                        raise ValueError("REFUSED")
+                    caps[key] = int(value.strip(), 16)
+            if len(caps) != 6:
+                raise ValueError("REFUSED")
+        except (OSError, ValueError) as error:
+            raw["caps"] = words["caps_required"] = words["caps_drop"] = word(error)
+        else:
+            raw["caps"] = caps
+            held = caps["CapEff"]
+            words["caps_required"] = (
+                "PRESENT" if all(held >> bit & 1 for bit in required_bits) else "ABSENT")
+            words["caps_drop"] = (
+                "PRESENT" if all(held >> bit & 1 for bit in drop_bits) else "ABSENT")
+        live = set()
+        try:
+            for name in os.listdir("/proc"):
+                active()
+                if not name.isdecimal():
+                    continue
+                try:
+                    record = proc("/proc/" + name + "/status", 65536)
+                except FileNotFoundError:
+                    continue  # The _role_uid_preabsence rule: ONLY an exited process.
+                lines = [line.split()[1:] for line in record.decode("ascii").splitlines()
+                         if line.startswith("Uid:")]
+                if (len(lines) != 1 or len(lines[0]) != 4
+                        or not all(part.isdecimal() for part in lines[0])):
+                    raise ValueError("REFUSED")
+                live |= {int(part) for part in lines[0]} & adv12_uids
+        except (OSError, ValueError) as error:
+            raw["uids"] = words["uids_role"] = words["uids_adv12"] = word(error)
+        else:
+            raw["uids"] = sorted(live)
+            words["uids_role"] = "PRESENT" if live & role_uids else "ABSENT"
+            words["uids_adv12"] = "PRESENT" if live & adv12_uids else "ABSENT"
+        values = [present(sampled(path)) for path in production]
+        words["adv12_production"] = combined(values)
+        try:
+            table = proc("/proc/self/mountinfo", 1048576)
+            mounted = set()
+            for line in table.split(b"\n"):
+                if not line:
+                    continue
+                parts = line.split(b" ")
+                if len(parts) < 10 or b"-" not in parts[6:]:
+                    raise ValueError("REFUSED")
+                # The supervisor _proc_mount_path decoding: four escapes, else REFUSED.
+                pieces = parts[4].split(b"\\")
+                point = pieces[0]
+                for piece in pieces[1:]:
+                    if piece[:3] not in escapes:
+                        raise ValueError("REFUSED")
+                    point += escapes[piece[:3]] + piece[3:]
+                if point in (b"/data/sb", b"/data/si", b"/data/si-out"):
+                    mounted.add(point.decode("ascii"))
+        except (OSError, ValueError) as error:
+            words["adv12_mounts"] = word(error)
+            raw["adv12"] = {"production": values, "mounted": word(error)}
+        else:
+            words["adv12_mounts"] = "PRESENT" if mounted else "ABSENT"
+            raw["adv12"] = {"production": values, "mounted": sorted(mounted)}
+        active()
+        return {"format": "linux-gate.precondition-census.v1", "purpose": purpose,
+                "words": {name: words[name] for name in fields[purpose]}, "raw": raw}
+    finally:
+        # Every other known descriptor is closed (each removed before its close, so none is
+        # ever closed twice); any retired failure wins over every other outcome.
+        for fd in reversed(list(owned)):
+            owned.remove(fd)
+            try:
+                os.close(fd)
+            except OSError as error:
+                retired.append(error)
+        if retired:
+            raise CensusUnretired("FD_RETIREMENT") from retired[0]
+'''
+# The in-memory text that is sent (S2) and executed (S3): one program_sha256, never a file read.
+_PRECONDITION_CENSUS_TEXT: Final = _ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE
+_PRECONDITION_CENSUS_PROGRAM: Final = (
+    _PRECONDITION_CENSUS_TEXT
+    + r"""
+import json, sys
+arguments = sys.argv[1:]
+if len(arguments) != 1 or arguments[0] != "role":
+    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:ARGUMENTS")
+try:
+    census = _precondition_census(arguments[0])
+except CensusUnretired:
+    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT") from None
+except CensusExpired:
+    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:TIMER") from None
+except (OSError, ValueError, LookupError, TypeError, AttributeError):
+    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:REFUSED") from None
+encoded = json.dumps(census, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+if len(encoded) > 4096:
+    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:SIZE")
+print("LINUX-GATE-CENSUS " + encoded, flush=True)
+"""
+)
+PRECONDITION_CENSUS_SHA256: Final = hashlib.sha256(
+    _PRECONDITION_CENSUS_TEXT.encode("utf-8")
+).hexdigest()
+
+
+class PreconditionRefusedError(InfraError):
+    """A closed census refusal BEFORE the installed-role effect (S2: mkrun, S3: the fence)."""
+
+    def __init__(self, words: tuple[str, ...], where: str = "") -> None:
+        self.words = words
+        super().__init__(f"precondition census refused {where}: {', '.join(words)}")
+
+
+def target_census_command(purpose: str) -> str:
+    """The fixed system Python runs the closed read-only census; only the role purpose is sent
+    (control runs in-process, S3; the ordinary run purpose is not part of this lease)."""
+    if purpose != "role":
+        raise UsageError("invalid precondition census purpose")
+    return shlex.join(
+        ("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", _PRECONDITION_CENSUS_PROGRAM, purpose)
+    )
+
+
+def _precondition_census_document(purpose: str, raw: bytes) -> dict[str, Any]:
+    if not 0 < len(raw) <= PRECONDITION_CENSUS_LIMIT:
+        raise ValueError("size")
+    census = json.loads(raw, object_pairs_hook=_retire_pairs)
+    if (
+        type(census) is not dict
+        or set(census) != {"format", "purpose", "words", "raw"}
+        or census["format"] != PRECONDITION_CENSUS_FORMAT
+        or census["purpose"] != purpose
+        or type(census["words"]) is not dict
+        or set(census["words"]) != PRECONDITION_FIELDS[purpose]
+        or any(
+            type(value) is not str or re.fullmatch(r"[A-Z0-9_]{1,32}", value) is None
+            for value in census["words"].values()
+        )
+        or type(census["raw"]) is not dict
+        or raw != _role_canonical(census)
+    ):
+        raise ValueError("grammar")
+    return census
+
+
+def precondition_census_problems(purpose: str, raw: bytes) -> dict[str, Any]:
+    """The closed DATA grammar of one census; any deviation is the word OUTPUT."""
+    try:
+        return _precondition_census_document(purpose, raw)
+    except (ValueError, KeyError, RecursionError) as error:
+        raise PreconditionRefusedError(("OUTPUT",), purpose) from error
+
+
+def target_census_answer(purpose: str, code: int, output: str) -> tuple[bytes, dict[str, Any]]:
+    """The one census line among ssh notices; a router refusal is one closed program word."""
+    refused = re.findall(r"LINUX_GATE_CENSUS_REFUSED:([A-Z_]+)", output)
+    if refused:
+        known = len(refused) == 1 and refused[0] in _PRECONDITION_PROGRAM_WORDS
+        raise PreconditionRefusedError((refused[0] if known else "OUTPUT",), purpose)
+    lines = [line for line in output.splitlines() if line.startswith(PRECONDITION_MARKER)]
+    if code != 0 or len(lines) != 1:
+        raise PreconditionRefusedError(("OUTPUT",), purpose)
+    raw = lines[0].removeprefix(PRECONDITION_MARKER).rstrip("\r").encode("ascii", "replace")
+    return raw, precondition_census_problems(purpose, raw)
+
+
+def precondition_refusals(
+    declared: Mapping[str, frozenset[str]], words: Mapping[str, Any]
+) -> list[str]:
+    """Each declared field must hold a MEASURED word in its accepted set; nothing else passes."""
+    refusals: list[str] = []
+    for name in sorted(declared):
+        value = words.get(name)
+        if type(value) is not str or value not in PRECONDITION_WORDS[name]:
+            refusals.append(f"UNMEASURED:{name}")  # EACCES/ESRCH/REFUSED/UNSAMPLED/missing
+        elif value not in declared[name]:
+            refusals.append(f"{_PRECONDITION_REFUSAL[name]}:{name}")
+    return refusals
+
+
+def _precondition_combined(values: Sequence[str]) -> str:
+    """The census program's combined rule: the first unmeasured word wins, never absence."""
+    for value in values:
+        if value not in {"ABSENT", "PRESENT"}:
+            return value
+    return "PRESENT" if "PRESENT" in values else "ABSENT"
+
+
+def _precondition_table(table: object) -> dict[str, dict[str, frozenset[str]]]:
+    """The closed declaration grammar shared by the packed (S2) and the loaded (S3) table."""
+    if not isinstance(table, Mapping) or set(table) != _ROOT_ROLE_CASES:
+        raise ValueError("declaration cases")
+    result: dict[str, dict[str, frozenset[str]]] = {}
+    for case, rows in table.items():
+        if type(rows) is not tuple:
+            raise ValueError("declaration rows")
+        parsed: dict[str, frozenset[str]] = {}
+        for row in rows:
+            if (
+                type(row) is not tuple
+                or len(row) != 2  # noqa: PLR2004 - (field, accepted words)
+                or type(row[0]) is not str
+                or type(row[1]) is not tuple
+                or row[0] in parsed
+                or row[0] not in _PRECONDITION_ROLE_FIELDS
+                or not row[1]
+                or any(type(value) is not str for value in row[1])
+                or not set(row[1]) <= PRECONDITION_WORDS[row[0]]
+            ):
+                raise ValueError("declaration row")
+            parsed[row[0]] = frozenset(row[1])
+        result[case] = parsed
+    return result
+
+
+def _precondition_declaration_sha256(table: Mapping[str, Mapping[str, frozenset[str]]]) -> str:
+    """One digest of the WHOLE closed table (all cases), equal for the S2 and S3 readings."""
+    return hashlib.sha256(
+        _role_canonical(
+            {
+                case: {name: sorted(words) for name, words in rows.items()}
+                for case, rows in table.items()
+            }
+        )
+    ).hexdigest()
+
+
+def _precondition_declaration(source: bytes) -> dict[str, dict[str, frozenset[str]]]:
+    """ROLE_PRECONDITIONS read from the EXACT packed control bytes by AST literals only; the
+    control module is never executed on the laptop."""
+    nodes = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.Assign)
+        and [getattr(target, "id", None) for target in node.targets] == ["ROLE_PRECONDITIONS"]
+    ]
+    if len(nodes) != 1:
+        raise ValueError("declaration assignment")
+    call = nodes[0].value
+    if (
+        not isinstance(call, ast.Call)
+        or ast.unparse(call.func) != "types.MappingProxyType"
+        or len(call.args) != 1
+        or call.keywords
+        or not isinstance(call.args[0], ast.Dict)
+    ):
+        raise ValueError("declaration call")
+    return _precondition_table(ast.literal_eval(call.args[0]))
+
+
+def _precondition_declared_role(
+    case: str, source: Mapping[str, bytes]
+) -> tuple[dict[str, frozenset[str]], str]:
+    """S2: the packed declaration of ``case`` plus the runner's own markers rule before mkrun."""
+    try:
+        table = _precondition_declaration(source["scripts/linux_si9_root_control.py"])
+        declared = dict(table[case])
+    except (SyntaxError, ValueError, TypeError, KeyError) as error:
+        raise PreconditionRefusedError(("DECLARATION",), "role") from error
+    declared["markers"] = frozenset({"ABSENT"})
+    return declared, _precondition_declaration_sha256(table)
+
+
+def _precondition_judge(
+    purpose: str,
+    case: str,
+    declared: Mapping[str, frozenset[str]] | None,
+    words: Mapping[str, Any] | None,
+) -> tuple[list[str], list[str]]:
+    """(refusals, recorded refusals) of the census words. Only a reviewed (purpose, case, field)
+    triple of _PRECONDITION_ENFORCED refuses, and then also when it was not measured or not
+    declared; every other word is recorded only (Root Q5, R2)."""
+    enforced = sorted(
+        name for (where, kind, name) in _PRECONDITION_ENFORCED if (where, kind) == (purpose, case)
+    )
+    refusals: list[str] = []
+    for name in enforced:
+        if declared is None or name not in declared:
+            refusals.append(f"DECLARATION:{name}")
+        else:
+            refusals += precondition_refusals({name: declared[name]}, words or {})
+    recorded = (
+        []
+        if declared is None or words is None
+        else [
+            refusal
+            for refusal in precondition_refusals(declared, words)
+            if refusal.partition(":")[2] not in enforced
+        ]
+    )
+    return refusals, recorded
+
+
+def _precondition_write(path: Path, record: dict[str, Any]) -> str:
+    """O_EXCL canonical record (never replaced); an oversize census is dropped, never the record."""
+    raw = _role_canonical(record)
+    if len(raw) > PRECONDITION_RECORD_LIMIT:
+        record.update(census=None, recorded_refusals=[*record["recorded_refusals"], "SIZE"])
+        if record["enforced"]:
+            record.update(refusals=[*record["refusals"], "SIZE"], verdict="REFUSED")
+        raw = _role_canonical(record)
+    _retire_write(path, raw + b"\n")
+    return hashlib.sha256(raw + b"\n").hexdigest()
+
+
+def remote_precondition_census(
+    link: RouterLink,
+    cwd: Path,
+    *,
+    case: str,
+    declare: Callable[[], tuple[dict[str, frozenset[str]], str]],
+    bind: Callable[[], dict[str, Any]],
+    evidence: Path,
+) -> tuple[dict[str, Any], str]:
+    """S2: the read-only census of the installed-role purpose AFTER the unchanged check_target and
+    the exact pack, BEFORE root_role_mkrun_command. It is sent only to the literal Root .3 on the
+    int port 22 (Root Q3). RECORD_ONLY (Root R2): binding, declaration, transport, grammar,
+    program and census-field failures are recorded and admitted. Only TARGET, FD_RETIREMENT
+    (Root R1) and a reviewed enforced triple refuse, always after the record is written."""
+    purpose = "role"
+    command = target_census_command(purpose)
+    host, port = link.target.host, link.target.port
+    record: dict[str, Any] = {
+        "format": PRECONDITION_RECORD_FORMAT,
+        "site": "before-mkrun",
+        "purpose": purpose,
+        "case": case,
+        "mode": "RECORD_ONLY",
+        "enforced": [],
+        "binding": None,
+        "target": {
+            "host": host
+            if type(host) is str and len(host) <= _PRECONDITION_HOST_LIMIT
+            else "REFUSED",
+            "port": port if type(port) is int and 0 < port <= MAX_PORT else "REFUSED",
+        },
+        "program_sha256": PRECONDITION_CENSUS_SHA256,
+        "command_sha256": hashlib.sha256(command.encode("utf-8")).hexdigest(),
+        "declaration_sha256": None,
+        "declared": None,
+        "census_sha256": None,
+        "census": None,
+        "refusals": [],
+        "recorded_refusals": [],
+        "verdict": "ADMITTED",
+    }
+    refusals: list[str] = []
+    recorded: list[str] = []
+    declared: dict[str, frozenset[str]] | None = None
+    words: dict[str, Any] | None = None
+    try:
+        record["binding"] = dict(bind())
+    except (OSError, ValueError, KeyError, TypeError, InfraError):
+        recorded.append("BINDING")
+    try:
+        declared, record["declaration_sha256"] = declare()
+        record["declared"] = {name: sorted(value) for name, value in sorted(declared.items())}
+    except PreconditionRefusedError:
+        recorded.append("DECLARATION")
+    if host != ROUTER_TEST_HOST or type(port) is not int or port != ROUTER_DEFAULT_PORT:
+        refusals.append("TARGET")  # Never sent: S2 asks only the literal Root .3 on int 22.
+    else:
+        try:
+            try:
+                code, output = link.remote(command, cwd=cwd)
+            except (InfraError, OSError) as error:
+                raise PreconditionRefusedError(("TRANSPORT",), purpose) from error
+            raw, census = target_census_answer(purpose, code, output)
+            record.update(census_sha256=hashlib.sha256(raw).hexdigest(), census=census)
+            words = census["words"]
+        except PreconditionRefusedError as refused:
+            # Root R1: an unproven descriptor retirement is never a recorded-only word.
+            (refusals if refused.words == ("FD_RETIREMENT",) else recorded).extend(refused.words)
+    enforced, field_refusals = _precondition_judge(purpose, case, declared, words)
+    record["enforced"] = sorted(
+        name for (where, kind, name) in _PRECONDITION_ENFORCED if (where, kind) == (purpose, case)
+    )
+    record["mode"] = "ENFORCING" if record["enforced"] else "RECORD_ONLY"
+    refusals += enforced
+    recorded += field_refusals
+    record.update(
+        refusals=refusals, recorded_refusals=recorded, verdict="REFUSED" if refusals else "ADMITTED"
+    )
+    digest = _precondition_write(evidence, record)
+    if record["refusals"]:
+        raise PreconditionRefusedError(
+            tuple(record["refusals"]), f"before the installed-role mkrun ({shown(evidence)})"
+        )
+    return record, digest
+
+
+def _precondition_binding_role(
+    run: str, case: str, inputs: Mapping[str, Any], source: Mapping[str, bytes]
+) -> dict[str, Any]:
+    """The exact courier source the router will run (pack inputs), bound to the run nonce."""
+    head = inputs["head"]
+    if type(head) is not str or re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise ValueError("binding head")
+    return {
+        "run": run,
+        "case": case,
+        "head": head,
+        "tree": _role_git_bytes("rev-parse", head + "^{tree}").decode("ascii").strip(),
+        "source_pack_sha256": inputs["source_pack_sha256"],
+        "binding_sha256": inputs["binding_sha256"],
+        "linux_gate_sha256": hashlib.sha256(source["scripts/linux_gate.py"]).hexdigest(),
+        "control_sha256": hashlib.sha256(source["scripts/linux_si9_root_control.py"]).hexdigest(),
+    }
+
+
+def _root_role_native_words(module: _InstalledRoleControl) -> dict[str, Any]:
+    """The control module's OWN read-only readers, called before the fence exactly as
+    run_installed_role calls them after it (their post-fence calls stay). An unproven
+    descriptor retirement is not an observation: it refuses (Root R1)."""
+    words: dict[str, Any] = {}
+    try:
+        for raw in ("/usr/local/lib", "/opt", "/run"):
+            module._role_close((module._role_parent(Path(raw)),))  # noqa: SLF001 - own reader
+        words["prefix_parents"] = "ROOT_SAFE"
+    except FileNotFoundError:
+        words["prefix_parents"] = "UNSAFE"  # a missing walked component fails _role_parent
+    except OSError as error:
+        words["prefix_parents"] = errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ELOOP, ...
+    except module.ControlError as error:
+        if error.args == ("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED",):
+            raise PreconditionRefusedError(
+                ("FD_RETIREMENT",), "control before the fence"
+            ) from error
+        # The reader's own kind/owner/mode/identity require; any other word stays unmeasured.
+        words["prefix_parents"] = (
+            "UNSAFE" if error.args == ("SI9_ROOT_CONTROL_REFUSED",) else "REFUSED"
+        )
+    for name, uids in (
+        ("uids_role", frozenset({module.ROLE_UID})),
+        ("uids_adv12", module.ADV12_UIDS),
+    ):
+        try:
+            module._role_uid_preabsence(uids)  # noqa: SLF001 - the control's own reader
+        except module.ControlError:
+            words[name] = "LIVE_OR_MALFORMED"  # refuses as UID_LIVE, the retire word
+        except OSError as error:
+            words[name] = errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ESRCH: transient
+        except ValueError:
+            words[name] = "REFUSED"
+        else:
+            words[name] = "ABSENT"
+    production = list(module._adv12_production_words())  # noqa: SLF001 - the control's reader
+    words["adv12_production"] = _precondition_combined(production)
+    words["adv12_production_paths"] = production
+    return words
+
+
+def _precondition_census_program() -> tuple[
+    Callable[[str], dict[str, Any]], type[BaseException], type[BaseException]
+]:
+    """The fixed census literal compiled in THIS process: the exact text S2 sends (one
+    program_sha256), never a file read. Returns the census, CensusExpired, CensusUnretired."""
+    scope: dict[str, Any] = {}
+    exec(  # noqa: S102 - the fixed census literal, identical to the function part S2 sends
+        compile(_PRECONDITION_CENSUS_TEXT, "<linux-gate.precondition-census.v1>", "exec"), scope
+    )
+    return scope["_precondition_census"], scope["CensusExpired"], scope["CensusUnretired"]
+
+
+def _root_role_control_census(
+    case: str, declared: Mapping[str, frozenset[str]], record: dict[str, Any]
+) -> tuple[list[str], list[str]]:
+    """S3 census-program words of THIS process: recorded only unless a reviewed triple is
+    enforced; only an unproven descriptor retirement refuses (Root R1)."""
+    census_function, expired, unretired = _precondition_census_program()
+    recorded: list[str] = []
+    words: dict[str, Any] | None = None
+    try:
+        census = census_function("control")
+    except unretired as error:
+        raise PreconditionRefusedError(("FD_RETIREMENT",), "control before the fence") from error
+    except expired:
+        recorded.append("TIMER")
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+        recorded.append("REFUSED")
+    else:
+        raw = _role_canonical(census)
+        try:
+            census = precondition_census_problems("control", raw)
+        except PreconditionRefusedError as refused:
+            recorded += list(refused.words)  # OUTPUT (SIZE included): recorded, never judged
+        else:
+            record.update(census_sha256=hashlib.sha256(raw).hexdigest(), census=census)
+            words = census["words"]
+    rest = {
+        name: value for name, value in declared.items() if name not in _PRECONDITION_NATIVE_FIELDS
+    }
+    enforced, field_refusals = _precondition_judge("control", case, rest, words)
+    return enforced, recorded + field_refusals
+
+
+def _root_role_precondition_census(
+    run: str, case: str, module: _InstalledRoleControl
+) -> dict[str, Any]:
+    """S3: governed census of THIS control process after RouterLock and BEFORE _RootRoleFence
+    (lesson 75; Root Q1): a refusal leaves no marker, no prefix and no child, and the lock is
+    released by the unchanged finally. Mandatory from the start: the declaration, the module's
+    own readers of the declared native fields and FD retirement; every census-program word is
+    recorded only (Root R2). The record line is printed before any refusal is raised."""
+    where = "control before the fence"
+    record: dict[str, Any] = {
+        "format": PRECONDITION_RECORD_FORMAT,
+        "site": "control-before-fence",
+        "purpose": "control",
+        "mode": "RECORD_ONLY",
+        "enforced": sorted(
+            name for (purpose, kind, name) in _PRECONDITION_ENFORCED
+            if (purpose, kind) == ("control", case)
+        ),
+        "run": run,
+        "case": case,
+        "program_sha256": PRECONDITION_CENSUS_SHA256,
+        "linux_gate_sha256": None,
+        "control_sha256": None,
+        "declaration_sha256": None,
+        "declared": None,
+        "native": None,
+        "census_sha256": None,
+        "census": None,
+        "refusals": [],
+        "recorded_refusals": [],
+        "verdict": "ADMITTED",
+    }  # fmt: skip
+    record["mode"] = "ENFORCING" if record["enforced"] else "RECORD_ONLY"
+    refusals: list[str] = []
+    recorded: list[str] = []
+    failure: BaseException | None = None
+    try:
+        try:
+            record["linux_gate_sha256"] = hashlib.sha256(
+                (ROOT / "scripts/linux_gate.py").read_bytes()
+            ).hexdigest()
+            record["control_sha256"] = hashlib.sha256(
+                (ROOT / "scripts/linux_si9_root_control.py").read_bytes()
+            ).hexdigest()
+        except OSError:
+            recorded.append("BINDING")  # Root R2: an optional binding, never a new gate
+        try:
+            table = _precondition_table(module.ROLE_PRECONDITIONS)
+            declared = table[case]
+        except (AttributeError, TypeError, ValueError, KeyError) as error:
+            raise PreconditionRefusedError(("DECLARATION",), where) from error
+        record["declaration_sha256"] = _precondition_declaration_sha256(table)
+        record["declared"] = {name: sorted(words) for name, words in sorted(declared.items())}
+        record["native"] = native = _root_role_native_words(module)
+        refusals += precondition_refusals(
+            {
+                name: value
+                for name, value in declared.items()
+                if name in _PRECONDITION_NATIVE_FIELDS
+            },
+            native,
+        )
+        enforced, field_refusals = _root_role_control_census(case, declared, record)
+        refusals += enforced
+        recorded += field_refusals
+    except PreconditionRefusedError as refused:
+        refusals += list(refused.words)
+        failure = refused
+    except Exception as error:  # noqa: BLE001 - any other failure before the fence refuses, recorded
+        refusals.append("REFUSED")
+        failure = error
+    record.update(
+        refusals=refusals, recorded_refusals=recorded, verdict="REFUSED" if refusals else "ADMITTED"
+    )
+    line = _role_canonical(record)
+    if len(line) > PRECONDITION_RECORD_LIMIT:
+        record.update(census=None, recorded_refusals=[*recorded, "SIZE"])
+        line = _role_canonical(record)
+    print(PRECONDITION_RECORD_LINE + line.decode("ascii"), flush=True)  # -> laptop root-role.log
+    if refusals:
+        raise PreconditionRefusedError(tuple(refusals), where) from failure
+    return record
+
+
+def _precondition_read(path: Path) -> dict[str, Any] | None:
+    """One canonical precondition record (file or log line payload), or None; never raises."""
+    try:
+        data = path.read_bytes().rstrip(b"\n")
+        record = json.loads(data, object_pairs_hook=_retire_pairs)
+    except (OSError, ValueError, RecursionError):
+        return None
+    return record if type(record) is dict and data == _role_canonical(record) else None
+
+
+def _precondition_summary(run_dir: Path) -> dict[str, Any] | None:
+    """{file, sha256, mode, verdict, refusals, recorded_refusals} of the written S2 record, or
+    None when no record was written; never raises."""
+    path = run_dir / PRECONDITION_EVIDENCE
+    if not path.is_file():
+        return None
+    record = _precondition_read(path)
+    try:
+        digest: str | None = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        digest = None
+    if record is None:
+        return {"file": PRECONDITION_EVIDENCE, "sha256": digest, "verdict": "UNREADABLE"}
+    return {
+        "file": PRECONDITION_EVIDENCE,
+        "sha256": digest,
+        "mode": record.get("mode"),
+        "verdict": record.get("verdict"),
+        "refusals": record.get("refusals"),
+        "recorded_refusals": record.get("recorded_refusals"),
+    }
+
+
+def _precondition_control_line(run_dir: Path) -> tuple[dict[str, Any], str] | None:
+    """The single S3 record line of root-role.log and its payload sha256, or None; never raises."""
+    try:
+        log = (run_dir / "root-role.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    lines = [
+        line.removeprefix(PRECONDITION_RECORD_LINE).rstrip("\r")
+        for line in log.splitlines()
+        if line.startswith(PRECONDITION_RECORD_LINE)
+    ]
+    if len(lines) != 1:
+        return None
+    try:
+        payload = lines[0].encode("ascii")
+        record = json.loads(payload, object_pairs_hook=_retire_pairs)
+    except (ValueError, RecursionError):  # UnicodeError is a ValueError
+        return None
+    if type(record) is not dict or payload != _role_canonical(record):
+        return None
+    return record, hashlib.sha256(payload).hexdigest()
+
+
+def _precondition_infra(run_dir: Path, error: BaseException) -> dict[str, Any]:
+    """INFRA summary additions, only when a census record exists (or refused); never raises."""
+    added: dict[str, Any] = {}
+    before = _precondition_summary(run_dir)
+    if before is not None:
+        added["precondition_census_before_mkrun"] = before
+    logged = _precondition_control_line(run_dir)
+    if isinstance(error, PreconditionRefusedError):
+        added["precondition_refusals"] = list(error.words)
+    elif logged is not None:
+        refusals = logged[0].get("refusals")
+        added["precondition_refusals"] = refusals if type(refusals) is list else None
+    if logged is not None:
+        added["precondition_control_sha256"] = logged[1]
+    return added
+
+
+def _precondition_comparison(
+    run_dir: Path, run: str, case: str, result: Mapping[str, Any]
+) -> dict[str, Any]:
+    """S2/S3 DATA comparison for Root review only (Root R2, Q5): never a finding or verdict and
+    never a promotion. Any missing, recorded, refused or unequal piece is UNQUALIFIED with its
+    closed reasons; CONSISTENT_FOR_ROOT_REVIEW is no enforcement."""
+    reasons: list[str] = []
+    before = _precondition_read(run_dir / PRECONDITION_EVIDENCE)
+    native = result.get("precondition_census")
+    logged = _precondition_control_line(run_dir)
+    if before is None:
+        reasons.append("S2_RECORD")
+    if type(native) is not dict or logged is None or logged[0] != native:
+        reasons.append("S3_RECORD")
+    if before is not None and type(native) is dict and not reasons:
+        try:
+            binding = before["binding"]
+            censuses = (before["census"], native["census"])
+            checks = {
+                "S2_RECORDED": before["verdict"] == "ADMITTED"
+                and before["recorded_refusals"] == [],
+                "S3_RECORDED": native["verdict"] == "ADMITTED"
+                and native["refusals"] == []
+                and native["recorded_refusals"] == [],
+                "BINDING": type(binding) is dict
+                and (binding.get("run"), binding.get("case")) == (run, case)
+                and (native["run"], native["case"]) == (run, case)
+                and binding.get("linux_gate_sha256") == native["linux_gate_sha256"]
+                and binding.get("control_sha256") == native["control_sha256"],
+                "DECLARATION": before["declaration_sha256"] is not None
+                and before["declaration_sha256"] == native["declaration_sha256"],
+                "PROGRAM": before["program_sha256"]
+                == native["program_sha256"]
+                == PRECONDITION_CENSUS_SHA256,
+                "CONTAINER": all(type(census) is dict for census in censuses)
+                and censuses[0]["raw"]["container"] == censuses[1]["raw"]["container"],
+            }
+            reasons += [name for name, held in checks.items() if not held]
+        except (KeyError, TypeError, AttributeError):
+            reasons.append("GRAMMAR")
+    return {
+        "state": "UNQUALIFIED" if reasons else "CONSISTENT_FOR_ROOT_REVIEW",
+        "reasons": reasons,
+    }
+
+
 def _router_role_run(
     link: RouterLink,
     label: str,
@@ -6114,6 +7194,17 @@ def _router_role_run(
     before_index = _role_git_bytes("ls-files", "--stage", "-z")
     before_names = tuple(snapshot_files(ROOT))
     run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
+    # S2 (lesson 75; Root Q2/Q3, R1/R2): the read-only census of the literal Root .3 after the
+    # unchanged check_target and the exact pack, BEFORE the first router effect. A refusal
+    # creates nothing, so no host CLEAN and no source-guard row follow.
+    remote_precondition_census(
+        link,
+        staging,
+        case=job.root_control,
+        declare=lambda: _precondition_declared_role(job.root_control, source),
+        bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
+        evidence=run_dir / PRECONDITION_EVIDENCE,
+    )
     creation: dict[str, Any] = {}
     result: dict[str, Any] | None = None
     removed = False
@@ -6344,7 +7435,7 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
-def router_role_inner_main(run: str) -> int:
+def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
     base = Path(ROOT_ROLE_RUNS) / run
@@ -6372,8 +7463,10 @@ def router_role_inner_main(run: str) -> int:
         _root_role_initial_owner(scope.directory, run)
         _root_role_publish_owner(scope.directory, run)
         lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
-        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
+        # The pure definitions module loads first, so S3 reads ITS declaration and readers.
         module = _root_role_module()
+        census = _root_role_precondition_census(run, job.root_control, module)
+        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
         pins = {
             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
             for name in ("linux_gate.py", "linux_si9_root_control.py")
@@ -6400,6 +7493,7 @@ def router_role_inner_main(run: str) -> int:
                 "snapshot-after": {"exit": 0, "files": files},
             },
             "router": {"run": run, "stale_lock": lock.stale},
+            "precondition_census": census,
         }
     finally:
         _root_role_inner_retire(fence, lock, scope, run)
@@ -6858,6 +7952,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 "native_case": job.root_control,
                 "pytest_leg_accepted": False,
                 "phase_accepted": False,
+                **_precondition_infra(run_dir, error),
             },
         )
         return EXIT_INFRA
@@ -6890,6 +7985,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "namespace_removed": removed,
             "pytest_leg_accepted": False,
             "phase_accepted": False,
+            # Root R2: diagnostic DATA only, never a finding; the verdict above is unchanged.
+            "precondition_census_before_mkrun": _precondition_summary(run_dir),
+            "precondition_census_comparison": _precondition_comparison(
+                run_dir, run, job.root_control, result or {}
+            ),
         },
     )
     print(f"{verdict} {label}: {job.root_control} component only; {shown(run_dir)}")

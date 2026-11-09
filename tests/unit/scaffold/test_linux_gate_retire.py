@@ -74,8 +74,10 @@ UNCHANGED = {
     "root_role_mkrun_command": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
     "_root_role_host_cleanup": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
     "_root_role_fetch": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
-    "_router_role_run": "df4c518be13fb3fb5571dfafa86dba7fb838d00171b98e7737568e20dcf73c71",
-    "router_role_inner_main": "de89abb4997f8e074cff7ab76f5a3bd2fcc9df2de49ddc923308143fcf36458f",
+    # The two reviewed precondition-census sites (Root Q8 lease, R1/R2): S2 before the remote
+    # mkrun and S3 before the fence; test_linux_gate_precondition.py pins their order.
+    "_router_role_run": "bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96",
+    "router_role_inner_main": "f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a",
     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",

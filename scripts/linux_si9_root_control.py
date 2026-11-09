@@ -223,6 +223,47 @@ ADV12_NAMESPACE = frozenset(
         "importlib",
     }
 )
+# Environmental preconditions each governed case relies on (AGENTS.md lesson 75). linux_gate
+# reads this table from the PACKED bytes by AST literals before the remote mkrun (so the keys are
+# string literals, equal to ROLE_CASE/METADATA_CASE/ADV12_CASE by a static test) and from this
+# loaded module before the fence; a field whose word is not MEASURED (EACCES, REFUSED, ...)
+# refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
+ROLE_PRECONDITIONS = types.MappingProxyType(
+    {
+        "sbox-installed-role": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
+        "sbox-installed-metadata": (
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_metadata", ("ABSENT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
+        "sbox-installed-adv12": (
+            ("adv12_mounts", ("ABSENT",)),
+            ("adv12_production", ("ABSENT",)),
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("data_acl", ("ABSENT", "UNSUPPORTED")),
+            ("data_search_capped", ("DENIED",)),
+            ("groups", ("ROOT_ONLY",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_adv12", ("ABSENT",)),
+        ),
+    }
+)
 
 # Finite test-courier bounds, not product SOURCE/SIZE or financial limits.
 ROLE_MANIFEST_LIMIT = 2 * 1024 * 1024

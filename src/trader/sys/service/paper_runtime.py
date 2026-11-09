@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
+from threading import Event
 from typing import TYPE_CHECKING, cast
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.native_paper import (
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
     NativePaperBackend,
     NativePaperPublicationCalculation,
     NativePaperRiskRepository,
@@ -30,9 +33,10 @@ from trader.risk.native_paper import (
     _check_native_paper_journal,
     _check_native_paper_system,
     _issue_native_paper_publisher,
+    _require_native_paper_system_execution,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
-from trader.risk.paper_prepared import _declare_native_paper_preparation_runtime
+from trader.risk.paper_prepared import _declare_native_paper_preparation_runtime, _surface
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL, PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.retained_job import RetainedJob
@@ -431,7 +435,7 @@ class NativePaperRuntime:
         self._current()
         return cast("tuple[RiskState, ...]", result)
 
-    async def _observe(  # noqa: C901 -- Keep original retained-job capture and its single physical failure boundary; SYSTEM adds one typed horizon.
+    async def _observe(  # noqa: C901, PLR0912, PLR0915 -- Keep original retained-job capture and its single physical failure boundary; SYSTEM adds one typed horizon.
         self,
         operation: Callable[[], object],
         *,
@@ -463,7 +467,22 @@ class NativePaperRuntime:
             if repository is None or repository._publisher is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLISHER_REQUIRED")
             work.arm(repository._publisher, deadline)  # noqa: SLF001 -- Original issued work/Store receipt custody.
-        self._job.start(lambda: self._run(operation), deadline_ns=deadline)
+        if type(work) is NativePaperWork and work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001
+            self._check_system_workers()
+            gate = Event()
+            self._job.start(lambda: self._run_system(work, operation, gate), deadline_ns=deadline)
+            try:
+                _require_native_paper_system_execution(
+                    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_bind_system_execution"
+                )(work, self)
+            except BaseException:
+                self._revoke_exposure()
+                self._begin_retirement()
+                raise
+            finally:
+                gate.set()
+        else:
+            self._job.start(lambda: self._run(operation), deadline_ns=deadline)
         try:
             outcome = await self._job.collect(deadline_ns=deadline)
             self._current()
@@ -482,6 +501,51 @@ class NativePaperRuntime:
             raise
         else:
             return outcome.value
+
+    @staticmethod
+    def _check_system_workers() -> None:
+        for surface in _SYSTEM_WORKER_SURFACES:
+            surface.check()
+
+    def _capture_system_execution(self) -> tuple[object, ...]:
+        self._current()
+        self._check_system_workers()
+        job = self._job
+        writer = self._writer
+        if type(job) is not RetainedJob or writer is None:
+            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_JOB_AND_WRITER_REQUIRED")
+        state = object.__getattribute__(job, "__dict__")
+        pool, future = state.get("_pool"), state.get("_native")
+        writer_pool = object.__getattribute__(writer, "__dict__").get("_executor")
+        if (
+            type(pool) is not ThreadPoolExecutor
+            or type(writer_pool) is not ThreadPoolExecutor
+            or type(future) is not Future
+        ):
+            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_POOL_AND_FUTURE_REQUIRED")
+        retained = tuple(object.__getattribute__(pool, "__dict__")["_threads"])
+        writer_threads = tuple(object.__getattribute__(writer_pool, "__dict__")["_threads"])
+        if len(retained) != 1 or len(writer_threads) != 1 or future.done():
+            raise RuntimeError("PAPER_SYSTEM_PENDING_SINGLE_WORKER_REQUIRED")
+        return self, job, future, pool, retained[0], writer_pool, writer_threads[0]
+
+    @staticmethod
+    def _run_system(
+        work: NativePaperWork, operation: Callable[[], object], gate: Event
+    ) -> _Outcome:
+        gate.wait()
+        try:
+            token = _require_native_paper_system_execution(
+                _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_enter_system_execution"
+            )(work)
+            try:
+                return NativePaperRuntime._run(operation)
+            finally:
+                _require_native_paper_system_execution(
+                    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_leave_system_execution"
+                )(token)
+        except BaseException as failure:  # noqa: BLE001 -- Original physical error transported to its actual observer.
+            return _Outcome(error=failure)
 
     @staticmethod
     def _run(operation: Callable[[], object]) -> _Outcome:
@@ -634,6 +698,11 @@ class NativePaperRuntime:
         await asyncio.shield(self._begin_retirement())
         if self._failure is not None:
             raise self._failure
+
+
+_SYSTEM_WORKER_SURFACES = tuple(
+    _surface(kind) for kind in (RetainedJob, Future, ThreadPoolExecutor, Event)
+)
 
 
 _NATIVE_FLAT_RUNTIME_ABSENT = object()

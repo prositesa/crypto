@@ -127,6 +127,7 @@ class _SystemStage:
     task: weakref.ReferenceType[asyncio.Task[object]]
     inputs: NativePaperSettingInputs
     deadline_ns: int
+    parent: object | None = None
     captures: dict[_NativePaperSystemInput, tuple[object, ...]] = field(default_factory=dict)
     finished: weakref.WeakSet[_NativePaperSystemInput] = field(default_factory=weakref.WeakSet)
     outcome: object | None = None
@@ -270,7 +271,17 @@ class NativePaperOrderRecords:
         stage = _SystemStage(
             weakref.ref(self), weakref.ref(engine), weakref.ref(task), inputs, inputs.deadline_ns
         )
-        _SYSTEM_STAGES[stage] = (stage.actor, stage.engine, stage.task, inputs, inputs.deadline_ns)
+        from trader.sys.service.paper_plans import _setting_parent_capture  # noqa: PLC0415 -- Existing defining completion was authenticated above.
+
+        stage.parent = _setting_parent_capture(cast("NativePaperPlans", owner.state.plans), inputs)
+        _SYSTEM_STAGES[stage] = (
+            stage.actor,
+            stage.engine,
+            stage.task,
+            inputs,
+            inputs.deadline_ns,
+            weakref.ref(stage.parent),
+        )
         owner.state.settings[task] = stage
         _system_stage(self, owner, task)
         return inputs
@@ -984,6 +995,32 @@ def _setting_plan_methods(owner: _ActorOwner) -> dict[str, FunctionType]:
     return result
 
 
+def _system_runtime_metadata(captured: _NativePaperSystemInput) -> _RuntimeMetadata:
+    actor = captured.actor()
+    if type(actor) is not NativePaperOrderRecords:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
+    owner = _cleanup_owned(actor)
+    owner.metadata.check()
+    return owner.metadata
+
+
+def _system_runtime_storage(
+    captured: _NativePaperSystemInput, runtime: object
+) -> dict[str, object]:
+    actor = captured.actor()
+    if type(actor) is not NativePaperOrderRecords:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
+    owner = _cleanup_owned(actor)
+    if owner.runtime is not runtime or owner.repository is not captured.repository:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_RUNTIME_REQUIRED")
+    storage = _runtime_storage(owner.metadata, owner.runtime)
+    check = dict(owner.metadata.runtime.slots).get("_check_system_workers")
+    if type(check) is not staticmethod:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_WORKER_METHODS_REQUIRED")
+    check.__func__()
+    return storage
+
+
 def _system_recovery_task(
     actor: NativePaperOrderRecords, owner: _ActorOwner, task: asyncio.Task[object]
 ) -> _ActorTask:
@@ -1077,6 +1114,7 @@ def _system_stage(
     task: asyncio.Task[object],
     *,
     cleanup: bool = False,
+    metadata_owner: object | None = None,
 ) -> _SystemStage:
     _SYSTEM_STAGE_SURFACE.check()
     stage = owner.state.settings.get(task)
@@ -1094,15 +1132,28 @@ def _system_stage(
         actual is not original
         for actual, original in zip(
             (stage.actor, stage.engine, stage.task, stage.inputs, stage.deadline_ns),
-            witness,
+            witness[:-1],
             strict=True,
         )
     ):
         raise InvalidCommit("PAPER_SYSTEM_SETTINGS_STAGE_ISSUANCE_CHANGED")
-    _setting_plan_methods(owner)
-    from trader.sys.service.paper_plans import _held  # noqa: PLC0415 -- Actual latest native intake, not a copied pre-entry receipt.
+    from trader.sys.service.paper_plans import (  # noqa: PLC0415 -- Original defining parent completion is authenticated BEFORE its helper.
+        _NATIVE_PAPER_SETTING_PARENT_COMPLETION,
+        _held,
+        _require_native_paper_setting_parent,
+        _setting_parent_metadata,
+    )
 
-    planned = _PLAN_OWNED(cast("NativePaperPlans", owner.state.plans))
+    if not isinstance(witness[-1], weakref.ReferenceType) or witness[-1]() is not stage.parent:
+        raise InvalidCommit("PAPER_SYSTEM_SETTINGS_PARENT_CAPTURE_CHANGED")
+    _require_native_paper_setting_parent(_NATIVE_PAPER_SETTING_PARENT_COMPLETION)()
+    if metadata_owner is None:
+        _setting_plan_methods(owner)
+        planned = _PLAN_OWNED(cast("NativePaperPlans", owner.state.plans))
+    else:
+        planned = _setting_parent_metadata(
+            cast("NativePaperPlans", owner.state.plans), metadata_owner, stage.inputs
+        )
     held = stage.inputs.held
     approval = None if held.answer is None else held.answer.approval
     now = owner.clock.monotonic_ns()
@@ -1216,7 +1267,10 @@ def _system_request(
         stage.outcome if phase is NativePaperSystemPhase.SETTING_OUTCOME else None,
         bound,
     )
-    stage.captures[capture] = tuple(getattr(capture, name) for name in _SYSTEM_CAPTURE_FIELDS)
+    stage.captures[capture] = (
+        *tuple(getattr(capture, name) for name in _SYSTEM_CAPTURE_FIELDS),
+        stage.parent,
+    )
     return capture
 
 
@@ -1257,7 +1311,7 @@ def _system_origin(
     ).decode("ascii")
 
 
-def _system_capture_current(
+def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send capture; original caller checks remain intact.
     captured: _NativePaperSystemInput, *, caller: bool, current: bool
 ) -> None:
     kind = native_paper_system_input_type()
@@ -1266,6 +1320,15 @@ def _system_capture_current(
     actor, engine, task = captured.actor(), captured.engine(), captured.task()
     if type(actor) is not NativePaperOrderRecords or engine is None or task is None:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CAPTURE_OWNERS_REQUIRED")
+    if current and not caller:
+        from trader.risk.native_paper import (  # noqa: PLC0415 -- Authenticate defining completion BEFORE the actual Work checker.
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
+            _require_native_paper_system_execution,
+        )
+
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_require_system_execution"
+        )(captured)
     owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
     recovery = owner.state.recovery_captures.get(captured)
     if recovery is not None:
@@ -1300,7 +1363,7 @@ def _system_capture_current(
     witness = stage.captures.get(captured)
     if witness is None or any(
         getattr(captured, name) is not expected
-        for name, expected in zip(_SYSTEM_CAPTURE_FIELDS, witness, strict=True)
+        for name, expected in zip(_SYSTEM_CAPTURE_FIELDS, witness[:-1], strict=True)
     ):
         raise InvalidCommit("PAPER_SYSTEM_CAPTURE_ISSUANCE_CHANGED")
     if (
@@ -1311,7 +1374,13 @@ def _system_capture_current(
     ):
         raise InvalidCommit("PAPER_SYSTEM_CAPTURE_OWNER_OR_TASK_CHANGED")
     if current:
-        _system_stage(actor, owner, task, cleanup=captured.phase is NativePaperSystemPhase.O2)
+        _system_stage(
+            actor,
+            owner,
+            task,
+            cleanup=captured.phase is NativePaperSystemPhase.O2,
+            metadata_owner=None if caller else witness[-1],
+        )
         if (
             owner.state.tasks.get(task) is not captured.lease
             or captured.repository._capture_root() is not captured.root
@@ -1334,7 +1403,7 @@ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
         or type(stage.outcome_json) is not str
     ):
         raise InvalidCommit("PAPER_SYSTEM_ACTUAL_OUTCOME_PROOF_REQUIRED")
-    source, method = _setting_source_method(_cleanup_owned(actor), "setting_outcome_details")
+    source, method = _setting_source_method(_cleanup_owned(actor), "setting_outcome_metadata")
     record, payload = method(source, stage.outcome)
     if type(payload) is not str or record != captured.record or payload != stage.outcome_json:
         raise InvalidCommit("PAPER_SYSTEM_SOURCE_OUTCOME_CHANGED")

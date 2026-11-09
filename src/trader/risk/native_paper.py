@@ -11,12 +11,13 @@ import asyncio
 import copyreg
 import sys
 from asyncio import Lock as AdmissionLock
+from contextvars import ContextVar, Token
 from dataclasses import dataclass, replace
 from enum import Enum
 from fractions import Fraction
 from functools import update_wrapper
 from operator import is_
-from threading import Lock, RLock, get_ident
+from threading import Lock, RLock, current_thread, get_ident
 from types import FunctionType, MappingProxyType, MethodType, ModuleType
 from typing import TYPE_CHECKING, ClassVar, Final, Literal, cast
 from weakref import ReferenceType, WeakKeyDictionary, WeakSet, ref
@@ -1937,6 +1938,187 @@ class _WorkCapture:
     seal: object
     system: object | None = None
     system_owners: tuple[object, ...] = ()
+    system_execution: tuple[object, ...] | None = None
+
+
+_SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
+    "native_paper_system_work", default=None
+)
+_SYSTEM_CONTEXT_GET = ContextVar.get
+_SYSTEM_CONTEXT_SET = ContextVar.set
+_SYSTEM_CONTEXT_RESET = ContextVar.reset
+_SYSTEM_CURRENT_THREAD = current_thread
+_SYSTEM_CURRENT_THREAD_CODE = current_thread.__code__
+
+
+def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
+    """Actual pending physical execution, never authority from copied Context alone."""
+    _system_execution_originals()
+    NativePaperWork._issued(work)  # noqa: SLF001 -- Original issued work/physical execution custody.
+    captured = work._capture  # noqa: SLF001 -- Original issued work/physical execution custody.
+    execution = captured.system_execution
+    if captured.kind is not NativePaperWorkKind.SYSTEM or execution is None:
+        raise InvalidCommit("PAPER_SYSTEM_ISSUED_EXECUTION_REQUIRED")
+    runtime, job, future, pool, retained, writer_pool, writer_thread = execution
+    storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
+    job_state = object.__getattribute__(job, "__dict__")
+    writer = captured.backend._writer  # noqa: SLF001 -- Original issued work/physical execution custody.
+    if (
+        storage.get("_job") is not job
+        or storage.get("_writer") is not writer
+        or job_state.get("_native") is not future
+        or job_state.get("_pool") is not pool
+        or future.done()
+        or not future.running()
+        or object.__getattribute__(writer, "__dict__").get("_executor") is not writer_pool
+        or retained not in object.__getattribute__(pool, "__dict__").get("_threads", ())
+        or writer_thread not in object.__getattribute__(writer_pool, "__dict__").get("_threads", ())
+        or _SYSTEM_CURRENT_THREAD() not in (retained, writer_thread)
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PHYSICAL_EXECUTION_CHANGED")
+    return execution
+
+
+def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
+    _system_execution_originals()
+    NativePaperWork._issued(work)  # noqa: SLF001 -- Original issued work/physical execution custody.
+    work.check(caller=True)
+    captured = work._capture  # noqa: SLF001 -- Original issued work/physical execution custody.
+    if captured.kind is not NativePaperWorkKind.SYSTEM or captured.system_execution is not None:
+        raise InvalidCommit("PAPER_SYSTEM_EXECUTION_BOUND_ONCE")
+    storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
+    metadata = _system_actor_operation("_system_runtime_metadata")(captured.system)
+    operation = dict(metadata.runtime.slots).get("_capture_system_execution")
+    if type(operation) is not FunctionType:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_CAPTURE_REQUIRED")
+    execution = operation(runtime)
+    if (
+        type(execution) is not tuple
+        or len(execution)
+        != len(("runtime", "job", "future", "pool", "retained", "writer_pool", "writer_thread"))
+        or storage.get("_job") is not execution[1]
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_REQUIRED")
+    replacement = replace(captured, system_execution=execution)
+    work._capture = replacement  # noqa: SLF001 -- Original issued work/physical execution custody.
+    captured.registry[work] = replacement
+
+
+def _enter_system_execution(work: NativePaperWork) -> Token[NativePaperWork | None]:
+    _system_execution_current(work)
+    if _SYSTEM_CONTEXT_GET(_SYSTEM_WORK) is not None:
+        raise InvalidCommit("PAPER_SYSTEM_EXECUTION_NOT_REENTRANT")
+    return _SYSTEM_CONTEXT_SET(_SYSTEM_WORK, work)
+
+
+def _leave_system_execution(token: Token[NativePaperWork | None]) -> None:
+    _system_execution_originals()
+    _SYSTEM_CONTEXT_RESET(_SYSTEM_WORK, token)
+
+
+def _require_system_execution(captured: object) -> NativePaperWork:
+    _system_execution_originals()
+    work = _SYSTEM_CONTEXT_GET(_SYSTEM_WORK)
+    if type(work) is not NativePaperWork:
+        raise InvalidCommit("PAPER_SYSTEM_UNISSUED_WORK_EXECUTION")
+    namespace = object.__getattribute__(work, "__dict__")
+    original = namespace.get("_capture")
+    if type(original) is not _WorkCapture or original.system is not captured:
+        raise InvalidCommit("PAPER_SYSTEM_UNISSUED_WORK_EXECUTION")
+    _system_execution_current(work)
+    return work
+
+
+def _make_system_execution_originals() -> tuple[
+    object, Callable[[], None], Callable[[object, str], FunctionType]
+]:
+    namespace = globals()
+    context = _SYSTEM_WORK
+    operations = tuple(
+        (name, operation, operation.__code__, operation.__globals__)
+        for name in (
+            "_system_execution_current",
+            "_bind_system_execution",
+            "_enter_system_execution",
+            "_leave_system_execution",
+            "_require_system_execution",
+        )
+        for operation in (cast("FunctionType", namespace[name]),)
+    )
+    for kind in (NativePaperWork, _WorkCapture):
+        vars(copyreg)["_slotnames"](kind)
+    classes = tuple(
+        (
+            kind,
+            kind.__mro__,
+            tuple(vars(kind).items()),
+            tuple(
+                (fn, fn.__code__, fn.__globals__)
+                for fn in vars(kind).values()
+                if type(fn) is FunctionType
+            ),
+        )
+        for kind in (NativePaperWork, _WorkCapture)
+    )
+    thread = _SYSTEM_CURRENT_THREAD
+    code, original_globals = thread.__code__, thread.__globals__
+
+    def check() -> None:
+        if (
+            any(
+                namespace.get(kind.__name__) is not kind
+                or kind.__mro__ != mro
+                or any(vars(kind).get(name) is not value for name, value in slots)
+                or any(name not in dict(slots) for name in vars(kind))
+                or any(
+                    fn.__code__ is not expected or fn.__globals__ is not scope
+                    for fn, expected, scope in functions
+                )
+                for kind, mro, slots, functions in classes
+            )
+            or namespace.get("_SYSTEM_WORK") is not context
+            or type(context) is not ContextVar
+            or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
+            or namespace.get("_SYSTEM_CONTEXT_SET") is not ContextVar.set
+            or namespace.get("_SYSTEM_CONTEXT_RESET") is not ContextVar.reset
+            or namespace.get("_SYSTEM_CURRENT_THREAD") is not thread
+            or thread.__code__ is not code
+            or thread.__globals__ is not original_globals
+            or any(
+                namespace.get(name) is not fn
+                or fn.__code__ is not expected
+                or fn.__globals__ is not scope
+                for name, fn, expected, scope in operations
+            )
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
+
+    token = object()
+    check_code, check_globals = check.__code__, check.__globals__
+    check_closure = check.__closure__
+    check_cells = tuple(cell.cell_contents for cell in check_closure or ())
+
+    def require(candidate: object, name: str) -> FunctionType:
+        if (
+            candidate is not token
+            or namespace.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not token
+            or namespace.get("_system_execution_originals") is not check
+            or check.__code__ is not check_code
+            or check.__globals__ is not check_globals
+            or check.__closure__ is not check_closure
+            or any(
+                cell.cell_contents is not expected
+                for cell, expected in zip(check_closure or (), check_cells, strict=True)
+            )
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_UNISSUED_EXECUTION_COMPLETION")
+        check()
+        result = next((fn for label, fn, _code, _scope in operations if label == name), None)
+        if result is None:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATION_REQUIRED")
+        return result
+
+    return token, check, require
 
 
 class NativePaperWork:
@@ -3753,6 +3935,8 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_system_ledger_owner",
         "_setting_plan_methods",
         "_setting_source_method",
+        "_system_runtime_metadata",
+        "_system_runtime_storage",
         "_system_recovery_task",
         "_recover_system_created",
         "_system_stage",
@@ -4055,3 +4239,11 @@ def _retire_native_paper_system(
     _system_receipt_originals()
     _journal_repository_definition(repository)
     _NATIVE_PAPER_JOURNAL_RETIRE(repository, work, receipt)
+
+
+(
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
+    _system_execution_originals,
+    _require_native_paper_system_execution,
+) = _make_system_execution_originals()
+del _make_system_execution_originals

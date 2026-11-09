@@ -1786,6 +1786,13 @@ class NativePaperFinancialSource:
         return proof
 
     def setting_outcome_details(self, candidate: object) -> tuple[DispatchRecord, str]:
+        _origin, binding = _economic_bound(self)
+        if binding.economic is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_UNISSUED_OUTCOME")
+        _setting_read_current(self, binding.economic.venue)
+        return self.setting_outcome_metadata(candidate)
+
+    def setting_outcome_metadata(self, candidate: object) -> tuple[DispatchRecord, str]:
         _economic_originals()
         _origin, binding = _economic_bound(self)
         economic = binding.economic
@@ -1794,11 +1801,21 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_SETTING_UNISSUED_OUTCOME")
         proof = candidate
         operation = proof.operation
-        context = _setting_read_current(self, economic.venue)
+        task = operation.caller
+        context = economic.setting_reads.get(task)
+        _SETTING_READ_SURFACE.check()
+        if (
+            type(context) is not _SettingRead
+            or context.binding is not economic
+            or context.source() is not self
+            or context.task() is not task
+            or operation.binding is not economic
+            or operation.actor is not economic.records
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_UNISSUED_CONTEXT")
         pending = economic.setting_results.get(id(operation.setting))
         if (
-            context is None
-            or operation.setting is not context.stage
+            operation.setting is not context.stage
             or pending is None
             or pending[0] is not proof
             or any(

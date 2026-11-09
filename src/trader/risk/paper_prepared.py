@@ -124,6 +124,7 @@ class _RuntimeMetadata:
     started: FunctionType
     store: FunctionType
     store_origin: FunctionType
+    system_worker: tuple[_Surface, ...] | None = None
 
     def check(self) -> None:
         module = _module("trader.sys.service.paper_runtime")
@@ -199,6 +200,9 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
         started,
         store,
         store_origin,
+        cast("tuple[_Surface, ...] | None", namespace.get("_SYSTEM_WORKER_SURFACES"))
+        if "_check_system_workers" in vars(cls)
+        else None,
     )
 
 
@@ -227,20 +231,93 @@ def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, o
     return storage
 
 
-def _make_runtime_declaration() -> tuple[
+def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witness, never another grant registry.
     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]
 ]:
     # Closed successful defining-completion origins, not a public register(type,
     # callbacks) hook. A separately constructed capsule has no issued origin.
     issued: weakref.WeakSet[_RuntimeMetadata] = weakref.WeakSet()
+    systems: weakref.WeakKeyDictionary[
+        _RuntimeMetadata,
+        tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]],
+    ] = weakref.WeakKeyDictionary()
+    metadata_kind = _RuntimeMetadata
+    system_slot = cast("MemberDescriptorType", vars(metadata_kind)["system_worker"])
+    surface_kind = _Surface
+    surface_slots = tuple(
+        cast("MemberDescriptorType", vars(surface_kind)[name])
+        for name in ("cls", "mro", "slots", "functions")
+    )
+    surface_layout = tuple(vars(surface_kind).items())
+    surface_mro = surface_kind.__mro__
+    surface_check = surface_kind.check
+    surface_code, surface_globals = surface_check.__code__, surface_check.__globals__
+
+    def system_snapshot(
+        value: tuple[_Surface, ...] | None,
+    ) -> tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]]:
+        if value is None:
+            return None, ()
+        if type(value) is not tuple or len(value) != len(("job", "future", "pool", "event")):
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_DECLARATION_REQUIRED")
+        if any(type(surface) is not surface_kind for surface in value):
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_SURFACE_REQUIRED")
+        return (
+            value,
+            tuple(
+                tuple(slot.__get__(surface, surface_kind) for slot in surface_slots)
+                for surface in value
+            ),
+        )
 
     def declare() -> _RuntimeMetadata:
         result = _capture_runtime_declaration()
+        systems[result] = system_snapshot(system_slot.__get__(result, metadata_kind))
         issued.add(result)
         return result
 
-    def contains(metadata: _RuntimeMetadata) -> bool:
-        return metadata in issued
+    def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected getter/call.
+        if metadata not in issued:
+            return False
+        expected = systems.get(metadata)
+        if (
+            expected is None
+            or type(metadata) is not metadata_kind
+            or vars(metadata_kind).get("system_worker") is not system_slot
+            or surface_kind.__mro__ != surface_mro
+            or any(vars(surface_kind).get(name) is not value for name, value in surface_layout)
+            or surface_check.__code__ is not surface_code
+            or surface_check.__globals__ is not surface_globals
+        ):
+            return False
+        value = system_slot.__get__(metadata, metadata_kind)
+        if value is not expected[0]:
+            return False
+        if value is None:
+            return True
+        module = sys.modules.get("trader.sys.service.paper_runtime")
+        if (
+            type(module) is not ModuleType
+            or vars(module).get("_SYSTEM_WORKER_SURFACES") is not value
+        ):
+            return False
+        actual = system_snapshot(value)
+        if any(
+            vars(module).get(name) is not baseline[0]
+            for name, baseline in zip(
+                ("RetainedJob", "Future", "ThreadPoolExecutor", "Event"), expected[1], strict=True
+            )
+        ):
+            return False
+        if any(
+            current is not original
+            for group, baseline in zip(actual[1], expected[1], strict=True)
+            for current, original in zip(group, baseline, strict=True)
+        ):
+            return False
+        for surface in cast("tuple[_Surface, ...]", value):
+            surface_check(surface)
+        return True
 
     return declare, contains
 

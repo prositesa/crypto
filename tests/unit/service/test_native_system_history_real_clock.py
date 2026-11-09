@@ -387,7 +387,7 @@ def _system_clock_receiver(
 
 
 def test_actual_system_clock_source_adopts_prior_and_current_system_fills_once(  # noqa: C901, PLR0915 -- Keep actual historical producer, Source passes, private facts and physical custody in one lifetime.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Actual partial financial FULL precedes a later flat close; not LIVE readiness.
 
@@ -751,17 +751,18 @@ def test_actual_system_clock_source_adopts_prior_and_current_system_fills_once( 
                 final_elapsed = perf_counter_ns() - final_started
                 final_real_elapsed = clock.monotonic_ns() - final_mono
                 assert final_real_elapsed > 0
-                print(  # noqa: T201 -- Fixed timing DATA only; no payload or authority.
-                    "SYSTEMCLOCK_B3_TIMING "
-                    + json.dumps(
-                        {
-                            "old_causes": 1,
-                            "prior_ns": prior_elapsed,
-                            "final_ns": final_elapsed,
-                            "final_clock_ns": final_real_elapsed,
-                        }
+                with capsys.disabled():
+                    print(  # noqa: T201 -- Fixed timing DATA only; no payload or authority.
+                        "SYSTEMCLOCK_B3_TIMING "
+                        + json.dumps(
+                            {
+                                "old_causes": 1,
+                                "prior_ns": prior_elapsed,
+                                "final_ns": final_elapsed,
+                                "final_clock_ns": final_real_elapsed,
+                            }
+                        )
                     )
-                )
                 # This is the functional subject, not a guessed refusal string.
                 # Either original partial adoption or later historical adoption
                 # must preserve exactly-once identities and all original policy.

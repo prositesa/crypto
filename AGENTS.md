@@ -149,6 +149,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before recommending native pytest options, read the current official runner's accepted
+  options. If `-s` is unsupported, expose only the fixed diagnostic print with a typed
+  `capsys.disabled()` fixture scope; never bypass the runner or change the subject.
+
 - Run third-party static tools with the existing locked project venv interpreter, not the bare
   system Python. A missing tool module is preparation failure, not a product/test failure; preserve
   it, switch to the already installed project tool, and never install a second environment to hide it.

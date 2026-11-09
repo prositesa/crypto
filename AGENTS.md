@@ -669,6 +669,9 @@ they stay where Claude Code keeps them and on claude.ai.
   frozen W made the SI9 cofactor agent commit there on 2026-11-09). An agent refused in its target worktree stops
   and reports; it never commits in another worktree. If it happened: anchor the commit on its branch, return the
   frozen W to its recorded head with a clean status, and say so to whoever relies on that W.
+  (79) A source-identity probe never writes: run every git call of a before/after identity with GIT_OPTIONAL_LOCKS=0.
+  A plain `git status` refreshes and rewrites the index stat cache, so the index digest changes with no source change
+  (measured on the SI9 route B image build 2026-11-09: run 1 kept UNQUALIFIED, run 2 lock-free and unchanged).
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

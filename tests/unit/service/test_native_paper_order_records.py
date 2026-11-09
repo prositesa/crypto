@@ -914,8 +914,41 @@ class _OriginalHttpObservation:
 
 
 @contextmanager
-def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttpObservation]:
+def _observe_original_http(
+    transport: Httpx2Transport, *, profile_enabled: bool = True
+) -> Iterator[_OriginalHttpObservation]:
     """Fixed stage/fault data and one independent thread dump; original I/O stays intact."""
+    if not profile_enabled:
+
+        class _UnmeasuredOriginalHttpObservation(_OriginalHttpObservation):
+            def data(self) -> dict[str, object]:
+                return {
+                    "grade": "UNMEASURED",
+                    "reason": "PROFILE_DISABLED",
+                    "events": None,
+                    "faults": None,
+                    "overflow": None,
+                    "in_flight_at_entry": self.in_flight_at_entry,
+                    "max_concurrent": self.max_concurrent,
+                    "cost_count_total_max_ns": None,
+                    "cost_open": None,
+                    "cost_overlap": None,
+                }
+
+        off_observation = _UnmeasuredOriginalHttpObservation(
+            {}, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests
+        )
+        off_timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
+        off_timer.daemon = True
+        try:
+            off_timer.start()
+            yield off_observation
+        finally:
+            off_timer.cancel()
+            if off_timer.ident is not None:
+                off_timer.join(timeout=1)
+            assert not off_timer.is_alive()
+        return
     codes = {
         Httpx2Transport._guarded.__code__: "GUARDED",
         Httpx2Transport._exchange.__code__: "EXCHANGE",
@@ -1131,7 +1164,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     with (
         _declared_history_peer(initial) as pages,
         _declared_native_streams(active, initial),
-        _observe_original_http(http_owner) as http_trace,
+        _observe_original_http(http_owner, profile_enabled=False) as http_trace,
     ):
         async with case.wiring.paper_runtime(case.clock) as market:
             source = market.hub._store._source_operations._sink

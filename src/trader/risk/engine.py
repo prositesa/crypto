@@ -880,18 +880,8 @@ class RiskEngine:
         self, intent: TradeIntent, *, deadline_ns: int
     ) -> "PaperSettingInputs":
         """Read current H5 DATA; never evaluate, reserve or approve a setting/entry."""
-        operation, code, namespace, closure, contents = _NATIVE_PAPER_SETTING_READ_ROLE
-        if (
-            operation is not _native_paper_setting_read_definition
-            or operation.__code__ is not code
-            or operation.__globals__ is not namespace
-            or namespace.get("_native_paper_setting_read_definition") is not operation
-            or operation.__closure__ is not closure
-            or any(
-                cell.cell_contents is not value
-                for cell, value in zip(closure or (), contents, strict=True)
-            )
-        ):
+        operation = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+        if type(operation) is not _SettingFunctionType:
             raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
         operation(self)
         return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
@@ -1877,10 +1867,13 @@ class PaperSettingInputs:
 async def _read_native_paper_setting_inputs(
     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
 ) -> PaperSettingInputs:
-    definition, definition_code, definition_globals, definition_closure, definition_contents = (
-        _NATIVE_PAPER_SETTING_READ_ROLE
-    )
-    _native_paper_setting_read_definition(engine)
+    definition = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+    if type(definition) is not _SettingFunctionType:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
+    definition_code, definition_globals = definition.__code__, definition.__globals__
+    definition_closure = definition.__closure__
+    definition_contents = tuple(cell.cell_contents for cell in definition_closure or ())
+    definition(engine)
     reading_kind = PaperSettingInputs
     original = _model(TradeIntent, intent)
     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
@@ -1905,6 +1898,8 @@ async def _read_native_paper_setting_inputs(
     root, expected = _stamp(repository, RiskBook.PAPER)
     async with _setting_asyncio.timeout((deadline - now) / 1_000_000_000):
         packet = await source.collect(_model(TradeIntent, original), _copied_stamp(expected))
+    if _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION) is not definition:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
     if (
         definition is not _native_paper_setting_read_definition
         or definition.__code__ is not definition_code
@@ -2020,3 +2015,41 @@ _NATIVE_PAPER_SETTING_READ_ROLE = (
     tuple(cell.cell_contents for cell in _native_paper_setting_read_definition.__closure__ or ()),
 )
 del _complete_native_paper_setting_read
+
+
+def _issue_native_paper_setting_read_completion() -> tuple[
+    object, _SettingCallable[[object], _SettingFunctionType]
+]:
+    namespace = globals()
+    original = _setting_cast("_SettingFunctionType", _native_paper_setting_read_definition)
+    declaration = _NATIVE_PAPER_SETTING_READ_ROLE
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+    issued = object()
+
+    def require(candidate: object) -> _SettingFunctionType:
+        if candidate is not issued:
+            raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_SETTING_READ_COMPLETION") is not issued
+            or namespace.get("_native_paper_setting_read_definition") is not original
+            or namespace.get("_NATIVE_PAPER_SETTING_READ_ROLE") is not declaration
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        return _setting_cast("_SettingFunctionType", original)
+
+    return issued, require
+
+
+_NATIVE_PAPER_SETTING_READ_COMPLETION, _require_native_paper_setting_read = (
+    _issue_native_paper_setting_read_completion()
+)
+del _issue_native_paper_setting_read_completion

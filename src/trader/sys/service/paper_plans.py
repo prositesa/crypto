@@ -33,10 +33,10 @@ from trader.execution.intake import IntakeResult, IntentIntake
 from trader.marketdata.session import MarketHub
 from trader.risk.engine import (
     _NATIVE_PAPER_ENTRY_PREPARATION,
-    _NATIVE_PAPER_SETTING_READ_ROLE,
+    _NATIVE_PAPER_SETTING_READ_COMPLETION,
     PaperSettingInputs,
     RiskEngine,
-    _native_paper_setting_read_definition,
+    _require_native_paper_setting_read,
 )
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.memory_store import InvalidCommit
@@ -87,6 +87,7 @@ from trader_domain.venue_models import OrderRequest, VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from decimal import Decimal
 
     from trader.config.settings import Settings
@@ -388,12 +389,8 @@ class NativePaperPlans:
         self, intent: TradeIntent, *, deadline_ns: int
     ) -> NativePaperSettingInputs:
         """Bind the real latest P4 and read current H5 DATA, without an H1 lease."""
-        check, check_code, check_globals = _SETTING_PARENT_CHECK_ROLE
-        if (
-            globals().get("_setting_parent_operations_current") is not check
-            or check.__code__ is not check_code
-            or check.__globals__ is not check_globals
-        ):
+        check = _require_native_paper_setting_parent(_NATIVE_PAPER_SETTING_PARENT_COMPLETION)
+        if type(check) is not FunctionType:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PLAN_INPUTS_REQUIRED")
         check()
         owner = _PLAN_OWNED(self)
@@ -422,25 +419,14 @@ class NativePaperPlans:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
         configuration, view = active
         root = _REPOSITORY_ROOT(owner.repository)
-        role, code, namespace, closure, contents = _NATIVE_PAPER_SETTING_READ_ROLE
-        if (
-            role is not _native_paper_setting_read_definition
-            or role.__code__ is not code
-            or role.__globals__ is not namespace
-            or namespace.get("_native_paper_setting_read_definition") is not role
-            or role.__closure__ is not closure
-            or any(
-                cell.cell_contents is not value
-                for cell, value in zip(closure or (), contents, strict=True)
-            )
-        ):
+        role = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+        if type(role) is not FunctionType:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_RISK_READ_REQUIRED")
         read = role(owner.risk)
         inputs = await read(owner.risk, held.intent, deadline_ns=deadline)
         if (
-            globals().get("_setting_parent_operations_current") is not check
-            or check.__code__ is not check_code
-            or check.__globals__ is not check_globals
+            _require_native_paper_setting_parent(_NATIVE_PAPER_SETTING_PARENT_COMPLETION)
+            is not check
         ):
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PLAN_INPUTS_REQUIRED")
         check()
@@ -1061,3 +1047,41 @@ _SETTING_PARENT_OPERATIONS = tuple(
     )
     for operation in (cast("FunctionType", globals()[name]),)
 )
+
+
+def _issue_native_paper_setting_parent_completion() -> tuple[
+    object, Callable[[object], FunctionType]
+]:
+    namespace = globals()
+    original = cast("FunctionType", _setting_parent_operations_current)
+    declaration = _SETTING_PARENT_CHECK_ROLE
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+    issued = object()
+
+    def require(candidate: object) -> FunctionType:
+        if candidate is not issued:
+            raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_SETTING_PARENT_COMPLETION") is not issued
+            or namespace.get("_setting_parent_operations_current") is not original
+            or namespace.get("_SETTING_PARENT_CHECK_ROLE") is not declaration
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        return cast("FunctionType", original)
+
+    return issued, require
+
+
+_NATIVE_PAPER_SETTING_PARENT_COMPLETION, _require_native_paper_setting_parent = (
+    _issue_native_paper_setting_parent_completion()
+)
+del _issue_native_paper_setting_parent_completion

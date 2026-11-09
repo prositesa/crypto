@@ -810,3 +810,8 @@ not a fictitious committed H1. Retain the real economic FULL before separately
 committing its typed result/readback/audit OUTCOME; target equality is not proof.
 Context-manager wrappers used in closed defining namespaces must retain the
 actual defining globals/Code, including cleanup of a failed aenter.
+
+The same defining-origin rule also covers newly added DATA-read and parent
+helpers: authenticate the actual issued completion before executing a mutable
+getter/role pair, and reauthenticate after its await. Source-only HOST metadata
+counterfeit controls do not qualify a genuine native SYSTEM/financial result.

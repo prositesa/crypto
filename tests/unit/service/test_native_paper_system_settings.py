@@ -130,6 +130,95 @@ print("PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK")
 """
 
 
+_READ_PARENT_COMPLETION_CONTROL = r"""
+import importlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
+producer, moment, mutation = sys.argv[2:]
+module_name, getter_name, role_name, completion_name, require_name = {
+    "read": ("trader.risk.engine", "_native_paper_setting_read_definition",
+             "_NATIVE_PAPER_SETTING_READ_ROLE", "_NATIVE_PAPER_SETTING_READ_COMPLETION",
+             "_require_native_paper_setting_read"),
+    "parent": ("trader.sys.service.paper_plans", "_setting_parent_operations_current",
+               "_SETTING_PARENT_CHECK_ROLE", "_NATIVE_PAPER_SETTING_PARENT_COMPLETION",
+               "_require_native_paper_setting_parent"),
+}[producer]
+module = importlib.import_module(module_name)
+originals = {name: vars(module)[name] for name in (getter_name, role_name, completion_name)}
+require = vars(module)[require_name]
+calls = 0
+
+def donor(*args):
+    global calls
+    calls += 1
+    raise AssertionError("donated native read/parent function executed")
+
+def replace():
+    if mutation == "unissued-completion":
+        setattr(module, completion_name, object())
+    else:
+        setattr(module, getter_name, donor)
+        if mutation == "matching-pair":
+            value = (donor, donor.__code__, donor.__globals__)
+            if producer == "read":
+                value = (*value, donor.__closure__, ())
+            setattr(module, role_name, value)
+
+if moment == "before-import":
+    replace()
+importlib.import_module("trader.sys.service.paper_settings")
+if moment == "after-import":
+    replace()
+try:
+    try:
+        require(vars(module)[completion_name])
+    except ValueError as error:
+        assert str(error) in {
+            "PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",
+            "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED",
+        }, str(error)
+    else:
+        raise AssertionError("counterfeit read/parent origin accepted")
+    assert calls == 0
+finally:
+    for name, value in originals.items():
+        setattr(module, name, value)
+assert require(vars(module)[completion_name]) is originals[getter_name]
+assert calls == 0
+print("PAPER_SETTINGS_READ_PARENT_ORIGIN_RESTORED_OK")
+"""
+
+
+@pytest.mark.parametrize("producer", ["read", "parent"])
+@pytest.mark.parametrize("moment", ["before-import", "after-import"])
+@pytest.mark.parametrize("mutation", ["getter", "matching-pair", "unissued-completion"])
+def test_native_read_parent_completions_refuse_before_callbacks(
+    producer: str, moment: str, mutation: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-W",
+            "error",
+            "-c",
+            _READ_PARENT_COMPLETION_CONTROL,
+            str(root),
+            producer,
+            moment,
+            mutation,
+        ],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == ["PAPER_SETTINGS_READ_PARENT_ORIGIN_RESTORED_OK"]
+
+
 @pytest.mark.parametrize("producer", ["envelope", "h5", "writer"])
 @pytest.mark.parametrize("mutation", ["before-import", "after-import"])
 def test_defining_originals_refuse_replacement_before_binding(producer: str, mutation: str) -> None:

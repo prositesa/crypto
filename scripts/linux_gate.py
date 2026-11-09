@@ -6882,32 +6882,44 @@ def _precondition_binding_role(
     }
 
 
-def _root_role_native_words(module: _InstalledRoleControl) -> dict[str, Any]:
-    """The control module's OWN read-only readers, called before the fence exactly as
-    run_installed_role calls them after it (their post-fence calls stay). An unproven
-    descriptor retirement is not an observation: it refuses (Root R1)."""
-    words: dict[str, Any] = {}
+def _root_role_prefix_parents_word(module: _InstalledRoleControl) -> str:
+    """prefix_parents by the control's own _role_parent/_role_close. An unproven descriptor
+    retirement is not an observation: it refuses (Root R1)."""
     try:
         for raw in ("/usr/local/lib", "/opt", "/run"):
             module._role_close((module._role_parent(Path(raw)),))  # noqa: SLF001 - own reader
-        words["prefix_parents"] = "ROOT_SAFE"
     except FileNotFoundError:
-        words["prefix_parents"] = "UNSAFE"  # a missing walked component fails _role_parent
+        return "UNSAFE"  # a missing walked component fails _role_parent
     except OSError as error:
-        words["prefix_parents"] = errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ELOOP, ...
+        return errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ELOOP, ...
     except module.ControlError as error:
         if error.args == ("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED",):
             raise PreconditionRefusedError(
                 ("FD_RETIREMENT",), "control before the fence"
             ) from error
         # The reader's own kind/owner/mode/identity require; any other word stays unmeasured.
-        words["prefix_parents"] = (
-            "UNSAFE" if error.args == ("SI9_ROOT_CONTROL_REFUSED",) else "REFUSED"
-        )
+        return "UNSAFE" if error.args == ("SI9_ROOT_CONTROL_REFUSED",) else "REFUSED"
+    return "ROOT_SAFE"
+
+
+def _root_role_native_words(
+    module: _InstalledRoleControl, declared: frozenset[str]
+) -> dict[str, Any]:
+    """The control module's OWN read-only readers of the DECLARED native fields only, called
+    before the fence exactly as run_installed_role calls them after it (their post-fence calls
+    stay). Only a declared field can refuse, so the reader of an undeclared field is never
+    called and its word is UNSAMPLED (unmeasured, never ABSENT): an undeclared reader failure,
+    such as a pathlib close failure raised as an OSError, cannot become a recorded word while
+    the fence runs."""
+    words: dict[str, Any] = dict.fromkeys(sorted(_PRECONDITION_NATIVE_FIELDS), "UNSAMPLED")
+    if "prefix_parents" in declared:
+        words["prefix_parents"] = _root_role_prefix_parents_word(module)
     for name, uids in (
         ("uids_role", frozenset({module.ROLE_UID})),
         ("uids_adv12", module.ADV12_UIDS),
     ):
+        if name not in declared:
+            continue
         try:
             module._role_uid_preabsence(uids)  # noqa: SLF001 - the control's own reader
         except module.ControlError:
@@ -6918,9 +6930,10 @@ def _root_role_native_words(module: _InstalledRoleControl) -> dict[str, Any]:
             words[name] = "REFUSED"
         else:
             words[name] = "ABSENT"
-    production = list(module._adv12_production_words())  # noqa: SLF001 - the control's reader
-    words["adv12_production"] = _precondition_combined(production)
-    words["adv12_production_paths"] = production
+    if "adv12_production" in declared:
+        production = list(module._adv12_production_words())  # noqa: SLF001 - control's reader
+        words["adv12_production"] = _precondition_combined(production)
+        words["adv12_production_paths"] = production
     return words
 
 
@@ -6968,6 +6981,27 @@ def _root_role_control_census(
     return enforced, recorded + field_refusals
 
 
+def _precondition_source_sha256(path: Path) -> str:
+    """sha256 of one S3 binding source through ONE owned descriptor. An open or read failure
+    stays its OSError, the record-only word BINDING (Root R2). A failed os.close is an unproven
+    descriptor retirement (Root R1): the descriptor number is never closed again and the
+    PreconditionRefusedError FD_RETIREMENT (an InfraError, no OSError) refuses before the fence
+    with the close error as its cause; a read error that came first stays that one's context."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0))
+    digest = hashlib.sha256()
+    try:
+        while chunk := os.read(fd, 1 << 16):
+            digest.update(chunk)
+    finally:
+        try:
+            os.close(fd)
+        except OSError as error:
+            raise PreconditionRefusedError(
+                ("FD_RETIREMENT",), "control before the fence"
+            ) from error
+    return digest.hexdigest()
+
+
 def _root_role_precondition_census(
     run: str, case: str, module: _InstalledRoleControl
 ) -> dict[str, Any]:
@@ -7006,14 +7040,16 @@ def _root_role_precondition_census(
     failure: BaseException | None = None
     try:
         try:
-            record["linux_gate_sha256"] = hashlib.sha256(
-                (ROOT / "scripts/linux_gate.py").read_bytes()
-            ).hexdigest()
-            record["control_sha256"] = hashlib.sha256(
-                (ROOT / "scripts/linux_si9_root_control.py").read_bytes()
-            ).hexdigest()
+            record["linux_gate_sha256"] = _precondition_source_sha256(
+                ROOT / "scripts/linux_gate.py"
+            )
+            record["control_sha256"] = _precondition_source_sha256(
+                ROOT / "scripts/linux_si9_root_control.py"
+            )
         except OSError:
-            recorded.append("BINDING")  # Root R2: an optional binding, never a new gate
+            # Root R2: an optional binding, never a new gate. An unproven close is no OSError:
+            # its FD_RETIREMENT reaches the hard refusal below (Root R1).
+            recorded.append("BINDING")
         try:
             table = _precondition_table(module.ROLE_PRECONDITIONS)
             declared = table[case]
@@ -7021,7 +7057,7 @@ def _root_role_precondition_census(
             raise PreconditionRefusedError(("DECLARATION",), where) from error
         record["declaration_sha256"] = _precondition_declaration_sha256(table)
         record["declared"] = {name: sorted(words) for name, words in sorted(declared.items())}
-        record["native"] = native = _root_role_native_words(module)
+        record["native"] = native = _root_role_native_words(module, frozenset(declared))
         refusals += precondition_refusals(
             {
                 name: value

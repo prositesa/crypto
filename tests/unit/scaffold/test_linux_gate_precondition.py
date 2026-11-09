@@ -1632,7 +1632,7 @@ def test_s3_positive_control_runs_the_census_before_the_fence(
         (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
         (control.ADV12_CASE, "declaration", ["DECLARATION"]),
         (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
-        (control.ROLE_CASE, "unexpected", ["REFUSED"]),
+        (control.ADV12_CASE, "unexpected", ["REFUSED"]),
     ],
 )
 def test_s3_mandatory_refusals_happen_before_the_fence(
@@ -1669,16 +1669,222 @@ def test_s3_mandatory_refusals_happen_before_the_fence(
         assert record["native"]["adv12_production_paths"] == ["ABSENT", "PRESENT", "ABSENT"]
 
 
-def test_s3_an_undeclared_native_word_does_not_refuse(
-    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+# Every native reader call in _root_role_native_words order (three prefix parents).
+NATIVE_ORDER = ("prefix_parents",) * 3 + ("uids_role", "uids_adv12", "adv12_production")
+
+
+def _native_spies(failing: frozenset[str], **overrides: Any) -> tuple[SimpleNamespace, list[str]]:
+    """The loaded control with spied native readers: each records its field, and the reader of a
+    field in ``failing`` raises the OSError a pathlib close failure surfaces as."""
+    calls: list[str] = []
+
+    def called(name: str) -> None:
+        calls.append(name)
+        if name in failing:
+            raise OSError(errno.EIO, "close")
+
+    def role_parent(_path: Path) -> int:
+        called("prefix_parents")
+        return 901
+
+    def uid_preabsence(uids: frozenset[int] = frozenset({control.ROLE_UID})) -> None:
+        names = {frozenset({control.ROLE_UID}): "uids_role", control.ADV12_UIDS: "uids_adv12"}
+        called(names[uids])
+
+    def production() -> list[str]:
+        called("adv12_production")
+        return ["ABSENT", "ABSENT", "ABSENT"]
+
+    module = _module(
+        _role_parent=role_parent,
+        _role_uid_preabsence=uid_preabsence,
+        _adv12_production_words=production,
+        **overrides,
+    )
+    return module, calls
+
+
+@pytest.mark.parametrize(
+    ("case", "table"),
+    [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
+)
+def test_s3_reads_only_the_declared_native_fields(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
 ) -> None:
-    """adv12_production is declared only for ADV12: the role case records it and proceeds."""
-    env = s3_env(control.ROLE_CASE, _module(_adv12_production_words=lambda: ["PRESENT"] * 3))
+    """Only a declared field can refuse, so an undeclared reader is never called: its word is
+    UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
+    OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
+    rows = dict(control.ROLE_PRECONDITIONS)
+    if table == "no-prefix-parents":
+        rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
+    declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
+    undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
+    assert declared
+    assert undeclared
+    module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
+    env = s3_env(case, module)
     assert gate.router_role_inner_main(env.run) == EXIT_GREEN
     record = _printed(capsys)
-    assert record["native"]["adv12_production"] == "PRESENT"
-    assert record["refusals"] == []
+    assert calls == [name for name in NATIVE_ORDER if name in declared]
+    assert {name: record["native"][name] for name in undeclared} == dict.fromkeys(
+        undeclared, "UNSAMPLED"
+    )
+    assert {record["native"][name] for name in declared} <= {"ROOT_SAFE", "ABSENT"}
+    assert ("adv12_production_paths" in record["native"]) == ("adv12_production" in declared)
+    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
+        "ADMITTED",
+        [],
+        [],
+    )
+    assert env.events.index("module") < env.events.index("fence")
+    assert env.events.index("fence") < env.events.index("run_installed_role")
+
+
+@pytest.mark.parametrize(
+    ("case", "name"),
+    [
+        (control.ROLE_CASE, "uids_role"),
+        (control.METADATA_CASE, "uids_role"),
+        (control.ADV12_CASE, "uids_adv12"),
+    ],
+)
+def test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, name: str
+) -> None:
+    """A declared uid reader's OSError (a pathlib close failure included) is UNMEASURED and
+    refuses before the fence, in RECORD_ONLY too."""
+    module, calls = _native_spies(frozenset({name}))
+    env = s3_env(case, module)
+    record, _error = _refused_before_the_fence(env, capsys, [f"UNMEASURED:{name}"])
+    assert record["native"][name] == errno.errorcode[errno.EIO]
+    assert calls.count(name) == 1
+
+
+class _BindingOs:
+    """gate.os during S3: the real os with one injected fault on the descriptor of one bound
+    source (open, read or close). The real descriptor is always closed first; a close fault only
+    reports failure after it. Closes of bound descriptors and any re-close are recorded."""
+
+    def __init__(self, source: str, fault: str) -> None:
+        self.source = source
+        self.fault = fault
+        self.live: dict[int, str] = {}
+        self.retired: set[int] = set()
+        self.opened: list[str] = []
+        self.closed: list[str] = []
+        self.reclosed: list[int] = []
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(os, name)
+
+    def open(self, path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        posix = str(path).replace("\\", "/")
+        name = next((name for name in PACKED if posix.endswith("/" + name)), None)
+        if name == self.source and self.fault == "open":
+            raise PermissionError(errno.EACCES, "open")
+        fd: int = os.open(path, flags, *args, **kwargs)
+        self.retired.discard(fd)
+        if name is not None:
+            self.live[fd] = name
+            self.opened.append(name)
+        return fd
+
+    def read(self, fd: int, size: int) -> bytes:
+        if self.live.get(fd) == self.source and self.fault in {"read", "read-close"}:
+            raise OSError(errno.EIO, "read")
+        return os.read(fd, size)
+
+    def close(self, fd: int) -> None:
+        if fd in self.retired:
+            self.reclosed.append(fd)  # an ambiguous descriptor number closed again
+        name = self.live.pop(fd, None)
+        os.close(fd)
+        if name is None:
+            return
+        self.retired.add(fd)
+        self.closed.append(name)
+        if name == self.source and self.fault in {"close", "read-close"}:
+            raise OSError(errno.EIO, "close")
+
+
+def test_s3_binding_reads_each_source_through_one_owned_descriptor(
+    s3_env: Callable[..., _S3],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Positive control of the seam: no fault, both sources hashed through gate.os, each
+    descriptor closed once, the digests equal to the exact bytes."""
+    env = s3_env(control.ROLE_CASE, _module())
+    binding = _BindingOs(PACKED[0], "none")
+    monkeypatch.setattr(gate, "os", binding)
+    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+    record = _printed(capsys)
+    assert (record["verdict"], record["recorded_refusals"]) == ("ADMITTED", [])
+    assert binding.opened == binding.closed == list(PACKED)
+    assert (binding.live, binding.reclosed) == ({}, [])
+    assert [record["linux_gate_sha256"], record["control_sha256"]] == [
+        hashlib.sha256((gate.ROOT / name).read_bytes()).hexdigest() for name in PACKED
+    ]
+
+
+@pytest.mark.parametrize("source", PACKED)
+@pytest.mark.parametrize("fault", ["close", "read-close"])
+def test_r1_s3_binding_close_failure_refuses_before_the_fence(
+    s3_env: Callable[..., _S3],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    source: str,
+    fault: str,
+) -> None:
+    """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
+    refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
+    is the cause and a read error that came first stays its context."""
+    env = s3_env(control.ROLE_CASE, _module())
+    binding = _BindingOs(source, fault)
+    monkeypatch.setattr(gate, "os", binding)
+    record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+    assert (record["mode"], record["recorded_refusals"]) == ("RECORD_ONLY", [])
+    assert (record["declared"], record["native"]) == (None, None)
+    reached = list(PACKED[: PACKED.index(source) + 1])
+    assert binding.opened == binding.closed == reached
+    assert (binding.live, binding.reclosed) == ({}, [])
+    closing = [cause for cause in _causes(error) if isinstance(cause, OSError)]
+    assert [(cause.errno, cause.strerror) for cause in closing] == [(errno.EIO, "close")]
+    context = closing[0].__context__
+    if fault == "read-close":
+        assert isinstance(context, OSError)
+        assert (context.errno, context.strerror) == (errno.EIO, "read")
+    else:
+        assert context is None
+
+
+@pytest.mark.parametrize("source", PACKED)
+@pytest.mark.parametrize("fault", ["open", "read"])
+def test_r2_s3_binding_open_or_read_failure_stays_record_only(
+    s3_env: Callable[..., _S3],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    source: str,
+    fault: str,
+) -> None:
+    """An open or read failure of the binding (no close failure) is the record-only BINDING:
+    ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
+    env = s3_env(control.ROLE_CASE, _module())
+    binding = _BindingOs(source, fault)
+    monkeypatch.setattr(gate, "os", binding)
+    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+    record = _printed(capsys)
+    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
+        "ADMITTED",
+        [],
+        ["BINDING"],
+    )
+    assert record["control_sha256"] is None
+    assert "fence" in env.events
     assert "run_installed_role" in env.events
+    end = PACKED.index(source) + (fault == "read")
+    assert binding.opened == binding.closed == list(PACKED[:end])
+    assert (binding.live, binding.reclosed) == ({}, [])
 
 
 @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
@@ -1739,7 +1945,7 @@ def test_s3_real_role_parent_reader_on_the_fake_tree(monkeypatch: pytest.MonkeyP
     def words(linux: FakeLinux) -> dict[str, Any]:
         monkeypatch.setattr(control, "os", linux.module())
         module = _module(_role_parent=parent, _role_close=control._role_close)
-        return gate._root_role_native_words(_control(module))
+        return gate._root_role_native_words(_control(module), frozenset({"prefix_parents"}))
 
     linux = FakeLinux()
     assert words(linux)["prefix_parents"] == "ROOT_SAFE"

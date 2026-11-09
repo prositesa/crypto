@@ -431,10 +431,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                     )
                                 )
 
-                        with profile_first_evaluation():
-                            first_evaluation = await intake.evaluate(
-                                intent, OccupiedInstruments({})
-                            )
+                        first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
                         assert first_evaluation.answer is not None
                         assert first_evaluation.answer.approval is not None
                         retained_selection = intake.latest(intent)

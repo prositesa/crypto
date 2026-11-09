@@ -1332,7 +1332,9 @@ class PaperRepository:
                 current, cut, captured.record, captured.evidence, origin_json=calculated.origin_json
             )
             origin = (
-                loads_strict(calculated.origin_json.encode("ascii")) if calculated.origin_json is not None else None
+                loads_strict(calculated.origin_json.encode("ascii"))
+                if calculated.origin_json is not None
+                else None
             )
             if (
                 not isinstance(origin, dict)

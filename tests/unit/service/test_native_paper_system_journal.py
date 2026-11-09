@@ -263,9 +263,13 @@ def test_model_system_refuses_missing_original_setting_origin() -> None:
 
 def test_model_system_cannot_borrow_a_primary_order_row() -> None:
     current, cut, record, origin = _model_setting()
-    corrupted = replace(current, machine=replace(
-        current.machine, orders=((record.key, "{}"),),
-    ))
+    corrupted = replace(
+        current,
+        machine=replace(
+            current.machine,
+            orders=((record.key, "{}"),),
+        ),
+    )
     with pytest.raises(RepositoryConflictError, match="PAPER_SYSTEM_CANNOT_BORROW_PRIMARY_ORDER"):
         _native_system_journal_value(
             corrupted, cut, record, None, origin_json=_phase(origin, "TX1", record)

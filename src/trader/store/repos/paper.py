@@ -74,10 +74,12 @@ from trader.risk.native_paper import (
     _issue_native_paper_journal_commit,
     _issue_native_paper_system_commit,
     _journal_receipt_originals,
+    _journal_repository_definition,
     _make_native_paper_issuer,
     _system_receipt_originals,
     decode_paper_root,
     encode_native_paper_genesis,
+    encode_paper_root,
     native_paper_machine_snapshot_type,
     native_paper_system_calculation_type,
     native_paper_system_commit_type,
@@ -684,6 +686,55 @@ class PaperRepository:
             or self._fingerprint(writer) != snapshot.fingerprint
         ):
             raise RepositoryConflictError("PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED")
+
+    def _check_native_restored_history(
+        self,
+        writer: WriterConnection,
+        history: _NativeFlatHistory,
+        repository: NativePaperRiskRepository,
+    ) -> None:
+        """Join actual restored RAM to the same issued committed startup census."""
+        _native_system_return_owner(self)
+        _journal_repository_definition(repository)
+        backend = self._native_backend
+        if type(backend) is not NativePaperBackend:
+            raise RepositoryError("PAPER_NATIVE_RESTORE_BACKEND_REQUIRED")
+        NativePaperBackend.check_metadata(backend)
+        if (
+            self._native_owner is not repository
+            or repository._store is not backend  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            or backend._source is not self  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            or writer.transaction_active
+            or not self.owner.audit_connection_is_owned(writer)
+        ):
+            raise RepositoryConflictError("PAPER_NATIVE_RESTORE_ACTUAL_OWNER_REQUIRED")
+        self._check_native_flat_history(history, writer)
+        journal, cut = self._risk, self._financial_cut
+        if journal is None or cut is None or history.financial is None or history.risk is None:
+            raise RepositoryConflictError("PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED")
+        raw, digest = journal.restore_snapshot(writer)
+        source = journal.capture_source(writer, cut)
+        machine = self._capture_machine_pending(writer, digest)
+        installed = repository.machine_snapshot()
+        if (
+            encode_financial(cut) != encode_financial(history.financial)
+            or source != history.risk
+            or repository._source != source  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            or repository._digest != digest  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            or encode_paper_root(repository._root) != raw  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            or any(
+                getattr(installed, name) != getattr(machine, name)
+                for name in (
+                    "publication_id",
+                    "risk_digest",
+                    "dispatches",
+                    "orders",
+                    "dispatch_states",
+                )
+            )
+        ):
+            raise RepositoryConflictError("PAPER_NATIVE_RESTORE_FINAL_JOIN_CHANGED")
+        self._check_native_flat_history(history, writer)
 
     def native_binding(self) -> NativePaperBackend:
         """Issue only the original repository methods over this same paper.db owner."""

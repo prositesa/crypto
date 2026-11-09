@@ -50,7 +50,7 @@ async def _committed_query(
         # Paired declared request DATA only. The original reducing serializer
         # requires Maker, whereas the shared PRIMARY template uses Taker.
         request, family = system_request(engine, index)
-        body = request.model_dump()
+        body = {name: getattr(request, name) for name in type(request).model_fields}
         body["stp"] = StpMode.EXPIRE_MAKER
         corrected = OrderRequest.model_validate(body, strict=True)
         assert corrected.reduce_only

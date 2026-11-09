@@ -698,6 +698,13 @@ they stay where Claude Code keeps them and on claude.ai.
   If it opens an existing database directory, create that private directory before entering it;
   do not assume it creates parents. Record the actual clock type and preserve its lifetime.
 
+- When changing one field of a strict native request in a fixture, reconstruct it from its actual
+  declared field objects. A recursive model dump converts native dataclasses to dictionaries;
+  preserve those objects with a shallow field mapping and run the original strict validator.
+  A reconstruction failure before the intended consumer is setup failure, not product evidence.
+  Preserve the original source line endings when writing the correction; formatting failure
+  from newline conversion is preparation failure and must retain its original bytes.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

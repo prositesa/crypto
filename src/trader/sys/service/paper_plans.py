@@ -24,13 +24,20 @@ from trader.config.keys import (
     EXEC_ENTRY_GTX_TTL_S,
     EXEC_ENTRY_REMAINDER_POLICY,
     EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_REPORT_WAIT_MS,
     EXEC_SETTLE_WINDOW_MS,
     PROTECT_VERIFY_DEADLINE_MS,
 )
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntakeResult, IntentIntake
 from trader.marketdata.session import MarketHub
-from trader.risk.engine import _NATIVE_PAPER_ENTRY_PREPARATION, RiskEngine
+from trader.risk.engine import (
+    _NATIVE_PAPER_ENTRY_PREPARATION,
+    _NATIVE_PAPER_SETTING_READ_ROLE,
+    PaperSettingInputs,
+    RiskEngine,
+    _native_paper_setting_read_definition,
+)
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
@@ -73,7 +80,7 @@ from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import OrderRequest, VenueScope
@@ -376,6 +383,89 @@ class NativePaperPlans:
         owner.state.last_mono = planned.facts.now_mono_ns
         owner.state.planned[task] = planned
         return planned.spec, planned.facts
+
+    async def setting_inputs(
+        self, intent: TradeIntent, *, deadline_ns: int
+    ) -> NativePaperSettingInputs:
+        """Bind the real latest P4 and read current H5 DATA, without an H1 lease."""
+        check, check_code, check_globals = _SETTING_PARENT_CHECK_ROLE
+        if (
+            globals().get("_setting_parent_operations_current") is not check
+            or check.__code__ is not check_code
+            or check.__globals__ is not check_globals
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PLAN_INPUTS_REQUIRED")
+        check()
+        owner = _PLAN_OWNED(self)
+        if (
+            type(intent) is not TradeIntent
+            or intent.book is not RiskBook.PAPER
+            or intent.action not in ENTRY_ACTIONS
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_ENTRY_INTENT_REQUIRED")
+        task = asyncio.current_task()
+        now = _MONO(owner.source.clock)
+        wait = _GET(owner.settings, EXEC_REPORT_WAIT_MS)
+        if task is None or type(deadline_ns) is not int or type(wait) is not int or wait <= 0:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_INPUT_HORIZON_REQUIRED")
+        deadline = min(deadline_ns, now + wait * NS_PER_MS)
+        if now >= deadline:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_INPUT_HORIZON_REQUIRED")
+        held = _INTAKE_LATEST(owner.intake, intent)
+        if held is None or held.answer is None or held.answer.approval is None:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+        approval = held.answer.approval
+        if _held(owner, approval) is not held:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+        active = _active(owner)
+        if active is None:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
+        configuration, view = active
+        root = _REPOSITORY_ROOT(owner.repository)
+        role, code, namespace, closure, contents = _NATIVE_PAPER_SETTING_READ_ROLE
+        if (
+            role is not _native_paper_setting_read_definition
+            or role.__code__ is not code
+            or role.__globals__ is not namespace
+            or namespace.get("_native_paper_setting_read_definition") is not role
+            or role.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_RISK_READ_REQUIRED")
+        read = role(owner.risk)
+        inputs = await read(owner.risk, held.intent, deadline_ns=deadline)
+        if (
+            globals().get("_setting_parent_operations_current") is not check
+            or check.__code__ is not check_code
+            or check.__globals__ is not check_globals
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PLAN_INPUTS_REQUIRED")
+        check()
+        _check_owners(owner)
+        _check_risk(owner.risk)
+        end = _MONO(owner.source.clock)
+        if (
+            asyncio.current_task() is not task
+            or _REPOSITORY_ROOT(owner.repository) is not root
+            or _held(owner, approval) is not held
+            or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
+            or _CONFIGURATION_CAPTURE(configuration) != view
+            or type(inputs) is not PaperSettingInputs
+            or end < now
+            or end >= deadline
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_CURRENT_PARENT_CHANGED")
+        spec = _INSTRUMENT(OwnedInstruments(_REPOSITORY_MARKET(owner.repository)), approval.key)
+        profile = next(
+            (row for row in owner.venue.settings.profiles if row.key == approval.key), None
+        )
+        if spec is None or profile is None or not _profile_matches(profile, spec):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PROFILE_REQUIRED")
+        kind = _setting_inputs_type()
+        return kind(held, inputs, spec, profile, view, deadline)
 
     def retain_dispatch(
         self,
@@ -910,3 +1000,64 @@ def _entry_stage_type() -> type[_NativePaperEntryStage]:
     if _NativePaperEntryStage is not _ENTRY_STAGE_SURFACE.cls:
         raise NativePaperPlanUnavailableError("PAPER_ENTRY_ORIGINAL_STAGE_DEFINITION_REQUIRED")
     return _NativePaperEntryStage
+
+
+@dataclass(frozen=True, slots=True)
+class NativePaperSettingInputs:
+    """Original latest P4 and current H5 DATA; no SYSTEM send/ENTRY permission."""
+
+    held: IntakeResult
+    inputs: PaperSettingInputs
+    spec: InstrumentRiskSpec
+    profile: VenueProfile
+    configuration: NativePaperConfigView
+    deadline_ns: int
+
+
+_SETTING_INPUT_SURFACE = _surface(NativePaperSettingInputs)
+
+
+def _setting_inputs_type() -> type[NativePaperSettingInputs]:
+    _SETTING_INPUT_SURFACE.check()
+    if NativePaperSettingInputs is not _SETTING_INPUT_SURFACE.cls:
+        raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PARENT_DATA_REQUIRED")
+    return NativePaperSettingInputs
+
+
+def _setting_parent_operations_current() -> None:
+    for name, operation, code, namespace in _SETTING_PARENT_OPERATIONS:
+        if (
+            globals().get(name) is not operation
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_PLAN_INPUTS_REQUIRED")
+
+
+_SETTING_PARENT_CHECK_ROLE = (
+    _setting_parent_operations_current,
+    _setting_parent_operations_current.__code__,
+    _setting_parent_operations_current.__globals__,
+)
+
+
+_SETTING_PARENT_OPERATIONS = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in (
+        "_PLAN_OWNED",
+        "_check_owners",
+        "_check_risk",
+        "_held",
+        "_active",
+        "_profile_matches",
+        "_setting_inputs_type",
+        "_INTAKE_LATEST",
+        "_REPOSITORY_ROOT",
+        "_REPOSITORY_CONFIG",
+        "_CONFIGURATION_CAPTURE",
+        "_MONO",
+        "_GET",
+        "_INSTRUMENT",
+    )
+    for operation in (cast("FunctionType", globals()[name]),)
+)

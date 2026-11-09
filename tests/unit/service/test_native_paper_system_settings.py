@@ -5,14 +5,34 @@ controls exercise actual defining modules in fresh native interpreters; they do
 not construct a fake Runtime, approval, Store or settings-send permission.
 """
 
+from __future__ import annotations
+
+import asyncio
+import inspect
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.marketdata.support import run_async
+from tests.unit.risk.support import make_intent
 from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_economic_operation as economic_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from trader.risk import engine as risk_module
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.sys.service import paper_plans as plan_module
+
+if TYPE_CHECKING:
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+
+initial_inputs = economic_cases.initial_inputs
+__all__ = ["initial_inputs"]
+
+FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
 _DEFINING_CONTROL = r"""
 import importlib
@@ -78,3 +98,102 @@ def test_defining_originals_refuse_replacement_before_binding(producer: str, mut
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert result.stdout.splitlines() == ["PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK"]
+
+
+def test_actual_setting_input_read_has_no_decision_or_physical_effect(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Unknown operating DATA permits no P4; this witnesses only a coherent DATA read."""
+
+    async def scenario() -> None:
+        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
+            owner = plan_module._PLAN_OWNED(actual.plans)
+            intent = make_intent()
+            before = await physical_census(actual.case)
+            assert owner.repository.lookup(EvaluationRequest(intent)) is None
+            reader = risk_module._native_paper_setting_read_definition(owner.risk)
+            task = asyncio.current_task()
+            result = await reader(
+                owner.risk,
+                intent,
+                deadline_ns=owner.source.clock.monotonic_ns() + FUNCTIONAL_NS,
+            )
+            assert asyncio.current_task() is task
+            assert type(result) is risk_module.PaperSettingInputs
+            snapshot = owner.repository.read(intent.book)
+            assert snapshot is not None
+            assert result.expected == snapshot.stamp
+            assert result.inputs.book is intent.book
+            assert owner.repository.lookup(EvaluationRequest(intent)) is None
+            assert await physical_census(actual.case) == before
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("mutation", ["alias", "code", "property"])
+def test_actual_setting_input_read_refuses_donors_and_restores(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    """The actual native owner is used; no fake receipt, Root, Engine or Source."""
+
+    async def scenario() -> None:
+        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
+            owner = plan_module._PLAN_OWNED(actual.plans)
+            intent = make_intent()
+            before = await physical_census(actual.case)
+            definition = risk_module._native_paper_setting_read_definition
+            reader = definition(owner.risk)
+            calls: list[str] = []
+
+            def donor(*_args: object, **_kwargs: object) -> object:
+                calls.append("called")
+                raise AssertionError("donated settings read executed")
+
+            async def code_donor(*_args: object, **_kwargs: object) -> object:
+                globals()["_SETTING_READ_TEST_CALLS"].append("called")
+                raise AssertionError("donated settings read Code executed")
+
+            with monkeypatch.context() as patch:
+                if mutation == "alias":
+                    patch.setattr(risk_module, "_native_paper_setting_read_definition", donor)
+                    with pytest.raises(
+                        InvalidCommit, match=r"^PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED$"
+                    ):
+                        await reader(
+                            owner.risk,
+                            intent,
+                            deadline_ns=owner.source.clock.monotonic_ns() + FUNCTIONAL_NS,
+                        )
+                else:
+                    if mutation == "code":
+                        patch.setattr(risk_module, "_SETTING_READ_TEST_CALLS", calls, raising=False)
+                        kind_flags = (
+                            inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
+                        )
+                        assert reader.__code__.co_freevars == code_donor.__code__.co_freevars
+                        assert (
+                            reader.__code__.co_flags & kind_flags
+                            == code_donor.__code__.co_flags & kind_flags
+                        )
+                        patch.setattr(reader, "__code__", code_donor.__code__)
+                    else:
+                        patch.setattr(
+                            risk_module.RiskEngine, "read_paper_setting_inputs", property(donor)
+                        )
+                    with pytest.raises(
+                        InvalidCommit, match=r"^PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED$"
+                    ):
+                        definition(owner.risk)
+                assert calls == []
+            reader = definition(owner.risk)
+            restored = await reader(
+                owner.risk,
+                intent,
+                deadline_ns=owner.source.clock.monotonic_ns() + FUNCTIONAL_NS,
+            )
+            assert type(restored) is risk_module.PaperSettingInputs
+            assert calls == []
+            assert owner.repository.lookup(EvaluationRequest(intent)) is None
+            assert await physical_census(actual.case) == before
+
+    run_async(scenario())

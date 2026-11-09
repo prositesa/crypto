@@ -782,3 +782,9 @@ H1 reservation for a pre-ENTRY preview. Keep setting READ DATA separate from
 SYSTEM send custody. Only the actual original setting FULL/result/read-back
 and committed audit can close a SENT setting outcome; equality to a target
 or an operational metadata capsule is neither an ACK nor physical completion.
+
+A native capture's configured owner and its Core configuration-load field are distinct
+objects. Compare against the actual original return contract/retained storage,
+not a guessed facade identity. A detached settings-input read must check the
+original source, Task, Clock, root and captured horizon after its validation
+copies too; its DATA does not create a committed pre-ENTRY reservation.

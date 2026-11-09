@@ -41,7 +41,9 @@ def test_created_socket_has_real_mode_and_owned_inode_removed_on_close(
 ) -> None:
     role_data(monkeypatch)
     with rig(tmp_path, status_files) as value:
-        target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)
+        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline
+            value.runtime, value.publisher, timeout_ms=500
+        )
         path = status_files / "status" / "status-current.sock"
 
         async def run() -> None:
@@ -89,7 +91,9 @@ def test_any_preexisting_path_is_preserved_and_refused(
             live.bind(str(path))
             live.listen(1)
         before = path.lstat()
-        target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)
+        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline
+            value.runtime, value.publisher, timeout_ms=500
+        )
 
         async def run() -> None:
             with pytest.raises((OSError, RuntimeError)):
@@ -116,7 +120,9 @@ def test_partial_start_after_bind_rolls_back_only_own_socket(
     role_data(monkeypatch)
     path = status_files / "status" / "status-current.sock"
     with rig(tmp_path, status_files) as value:
-        target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)
+        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline
+            value.runtime, value.publisher, timeout_ms=500
+        )
         native = rpc.StatusCurrentRpc.start
 
         async def cut(self: rpc.StatusCurrentRpc, peer: socket.socket) -> None:

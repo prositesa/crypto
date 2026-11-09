@@ -1,0 +1,244 @@
+{
+  "grade": "ACTUAL_NATIVE_DIAGNOSTIC_RED_CLEAN_NOT_QUALIFYING",
+  "label": "DIAG-PRICE-LOOP-77E8-T2-ARM-A",
+  "head": "77e8bccae855bd635c3e5f8634ebf84e5336dcbd",
+  "source_identity_held": true,
+  "run_removed": true,
+  "target": {
+    "name": "test2",
+    "hostname": "trader-test2",
+    "host": "root@172.31.0.4",
+    "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "seconds": 90.8,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "raw_sha256": "96702fbd5ffd994f7206442f9af64cf7a45adc85410b49c47f3b7fbafa0fd1b4",
+  "observations": {
+    "NATIVE_BOOK_WAIT_DIAG": {
+      "actual_rest_depth_requests": 0,
+      "books": [
+        {
+          "buffered": 90,
+          "building": true,
+          "last_anomaly": null,
+          "last_update_id": null,
+          "state": "BUFFERING"
+        }
+      ],
+      "closed_transport_rules": [
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired",
+        "transport:connect:deadline_expired"
+      ],
+      "counters": {
+        "attach_refused": 0,
+        "builds_completed": 0,
+        "builds_failed": 0,
+        "builds_started": 1,
+        "depth_events": 90,
+        "depth_frames_lost": 0,
+        "depth_unwatched": 0,
+        "depth_venue_mismatches": 0,
+        "events_applied": 0,
+        "links_lost": 0,
+        "snapshots_failed": 3,
+        "snapshots_loaded": 0,
+        "snapshots_requested": 3,
+        "snapshots_stale": 0
+      },
+      "grade": "COUNTER_METADATA_ONLY",
+      "loop_lag": {
+        "p99_ms": 2548.356564,
+        "samples": 25
+      },
+      "request_deadlines_ms": {
+        "connect_ms": 2000,
+        "read_ms": 1000,
+        "total_ms": 6000,
+        "write_ms": 2000
+      },
+      "same_expected_futures_origin": true,
+      "snapshot_faults": {
+        "TIMEOUT": 3
+      },
+      "snapshot_faults_truncated": false
+    },
+    "NATIVE_LOOP_CALLBACK_PROFILE": {
+      "cap_reached": true,
+      "eligible_callbacks": 1812,
+      "foreign_ignored": 3098,
+      "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+      "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance",
+      "right_censored": false,
+      "rows": [
+        {
+          "calls": 119921,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "_typed",
+          "inclusive_s": 4.532151256000001,
+          "recursive": 118498,
+          "self_s": 0.539035667
+        },
+        {
+          "calls": 86817,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "_clone",
+          "inclusive_s": 4.506451119,
+          "recursive": 85542,
+          "self_s": 0.422026279
+        },
+        {
+          "calls": 141,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/admin/ctl/market_source.py",
+          "function": "_consume",
+          "inclusive_s": 3.5087631160000003,
+          "recursive": 0,
+          "self_s": 0.0009546680000000001
+        },
+        {
+          "calls": 141,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/risk/market_source.py",
+          "function": "_publish",
+          "inclusive_s": 3.5067384250000004,
+          "recursive": 0,
+          "self_s": 0.005361394
+        },
+        {
+          "calls": 12526,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "<genexpr>",
+          "inclusive_s": 3.4385632860000004,
+          "recursive": 0,
+          "self_s": 0.021721368
+        },
+        {
+          "calls": 171,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "_copy_market_value",
+          "inclusive_s": 3.398154023,
+          "recursive": 0,
+          "self_s": 0.000560006
+        },
+        {
+          "calls": 1475,
+          "filename": "<string>",
+          "function": "__init__",
+          "inclusive_s": 2.90251304,
+          "recursive": 0,
+          "self_s": 0.007510706000000001
+        },
+        {
+          "calls": 79483,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "<genexpr>",
+          "inclusive_s": 2.8735612720000003,
+          "recursive": 64543,
+          "self_s": 0.062314060000000004
+        },
+        {
+          "calls": 5,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/marketdata/session.py",
+          "function": "_run_publisher",
+          "inclusive_s": 2.6783878480000003,
+          "recursive": 0,
+          "self_s": 0.003590157
+        },
+        {
+          "calls": 5,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/marketdata/publisher.py",
+          "function": "run_pass",
+          "inclusive_s": 2.674349476,
+          "recursive": 0,
+          "self_s": 0.005573227
+        },
+        {
+          "calls": 521,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "__post_init__",
+          "inclusive_s": 2.465185652,
+          "recursive": 54,
+          "self_s": 0.001092206
+        },
+        {
+          "calls": 1475,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "__post_init__",
+          "inclusive_s": 2.4648682550000003,
+          "recursive": 0,
+          "self_s": 0.021338407
+        },
+        {
+          "calls": 1180,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "_row",
+          "inclusive_s": 2.459091319,
+          "recursive": 0,
+          "self_s": 0.005963909000000001
+        },
+        {
+          "calls": 521,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+          "function": "_checked_fields",
+          "inclusive_s": 2.450676004,
+          "recursive": 54,
+          "self_s": 0.009474909
+        },
+        {
+          "calls": 31178,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "_tuple",
+          "inclusive_s": 2.430205161,
+          "recursive": 27268,
+          "self_s": 0.147905703
+        },
+        {
+          "calls": 20,
+          "filename": "<string>",
+          "function": "__init__",
+          "inclusive_s": 2.42015752,
+          "recursive": 0,
+          "self_s": 0.000279689
+        },
+        {
+          "calls": 20,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "__post_init__",
+          "inclusive_s": 2.303867165,
+          "recursive": 0,
+          "self_s": 0.010819361000000001
+        },
+        {
+          "calls": 5,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/marketdata/state.py",
+          "function": "publish",
+          "inclusive_s": 2.178628894,
+          "recursive": 0,
+          "self_s": 0.002913531
+        },
+        {
+          "calls": 15,
+          "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/quality_publication.py",
+          "function": "copy_quality_pass",
+          "inclusive_s": 1.9625823390000001,
+          "recursive": 0,
+          "self_s": 0.000125202
+        },
+        {
+          "calls": 351,
+          "filename": "/usr/local/lib/python3.14/asyncio/base_events.py",
+          "function": "_run_once",
+          "inclusive_s": 1.7906873550000002,
+          "recursive": 0,
+          "self_s": 0.010080174
+        }
+      ],
+      "tools_restored": true,
+      "window_limit": 256,
+      "windows": 256
+    }
+  },
+  "limit": "first256/1812 synchronous callbacks sampled; overhead and inclusive overlap forbid whole-TCP-cause/performance claim; actual bookBUFFERING/noHTTPdepth/3connecttimeouts and teardown resources remain failed"
+}

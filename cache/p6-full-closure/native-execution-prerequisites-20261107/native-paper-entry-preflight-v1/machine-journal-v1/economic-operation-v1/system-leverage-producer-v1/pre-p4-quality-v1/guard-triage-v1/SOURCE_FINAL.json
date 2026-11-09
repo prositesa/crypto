@@ -1,0 +1,282 @@
+{
+  "grade": "FROZEN_SOURCE_READY_FOR_CURRENT_DEFAULT_DETACHED_PREGATE_NOT_NATIVE",
+  "original_122_preserved": true,
+  "source_proof_sha256": "6a69f57608d9aeaec0db41bfb20b12336b2931e1352ac2648ff26c3356f16798",
+  "all_old_35_module_hashes_still_held": true,
+  "actual_comment_callstart_count": 68,
+  "current_tool_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+  "current_tool_sha256": "89cf17391b5eeea56fe4048ea70eb0e6573f6a5931ac1d6677b5d24cafa6da3b",
+  "imports_census": [
+    {
+      "path": "tests/integration/brain/test_core_runner_loopback.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/safebox/test_existing_state_startup.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/brain/test_runner_startup.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_offline_release.py",
+      "added": [
+        [
+          "tests.unit.scaffold.test_hypothesis",
+          "run_bounded",
+          null
+        ]
+      ],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "added": [
+        [
+          "tests.unit.scaffold.test_hypothesis",
+          "run_bounded",
+          null
+        ]
+      ],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "added": [
+        [
+          "tests.unit.scaffold.test_hypothesis",
+          "run_bounded",
+          null
+        ]
+      ],
+      "removed": [
+        [
+          "import",
+          "subprocess",
+          null
+        ]
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "added": [
+        [
+          "typing",
+          "Literal",
+          null
+        ],
+        [
+          "typing",
+          "overload",
+          null
+        ]
+      ],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_admin_composition.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_listener_recovery.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_rpc_admission.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_control_fallback.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_control_runtime.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_core_shutdown_owner.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_operation.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_safety_boot.py",
+      "added": [
+        [
+          "tests.support.journal_wait",
+          "FUNCTIONAL_JOURNAL_WAIT_MS",
+          null
+        ],
+        [
+          "tests.unit.config.support",
+          "row",
+          null
+        ],
+        [
+          "trader.config.keys",
+          "PHASE_5_JOURNAL_KEYS",
+          null
+        ],
+        [
+          "trader.config.settings",
+          "build_settings",
+          null
+        ]
+      ],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_safety_provision_entry.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_safety_runtime.py",
+      "added": [
+        [
+          "tests.support.journal_wait",
+          "FUNCTIONAL_JOURNAL_WAIT_MS",
+          null
+        ],
+        [
+          "tests.unit.config.support",
+          "row",
+          null
+        ],
+        [
+          "trader.config.keys",
+          "PHASE_5_JOURNAL_KEYS",
+          null
+        ],
+        [
+          "trader.config.settings",
+          "build_settings",
+          null
+        ]
+      ],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/service/test_safety_shutdown_deadline.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "added": [],
+      "removed": []
+    },
+    {
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "added": [],
+      "removed": []
+    }
+  ],
+  "new_eight_contract_test_sha256": "b3f59be9b8714f016d48f7a82054fafb6d20e49c9439155cd0d85092f8a26127",
+  "new_test_fixed_delta": "BPC2.json preserves all44asserts and actualLinux capability-based test branch; all8UNRUN",
+  "checks": {
+    "ruff_33": "RUFF4.log GREEN",
+    "mypy_7_actual_API_nodes": "MYPY.log GREEN",
+    "safety_two": "SCK.json GREEN",
+    "new_eight_cases": "BPC2.json staticGREEN/no native"
+  },
+  "normal_sync": {
+    "session": 7498,
+    "exit": 1,
+    "result": "LOCK_HELD; no override/deletion/lockbreak; Git source claims pushed"
+  },
+  "source_product_bytes_unchanged": true,
+  "excluded_current_guard_sites": {
+    "UID_system_journal_or_observed": 0,
+    "Root_price": 0
+  },
+  "limits": "No same-source native ran. Author source and assertions qualified, not whole phase. Current default pregate/affected print, integrated review and native remain open."
+}

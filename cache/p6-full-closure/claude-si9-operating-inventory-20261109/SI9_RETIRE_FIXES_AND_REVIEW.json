@@ -1,0 +1,146 @@
+{
+  "summary": "Fix the retirement review findings and the SI9 lesson-6 subprocess timeout, then re-review",
+  "agentCount": 2,
+  "logs": [],
+  "result": {
+    "impl": {
+      "commits": [
+        "8cb2bcc28 SI9 d856 retirement hardening: truthful progress, source and Root ACK binding, marker last (scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate_retire.py, new tests/unit/scaffold/test_linux_gate_retire_program.py)",
+        "dfdd0edb4 SI9 sbox health tests: bounded own-session runs instead of subprocess.run(timeout) (tests/unit/deploy/test_sbox_health.py)"
+      ],
+      "head": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c (tree a66ada0f7160a196b5f2769c5508c9e649bcc3b0) on claude/p6-si9-init in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f. The worktree is clean. Nothing is pushed. New _ROOT_ROLE_RETIRE program_sha256: 17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921 (25529 chars). scripts/linux_gate.py sha256: 892925f3752c3b559a4b52cd346fd62103f1558286d4caf361cd84d79101a843. _ROOT_ROLE_CLEAN is unchanged at 173d4865...5ea51.",
+      "fixed": [
+        "(a) Router program: each removal is now appended to `removed` right after its unlink/rmdir and before os.fsync(directory) and the intermediate-fd finally. A new progress() prints `{marker, namespace_census, removed}` exactly once, both from refuse() and from the finally before the FD_RETIREMENT exit. namespace_census is ABSENT, CREATED (right after the O_EXCL open) or the census sha256 (once it has been written, checked and its directory fsynced). marker_state becomes REMOVED immediately after the unlink. Laptop: _retire_progress accepts only the router's own order: removed is a prefix of the bottom-up order, a census only after every row, a removed marker only after a written census, and a progress line is printed only when an effect was made. A torn, repeated or inconsistent line is UNKNOWN. An fsync or FD_RETIREMENT failure after removals is reported as those removals plus the failure word. phase2 now records namespace_census in place of a null namespace_census_sha256.",
+        "(b) Phase retire refuses SOURCE_CHANGED before any router contact unless head, tree, linux_gate_sha256 and program_sha256 equal the recovery_source recorded in census-report.json.",
+        "(c) Phase retire requires Root's own record native-adv12-d856-retire/ROOT_CENSUS_ACK.json. The tool never writes it. It is a regular file of at most 4096 bytes, has no duplicate keys, and its canonical content must equal exactly {census_sha256 = --census-sha256, format linux-gate.role-retire-census-ack.v1, program_sha256 = the current/recorded program, run = d856 run}. If it is missing or differs, the run refuses with ROOT_ACK before any router contact. The retire dir may hold only the three census files plus this record. The report gains root_census_ack_record {name, sha256}. The module docstring, the --census-sha256 help and the CENSUS print line state that Root writes it.",
+        "(d) New router order: layout rows, adv12 absent, prefixes absent, then capture(base) while the marker is still present. The marker row must equal the census marker identity and is popped from the census. Then the unchanged CLEAN grammar is checked (non-empty, at most 20000 rows, at most 16 MiB, no backslash), then the O_EXCL namespace-census.json is written, then active() and the marker unlink as the last step. TIMER, NAMESPACE_FOREIGN, NAMESPACE_CENSUS and a changed marker all leave the marker in place.",
+        "(e) Stronger static fence: the program has exactly one import line. Its os calls are pinned as a closed set, so os.remove, os.removedirs, rename, chmod and fdopen are impossible. It may call only fixed builtins, and no shutil, subprocess, io, ctypes, __import__, getattr, exec or eval appears. Every os.open is checked in module-level code too: directory flags; the two record opens at module level with pinned flags; any other open only inside read_file/read_public with the pinned read flags. os.read is allowed only in those readers and os.write only once. `flags` is assigned once, to O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC. The effect-recording and marker-last order is pinned. The credential test now runs on any host Python: sys.version_info is monkeypatched to 3.14.8, four non-root uid/gid pairs and two wrong versions refuse CREDENTIALS, and a root control reaches the timer. A mutation probe of 7 mutants was killed every time: module-level open without O_DIRECTORY, os.remove, shutil, weakened flags, append-after-fsync, no final progress(), no active() before the marker.",
+        "New tests/unit/scaffold/test_linux_gate_retire_program.py runs the exact _ROOT_ROLE_RETIRE bytes against an in-memory fake Linux (fake os/select/time/ctypes and /proc reads; hashlib is real except that the fixture binding.json maps to the production BINDING_SHA pin). It has 13 cases: the census is read-only and opens no layout file; retire removes the rows, then the census, then the marker, and the UNCHANGED _ROOT_ROLE_CLEAN accepts the result and removes the namespace; CENSUS_CHANGED removes nothing; fsync EIO after the first unlink; FD_RETIREMENT after success; TIMER before the marker; foreign uid/gid entries; fsync EIO after the marker unlink; census write failure (CREATED); changed marker; non-root. 9 of these 13 fail on the b0fb9242c program and pass now.",
+        "Commit 2 (lesson 6): the four PR166-added subprocess.run(..., capture_output=True, timeout=...) calls in tests/unit/deploy/test_sbox_health.py now use a local run_bounded with the same pattern as test_hypothesis.py run_bounded: own session, killpg SIGKILL at the bound, a bounded reap of 60 s, and the original TimeoutExpired re-raised. The four calls are the installed sbox_health.py, `sh -n health.sh` and the two health.sh dispatch runs. Output stays bytes and every assertion is unchanged. There is no tests/support helper and no test module is imported. No other subprocess.run(timeout=...) was added in the PR166 test diff, and the file is not a safe-box MANIFEST row."
+      ],
+      "local_checks": "ruff check, ruff format --check and mypy --strict are GREEN on scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate_retire.py, tests/unit/scaffold/test_linux_gate_retire_program.py and tests/unit/deploy/test_sbox_health.py. lint-imports: 32 contracts kept, 0 broken. Host pytest (C:/Python314 -I with the venv site-packages, --basetemp C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/pt-tmp): test_linux_gate_retire.py + test_linux_gate_retire_program.py: 160 passed. Base comparison used a git archive of b0fb9242c in scratch. The other scaffold importers of linux_gate (test_linux_gate, _router, _serial, test_linux_si9_root_control, test_root_namespace_view) have 97 failed, 435 passed, 3 skipped at head, and the head failure set is a subset of base's 100 (the 3 base-only failures are git-dependent tests in a non-git tree), so no new failures. test_sbox_health.py has 58 failed, 47 passed, 1 error at both head and base, with identical failure sets: these are Linux-only tests on the Windows host. tests/hardening does not name linux_gate or sbox_health. No Docker, ssh, router or linux_gate legs were run.",
+      "pregate": "GIT_OPTIONAL_LOCKS=0 C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d5187e9012b7a25860e3dc4b54da8b88e95365d0 -> \"base d5187e901... merge-base d5187e901, HEAD dfdd0edb4, 53 changed files (47 .py)\", \"note: a changed product file is named in tests/hardening: run it (lesson 2)\" (from other PR166 files, not these), \"PREGATE GREEN (static). Now run the focused leg on the 60 affected paths\" (PREGATE-AFFECTED includes tests/architecture, tests/hardening, tests/safebox/*, tests/unit/deploy/*, tests/unit/scaffold/* incl. the new test_linux_gate_retire_program.py). The lesson-6/5/1 guards on added test lines pass.",
+      "open_items": [
+        "The focused Docker leg the pregate prints (60 affected paths, run_with_receipt from a dedicated detached worktree) and the router legs were NOT run (forbidden here). Host results are only Windows comparisons. The 4 changed sbox-health tests and the harness still need their Linux leg.",
+        "The fake-Linux harness is host DATA about control flow. The Linux-only program path (timerfd, /proc, pidfd, listxattr, real unlink/rmdir) is still not run natively, and no census, deletion or acceptance exists. d856 keeps grade ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED.",
+        "With (b), the census must be run from the exact committed head that will run retire. Any later commit that changes head or tree refuses SOURCE_CHANGED and needs a new census in a new directory, which needs a Root decision because the census directory is O_EXCL. The current program_sha256 is 17666eed056c4324048963bd8c91c6a0f3311dc1ebf2220403e9d9db9bed9921. Root's ACK must name it, together with the printed census sha and the run.",
+        "The census phase still does not pre-capture the rest of the namespace before Root's ACK. A foreign or non-root entry is found only after the layout rows are removed. It now refuses NAMESPACE_FOREIGN and keeps the marker, so RouterLock stays blocked, but the layout is gone.",
+        "If a TIMER or NAMESPACE_CENSUS refusal happens after namespace-census.json was created, that file stays in the run dir beside the marker. It is reported as CREATED or with its sha. Any follow-up needs Root and new source, because a new census would refuse RUN_COMPLETED.",
+        "The 2 s timer on the CCR2116 is unmeasured. The namespace capture of about 2.5k entries and the census write now both happen before the marker unlink, inside that one timer.",
+        "Outside this task's scope: test_entrypoint_static.py (PR166) adds two subprocess.run calls with no timeout at all, which the lesson-6 guard does not flag. test_image_supervisor.py uses Popen.communicate(timeout=10) without its own session.",
+        "HANDOFF/board, push/PR and the independent review of these two commits were not done here, by task scope."
+      ]
+    },
+    "review": {
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Finding (a) is closed. Each removal is now recorded at the moment it succeeds, and every path that ends with a closed word after an effect prints exactly one progress line. That includes FD_RETIREMENT after a successful run.",
+          "evidence": "In the program, removed.append(relative) is at 5388. That is directly after os.rmdir/os.unlink and before os.fsync(directory) at 5389. census_state='CREATED' is set at 5414 right after the O_EXCL open, the sha at 5431, and marker_state='REMOVED' at 5442 right after the unlink at 5441. progress() (5042-5049) prints once, guarded by the `reported` flag. refuse() calls it at 5058, and the finally block calls it at 5460 before SystemExit FD_RETIREMENT. On the laptop, _retire_progress (5893-5931) now treats a closed word without a progress line as untouched. That is sound, because the only exits that produce a closed word are refuse() and finally, and both print the progress line. An uncaught non-listed exception gives no word, so the result is UNKNOWN. The parser also accepts only the router's own order: a prefix of the row order, the census only after every row, and the marker only after a written census sha. I enumerated every legitimate program state, and each one parses to its true value. Regression tests that fail on the b0fb9242c program: test_linux_gate_retire_program.py:559 (fsync EIO after the sbgk.key unlink: the old code printed no line) and :573 (timer close fails after success). Laptop cases are at test_linux_gate_retire.py:1517-1655, for example first-row-then-fsync and fd-retirement-after-success."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Finding (b) is closed. Phase retire now refuses SOURCE_CHANGED before any router contact unless head, tree, linux_gate_sha256 and program_sha256 all equal the recovery_source that census-report.json recorded.",
+          "evidence": "The fields are listed in _RETIRE_SOURCE_BINDING at 4950, and the check is at 5861-5867, which requires str type and equality. Tests at test_linux_gate_retire.py:1301 (parametrized over all four fields), :1321 (only the program text changed) and the missing-key case each assert fake.calls == [] and an unchanged retire dir. The old _retire_acked_census had no such check, so these would reach the router on old code. Operational consequence: the census head is pinned. A HANDOFF commit on this branch after the census (AGENTS section 4) changes the head and the tree, so phase retire must run from a checkout at the exact census commit, for example a detached worktree. The docstring at 50-53 states the rule but not this consequence. status_sha256 and index_sha256 are deliberately left unbound."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Finding (c) is closed as far as a tool can close it. Phase retire now requires Root's own ROOT_CENSUS_ACK.json, with exact canonical content {census_sha256, format, program_sha256, run}. The tool never writes that file, and it records the file's sha256. The record cannot authenticate who wrote it: any local process can create it.",
+          "evidence": "_retire_root_ack is at 5871-5890: no symlink, a regular file, at most 4096 bytes, duplicate keys refused through _retire_pairs, and exact canonical equality. The record is reported as root_census_ack_record at 5956. A grep of the retire code shows that _retire_write is used only for reports and retire-census.json, never for _RETIRE_ACK. The test at test_linux_gate_retire.py:1404 covers 13 refusal cases (missing, other census/run/program/format, extra field, missing fields, duplicate key, non-object, non-JSON, oversize, directory), all with no router contact. The old code would have refused the directory as RETIRE_DIR, or proceeded without any ACK."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Finding (d) is closed. The rest of the namespace is now captured while the marker still blocks every run. The CLEAN grammar is checked, and the O_EXCL census is written and fsynced, before anything touches the marker. The marker unlink is the last router effect and is gated by active(). A TIMER, NAMESPACE_FOREIGN or NAMESPACE_CENSUS refusal therefore leaves the marker in place.",
+          "evidence": "The sequence is: capture(base) at 5400, backslash check at 5401, the marker row popped and compared with the census marker identity at 5404, CLEAN limits at 5409 (non-empty, at most 20000 rows, at most 16 MiB, matching CLEAN at 4351-4361), census write 5411-5431, then active() at 5440 and os.unlink at 5441. Popping the marker row keeps the census equal to what the unchanged CLEAN capture sees after the marker is gone. CLEAN skips namespace-census.json at the top level, and the base directory itself is never an entry. The fake-Linux harness shows CLEAN accepting the output: test_linux_gate_retire_program.py:504. These tests fail on the old order: timer :588, foreign entry :608 (two cases), census write :641 and changed marker :654. The static order pin is at test_linux_gate_retire.py:569. Everything still runs under one 2 s timer that has not been measured on the CCR2116. A TIMER is now safe for the marker, but the disposition remains one-shot: the retire dir exists and the layout is already gone, so a new census refuses with LAYOUT_GRAMMAR."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "claim": "Finding (e) is closed for the stated gaps: os.remove/os.removedirs, module-level opens with arbitrary flags, and unpinned flags. Static gaps that remain: indirection that does not go through the bare name `os` (for example sys.modules[...]) is not constrained, and the unlink/rmdir argument `parts[-1]` is not statically tied to the layout keys. The fake-Linux harness covers the latter dynamically.",
+          "evidence": "At 443-494, the exact set of os calls equals PROGRAM_OS_CALLS. Uncalled os attributes are only the 10 O_/TFD_ constants, so an os.remove reference fails the test. There is exactly one import line, and builtins are limited to an allow-list. At 496-566, flags has a single Store, equal to O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC, and is never a parameter. Every non-flags os.open must be either one of the two fixed records at module level with pinned flags, or inside read_file/read_public with READ_FLAGS. os.read is allowed only in those readers, and there is one os.write and one pread. The finding's example (module-level os.open(name, os.O_RDONLY, ...)) now fails because its owner is '' and not a reader."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Nothing outside the stated scope changed. The census computation, the grammar, the literals, the copied CLEAN helpers, CLEAN itself, the namespace source and all 23 pinned unchanged segments are byte-identical. The identity values in the task are correct.",
+          "evidence": "All diff hunks fall in: the docstring (50-53), the new constants (4945-4951, 4985-4986), program state and progress (5036-5058), the removal/namespace/marker block (5388-5460), the laptop retire functions (5749-6082) and the parser help (6997-7001). The census half of the program (5223-5361) and the helpers (5075-5181) have no hunks. Read-only checks: git show HEAD:scripts/linux_gate.py has sha256 892925f3...a843, equal to the worktree file; the worktree is clean. Evaluating the constants through the AST: _ROOT_ROLE_RETIRE is 17666eed056c4324... with 25529 chars, _ROOT_ROLE_CLEAN is 173d4865... at d85690a4d, b0fb9242c and dfdd0edb4, and _ROOT_NATIVE_NAMESPACE_SOURCE is unchanged. All 8 copied helpers plus _native_namespace_view are segment-equal to CLEAN's. All 23 UNCHANGED segment hashes in the test match HEAD. The program contains no single quote, and its shlex+list2cmdline length is about 26.2k, under 32000."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/deploy/test_sbox_health.py",
+          "claim": "The bounded runner keeps every old assertion and the old env behaviour. It is a bytes-mode copy of the proven test_hypothesis.run_bounded: own session, killpg SIGKILL at the bound, bounded reap, and the original TimeoutExpired re-raised. The file has no test of its own proving the kill at the bound; the proof lives only in test_hypothesis.py:187. Strictly, it kills the process group created by setsid, not descendants that call setsid/setpgid themselves. The same limitation applies to the shared pattern.",
+          "evidence": "run_bounded at 80-104: Popen(stdout=PIPE, stderr=PIPE, env=env, start_new_session=True), communicate(timeout), then on timeout os.killpg(process.pid, SIGKILL), contextlib.suppress(TimeoutExpired) around communicate(REAP_TIMEOUT_S=60), and a bare raise of the original exception. The four call sites at 293, 366, 506 and 566 keep their timeouts (30/10/30/30), env=None where the old calls inherited the environment, the explicit env elsewhere, and unchanged assertions on returncode/stdout/stderr bytes. pregate's lesson-6 guard is AST-based (pregate.py:386), so the docstring mention of subprocess.run(timeout=...) does not trigger it. mypy uses platform=linux (pyproject.toml:230), so os.killpg type-checks. Outside this diff, the branch adds subprocess.run calls with no timeout at all in tests/unit/deploy/test_entrypoint_static.py. That is not lesson 6, but those calls are unbounded."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/scaffold/test_linux_gate_retire_program.py",
+          "claim": "The new fake-Linux harness runs the exact program bytes and is real regression evidence. It is host DATA only: the native census, retire and CLEAN on trader-test, the pregate focused leg and the router legs are all still owed before any merge.",
+          "evidence": "run() at about 430-460 executes gate._ROOT_ROLE_RETIRE and _ROOT_ROLE_CLEAN with faked os/select/time/ctypes/sys, the /proc open, and only the binding sha remapped. My own count of the 13 cases matches the commit's claim: 9 fail on the b0fb9242c program (success+CLEAN order, fsync-after-unlink, FD-after-success, timer, foreign uid, foreign group, marker fsync, census write, changed marker), and 4 pass on both (census read-only, census-sha mismatch, two non-root cases). I did not execute pytest; this review was read-only."
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Fix"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "fix:si9-retire",
+      "phaseIndex": 1,
+      "phaseTitle": "Fix",
+      "agentId": "ad3dd5897d61b0a18",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794239200503,
+      "queuedAt": 1794239200481,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "dfdd0edb40c5809fb7b613ca46ab4dc2d584970c (tree a66ada0f7160…",
+      "promptPreview": "Work ONLY in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f on branch claude/p6-si9-init (head b0fb9242c, clean). Local commits only (messages end with \"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\"); no push, branch switch, Docker, ssh, router or linux_gate legs. Tools: C:/Users/NSDAA/CRYPTO/.venv/Scripts/{ruff,mypy,lint-imports}.exe; host pytest with C:/Python…",
+      "promptFramed": true,
+      "lastProgressAt": 1794240726386,
+      "tokens": 344512,
+      "toolCalls": 85,
+      "durationMs": 1525882,
+      "resultPreview": "{\"commits\":[\"8cb2bcc28 SI9 d856 retirement hardening: truthful progress, source and Root ACK binding, marker last (scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate_retire.py, new tests/unit/scaffold/test_linux_gate_retire_program.py)\",\"dfdd0edb4 SI9 sbox health tests: bounded own-session runs instead of subprocess.run(timeout) (tests/unit/deploy/test_sbox_health.py)\"],\"head\":\"dfdd0edb40c…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:si9-retire-fixes",
+      "phaseIndex": 2,
+      "phaseTitle": "Review",
+      "agentId": "a57cd66425b8d3902",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794240726410,
+      "queuedAt": 1794240726390,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PASS",
+      "promptPreview": "Independent skeptical re-reviewer. READ ONLY in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f (GIT_OPTIONAL_LOCKS=0 git show/diff/log and cat only); no Docker, ssh, router, pytest legs. Review git diff b0fb9242c..dfdd0edb40c5809fb7b613ca46ab4dc2d584970c (tree a66ada0f7160a196b5f2769c5508c9e649bcc3b0) on claude/p6-si9-init in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project…",
+      "promptFramed": true,
+      "lastProgressAt": 1794241293342,
+      "tokens": 246602,
+      "toolCalls": 33,
+      "durationMs": 566932,
+      "resultPreview": "{\"verdict\":\"PASS\",\"findings\":[{\"severity\":\"note\",\"file\":\"scripts/linux_gate.py\",\"claim\":\"Finding (a) is closed. Each removal is now recorded at the moment it succeeds, and every path that ends with a closed word after an effect prints exactly one progress line. That includes FD_RETIREMENT after a successful run.\",\"evidence\":\"In the program, removed.append(relative) is at 5388. That is directly aft…"
+    }
+  ],
+  "totalTokens": 591114,
+  "totalToolCalls": 118
+}

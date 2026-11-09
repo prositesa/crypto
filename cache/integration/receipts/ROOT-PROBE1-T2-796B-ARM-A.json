@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+ "label": "ROOT-PROBE1-T2-796B-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test2",
+  "--label",
+  "ROOT-PROBE1-T2-796B-ARM-A",
+  "--",
+  "tests/unit/config"
+ ],
+ "before": {
+  "utc": "2026-11-09T15:51:52Z",
+  "head": "796b83292e8fdc401f3b106502b0e57e21330803",
+  "tree": "3b247d4d72d76212759dd97e5142ad82f0f63da6",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "90648b32f5088e2023821235fc009ff9faeb8fe31e91122c13758244368b245a"
+ },
+ "after": {
+  "utc": "2026-11-09T16:06:34Z",
+  "head": "796b83292e8fdc401f3b106502b0e57e21330803",
+  "tree": "3b247d4d72d76212759dd97e5142ad82f0f63da6",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "90648b32f5088e2023821235fc009ff9faeb8fe31e91122c13758244368b245a"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-PROBE1-T2-796B-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 3426}; .cache/linux-gate/ROOT-PROBE1-T2-796B-ARM-A/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

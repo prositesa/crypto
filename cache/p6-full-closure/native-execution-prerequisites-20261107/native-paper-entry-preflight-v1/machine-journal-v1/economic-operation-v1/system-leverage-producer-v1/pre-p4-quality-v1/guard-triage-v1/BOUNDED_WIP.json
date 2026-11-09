@@ -1,0 +1,32 @@
+{
+  "grade": "AUTHOR_SOURCE_WIP_NATIVE_UNRUN",
+  "claim": "eb081ba5a01b6c85a042b2f6fc76002c6eb56f7c",
+  "changes": [
+    {
+      "id": 17,
+      "path": "tests/unit/deploy/test_brain_offline_release.py",
+      "original_call": "subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, check=False, timeout=owner._VERIFY_TIMEOUT, cwd='/', env=owner._ENV, pass_fds=descriptors)",
+      "replacement_call": "run_bounded(argv, stdin=subprocess.DEVNULL, timeout_s=owner._VERIFY_TIMEOUT, cwd=Path('/'), env=owner._ENV, pass_fds=descriptors, text=False)"
+    },
+    {
+      "id": 18,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "original_call": "subprocess.run((sys.executable, '-I', '-B', '-c', install, source, str(root_path), str(archive)), user=1003, group=1003, extra_groups=[1004], umask=18, capture_output=True, timeout=120, check=True)",
+      "replacement_call": "run_bounded((sys.executable, '-I', '-B', '-c', install, source, str(root_path), str(archive)), user=1003, group=1003, extra_groups=[1004], umask=18, timeout_s=120, check=True, text=False, cwd=None, env=None)"
+    },
+    {
+      "id": 22,
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "original_call": "subprocess.run(['/bin/dash', '-c', script], capture_output=True, timeout=5, check=False, env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'TRADER_VAULT_KEY': current, 'TRADER_VAULT_KEY_NEXT': next_key, '_trader_current': 'synthetic-inherited-export'})",
+      "replacement_call": "run_bounded(['/bin/dash', '-c', script], timeout_s=5, env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'TRADER_VAULT_KEY': current, 'TRADER_VAULT_KEY_NEXT': next_key, '_trader_current': 'synthetic-inherited-export'}, text=False, cwd=None)"
+    },
+    {
+      "id": 23,
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "original_call": "subprocess.run(['/bin/dash', '-c', script], capture_output=True, timeout=5, check=False)",
+      "replacement_call": "run_bounded(['/bin/dash', '-c', script], timeout_s=5, text=False, cwd=None, env=None)"
+    }
+  ],
+  "old_seeded_caller": "not changed",
+  "no_generic_kwargs": true
+}

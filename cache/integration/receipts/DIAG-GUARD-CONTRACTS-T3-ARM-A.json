@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-guard-contract-target3-native",
+ "label": "DIAG-GUARD-CONTRACTS-T3-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test3",
+  "--label",
+  "DIAG-GUARD-CONTRACTS-T3-ARM-A",
+  "--",
+  "-x",
+  "tests/unit/scaffold/test_bounded_process_contracts.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T17:28:55Z",
+  "head": "a5a64e271a0fd833340df92674c6616b480a1dba",
+  "tree": "7089c19ef02eaab66b04d8fd6f26abaf436d9fbf",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "bdca822f951cbd46b092f41faa6386ea8957407636a8de207e65b0108653d243"
+ },
+ "after": {
+  "utc": "2026-11-09T17:30:12Z",
+  "head": "a5a64e271a0fd833340df92674c6616b480a1dba",
+  "tree": "7089c19ef02eaab66b04d8fd6f26abaf436d9fbf",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "bdca822f951cbd46b092f41faa6386ea8957407636a8de207e65b0108653d243"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-GUARD-CONTRACTS-T3-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 8}; .cache/linux-gate/DIAG-GUARD-CONTRACTS-T3-ARM-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

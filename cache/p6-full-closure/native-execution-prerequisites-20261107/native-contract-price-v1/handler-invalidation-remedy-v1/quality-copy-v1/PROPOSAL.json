@@ -1,0 +1,281 @@
+{
+  "grade": "READONLY_EVIDENCE_BOUND_LEAF_PROPOSAL_NO_SOURCE_LEASE_NO_NATIVE_OR_TCP_FIX_CLAIM",
+  "owner": "Root PR167 owns source/native; Recon bounded read-only proposal",
+  "author_head": "fcb8ab0b12a0b46f9966d09a3de8231162202b6a",
+  "measured_head": "77e8bccae855bd635c3e5f8634ebf84e5336dcbd",
+  "source_pins": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "exact_measured_77e8_bytes": true
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "exact_measured_77e8_bytes": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "2f63fcf58a0f594fbd774c89e5cc264dde74030caf40720c3c15b899c490c54c",
+      "exact_measured_77e8_bytes": true
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "exact_measured_77e8_bytes": true
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "exact_measured_77e8_bytes": true
+    }
+  ],
+  "native_evidence": {
+    "label": "DIAG-PRICE-LOOP-77E8-T2-ARM-A",
+    "raw_sha256": "96702fbd5ffd994f7206442f9af64cf7a45adc85410b49c47f3b7fbafa0fd1b4",
+    "profile_grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+    "covered_callbacks": 256,
+    "eligible_callbacks": 1812,
+    "right_censored": false,
+    "copy_rows": [
+      {
+        "calls": 119921,
+        "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+        "function": "_typed",
+        "inclusive_s": 4.532151256000001,
+        "recursive": 118498,
+        "self_s": 0.539035667
+      },
+      {
+        "calls": 86817,
+        "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+        "function": "_clone",
+        "inclusive_s": 4.506451119,
+        "recursive": 85542,
+        "self_s": 0.422026279
+      },
+      {
+        "calls": 141,
+        "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/admin/ctl/market_source.py",
+        "function": "_consume",
+        "inclusive_s": 3.5087631160000003,
+        "recursive": 0,
+        "self_s": 0.0009546680000000001
+      },
+      {
+        "calls": 141,
+        "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader/risk/market_source.py",
+        "function": "_publish",
+        "inclusive_s": 3.5067384250000004,
+        "recursive": 0,
+        "self_s": 0.005361394
+      },
+      {
+        "calls": 171,
+        "filename": "/data/test-runs/DIAG-PRICE-LOOP-77E8-T2-ARM-A-20261109T162642Z/A/work/src/trader_domain/market_source.py",
+        "function": "_copy_market_value",
+        "inclusive_s": 3.398154023,
+        "recursive": 0,
+        "self_s": 0.000560006
+      }
+    ],
+    "limits": "First256/1812 callbacks only; inclusive costs overlap; observer overhead unqualified. Does not establish whole wait, all callback CPU, sole or sufficient TCP cause."
+  },
+  "already_rejected_primitive_fastpath": {
+    "artifact": "primitive-cost-host-v1/RESULT.json",
+    "sha256": "5a65cc42344b6340b77d732533d216349ab5d269a3da03568b1d179b5a818ef2",
+    "median_fraction": 0.10641190956332891,
+    "not_repeated_or_applied": true
+  },
+  "original_source_copy_chain": [
+    {
+      "stage": "Store candidate and existing legacy state",
+      "path": "src/trader/marketdata/state.py",
+      "node": "_QualityPassWriter.publish",
+      "line": 272,
+      "work": "Original copy_quality_pass first full strict graph; independent legacy/global copies and predecessor publication shell. RETAIN EXACT."
+    },
+    {
+      "stage": "Intermediate native update construction",
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "BinanceMarketSource._quality_updates",
+      "line": 1078,
+      "work": "Second full strict copy of the actual already-prepared store candidate; derived legacy tuple/global refer to this copied publication."
+    },
+    {
+      "stage": "Terminal private Root detachment",
+      "path": "src/trader/risk/market_source.py +src/trader_domain/market_source.py",
+      "node": "OwnedMarketController._publish505 ->_copy_market_value ->_clone190",
+      "line": 505,
+      "work": "Third full strict graph copy plus separate tuple SymbolVerdict/global copies before original Root CAS. RETAIN TERMINAL VALIDATION."
+    }
+  ],
+  "smallest_selected_design": {
+    "name": "One closed publication-only native update DATA; one original terminal copy and independent legacy output copies",
+    "source_files": [
+      "src/trader_domain/market_source.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/risk/market_source.py"
+    ],
+    "new_domain_nodes": [
+      "_QualityPassUpdate(publication: QualityPassPublication), frozen slots, one required field, DATA only",
+      "_copy_quality_pass_update(value)->_QualityUpdate using existing _copy_market_value for the full publication and independently for each final SymbolVerdict/global",
+      "finite defining-module original class/ctor/storage/annotation and new-copy-function metadata, captured at module completion; no generic registry or caller-supplied roles"
+    ],
+    "existing_domain_delta": "Add new private one-field variant to _MarketUpdate union. Preserve _typed/_clone/_copy_market_value and all original quality_publication codecs/class bodies EXACT; no primitive fastpath, generic memo or bypass. New helper composes existing codecs, not their algorithm.",
+    "admin_delta": "Only _quality_updates construction: retain original candidateNone +same store._quality_source_invocation/is invocation tests and invalidation fields/order; guard defining new-record class/metadata before construction; carry candidate in private new record without reading its rows/global, so no donor getter precedes terminal exact-type validation. Remove middle full copy and its derived duplicate input tuple only. No claim/stage/consume/registry/writer changes.",
+    "risk_delta": "Only existing _publish update-copy selection gets additive new-record branch through actual defining original helper, authenticated BEFORE invocation; all other variants use exact original _copy_market_value. Helper returns an ordinary fully owned _QualityUpdate, so _changed remains EXACT. Owner/completion/updatetuple identity, off-lock work, same original Root CAS/fences/governing and discard remain EXACT.",
+    "terminal_helper_order": [
+      "Authenticate new-record exact type/defining class constructor/field storage/annotations BEFORE any getter, and authenticate old _QualityUpdate constructor/declared-field shape before constructing its output. Refuse unknown/mutated metadata; never trust an already-copied flag.",
+      "Read only original new-record publication slot; original _copy_market_value(publication,QualityPassPublication) enforces exact type before nested getters and performs full original aggregate/duplicate/time/Decimal/type/default/extras validation.",
+      "Build legacy nonexcluded tuple using exact original symbol values and independent _copy_market_value(row.final,SymbolVerdict), then independent global copy. This preserves original private Root publication-versus-legacy independence; do not structurally share verdict objects as an optimization.",
+      "Recheck same finite metadata before return. Return old _QualityUpdate with owned publication+independent legacy/global. No object.__new__/model_construct/unchecked codec/value cache."
+    ],
+    "authority": "Only the original registered actual Store invocation ->_SourceOperations actual pending/claimed/current registry ->expectedRoot ->original locked compare/install grants publication. New record/helper pure DATA cannot mint owner, completion, Root, timing, NativeQuality lease or positive SOURCE status.",
+    "count_effect": "For this actual Store-to-Root quality path, full copy_quality_pass invocations become 3 ->2 end-to-end (only middle full copy removed); actual _quality_updates-through-_publish interval 2 ->1. Terminal strict copy remains once per actual consumed update. No runtime time saving claimed before original causal/count controls and native target."
+  },
+  "preserved_invariants": [
+    "Original Store first copy, legacy association/predecessor and abort/end/finally always unchanged.",
+    "All quality_publication scalar/tuple/native class/record required fields, no extras/default repair, exact Decimal lexemes and aggregate recomputation remain per terminal original call.",
+    "No changes to NativeQualityUpdate/_publish_native, Clock/hysteresis/math/fees/financialRoot/public frame/API/schema, acquisition/deadlines, time samples or transport policy.",
+    "No sharing with producer/caller/outward capture; private publication and legacy values independently detached as before.",
+    "Final work stays off publication lock; real financial/clock/intervening source winner yields original STALE with no rebase/retry; one-use attempt still consumed.",
+    "A malformed update/class or failed copy never installs candidate; original abort/retained closed debt applies, no fabricated cleanup/success."
+  ],
+  "tests_before_product_and_affected": [
+    "Author actual original Store publisher-to-private Root control FIRST: observe original copy_quality_pass Code in only the synchronous _quality_updates->Risk._publish window, actual healthy pass required; expect 1 after remedy, original currently does2. Same original publication values and Source/financialRoot/CAS oracles; no substitute caller DTO or fake permission. Source counter is functional only, no latency acceptance.",
+    "Original controlled native_world under Linux ONLY; never import its Linux dependencies on Windows. Original source scalar/Decimal/missing-field/coercion/aggregate hostile controls retained.",
+    "New actual quality terminal-copy winner control: real financial commit during original record validation outside publication lock, old candidate STALE, finance preserved/no rebase; separate reentrant Store invalidation/control-predecessor refusal.",
+    "New producer-object mutation and two public capture mutations cannot affect installed Root; mutate returned legacy/global and verify full pass/capture remains unchanged; independent private copy identities retained.",
+    "New new-record class/ctor/slot/annotation corruption must refuse BEFORE donated getter/constructor (zero calls); missing/subclass/fake candidate rejects at original terminal exact-type boundary. No new-permission assertion.",
+    "Retain actual existing test_market_source genuine operation/pending/one-use/winner/clone-failure/public-detachment controls and test_quality_publication original bad-field cases; official current pregate chooses complete affected scope before any native/full gate.",
+    "After review/source/current pre-gate: original unchanged unprofiled real price/actual9a path first under Root; all existing 2s connect/field-age/verdict/source budgets remain. If TCP still fails, preserve frontier and measure only actual remaining original cause, never assume this fixed it."
+  ],
+  "known_open": [
+    "Runtime cost/net improvement of this new leaf is UNPROVEN; fixed metadata guard overhead must be measured with original count/healthy controls and unprofiled target.",
+    "Current profile is partial and overhead-unqualified; cannot attribute full loop lag/connect timeout, socket cleanup or SYSTEM9a RESTserver_time failure solely to quality copies.",
+    "No source edits, test authoring/imports/Host-LinuxWorld imports/native/Docker/router/clock probes were done for this proposal.",
+    "If the new defining metadata cannot authenticate before getters without broader existing legacy changes, HOLD that addition and report exact gap; do not grow a general capture framework or donate a flag."
+  ],
+  "original_nodes_read": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_typed",
+      "line": 107,
+      "end": 135,
+      "AST_sha256": "5a7f90832deaaa2bf2600f243021f338e1c576823dfc1b00204f475cce8b719e"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_clone",
+      "line": 178,
+      "end": 259,
+      "AST_sha256": "27a227192b9e7e5e33d4b17fb9eb2c2a103512e512c1d83af5d01e1820fe0066"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_copy_market_value",
+      "line": 262,
+      "end": 265,
+      "AST_sha256": "5d52e415b254790b107ccfefb4a5852db720ed7551372358305494a0f5115940"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_QualityUpdate",
+      "line": 554,
+      "end": 557,
+      "AST_sha256": "6b0f68a5adbfaa63b9f736473c1ad635b6795be7fa164841dfbd17bf45fb6e22"
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "name": "_SourceOperations",
+      "line": 626,
+      "end": 773,
+      "AST_sha256": "f9244e40895fe6a1df49c3400cc234533b743c2831dce9b5212a0598dbaee860"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "copy_symbol_verdict",
+      "line": 227,
+      "end": 244,
+      "AST_sha256": "202610d16b8dbc0891e7976bd1b91bc44e0dc7b779d81f27f64ae9b4e3a1e540"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "copy_global_verdict",
+      "line": 254,
+      "end": 268,
+      "AST_sha256": "fcb1421587ab466c8ece0d9e0c4341c0f04de3428c5f10b245f04b6b534c755c"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "QualityPassRow",
+      "line": 315,
+      "end": 340,
+      "AST_sha256": "08e97504f3f4d5d74ec42c3fdac8d2be18ac8eb7ac9fca22638c7fc57fbc7034"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "QualityPassPublication",
+      "line": 367,
+      "end": 411,
+      "AST_sha256": "f775319f5d0302052f24c8eb7061682414a89c0ee7fb21a7ff5982091dfafb4d"
+    },
+    {
+      "path": "src/trader_domain/quality_publication.py",
+      "name": "copy_quality_pass",
+      "line": 414,
+      "end": 417,
+      "AST_sha256": "580c5bf6c86a7ad2f68714cc49f82e161545922b1adf7f8a865be93fdace8884"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_quality_updates",
+      "line": 1073,
+      "end": 1101,
+      "AST_sha256": "45e63142d60e7e3b418fc1d9736015118961895eb60b188c9547523b2bdf66ae"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_source_complete",
+      "line": 1143,
+      "end": 1154,
+      "AST_sha256": "8aa7de33d3dd66cc5ba2769b699724697fa5d1f6081522bfb0e4e9f511f73ba7"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "name": "_consume",
+      "line": 1156,
+      "end": 1164,
+      "AST_sha256": "2c3ab685acec09802390992b67a67bbb3933c27eb2f8f6f0fbabdbae02c21aa5"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_public",
+      "line": 168,
+      "end": 186,
+      "AST_sha256": "89a0383f8949078c01e75e7aeea374b440500216cd86c8444904d8f629207774"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_changed",
+      "line": 198,
+      "end": 259,
+      "AST_sha256": "0cf2cf1e633a26e1f0f53d9cc3012a81915a4baf5077b8691fa7aeac32916146"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "name": "_publish",
+      "line": 473,
+      "end": 550,
+      "AST_sha256": "7d7585e05865fe72e9f76e8007eb61145ff969ae4c033fa2f98a09cca9a04277"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "name": "_QualityPassWriter",
+      "line": 261,
+      "end": 300,
+      "AST_sha256": "c35155d2aad4c5e6808d4612b548d4c589f68f4c3ead4725ea851c08cfe496ee"
+    }
+  ]
+}

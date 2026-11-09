@@ -1,0 +1,24 @@
+{
+  "grade": "OBSERVER_OFF_BASELINE_SOURCE_ONLY_NOT_NATIVE_ACCEPTANCE",
+  "head": "54cc3696355a89df9f935e22ae0c6dd1e3d78e2c",
+  "base": "77e8bccae855bd635c3e5f8634ebf84e5336dcbd",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-price-unprofiled-target2-native",
+  "one_context_AST_inverse_exact": true,
+  "all_product_tool_peer_data_assertions_and_limits_held": true,
+  "static_source_green_reused_same_bytes": true,
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--target",
+    "test2",
+    "--label",
+    "DIAG-PRICE-NOPROFILE-T2-ARM-A",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ],
+  "test_sha256": "c3d206a3983ef8aef9355beba4b4db3170d33ed9722eb9a2b98b53dd9a8dc9b7",
+  "prior_Git_transport_failure": "commit54cc preserved; direct host push verified; no credentials opened/copied/no native repeated"
+}

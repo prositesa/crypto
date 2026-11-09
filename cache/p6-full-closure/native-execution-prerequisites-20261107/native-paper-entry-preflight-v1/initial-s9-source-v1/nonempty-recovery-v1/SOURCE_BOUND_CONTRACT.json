@@ -1,0 +1,133 @@
+{
+  "task": "NONEMPTY_NATIVE_PAPER_S9_RECOVERY",
+  "status": "READONLY_SOURCE_BOUND_CONTRACT_NOT_IMPLEMENTED_NOT_NATIVE",
+  "owner": "E11; UID exclusively owns current Source/Store/Risk/Runtime/records hooks",
+  "source": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+  "carrier": "ea02e2a9414913741493fdeba2d2c4482b80d91d",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "scope_anchors": [
+    "P5 7.6 S5-S10 lines892-915",
+    "P5 section8 lines956-999",
+    "P5 E13 lines1540-1565 and AM5 E13",
+    "E2E-PATH-FIRST-20261109"
+  ],
+  "furthest_native": "Retained ROOT-N1-UNPROFILED-8D7-ARM startup/P4 approved; first order refused; current completed order/durable result/restart not proven. B92 setup completion was x86 only.",
+  "original_recovery": {
+    "function": "trader.recon.recovery.restore_book(restored:StateTransition,*,facts:BookFacts)->StateTransition",
+    "anchors": [
+      "src/trader/recon/recovery.py:174 BookFacts",
+      "src/trader/recon/recovery.py:195 day_start_equity",
+      "src/trader/recon/recovery.py:231 restore_book"
+    ],
+    "facts": [
+      "corrected_now_ns",
+      "reconciled",
+      "equity_asset",
+      "equity_now",
+      "unrealized_now",
+      "unrealized_at_midnight:Decimal|None",
+      "income:tuple[VenueIncome,...]"
+    ],
+    "preserve": "All original state/NAV/day/flow/trip math. Unknown midnight or income remains UNRESTORED; never establish_restored directly."
+  },
+  "measured_source_gaps": [
+    {
+      "anchor": "src/trader/sys/service/paper_financial_source.py:2211 restore_initial_state",
+      "gap": "Authentic physical history exists, but explicit pristine GENESIS, zero orders/receipts/contexts/cash holds/ledger/income/same-day assertions and empty BookFacts prohibit nonempty S9."
+    },
+    {
+      "anchor": "src/trader/store/repos/paper.py:1588 STATE branch",
+      "gap": "Independent original Store guard requires GENESIS and empty complete machine. Cannot widen only Source or pass a caller reconciled flag."
+    },
+    {
+      "anchor": "src/trader/adapters/paper/venue.py:1392 income_window",
+      "gap": "Original income_window projects only CoreIncome funding. CoreFill separately retains realized_pnl and commission (venue_core.py:110); using income_window alone is incomplete for day reconstruction."
+    },
+    {
+      "anchor": "src/trader_domain/paper_financial.py:2111 native_paper_projection",
+      "gap": "Projection.reference_equity is reference-capital baseline, not current marked equity. Actual pool wallet_terms/unrealized_pnl_terms/margin_terms (275+) contain original financial math; do not use seed after trade."
+    },
+    {
+      "anchor": "src/trader_domain/paper_financial.py:230 PaperDayOpening /1364 _day_opening",
+      "gap": "Actual midnight pool marks/state prefix/window provenance are already typed. Fresh current mark cannot replace missing midnight observations."
+    },
+    {
+      "anchor": "src/trader/store/repos/paper.py:690 _check_native_restored_history",
+      "gap": "Existing same-Writer issued history/fingerprint/canonical root/source/complete machine/Saved identity join is useful custody input, not BookFacts reconciliation or permission."
+    }
+  ],
+  "recommended_bounded_scope": {
+    "first_positive": "Actual completed PRIMARY order with actual audited economic result and original scalar observed/effect closure, same SQLite closed then NEW entire Source/Runtime/Store/Clock/actor graph, same-day flat/no working orders/no unretired effects. Nonempty original fills/income/cash history retained. No submission or financial event replay during S9.",
+    "ongoing_positions": "Read actual positions/working orders/cash/H1/effects in census. Any not yet supported current valuation/reconciliation/protection/suffix condition stays explicitly HELD; no flat inference from missing producer.",
+    "midnight": "Original BookFacts path supported only with actual complete income window and known typed original midnight evidence. Missing midnight unrealized stays None -> original UNRESTORED. Current flat alone does not prove midnight flat.",
+    "currency": "Start only actual owned single supported USD-M virtual pool/accounting convention already present in cut; preserve original cash-unit/provenance/conversion. Foreign/multi-asset conversion without an actual producer stays HELD, never default FX1."
+  },
+  "typed_contract": {
+    "public_caller": "NativePaperRuntime.restore_operating_risk(*,deadline_ns:int)->tuple[RiskState,...] on actual recovery coordinator Task; no entry approval returned.",
+    "source_entry": "NativePaperFinancialSource.restore_operating_state(runtime,*,deadline_ns)->tuple[RiskState,...] dispatches defining-original new Sys module after original owner/currentness checks.",
+    "new_module": "src/trader/sys/service/paper_recovery.py",
+    "closed_capture": "Private frozen issued RecoveryCut: actual Source/runtime/repository/Task/Clock/controller/config; before financial root, complete machine and actor set; original Writer-issued _NativeFlatHistory; actual Saved identities/canonical states; physical fingerprint+economic/risk publication coordinates; original income/position/order/cash/H1/effects census; recovery-now; facts/PreparedStateEvents canonical bytes. Mutable namespace/type/Code/globals checked before binding/getters using existing defining completions, no new generic registry.",
+    "issuance": "Only original Source-owned capture from genuine current same-Writer read can issue it. Copies/old graph/old proof/caller DTO cannot pass.",
+    "read_join": "Acquire original admission+all actual PaperVenue actor locks without self-reentry; same registered report deadline, original retained Store/Writer worker, not SQL on event loop. Capture current physical history and installed machine/effects once, recheck after awaits and immediately inside original FULL. Mid-observation suffix or pending/unaccounted effect refuses instead of recapture/rebase.",
+    "income": "Complete original audited engine fills -> original REALIZED_PNL and signed COMMISSION rows; CoreIncome -> actual FUNDING_FEE; original retained PaperCashFlow -> FLOW only when exact currency/accounting source supports it. Stable IDs and original times; never resend or apply money. Aggregate/per-venue scope filtering. No unsupported income guessed known.",
+    "valuation": "Use original cut wallet/unrealized/margin cash terms and currentness only where physically justified. Completed flat case proves unrealized0 from complete authenticated engine census, not from absent DTO. For nonflat require actual original fresh financial valuation/join; otherwise HELD.",
+    "calculation": "Call original restore_book for each original persisted StateTransition; transition_records + original prepare_native_paper_states. No GENESIS, state reset, P4 reconstruction, direct establish_restored or new financial algorithm.",
+    "publication": "Distinct authenticated recovery-cut variant in existing STATE retained publication (or minimal separate RECOVERY branch if UID needs to preserve pristine branch literally); old pristine path unchanged. Same Paper FULL/NativePaperPhysicalCommit/account/return/reap; recovery unit checker reauthenticates same Writer/fingerprint/root/machine/history/actor locks before effects. No audit label/tuple grants.",
+    "cancellation": "Observer cancellation never invents rollback/ack; actual physical job/receipt reconciled and retained through reap before actor locks or Store close."
+  },
+  "exact_hook_lease_request_to_UID": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "nodes": [
+        "NEW restore_operating_state entry",
+        "NEW operating_state_unit issued-cut checker",
+        "finite original Source ports/issuer completion additions"
+      ],
+      "constraint": "No existing bootstrap/pristine/economic/SYSTEM behavior changes; Source original binding/current actor/history helpers consumed via closed original seam."
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "nodes": [
+        "NEW restore_operating_risk public entry plus finite defining method export"
+      ],
+      "constraint": "Existing start/restore_initial_risk/ENTRY behavior remains exact."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "nodes": [
+        "minimum typed recovery-cut/native STATE work discriminator/capture field if needed",
+        "actual retained state publication entry using existing physical account/return/reap"
+      ],
+      "constraint": "No Recon import into Risk, no new money/recovery math, no caller boolean authority; old initial branch exact."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "nodes": [
+        "STATE distinct issued recovery-origin dispatch and pre-FULL recheck",
+        "reuse same original history/fingerprint/current machine proof"
+      ],
+      "constraint": "Do not remove pristine check for original initial cuts or weaken generic STATE acceptance. No new schema/SQL-loop/readiness setter."
+    },
+    {
+      "path": "src/trader/recon/recovery.py",
+      "nodes": [
+        "EOF-only finite original BookFacts/restore_book defining completion if existing raw tuple is not authentically closed before consumer import"
+      ],
+      "constraint": "All original math/body bytes unchanged; no broad registry/framework."
+    }
+  ],
+  "new_test_file": "tests/unit/service/test_native_paper_operating_recovery.py",
+  "causal_controls": [
+    "Completed actual order -> economic+observed/effects closure -> physical close -> genuinely NEW graph -> original recovery math -> STATE FULL. Compare cash/fill/income/fee/PnL/Saved IDs unchanged; no submission/no GENESIS/no financial replay.",
+    "Copied cut and old graph proof reject before getters; authentic restoration continues.",
+    "Actual suffix committed after observation before FULL refuses, original physical new suffix preserved.",
+    "Actual pending dispatch/effects/H1/working-order inconsistency stays HELD, never reconciled=True.",
+    "Cross-midnight known original opening+complete income feeds original day rebuild; unknown mark/income leaves UNRESTORED, no seed reset.",
+    "Real post-FULL cancellation retains/account/reaps original physical commit before close; no fake ack.",
+    "Actual mutable saved/machine/income member or defining original callback replacement donor0 then genuine restore continues."
+  ],
+  "reuse_only": [
+    "Existing Source paired-history restore proof, S9 pristine original math/custody scope, machine custody original proof, scalar observed supplier only after its own actual qualification. No old native pass transfers to new recovery."
+  ],
+  "next": "Root to release NEW module+whole test and coordinate exact UID hook nodes; E11 implements independently sound module under claim immediately after release. Product source not yet edited."
+}

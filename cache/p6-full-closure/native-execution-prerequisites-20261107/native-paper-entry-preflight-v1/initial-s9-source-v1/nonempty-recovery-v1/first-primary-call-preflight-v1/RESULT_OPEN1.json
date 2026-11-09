@@ -1,0 +1,77 @@
+{
+  "status": "SOURCE_ONLY_OPEN1_CONFIRMED_UID_CONTRACT",
+  "scope": "First actual PRIMARY original call-chain only; no product/test/native edits, no publisher/effect/recovery redesign",
+  "sources": {
+    "src/trader/adapters/paper/venue.py": {
+      "source9a_sha256": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+      "source502_sha256": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader_domain/venue_core.py": {
+      "source9a_sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+      "source502_sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader/adapters/paper/state.py": {
+      "source9a_sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+      "source502_sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader_domain/venue_models.py": {
+      "source9a_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "source502_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader_domain/guard_wire.py": {
+      "source9a_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "source502_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader/execution/engine.py": {
+      "source9a_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "source502_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "whole_byte_exact_9a_vs502": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "source9a_sha256": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+      "source502_sha256": "ad354c26a3b09655fb713ac03d1369082a580de95abcfeaa5bb055e31e4b2060",
+      "whole_byte_exact_9a_vs502": true
+    }
+  },
+  "finding": {
+    "id": "PRIMARY_CORE_SNAPSHOT_ENVELOPE_DATA_REFUSAL",
+    "priority": "blocks first post-authenticated primary economic persistence",
+    "confirmed_UID_contract": "UID current agreed/authored _write cofactor retains complete original authorized request/envelope into original Core.accept; stripping/rewriting forbidden; no Domain change in UID7files. Confirmation via UID message, not review of moving WIP.",
+    "anchors": [
+      "PaperVenue.submit_order970-990 -> _write845-948",
+      "PaperVenue._write921-948: actual _prepare/_context -> core.accept -> _persist; _persist is outside ValueError/KeyError catch ending932",
+      "VenueCore.accept665-690 stores original passed request in CoreOrder",
+      "PaperVenue._persist572-586 -> capture_engine(core)",
+      "state.capture_engine takes original export_state snapshot",
+      "VenueCore.export_state1485-1509 constructs CoreSnapshot",
+      "CoreSnapshot.__post_init__202-207 -> _orders305-347 -> _request255-262",
+      "CoreSnapshot._request260 refuses ANY request.envelope is not None, error snapshot request scope/key/authority changed"
+    ],
+    "consequence": "After venue guard admits original authenticated PAPER request, its stored order cannot pass original export/snapshot validation, before actual economic FULL; response/observed consumer not reached. Source/native failure not measured.",
+    "outside_UID_current_nodes": "src/trader_domain/venue_core.py::CoreSnapshot._request",
+    "minimal_root_disposition": "Exact Domain DATA-only allowance for native PAPER complete GateEnvelope with original scope/key/native-allocation validity; legacy None path and LIVE/SIM refusal remain. Preserve full original envelope bytes rather than stripping; actual Source/parent/H5/current-task/Store admission remains separate. Requires exact Root lease/test, no edit here.",
+    "controls_needed": [
+      "Original authenticated PAPER envelope retained through real Core accept/export/encode/decode/restore, byte canonical equality, then real first native PRIMARY path",
+      "Foreign scope/key/LIVE or unsupported nonnative snapshots remain refused; no envelope DTO grants Source operation",
+      "Original NONE-envelope legacy/SIM behavior retained; no fee/quantity/matching/math changes"
+    ]
+  },
+  "other_original_nodes": {
+    "_context": "No null-envelope assumption: gets actual self.intents.context(dispatch_key), exact PaperIntentContext/type/key, existing-provenance stability; current Source context uses issued economic receipt/H1 or separate setting parent.",
+    "_prepare": "Restores actual originals, measured-latency-only profile update, actual original PaperMarket.observation; no additional proven ABI mismatch. Nested profile facts remain Pydantic models/strict Python values; no executed parity claim.",
+    "_response": "Returns fresh decoded durable Saved.reply_json after original measured delay or explicit lost reply; standard VenueResult[VenueOrder] matches Engine scalar evidence shape. NEW after latency is a legitimate ACK, not proof terminal fill/effect closure.",
+    "Engine._settle_observed": "Actual OrderEvidence/OrderState result shape agrees existing scalar contract; pending UID observed/effects/recovery paths remain open, not additional findings."
+  },
+  "not_reclassified": [
+    "Original venue envelope blanket refusal is already UID-released cofactor",
+    "Scalar actual observation publisher remains UID WIP",
+    "Actual receiver/effect completion and nonempty S9 remain open",
+    "No native/phase/permission claim from this source preflight"
+  ],
+  "next": "Root exact Domain cofactor owner/lease before change; keep501 module11 and Source9a frozen."
+}

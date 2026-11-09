@@ -1,0 +1,23 @@
+{
+  "head": "77e8bccae855bd635c3e5f8634ebf84e5336dcbd",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-price-loop-77e8-target2-native",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "prior_pregate_actual": "RED82_GUARDS_ONLY_SOURCE_AND_TOOL_IDENTITY_HELD",
+  "prior_pg_not_upgraded": true,
+  "selector_frozen_AST_and_fcb_test_sha_exact": true,
+  "actual_parser_required_leg_closedtarget_validated": true,
+  "singles": "test2/test3 actual3426PASS each/CLEAN/ownedrunremoved",
+  "queue": "one native job now; maximum2; no .3 job until governed retirement",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--target",
+    "test2",
+    "--label",
+    "DIAG-PRICE-LOOP-77E8-T2-ARM-A",
+    "--",
+    "-x",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ]
+}

@@ -1,0 +1,45 @@
+[
+  {
+    "label": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/recon/recovery.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "label": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/recon/recovery.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "label": "mypy_production",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--follow-imports=silent",
+      "src/trader/recon/recovery.py",
+      "src/trader/sys/service/paper_recovery.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "label": "mypy_test",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--follow-imports=silent",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 1,
+    "status": "WIP; actual Source bridge absent"
+  }
+]

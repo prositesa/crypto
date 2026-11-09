@@ -1,0 +1,133 @@
+{
+  "grade": "NEW_PROCESS_CONTRACT_TEST_SOURCE_STATIC_ONLY_NATIVE8_UNRUN",
+  "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair\\tests\\unit\\scaffold\\test_bounded_process_contracts.py",
+  "source_sha256": "4f2a55823f4d0257c31ca64577b7024cfa21657b167c1454954f5b7445cd8353",
+  "helper_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair\\tests\\unit\\scaffold\\test_hypothesis.py",
+  "helper_sha256": "12a76b3b2995a88d9e7963d3d5654ccaa8c9ef996761c0ee7babdc777556ce48",
+  "helper_signature_exact_explicit_options": [
+    "cwd",
+    "env",
+    "timeout_s",
+    "text",
+    "stdin",
+    "pass_fds",
+    "user",
+    "group",
+    "extra_groups",
+    "umask",
+    "check"
+  ],
+  "helper_generic_kwargs": false,
+  "literal_cases": 8,
+  "selectors": [
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_default_text_decodes_utf8_and_preserves_explicit_cwd_and_environment",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_binary_output_and_checked_failure_preserve_invalid_utf8_bytes",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_stdin_and_pass_fds_reach_the_actual_inherited_pipe",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_actual_same_uid_gid_and_explicit_umask_are_observed_by_the_child",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_extra_groups_uses_actual_kernel_permission_and_actual_child_groups"
+  ],
+  "params": {
+    "test_binary_output_and_checked_failure_preserve_invalid_utf8_bytes": {
+      "exit_code": [
+        0,
+        7
+      ]
+    },
+    "test_extra_groups_uses_actual_kernel_permission_and_actual_child_groups": {
+      "empty": [
+        false,
+        true
+      ]
+    }
+  },
+  "child_sources_static_syntax_qualified": [
+    {
+      "function": "test_default_text_decodes_utf8_and_preserves_explicit_cwd_and_environment",
+      "value": "code",
+      "sha256": "1e23e94adbcfa0ad63e99b334747d988ba3bfed6162a5365ff6f610e52b9151b",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_binary_output_and_checked_failure_preserve_invalid_utf8_bytes",
+      "value": "code",
+      "sha256": "f589a0042f5fbfe3675668f0e37184e2fab7e91bda38f0fe5a1ea76484bfa7ef",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_binary_output_and_checked_failure_preserve_invalid_utf8_bytes",
+      "value": "code",
+      "sha256": "98acc4c5c913744f388413e6a64ed38e4687ce8f863f579d75126b8c78ada798",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+      "value": "grandchild",
+      "sha256": "84f3785d09ae2797326d216ff4f4a36be83e3ca1052d3623fa0bd6a468596475",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+      "value": "code",
+      "sha256": "7500b56cf7297f361b2829cc9f57c1bd66fcd6b196d59695d94fe2c0095714f4",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_actual_same_uid_gid_and_explicit_umask_are_observed_by_the_child",
+      "value": "code",
+      "sha256": "80cc864a5430b460cf183dd17aea0d99a53f14bdab4961f484429de43bb60170",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_extra_groups_uses_actual_kernel_permission_and_actual_child_groups",
+      "value": "command",
+      "sha256": "1c34e40ec287496128f5b458c75c68d21d25fdc9923bd352cae07ebf1fc4829c",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_extra_groups_uses_actual_kernel_permission_and_actual_child_groups",
+      "value": "command",
+      "sha256": "1c34e40ec287496128f5b458c75c68d21d25fdc9923bd352cae07ebf1fc4829c",
+      "syntax_static_only": true
+    },
+    {
+      "function": "test_stdin_and_pass_fds_reach_the_actual_inherited_pipe",
+      "value": "code",
+      "sha256": "8d1d10c53f0fc7e17f72cd525c821a82d0a21b6782d2bc947a098f2660fc6c2a",
+      "syntax_static_only": true,
+      "discovery": "Actual assignment nested under original Try; recursively inspected without executing."
+    }
+  ],
+  "assertion_count": 44,
+  "checks": [
+    {
+      "name": "Ruff check full project config",
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "name": "Ruff format --check",
+      "exit": 0,
+      "output": "1 file already formatted"
+    },
+    {
+      "name": "Mypy1",
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file"
+    }
+  ],
+  "all_safety_frozen_hashes_held": true,
+  "before": "New path absent at preflight; no oldfile/function/test bodies edited by this delegated work.",
+  "scope": "Only NEW tests/unit/scaffold/test_bounded_process_contracts.py authored. No git,HANDOFF,AGENTS,helper/tool/product changes, test imports/execution, native/Docker/SSH.",
+  "native_boundaries": [
+    "Eight nativeLinux cases allUNRUN.",
+    "Defaulttext UTF8+cwd/env; rawinvalidUTF8 success/checkTruefailure bytes; actual5s timeoutsubject with stdout-holding grandchild; explicitstdin/pass_fds; actualsameUID/GID/umask; actualextra_groups empty/current.",
+    "Functional deadlines use shared30000ms; SystemClock only elapsedtimeout diagnostic; no busyspin/sleep0/arbitrarykill.",
+    "Original helper ownsactualsessionkill/reap; test checks emitted actualsession/group/PIDs. OrphanZ is explicitly kernel-exited/noFD, not fabricatedPID1reaping.",
+    "Only actualeuid0+CapEffSETGID predictsRootpositive; actualsyscallmuststill returncorrectchildgroups. Otherwise realPermissionError(errnoEPERM) required. No mockeduid/capability grant."
+  ],
+  "risk": "ActualLinux execution remains necessary; SOURCE/static controls do not establish processkill/UIDbehavior acceptance.",
+  "all_child_code_assignments_count": 6,
+  "all_child_code_assignments_qualified": true,
+  "source_hash_held": true
+}

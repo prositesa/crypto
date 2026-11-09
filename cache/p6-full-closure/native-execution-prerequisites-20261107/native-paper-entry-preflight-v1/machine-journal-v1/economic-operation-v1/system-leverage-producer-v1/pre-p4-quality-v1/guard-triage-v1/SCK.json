@@ -1,0 +1,64 @@
+{
+  "grade": "OWNED_TWO_SAFETY_FILES_STATIC_SOURCE_CHECKPOINT_NO_NATIVE",
+  "claim": "02f1b30749393f5d8382612cbde1336d4f0ee34d",
+  "files": {
+    "test_safety_boot.py": {
+      "current_sha256": "2d6811d668d6f29b3f3a1eb552db3aff536b604cd57b51971ff8ce8bf1cdadb1",
+      "before_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair\\tests\\unit\\service\\test_safety_boot.py"
+    },
+    "test_safety_runtime.py": {
+      "current_sha256": "9d5539fb06ab32c3f39cd401fc77bd7ae224aa7a0ee6c8293a7747986fb7a4ae",
+      "before_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair\\tests\\unit\\service\\test_safety_runtime.py"
+    }
+  },
+  "inverse_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\pre-p4-quality-v1\\guard-triage-v1\\SINV.json",
+  "inverse_sha256": "3d84486839f0cc9e536ff45669c1ad4c585184bd4fc7d742f3486fd78c43a5f0",
+  "original_asserts": 85,
+  "all_original_asserts_and_other_nodes_exact_under_explicit_cofactors": true,
+  "final_comment_only_supplement": {
+    "old": "Invalid DATA binding, never accepted as a larger wait.",
+    "new": "Invalid DATA binding, never adopted as a new wait.",
+    "reason": "501 is now a mismatch against configured functional30000, so calling it larger would be false.501/default500 assertion/effect AST unchanged.",
+    "inverse_raw_hash_exact": true,
+    "whole_runtime_AST_exact_to_mypy_checked_bytes": true
+  },
+  "checks": [
+    {
+      "name": "Ruff check full project config2files",
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "name": "Ruff format --check2files",
+      "exit": 0,
+      "output": "2 files already formatted"
+    },
+    {
+      "name": "Mypy2files",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files",
+      "terminal_session": 87759
+    },
+    {
+      "name": "Ruff check changedcomment runtime1file",
+      "exit": 0,
+      "output": "All checks passed!"
+    }
+  ],
+  "reuse": "Mypy and formatting2 results preserved; final comment-only delta has exact raw inverse+whole AST equality and no shape/width growth, so no Mypy replay.",
+  "preparation_reds": [
+    {
+      "kind": "before-cache path length",
+      "status": "UNQUALIFIED_PREP_NO_SOURCE_EDIT",
+      "correction": "Short sameQ SB.bin/SR.bin preserved beforebytes."
+    },
+    {
+      "kind": "Ruff1+format1 RED initial new103charline",
+      "status": "SOURCE_PREP_RED_PRESERVED",
+      "correction": "SRFMT.bin preserved preformatter; only owned runtime line wrapping changed."
+    }
+  ],
+  "precise_scope": "Only tests/unit/service/test_safety_boot.py and test_safety_runtime.py changed by this agent. No git,HANDOFF,AGENTS,tool,product,shared helper, test imports/execution,native changes. Root owns coherent commit/gates."
+}

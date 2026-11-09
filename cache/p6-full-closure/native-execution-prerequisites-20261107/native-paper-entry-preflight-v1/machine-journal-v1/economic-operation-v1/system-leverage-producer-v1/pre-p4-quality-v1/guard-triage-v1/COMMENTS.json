@@ -1,0 +1,476 @@
+{
+  "grade": "POSTFORMAT_EXACT_FUNCTION_AND_CALL_OCCURRENCE_CENSUS",
+  "count": 67,
+  "rows": [
+    {
+      "id": 1,
+      "path": "tests/integration/brain/test_core_runner_loopback.py",
+      "function": "_child",
+      "line": 360,
+      "comment": "    return subprocess.run(  # guard-ok: local ACCOUNT_ADD journal; no child process"
+    },
+    {
+      "id": 8,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "function": "test_a_control_after_the_relay_ended_on_its_own_never_interrupts_its_cleanup.scenario",
+      "line": 614,
+      "comment": "            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held"
+    },
+    {
+      "id": 9,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "function": "test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cleanup.scenario",
+      "line": 679,
+      "comment": "            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held"
+    },
+    {
+      "id": 10,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "function": "test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cleanup.scenario",
+      "line": 685,
+      "comment": "            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held"
+    },
+    {
+      "id": 13,
+      "path": "tests/safebox/test_existing_state_startup.py",
+      "function": "invoke",
+      "line": 47,
+      "comment": "    done = subprocess.run(  # guard-ok: ledger/selftest only; no child process"
+    },
+    {
+      "id": 16,
+      "path": "tests/unit/brain/test_runner_startup.py",
+      "function": "observe_guard",
+      "line": 97,
+      "comment": "    result = subprocess.run(  # guard-ok: prctl/resource guard; no descendants"
+    },
+    {
+      "id": 19,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "function": "_root_native_release_access",
+      "line": 261,
+      "comment": "    observed = subprocess.run(  # guard-ok: exec-only import and UID probe"
+    },
+    {
+      "id": 20,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "function": "_root_native_release_access",
+      "line": 274,
+      "comment": "        denied = subprocess.run(  # guard-ok: exec-only file-permission probe"
+    },
+    {
+      "id": 21,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "function": "_root_native_release_access",
+      "line": 290,
+      "comment": "        denied = subprocess.run(  # guard-ok: exec-only directory-permission probe"
+    },
+    {
+      "id": 24,
+      "path": "tests/unit/deploy/test_image_context.py",
+      "function": "test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+      "line": 505,
+      "comment": "    help_result = subprocess.run(  # guard-ok: offline CLI help; no child process"
+    },
+    {
+      "id": 25,
+      "path": "tests/unit/deploy/test_image_context.py",
+      "function": "test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+      "line": 530,
+      "comment": "    result = subprocess.run(  # guard-ok: offline lock refusal; no child process"
+    },
+    {
+      "id": 26,
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "function": "test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+      "line": 191,
+      "comment": "    result = subprocess.run(  # guard-ok: JSON parser only; no child process"
+    },
+    {
+      "id": 27,
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "function": "test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output",
+      "line": 241,
+      "comment": "    result = subprocess.run(  # guard-ok: JSON parser refusal; no child process"
+    },
+    {
+      "id": 28,
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+      "line": 349,
+      "comment": "    result = subprocess.run(  # guard-ok: same-process exec/FIFO; no fork"
+    },
+    {
+      "id": 29,
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "function": "_root_sbox_role",
+      "line": 213,
+      "comment": "    subprocess.run(  # guard-ok: role metadata only; no service start"
+    },
+    {
+      "id": 32,
+      "path": "tests/unit/execution/test_engine.py",
+      "function": "test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap.run",
+      "line": 1064,
+      "comment": "                            await asyncio.sleep(  # guard-ok: 5 turns; worker held"
+    },
+    {
+      "id": 33,
+      "path": "tests/unit/execution/test_engine.py",
+      "function": "test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off.run",
+      "line": 1148,
+      "comment": "                            await asyncio.sleep(  # guard-ok: 5 turns; worker held"
+    },
+    {
+      "id": 37,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "function": "test_native_metadata_pending_close_retains_same_job_and_store_until_reaped.case",
+      "line": 643,
+      "comment": "                await asyncio.sleep(  # guard-ok: 32 turns; worker held"
+    },
+    {
+      "id": 38,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "function": "test_native_metadata_pending_close_retains_same_job_and_store_until_reaped.case",
+      "line": 652,
+      "comment": "                await asyncio.sleep(  # guard-ok: 32 turns; worker held"
+    },
+    {
+      "id": 40,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "function": "test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel.case",
+      "line": 830,
+      "comment": "                await asyncio.sleep(  # guard-ok: 32 turns; worker held"
+    },
+    {
+      "id": 41,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "function": "test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel.case",
+      "line": 841,
+      "comment": "                await asyncio.sleep(  # guard-ok: 32 turns; worker held"
+    },
+    {
+      "id": 42,
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "function": "test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+      "line": 283,
+      "comment": "        adapter = StoreAdminReads(  # guard-ok: 500ms read is subject"
+    },
+    {
+      "id": 43,
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "function": "test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking.scenario.pulse",
+      "line": 298,
+      "comment": "                    await asyncio.sleep(  # guard-ok: 32 turns; heartbeat only"
+    },
+    {
+      "id": 44,
+      "path": "tests/unit/service/test_app.py",
+      "function": "test_native_default_public_reads_survive_missing_execution_without_effect_authority.case",
+      "line": 1453,
+      "comment": "                    await asyncio.sleep(  # guard-ok: 32 turns; cleanup held"
+    },
+    {
+      "id": 49,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_created_socket_has_real_mode_and_owned_inode_removed_on_close",
+      "line": 44,
+      "comment": "        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 50,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_any_preexisting_path_is_preserved_and_refused",
+      "line": 94,
+      "comment": "        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 51,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_partial_start_after_bind_rolls_back_only_own_socket",
+      "line": 123,
+      "comment": "        target = owner.BrainStatusListener(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 52,
+      "path": "tests/unit/service/test_brain_status_listener_recovery.py",
+      "function": "_target",
+      "line": 59,
+      "comment": "    return owner.BrainStatusListener(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 53,
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "function": "exchange",
+      "line": 58,
+      "comment": "    target = rpc.StatusCurrentRpc(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 54,
+      "path": "tests/unit/service/test_brain_status_rpc_admission.py",
+      "function": "test_finite_backlog_yields_before_every_busy_peer_is_closed.case",
+      "line": 32,
+      "comment": "        target = rpc.StatusCurrentRpc(  # guard-ok: socket framing deadline"
+    },
+    {
+      "id": 55,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "storage",
+      "line": 44,
+      "comment": "    fallback = ControlFallback.provision(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 56,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "line": 89,
+      "comment": "    recovered = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 57,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "line": 112,
+      "comment": "    restarted = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 58,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "line": 160,
+      "comment": "        reopened = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 59,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "line": 197,
+      "comment": "        ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 60,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "line": 227,
+      "comment": "        fallback = ControlFallback.provision(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 61,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "line": 251,
+      "comment": "        ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 62,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "line": 279,
+      "comment": "        ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 63,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+      "line": 298,
+      "comment": "        ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 64,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+      "line": 335,
+      "comment": "        restarted_fallback = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 65,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "line": 156,
+      "comment": "            ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 66,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "line": 211,
+      "comment": "            ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 67,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "line": 216,
+      "comment": "            ControlFallback.provision(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 68,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "line": 223,
+      "comment": "            ControlFallback.provision(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 69,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "line": 232,
+      "comment": "            ControlFallback.provision(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 70,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "storage",
+      "line": 35,
+      "comment": "    ControlFiles.create(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 71,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "storage",
+      "line": 55,
+      "comment": "    fallback = ControlFiles(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 72,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "line": 159,
+      "comment": "    subsequent = ControlFiles(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 73,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "line": 132,
+      "comment": "        ControlFiles(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 74,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "line": 137,
+      "comment": "        ControlFiles.create(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 75,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "line": 149,
+      "comment": "            ControlFiles(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 76,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_same_actual_writer_readonly_startup_and_owned_only_close",
+      "line": 262,
+      "comment": "    reopened = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 77,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_native_custody_loss_permanently_closes_only_control_owner",
+      "line": 380,
+      "comment": "    reopened = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 78,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_real_db_down_reducing_note_survives_control_owner_close",
+      "line": 398,
+      "comment": "    fallback = ControlFallback(  # guard-ok: ManualClock fsync budget"
+    },
+    {
+      "id": 81,
+      "path": "tests/unit/service/test_core_shutdown_owner.py",
+      "function": "test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes.case",
+      "line": 119,
+      "comment": "                await asyncio.sleep(  # guard-ok: 8 turns; cleanup held"
+    },
+    {
+      "id": 82,
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "function": "_read_subject",
+      "line": 51,
+      "comment": "    journal = DbJournal(  # guard-ok: 500ms read is subject"
+    },
+    {
+      "id": 83,
+      "path": "tests/unit/service/test_native_paper_economic_operation.py",
+      "function": "test_defining_dispatch_metadata_refuses_replacement_before_consumer_import",
+      "line": 341,
+      "comment": "    completed = subprocess.run(  # guard-ok: cold metadata only; no Runtime start"
+    },
+    {
+      "id": 92,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "function": "test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires.run",
+      "line": 1027,
+      "comment": "                        await asyncio.sleep(  # guard-ok: 5 turns; worker held"
+    },
+    {
+      "id": 93,
+      "path": "tests/unit/service/test_order_records.py",
+      "function": "test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent.run",
+      "line": 305,
+      "comment": "                    core_database_settings(  # guard-ok: SQLite busy setting"
+    },
+    {
+      "id": 95,
+      "path": "tests/unit/service/test_order_records.py",
+      "function": "test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel.run",
+      "line": 380,
+      "comment": "                            await asyncio.sleep(  # guard-ok: 5 turns; worker held"
+    },
+    {
+      "id": 107,
+      "path": "tests/unit/service/test_safety_provision_entry.py",
+      "function": "invoke",
+      "line": 30,
+      "comment": "    return subprocess.run(  # guard-ok: provision only; no child process"
+    },
+    {
+      "id": 109,
+      "path": "tests/unit/service/test_safety_shutdown_deadline.py",
+      "function": "test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.case",
+      "line": 60,
+      "comment": "                await asyncio.sleep(  # guard-ok: 8 turns; cleanup held"
+    },
+    {
+      "id": 114,
+      "path": "tests/unit/store/test_e4_journal.py",
+      "function": "test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "line": 79,
+      "comment": "            core_database_settings(  # guard-ok: SQLite busy setting"
+    },
+    {
+      "id": 117,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "native_machine_risk",
+      "line": 99,
+      "comment": "            core_database_settings(  # guard-ok: SQLite busy setting"
+    },
+    {
+      "id": 120,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+      "line": 372,
+      "comment": "                core_database_settings(  # guard-ok: SQLite busy setting"
+    },
+    {
+      "id": 121,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "function": "runtime",
+      "line": 42,
+      "comment": "            paper_database_settings(  # guard-ok: SQLite busy setting"
+    },
+    {
+      "id": 122,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "function": "test_hook_needs_open_paper_and_refuses_the_loop_thread",
+      "line": 139,
+      "comment": "            paper_database_settings(  # guard-ok: SQLite busy setting"
+    }
+  ],
+  "limits": "Comment purposes fully recorded in immutable triage. Original formatting/proof preparation failures retained; final actual formatter output checked, not assumed."
+}

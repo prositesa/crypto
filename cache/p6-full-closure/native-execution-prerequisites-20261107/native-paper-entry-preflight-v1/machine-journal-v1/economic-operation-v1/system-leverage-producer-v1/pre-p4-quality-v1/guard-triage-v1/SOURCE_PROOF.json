@@ -1,0 +1,394 @@
+{
+  "grade": "AUTHOR_WHOLE_SOURCE_INVERSE_QUALIFIED_NATIVE_UNRUN",
+  "base": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+  "product_deploy_script_bytes_unchanged": true,
+  "old_seeded_caller_bytes_exact": true,
+  "changed_old_test_modules": 35,
+  "records": [
+    {
+      "path": "tests/integration/brain/test_core_runner_loopback.py",
+      "before_sha256": "729b8e9c76d99fba2e1096600cfc8479740d02becaa03238ca3e7f0b3462d426",
+      "source_sha256": "f41945edf9af4ab807f6ae699de31dd7cc557cd6c9b0035def2c13c2bf80d4d2",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 32,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin.py",
+      "before_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "source_sha256": "857a58098cebb8ff6fc82b50f75ed29dd9696041dca4a5ff13203424365e4359",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 107,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/safebox/test_existing_state_startup.py",
+      "before_sha256": "4ac4ae30dbde404680bc44a1b000383231ce56bf42a09fb816579a32b27e0f56",
+      "source_sha256": "81a4cc617d83d9953e7fbe2fe83cac1a873901b1be9b0932669b91158156c90a",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 21,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_runner_startup.py",
+      "before_sha256": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
+      "source_sha256": "f9f6520361278c9b287139dc72df83e5c90134695c54aab16e99d5170d08dd15",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 25,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_offline_release.py",
+      "before_sha256": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+      "source_sha256": "30bcd8fd1c06f7aed3903b6a618f8037704f0815b8518ec35122964e246609f3",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 30,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact bounded child 17"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "before_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+      "source_sha256": "e220832bbb2d22cabc55e1286fe446afeac4355324d3a9ac9eb94ffb4d90079b",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 33,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact bounded child 18"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "before_sha256": "70b37b7c1065f358126af6162052f4acad4a11a34d0a4308f65720909a1a12f7",
+      "source_sha256": "eb6b6454bc3e19827cea8cefde8db5b9918a12a14f080f3ed39d0927cc339a45",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 66,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact bounded child 22",
+        "exact bounded child 23"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "before_sha256": "9a4ca61e4bb8054f181b555b3c7b6d790c18a48a1fc3f34d680230c5a78d9bea",
+      "source_sha256": "33088806cea15c7945e0e442acb231966a7db15d56a8e749ec91d04e9c8f7785",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 61,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "before_sha256": "9433d0f9ac4515a199c0a555b9655be028bd6207db206bd4d141a7f3e5f75666",
+      "source_sha256": "1919056626739a88cc45044cbf0920dfcaafb3000160a557c96c1d9dbe476c1d",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 84,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "before_sha256": "ebf720e155ebc1073649001d82ac6a508e35f3532dd5aea4e151dfe0d750765f",
+      "source_sha256": "3729b7eda8e62ae583b6c7e45a997f0e3a5d46f862d22ecabd99dae3ba7b8873",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 71,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "before_sha256": "f63f9a99d2430badb873ed0bc5cad9a8f992732ffb77ab80e44def66272856ce",
+      "source_sha256": "6ef67c007be3c79b12ff42becc158fe5853bc9d031bd807c667b68831386e95d",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 65,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "before_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "source_sha256": "625759b9fd680bb4ec753409ad15aaee581dcf5f421b6b9d3f559b946d6ffbb2",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 231,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "before_sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+      "source_sha256": "12a76b3b2995a88d9e7963d3d5654ccaa8c9ef996761c0ee7babdc777556ce48",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 23,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "leased helper and two explicit overloads only"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_admin_composition.py",
+      "before_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "source_sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 165,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "before_sha256": "018f328048ea20b42087ab64392d7ae1273eef44f9b235231c88d074b662bb80",
+      "source_sha256": "eab6a0eb13577af76e138b33e0e908a1c75eef32e9abaa8d2c3e277a9060dabb",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 62,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "before_sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+      "source_sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 216,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "before_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "source_sha256": "478d9bc38edceff2407dd516db19d0fda94da3114e4b14089b058df9a52be0db",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 30,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_listener_recovery.py",
+      "before_sha256": "9d63f7277f49683b848ed459ef720e5dea5a866268fc1633fbde0e0ec44a15ee",
+      "source_sha256": "64796871417f2d70c2cb0737bcd40d25907931749521910597af0ff3795ca277",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 26,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "before_sha256": "5048628984ecdb61cec0a1645c2d68ef6cc3a70e52befd401d777cd3a9acb16c",
+      "source_sha256": "d805fb40daf14fb8518f96fef4b8adc7e13c735f5e0917ea1ab2df4b63ec80fb",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 16,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_status_rpc_admission.py",
+      "before_sha256": "2e336826414c28d79a6bf3d6ba2dfd9efc1ca25d3c662fedfdcc94be9c5f2a93",
+      "source_sha256": "1c612d43f78efc68df88bcfb29ef618bdf3d45f2042e55574416f4d2b3981306",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 4,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_control_fallback.py",
+      "before_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "source_sha256": "d7f20480a28ee4ef19142d4b4cc67cff5640fd1193cbf746d609e9fc452275b6",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 31,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "before_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "source_sha256": "e1dcf56da027ce71fa0be5b7418d0993cecfe5b5c8fd536f67bc4322263d2392",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 5,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_control_runtime.py",
+      "before_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "source_sha256": "337d2f8a21b06b1f78922dfce6bb998fba2604bd403d8c633a05955824074f28",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 143,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact functional wait 79",
+        "exact functional wait 80"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_core_shutdown_owner.py",
+      "before_sha256": "143af85c5f5af4bd81aa2c44e8811ccf7d277b6ca88163b90f5271190f3fe848",
+      "source_sha256": "cb8c012dd03b05f55786d25cfcd33b8e958b8053d2c928ba795ffb5e5b018ecf",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 27,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "before_sha256": "275be63655a52ec787b851f50abd94faba083658258f97c7aa4ecc35c58be737",
+      "source_sha256": "4712e6309f037131c496ff2f268347d10ac13f3130da005b2e6d52ac7377a07a",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 37,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_operation.py",
+      "before_sha256": "5032ed09890ddd4a9737fddaf1455833c7ea9efbd9b2026e2ce2688d296ee563",
+      "source_sha256": "5075bcfca1991684f4e3e57b098711a733339feec762deac20df1f12cc85df08",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 30,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "before_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "source_sha256": "d6daed46d67e8b1384b50c3bfe994725ad1101459513446b241bc8b3b3b07bd1",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 173,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact functional wait 87"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "before_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+      "source_sha256": "7d6e6df856d0d620365f7f03b55cd0633af74ad8fc28f42c0f995ec18082b91d",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 169,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_safety_boot.py",
+      "source_sha256": "2d6811d668d6f29b3f3a1eb552db3aff536b604cd57b51971ff8ce8bf1cdadb1",
+      "whole_module_inverse": "independent SINV.json exact paired-settings/child inverse; final hash held",
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "tests/unit/service/test_safety_provision_entry.py",
+      "before_sha256": "eab4f60cd0f58d17f32f439b7eec2a7879edd8e3d5ed102591b4b15fd0429158",
+      "source_sha256": "082a0e408508bf9c20329b5b1258245f508c292d6088c8887b9177ba23d61a99",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 27,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_safety_runtime.py",
+      "source_sha256": "9d5539fb06ab32c3f39cd401fc77bd7ae224aa7a0ee6c8293a7747986fb7a4ae",
+      "whole_module_inverse": "independent SINV.json exact paired-settings/child inverse; final hash held",
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "tests/unit/service/test_safety_shutdown_deadline.py",
+      "before_sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+      "source_sha256": "ae4cf7be9000341c11f748f0f76c78d52fe8eff219ef1b8eb8dc558de7e2d066",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 10,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "before_sha256": "db3d3fe31e9b8b74c92dde5ddf0d4e574b3bdf3d129dbfd071d42c40dcd5bf36",
+      "source_sha256": "52617cfb214d6c951d102f23229b47095129e206f502d5616cf94122e9496369",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 24,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "before_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "source_sha256": "04554428cfd0e02bad014a786626f5aacfd85906049f37dadf614074d13dabcb",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 71,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "exact functional wait 115",
+        "exact functional wait 116",
+        "exact functional wait 118",
+        "exact functional wait 119"
+      ]
+    },
+    {
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "before_sha256": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+      "source_sha256": "7711c4faa44012f27a292eb153ceddebe8c284f2eef206978b4f5f99ea4db0be",
+      "whole_module_nonimport_inverse_exact": true,
+      "old_assertion_count": 24,
+      "old_assertion_order_AST_after_explicit_inverse_exact": true,
+      "allowed_delta": [
+        "comments/format only; whole AST exact"
+      ]
+    }
+  ],
+  "new_contract_test_sha256": "4f2a55823f4d0257c31ca64577b7024cfa21657b167c1454954f5b7445cd8353",
+  "new_cases": 8,
+  "new_native": "UNRUN",
+  "prep_failures_preserved": "First global Call-only inverse matched other unchanged shared-wait calls, stopped before readiness. Final inverse binds qualified enclosing function plus complete actual Call AST and count exactly1 per leased operand/caller.",
+  "limits": "Safety independent whole-module cofactor inverse reused with final exact SHA; additions/removal of imports separately visible in Git. No old assertions weakened. No native/wholephase/gate acceptance."
+}

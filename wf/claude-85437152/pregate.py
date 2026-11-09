@@ -359,6 +359,19 @@ def main():
         except SyntaxError as exc:
             failures.append(f"guard: {f} does not parse: {exc}")
             continue
+        parents = {}
+        for outer in ast.walk(tree):
+            for child in ast.iter_child_nodes(outer):
+                parents[child] = outer
+
+        def in_loop(node):
+            current = parents.get(node)
+            while current is not None and not isinstance(current, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if isinstance(current, (ast.While, ast.For, ast.AsyncFor)):
+                    return True
+                current = parents.get(current)
+            return False
+
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or getattr(node, "lineno", 0) not in added:
                 continue
@@ -367,10 +380,14 @@ def main():
             name = ast.unparse(node.func)
             words = {k.arg: k.value for k in node.keywords if k.arg}
             where = f"{f}:{node.lineno}"
-            if name in {"subprocess.run", "subprocess.check_output", "subprocess.call"} and "timeout" in words:
-                failures.append(f"guard (lesson 6): {where} {name}(timeout=...) waits forever on a held pipe; use run_bounded")
-            if name == "asyncio.sleep" and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value == 0:
-                failures.append(f"guard (lesson 5): {where} asyncio.sleep(0) spin starves the waited thread on arm64")
+            captured = name == "subprocess.check_output" or any(
+                k in words for k in ("capture_output", "stdout", "stderr")
+            )
+            if name in {"subprocess.run", "subprocess.check_output", "subprocess.call"} and "timeout" in words and captured:
+                failures.append(f"guard (lesson 6): {where} {name}(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner")
+            if (name == "asyncio.sleep" and node.args and isinstance(node.args[0], ast.Constant)
+                    and node.args[0].value == 0 and in_loop(node)):
+                failures.append(f"guard (lesson 5): {where} asyncio.sleep(0) inside a loop spins and starves the waited thread on arm64")
             for key in ("journal_timeout_ms", "busy_timeout_ms", "timeout_ms", "db_timeout_ms"):
                 value = words.get(key)
                 if isinstance(value, ast.Constant) and value.value == 500:

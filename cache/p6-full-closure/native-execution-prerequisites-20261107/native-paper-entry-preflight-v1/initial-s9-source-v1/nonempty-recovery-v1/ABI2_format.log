@@ -1,0 +1,460 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_paper_operating_recovery.py:1:75
+    |
+    - """Real-owner S9 refusal controls; no fabricated completed-order positive.
+    -
+    - The existing native GR1 fixture owns its genuine Source/Runtime/Clock/Writer.
+    - The observation model is calculation DATA.  These cases do not issue a recovery
+    - cut, supply a reconciled BookFacts positive, or stand in for the still-required
+    - completed PRIMARY/effects/new-graph recovery case.
+    - """
+    -
+    - import asyncio
+    - import os
+    - import sys
+    - from dataclasses import replace
+    - from pathlib import Path
+    - from typing import cast
+    -
+    - import pytest
+    -
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from tests.unit.scaffold.test_hypothesis import run_bounded
+    - from tests.unit.service.test_native_paper_initial_state import (
+    -     InitialInputs,
+    -     actual_initial_case,
+    -     initial_inputs,
+    -     physical_census,
+    - )
+    - from trader.risk.inputs import RepositoryClock
+    - from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperWork
+    - from trader.store.repos.paper import _NATIVE_FLAT_HISTORY
+    - from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+    - from trader.sys.service.paper_recovery import (
+    -     NativePaperRecoveryCut,
+    -     NativePaperRecoveryObservation,
+    -     NativePaperRecoveryUnavailableError,
+    -     recovery_book_facts,
+    - )
+    - from trader_domain.risk_intent import RiskBook
+    -
+    - __all__ = ["initial_inputs"]
+    -
+    -
+    - _COLD_RECOVERY_ORIGIN = r"""
+    - import sys
+    - from trader.recon import recovery
+    -
+    - mode = sys.argv[1]
+    - original = recovery.restore_book
+    - old_tuple = recovery._NATIVE_PAPER_RESTORE_ORIGINALS
+    - count = [0]
+    - _recovery_donated_count = count
+    - recovery._recovery_donated_count = count
+    -
+    - def donor(*args, **kwargs):
+    -     _recovery_donated_count[0] += 1
+    -     raise AssertionError("donated recovery math executed")
+    -
+    - target = recovery.day_start_equity
+    - old_code = target.__code__
+    - old_slot = vars(recovery.BookFacts)["equity_now"]
+    - try:
+    -     if mode == "tuple_and_restore":
+    -         recovery.restore_book = donor
+    -         recovery._NATIVE_PAPER_RESTORE_ORIGINALS = (
+    -             recovery.BookFacts, donor, tuple(vars(recovery.BookFacts).items()),
+    -             donor.__code__, tuple((name, donor.__globals__[name])
+    -                 for name in donor.__code__.co_names if name in donor.__globals__),
+    -         )
+    -     elif mode == "helper_code":
+    -         target.__code__ = donor.__code__
+    -     elif mode == "facts_property":
+    -         recovery.BookFacts.equity_now = property(lambda self: donor())
+    -     else:
+    -         raise AssertionError(mode)
+    -     from trader.sys.service import paper_recovery as consumer
+    -     try:
+    -         consumer._original_recovery_math()
+    -     except ValueError as error:
+    -         assert str(error) == "PAPER_RECOVERY_MATH_DEFINING_ORIGINALS_CHANGED", str(error)
+    -     else:
+    -         raise AssertionError("donated native recovery origin accepted")
+    -     assert count == [0]
+    - finally:
+    -     recovery.restore_book = original
+    -     recovery._NATIVE_PAPER_RESTORE_ORIGINALS = old_tuple
+    -     target.__code__ = old_code
+    -     recovery.BookFacts.equity_now = old_slot
+    -     del recovery._recovery_donated_count
+    -
+    - facts, restore = consumer._original_recovery_math()
+    - assert facts is recovery.BookFacts
+    - assert restore is original
+    - assert count == [0]
+    - print("PAPER_RECOVERY_MATH_ORIGIN_OK", mode)
+    - """
+    -
+    -
+    - @pytest.mark.parametrize("mutation", ["tuple_and_restore", "helper_code", "facts_property"])
+    - def test_native_recovery_math_defining_completion_before_first_consumer(mutation: str) -> None:
+    -     project = Path(__file__).resolve().parents[3]
+    -     environment = dict(os.environ)
+    -     environment["PYTHONPATH"] = str(project / "src")
+    -     result = run_bounded(
+    -         [sys.executable, "-c", _COLD_RECOVERY_ORIGIN, mutation],
+    -         cwd=project,
+    -         env=environment,
+    -         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    -     )
+    -     assert result.returncode == 0, result.stdout + result.stderr
+    -     assert f"PAPER_RECOVERY_MATH_ORIGIN_OK {mutation}" in result.stdout
+    -
+    -
+    - def test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+    -             before = await physical_census(case)
+    -             history = await _NATIVE_FLAT_HISTORY(case.paper)
+    -             root = case.owner._capture_root()
+    -             machine = case.owner.machine_snapshot()
+    -             assert type(machine) is NativePaperMachineSnapshot
+    -             assert not machine.dispatches
+    -             assert not machine.orders
+    -             assert not machine.dispatch_states
+    -             # Empty DATA is sufficient for this negative only because the
+    -             # original complete GENESIS census has no order at all. It does
+    -             # NOT authenticate these tuples or issue a Source recovery cut.
+    -             now = RepositoryClock(case.owner).now_utc_ns()
+    -             assert now is not None
+    -             observation = NativePaperRecoveryObservation(
+    -                 history=history,
+    -                 machine=machine,
+    -                 expected=case.owner._current(root, RiskBook.PAPER),
+    -                 states=root.books[RiskBook.PAPER].states,
+    -                 cash_holds=tuple(root.books[RiskBook.PAPER].cash_holds),
+    -                 pending_effects=(),
+    -                 unresolved_dispatches=(),
+    -                 corrected_now_ns=now,
+    -             )
+    -             with pytest.raises(
+    -                 NativePaperRecoveryUnavailableError,
+    -                 match=r"^PAPER_RECOVERY_COMPLETED_PRIMARY_REQUIRED$",
+    -             ):
+    -                 recovery_book_facts(observation)
+    -             assert await physical_census(case) == before
+    -             assert not case.owner._works
+    -             assert not case.paper._native_commits
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "unknown_field", ["pending_effects", "unresolved_dispatches", "cash_holds"]
+    - )
+    - def test_unknown_inventory_is_never_an_empty_recovery_census(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, unknown_field: str
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+    -             before = await physical_census(case)
+    -             history = await _NATIVE_FLAT_HISTORY(case.paper)
+    -             root = case.owner._capture_root()
+    -             machine = case.owner.machine_snapshot()
+    -             assert type(machine) is NativePaperMachineSnapshot
+    -             now = RepositoryClock(case.owner).now_utc_ns()
+    -             assert now is not None
+    -             observation = NativePaperRecoveryObservation(
+    -                 history=history,
+    -                 machine=machine,
+    -                 expected=case.owner._current(root, RiskBook.PAPER),
+    -                 states=root.books[RiskBook.PAPER].states,
+    -                 cash_holds=tuple(root.books[RiskBook.PAPER].cash_holds),
+    -                 pending_effects=(),
+    -                 unresolved_dispatches=(),
+    -                 corrected_now_ns=now,
+    -             )
+    -             # Deliberately invalid negative DATA; no fake successful producer.
+    -             broken = replace(observation)
+    -             object.__setattr__(broken, unknown_field, None)
+    -             with pytest.raises(
+    -                 NativePaperRecoveryUnavailableError,
+    -                 match=r"^PAPER_RECOVERY_COMPLETE_PHYSICAL_CENSUS_REQUIRED$",
+    -             ):
+    -                 recovery_book_facts(broken)
+    -             assert await physical_census(case) == before
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - @pytest.mark.parametrize("changed_descriptor", [False, True])
+    - def test_actual_source_refuses_unissued_recovery_before_donated_fields(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, changed_descriptor: bool
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+    -             before = await physical_census(case)
+    -             forged = object.__new__(NativePaperRecoveryCut)
+    -             calls: list[None] = []
+    -
+    -             def donated(_: object) -> object:
+    -                 calls.append(None)
+    -                 raise AssertionError("unissued recovery field executed")
+    -
+    -             expected = (
+    -                 "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+    -                 if changed_descriptor
+    -                 else "PAPER_RECOVERY_ISSUED_CUT_REQUIRED"
+    -             )
+    -             with monkeypatch.context() as patch:
+    -                 if changed_descriptor:
+    -                     patch.setattr(NativePaperRecoveryCut, "observation", property(donated))
+    -                 # None is a deliberate unissued-work negative; it never grants
+    -                 # a native operation. The original Source must refuse this cut
+    -                 # BEFORE its fields, Work getters or any publication callback.
+    -                 with pytest.raises(
+    -                     NativePaperFinancialUnavailableError, match="^" + expected + "$"
+    -                 ):
+    -                     await case.paper.owner.run(
+    -                         lambda writer: case.financial.operating_state_unit(
+    -                             forged, cast("NativePaperWork", None), writer
+    -                         )
+    -                     )
+    -             assert calls == []
+    -             assert await physical_census(case) == before
+    -             assert not case.owner._works
+    -             assert not case.paper._native_commits
+    -
+    -     asyncio.run(scenario())
+1   + """Real-owner S9 refusal controls; no fabricated completed-order positive.
+2   +
+3   + The existing native GR1 fixture owns its genuine Source/Runtime/Clock/Writer.
+4   + The observation model is calculation DATA.  These cases do not issue a recovery
+5   + cut, supply a reconciled BookFacts positive, or stand in for the still-required
+6   + completed PRIMARY/effects/new-graph recovery case.
+7   + """
+8   +
+9   + import asyncio
+10  + import os
+11  + import sys
+12  + from dataclasses import replace
+13  + from pathlib import Path
+14  + from typing import cast
+15  +
+16  + import pytest
+17  +
+18  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+19  + from tests.unit.scaffold.test_hypothesis import run_bounded
+20  + from tests.unit.service.test_native_paper_initial_state import (
+21  +     InitialInputs,
+22  +     actual_initial_case,
+23  +     initial_inputs,
+24  +     physical_census,
+25  + )
+26  + from trader.risk.inputs import RepositoryClock
+27  + from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperWork
+28  + from trader.store.repos.paper import _NATIVE_FLAT_HISTORY
+29  + from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+30  + from trader.sys.service.paper_recovery import (
+31  +     NativePaperRecoveryCut,
+32  +     NativePaperRecoveryObservation,
+33  +     NativePaperRecoveryUnavailableError,
+34  +     recovery_book_facts,
+35  + )
+36  + from trader_domain.risk_intent import RiskBook
+37  +
+38  + __all__ = ["initial_inputs"]
+39  +
+40  +
+41  + _COLD_RECOVERY_ORIGIN = r"""
+42  + import sys
+43  + from trader.recon import recovery
+44  +
+45  + mode = sys.argv[1]
+46  + original = recovery.restore_book
+47  + old_tuple = recovery._NATIVE_PAPER_RESTORE_ORIGINALS
+48  + count = [0]
+49  + _recovery_donated_count = count
+50  + recovery._recovery_donated_count = count
+51  +
+52  + def donor(*args, **kwargs):
+53  +     _recovery_donated_count[0] += 1
+54  +     raise AssertionError("donated recovery math executed")
+55  +
+56  + target = recovery.day_start_equity
+57  + old_code = target.__code__
+58  + old_slot = vars(recovery.BookFacts)["equity_now"]
+59  + try:
+60  +     if mode == "tuple_and_restore":
+61  +         recovery.restore_book = donor
+62  +         recovery._NATIVE_PAPER_RESTORE_ORIGINALS = (
+63  +             recovery.BookFacts, donor, tuple(vars(recovery.BookFacts).items()),
+64  +             donor.__code__, tuple((name, donor.__globals__[name])
+65  +                 for name in donor.__code__.co_names if name in donor.__globals__),
+66  +         )
+67  +     elif mode == "helper_code":
+68  +         target.__code__ = donor.__code__
+69  +     elif mode == "facts_property":
+70  +         recovery.BookFacts.equity_now = property(lambda self: donor())
+71  +     else:
+72  +         raise AssertionError(mode)
+73  +     from trader.sys.service import paper_recovery as consumer
+74  +     try:
+75  +         consumer._original_recovery_math()
+76  +     except ValueError as error:
+77  +         assert str(error) == "PAPER_RECOVERY_MATH_DEFINING_ORIGINALS_CHANGED", str(error)
+78  +     else:
+79  +         raise AssertionError("donated native recovery origin accepted")
+80  +     assert count == [0]
+81  + finally:
+82  +     recovery.restore_book = original
+83  +     recovery._NATIVE_PAPER_RESTORE_ORIGINALS = old_tuple
+84  +     target.__code__ = old_code
+85  +     recovery.BookFacts.equity_now = old_slot
+86  +     del recovery._recovery_donated_count
+87  +
+88  + facts, restore = consumer._original_recovery_math()
+89  + assert facts is recovery.BookFacts
+90  + assert restore is original
+91  + assert count == [0]
+92  + print("PAPER_RECOVERY_MATH_ORIGIN_OK", mode)
+93  + """
+94  +
+95  +
+96  + @pytest.mark.parametrize("mutation", ["tuple_and_restore", "helper_code", "facts_property"])
+97  + def test_native_recovery_math_defining_completion_before_first_consumer(mutation: str) -> None:
+98  +     project = Path(__file__).resolve().parents[3]
+99  +     environment = dict(os.environ)
+100 +     environment["PYTHONPATH"] = str(project / "src")
+101 +     result = run_bounded(
+102 +         [sys.executable, "-c", _COLD_RECOVERY_ORIGIN, mutation],
+103 +         cwd=project,
+104 +         env=environment,
+105 +         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+106 +     )
+107 +     assert result.returncode == 0, result.stdout + result.stderr
+108 +     assert f"PAPER_RECOVERY_MATH_ORIGIN_OK {mutation}" in result.stdout
+109 +
+110 +
+111 + def test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery(
+112 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+113 + ) -> None:
+114 +     async def scenario() -> None:
+115 +         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+116 +             before = await physical_census(case)
+117 +             history = await _NATIVE_FLAT_HISTORY(case.paper)
+118 +             root = case.owner._capture_root()
+119 +             machine = case.owner.machine_snapshot()
+120 +             assert type(machine) is NativePaperMachineSnapshot
+121 +             assert not machine.dispatches
+122 +             assert not machine.orders
+123 +             assert not machine.dispatch_states
+124 +             # Empty DATA is sufficient for this negative only because the
+125 +             # original complete GENESIS census has no order at all. It does
+126 +             # NOT authenticate these tuples or issue a Source recovery cut.
+127 +             now = RepositoryClock(case.owner).now_utc_ns()
+128 +             assert now is not None
+129 +             observation = NativePaperRecoveryObservation(
+130 +                 history=history,
+131 +                 machine=machine,
+132 +                 expected=case.owner._current(root, RiskBook.PAPER),
+133 +                 states=root.books[RiskBook.PAPER].states,
+134 +                 cash_holds=tuple(root.books[RiskBook.PAPER].cash_holds),
+135 +                 pending_effects=(),
+136 +                 unresolved_dispatches=(),
+137 +                 corrected_now_ns=now,
+138 +             )
+139 +             with pytest.raises(
+140 +                 NativePaperRecoveryUnavailableError,
+141 +                 match=r"^PAPER_RECOVERY_COMPLETED_PRIMARY_REQUIRED$",
+142 +             ):
+143 +                 recovery_book_facts(observation)
+144 +             assert await physical_census(case) == before
+145 +             assert not case.owner._works
+146 +             assert not case.paper._native_commits
+147 +
+148 +     asyncio.run(scenario())
+149 +
+150 +
+151 + @pytest.mark.parametrize(
+152 +     "unknown_field", ["pending_effects", "unresolved_dispatches", "cash_holds"]
+153 + )
+154 + def test_unknown_inventory_is_never_an_empty_recovery_census(
+155 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, unknown_field: str
+156 + ) -> None:
+157 +     async def scenario() -> None:
+158 +         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+159 +             before = await physical_census(case)
+160 +             history = await _NATIVE_FLAT_HISTORY(case.paper)
+161 +             root = case.owner._capture_root()
+162 +             machine = case.owner.machine_snapshot()
+163 +             assert type(machine) is NativePaperMachineSnapshot
+164 +             now = RepositoryClock(case.owner).now_utc_ns()
+165 +             assert now is not None
+166 +             observation = NativePaperRecoveryObservation(
+167 +                 history=history,
+168 +                 machine=machine,
+169 +                 expected=case.owner._current(root, RiskBook.PAPER),
+170 +                 states=root.books[RiskBook.PAPER].states,
+171 +                 cash_holds=tuple(root.books[RiskBook.PAPER].cash_holds),
+172 +                 pending_effects=(),
+173 +                 unresolved_dispatches=(),
+174 +                 corrected_now_ns=now,
+175 +             )
+176 +             # Deliberately invalid negative DATA; no fake successful producer.
+177 +             broken = replace(observation)
+178 +             object.__setattr__(broken, unknown_field, None)
+179 +             with pytest.raises(
+180 +                 NativePaperRecoveryUnavailableError,
+181 +                 match=r"^PAPER_RECOVERY_COMPLETE_PHYSICAL_CENSUS_REQUIRED$",
+182 +             ):
+183 +                 recovery_book_facts(broken)
+184 +             assert await physical_census(case) == before
+185 +
+186 +     asyncio.run(scenario())
+187 +
+188 +
+189 + @pytest.mark.parametrize("changed_descriptor", [False, True])
+190 + def test_actual_source_refuses_unissued_recovery_before_donated_fields(
+191 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, changed_descriptor: bool
+192 + ) -> None:
+193 +     async def scenario() -> None:
+194 +         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+195 +             before = await physical_census(case)
+196 +             forged = object.__new__(NativePaperRecoveryCut)
+197 +             calls: list[None] = []
+198 +
+199 +             def donated(_: object) -> object:
+200 +                 calls.append(None)
+201 +                 raise AssertionError("unissued recovery field executed")
+202 +
+203 +             expected = (
+204 +                 "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+205 +                 if changed_descriptor
+206 +                 else "PAPER_RECOVERY_ISSUED_CUT_REQUIRED"
+207 +             )
+208 +             with monkeypatch.context() as patch:
+209 +                 if changed_descriptor:
+210 +                     patch.setattr(NativePaperRecoveryCut, "observation", property(donated))
+211 +                 # None is a deliberate unissued-work negative; it never grants
+212 +                 # a native operation. The original Source must refuse this cut
+213 +                 # BEFORE its fields, Work getters or any publication callback.
+214 +                 with pytest.raises(
+215 +                     NativePaperFinancialUnavailableError, match="^" + expected + "$"
+216 +                 ):
+217 +                     await case.paper.owner.run(
+218 +                         lambda writer: case.financial.operating_state_unit(
+219 +                             forged, cast("NativePaperWork", None), writer
+220 +                         )
+221 +                     )
+222 +             assert calls == []
+223 +             assert await physical_census(case) == before
+224 +             assert not case.owner._works
+225 +             assert not case.paper._native_commits
+226 +
+227 +     asyncio.run(scenario())
+    |
+
+1 file would be reformatted, 2 files already formatted

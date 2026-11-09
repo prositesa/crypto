@@ -1,0 +1,61 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "base": "9a851567fd2be5fe2038e27aaeff842671a833cb",
+  "hashes": {
+    "src/trader/recon/recovery.py": "67335db65c4c774a7ecc016fd7199d98b8605c7c38ade0b246805347c1073274",
+    "src/trader/sys/service/paper_recovery.py": "0e9ad6670c442c2b7d5218e7734c7c3ccbd5db6cdff0dda3486c8f9d8917b7a6",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "e9545e2d7f7c696a8b679c741d55ea74e081c60115d71ce057346c2569f23412"
+  },
+  "Recon_old_48_nodes_AST_exact": true,
+  "Recon_old_git_blob_literal_prefix_exact": true,
+  "old_recon_sha256": "7a7eafdee0cbf7ad85bf3bab6bd8a4dca634f6db2887de65a5b4f7597d54a9b4",
+  "selectors": [
+    "test_native_recovery_math_defining_completion_before_first_consumer",
+    "test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery",
+    "test_unknown_inventory_is_never_an_empty_recovery_census",
+    "test_actual_source_refuses_unissued_recovery_before_donated_fields"
+  ],
+  "expanded_case_count": 9,
+  "cold_child_sha256": "8aa4e4076744b39095e2b71b1c231d465c5ad009eb6ca2430102f7b00f472ac8",
+  "literal_selector_AST_and_reserved_parameter_preflight": "PASS",
+  "static": [
+    {
+      "name": "ruff",
+      "returncode": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/recon/recovery.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py"
+      ]
+    },
+    {
+      "name": "format",
+      "returncode": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/recon/recovery.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py"
+      ]
+    },
+    {
+      "name": "mypy_source",
+      "returncode": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--follow-imports=silent",
+        "src/trader/recon/recovery.py",
+        "src/trader/sys/service/paper_recovery.py"
+      ]
+    }
+  ],
+  "tests_typecheck": "Current known sole RED: Source.operating_state_unit hook absent; ABI3_mypy_test.log. UID hook lease active; no suppressions.",
+  "native": "ALL9_UNRUN; completed-primary genuine positive not yet authored because actual scalar/effects supplier remains prerequisite",
+  "API": "NativePaperRecoveryObservation/NativePaperRecoveryCut unchanged fields from164; prepare_operating_recovery(cut)->PreparedStateEvents; Source registry physical issuance mandatory",
+  "old_product_delta": "Only leased Recon EOF; all other old product bytes unchanged9a; NEW paper_recovery only",
+  "next": "UID real Source/STATE bridge and actual completed scalar helper union; complete real sameSQLite/newgraph positive, suffix/cancellation/copy controls. No source-ready or phase claim."
+}

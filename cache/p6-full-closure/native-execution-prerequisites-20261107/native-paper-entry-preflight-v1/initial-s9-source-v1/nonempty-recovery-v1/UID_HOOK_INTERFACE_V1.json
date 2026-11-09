@@ -1,0 +1,63 @@
+{
+  "source_head": "760185adb868ab25e39e2b4f5acbd3399b54a627",
+  "status": "COORDINATED_SOURCE_ABI_NOT_IMPLEMENTED_BRIDGE_NOT_NATIVE",
+  "new_module": "trader.sys.service.paper_recovery",
+  "pure_entry": "prepare_operating_recovery(cut:NativePaperRecoveryCut)->PreparedStateEvents",
+  "facts_entry": "recovery_book_facts(observation:NativePaperRecoveryObservation)->tuple[tuple[RiskScope,BookFacts],...]",
+  "observation_fields": [
+    "history:_NativeFlatHistory",
+    "machine:NativePaperMachineSnapshot",
+    "expected:AdmissionStamp",
+    "states:tuple[RiskState,...]",
+    "cash_holds:tuple[object,...]",
+    "pending_effects:tuple[object,...]",
+    "unresolved_dispatches:tuple[DispatchKey,...]",
+    "corrected_now_ns:int"
+  ],
+  "cut_fields": [
+    "source:NativePaperFinancialSource",
+    "runtime:NativePaperRuntime",
+    "repository:NativePaperRiskRepository",
+    "before:object",
+    "task:asyncio.Task[object]",
+    "writer:WriterConnection",
+    "controller:object",
+    "clock:Clock",
+    "configuration:object",
+    "venues:tuple[object,...]",
+    "venue_inputs:tuple[tuple[object,...],...]",
+    "observation:NativePaperRecoveryObservation",
+    "unit_json:bytes",
+    "deadline_ns:int"
+  ],
+  "UID_hooks": [
+    "Source.restore_operating_state(runtime,*,deadline_ns:int)->tuple[RiskState,...]",
+    "Source.operating_state_unit(cut,work,writer)->PreparedStateEvents",
+    "Runtime.restore_operating_risk(*,deadline_ns:int)->tuple[RiskState,...]",
+    "Source.primary_effect_debts(runtime,*,deadline_ns:int)->tuple[PaperPrimaryEffectDebt,...] or original private SAME-census helper inside recovery read, never acquire admission recursively"
+  ],
+  "auth_order": [
+    "Actual original Source binding/runtime/repository/physical Store/Clock/config metadata first; current original caller Task/deadline/admission/all actor locks.",
+    "Source completion-authenticated cut and observation types/slot constructors BEFORE field/getter; exact registered actual cut object; captured body/member refs plus canonical bytes held by original Source lifetime registry.",
+    "Original same Writer verified current history/risk/economic/Saved/canonical states/current installed machine and actual tagged effect progress. Never current Python field tuple alone.",
+    "Registry actual expected-root/state/Task/physical Writer/cut association and original Work capture check before module invocation. Pure returned PreparedStateEvents is never a commit grant.",
+    "Inside same original STATE FULL recheck original cut/Work/Writer/owners/root/history/member identities/fingerprint/effects and canonical unit. Suffix or pending effect refuses; no rebase.",
+    "Original physical receipt/account/returned/retire on observer success or cancellation; wait actual original reaping before release/close."
+  ],
+  "unresolved_dispatch_contract": "Actual writer-verified unresolved lease/dispatch disposition, not every historical SENT. PRIMARY terminal order and real receiver/effect closure are separate. NonPRIMARY setting SENT is closed only by its actual audited typed OUTCOME. Do not synthesize empty tuple from no order row or selected leverage.",
+  "H1_contract": "Original reservation_views; historical ledger.items remain. Filled retained coverage is never released by this module, and no pending effect is hidden by flat quantity. Unknown closure stays held.",
+  "midnight_contract": "Current implementation always supplies None for midnight unrealized, intentionally leaving cross-midnight UNRESTORED. Actual original opening witness producer/positive required later. Current flat is insufficient.",
+  "scope": "First exact native virtual USD-M/USDT accounting source; actual cut price1 must exist (no fallback/default or observed-FX claim). Unsupported currency/segment/nonflat/currentness stays held.",
+  "exception_codes": {
+    "unissued": "PAPER_RECOVERY_ISSUED_CUT_REQUIRED",
+    "changed_capture": "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED",
+    "changed_same_writer_suffix": "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+  },
+  "defining_math": "Recon EOF finite opaque original completion, independent class static slot before getter; original old48 nodes/literalprefix exact. New module authenticates before fields/math. No old math modified.",
+  "remaining_positive": "Actual scalar PRIMARY publisher/receiver/effects closure then sameSQLite NEW complete owner graph. Existing P4/settings helper is not completed-order evidence. No fake prepared facts/order/H1 positive.",
+  "no_replay": [
+    "No GENESIS, submit, fee/PnL booking or old P4 approval regeneration from S9",
+    "Old existing Source/Store/Risk/Runtime files remain UID-owned",
+    "All current9 new native cases UNRUN; testMypy known one missing bridge error; no PG/native yet"
+  ]
+}

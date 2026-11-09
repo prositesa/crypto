@@ -1,0 +1,1331 @@
+{
+  "grade": "READ_ONLY_FROZEN_SOURCE_STRUCTURAL_FACTS_NOT_WAIVERS_OR_SAFETY_VERDICT",
+  "source_head": "11d9b0da30a55054cbf2d856165ceccce3935bcf",
+  "count": 122,
+  "files": 45,
+  "sleep_zero": {
+    "count": 52,
+    "inside_lexical_loop_same_function": 15,
+    "without_lexical_loop_same_function": 37,
+    "boundary": "No lexical loop does not prove no caller loop; no safe/unsafe decision inferred. Owner/callgraph review stillrequired."
+  },
+  "facts": [
+    {
+      "lesson": 6,
+      "path": "tests/integration/brain/test_core_runner_loopback.py",
+      "line": 360,
+      "function": "_child",
+      "source_sha256": "729b8e9c76d99fba2e1096600cfc8479740d02becaa03238ca3e7f0b3462d426",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_helper_client.py",
+      "line": 553,
+      "function": "_root_authenticated_local_no_start_case",
+      "source_sha256": "a7d0950ab3800e43b9316eeb42eef42511813ab0e04d107f5f69d41ea4548214",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_helper_client.py",
+      "line": 416,
+      "function": "test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold.exercise",
+      "source_sha256": "a7d0950ab3800e43b9316eeb42eef42511813ab0e04d107f5f69d41ea4548214",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_helper_client.py",
+      "line": 649,
+      "function": "test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof.exercise",
+      "source_sha256": "a7d0950ab3800e43b9316eeb42eef42511813ab0e04d107f5f69d41ea4548214",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 183,
+      "function": "test_clean_login_holds_the_call_lease_through_helper_receipt_and_cleanup.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 458,
+      "function": "test_a_device_code_is_not_exposed_until_its_complete_line_arrives.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 459,
+      "function": "test_a_device_code_is_not_exposed_until_its_complete_line_arrives.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 614,
+      "function": "test_a_control_after_the_relay_ended_on_its_own_never_interrupts_its_cleanup.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 677,
+      "function": "test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cleanup.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin.py",
+      "line": 681,
+      "function": "test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cleanup.scenario",
+      "source_sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin_server.py",
+      "line": 42,
+      "function": "ReplyWriter.drain",
+      "source_sha256": "31109ad2a5d4e1ac0e2c111d04a739adbe310937695618bc3004a7b6d1337d7e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/safebox/attestd/test_signin_server.py",
+      "line": 198,
+      "function": "test_cancel_socket_waits_for_cleanup_and_stream_reports_a_closed_final_event.scenario",
+      "source_sha256": "31109ad2a5d4e1ac0e2c111d04a739adbe310937695618bc3004a7b6d1337d7e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/safebox/test_existing_state_startup.py",
+      "line": 47,
+      "function": "invoke",
+      "source_sha256": "4ac4ae30dbde404680bc44a1b000383231ce56bf42a09fb816579a32b27e0f56",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/brain/test_cycle_runtime.py",
+      "line": 113,
+      "function": "test_heap_waits_on_owner_clock_failure_and_wakes_from_configuration_without_host_fallback.run",
+      "source_sha256": "20471b7036d347a27643a3f68f79137bb3383f55956519a7a08a8755f0cc1a90",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/brain/test_cycle_runtime.py",
+      "line": 119,
+      "function": "test_heap_waits_on_owner_clock_failure_and_wakes_from_configuration_without_host_fallback.run",
+      "source_sha256": "20471b7036d347a27643a3f68f79137bb3383f55956519a7a08a8755f0cc1a90",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/brain/test_runner_startup.py",
+      "line": 97,
+      "function": "observe_guard",
+      "source_sha256": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_brain_offline_release.py",
+      "line": 352,
+      "function": "_child",
+      "source_sha256": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "line": 236,
+      "function": "_root_native_release_access",
+      "source_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "line": 258,
+      "function": "_root_native_release_access",
+      "source_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "line": 271,
+      "function": "_root_native_release_access",
+      "source_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_brain_runner_release_access.py",
+      "line": 287,
+      "function": "_root_native_release_access",
+      "source_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "line": 240,
+      "function": "test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean",
+      "source_sha256": "70b37b7c1065f358126af6162052f4acad4a11a34d0a4308f65720909a1a12f7",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "line": 316,
+      "function": "test_actual_dash_auth_fallback_with_synthetic_owner_mode_facts",
+      "source_sha256": "70b37b7c1065f358126af6162052f4acad4a11a34d0a4308f65720909a1a12f7",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_image_context.py",
+      "line": 505,
+      "function": "test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+      "source_sha256": "9a4ca61e4bb8054f181b555b3c7b6d790c18a48a1fc3f34d680230c5a78d9bea",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_image_context.py",
+      "line": 530,
+      "function": "test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+      "source_sha256": "9a4ca61e4bb8054f181b555b3c7b6d790c18a48a1fc3f34d680230c5a78d9bea",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "line": 191,
+      "function": "test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+      "source_sha256": "9433d0f9ac4515a199c0a555b9655be028bd6207db206bd4d141a7f3e5f75666",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "line": 241,
+      "function": "test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output",
+      "source_sha256": "9433d0f9ac4515a199c0a555b9655be028bd6207db206bd4d141a7f3e5f75666",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "line": 349,
+      "function": "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+      "source_sha256": "ebf720e155ebc1073649001d82ac6a508e35f3532dd5aea4e151dfe0d750765f",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "line": 213,
+      "function": "_root_sbox_role",
+      "source_sha256": "f63f9a99d2430badb873ed0bc5cad9a8f992732ffb77ab80e44def66272856ce",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/execution/test_engine.py",
+      "line": 1244,
+      "function": "test_final_plan_observer_sees_actual_shaped_request_and_never_commits.shape",
+      "source_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/execution/test_engine.py",
+      "line": 1070,
+      "function": "test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap.run",
+      "source_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/execution/test_engine.py",
+      "line": 1064,
+      "function": "test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap.run",
+      "source_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/execution/test_engine.py",
+      "line": 1146,
+      "function": "test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off.run",
+      "source_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/execution/test_engine.py",
+      "line": 1158,
+      "function": "test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off.run",
+      "source_sha256": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "line": 249,
+      "function": "test_paper_prepared_observer_cancellation_retires_exact_lease.scenario",
+      "source_sha256": "5ac39b4c753565494f96f3daa7757275ea7e6b8eaa9fb96af0e496b5807efe66",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 904,
+      "function": "test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 643,
+      "function": "test_native_metadata_pending_close_retains_same_job_and_store_until_reaped.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 650,
+      "function": "test_native_metadata_pending_close_retains_same_job_and_store_until_reaped.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 751,
+      "function": "test_native_safety_absence_is_distinct_from_existing_integrity_failure.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 826,
+      "function": "test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_composition.py",
+      "line": 835,
+      "function": "test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel.case",
+      "source_sha256": "f02233e189b86b83eec39255b49bc78eba61d41bafea2ec3fdebe2ce145a69f3",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "line": 283,
+      "function": "test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+      "source_sha256": "018f328048ea20b42087ab64392d7ae1273eef44f9b235231c88d074b662bb80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "StoreAdminReads"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "line": 296,
+      "function": "test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking.scenario.pulse",
+      "source_sha256": "018f328048ea20b42087ab64392d7ae1273eef44f9b235231c88d074b662bb80",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_app.py",
+      "line": 1453,
+      "function": "test_native_default_public_reads_survive_missing_execution_without_effect_authority.case",
+      "source_sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 685,
+      "function": "test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement.run",
+      "source_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 522,
+      "function": "test_transient_hold_preserves_queue_debit_pending_result_and_cancel.run",
+      "source_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 523,
+      "function": "test_transient_hold_preserves_queue_debit_pending_result_and_cancel.run",
+      "source_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 925,
+      "function": "test_close_joins_owned_refresh_and_native_channels_before_journal_close.run",
+      "source_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "line": 44,
+      "function": "test_created_socket_has_real_mode_and_owned_inode_removed_on_close",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "BrainStatusListener"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "line": 92,
+      "function": "test_any_preexisting_path_is_preserved_and_refused",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "BrainStatusListener"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "line": 119,
+      "function": "test_partial_start_after_bind_rolls_back_only_own_socket",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "BrainStatusListener"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_listener_recovery.py",
+      "line": 59,
+      "function": "_target",
+      "source_sha256": "9d63f7277f49683b848ed459ef720e5dea5a866268fc1633fbde0e0ec44a15ee",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "BrainStatusListener"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "line": 58,
+      "function": "exchange",
+      "source_sha256": "5048628984ecdb61cec0a1645c2d68ef6cc3a70e52befd401d777cd3a9acb16c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "StatusCurrentRpc"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_brain_status_rpc_admission.py",
+      "line": 32,
+      "function": "test_finite_backlog_yields_before_every_busy_peer_is_closed.case",
+      "source_sha256": "2e336826414c28d79a6bf3d6ba2dfd9efc1ca25d3c662fedfdcc94be9c5f2a93",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "StatusCurrentRpc"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 44,
+      "function": "storage",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "provision"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 87,
+      "function": "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 108,
+      "function": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 152,
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 187,
+      "function": "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 209,
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "provision"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 229,
+      "function": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 255,
+      "function": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 272,
+      "function": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 307,
+      "function": "test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 150,
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 199,
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 202,
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "provision"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 207,
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "provision"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "line": 212,
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "provision"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 35,
+      "function": "storage",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "create"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 53,
+      "function": "storage",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFiles"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 149,
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFiles"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 128,
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFiles"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 131,
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "create"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "line": 141,
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFiles"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "line": 260,
+      "function": "test_same_actual_writer_readonly_startup_and_owned_only_close",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "line": 376,
+      "function": "test_native_custody_loss_permanently_closes_only_control_owner",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "line": 392,
+      "function": "test_real_db_down_reducing_note_survives_control_owner_close",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ControlFallback"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "line": 276,
+      "function": "test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "StoreControlAudit"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "line": 254,
+      "function": "test_same_actual_writer_readonly_startup_and_owned_only_close",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "tuple"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_core_shutdown_owner.py",
+      "line": 119,
+      "function": "test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes.case",
+      "source_sha256": "143af85c5f5af4bd81aa2c44e8811ccf7d277b6ca88163b90f5271190f3fe848",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "line": 51,
+      "function": "_read_subject",
+      "source_sha256": "275be63655a52ec787b851f50abd94faba083658258f97c7aa4ecc35c58be737",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "DbJournal"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/service/test_native_paper_economic_operation.py",
+      "line": 341,
+      "function": "test_defining_dispatch_metadata_refuses_replacement_before_consumer_import",
+      "source_sha256": "5032ed09890ddd4a9737fddaf1455833c7ea9efbd9b2026e2ce2688d296ee563",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_paper_economic_operation.py",
+      "line": 280,
+      "function": "test_actual_queued_writer_observes_admission_close_before_owner_return.scenario",
+      "source_sha256": "5032ed09890ddd4a9737fddaf1455833c7ea9efbd9b2026e2ce2688d296ee563",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "line": 815,
+      "function": "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack.scenario",
+      "source_sha256": "28f50c1ddb2c1393df220f61cb7254d38755a0906d70d5e7a8584a841e8620c6",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "line": 764,
+      "function": "test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt.scenario",
+      "source_sha256": "3565a396a430e3f992b095ffbceecf81aca3c4feea553039c85a3a6a2ed1ee28",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 187,
+      "function": "test_actual_native_management_receipt_expires_only_for_new_preparation",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "OrderMachineRepository"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 517,
+      "function": "test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced.scenario",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 621,
+      "function": "test_native_async_observation_leaves_service_loop_live_while_writer_is_held.scenario",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 622,
+      "function": "test_native_async_observation_leaves_service_loop_live_while_writer_is_held.scenario",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 1308,
+      "function": "test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held.scenario",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "line": 1027,
+      "function": "test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires.run",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_order_records.py",
+      "line": 305,
+      "function": "test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent.run",
+      "source_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "core_database_settings"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_order_records.py",
+      "line": 390,
+      "function": "test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel.run",
+      "source_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_order_records.py",
+      "line": 378,
+      "function": "test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel.run",
+      "source_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "line": 1209,
+      "function": "test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source.scenario",
+      "source_sha256": "9242c76e046c2e8506c2c6d29dcfd19d0a82da973d3bda87efbd3e3b3420fb7e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "line": 1560,
+      "function": "test_native_configuration_full_activation_and_same_task_source_read.scenario",
+      "source_sha256": "9242c76e046c2e8506c2c6d29dcfd19d0a82da973d3bda87efbd3e3b3420fb7e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "line": 1380,
+      "function": "test_cancelled_store_open_keeps_original_pending_worker_until_actual_reap.scenario",
+      "source_sha256": "9242c76e046c2e8506c2c6d29dcfd19d0a82da973d3bda87efbd3e3b3420fb7e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_production_execution_inputs.py",
+      "line": 124,
+      "function": "test_service_pending_observation_retains_same_startup_on_cancel_until_release.scenario",
+      "source_sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_production_execution_inputs.py",
+      "line": 176,
+      "function": "test_actual_preflight_cancellation_reuses_same_completed_store_open.scenario",
+      "source_sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 42,
+      "function": "inputs",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ExecutionStoreRuntime"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 293,
+      "function": "test_crash_during_current_preallocation_keeps_partial_state_held",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": false,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 297,
+      "function": "test_crash_during_current_preallocation_keeps_partial_state_held",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ExecutionStoreRuntime"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 230,
+      "function": "test_same_kernel_flock_survives_history_to_allocation_barrier",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": false,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 71,
+      "function": "previous",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "close"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "line": 72,
+      "function": "previous",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "StoreControlAudit"
+    },
+    {
+      "lesson": 6,
+      "path": "tests/unit/service/test_safety_provision_entry.py",
+      "line": 30,
+      "function": "invoke",
+      "source_sha256": "eab4f60cd0f58d17f32f439b7eec2a7879edd8e3d5ed102591b4b15fd0429158",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "run",
+      "literal_capture_output_true": true,
+      "literal_PIPE_syntax": false,
+      "literal_start_new_session_true": false
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/service/test_safety_runtime.py",
+      "line": 188,
+      "function": "test_foreign_bootstrap_store_refuses_before_owned_files",
+      "source_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "ExecutionStoreRuntime"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_safety_shutdown_deadline.py",
+      "line": 60,
+      "function": "test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.case",
+      "source_sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+      "lexical_loops_in_same_function": [
+        "For"
+      ],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_sbox_channel.py",
+      "line": 85,
+      "function": "test_cancelled_profile_observer_retains_exact_open_until_real_completion.scenario",
+      "source_sha256": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_sbox_channel.py",
+      "line": 214,
+      "function": "test_profile_native_worker_is_retained_after_bounded_observation.scenario",
+      "source_sha256": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_sbox_channel.py",
+      "line": 452,
+      "function": "test_registry_cancelled_observer_keeps_exact_native_worker_until_close_reaps.scenario",
+      "source_sha256": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 5,
+      "path": "tests/unit/service/test_sbox_write_profile.py",
+      "line": 187,
+      "function": "test_cancelled_write_metadata_observer_reuses_original_worker_retirement.case",
+      "source_sha256": "edd83393a81af53a0a9a59e3c00561e8a0e5afe2a118adef26a3836707711b16",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "sleep"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_e4_journal.py",
+      "line": 78,
+      "function": "test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "source_sha256": "db3d3fe31e9b8b74c92dde5ddf0d4e574b3bdf3d129dbfd071d42c40dcd5bf36",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "WriterThread"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 164,
+      "function": "machine_rig",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "OrderMachineRepository"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 413,
+      "function": "test_bound_writer_does_not_backfill_or_fall_back_for_a_real_legacy_tx1_without_snapshot",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "OrderMachineRepository"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 99,
+      "function": "native_machine_risk",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "core_database_settings"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 371,
+      "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "OrderMachineRepository"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 440,
+      "function": "test_lost_native_owner_keeps_writer_tombstone_and_does_not_gate_system_metadata.bind_ephemeral_owner",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "OrderMachineRepository"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_order_machine.py",
+      "line": 369,
+      "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "core_database_settings"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "line": 41,
+      "function": "runtime",
+      "source_sha256": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "open_paper"
+    },
+    {
+      "lesson": 1,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "line": 134,
+      "function": "test_hook_needs_open_paper_and_refuses_the_loop_thread",
+      "source_sha256": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+      "lexical_loops_in_same_function": [],
+      "direct_call_found": true,
+      "callee_name": "open_paper"
+    }
+  ],
+  "source_changes": false,
+  "no_test_product_imports": true,
+  "no_guard_override": true
+}

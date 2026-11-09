@@ -1,0 +1,44 @@
+{
+  "grade": "BOUNDED_NEW_TEST_SETGROUPS_CAPABILITY_PREDICATE_SOURCE_ONLY",
+  "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair\\tests\\unit\\scaffold\\test_bounded_process_contracts.py",
+  "before_sha256": "4f2a55823f4d0257c31ca64577b7024cfa21657b167c1454954f5b7445cd8353",
+  "current_sha256": "b3f59be9b8714f016d48f7a82054fafb6d20e49c9439155cd0d85092f8a26127",
+  "previous_source_packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\pre-p4-quality-v1\\guard-triage-v1\\BPC.json",
+  "previous_source_packet_sha256": "698f79e4c849bc71f7702593d1d0bf1dd89ba5aa955b747fcfb292b1addcfba5",
+  "exact_delta": "Replace only privileged_root=euid0 AND effectiveCAP_SETGID with has_setgid_capability=effectiveCAP_SETGID and rename branch operand. No UID/cap mutation, no helper/product change.",
+  "whole_module_raw_byte_inverse_exact": true,
+  "all44_assertions_AST_order_exact": true,
+  "gate_source_qualification": {
+    "scripts/linux_gate.py": [
+      "188 CONTAINER_USER1000:1000",
+      "617-630 actual DockerContainerSpec user passed explicitly",
+      "2676-2688 original router drop_to_tester exact1000UID/GID and emptygroups; doc establishes exec child nonzero IDs retain no capabilities"
+    ],
+    "scripts/linux_uid_peer_fixture.py": [
+      "658-661 original inner child clearsgroups then sets allUID/GID1000"
+    ]
+  },
+  "expected_native_fixture": "Existing ordinaryGate uid1000/cap0 expectation unchanged; this source-only work does not re-measure native credentials. Correct general predicate also permits genuine nonroot effectiveCAP_SETGID; UID0 alone grants no success.",
+  "setgroups_namespace_policy": "No assumption that /proc/self/setgroups is allow and no catch of privileged-branch failures. With cap present, real syscall must succeed and exact childgroups must match; namespace/LSM denial stays actual unexpected RED rather than broad expected PermissionError. With cap absent exact real PermissionError(errnoEPERM) required.",
+  "checks": [
+    {
+      "name": "Ruff check1 fullconfig",
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "name": "Ruff format --check1",
+      "exit": 0,
+      "output": "1 file already formatted"
+    },
+    {
+      "name": "Mypy1",
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file"
+    }
+  ],
+  "cases": 8,
+  "all8_native_UNRUN": true,
+  "safety_hashes_held": true,
+  "scope": "ONLY two lines in newcontractfile. No git/HF/AGENTS/helper/tool/product edits, testimports/execution/native."
+}

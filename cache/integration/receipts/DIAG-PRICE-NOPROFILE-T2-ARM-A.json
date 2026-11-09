@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-price-unprofiled-target2-native",
+ "label": "DIAG-PRICE-NOPROFILE-T2-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test2",
+  "--label",
+  "DIAG-PRICE-NOPROFILE-T2-ARM-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-09T17:26:48Z",
+  "head": "54cc3696355a89df9f935e22ae0c6dd1e3d78e2c",
+  "tree": "666baf286b1498af8f91cc0cb772fd8d3dc7c6a1",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "27400210182439b2d68b929aac3d5565cc4f73828a4eb6a7148af3c32ff2ce7e"
+ },
+ "after": {
+  "utc": "2026-11-09T17:29:23Z",
+  "head": "54cc3696355a89df9f935e22ae0c6dd1e3d78e2c",
+  "tree": "666baf286b1498af8f91cc0cb772fd8d3dc7c6a1",
+  "status_porcelain": [],
+  "tracked_files": 2545,
+  "tracked_index_sha256": "27400210182439b2d68b929aac3d5565cc4f73828a4eb6a7148af3c32ff2ce7e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED DIAG-PRICE-NOPROFILE-T2-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PRICE-NOPROFILE-T2-ARM-A/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,1723 @@
+{
+  "grade": "READONLY_INDEPENDENT_50_L1_CLASSIFICATION_NO_SOURCE_EDITS_NO_NATIVE",
+  "reviewer": "recon_takeover/system_producer_preflight",
+  "frozen_head": "11d9b0da30a55054cbf2d856165ceccce3935bcf",
+  "main_snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+  "input_sha256": "4a29e78d4692cc616f5323da513aca9ef0b4972a9409bbe908c8f31c85e08100",
+  "count": 50,
+  "frozen_file_hashes_verified": 16,
+  "independent_main_AST_comparisons_recomputed": true,
+  "counts": {
+    "GENUINE_BLOCKED_READ_TIMEOUT_SUBJECT": 2,
+    "NON_WRITER_PROTOCOL_REQUEST_METADATA": 6,
+    "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT": 25,
+    "FUNCTIONAL_DB_WRITER_WAIT": 8,
+    "SQLITE_BUSY_HANDLER_METADATA": 6,
+    "FUNCTIONAL_DB_WRITER_WAIT_WITH_SETTINGS_COFACTOR": 3
+  },
+  "action_counts": {
+    "KEEP_500_PRECISE_COMMENT": 39,
+    "REPLACE_ONLY_WAIT_OPERAND": 8,
+    "SHARED_WAIT_WITH_PAIRED_TEST_SETTINGS_LEASE_REQUIRED": 3
+  },
+  "rows": [
+    {
+      "id": 42,
+      "path": "tests/unit/service/test_admin_live_status.py",
+      "function": "test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+      "call_start": 283,
+      "call_end": 283,
+      "call": "StoreAdminReads(native, timeout_ms=500, authority=state)",
+      "source_sha256": "018f328048ea20b42087ab64392d7ae1273eef44f9b235231c88d074b662bb80",
+      "classification": "GENUINE_BLOCKED_READ_TIMEOUT_SUBJECT",
+      "actual_purpose": "The real SystemClock >=20k history reader budget500ms is explicitly the subject. Native authority mutex and Writer remain deterministically held until reader refuses; actual seed/block/audit use independent functional wait.",
+      "proof": [
+        "tests/unit/service/test_admin_live_status.py:221-230 explicit reader-subject declaration;252,275,281 independent functional waits;298-308 replyUNAVAILABLE whileworkersalive/releaseunset",
+        "src/trader/sys/service/admin_reads.py:242-243 capture;298-299 asyncio.timeout"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: 500ms reader timeout is subject; actual authority/Writer deterministically held.",
+      "exact_frozen_fixture_or_assertion_context": "278: \n279:     worker, blocker = Thread(target=grant, daemon=True), Thread(target=hold_writer, daemon=True)\n280:     try:\n281:         assert native.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) >= 20_000\n282:         before = _changes(native)\n283:         adapter = StoreAdminReads(native, timeout_ms=500, authority=state)\n284:         api = _api(native, adapter)\n285:         worker.start()\n286:         assert append_entered.wait(wait_s)\n287:         blocker.start()\n288:         assert writer_entered.wait(wait_s)",
+      "existing_subject_docstring": "Real SQLite/audit/lock and SystemClock; consent/package/fallback remain public DATA.\n\nThis is no authenticated GO LIVE, native peer, deployed factory or PAPER issuer proof.\nThe 500 ms reader budget is the subject. Functional writer calls use the shared wait.",
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 283; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          283
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 49,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_created_socket_has_real_mode_and_owned_inode_removed_on_close",
+      "call_start": 44,
+      "call_end": 44,
+      "call": "owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "39:     status_files: Path,\n40:     monkeypatch: pytest.MonkeyPatch,\n41: ) -> None:\n42:     role_data(monkeypatch)\n43:     with rig(tmp_path, status_files) as value:\n44:         target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)\n45:         path = status_files / \"status\" / \"status-current.sock\"\n46: \n47:         async def run() -> None:\n48:             await target.start()\n49:             info = path.lstat()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 44; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          44
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 50,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_any_preexisting_path_is_preserved_and_refused",
+      "call_start": 92,
+      "call_end": 92,
+      "call": "owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "87:             path.symlink_to(status_files / \"never-follow\")\n88:         else:\n89:             live.bind(str(path))\n90:             live.listen(1)\n91:         before = path.lstat()\n92:         target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)\n93: \n94:         async def run() -> None:\n95:             with pytest.raises((OSError, RuntimeError)):\n96:                 await target.start()\n97:             after = path.lstat()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 92; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          92
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 51,
+      "path": "tests/unit/service/test_brain_status_listener.py",
+      "function": "test_partial_start_after_bind_rolls_back_only_own_socket",
+      "call_start": 119,
+      "call_end": 119,
+      "call": "owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)",
+      "source_sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "114:     monkeypatch: pytest.MonkeyPatch,\n115: ) -> None:\n116:     role_data(monkeypatch)\n117:     path = status_files / \"status\" / \"status-current.sock\"\n118:     with rig(tmp_path, status_files) as value:\n119:         target = owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)\n120:         native = rpc.StatusCurrentRpc.start\n121: \n122:         async def cut(self: rpc.StatusCurrentRpc, peer: socket.socket) -> None:\n123:             await native(self, peer)\n124:             raise RuntimeError(\"test-only-start-cut\")",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 119; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          119
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 52,
+      "path": "tests/unit/service/test_brain_status_listener_recovery.py",
+      "function": "_target",
+      "call_start": 59,
+      "call_end": 59,
+      "call": "owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)",
+      "source_sha256": "9d63f7277f49683b848ed459ef720e5dea5a866268fc1633fbde0e0ec44a15ee",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "54:         yield value, status_files / \"status\" / \"status-current.sock\"\n55:     assert _fds() == before\n56: \n57: \n58: def _target(value: Rig) -> owner.BrainStatusListener:\n59:     return owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)\n60: \n61: \n62: def _stale(path: Path) -> None:\n63:     with socket.socket(socket.AF_UNIX) as old:\n64:         old.bind(str(path))",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 59; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          59
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 53,
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "function": "exchange",
+      "call_start": 58,
+      "call_end": 58,
+      "call": "rpc.StatusCurrentRpc(data[0].runtime, data[1], timeout_ms=500)",
+      "source_sha256": "5048628984ecdb61cec0a1645c2d68ef6cc3a70e52befd401d777cd3a9acb16c",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "53:     data: Data, path: Path, patch: pytest.MonkeyPatch, packet: bytes, client_uid: int | None = None\n54: ) -> tuple[bytes, bool]:\n55:     # DATA expected-role profile only; UID/stat/SO_PEERCRED remain native.\n56:     patch.setattr(rpc, \"_CORE_UID\", os.geteuid())\n57:     patch.setattr(rpc, \"_ATTESTD_UID\", os.geteuid() if client_uid is None else client_uid)\n58:     target = rpc.StatusCurrentRpc(data[0].runtime, data[1], timeout_ms=500)\n59:     loop = asyncio.get_running_loop()\n60:     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:\n61:         listener.bind(str(path))\n62:         listener.listen(1)\n63:         await target.start(listener)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 58; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          58
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 54,
+      "path": "tests/unit/service/test_brain_status_rpc_admission.py",
+      "function": "test_finite_backlog_yields_before_every_busy_peer_is_closed.case",
+      "call_start": 32,
+      "call_end": 32,
+      "call": "rpc.StatusCurrentRpc(current_data[0].runtime, current_data[1], timeout_ms=500)",
+      "source_sha256": "2e336826414c28d79a6bf3d6ba2dfd9efc1ca25d3c662fedfdcc94be9c5f2a93",
+      "classification": "NON_WRITER_PROTOCOL_REQUEST_METADATA",
+      "actual_purpose": "STATUS Unix-socket peer request/framing bound. Original protocol constructor caps it by REQUEST_TIMEOUT_S; it never selects a DB WriterThread wait. These exact nodes check native path/FD/currentness/framing/backlog behavior.",
+      "proof": [
+        "src/trader/sys/service/brain_status_listener.py:54-59 forwards only to Rpc",
+        "src/trader/sys/service/brain_status_rpc.py:55-64 validates capped protocol budget;91-109 per-peer loop.time deadline",
+        "tests/unit/service/test_brain_status_listener.py:37-137 custody/start-cut assertions",
+        "tests/unit/service/test_brain_status_rpc.py:52-86 finite framing/cleanup;89-111 actual current-owner replies",
+        "tests/unit/service/test_brain_status_rpc_admission.py:47-69 heartbeat/backlog exact-reply oracles"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: STATUS socket framing budget capped by REQUEST_TIMEOUT_S; not a DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "27:     monkeypatch.setattr(rpc, \"_CORE_UID\", os.geteuid())  # Expected roles DATA; kernel facts real.\n28:     monkeypatch.setattr(rpc, \"_ATTESTD_UID\", os.geteuid())\n29: \n30:     async def case() -> None:\n31:         loop = asyncio.get_running_loop()\n32:         target = rpc.StatusCurrentRpc(current_data[0].runtime, current_data[1], timeout_ms=500)\n33:         with ExitStack() as stack:\n34:             listener = stack.enter_context(socket.socket(socket.AF_UNIX))\n35:             listener.bind(str(current_data[0].root.parent / \"backlog\"))\n36:             listener.listen(8)\n37:             peers = [stack.enter_context(socket.socket(socket.AF_UNIX)) for _ in range(5)]",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 32; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          32
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 55,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "storage",
+      "call_start": 44,
+      "call_end": 44,
+      "call": "ControlFallback.provision(owner, audit, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "39:     directory.mkdir(mode=0o700)\n40:     owner = EmergencyJournal(\n41:         directory, \"test-boot\", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0\n42:     )\n43:     audit = RecordingAudit()\n44:     fallback = ControlFallback.provision(owner, audit, timeout_ms=500)\n45:     try:\n46:         yield owner, fallback, audit\n47:     finally:\n48:         fallback.close()\n49:         owner.close()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 44; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          44
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 56,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "call_start": 87,
+      "call_end": 87,
+      "call": "ControlFallback(reopened, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "82:     fallback.close()\n83:     owner.close()\n84:     reopened = EmergencyJournal(\n85:         directory, \"test-boot\", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0\n86:     )\n87:     recovered = ControlFallback(reopened, timeout_ms=500)\n88:     try:\n89:         assert recovered.control_rows()[0][0] == ACTION\n90:         assert os.fstat(recovered.directory.fd).st_uid == os.geteuid()\n91:     finally:\n92:         recovered.close()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 87; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          87
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 57,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "call_start": 108,
+      "call_end": 108,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "103:     assert receipt.outcome.fallback_noted\n104:     assert not receipt.outcome.audited\n105:     assert not state.live_authorized\n106:     assert state.lva is None\n107:     fallback.close()\n108:     restarted = ControlFallback(owner, timeout_ms=500)\n109:     try:\n110:         audit.down = False\n111:         restored = AuthorityState(audit=audit, fallback=restarted, clock=owner.clock)\n112:         assert not restored.restore(\n113:             record, recovery_passed=True, current_consent_id=record.consent_id",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 108; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          108
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 58,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "call_start": 152,
+      "call_end": 152,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "147:     fallback.close()\n148:     if fault_at < 5:\n149:         with pytest.raises(SinkFailureError, match=\"CONTROL_FALLBACK_UNAVAILABLE\"):\n150:             ControlFallback(owner, timeout_ms=500)\n151:     else:\n152:         reopened = ControlFallback(owner, timeout_ms=500)\n153:         try:\n154:             assert reopened.control_rows()[0][0] == ACTION  # Already durable, no empty reset.\n155:         finally:\n156:             reopened.close()\n157: ",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 152; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          152,
+          150
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 59,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "call_start": 187,
+      "call_end": 187,
+      "call": "ControlFallback(_owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "182:     assert head[\"seq\"] == 0\n183:     with pytest.raises(SinkFailureError):\n184:         fallback.control_rows()\n185:     fallback.close()\n186:     with pytest.raises(SinkFailureError):\n187:         ControlFallback(_owner, timeout_ms=500)\n188: \n189: \n190: def test_fresh_provision_is_explicit_and_requires_readable_empty_audit(tmp_path: Path) -> None:\n191:     directory = tmp_path / \"fresh\"\n192:     directory.mkdir(mode=0o700)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 187; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          187
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 60,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "call_start": 209,
+      "call_end": 209,
+      "call": "ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "204:         audit = RecordingAudit()\n205:         audit.append(ACTION, {\"at_utc_ns\": 0}, \"HUMAN\")\n206:         with pytest.raises(SinkFailureError):\n207:             ControlFallback.provision(owner, audit, timeout_ms=500)\n208:         assert set(directory.iterdir()) == before\n209:         fallback = ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)\n210:         fallback.close()\n211:         with pytest.raises(SinkFailureError):\n212:             ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)\n213:     finally:\n214:         owner.close()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 209; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          209,
+          212
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 61,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "call_start": 229,
+      "call_end": 229,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "224:     with log.open(\"r+b\") as stream:\n225:         assert stream.write(prefix) == len(prefix)\n226:         stream.flush()\n227:         os.fsync(stream.fileno())\n228:     with pytest.raises(SinkFailureError):\n229:         ControlFallback(owner, timeout_ms=500)\n230: \n231: \n232: def test_real_kill_after_log_fsync_leaves_required_anchor_pending(\n233:     storage: Storage,\n234:     monkeypatch: pytest.MonkeyPatch,",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 229; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          229
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 62,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "call_start": 255,
+      "call_end": 255,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "250:     waited, status = os.waitpid(pid, 0)\n251:     assert waited == pid\n252:     assert os.waitstatus_to_exitcode(status) == -int(signal.SIGKILL)\n253:     fallback.close()\n254:     with pytest.raises(SinkFailureError):\n255:         ControlFallback(owner, timeout_ms=500)\n256: \n257: \n258: def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(storage: Storage) -> None:\n259:     owner, fallback, _audit = storage\n260:     for _ in range(owner.capacity // 3000 + 1):",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 255; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          255
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 63,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+      "call_start": 272,
+      "call_end": 272,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "267:     else:\n268:         pytest.fail(\"actual registered preallocation limit was not reached\")\n269:     assert (fallback.directory.path / LOG).stat().st_size == owner.capacity\n270:     fallback.close()\n271:     with pytest.raises(SinkFailureError):\n272:         ControlFallback(owner, timeout_ms=500)\n273: \n274: \n275: def test_first_temp_allocation_failure_cannot_revive_actual_voided_authority(\n276:     storage: Storage,\n277:     monkeypatch: pytest.MonkeyPatch,",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 272; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          272
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 64,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+      "call_start": 307,
+      "call_end": 307,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "302:     assert not receipt.outcome.fallback_noted\n303:     assert attempts == 1\n304:     fallback.close()\n305:     audit.down = False\n306:     try:\n307:         restarted_fallback = ControlFallback(owner, timeout_ms=500)\n308:     except SinkFailureError:\n309:         return  # Genuine startup history refusal cannot construct a restoring owner.\n310:     try:\n311:         restarted = AuthorityState(audit=audit, fallback=restarted_fallback, clock=owner.clock)\n312:         assert not restarted.restore(",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 307; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          307
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 65,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "call_start": 150,
+      "call_end": 150,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "145:         fallback.control_rows()\n146:     monkeypatch.setattr(os, \"fsync\", real_sync)\n147:     fallback.close()\n148:     if fault_at < 5:\n149:         with pytest.raises(SinkFailureError, match=\"CONTROL_FALLBACK_UNAVAILABLE\"):\n150:             ControlFallback(owner, timeout_ms=500)\n151:     else:\n152:         reopened = ControlFallback(owner, timeout_ms=500)\n153:         try:\n154:             assert reopened.control_rows()[0][0] == ACTION  # Already durable, no empty reset.\n155:         finally:",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 150; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          152,
+          150
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 66,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "call_start": 199,
+      "call_end": 199,
+      "call": "ControlFallback(owner, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "194:         directory, \"fresh\", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0\n195:     )\n196:     try:\n197:         before = set(directory.iterdir())\n198:         with pytest.raises(SinkFailureError):\n199:             ControlFallback(owner, timeout_ms=500)\n200:         assert set(directory.iterdir()) == before\n201:         with pytest.raises(AuditDownError, match=r\"core\\.db unreadable\"):\n202:             ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)\n203:         assert set(directory.iterdir()) == before\n204:         audit = RecordingAudit()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 199; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          199
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 67,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "call_start": 202,
+      "call_end": 202,
+      "call": "ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "197:         before = set(directory.iterdir())\n198:         with pytest.raises(SinkFailureError):\n199:             ControlFallback(owner, timeout_ms=500)\n200:         assert set(directory.iterdir()) == before\n201:         with pytest.raises(AuditDownError, match=r\"core\\.db unreadable\"):\n202:             ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)\n203:         assert set(directory.iterdir()) == before\n204:         audit = RecordingAudit()\n205:         audit.append(ACTION, {\"at_utc_ns\": 0}, \"HUMAN\")\n206:         with pytest.raises(SinkFailureError):\n207:             ControlFallback.provision(owner, audit, timeout_ms=500)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 202; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          202
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 68,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "call_start": 207,
+      "call_end": 207,
+      "call": "ControlFallback.provision(owner, audit, timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "202:             ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)\n203:         assert set(directory.iterdir()) == before\n204:         audit = RecordingAudit()\n205:         audit.append(ACTION, {\"at_utc_ns\": 0}, \"HUMAN\")\n206:         with pytest.raises(SinkFailureError):\n207:             ControlFallback.provision(owner, audit, timeout_ms=500)\n208:         assert set(directory.iterdir()) == before\n209:         fallback = ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)\n210:         fallback.close()\n211:         with pytest.raises(SinkFailureError):\n212:             ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 207; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          207
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 69,
+      "path": "tests/unit/service/test_control_fallback.py",
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "call_start": 212,
+      "call_end": 212,
+      "call": "ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)",
+      "source_sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "207:             ControlFallback.provision(owner, audit, timeout_ms=500)\n208:         assert set(directory.iterdir()) == before\n209:         fallback = ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)\n210:         fallback.close()\n211:         with pytest.raises(SinkFailureError):\n212:             ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)\n213:     finally:\n214:         owner.close()\n215: \n216: \n217: def test_isolated_old_log_prefix_cannot_remove_later_committed_note(storage: Storage) -> None:",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 212; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          209,
+          212
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 70,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "storage",
+      "call_start": 35,
+      "call_end": 35,
+      "call": "ControlFiles.create(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "30:     directory = tmp_path / \"actual-ej\"\n31:     directory.mkdir(mode=0o700)\n32:     owner = EmergencyJournal(\n33:         directory, \"test-boot\", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0\n34:     )\n35:     ControlFiles.create(owner, timeout_ms=500)\n36:     # Initialize one valid codec record on real files before the held reader opens.\n37:     # This is fixture DATA, not an assertion about append/commit durability.\n38:     head = cast(\"dict[str, object]\", loads_strict((directory / HEAD).read_bytes()))\n39:     row, raw = encode_note(\n40:         head,",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 35; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          35
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 71,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "storage",
+      "call_start": 53,
+      "call_end": 53,
+      "call": "ControlFiles(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "48:         stream.flush()\n49:         os.fsync(stream.fileno())\n50:     (directory / HEAD).write_bytes(\n51:         canonical_bytes({**head, \"seq\": 1, \"head\": row[\"hash\"], \"end\": len(raw)}) + b\"\\n\"\n52:     )\n53:     fallback = ControlFiles(owner, timeout_ms=500)\n54:     try:\n55:         yield owner, fallback, RecordingAudit()\n56:     finally:\n57:         fallback.close()\n58:         owner.close()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 53; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          53
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 72,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "call_start": 149,
+      "call_end": 149,
+      "call": "ControlFiles(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "144:         os._exit(1)\n145:     waited, status = os.waitpid(pid, 0)\n146:     assert waited == pid\n147:     assert os.waitstatus_to_exitcode(status) == 0\n148:     fallback.close()\n149:     subsequent = ControlFiles(owner, timeout_ms=500)\n150:     subsequent.close()\n151: \n152: \n153: def test_closed_owner_cannot_read_control_history_as_empty(\n154:     storage: tuple[EmergencyJournal, ControlFiles, RecordingAudit],",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 149; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          149,
+          141
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 73,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "call_start": 128,
+      "call_end": 128,
+      "call": "ControlFiles(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "123:             )\n124:         return result\n125: \n126:     before = inventory()\n127:     with pytest.raises(SinkFailureError, match=\"CONTROL_FALLBACK_UNAVAILABLE\"):\n128:         ControlFiles(owner, timeout_ms=500)\n129:     assert inventory() == before\n130:     with pytest.raises(SinkFailureError, match=\"CONTROL_PROVISION_REFUSED\"):\n131:         ControlFiles.create(owner, timeout_ms=500)\n132: \n133: ",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 128; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          128
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 74,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "call_start": 131,
+      "call_end": 131,
+      "call": "ControlFiles.create(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "126:     before = inventory()\n127:     with pytest.raises(SinkFailureError, match=\"CONTROL_FALLBACK_UNAVAILABLE\"):\n128:         ControlFiles(owner, timeout_ms=500)\n129:     assert inventory() == before\n130:     with pytest.raises(SinkFailureError, match=\"CONTROL_PROVISION_REFUSED\"):\n131:         ControlFiles.create(owner, timeout_ms=500)\n132: \n133: \n134: def test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close(\n135:     storage: tuple[EmergencyJournal, ControlFiles, RecordingAudit],\n136: ) -> None:",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 131; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          131
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 75,
+      "path": "tests/unit/service/test_control_fallback_files.py",
+      "function": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "call_start": 141,
+      "call_end": 141,
+      "call": "ControlFiles(owner, timeout_ms=500)",
+      "source_sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "136: ) -> None:\n137:     owner, fallback, _audit = storage\n138:     pid = os.fork()\n139:     if pid == 0:\n140:         try:\n141:             ControlFiles(owner, timeout_ms=500)\n142:         except SinkFailureError:\n143:             os._exit(0)\n144:         os._exit(1)\n145:     waited, status = os.waitpid(pid, 0)\n146:     assert waited == pid",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 141; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          149,
+          141
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 76,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_same_actual_writer_readonly_startup_and_owned_only_close",
+      "call_start": 260,
+      "call_end": 260,
+      "call": "ControlFallback(ej, timeout_ms=500)",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "255:     runtime.close()\n256:     runtime.close()\n257:     with pytest.raises(RuntimeError, match=\"CONTROL_RUNTIME_CLOSED\"):\n258:         _ = runtime.authority\n259:     assert store.core_writer is writer\n260:     reopened = ControlFallback(ej, timeout_ms=500)\n261:     try:\n262:         assert reopened.control_rows() == ()\n263:     finally:\n264:         reopened.close()\n265: ",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 260; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          268
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 77,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_native_custody_loss_permanently_closes_only_control_owner",
+      "call_start": 376,
+      "call_end": 376,
+      "call": "ControlFallback(ej, timeout_ms=500)",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "371:     finally:\n372:         moved.rename(directory)\n373:     with pytest.raises(RuntimeError, match=\"CONTROL_RUNTIME_CLOSED\"):\n374:         _ = runtime.authority\n375:     assert store.core_writer.clock is at\n376:     reopened = ControlFallback(ej, timeout_ms=500)\n377:     reopened.close()\n378: \n379: \n380: def test_real_db_down_reducing_note_survives_control_owner_close(owners: Owners) -> None:\n381:     store, ej, at = owners",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 376; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          384
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 78,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_real_db_down_reducing_note_survives_control_owner_close",
+      "call_start": 392,
+      "call_end": 392,
+      "call": "ControlFallback(ej, timeout_ms=500)",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "387:     receipt = state.void(VoidReason.STOP_LIVE, actor=\"HUMAN\")\n388:     assert receipt.outcome.fallback_noted\n389:     assert not receipt.outcome.audited\n390:     assert not state.live_authorized\n391:     runtime.close()\n392:     fallback = ControlFallback(ej, timeout_ms=500)\n393:     try:\n394:         rows = fallback.control_rows()\n395:         assert rows[0][0] == \"control.lva_void\"\n396:         assert rows[0][1][\"lva_id\"] == record.lva_id\n397:         assert rows[0][1][\"consent_id\"] == record.consent_id",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 392; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          400
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 79,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent",
+      "call_start": 276,
+      "call_end": 276,
+      "call": "StoreControlAudit(store.core_writer, timeout_ms=500)",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual functional StoreControlAudit.control_rows read, without deterministic500ms block/expiry oracle. Constructor value flows directly to actual WriterThread.call and must use the shared functional wait.",
+      "proof": [
+        "src/trader/sys/service/admin_wiring.py:24-31 captured wait;33-38 append and49-54 control_rows use owner.call(wait_timeout_ms=self._timeout_ms)",
+        "tests/unit/service/test_control_runtime.py:254,276-290 durable functional audit chronology",
+        "tests/unit/service/test_safety_boot.py:71-73 INNER audit wait is separate from OUTER ManualClock file timeout"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "271:     runtime = ControlRuntime(store, ej, at)\n272:     try:\n273:         state = runtime.authority\n274:         built = package()\n275:         record = state.go_live(consent=consent(built), package=built, actor=\"HUMAN\")\n276:         audit = StoreControlAudit(store.core_writer, timeout_ms=500)\n277:         rows = tuple(audit.control_rows())\n278:         assert runtime._fallback is not None\n279:         prefix = runtime._fallback.prefix_snapshot()\n280:         assert rows == ((\"control.go_live\", {**record.payload(), \"fallback_prefix\": prefix}),)\n281:         # Preserve the original exact LVA payload oracle independently of its new companion.",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          284
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 80,
+      "path": "tests/unit/service/test_control_runtime.py",
+      "function": "test_same_actual_writer_readonly_startup_and_owned_only_close",
+      "call_start": 254,
+      "call_end": 254,
+      "call": "StoreControlAudit(writer, timeout_ms=500)",
+      "source_sha256": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual functional StoreControlAudit.control_rows read, without deterministic500ms block/expiry oracle. Constructor value flows directly to actual WriterThread.call and must use the shared functional wait.",
+      "proof": [
+        "src/trader/sys/service/admin_wiring.py:24-31 captured wait;33-38 append and49-54 control_rows use owner.call(wait_timeout_ms=self._timeout_ms)",
+        "tests/unit/service/test_control_runtime.py:254,276-290 durable functional audit chronology",
+        "tests/unit/service/test_safety_boot.py:71-73 INNER audit wait is separate from OUTER ManualClock file timeout"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "249:     assert type(state) is AuthorityState\n250:     assert not state.live_authorized\n251:     assert state.lva is None\n252:     assert sequence(store) == before\n253:     assert store.core_writer is writer\n254:     assert tuple(StoreControlAudit(writer, timeout_ms=500).control_rows()) == ()\n255:     runtime.close()\n256:     runtime.close()\n257:     with pytest.raises(RuntimeError, match=\"CONTROL_RUNTIME_CLOSED\"):\n258:         _ = runtime.authority\n259:     assert store.core_writer is writer",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          262
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 82,
+      "path": "tests/unit/service/test_financial_read_wait.py",
+      "function": "_read_subject",
+      "call_start": 51,
+      "call_end": 51,
+      "call": "DbJournal(current.fill.journal.owner, timeout_ms=500)",
+      "source_sha256": "275be63655a52ec787b851f50abd94faba083658258f97c7aa4ecc35c58be737",
+      "classification": "GENUINE_BLOCKED_READ_TIMEOUT_SUBJECT",
+      "actual_purpose": "Patient native setup completes before this own500ms DbJournal/OMS subject is built; actual Writer is deterministically Event-blocked, reader must return TimeoutError before1s watchdog/no physical-financial changes.500ms capture/drift assertions remain unchanged.",
+      "proof": [
+        "tests/unit/service/test_financial_read_wait.py:44-54 own subject after patient setup;69-97 actual Writer block and timeout before release;100-155 captured500ms and no-write oracles;200-244 guard drift oracle"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: 500ms DbJournal reader timeout is subject; actual Writer deterministically blocked.",
+      "exact_frozen_fixture_or_assertion_context": "46:     \"\"\"Patient native setup is complete; this actual reader's subject is 500ms.\n47: \n48:     Build the real OMS with its own original budget capture. No private-field\n49:     seed, shared fixture change, write budget increase or oracle change occurs.\n50:     \"\"\"\n51:     journal = DbJournal(current.fill.journal.owner, timeout_ms=500)\n52:     oms = OMS(journal)\n53:     fill = replace(current.fill, journal=journal, oms=oms)\n54:     yield NativeFillRig(current.risk, fill, NativeOmsPublication(oms, current.risk.durable))\n55: \n56: ",
+      "existing_subject_docstring": "Patient native setup is complete; this actual reader's subject is 500ms.\n\nBuild the real OMS with its own original budget capture. No private-field\nseed, shared fixture change, write budget increase or oracle change occurs.",
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 51; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 87,
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "function": "test_actual_native_management_receipt_expires_only_for_new_preparation",
+      "call_start": 187,
+      "call_end": 192,
+      "call": "OrderMachineRepository(journal.owner, boot_id=read_boot_id(), timeout_ms=500, settle_window_ns=1000000000)",
+      "source_sha256": "6f415922fdcf3e4a1cc43520af6fede0314c7d0b3ee646814b11879a778bbcaf",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual OrderMachineRepository read caller wait. Approval expiry, foreign boot, missing snapshot and owner tombstone are these nodes subjects;500ms writer expiry is not. Keep all settle/send/approval-bound literals and assertions intact.",
+      "proof": [
+        "src/trader/store/repos/order_machine.py:436-455 captures timeout separately from settle_window_ns;1165-1170 actual owner.call",
+        "tests/unit/service/test_native_recon_adoption.py:174-221 approval expiry via ManualClock.advance_ns, unrelated writer wait",
+        "tests/unit/store/test_order_machine.py:160-180 actual TX1 fixture;354-387 foreign boot;408-430 missing snapshot;433-465 owner tombstone"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "182:         receipt = repository.protection_receipt(approval)\n183:         assert receipt is not None\n184:         assert receipt.context is not None\n185:         assert receipt.answer.protection_approval == approval\n186:         journal = current.runtime.journal\n187:         machine = OrderMachineRepository(\n188:             journal.owner,\n189:             boot_id=read_boot_id(),\n190:             timeout_ms=500,\n191:             settle_window_ns=1_000_000_000,\n192:         )\n193:         current.durable._store.bind_order_machine(machine)\n194:         journal.bind_order_machine(machine)\n195:         source = NativeLocalStateSource(\n196:             current.runtime,\n197:             current.durable,",
+      "existing_subject_docstring": "Native decision custody over declared risk DATA, not a live held-position claim.\n\nThe original evaluator and native FULL repository create the approval and\ncontext. No executable adjustment/venue write is issued by this helper\nfreshness witness; full native desk/position custody is a separate scope.",
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 93,
+      "path": "tests/unit/service/test_order_records.py",
+      "function": "test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent.run",
+      "call_start": 305,
+      "call_end": 305,
+      "call": "core_database_settings(directory, busy_timeout_ms=500)",
+      "source_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "300:                 ManualClock(risk.world.inputs.now_utc_ns),\n301:                 journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,\n302:             )\n303:             try:\n304:                 later.open_writer(\n305:                     core_database_settings(directory, busy_timeout_ms=500),\n306:                     wait_for_dead_holder=True,\n307:                 )\n308:                 financial = DurableRiskPublication(\n309:                     later.core_writer,\n310:                     states=(risk.world.state,),",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 305; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 101,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "function": "inputs",
+      "call_start": 42,
+      "call_end": 42,
+      "call": "ExecutionStoreRuntime(ManualClock(1800000000000000000), journal_timeout_ms=500)",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT_WITH_SETTINGS_COFACTOR",
+      "actual_purpose": "Actual functional runtime writer wait also exact-matches validated SafetyRuntime configuration.500ms expiry is not this test subject; a one-line constructor replacement alone would cause earlier SAFETY_STORE_BINDING_DIFFERS and destroy the intended boot/path control. Main default500 is not exemption.",
+      "proof": [
+        "src/trader/store/runtime.py:105-109 stores actual caller wait;128-134 core_writer passes it to owner.call",
+        "src/trader/sys/service/safety_runtime.py:27,81-98 exact validated setting/runtime wait;130-134 lifetime binding",
+        "src/trader/sys/service/safety_boot.py:57-68 same exact binding",
+        "tests/unit/service/test_safety_runtime.py:33-39 explicitly default500 fixture;160-168 genuine default500-vs501 binding subject",
+        "tests/unit/service/test_safety_boot.py:266-310 actual crash/reopen and embedded child source284"
+      ],
+      "action": "SHARED_WAIT_WITH_PAIRED_TEST_SETTINGS_LEASE_REQUIRED",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "cofactor": "Root must lease narrow validated ConfigRow/build_settings functional settings input plus corresponding runtime construction; same actual setting and caller wait use shared value. Preserve explicit default500-vs501 settings subject unchanged/separate. For row103 also repair hidden child source journal_timeout_ms=500 at test_safety_boot284 from same validated choice. No guard-ok for incidental functional wait.",
+      "exact_frozen_fixture_or_assertion_context": "37: \n38: \n39: @pytest.fixture\n40: def inputs(tmp_path: Path) -> Iterator[Inputs]:\n41:     settings = settings_at(tmp_path)\n42:     store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)\n43:     store.open_writer(\n44:         core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True\n45:     )\n46:     directory = settings.bootstrap.data_path() / \"emergency\"\n47:     directory.mkdir(mode=0o700)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          42
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 103,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "function": "test_crash_during_current_preallocation_keeps_partial_state_held",
+      "call_start": 297,
+      "call_end": 297,
+      "call": "ExecutionStoreRuntime(ManualClock(1800000000000000000), journal_timeout_ms=500)",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT_WITH_SETTINGS_COFACTOR",
+      "actual_purpose": "Actual functional runtime writer wait also exact-matches validated SafetyRuntime configuration.500ms expiry is not this test subject; a one-line constructor replacement alone would cause earlier SAFETY_STORE_BINDING_DIFFERS and destroy the intended boot/path control. Main default500 is not exemption.",
+      "proof": [
+        "src/trader/store/runtime.py:105-109 stores actual caller wait;128-134 core_writer passes it to owner.call",
+        "src/trader/sys/service/safety_runtime.py:27,81-98 exact validated setting/runtime wait;130-134 lifetime binding",
+        "src/trader/sys/service/safety_boot.py:57-68 same exact binding",
+        "tests/unit/service/test_safety_runtime.py:33-39 explicitly default500 fixture;160-168 genuine default500-vs501 binding subject",
+        "tests/unit/service/test_safety_boot.py:266-310 actual crash/reopen and embedded child source284"
+      ],
+      "action": "SHARED_WAIT_WITH_PAIRED_TEST_SETTINGS_LEASE_REQUIRED",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "cofactor": "Root must lease narrow validated ConfigRow/build_settings functional settings input plus corresponding runtime construction; same actual setting and caller wait use shared value. Preserve explicit default500-vs501 settings subject unchanged/separate. For row103 also repair hidden child source journal_timeout_ms=500 at test_safety_boot284 from same validated choice. No guard-ok for incidental functional wait.",
+      "exact_frozen_fixture_or_assertion_context": "292:     )\n293:     child = subprocess.run([sys.executable, \"-I\", \"-c\", code], check=False, timeout=timeout_s())\n294:     assert child.returncode == 79\n295:     assert current.exists()\n296:     assert current.stat().st_size == 0\n297:     reopened = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)\n298:     try:\n299:         reopened.open_writer(\n300:             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True\n301:         )\n302:         built = server((settings, reopened, directory), monkeypatch)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          297
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 105,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "function": "previous",
+      "call_start": 71,
+      "call_end": 73,
+      "call": "ControlFallback.provision(journal, StoreControlAudit(store.core_writer, timeout_ms=500), timeout_ms=500)",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "classification": "MANUAL_CLOCK_FILE_FSYNC_METADATA_OR_SUBJECT",
+      "actual_purpose": "Private control fallback file fsync-lateness/custody budget on actual EmergencyJournal with original ManualClock. This outer timeout never supplies a DB WriterThread wait. Shared fixture also supplies the genuine501ms late-fsync refusal control, whose500ms literal must remain.",
+      "proof": [
+        "tests/unit/control/support.py:169-170 original ManualClock",
+        "src/trader/sys/service/control_fallback.py:27-35 forwards timeout to ControlFiles;42-51 independent audit read",
+        "src/trader/sys/service/control_fallback_files.py:45-61 timeout_ns;87-113 and135-139 original fsync/Clock bounds",
+        "tests/unit/service/test_control_fallback.py:37-49 original clock fixture;122-156 real fsync then ManualClock+501000000ns",
+        "tests/unit/service/test_control_fallback_files.py:28-58 original clock fixture;75-150 native damage and nonblocking flock assertions",
+        "tests/unit/service/test_control_runtime.py:244-264,362-399 actual fallback reopen;DB already closed in380-399"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: ManualClock fsync-lateness and file-custody budget; no DB writer wait.",
+      "exact_frozen_fixture_or_assertion_context": "66:             owner_uid=os.geteuid(),\n67:             prealloc_mb=prealloc,\n68:             spare_files=spares,\n69:         )\n70:     ) as journal:\n71:         ControlFallback.provision(\n72:             journal, StoreControlAudit(store.core_writer, timeout_ms=500), timeout_ms=500\n73:         ).close()\n74:         journal.reserve(safety_record())\n75:     return (directory / (PRIOR + \".ejl\")).read_bytes()\n76: \n77: \n78: def server(inputs: Inputs, monkeypatch: pytest.MonkeyPatch) -> CoreServer:",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 71; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          71
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 106,
+      "path": "tests/unit/service/test_safety_boot.py",
+      "function": "previous",
+      "call_start": 72,
+      "call_end": 72,
+      "call": "StoreControlAudit(store.core_writer, timeout_ms=500)",
+      "source_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual functional StoreControlAudit.control_rows read, without deterministic500ms block/expiry oracle. Constructor value flows directly to actual WriterThread.call and must use the shared functional wait.",
+      "proof": [
+        "src/trader/sys/service/admin_wiring.py:24-31 captured wait;33-38 append and49-54 control_rows use owner.call(wait_timeout_ms=self._timeout_ms)",
+        "tests/unit/service/test_control_runtime.py:254,276-290 durable functional audit chronology",
+        "tests/unit/service/test_safety_boot.py:71-73 INNER audit wait is separate from OUTER ManualClock file timeout"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "67:             prealloc_mb=prealloc,\n68:             spare_files=spares,\n69:         )\n70:     ) as journal:\n71:         ControlFallback.provision(\n72:             journal, StoreControlAudit(store.core_writer, timeout_ms=500), timeout_ms=500\n73:         ).close()\n74:         journal.reserve(safety_record())\n75:     return (directory / (PRIOR + \".ejl\")).read_bytes()\n76: \n77: ",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          72
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 108,
+      "path": "tests/unit/service/test_safety_runtime.py",
+      "function": "test_foreign_bootstrap_store_refuses_before_owned_files",
+      "call_start": 188,
+      "call_end": 188,
+      "call": "ExecutionStoreRuntime(original.clock, journal_timeout_ms=500)",
+      "source_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT_WITH_SETTINGS_COFACTOR",
+      "actual_purpose": "Actual functional runtime writer wait also exact-matches validated SafetyRuntime configuration.500ms expiry is not this test subject; a one-line constructor replacement alone would cause earlier SAFETY_STORE_BINDING_DIFFERS and destroy the intended boot/path control. Main default500 is not exemption.",
+      "proof": [
+        "src/trader/store/runtime.py:105-109 stores actual caller wait;128-134 core_writer passes it to owner.call",
+        "src/trader/sys/service/safety_runtime.py:27,81-98 exact validated setting/runtime wait;130-134 lifetime binding",
+        "src/trader/sys/service/safety_boot.py:57-68 same exact binding",
+        "tests/unit/service/test_safety_runtime.py:33-39 explicitly default500 fixture;160-168 genuine default500-vs501 binding subject",
+        "tests/unit/service/test_safety_boot.py:266-310 actual crash/reopen and embedded child source284"
+      ],
+      "action": "SHARED_WAIT_WITH_PAIRED_TEST_SETTINGS_LEASE_REQUIRED",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "cofactor": "Root must lease narrow validated ConfigRow/build_settings functional settings input plus corresponding runtime construction; same actual setting and caller wait use shared value. Preserve explicit default500-vs501 settings subject unchanged/separate. For row103 also repair hidden child source journal_timeout_ms=500 at test_safety_boot284 from same validated choice. No guard-ok for incidental functional wait.",
+      "exact_frozen_fixture_or_assertion_context": "183: \n184: def test_foreign_bootstrap_store_refuses_before_owned_files(inputs: Inputs, tmp_path: Path) -> None:\n185:     settings, original, directory = inputs\n186:     foreign = tmp_path / \"foreign-store\"\n187:     foreign.mkdir()\n188:     store = ExecutionStoreRuntime(original.clock, journal_timeout_ms=500)\n189:     try:\n190:         store.open_writer(core_database_settings(foreign), wait_for_dead_holder=True)\n191:         with pytest.raises(ValueError, match=\"SAFETY_STORE_BINDING_DIFFERS\"):\n192:             SafetyRuntime.provision_fresh(settings, store, directory)\n193:         assert list(directory.iterdir()) == []",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          188
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 114,
+      "path": "tests/unit/store/test_e4_journal.py",
+      "function": "test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "call_start": 78,
+      "call_end": 78,
+      "call": "core_database_settings(data_dir, busy_timeout_ms=500)",
+      "source_sha256": "db3d3fe31e9b8b74c92dde5ddf0d4e574b3bdf3d129dbfd071d42c40dcd5bf36",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "73:     data_dir: Path,\n74:     clock: ManualClock,\n75: ) -> None:\n76:     \"\"\"M5-07: native creation is part of this call-phase uniqueness witness.\"\"\"\n77:     try:\n78:         owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)\n79:     except (sqlite3.Error, MigrationError) as failure:\n80:         pytest.fail(f\"native dispatch schema admission failed: {type(failure).__name__}\")\n81:     try:\n82:         record = make_record()\n83:         journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)",
+      "existing_subject_docstring": "M5-07: native creation is part of this call-phase uniqueness witness.",
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 78; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 115,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "machine_rig",
+      "call_start": 164,
+      "call_end": 169,
+      "call": "OrderMachineRepository(journal.owner, boot_id=actual_boot, timeout_ms=500, settle_window_ns=SETTLE_NS)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual OrderMachineRepository read caller wait. Approval expiry, foreign boot, missing snapshot and owner tombstone are these nodes subjects;500ms writer expiry is not. Keep all settle/send/approval-bound literals and assertions intact.",
+      "proof": [
+        "src/trader/store/repos/order_machine.py:436-455 captures timeout separately from settle_window_ns;1165-1170 actual owner.call",
+        "tests/unit/service/test_native_recon_adoption.py:174-221 approval expiry via ManualClock.advance_ns, unrelated writer wait",
+        "tests/unit/store/test_order_machine.py:160-180 actual TX1 fixture;354-387 foreign boot;408-430 missing snapshot;433-465 owner tombstone"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "159: @contextmanager\n160: def machine_rig(tmp_path: Path) -> Iterator[MachineRig]:\n161:     with native_machine_risk(tmp_path, requested_leverage=1) as risk:\n162:         journal = risk.runtime.journal\n163:         actual_boot = read_boot_id()\n164:         machine = OrderMachineRepository(\n165:             journal.owner,\n166:             boot_id=actual_boot,\n167:             timeout_ms=500,\n168:             settle_window_ns=SETTLE_NS,\n169:         )\n170:         # Explicit original-engine test DATA bounds, not a registered timing producer.\n171:         machine.bind_bounds(500_000_000, 1_000_000_000, 6_000_000_000)\n172:         risk.durable._store.bind_order_machine(machine)\n173:         journal.bind_order_machine(machine)\n174:         entry = publication(risk)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 116,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "test_bound_writer_does_not_backfill_or_fall_back_for_a_real_legacy_tx1_without_snapshot",
+      "call_start": 413,
+      "call_end": 418,
+      "call": "OrderMachineRepository(journal.owner, boot_id=current.fill.dispatch.tx2_boot_id, timeout_ms=500, settle_window_ns=SETTLE_NS)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual OrderMachineRepository read caller wait. Approval expiry, foreign boot, missing snapshot and owner tombstone are these nodes subjects;500ms writer expiry is not. Keep all settle/send/approval-bound literals and assertions intact.",
+      "proof": [
+        "src/trader/store/repos/order_machine.py:436-455 captures timeout separately from settle_window_ns;1165-1170 actual owner.call",
+        "tests/unit/service/test_native_recon_adoption.py:174-221 approval expiry via ManualClock.advance_ns, unrelated writer wait",
+        "tests/unit/store/test_order_machine.py:160-180 actual TX1 fixture;354-387 foreign boot;408-430 missing snapshot;433-465 owner tombstone"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "408: def test_bound_writer_does_not_backfill_or_fall_back_for_a_real_legacy_tx1_without_snapshot(\n409:     tmp_path: Path,\n410: ) -> None:\n411:     with native_created_rig(tmp_path) as current:\n412:         journal = current.risk.runtime.journal\n413:         machine = OrderMachineRepository(\n414:             journal.owner,\n415:             boot_id=current.fill.dispatch.tx2_boot_id,\n416:             timeout_ms=500,\n417:             settle_window_ns=SETTLE_NS,\n418:         )\n419:         current.risk.durable._store.bind_order_machine(machine)\n420:         journal.bind_order_machine(machine)\n421:         before = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)\n422:         with pytest.raises(OrderMachineError, match=\"ORDER_MACHINE_PRIMARY_SNAPSHOT_MISSING\"):\n423:             journal.claim_sent(current.fill.dispatch)",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 117,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "native_machine_risk",
+      "call_start": 99,
+      "call_end": 99,
+      "call": "core_database_settings(tmp_path, busy_timeout_ms=500)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "94:     runtime = ExecutionStoreRuntime(\n95:         ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=journal_timeout_ms\n96:     )\n97:     try:\n98:         runtime.open_writer(\n99:             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True\n100:         )\n101:         durable = DurableRiskPublication(\n102:             runtime.journal.owner,\n103:             states=(world.state,),\n104:             ledgers=(empty_ledger(RiskBook.LIVE),),",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 99; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 118,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+      "call_start": 371,
+      "call_end": 376,
+      "call": "OrderMachineRepository(later.core_writer, boot_id='different-kernel-DATA', timeout_ms=500, settle_window_ns=SETTLE_NS)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual OrderMachineRepository read caller wait. Approval expiry, foreign boot, missing snapshot and owner tombstone are these nodes subjects;500ms writer expiry is not. Keep all settle/send/approval-bound literals and assertions intact.",
+      "proof": [
+        "src/trader/store/repos/order_machine.py:436-455 captures timeout separately from settle_window_ns;1165-1170 actual owner.call",
+        "tests/unit/service/test_native_recon_adoption.py:174-221 approval expiry via ManualClock.advance_ns, unrelated writer wait",
+        "tests/unit/store/test_order_machine.py:160-180 actual TX1 fixture;354-387 foreign boot;408-430 missing snapshot;433-465 owner tombstone"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "366:         )\n367:         try:\n368:             later.open_writer(\n369:                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True\n370:             )\n371:             foreign = OrderMachineRepository(\n372:                 later.core_writer,\n373:                 boot_id=\"different-kernel-DATA\",\n374:                 timeout_ms=500,\n375:                 settle_window_ns=SETTLE_NS,\n376:             )\n377:             source = RiskPublicationRepository(later.core_writer)\n378:             source.bind_order_machine(foreign)\n379:             with pytest.raises(OrderMachineError, match=\"ORDER_MACHINE_FOREIGN_BOOT_HELD\"):\n380:                 foreign.read(current.record.key)\n381:             row = later.core_writer.call(",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 119,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "test_lost_native_owner_keeps_writer_tombstone_and_does_not_gate_system_metadata.bind_ephemeral_owner",
+      "call_start": 440,
+      "call_end": 445,
+      "call": "OrderMachineRepository(writer, boot_id=current.fill.dispatch.tx2_boot_id, timeout_ms=500, settle_window_ns=SETTLE_NS)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "FUNCTIONAL_DB_WRITER_WAIT",
+      "actual_purpose": "Actual OrderMachineRepository read caller wait. Approval expiry, foreign boot, missing snapshot and owner tombstone are these nodes subjects;500ms writer expiry is not. Keep all settle/send/approval-bound literals and assertions intact.",
+      "proof": [
+        "src/trader/store/repos/order_machine.py:436-455 captures timeout separately from settle_window_ns;1165-1170 actual owner.call",
+        "tests/unit/service/test_native_recon_adoption.py:174-221 approval expiry via ManualClock.advance_ns, unrelated writer wait",
+        "tests/unit/store/test_order_machine.py:160-180 actual TX1 fixture;354-387 foreign boot;408-430 missing snapshot;433-465 owner tombstone"
+      ],
+      "action": "REPLACE_ONLY_WAIT_OPERAND",
+      "replacement": "FUNCTIONAL_JOURNAL_WAIT_MS",
+      "exact_frozen_fixture_or_assertion_context": "435: ) -> None:\n436:     with native_created_rig(tmp_path) as current:\n437:         writer = current.risk.runtime.core_writer\n438: \n439:         def bind_ephemeral_owner() -> weakref.ReferenceType[OrderMachineRepository]:\n440:             machine = OrderMachineRepository(\n441:                 writer,\n442:                 boot_id=current.fill.dispatch.tx2_boot_id,\n443:                 timeout_ms=500,\n444:                 settle_window_ns=SETTLE_NS,\n445:             )\n446:             source = RiskPublicationRepository(writer)\n447:             source.bind_order_machine(machine)\n448:             return weakref.ref(machine)\n449: \n450:         reference = bind_ephemeral_owner()",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Replace only constructor timeout_ms=500 operand with FUNCTIONAL_JOURNAL_WAIT_MS; reuse or add exact tests.support.journal_wait import. No subject-literal/assertion change.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 120,
+      "path": "tests/unit/store/test_order_machine.py",
+      "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+      "call_start": 369,
+      "call_end": 369,
+      "call": "core_database_settings(tmp_path, busy_timeout_ms=500)",
+      "source_sha256": "da8588bd6b5fe7b7ea2dedc7d9f58eea02e078e1aaa1d279b886dd207153093c",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "364:             ManualClock(current.risk.world.inputs.now_utc_ns),\n365:             journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,\n366:         )\n367:         try:\n368:             later.open_writer(\n369:                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True\n370:             )\n371:             foreign = OrderMachineRepository(\n372:                 later.core_writer,\n373:                 boot_id=\"different-kernel-DATA\",\n374:                 timeout_ms=500,",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 369; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": false,
+        "whole_file_equal": false,
+        "same_function_AST": false,
+        "matching_call_lines": [],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 121,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "function": "runtime",
+      "call_start": 41,
+      "call_end": 41,
+      "call": "paper_database_settings(data_dir, busy_timeout_ms=500)",
+      "source_sha256": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "36:     clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path\n37: ) -> Iterator[ExecutionStoreRuntime]:\n38:     value = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n39:     try:\n40:         value.open_writer(core_settings, wait_for_dead_holder=True)\n41:         value.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))\n42:         yield value\n43:     finally:\n44:         value.close()\n45: \n46: ",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 41; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          41
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    },
+    {
+      "id": 122,
+      "path": "tests/unit/store/test_paper_startup_repository.py",
+      "function": "test_hook_needs_open_paper_and_refuses_the_loop_thread",
+      "call_start": 134,
+      "call_end": 134,
+      "call": "paper_database_settings(data_dir, busy_timeout_ms=500)",
+      "source_sha256": "08b31bc725428d9725be82d3434cdd9d2836f84f51f83b1276e23d111f673b4e",
+      "classification": "SQLITE_BUSY_HANDLER_METADATA",
+      "actual_purpose": "Explicit database-open SQLite busy-handler configuration, distinct from the journal/WriterThread caller wait. No500ms contention-duration oracle is asserted by these functions; their actual functional journal waits are separate.",
+      "proof": [
+        "src/trader/store/settings.py:61-73 core settings preserves busy_timeout_ms",
+        "src/trader/store/migrate.py:70-76 PAPER settings preserves busy_timeout_ms",
+        "src/trader/store/connection.py:198,214 PRAGMA busy_timeout;427,605 sqlite3 connection timeout",
+        "tests/unit/store/test_order_machine.py:94-100,363-375 independent shared journal wait",
+        "tests/unit/service/test_order_records.py:299-307 independent shared journal wait",
+        "tests/unit/store/test_paper_startup_repository.py:34-44,124-144 independent shared journal wait"
+      ],
+      "action": "KEEP_500_PRECISE_COMMENT",
+      "comment": "# guard-ok: SQLite busy-handler configuration DATA; not the WriterThread caller wait.",
+      "exact_frozen_fixture_or_assertion_context": "129:         with pytest.raises(WriterClosedError, match=r\"^EXECUTION_STORE_NOT_OPEN$\"):\n130:             runtime.open_paper_repository()\n131:         runtime.open_writer(core_settings, wait_for_dead_holder=True)\n132:         with pytest.raises(WriterClosedError, match=r\"^PAPER_STORE_NOT_OPEN$\"):\n133:             runtime.open_paper_repository()\n134:         runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))\n135: \n136:         async def on_loop() -> None:\n137:             runtime.open_paper_repository()\n138: \n139:         with pytest.raises(WriterClosedError, match=r\"^STORE_STARTUP_CALL_ON_EVENT_LOOP_REFUSED$\"):",
+      "existing_subject_docstring": null,
+      "suggested_owner": "Root to assign precise test-only lease; no edit authority from this audit. Machine/adoption nodes need existing Recon owner release.",
+      "minimal_edit": "Append exact comment to ast.Call start line 134; preserve500,payload,assertions and existing comments. Do not put exemption only on keyword/closing line.",
+      "main_comparison": {
+        "snapshot": "aa1c817391b3f553733a6e23bb2266350150479d",
+        "file_present": true,
+        "whole_file_equal": true,
+        "same_function_AST": true,
+        "matching_call_lines": [
+          134
+        ],
+        "meaning": "Independent provenance check, never guard exemption or acceptance."
+      }
+    }
+  ],
+  "material_debt": "IDs101/103/108 require narrow paired validated test-settings fixture scope, not literal optout/constructor-only change; embedded child code284 outside50 AST rows also uses functional500. All other functional rows exact sharedwait operand. Main presence never exemption.",
+  "rule_basis": "Canonical AGENTS1b golden rules/ONE TOOLCHAIN and relevant mistakes ledger read; tool refusal wins. No blanket guard-ok.",
+  "prep_failures_preserved": "Report assembly attempts stopped before write at exact-purpose coverage then nested-function index preflight; no code/gate/native mutations. Corrected recursive AST walker traverses With/Try nested funcs and verifies all50 original rows before writing.",
+  "limits": "Cache-only. No source/HF/AGENTS/tests edits, test imports/execution, native/Docker/SSH, branch/worktree/memory changes. Root owns leases/current guards/affected runs; no phase readiness or completed native replay."
+}

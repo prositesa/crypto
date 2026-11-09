@@ -1,0 +1,79 @@
+{
+  "status": "TYPED_CONTRACT_V2_SCALAR_FOR_ROOT_DISPOSITION_NO_BATCH",
+  "supersedes": "65d14 proposal batch and Saved-as-delivered assumptions withdrawn; original review6d00 held",
+  "base": "5028307e50ce311369be1f36ea503cdeafcb0fba; E11 coherent9a contains same own4/one role, do not merge moving peerfix",
+  "outer_event": "Original exact18 keys; effects remains Field(max_length=0) and always {} for EVERY variant. Original order_evidence_json is ONE unchanged canonical OrderEvidence.",
+  "plan_origin_json": {
+    "format": "trader.native-paper-primary-observed.v1",
+    "exact_keys": [
+      "format",
+      "economic_publication_id",
+      "economic_event_id",
+      "economic_audit_sequence",
+      "economic_cut_sha256",
+      "transition_event_id",
+      "transition_audit_sequence",
+      "transition_sha256",
+      "dispatch_json",
+      "saved_sequence",
+      "event_ordinal",
+      "event_count",
+      "events_sha256",
+      "previous_observation_id",
+      "evidence_json",
+      "effects_json",
+      "fill_ids_json",
+      "disposition"
+    ],
+    "types": {
+      "format": "exact literal",
+      "*_id/*_sha256": "original validated digest strings; previous_observation_id nullable ONLY first scalar",
+      "*_sequence/event_ordinal/event_count": "strict int nonnegative, original actual complete Saved event bounds, never bool",
+      "dispatch_json/evidence_json/effects_json/fill_ids_json": "strict canonical strings; dispatch/evidence bind exact outer fields",
+      "effects_json": "canonical tuple of original OrderEffect DATA (kind and optional quantity), recomputed by unchanged apply_evidence; no effect acknowledged by its presence",
+      "fill_ids_json": "canonical tuple of exact actual original native PaperFillFacts trade IDs used by this evidence (empty for NEW/duplicate/no fill)",
+      "disposition": "APPLIED or DUPLICATE exact literal; both require actual scalar JOURNAL FULL if progress changes"
+    },
+    "meaning": "Replay DATA/causal progress/effect debt only. Source-issued operation/reception+actualStore FULL/currentRoot owner remain required; equal serialized payload never authority."
+  },
+  "source_custody": {
+    "type": "_PrimaryCompletion private concrete frozen identity holder + private mutable phase progress, born ONLY original _run_economic after actual original Writerbarrier/full/install",
+    "origin_fields": [
+      "actual operation ref",
+      "actual _NativeEconomicCommit ref",
+      "actual Saved ref",
+      "original actor/Engine/caller lease refs retained from before firsteffect",
+      "actual retained Source Task ref",
+      "once captured registered observation deadline",
+      "current actual native event window ref",
+      "last actual observed publication/checkpoint/progress",
+      "received/committed scalar ordinal",
+      "unacknowledged original effect debt"
+    ],
+    "consumer": "Source-owned original events asyncgenerator only, exact defining Venue.events function/Code/globals and actual operation/Task. No caller event callback/DTO registration. Scalar capture borrows actual Source-held admission/venue parent; no reacquisition or Engine Task impersonation.",
+    "hook": "_run_economic finally AFTER existing barrier/phase.reaped and BEFORE original retire/resources close; physical truth accounting independent expired send/observer. Failed/unconfirmed scalar retains actual work/debt; resources retire only original physical reap conditions."
+  },
+  "native_delivery_cofactor": {
+    "venue": "PaperVenue.events native branch uses original source-authenticated async Store event window/cursor reads; legacy cursor/batches branch literal. Original duewait/reception stamp/yield/lastyield originalasync acknowledge ordering unchanged.",
+    "store_api": "async PaperRepository._native_event_window(self, venue:PaperVenue) -> _NativePaperEventWindow; async _native_event_cursor(self, venue:PaperVenue) -> tuple[int,int]|None",
+    "window_fields": [
+      "actual paper/source operation/owner refs",
+      "scope",
+      "actual original cursor tuple orNone",
+      "tuple of original rebuilt PaperSaved batches",
+      "original read fingerprint"
+    ],
+    "writer": "ONE existing owner.run: actual source-operation metadata check, original _sync/_scopes, SAME original Outbox.cursor SQL/type checks directly (no nested owner.call), original bisect/_rebuild logic limit256. Fixed defining role check before call and actual returned-window identity before fields.",
+    "ack": "Original acknowledge already async and unchanged. After ACK original actual cursor is read async on SAME owner; compare actual through/revision. Never consume or ACK unrelated/unaccounted event: close generator before ACK and persist explicit debt; financial AccountUpdate must resolve to actual already accounted economic cut or hold."
+  },
+  "scalar_atomic_boundary": "One real original JOURNAL FULL per delivered evidence, exact current parent/order/H1 prefix, register/account/install/actual worker return before next capture. Duplicate occurrence gets durable progress FULL with unchanged E2/H1 if reducers no change; do not fake receipt for a metadata no-op. Original financial fees/PnL never replay.",
+  "receiver_contract": "NativePaperOrderRecords.observed: authenticated current-machine completed-state read after actual Source-issued progress. NEW readonly pending_primary_effects() -> tuple[PaperPrimaryEffectDebt,...] returns durable typed effects/progress DATA for actual future Guard/recon owner. NO public acknowledge/effect-complete flag/API in this leaf; all returned effects remain pending until actual separately qualified receiver accounts them. Unknown/unrelated/missing/drop/expire never becomes completion.",
+  "blocked_decisions": [
+    "Native Venue.events cofactor now Root-released; exact tagged plan_origin_json typedfields/effects-reader contract above requires disposition before publisher branch code. No effects constraint relaxation or new evidence-array codec."
+  ],
+  "non_goals": [
+    "No Source raw Saved events labelled STREAM; actual original reception required",
+    "No core.db OMS alias / new grant / new pool / schema / artificial window",
+    "Cross-restart old weak proof invalid; durable prefix/effects debt retained, new recovery producer explicitOPEN"
+  ]
+}

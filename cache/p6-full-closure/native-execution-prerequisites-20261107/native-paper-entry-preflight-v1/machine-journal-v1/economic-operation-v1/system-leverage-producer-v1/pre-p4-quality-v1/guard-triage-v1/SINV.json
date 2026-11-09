@@ -1,0 +1,64 @@
+{
+  "grade": "TEST_ONLY_SAFETY_PAIRED_FUNCTIONAL_SETTINGS_SOURCE_INVERSE_NO_EXECUTION",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-functional-guard-repair",
+  "claim": "02f1b30749393f5d8382612cbde1336d4f0ee34d",
+  "files": {
+    "test_safety_boot.py": {
+      "before_sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+      "after_sha256": "2d6811d668d6f29b3f3a1eb552db3aff536b604cd57b51971ff8ce8bf1cdadb1",
+      "unchanged_original_top_nodes": {
+        "server": true,
+        "test_actual_factory_recovers_previous_boot_before_opening_actual_current_boot": true,
+        "test_unknown_history_keeps_public_health_and_refuses_safety_without_current_creation": true,
+        "test_missing_all_boot_history_is_not_fresh_initialisation": true,
+        "test_same_kernel_flock_survives_history_to_allocation_barrier": true,
+        "test_native_custody_rejects_wrong_file_and_reuse": true,
+        "_NativeCustodyRace": true,
+        "test_native_custody_one_use_is_serialized_across_real_syscalls": true
+      },
+      "changed_permitted_nodes": [
+        "inputs",
+        "previous",
+        "test_crash_during_current_preallocation_keeps_partial_state_held"
+      ],
+      "whole_module_inverse_with_explicit_cofactor_nodes": true,
+      "all_original_asserts_exact_order": true,
+      "assertion_count": 54,
+      "syntax_compile_without_execution": true
+    },
+    "test_safety_runtime.py": {
+      "before_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "after_sha256": "c7f61555e46f9dcf2cd0cd5bf4995785c3afda756e6dc1247e3f0e6bafc8e83e",
+      "unchanged_original_top_nodes": {
+        "inventory": true,
+        "test_config_derived_native_capacity_spares_boot_and_no_automatic_live": true,
+        "test_end_fallback_ej_order_and_borrowed_store_survives": true,
+        "test_open_existing_and_explicit_fresh_never_heal_missing_or_old_state": true,
+        "test_refused_partial_constructor_preserves_files_and_releases_native_owners": true,
+        "test_owned_emergency_remains_available_when_actual_borrowed_db_closes": true,
+        "test_existing_safety_never_recreates_current_journal_lost_after_preflight": true
+      },
+      "changed_permitted_nodes": [
+        "inputs",
+        "test_foreign_bootstrap_store_refuses_before_owned_files",
+        "test_store_budget_mismatch_refuses_before_owned_files"
+      ],
+      "whole_module_inverse_with_explicit_cofactor_nodes": true,
+      "all_original_asserts_exact_order": true,
+      "assertion_count": 31,
+      "syntax_compile_without_execution": true
+    }
+  },
+  "statement_inverses_exact": true,
+  "original_child_syscalls_crash_path_clock_assertions_AST_exact_except_validated_setting_and_wait": true,
+  "child_syntax_static_no_imports_or_execution": true,
+  "default500_and501_subject_AST_preserved": true,
+  "mismatch_cleanup_restores_actual_captured_budget": true,
+  "comment_only_outer_ManualClock_callstart": true,
+  "prep_failures": [
+    "Initial verbose cache basename hit Windows path limit before source edit; saved exact originals as short SB.bin/SR.bin in same existing Q.",
+    "First full-config Ruff/format found one103-char newlyaddedline; saved complete preformat SRFMT.bin and applied only Ruff formatting in owned runtime file."
+  ],
+  "no_product_shared_helpers_changed": true,
+  "no_git_HF_AGENTS_tools_native_test_imports": true
+}

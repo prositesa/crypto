@@ -16,6 +16,9 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `docs/spec/RULES-PRECEDENCE.md`: `docs/spec/master-prompt.md` is the sole product
    specification, the user's later answers in `docs/spec/readme-answers.md` amend it, and the
    amendments listed in RULES-PRECEDENCE win over the quoted master-prompt text.
+   Then read `docs/spec/mistakes-ledger.md`: every mistake made on this project so far (Claude, Codex and
+   its helpers, Kimi, Gemini), what it cost and which rule now prevents it. Add an entry there in the same
+   commit as each new fix and lesson.
    For a short Arabic checklist on avoiding coding errors (scope, gates, merge discipline),
    also read `docs/spec/dev-error-protection.md`. It does not replace this file or M§84/M§85.
 3. Run `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe`

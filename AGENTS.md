@@ -660,7 +660,7 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
-- Native DATA invalidation: an original setter may detach a callback and close its authenticated Root boundary. Withhold the old publication for that genuine state; keep direct field tampering without the closed boundary a strict refusal. Exercise direct mutation/refusal/restoration alongside the original setter detach/reattach and fresh-publication controls.
+- Native DATA invalidation: qualify the complete original begin/complete transition. Begin may close a boundary and successful completion repair it while publishing DIAGNOSTIC_ONLY. Withhold the old publication for that authenticated unavailable state; reject direct field changes inconsistent with the actual Root, including after an earlier legitimate transition. Inspect the defining record fields (compacted _FencePoint.cause, not predecessor _MarketFence.kind). Exercise setter detach/reattach and direct mutation/refusal/restoration before and after it; a point existing alone is not authority.
 
 - For a negative control on a live stream, retain its actual baseline immediately before the synchronous mutation and compare that SAME value after exact restoration. A prior sleep may admit a newer real publication. Do not recapture the expected value after the effect or replace equality with a weaker predicate.
 

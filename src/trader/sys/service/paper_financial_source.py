@@ -274,6 +274,7 @@ class _RuntimeBinding:
     initial_cuts: dict[_InitialStateCut, tuple[object, ...]] = field(default_factory=dict)
     economic: _EconomicBinding | None = None
     restored_history: _NativeFlatHistory | None = None
+    restored_cut: NativePaperFundingCut | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1706,6 +1707,7 @@ class NativePaperFinancialSource:
         for venue in venues:
             binding.venue_inputs[id(venue)] = _initial_venue_inputs(venue)[:8]
         binding.restored_history = history
+        binding.restored_cut = cut
 
     def check_restored_runtime(
         self, runtime: NativePaperRuntime, repository: NativePaperRiskRepository
@@ -1717,6 +1719,10 @@ class NativePaperFinancialSource:
         history = binding.restored_history
         if history is None:
             return
+        cut = binding.restored_cut
+        if cut is None:
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_RESTORE_CLOCK_CUT_REQUIRED")
+        _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
         _journal_repository_definition(repository)
         paper = _paper(binding)
         original = _economic_store_method(paper, "_check_native_restored_history")
@@ -1727,6 +1733,7 @@ class NativePaperFinancialSource:
             )
 
         def check(writer: WriterConnection) -> None:
+            _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
             original(paper, writer, history, repository)
             for venue, saved in zip(binding.venues, history.latest, strict=True):
                 _initial_local_state(venue, saved)

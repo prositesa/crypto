@@ -11,8 +11,9 @@ import asyncio
 import inspect
 import os
 import sys
+import weakref
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -24,15 +25,72 @@ from tests.unit.service import test_native_paper_economic_operation as economic_
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.risk import engine as risk_module
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.sys.service import paper_order_records as record_module
 from trader.sys.service import paper_plans as plan_module
 
 if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader_domain.exec_journal import DispatchRecord
 
 initial_inputs = economic_cases.initial_inputs
 __all__ = ["initial_inputs"]
 
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+
+def test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real native owners, no P4/send grant: scope is port origin and donor-zero."""
+
+    async def scenario() -> None:
+        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
+            port = actual.records.system_ledger()
+            kind = type(port)
+            assert actual.records.system_ledger() is port
+            assert record_module._system_ledger_owner(port) is actual.records
+            machine = record_module._snapshot(actual.records)
+            copied = object.__new__(kind)
+            object.__setattr__(copied, "actor", weakref.ref(actual.records))
+            with pytest.raises(InvalidCommit, match=r"^PAPER_SYSTEM_UNISSUED_LEDGER$"):
+                record_module._system_ledger_owner(copied)
+            assert record_module._snapshot(actual.records) is machine
+            calls: list[str] = []
+
+            def property_donor(_self: object) -> object:
+                calls.append("property")
+                return weakref.ref(actual.records)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(kind, "actor", property(property_donor))
+                with pytest.raises(InvalidCommit):
+                    record_module._system_ledger_owner(port)
+                assert calls == []
+            assert record_module._system_ledger_owner(port) is actual.records
+
+            async def code_donor(_self: object, _record: object, *, deadline_ns: int) -> None:
+                del deadline_ns
+                globals()["_SYSTEM_PORT_TEST_CALLS"].append("code")
+                raise AssertionError("donated SYSTEM port Code executed")
+
+            original = vars(kind)["reserve_async"]
+            kinds = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
+            assert original.__code__.co_freevars == code_donor.__code__.co_freevars
+            assert original.__code__.co_flags & kinds == code_donor.__code__.co_flags & kinds
+            with monkeypatch.context() as patch:
+                patch.setattr(record_module, "_SYSTEM_PORT_TEST_CALLS", calls, raising=False)
+                patch.setattr(original, "__code__", code_donor.__code__)
+                with pytest.raises(InvalidCommit):
+                    # No DispatchRecord is offered: the changed callback must be
+                    # rejected at binding before any argument/row is consulted.
+                    await port.reserve_async(cast("DispatchRecord", None), deadline_ns=0)
+                assert calls == []
+            assert record_module._system_ledger_owner(port) is actual.records
+            assert record_module._snapshot(actual.records) is machine
+            assert calls == []
+
+    run_async(scenario())
+
 
 _DEFINING_CONTROL = r"""
 import importlib

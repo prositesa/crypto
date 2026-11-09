@@ -100,6 +100,15 @@ class _ActorState:
     settings: weakref.WeakKeyDictionary[asyncio.Task[object], _SystemStage] = field(
         default_factory=weakref.WeakKeyDictionary
     )
+    system_recovery: weakref.WeakKeyDictionary[asyncio.Task[object], _ActorTask] = field(
+        default_factory=weakref.WeakKeyDictionary
+    )
+    recovery_captures: dict[_NativePaperSystemInput, tuple[object, ...]] = field(
+        default_factory=dict
+    )
+    finished_recovery: weakref.WeakSet[_NativePaperSystemInput] = field(
+        default_factory=weakref.WeakSet
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,6 +256,16 @@ class NativePaperOrderRecords:
         _setting_plan_methods(owner)
         if asyncio.current_task() is not task or _engine(self, owner) is not engine:
             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_READER_CHANGED")
+        machine = _snapshot(self)
+        states = dict(machine.dispatch_states)
+        for key, body in machine.dispatches:
+            if key.purpose is DispatchPurpose.SETTING_LEVERAGE and states.get(key) in {
+                "CREATED",
+                "SENT",
+            }:
+                previous = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+                if previous.instrument == inputs.spec.key:
+                    raise InvalidCommit("PAPER_SYSTEM_PREVIOUS_SETTING_UNCONFIRMED")
         _SYSTEM_STAGE_SURFACE.check()
         stage = _SystemStage(
             weakref.ref(self), weakref.ref(engine), weakref.ref(task), inputs, inputs.deadline_ns
@@ -284,6 +303,15 @@ class NativePaperOrderRecords:
         task = asyncio.current_task()
         if task is None:
             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_TASK_REQUIRED")
+        if task not in owner.state.settings:
+            if engine._submitted or task in owner.state.tasks:
+                raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FRESH_RECOVERY_REQUIRED")
+            _enter_task(owner, engine, recovery=True)
+            lease = replace(owner.state.tasks[task], system=True)
+            owner.state.tasks[task] = lease
+            owner.state.system_recovery[task] = lease
+            _system_recovery_task(self, owner, task)
+            return
         _system_stage(self, owner, task)
         _enter_task(owner, engine, recovery=False)
         owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
@@ -308,6 +336,8 @@ class NativePaperOrderRecords:
         owner = _owned(self)
         engine = _engine(self, owner)
         task, lease = _task(self, owner, engine)
+        if task in owner.state.system_recovery:
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CANNOT_RESERVE")
         if not lease.system or self.record(record.key) is not None:
             raise InvalidCommit("PAPER_SYSTEM_FRESH_NO_ORDER_TX1_REQUIRED")
         capture = _system_request(self, record, NativePaperSystemPhase.TX1, deadline_ns)
@@ -330,6 +360,10 @@ class NativePaperOrderRecords:
 
     async def never_sent_async(self, key: DispatchKey) -> None:
         owner = _cleanup_owned(self)
+        task = asyncio.current_task()
+        if task is not None and task in owner.state.system_recovery:
+            await _recover_system_created(self, owner, task, key)
+            return
         record = self.record(key)
         if record is None:
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_O2_RECORD_REQUIRED")
@@ -372,6 +406,7 @@ class NativePaperOrderRecords:
         # Physical journal work retains its own original Task/work independently.
         # Leaving submission cannot discard or acknowledge that retained job.
         del owner.state.tasks[task]
+        owner.state.system_recovery.pop(task, None)
 
     def begin_recovery(self, engine: ExecEngine) -> None:
         owner = _cleanup_owned(self)
@@ -460,6 +495,8 @@ class NativePaperOrderRecords:
         if type(record) is not DispatchRecord or self.record(record.key) != record:
             raise InvalidCommit("PAPER_RECORDS_CANONICAL_TX1_BODY_REQUIRED")
         _current_task, lease = _task(self, owner, engine)
+        if _current_task in owner.state.system_recovery:
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CANNOT_CLAIM")
         if lease.system:
             state = self.dispatch_state(record.key)
             if state in ("SENT", "NOT_SENT", "OUTCOME"):
@@ -592,6 +629,12 @@ class NativePaperOrderRecords:
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
 class _SystemLedger:
     actor: weakref.ReferenceType[NativePaperOrderRecords]
+
+    def __getattribute__(self, name: str) -> object:
+        # Original Engine uses a structural async ledger port. Authenticate its
+        # defining slots/Code before any callback binding, including after await.
+        _SYSTEM_LEDGER_SURFACE.check()
+        return object.__getattribute__(self, name)
 
     def reserve(self, record: DispatchRecord) -> None:
         _system_ledger_owner(self)
@@ -941,6 +984,93 @@ def _setting_plan_methods(owner: _ActorOwner) -> dict[str, FunctionType]:
     return result
 
 
+def _system_recovery_task(
+    actor: NativePaperOrderRecords, owner: _ActorOwner, task: asyncio.Task[object]
+) -> _ActorTask:
+    _TASK_SURFACE.check()
+    lease = owner.state.system_recovery.get(task)
+    engine = _engine(actor, owner)
+    port = owner.state.system
+    if (
+        type(lease) is not _ActorTask
+        or owner.state.tasks.get(task) is not lease
+        or lease.task() is not task
+        or lease.engine() is not engine
+        or not lease.recovery
+        or not lease.system
+        or engine._submitted
+        or port is None
+        or cast("object", engine._system) is not port
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_RECOVERY_LEASE_REQUIRED")
+    _system_ledger_owner(port)
+    return lease
+
+
+async def _recover_system_created(
+    actor: NativePaperOrderRecords, owner: _ActorOwner, task: asyncio.Task[object], key: DispatchKey
+) -> None:
+    lease = _system_recovery_task(actor, owner, task)
+    if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.SETTING_LEVERAGE:
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_EXACT_SETTING_KEY_REQUIRED")
+    state = actor.dispatch_state(key)
+    if state == "NOT_SENT":
+        return
+    if state != "CREATED":
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CANNOT_RESEND_SENT")
+    wait = owner.metadata.get(owner.storage.get("_settings"), EXEC_REPORT_WAIT_MS)
+    now = owner.clock.monotonic_ns()
+    if type(wait) is not int or wait <= 0 or owner.storage.get("_report_wait") != wait:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_RECOVERY_WAIT_REQUIRED")
+    deadline = now + wait * 1_000_000
+    before, machine = owner.repository._capture_root(), _snapshot(actor)
+    source, read = _setting_source_method(owner, "read_system_origin")
+    record, origin_json = await read(source, actor, key, machine, deadline_ns=deadline)
+    if (
+        _system_recovery_task(actor, owner, task) is not lease
+        or owner.repository._capture_root() is not before
+        or _snapshot(actor) is not machine
+        or owner.clock.monotonic_ns() >= deadline
+        or type(record) is not DispatchRecord
+        or record.key != key
+        or actor.record(key) != record
+        or actor.order(key) is not None
+        or actor.dispatch_state(key) != "CREATED"
+        or type(origin_json) is not str
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ORIGIN_OR_CURRENTNESS_CHANGED")
+    origin = loads_strict(origin_json.encode("ascii"))
+    if type(origin) is not dict or origin.get("format") != "trader.native-setting-origin.v1":
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
+    # Preserve actual original parent JSON; only this non-SEND phase changes.
+    origin["phase"], origin["outcome_json"] = "O2", None
+    evidence = LocalEvidence(LocalAction.RESTART_NO_TX2, now)
+    captured = native_paper_system_input_type()(
+        owner.repository,
+        weakref.ref(actor),
+        cast("weakref.ReferenceType[object]", lease.engine),
+        lease.task,
+        lease,
+        before,
+        machine,
+        record,
+        NativePaperSystemPhase.O2,
+        evidence,
+        canonical_bytes(origin).decode("ascii"),
+        None,
+        deadline,
+    )
+    owner.state.recovery_captures[captured] = tuple(
+        getattr(captured, name) for name in _SYSTEM_CAPTURE_FIELDS
+    )
+    async with owner.repository.admission(RiskBook.PAPER):
+        if (
+            not await owner.repository.commit_system_async(captured)
+            or actor.dispatch_state(key) != "NOT_SENT"
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ACTUAL_O2_FULL_REQUIRED")
+
+
 def _system_stage(
     actor: NativePaperOrderRecords,
     owner: _ActorOwner,
@@ -1136,7 +1266,33 @@ def _system_capture_current(
     actor, engine, task = captured.actor(), captured.engine(), captured.task()
     if type(actor) is not NativePaperOrderRecords or engine is None or task is None:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CAPTURE_OWNERS_REQUIRED")
-    owner = _cleanup_owned(actor)
+    owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
+    recovery = owner.state.recovery_captures.get(captured)
+    if recovery is not None:
+        if (
+            any(
+                getattr(captured, name) is not expected
+                for name, expected in zip(_SYSTEM_CAPTURE_FIELDS, recovery, strict=True)
+            )
+            or captured.repository is not owner.repository
+            or (caller and asyncio.current_task() is not task)
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CAPTURE_CHANGED")
+        if (
+            captured.phase is not NativePaperSystemPhase.O2
+            or captured.evidence is None
+            or captured.evidence.action is not LocalAction.RESTART_NO_TX2
+            or captured.outcome is not None
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ONLY_O2")
+        if current and (
+            _system_recovery_task(actor, owner, task) is not captured.lease
+            or owner.repository._capture_root() is not captured.root
+            or _snapshot(actor) is not captured.machine
+            or owner.clock.monotonic_ns() >= captured.deadline_ns
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CURRENTNESS_CHANGED")
+        return
     _SYSTEM_STAGE_SURFACE.check()
     stage = owner.state.settings.get(task)
     if type(stage) is not _SystemStage:
@@ -1211,7 +1367,15 @@ def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
     actor, task = captured.actor(), captured.task()
     if type(actor) is not NativePaperOrderRecords or task is None:
         raise InvalidCommit("PAPER_SYSTEM_FINISH_OWNER_REQUIRED")
-    stage = _retiring_owned(actor).state.settings.get(task)
+    owner = _retiring_owned(actor)
+    if captured in owner.state.recovery_captures:
+        _system_capture_current(captured, caller=False, current=False)
+        del owner.state.recovery_captures[captured]
+        owner.state.finished_recovery.add(captured)
+        return
+    if captured in owner.state.finished_recovery:
+        return
+    stage = owner.state.settings.get(task)
     if type(stage) is not _SystemStage:
         raise InvalidCommit("PAPER_SYSTEM_FINISH_STAGE_REQUIRED")
     if captured in stage.finished:

@@ -815,3 +815,8 @@ The same defining-origin rule also covers newly added DATA-read and parent
 helpers: authenticate the actual issued completion before executing a mutable
 getter/role pair, and reauthenticate after its await. Source-only HOST metadata
 counterfeit controls do not qualify a genuine native SYSTEM/financial result.
+
+A recovery boolean never creates an actor role: keep original issued recovery
+Task/lease provenance separate from send custody and refuse reserve/claim even
+if flags are tampered. Read actual stored origin on the original Writer under
+one captured deadline; only RESTART_NO_TX2 can consume it, never reconstructed P4.

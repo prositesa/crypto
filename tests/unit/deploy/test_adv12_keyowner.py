@@ -5,19 +5,25 @@
 ROOT_SI9_KEY_OWNER_ABI_ACK a17c8d43. The owner rows' uids, Root's uid and the fixed paths are
 module literals projected onto a tmp tree owned by the test uid; the probe interpreter is this
 test Python (same ``cryptography`` raw32 Ed25519 calls as the bootstrap venv). The probes are
-REAL child processes started through the real ``supervisor._fork_exec`` (bench: a test-only
-spawner that provides the FD7 seam the kernel lacks). Crypto, no-follow checks and renameat2
-no-replace are real. Nothing here is native Root/1011/1210 custody, DAC or production
-provenance; those native controls stay owed to the router (C-SB-ADV12-1..3).
+REAL child processes started through the real ``supervisor._fork_exec`` (bench: through the
+kernel's real FD7 private-read seam ``supervisor.PRIVATE_READ_FD``). Crypto, no-follow checks,
+descriptor slots and renameat2 no-replace are real. Nothing here is native Root/1011/1210
+custody, DAC or production provenance; those native controls stay owed to the router
+(C-SB-ADV12-1..4).
 """
 
 from __future__ import annotations
 
 import ast
 import errno
+import hashlib
+import json
 import os
+import select
+import signal
 import sys
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -68,12 +74,18 @@ class Spec:
 
 @dataclass
 class Kernel:
-    """The kernel surface the owner uses; ``_fork_exec`` is the real supervisor spawner."""
+    """The kernel surface the owner uses; ``_fork_exec`` is the real supervisor spawner.
+
+    ``PRIVATE_READ_FD`` is the real kernel's own declaration; ``forks`` records each spawn's
+    keyword names and, for a private read, the (dev, ino, mode) of the descriptor handed over.
+    """
 
     spawned: list[tuple[str, str, str]] = field(default_factory=list)
+    forks: list[tuple[tuple[str, ...], tuple[int, int, int] | None]] = field(default_factory=list)
     fork: Callable[..., object] = sup._fork_exec
     NativeClock: type = sup.NativeClock
     SupervisorError: type = sup.SupervisorError
+    PRIVATE_READ_FD: int | None = sup.PRIVATE_READ_FD
 
     def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Spec:  # noqa: N802 -- Kernel API name.
         program = argv[-1]
@@ -82,6 +94,12 @@ class Kernel:
         return Spec(name, argv, cwd)
 
     def _fork_exec(self, *args: object, **kwargs: object) -> object:
+        private = kwargs.get("private_read")
+        handed = None
+        if type(private) is int:
+            info = os.fstat(private)
+            handed = (info.st_dev, info.st_ino, info.st_mode & 0o7777)
+        self.forks.append((tuple(sorted(kwargs)), handed))
         return self.fork(*args, **kwargs)
 
 
@@ -504,7 +522,7 @@ def test_module_imports_no_trader_package_and_no_pa2_generator() -> None:
         assert "print(" not in program  # one fixed stdout line written explicitly
 
 
-# --- the real kernel: the sbgk row exists, bench has neither a row nor the FD7 seam -----------
+# --- the real kernel: the sbgk row and the FD7 private-read seam (S1); no bench row yet (S2) ---
 
 
 def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
@@ -516,61 +534,235 @@ def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
     with pytest.raises(sup.SupervisorError, match=r"^sbgk groups refused$"):
         sup.ServiceSpec("sbgk", ("/bin/true",), Path("/"), supplementary_groups=(1010,))
     with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
-        sup.ServiceSpec("bench", ("/bin/true",), Path("/"))  # no ROLE=workshop wiring yet
+        sup.ServiceSpec("bench", ("/bin/true",), Path("/"))  # no bench uid row until S2
 
 
-def test_bench_holds_on_the_missing_fd7_seam_before_any_effect(world: World) -> None:
-    assert not hasattr(sup, "PRIVATE_READ_FD")  # the original spawn seam keeps only 3 / 4,5,6
-    kernel = Kernel()
-    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-        keyowner.ensure_identity(kernel, state, "bench", generate=True)
-    assert excinfo.value.word == keyowner.HELD_SEAM
-    assert kernel.spawned == []
-    assert not world.si.exists()
+def test_the_kernel_declares_the_literal_private_read_slot_apart_from_every_other_slot() -> None:
+    assert sup.PRIVATE_READ_FD == keyowner.PRIVATE_READ_FD == 7
+    assert sup.PRIVATE_READ_FD not in {sup.KEY_FD, sup.HELPER_READY_FD, *sup.SBOX_METADATA_FDS}
+    assert "fd = 7\n" in keyowner.derive_program(keyowner.owner("bench"))  # the slot, no path
+    assert "fd = 7\n" not in keyowner.derive_program(keyowner.owner("sbgk"))
+    assert Kernel().PRIVATE_READ_FD == sup.PRIVATE_READ_FD  # the DATA kernel uses the real one
 
 
-def _fork_with_private(
-    argv: tuple[str, ...],
-    cwd: Path,
-    env: dict[str, str],
-    incoming: int | None,
-    *,
-    track_pidfd: bool = False,
-    private_read: int | None = None,
-) -> SimpleNamespace:
-    """Test-only spawner with the FD7 seam (the real kernel lacks it; see the HOLD above)."""
-    assert incoming is None
-    assert track_pidfd
-    reader, writer = os.pipe2(os.O_CLOEXEC)
-    pid = os.fork()
-    if pid == 0:  # pragma: no cover -- Child reports through its pipe and exit status only.
+_SLOT_PROBE = """
+import fcntl, hashlib, json, os
+rows = {}
+for name in sorted(os.listdir('/proc/self/fd'), key=int):
+    fd = int(name)
+    if fd > 2:
         try:
-            os.chdir(cwd)
-            os.dup2(writer, 1)
-            os.dup2(writer, 2)
-            if private_read is not None:
-                os.dup2(private_read, keyowner.PRIVATE_READ_FD, inheritable=True)
-                os.set_inheritable(keyowner.PRIVATE_READ_FD, True)  # noqa: FBT003 -- dup2(7, 7) keeps CLOEXEC.
-            for entry in Path("/proc/self/fd").iterdir():
-                number = int(entry.name)
-                if number > 2 and number != keyowner.PRIVATE_READ_FD:
-                    try:
-                        os.close(number)
-                    except OSError:
-                        continue
-            os.execve(argv[0], argv, env)  # noqa: S606 -- The fixed probe argv of the test.
-        finally:
-            os._exit(127)
-    os.close(writer)
-    os.set_blocking(reader, False)
-    return SimpleNamespace(pid=pid, log_fd=reader, pid_fd=os.pidfd_open(pid))
+            os.fstat(fd)
+        except OSError:
+            continue
+        flags = fcntl.fcntl(fd, fcntl.F_GETFL)
+        link = os.readlink(f'/proc/self/fd/{fd}')
+        rows[fd] = [link, flags & os.O_ACCMODE, bool(flags & os.O_PATH)]
+print(json.dumps({'rows': rows, 'digest': hashlib.sha256(os.pread(7, 1024, 0)).hexdigest()}))
+"""
 
 
-def test_bench_with_an_fd7_seam_adopts_root_0400_and_derives_through_fd7(world: World) -> None:
+def _fds() -> set[int]:
+    return {int(entry.name) for entry in Path("/proc/self/fd").iterdir()}
+
+
+def _forbidden_fork() -> int:
+    raise AssertionError("a refused private read must never reach the fork")
+
+
+def _environment(cwd: Path) -> dict[str, str]:
+    return sup.ServiceSpec("sshd", (sys.executable,), cwd).environment()
+
+
+def _private_file(path: Path, data: bytes = b"\x01" * 32) -> int:
+    path.write_bytes(data)
+    path.chmod(0o400)
+    return os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+
+
+def _drain(child: sup.Child) -> tuple[bytes, int]:
+    """One real child's whole output and exit code within a bounded 5 s."""
+    output = bytearray()
+    deadline = sup.NativeClock.mono_ns() + 5 * sup.NS
+    try:
+        while True:
+            remaining = (deadline - sup.NativeClock.mono_ns()) / sup.NS
+            assert remaining > 0, "synthetic child exceeded its bounded deadline"
+            if not select.select([child.log_fd], [], [], remaining)[0]:
+                continue
+            try:
+                part = os.read(child.log_fd, 65536)
+            except BlockingIOError:
+                continue
+            if not part:
+                break
+            output.extend(part)
+        _, status = os.waitpid(child.pid, 0)
+        return bytes(output), os.waitstatus_to_exitcode(status)
+    except BaseException:
+        os.kill(child.pid, signal.SIGKILL)
+        os.waitpid(child.pid, 0)
+        raise
+    finally:
+        os.close(child.log_fd)
+
+
+def test_a_real_child_keeps_exactly_the_private_read_slot_7_read_only(tmp_path: Path) -> None:
+    """S1: the held O_RDONLY file reaches the child ONLY as slot 7; no FD3, 4, 5, 6 or other."""
+    data = b"\x02" * 32
+    path = tmp_path / "private.key"
+    private = _private_file(path, data)
+    try:
+        before = _fds()
+        child = sup._fork_exec(
+            (sys.executable, "-I", "-c", _SLOT_PROBE),
+            tmp_path,
+            _environment(tmp_path),
+            None,
+            private_read=private,
+        )
+        output, code = _drain(child)
+        assert _fds() == before  # the kernel's own duplicate, pipe and /dev/null are closed
+        held = os.fstat(private)  # the caller's descriptor stays open and unchanged
+    finally:
+        os.close(private)
+    assert code == 0
+    report = json.loads(output)
+    rows = {int(fd): row for fd, row in report["rows"].items()}
+    assert rows == {7: [str(path.resolve()), os.O_RDONLY, False]}
+    assert report["digest"] == hashlib.sha256(data).hexdigest()
+    assert (held.st_ino, held.st_size) == (path.stat().st_ino, len(data))
+
+
+def test_a_real_child_without_a_private_read_has_no_slot_7(tmp_path: Path) -> None:
+    program = "import os\ntry:\n    os.fstat(7)\nexcept OSError:\n    print('absent')\n"
+    child = sup._fork_exec(
+        (sys.executable, "-I", "-c", program), tmp_path, _environment(tmp_path), None
+    )
+    assert _drain(child) == (b"absent\n", 0)
+
+
+@pytest.mark.parametrize("beside", ["key", "readiness", "metadata"])
+def test_a_private_read_beside_the_key_readiness_or_metadata_slots_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, beside: str
+) -> None:
+    private = _private_file(tmp_path / "private.key")
+    extra: list[int] = []
+    argv = (sys.executable,)
+    env = _environment(tmp_path)
+    if beside == "key":
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        extra += [reader, writer]
+        spawn = partial(sup._fork_exec, argv, tmp_path, env, reader, private_read=private)
+    elif beside == "readiness":
+        spawn = partial(
+            sup._fork_exec,
+            argv,
+            tmp_path,
+            env,
+            None,
+            ready_fd=sup.HELPER_READY_FD,
+            private_read=private,
+        )
+    else:
+        extra += [_private_file(tmp_path / name) for name in ("INIT_INTENT", "pins", "BASIS")]
+        spawn = partial(
+            sup._fork_exec, argv, tmp_path, env, None, metadata=tuple(extra), private_read=private
+        )
+    monkeypatch.setattr(os, "fork", _forbidden_fork)
+    try:
+        before = _fds()
+        with pytest.raises(sup.SupervisorError, match=r"^private read descriptor refused$"):
+            spawn()
+        assert _fds() == before  # refused before any pipe, duplicate or child
+    finally:
+        for descriptor in (private, *extra):
+            os.close(descriptor)
+
+
+def _descriptor(path: Path, kind: str) -> int:
+    """One descriptor the slot-7 seam must refuse; each kind fails exactly one of its checks."""
+    if kind == "directory":
+        path.mkdir()
+        path.chmod(0o500)  # no write bit: only the regular-file check refuses it
+        return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    if kind == "fifo":
+        os.mkfifo(path, 0o400)
+        return os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+    path.write_bytes(b"\x01" * 32)
+    if kind in {"read-write", "write-only"}:
+        path.chmod(0o600)
+        flags = os.O_RDWR if kind == "read-write" else os.O_WRONLY
+        descriptor = os.open(path, flags | os.O_CLOEXEC)
+        os.fchmod(descriptor, 0o400)  # the file has no write bit; only the descriptor writes
+        return descriptor
+    if kind == "o-path":
+        path.chmod(0o400)
+        return os.open(path, os.O_PATH | os.O_CLOEXEC)  # access mode 0 reads as O_RDONLY
+    path.chmod({"owner-writable": 0o600, "group-writable": 0o420, "other-writable": 0o402}[kind])
+    return os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "directory",
+        "fifo",
+        "owner-writable",
+        "group-writable",
+        "other-writable",
+        "read-write",
+        "write-only",
+        "o-path",
+    ],
+)
+def test_a_non_regular_writable_or_non_rdonly_private_descriptor_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    descriptor = _descriptor(tmp_path / "private.key", kind)
+    monkeypatch.setattr(os, "fork", _forbidden_fork)
+    try:
+        before = _fds()
+        with pytest.raises(sup.SupervisorError, match=r"^private read descriptor refused$"):
+            sup._fork_exec(
+                (sys.executable,), tmp_path, _environment(tmp_path), None, private_read=descriptor
+            )
+        assert _fds() == before
+    finally:
+        os.close(descriptor)
+
+
+@pytest.mark.parametrize("value", [True, -1, "7", 7.0, "closed"])
+def test_a_malformed_or_closed_private_read_value_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: object
+) -> None:
+    if value == "closed":
+        value = _private_file(tmp_path / "private.key")
+        os.close(value)  # EBADF at fstat: a closed refusal, never a raw native error
+    monkeypatch.setattr(os, "fork", _forbidden_fork)
+    with pytest.raises(sup.SupervisorError, match=r"^private read descriptor refused$"):
+        sup._fork_exec(
+            (sys.executable,),
+            tmp_path,
+            _environment(tmp_path),
+            None,
+            private_read=value,  # type: ignore[arg-type]  # Deliberate DATA.
+        )
+
+
+# --- bench through the real kernel seam --------------------------------------------------------
+
+
+def _bench_base(world: World) -> None:
     world.si.mkdir()
     world.si.chmod(0o755)
-    kernel = Kernel(fork=_fork_with_private)
-    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
+
+
+def test_bench_adopts_root_0400_and_derives_through_the_real_kernel_fd7_seam(
+    world: World,
+) -> None:
+    _bench_base(world)
+    kernel = Kernel()  # the real supervisor._fork_exec and its own PRIVATE_READ_FD
     public = keyowner.ensure_identity(kernel, state, "bench", generate=True)
     key = world.si / "keys" / "bench" / "bench.key"
     assert public == public_of(key.read_bytes())
@@ -582,10 +774,45 @@ def test_bench_with_an_fd7_seam_adopts_root_0400_and_derives_through_fd7(world: 
         ("bench", "keygen"),
         ("bench", "derive"),
     ]
-    restart = Kernel(fork=_fork_with_private)
-    restart.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]
+    info = key.stat()
+    assert kernel.forks == [
+        (("track_pidfd",), None),  # the generator gets no private descriptor
+        (("private_read", "track_pidfd"), (info.st_dev, info.st_ino, 0o400)),  # Root's held key
+    ]
+    restart = Kernel()
     assert keyowner.ensure_identity(restart, state, "bench", generate=True) == public
     assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert restart.forks == [(("private_read", "track_pidfd"), (info.st_dev, info.st_ino, 0o400))]
+
+
+def test_bench_with_the_real_seam_holds_only_on_a_missing_key_never_on_the_seam(
+    world: World,
+) -> None:
+    """The changed word: HELD_DERIVE_SEAM_MISSING is gone with the real seam; a key is not."""
+    _bench_base(world)
+    missing = Kernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(missing, state, "bench", generate=False)
+    assert excinfo.value.word == keyowner.MISSING_IDENTITY  # never a local/fake key, no seam word
+    assert missing.spawned == []
+    assert sorted(world.si.iterdir()) == []  # a non-generating call never creates a directory
+    public = keyowner.ensure_identity(Kernel(), state, "bench", generate=True)
+    existing = Kernel()
+    assert keyowner.ensure_identity(existing, state, "bench", generate=False) == public
+    assert [kind for _name, kind, _cwd in existing.spawned] == ["derive"]
+
+
+@pytest.mark.parametrize("seam", [None, 8, 3])
+def test_a_kernel_without_the_literal_fd7_seam_still_holds_bench_before_any_effect(
+    world: World, seam: int | None
+) -> None:
+    _bench_base(world)
+    kernel = Kernel(PRIVATE_READ_FD=seam)
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(kernel, state, "bench", generate=True)
+    assert excinfo.value.word == keyowner.HELD_SEAM
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert sorted(world.si.iterdir()) == []  # no keys, staging or identity was made
 
 
 # --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
@@ -1003,9 +1230,7 @@ def test_a_symlinked_releases_directory_holds_before_any_effect(
 
 
 def _bench_kernel() -> Kernel:
-    kernel = Kernel(fork=_fork_with_private)
-    kernel.PRIVATE_READ_FD = 7  # type: ignore[attr-defined]  # The test seam declares it.
-    return kernel
+    return Kernel()  # the real supervisor._fork_exec and its own FD7 private-read seam
 
 
 def _bench_start() -> str:

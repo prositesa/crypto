@@ -18,7 +18,10 @@ Custody (literal, never caller input):
 - bench: /data/si/keys root 0700, /data/si/keys/bench root 0700, bench.key root:root 0400
   raw32 (Root adopts the owner-generated file after the generator is reaped and only holds an
   O_RDONLY descriptor, never reading it), identity /data/si/keys/bench.identity root 0400. The
-  DERIVE child reads it only through the literal private descriptor 7 (Q3).
+  DERIVE child reads it only through the literal private descriptor 7 (Q3), which the kernel's
+  own seam places there (``supervisor.PRIVATE_READ_FD`` and ``_fork_exec(private_read=)``: the
+  one held O_RDONLY regular file, alone, never beside FD3, a readiness pipe or slots 4/5/6). A
+  kernel that declares no or another slot HOLDs (HELD_DERIVE_SEAM_MISSING) before any effect.
 
 Every start derives the public key again in a fixed image-authenticated child running as the
 owner uid (the census-authenticated bootstrap venv Python and its hash-locked ``cryptography``;
@@ -692,7 +695,7 @@ def ensure_identity(
     """
     row = owner(peer)
     if row.peer == "bench" and getattr(k, "PRIVATE_READ_FD", None) != PRIVATE_READ_FD:
-        raise KeyOwnerHold(HELD_SEAM)  # before any filesystem effect (Q3 missing seam)
+        raise KeyOwnerHold(HELD_SEAM)  # before any filesystem effect (Q3: no literal FD7 seam)
     owned: list[int] = []
     try:
         return _ensure(k, state, row, owned, generate=generate)

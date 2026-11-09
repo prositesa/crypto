@@ -74,6 +74,10 @@ HELPER_READY_FD: Final = 4
 SBOX_METADATA_FDS: Final = (4, 5, 6)
 """SI9 ordinary sbox start (supplement 1c5aa56b C3): read-only Root metadata slots INIT_INTENT,
 pins.json and INIT_BASIS beside the sole key FD3; never a key, never with a readiness pipe."""
+PRIVATE_READ_FD: Final = 7
+"""SI9 ADV-12 private read (ROOT_SI9_KEY_OWNER_ABI_ACK Q3): one caller-held O_RDONLY regular
+file without any write permission bit, kept ALONE on slot 7 of a fixed IMAGE child (the bench
+DERIVE); never beside the key FD3, a readiness pipe or the metadata slots 4/5/6."""
 HELPER_READY_MARKER: Final = b"brain-helper-ready-v1\n"
 _HELPER_ENDPOINT: Final = Path("/run/brain/helper.sock")
 _HELPER_CLEANUP_MAX_MS: Final = 300_000
@@ -894,6 +898,7 @@ def _child_exec(
     env: Mapping[str, str],
     fds: tuple[int, ...],
     metadata: tuple[int, ...] = (),
+    private: int = -1,
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -902,6 +907,8 @@ def _child_exec(
         if metadata
         else frozenset({HELPER_READY_FD})
         if readiness >= 0
+        else frozenset({PRIVATE_READ_FD})
+        if private >= 0
         else frozenset()
     )
     try:
@@ -925,6 +932,8 @@ def _child_exec(
         else:
             with suppress(OSError):
                 os.close(HELPER_READY_FD)
+        if private >= 0:
+            os.dup2(private, PRIVATE_READ_FD, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
             if descriptor > KEY_FD and descriptor not in kept:
@@ -1729,7 +1738,46 @@ def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
     os.waitpid(pid, 0)
 
 
-def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots are its only addition.
+_WRITE_BITS: Final = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
+
+
+def _private_read(
+    private_read: int | None,
+    incoming: int | None,
+    ready_fd: int | None,
+    metadata: tuple[int, ...],
+) -> None:
+    """Slot 7 (ACK Q3): one held O_RDONLY regular file without write bits, alone, else refuse.
+
+    Checked before any pipe or fork. Never with the key FD3, a readiness pipe or the metadata
+    slots 4/5/6; a writable, write-opened, O_PATH, directory or other non-regular descriptor
+    is refused. The descriptor stays the caller's; the child gets only its own slot-7 copy.
+    """
+    if private_read is None:
+        return
+    if (
+        type(private_read) is not int
+        or private_read < 0
+        or incoming is not None
+        or ready_fd is not None
+        or metadata
+    ):
+        raise SupervisorError("private read descriptor refused")
+    try:
+        info = os.fstat(private_read)
+        flags = fcntl.fcntl(private_read, fcntl.F_GETFL)
+    except OSError:
+        raise SupervisorError("private read descriptor refused") from None
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_mode & _WRITE_BITS
+        or flags & os.O_ACCMODE != os.O_RDONLY
+        or flags & os.O_PATH
+    ):
+        raise SupervisorError("private read descriptor refused")
+
+
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1739,6 +1787,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
     track_pidfd: bool = False,
     helper_group: _HelperGroup | None = None,
     metadata: tuple[int, ...] = (),
+    private_read: int | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -1749,6 +1798,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
         or len(metadata) != len(SBOX_METADATA_FDS)
     ):
         raise SupervisorError("sbox metadata descriptors refused")
+    _private_read(private_read, incoming, ready_fd, metadata)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1774,10 +1824,16 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
             duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
             held.append(duplicate)
             opened.append(duplicate)
+        private = (
+            -1
+            if private_read is None
+            else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+        )
+        opened.extend(() if private < 0 else (private,))
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe), tuple(held))
+            _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)

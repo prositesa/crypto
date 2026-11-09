@@ -373,3 +373,22 @@ def test_a_transport_directory_alone_owned_by_the_overflow_id_holds_as_pa2(
     monkeypatch.setattr(pins, "os", OsView(fstat=fstat))
     holds(pins.HELD_BENCH_PA2)  # never the generic transport word: PA-2 is named as such
     _nothing_written(operator)
+
+
+def test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export(
+    operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S1 made the bench derive real; step 0 still reads only the workshop Root's export."""
+    si = tmp_path.resolve() / "si"
+    si.mkdir()
+    si.chmod(0o755)
+    monkeypatch.setattr(keyowner, "SI", si)
+    local = keyowner.ensure_identity(Kernel(), state, "bench", generate=True)  # the real seam
+    assert local != operator.bench
+    operator.export.unlink()
+    holds(pins.MISSING_BENCH)  # never the local key, never a fake one
+    _nothing_written(operator)
+    export_bench(operator.si_out, operator.bench)
+    raw = publish()
+    assert raw == pins.pins_bytes(operator.sbgk, operator.bench)  # the export, not the local key
+    assert local.encode() not in operator.table.read_bytes()

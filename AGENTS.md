@@ -745,6 +745,10 @@ they stay where Claude Code keeps them and on claude.ai.
   observer for diagnostic timings only; never pass it to product ports, contexts or deadlines,
   replace the product clock, or call the host time module directly.
 
+- A synchronous replay scope belongs to the actual native thread performing the validation.
+  Trace the original Store Writer call before assuming a caller scope crosses that boundary;
+  preserve independent full checks and prove each native scope retires before publication.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

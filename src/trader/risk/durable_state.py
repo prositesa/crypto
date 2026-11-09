@@ -738,9 +738,10 @@ class FinancialHead:
         )
 
     def prepare(self, step: FinancialStep) -> PreparedStep:
-        if step.parent != self.digest:
-            raise InvalidCommit("financial step parent is not this head")
-        return prepare_step(self.base(), step)
+        with _snapshot_replay_scope():
+            if step.parent != self.digest:
+                raise InvalidCommit("financial step parent is not this head")
+            return prepare_step(self.base(), step)
 
     def commit(self, prepared: PreparedStep, digest: str) -> None:
         if type(prepared) is not PreparedStep or not _digest_text(digest):

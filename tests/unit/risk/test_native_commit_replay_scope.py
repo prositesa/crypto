@@ -378,3 +378,286 @@ def test_actual_native_commit_still_checks_current_root_and_clears_an_empty_fram
         physical = _physical(current)
         assert physical[0] == physical[2]
         assert physical[1] == current.durable.repository.financial_digest()
+
+
+if TYPE_CHECKING:
+    from trader.risk.durable_state import FinancialHead, FinancialStep
+    from trader.store.connection import WriterConnection
+
+
+@dataclass
+class _WriterReplayCalls:
+    caller: _Calls = field(default_factory=_Calls)
+    writer: _Calls = field(default_factory=_Calls)
+    returned_without_frame: list[bool] = field(default_factory=list)
+    foreign_thread: bool = False
+
+
+@contextmanager
+def _count_writer_prepare_decoders(writer_thread: int) -> Iterator[_WriterReplayCalls]:  # noqa: C901, PLR0915 -- One bounded original-Code observer retires all thread and tool state together.
+    """Observe only original functions on the actual caller and original Writer threads."""
+    from trader.risk.durable_state import FinancialHead  # noqa: PLC0415
+
+    seen = _WriterReplayCalls()
+    caller_thread = get_ident()
+    assert writer_thread != caller_thread
+    scoped_code, full_code = scope._decode_replayed_context.__code__, full_decode.__code__
+    prepare_code = FinancialHead.prepare.__code__
+
+    def current() -> _Calls | None:
+        if get_ident() == caller_thread:
+            return seen.caller
+        if get_ident() == writer_thread:
+            return seen.writer
+        seen.foreign_thread = True
+        return None
+
+    def started(code: CodeType, _offset: int) -> None:
+        calls = current()
+        if calls is None:
+            return
+        if code is scoped_code:
+            calls.depth += 1
+            calls.requests += 1
+            frame = scope._CURRENT.get()
+            if frame is not None:
+                assert frame.thread == get_ident()
+                assert frame.active
+                if not any(frame is prior for prior in calls.frames):
+                    calls.frames.append(frame)
+        elif code is full_code:
+            if calls.depth:
+                calls.full_scoped += 1
+            else:
+                calls.full_direct += 1
+
+    def finished(code: CodeType) -> None:
+        calls = current()
+        if calls is not None and code is scoped_code:
+            assert calls.depth > 0
+            calls.depth -= 1
+        if code is prepare_code and get_ident() == writer_thread:
+            seen.returned_without_frame.append(scope._CURRENT.get() is None)
+
+    def returned(code: CodeType, _offset: int, _value: object) -> None:
+        finished(code)
+
+    def unwound(code: CodeType, _offset: int, _error: BaseException) -> None:
+        finished(code)
+
+    available = [i for i in range(6) if sys.monitoring.get_tool(i) is None]
+    assert available
+    tool = available[0]
+    sys.monitoring.use_tool_id(tool, "original-writer-synchronous-replay-control")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, unwound)
+        for code in (scoped_code, full_code, prepare_code):
+            events = sys.monitoring.events.PY_RETURN | sys.monitoring.events.PY_UNWIND
+            if code is not prepare_code:
+                events |= sys.monitoring.events.PY_START
+            sys.monitoring.set_local_events(tool, code, events)
+        yield seen
+    finally:
+        for code in (scoped_code, full_code, prepare_code):
+            sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, None)
+        sys.monitoring.free_tool_id(tool)
+
+
+def _actual_writer_thread(current: HandoffRig) -> int:
+    owner = current.runtime.core_writer
+
+    def identity(writer: WriterConnection) -> int:
+        assert writer is owner._writer
+        assert scope._CURRENT.get() is None
+        return get_ident()
+
+    return owner.call(identity, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def _stored_original_parent_step(current: HandoffRig) -> tuple[FinancialHead, FinancialStep]:
+    """Original verified physical history supplies validation DATA, never a publication grant."""
+    from trader.risk.durable_state import decode_step  # noqa: PLC0415
+    from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415
+
+    source = current.durable.repository._store._source
+    assert type(source) is RiskPublicationRepository
+    owner = current.runtime.core_writer
+    assert source.owner is owner
+
+    def original(writer: WriterConnection) -> tuple[FinancialHead, FinancialStep]:
+        assert writer is owner._writer
+        with writer.transaction():
+            verified = source._verified(writer)
+            assert verified is not None
+            rows = writer.query(
+                "SELECT seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,"
+                "risk_head,audit_seq,ts_utc_ns FROM risk_publication ORDER BY seq"
+            )
+            assert len(rows) >= 2
+            parent: FinancialHead | None = None
+            previous: str | None = None
+            for index, values in enumerate(rows[:-1], start=1):
+                row = source._row(values, index, previous)
+                parent = source._advance(parent, row)
+                previous = row.sha256
+            assert parent is not None
+            last = source._row(rows[-1], len(rows), previous)
+            assert last.sha256 == verified.row.sha256
+            assert parent.digest == last.previous_sha256
+            step = decode_step(last.body)
+            assert step.parent == parent.digest
+            return parent, step
+
+    return owner.call(original, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def _physical_writer_rows(current: HandoffRig) -> tuple[object, ...]:
+    owner = current.runtime.core_writer
+
+    def rows(writer: WriterConnection) -> tuple[object, ...]:
+        assert writer is owner._writer
+        return (
+            tuple(writer.query("SELECT * FROM risk_publication ORDER BY seq")),
+            tuple(writer.query("SELECT * FROM audit_log ORDER BY seq")),
+            tuple(writer.query("SELECT * FROM event_outbox ORDER BY seq")),
+            tuple(writer.query("SELECT total_changes()")),
+        )
+
+    return owner.call(rows, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def test_actual_writer_prepare_decodes_once_and_keeps_both_independent_caller_checks(
+    tmp_path: Path,
+) -> None:
+    with native_machine_risk(
+        tmp_path, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as current:
+        writer_thread = _actual_writer_thread(current)
+        before = _physical(current)
+        with _count_writer_prepare_decoders(writer_thread) as calls:
+            answer = asyncio.run(current.engine.evaluate(current.world.intents[0]))
+        assert answer.approval is not None
+        assert not calls.foreign_thread
+        assert calls.caller.full_scoped == 1
+        assert calls.caller.full_direct == 2
+        assert calls.caller.requests > 1
+        assert calls.writer.requests == 3
+        assert calls.writer.full_scoped == 1
+        assert calls.writer.full_direct == 0
+        assert calls.caller.depth == calls.writer.depth == 0
+        assert len(calls.caller.frames) == len(calls.writer.frames) == 1
+        assert calls.caller.frames[0] is not calls.writer.frames[0]
+        for frame in (*calls.caller.frames, *calls.writer.frames):
+            _closed(frame)
+        assert calls.returned_without_frame == [True]
+        assert scope._CURRENT.get() is None
+        assert _actual_writer_thread(current) == writer_thread
+        receipt = current.durable.repository.lookup(EvaluationRequest(current.world.intents[0]))
+        assert receipt is not None
+        assert receipt.answer == answer
+        assert receipt.cash is not None
+        assert receipt.cash.requirement.native_amount > 0
+        assert current.durable.repository.is_durable()
+        after = _physical(current)
+        assert after != before
+        assert after[0] == after[2]
+        assert after[1] == current.durable.repository.financial_digest()
+
+
+def test_actual_writer_second_prepare_uses_a_new_frame_and_changes_no_physical_rows(
+    tmp_path: Path,
+) -> None:
+    with native_machine_risk(
+        tmp_path, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as current:
+        answer = asyncio.run(current.engine.evaluate(current.world.intents[0]))
+        assert answer.approval is not None
+        parent, step = _stored_original_parent_step(current)
+        before, rows = _physical(current), _physical_writer_rows(current)
+        owner = current.runtime.core_writer
+        writer_thread = _actual_writer_thread(current)
+
+        def prepare(writer: WriterConnection) -> object:
+            assert writer is owner._writer
+            assert scope._CURRENT.get() is None
+            prepared = parent.prepare(step)
+            assert scope._CURRENT.get() is None
+            return prepared
+
+        with _count_writer_prepare_decoders(writer_thread) as calls:
+            first = owner.call(prepare, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            second = owner.call(prepare, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert first == second
+        assert first is not second
+        assert not calls.foreign_thread
+        assert calls.writer.requests == 6
+        assert calls.writer.full_scoped == 2
+        assert calls.writer.full_direct == 0
+        assert calls.writer.depth == 0
+        assert len(calls.writer.frames) == 2
+        assert calls.writer.frames[0] is not calls.writer.frames[1]
+        for frame in calls.writer.frames:
+            _closed(frame)
+        assert calls.returned_without_frame == [True, True]
+        assert calls.caller.requests == calls.caller.full_scoped == calls.caller.full_direct == 0
+        assert _physical(current) == before
+        assert _physical_writer_rows(current) == rows
+
+
+@pytest.mark.parametrize(
+    ("damage", "expected"),
+    [
+        ("parent", "financial step parent is not this head"),
+        ("audit-head", "financial step audit head changed"),
+    ],
+)
+def test_actual_writer_prepare_original_refusals_clear_the_frame_without_effects(
+    tmp_path: Path, damage: str, expected: str
+) -> None:
+    with native_machine_risk(
+        tmp_path, requested_leverage=1, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    ) as current:
+        answer = asyncio.run(current.engine.evaluate(current.world.intents[0]))
+        assert answer.approval is not None
+        parent, step = _stored_original_parent_step(current)
+        bad = (
+            replace(step, parent=_different_digest(step.parent))
+            if damage == "parent"
+            else replace(step, head=_different_digest(step.head))
+        )
+        before, rows = _physical(current), _physical_writer_rows(current)
+        owner = current.runtime.core_writer
+        writer_thread = _actual_writer_thread(current)
+
+        def refuse(writer: WriterConnection) -> None:
+            assert writer is owner._writer
+            assert scope._CURRENT.get() is None
+            with pytest.raises(InvalidCommit, match=f"^{expected}$"):
+                parent.prepare(bad)
+            assert scope._CURRENT.get() is None
+
+        with _count_writer_prepare_decoders(writer_thread) as calls:
+            owner.call(refuse, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert calls.returned_without_frame == [True]
+        assert not calls.foreign_thread
+        assert calls.writer.requests == calls.writer.full_scoped == calls.writer.full_direct == 0
+        assert calls.writer.depth == 0
+        assert _physical(current) == before
+        assert _physical_writer_rows(current) == rows
+        # A later independent valid prepare still performs its original full validation.
+        with _count_writer_prepare_decoders(writer_thread) as retry:
+            owner.call(
+                lambda _writer: parent.prepare(step), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+        assert retry.writer.requests == 3
+        assert retry.writer.full_scoped == 1
+        assert len(retry.writer.frames) == 1
+        _closed(retry.writer.frames[0])
+        assert retry.returned_without_frame == [True]
+        assert _physical(current) == before
+        assert _physical_writer_rows(current) == rows

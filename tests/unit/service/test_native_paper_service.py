@@ -32,6 +32,9 @@ from tests.unit.service.test_native_paper_financial_source import (
     actual_unstarted_public_source,
     core_census,
 )
+from tests.unit.service.test_native_paper_fresh_bootstrap import (
+    _note_original_funding_pair_failure,
+)
 from trader.adapters.base.transport.httpx2_transport import (
     _original_paper_funding_transport_state,
 )
@@ -237,7 +240,8 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                     assert vars(store)["_paper"] is None
                     try:
                         with _original_starts(calls):
-                            runtime = await service.start()
+                            with _note_original_funding_pair_failure():
+                                runtime = await service.start()
                             assert type(runtime) is NativePaperRuntime
                             assert await service.start() is runtime
                         assert service.runtime is runtime
@@ -756,6 +760,143 @@ def test_defining_provider_changes_refuse_before_binding_and_restore_original_ow
             str(tmp_path / "child"),
             damage,
             phase,
+        ],
+        cwd=PROJECT_ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+
+
+_SERVICE_CONSUMER_ORIGIN = r"""
+import asyncio
+from pathlib import Path
+import sys
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
+from tests.unit.service.test_native_paper_financial_source import (
+    actual_core, actual_unstarted_public_source)
+from trader.admin.ctl import clock_service, market_real_wiring, paper_clock_binding
+from trader.sys.service import paper_service
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import InstrumentKey
+
+damage = sys.argv[3]
+clock = SystemClock()
+called = []
+def donor(*args, **kwargs):
+    called.append(True)
+    raise AssertionError('donated Service consumer operation ran')
+
+with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
+    async def scenario():
+        async with actual_unstarted_public_source(clock) as source:
+            require = paper_service._service_bridge_operation('require')
+            original_ops = require()
+            kind = clock_service.BinanceNativeClockParts
+            before = None
+            try:
+                if damage == 'parts_ctor_property':
+                    before = vars(kind)['__init__']
+                    setattr(kind, '__init__', property(donor))
+                    expected = 'PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED'
+                elif damage == 'parts_ctor_code':
+                    target = vars(kind)['__init__']
+                    before = target.__code__
+                    assert not target.__closure__
+                    target.__globals__['_SERVICE_TEST_CALLS'] = called
+                    def code_donor(self, **kwargs):
+                        _SERVICE_TEST_CALLS.append(True)
+                        raise AssertionError('donated Parts constructor Code ran')
+                    target.__code__ = code_donor.__code__
+                    expected = 'PAPER_SERVICE_PROVIDER_OPERATION_CHANGED'
+                elif damage == 'operations_slot':
+                    kind = paper_service.NativePaperServiceOperations
+                    before = vars(kind)['start']
+                    setattr(kind, 'start', property(donor))
+                    expected = 'PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED'
+                elif damage == 'binding_module_class':
+                    from types import ModuleType
+                    class DonatedModule(ModuleType):
+                        _PAPER_SERVICE_BRIDGE_ORIGINALS = property(donor)
+                    before = type(paper_clock_binding)
+                    paper_clock_binding.__class__ = DonatedModule
+                    expected = 'PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED'
+                else:
+                    original = paper_service._NATIVE_PAPER_SERVICE_COMPLETION
+                    copied = tuple.__new__(type(original), original)
+                    assert copied is not original
+                    expected = 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED'
+                try:
+                    if damage == 'copied_completion':
+                        paper_service._require_native_paper_service(copied)
+                    elif damage == 'binding_module_class':
+                        paper_service._service_bridge_operation('require')()
+                    else:
+                        ops = require()
+                        ops.construct_parts(settings=source._bundle._settings,
+                            transport=source._bundle._transport, clock=clock,
+                            budgets=source._bundle._budgets)
+                except (ValueError, RuntimeError) as failure:
+                    assert str(failure) == expected, (type(failure), str(failure))
+                else:
+                    raise AssertionError('foreign defining operation adopted')
+                assert called == []
+                assert vars(store)['_paper'] is None
+            finally:
+                if damage == 'parts_ctor_code':
+                    target.__code__ = before
+                    del target.__globals__['_SERVICE_TEST_CALLS']
+                elif damage == 'binding_module_class':
+                    paper_clock_binding.__class__ = before
+                elif before is not None:
+                    field = '__init__' if damage == 'parts_ctor_property' else 'start'
+                    setattr(kind, field, before)
+            ops = require()
+            assert ops is original_ops
+            parts = ops.construct_parts(settings=source._bundle._settings,
+                transport=source._bundle._transport, clock=clock, budgets=source._bundle._budgets)
+            assert type(parts) is clock_service.BinanceNativeClockParts
+            assert parts._clock is clock
+            assert parts._transport is source._bundle._transport
+            service = ops.kind(settings,store,public_source=source,public_parts=parts,
+                wiring=market_real_wiring.BinanceMarketWiring.production(),
+                keys=(InstrumentKey(ContractVenue.USD_M,'BTCUSDT'),))
+            assert ops.runtime(service) is None
+            await ops.close(service)
+            assert called == []
+            assert vars(store)['_paper'] is None
+            assert not source._bundle._transport._closed
+    asyncio.run(scenario())
+"""
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "parts_ctor_property",
+        "parts_ctor_code",
+        "operations_slot",
+        "copied_completion",
+        "binding_module_class",
+    ],
+)
+def test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner(
+    tmp_path: Path, damage: str
+) -> None:
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-X",
+            "utf8",
+            "-W",
+            "error",
+            "-c",
+            _SERVICE_CONSUMER_ORIGIN,
+            str(PROJECT_ROOT),
+            str(tmp_path / "child"),
+            damage,
         ],
         cwd=PROJECT_ROOT,
         env=dict(os.environ),

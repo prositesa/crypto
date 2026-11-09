@@ -1437,7 +1437,7 @@ def _complete_native_paper_hub_reads() -> tuple[
     )
     storage = vars(kind)["__dict__"]
     operation_storage = vars(_SourceOperations)["__dict__"]
-    if type(storage) is not GetSetDescriptorType:
+    if type(storage) is not GetSetDescriptorType or type(operation_storage) is not GetSetDescriptorType:
         raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
     listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
     universe_completion, universe_require, universe_namespace = (

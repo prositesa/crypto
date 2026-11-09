@@ -7,14 +7,18 @@ actual Store. It does not claim a completed default startup or promote test port
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.conftest import PROJECT_ROOT
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.market_support import make_record
 from tests.unit.marketdata.support import listing_of, run_async
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core,
     actual_unstarted_public_source,
@@ -208,3 +212,156 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
 
         run_async(scenario())
         assert core_census(writer) == before
+
+
+_COLD_CONSUMER = r"""
+import asyncio
+from pathlib import Path
+import sys
+sys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]
+from tests.unit.service.test_native_paper_financial_source import (
+    actual_core,actual_unstarted_public_source)
+from trader.sys.service import paper_service
+from trader.admin.ctl import paper_clock_binding
+from trader.marketdata.session import MarketHub
+from trader.marketdata.universe import UniverseTracker
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+
+assert 'trader.sys.service.execution_bootstrap' not in sys.modules
+called=[]
+damage=sys.argv[3]
+clock=SystemClock()
+
+def donor(*args,**kwargs):
+    _UID_DONOR.append(True)
+    raise AssertionError('donated consumer callback executed')
+
+with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
+    async def scenario():
+        async with actual_unstarted_public_source(clock) as source:
+            hub=source._hub
+            assert type(hub) is MarketHub
+            kind=paper_service.NativePaperService
+            code_case=damage.endswith('_code')
+            expected=None
+            if damage=='ctor_code':
+                owner,name=kind,'__init__'
+            elif damage=='start_code':
+                owner,name=kind,'start'
+            elif damage=='close_code':
+                owner,name=kind,'close'
+            elif damage in ('runtime_getter','clock_getter','market_getter'):
+                owner=kind
+                name={'runtime_getter':'runtime','clock_getter':'clock_bundle','market_getter':'market_runtime'}[damage]
+            elif damage=='bridge_alias':
+                owner,name=paper_clock_binding,'_require_paper_service_completion'
+            elif damage=='require_alias':
+                owner,name=paper_service,'_require_native_paper_service'
+            elif damage=='hub_listing_code':
+                owner,name=MarketHub,'listing'
+                expected='PAPER_HUB_ORIGINAL_READS_REQUIRED'
+            elif damage=='hub_wait_code':
+                owner,name=MarketHub,'wait_until_ready'
+                expected='PAPER_HUB_ORIGINAL_READS_REQUIRED'
+            elif damage=='md16_age_code':
+                owner,name=UniverseTracker,'listing_age_ns'
+                expected='PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED'
+            else:
+                owner,name=UniverseTracker,'listing_max_age_ns'
+                expected='PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED'
+            original=vars(owner)[name]
+            if code_case:
+                target=original
+                assert target.__closure__ is None
+                before=target.__code__
+                target.__globals__['_UID_DONOR']=called
+                target.__code__=donor.__code__
+            elif damage=='md16_getter':
+                original.fget.__globals__['_UID_DONOR']=called
+                before=original.fget.__code__
+                original.fget.__code__=donor.__code__
+            else:
+                donor.__globals__['_UID_DONOR']=called
+                setattr(owner,name,property(donor) if damage.endswith('_getter') else donor)
+            consumer=None
+            actual=None
+            try:
+                try:
+                    import trader.sys.service.execution_bootstrap as consumer
+                    actual=consumer.ProductionExecutionBootstrap(settings,store)
+                    consumer._paper_service_operations().hub_reads(hub)
+                except (ValueError,RuntimeError) as failure:
+                    if expected is not None:
+                        assert str(failure)==expected,(type(failure).__name__,str(failure))
+                else:
+                    raise AssertionError('changed defining consumer was adopted')
+                assert called==[]
+                assert vars(store)['_paper'] is None
+            finally:
+                if code_case:
+                    target.__code__=before
+                    del target.__globals__['_UID_DONOR']
+                elif damage=='md16_getter':
+                    original.fget.__code__=before
+                    del original.fget.__globals__['_UID_DONOR']
+                else:
+                    setattr(owner,name,original)
+                    del donor.__globals__['_UID_DONOR']
+                if actual is not None:
+                    await actual.reap()
+            assert consumer is not None
+            healthy=consumer.ProductionExecutionBootstrap(settings,store)
+            try:
+                reads=consumer._paper_service_operations().hub_reads(hub)
+                assert reads.tracker is hub._tracker
+                assert reads.listing(hub,ContractVenue.USD_M) is None
+                assert healthy._paper_service is None
+                assert healthy.inputs is None
+                assert called==[]
+            finally:
+                await healthy.reap()
+    asyncio.run(scenario())
+"""
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "ctor_code",
+        "start_code",
+        "close_code",
+        "runtime_getter",
+        "clock_getter",
+        "market_getter",
+        "bridge_alias",
+        "require_alias",
+        "hub_listing_code",
+        "hub_wait_code",
+        "md16_age_code",
+        "md16_getter",
+    ],
+)
+def test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores(
+    tmp_path: Path,
+    damage: str,
+) -> None:
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-X",
+            "utf8",
+            "-W",
+            "error",
+            "-c",
+            _COLD_CONSUMER,
+            str(PROJECT_ROOT),
+            str(tmp_path / "child"),
+            damage,
+        ],
+        cwd=PROJECT_ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)

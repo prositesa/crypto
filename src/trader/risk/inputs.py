@@ -1496,6 +1496,7 @@ class RiskCollector:
         aggregate_facts: AggregateFactsReader | None = None,
         settlement: SettlementReader | None = None,
         native_paper: NativePaperReader | None = None,
+        operating_guard: Callable[[OperatingReader], None] | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
@@ -1521,6 +1522,7 @@ class RiskCollector:
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
             and (settlement is None or _serves(settlement, SettlementReader))
             and (native_paper is None or _serves(native_paper, NativePaperReader))
+            and _callable_or_none(operating_guard)
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1529,6 +1531,7 @@ class RiskCollector:
             {venue: venues[venue] for venue in VenueId if venue in venues}
         )
         self._operating = operating
+        self._operating_guard = operating_guard
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -1995,7 +1998,11 @@ class RiskCollector:
         live = book is RiskBook.LIVE
         operating, activations, authorizations = self._venue_facts(live)
         parts = [await self._instrument(key) for key in keys]
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
         global_facts = self._operating.operating()
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
         quality = self._operating.global_quality()
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization

@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from decimal import Context, Decimal, localcontext
+from functools import partial
 from types import CodeType, FunctionType, MappingProxyType
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary, WeakSet
@@ -217,6 +218,44 @@ def _check_native_operating_reader(
         or owned_namespace.get("_clock") is not clock
     ):
         raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
+
+
+def _native_operating_port(
+    reader: OperatingReader | None, hub: MarketHub, clock: Clock, repository: object
+) -> OperatingReader:
+    if reader is not None:
+        _check_native_operating_reader(reader, hub, clock, repository)
+        return reader
+    _check_operating_definition(
+        _UnobservedOperating,
+        _UNOBSERVED_OPERATING_CLASS,
+        _UNOBSERVED_OPERATING_LAYOUT,
+        _UNOBSERVED_OPERATING_METHODS,
+    )
+    return _UNOBSERVED_OPERATING_CLASS()
+
+
+def _check_bound_operating_reader(
+    expected: OperatingReader,
+    hub: MarketHub,
+    clock: Clock,
+    repository: object,
+    current: OperatingReader,
+) -> None:
+    if current is not expected:
+        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
+    if type(expected) is _UNOBSERVED_OPERATING_CLASS:
+        names = _check_operating_definition(
+            _UnobservedOperating,
+            _UNOBSERVED_OPERATING_CLASS,
+            _UNOBSERVED_OPERATING_LAYOUT,
+            _UNOBSERVED_OPERATING_METHODS,
+        )
+        namespace = object.__getattribute__(expected, "__dict__")
+        if type(namespace) is not dict or names.intersection(namespace):
+            raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
+        return
+    _check_native_operating_reader(current, hub, clock, repository)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1101,7 +1140,7 @@ class RuntimeInputs:
         financial = bundle.financial
         if type(financial) is not DurableRiskPublication:
             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
-        _check_native_operating_reader(operating, hub, store.clock, financial.repository)
+        operating_port = _native_operating_port(operating, hub, store.clock, financial.repository)
         self.financial, self.registry = financial, registry
         if configuration is not None and (
             type(configuration) is not NativeRuntimeConfiguration
@@ -1148,7 +1187,14 @@ class RuntimeInputs:
         collector = RiskCollector(
             self.financial.repository,
             venues=self._venues,
-            operating=_UnobservedOperating() if operating is None else operating,
+            operating=operating_port,
+            operating_guard=partial(
+                _check_bound_operating_reader,
+                operating_port,
+                hub,
+                store.clock,
+                financial.repository,
+            ),
             clock=RepositoryClock(self.financial.repository),
             terms=self._terms,
             offline_limits=RiskLimitSet.from_values(settings.values, status=limit_status),
@@ -1516,3 +1562,17 @@ def _registered_int(settings: Settings, name: str) -> int:
 def _observe_lifetime(task: asyncio.Task[None]) -> None:
     if not task.cancelled():
         task.exception()
+
+
+# The absent-source port is pinned too; it never reports favourable health.
+_UNOBSERVED_OPERATING_CLASS = _UnobservedOperating
+_UNOBSERVED_OPERATING_LAYOUT = tuple(
+    (base, tuple(vars(base).items())) for base in _UnobservedOperating.__mro__
+)
+_UNOBSERVED_OPERATING_METHODS = tuple(
+    (name, method, method.__code__, method.__globals__)
+    for name, method in (
+        ("operating", _UnobservedOperating.operating),
+        ("global_quality", _UnobservedOperating.global_quality),
+    )
+)

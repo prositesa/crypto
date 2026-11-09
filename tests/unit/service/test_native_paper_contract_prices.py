@@ -465,6 +465,15 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
                         # Handler ABA does not resurrect the older native print.
                         handler = runtime.hub._owned_kline_handler
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
+                        assert prices.latest(BTC) == original
                         runtime.hub.set_kline_handler(None)
                         assert prices.latest(BTC) is None
                         runtime.hub.set_kline_handler(handler)

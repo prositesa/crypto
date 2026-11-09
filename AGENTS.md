@@ -685,6 +685,8 @@ they stay where Claude Code keeps them and on claude.ai.
 - Constructor compatibility (GapReplayCore hardening regression): when a constructor or inherited restore/factory adds a keyword, enumerate its concrete PRODUCT subclass constructors and original restore callers. Forward explicit variants with unchanged legacy defaults; qualify legacy/native round trips and the actual hardening/mutation path. Never hide a product constructor failure in its test oracle or arbitrary kwargs.
 - HOST fixture import closure: before labeling a check pure L0 on Windows, qualify test package __init__ and fixture imports too. tests.unit.paper imports Store/fcntl and is Linux-only even when selected assertions use Domain DATA. Retain any HOST collection failure as unqualified and use the official native runner without changing the Linux backend or payload. Keep evidence filenames within Windows path limits or use a short logical task directory inside the shared project cache.
 
+- Native DATA invalidation: an original setter may detach a callback and close its authenticated Root boundary. Withhold the old publication for that genuine state; keep direct field tampering without the closed boundary a strict refusal. Exercise direct mutation/refusal/restoration alongside the original setter detach/reattach and fresh-publication controls.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -2076,7 +2076,7 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "fdeff9e2c8d81a7ce2bcc23a5e280eab8b51baf8b05bc3f14783f0707a240cc5"
+ROUTE_B_ORACLE_AST_SHA256 = "ebad14a8bca3d78f2020d38f4fea05df3e6e014946aa1a007cfffc177edda8f4"
 ROUTE_B_NATIVE_ASSERTIONS = 49
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
@@ -2258,7 +2258,6 @@ def run_route_b(case: str) -> dict[str, Any]:
         )
         timer = _timer(ROUTE_B_SECONDS[case])
         reader, writer = os.pipe2(os.O_CLOEXEC)
-        start = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
         sys.stdout.flush()
         sys.stderr.flush()
         pid = os.fork()
@@ -2278,7 +2277,9 @@ def run_route_b(case: str) -> dict[str, Any]:
         raw = _route_b_drain(reader, timer)
         status = _wait(pid, timer)
         reaped = True
-        elapsed = time.clock_gettime_ns(time.CLOCK_MONOTONIC) - start
+        # The elapsed time is the kernel's own case timer (never a host clock read).
+        remaining, _interval = os.timerfd_gettime_ns(timer)
+        elapsed = ROUTE_B_SECONDS[case] * 1_000_000_000 - remaining
         require(status == 0)
         receipt = _route_b_receipt(raw, case)
         require(pins == {name: protected_hash(root / name) for name in names})

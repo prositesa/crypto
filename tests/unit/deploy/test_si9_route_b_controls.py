@@ -341,8 +341,13 @@ def _si9b_hash(
     directory: int, name: str, limit: int, guard: tuple[int, int] | None
 ) -> dict[str, Any]:
     """Streaming sha256 of one single-link regular file; ``guard`` (bytes, ns) projects the
-    whole hash after its first ``bytes`` and stops (``infra``) when it would exceed ``ns``."""
+    whole hash after its first ``bytes`` and stops (``infra``) when it would exceed ``ns``.
+
+    The elapsed time is the kernel's own one-shot timer armed at ``ns`` (its remaining time),
+    never a host clock read.
+    """
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory)
+    timer = -1
     try:
         info = os.fstat(fd)
         before = [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
@@ -352,13 +357,17 @@ def _si9b_hash(
         digest = hashlib.sha256()
         count = 0
         rate = None
-        start = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+        if guard is not None:
+            flags = os.TFD_CLOEXEC | os.TFD_NONBLOCK
+            timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=flags)
+            os.timerfd_settime_ns(timer, initial=guard[1], interval=0)
         while block := os.read(fd, 1 << 20):
             digest.update(block)
             count += len(block)
             assert count <= info.st_size
             if guard is not None and rate is None and count >= guard[0]:
-                elapsed = max(1, time.clock_gettime_ns(time.CLOCK_MONOTONIC) - start)
+                remaining = os.timerfd_gettime_ns(timer)[0]  # 0 once the whole budget expired
+                elapsed = max(1, guard[1] - remaining) if remaining > 0 else guard[1] + 1
                 rate = count * 1_000_000_000 // (elapsed * 1_048_576)
                 if elapsed * info.st_size // count > guard[1]:
                     return {"infra": True, "mib_per_s": rate, "size": info.st_size}
@@ -372,6 +381,8 @@ def _si9b_hash(
         ] == before
         assert count == info.st_size
     finally:
+        if timer >= 0:
+            os.close(timer)
         os.close(fd)
     return {"sha256": digest.hexdigest(), "size": count, "mib_per_s": rate}
 
@@ -452,7 +463,7 @@ def _si9b_gather(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- 
     return {
         "data": root,
         "uid": list(os.getresuid()),
-        "uid_map": uid_map.decode("ascii"),
+        "uidmap": uid_map.decode("ascii"),
         "mem_available_kb": available[0],
         "census": census,
         "words": _si9b_classify(tables, census),
@@ -1233,7 +1244,7 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
     findings: list[str] = []
     census = o0["census"]
     windows = _si9b_windows(u2)
-    uid_map = [" ".join(line.split()) for line in o0["uid_map"].splitlines()]
+    uid_map = [" ".join(line.split()) for line in o0["uidmap"].splitlines()]
     for name, mounts in _SI9B_MOUNT_LISTS.items():
         found = windows.get("U2 " + name)
         if not found:
@@ -1308,7 +1319,7 @@ def _si9b_transition_findings(  # noqa: C901, PLR0912 -- One closed continuity r
     findings: list[str] = []
     if before["data"][:5] != after["data"][:5]:
         findings.append("/data ID5 changed")
-    if before["uid_map"] != after["uid_map"]:
+    if before["uidmap"] != after["uidmap"]:
         findings.append("uid map changed")
 
     def rule(rel: str) -> tuple[str, str]:
@@ -1806,7 +1817,7 @@ def _synthetic(stage: int, *, socket_left: bool = False) -> dict[str, Any]:  # n
     return {
         "data": [_DEV, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 7, 7],
         "uid": [0, 0, 0],
-        "uid_map": "         0      32768 1878523903\n",
+        "uidmap": "         0      32768 1878523903\n",
         "mem_available_kb": 9_000_000,
         "census": census.rows,
         "words": _si9b_classify(tables, census.rows),
@@ -2142,7 +2153,7 @@ def test_transition_requires_bound_sockets_data_continuity_and_the_same_uid_map(
     ]
     after = _synthetic(6)
     after["data"][1] = 3
-    after["uid_map"] = "0 0 4294967295\n"
+    after["uidmap"] = "0 0 4294967295\n"
     assert _si9b_transition_findings(before, after, "O5->O6") == [
         "/data ID5 changed",
         "uid map changed",

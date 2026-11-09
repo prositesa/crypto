@@ -6568,7 +6568,7 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
         if not isinstance(observed, dict) or set(observed) != {
             "data",
             "uid",
-            "uid_map",
+            "uidmap",
             "mem_available_kb",
             "census",
             "words",

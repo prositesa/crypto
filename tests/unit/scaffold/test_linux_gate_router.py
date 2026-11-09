@@ -2915,7 +2915,7 @@ def _route_b_observation() -> dict[str, Any]:
     return {
         "data": [66306, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 3, 3],
         "uid": [0, 0, 0],
-        "uid_map": "         0      32768 1878523903\n",
+        "uidmap": "         0      32768 1878523903\n",
         "mem_available_kb": 9_000_000,
         "census": {
             "si9b": {"id": [66306, 7, stat.S_IFDIR | 0o755, 0, 0, 16, 4096, 5, 5], "entries": []},

@@ -65,6 +65,7 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import NativePaperWork
+    from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
 
@@ -770,3 +771,102 @@ def _assert_actual_machine_coordinates(
     contexts = tuple(row for row in saved.transition.state.contexts if row.dispatch_key == key)
     assert len(contexts) == 1
     assert contexts[0].reservation_id is None
+
+
+class _BeforeActualSystemSendError(Exception):
+    """Test-only interruption at the original pre-TX2 method entry."""
+
+
+@contextmanager
+def _stop_before_actual_system_handoff() -> Iterator[None]:
+    original = ExecEngine._system_handoff
+    code = original.__code__
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+
+    def started(actual: CodeType, offset: int) -> None:
+        del offset
+        if actual is code:
+            raise _BeforeActualSystemSendError
+
+    sys.monitoring.use_tool_id(tool, "actual-setting-created-only-control")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert ExecEngine._system_handoff is original
+        assert original.__code__ is code
+        assert sys.monitoring.get_tool(tool) is None
+
+
+def test_genuine_created_system_origin_is_readonly_current_machine_data(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            assert original.intent.origin is IntentOrigin.MANUAL
+            deadline = (
+                active.case.paper.owner.clock.monotonic_ns()
+                + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            )
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+            assert intake.answer.approval is not None, (
+                "BEFORE_SYSTEM_APPROVAL",
+                intake.answer.verdict.reason_codes,
+            )
+            intake.answer.approval.verify()
+            with _stop_before_actual_system_handoff(), pytest.raises(_BeforeActualSystemSendError):
+                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            assert actual.records.dispatch_state(key) == "CREATED"
+            assert actual.records.order(key) is None
+            record = actual.records.record(key)
+            assert record is not None
+            checkpoint = active.case.owner.machine_snapshot()
+            before = await actor_cases._actual_paper_risk_events(active)
+
+            def read(writer: WriterConnection) -> tuple[DispatchRecord, str]:
+                assert not writer.transaction_active
+                changes = writer.query("SELECT total_changes()")
+                result = active.case.paper._native_system_origin(writer, key, checkpoint)
+                assert writer.query("SELECT total_changes()") == changes
+                with pytest.raises(
+                    RepositoryConflictError, match="PAPER_SYSTEM_ORIGIN_MACHINE_CHANGED"
+                ):
+                    active.case.paper._native_system_origin(
+                        writer, key, replace(checkpoint, publication_id="0" * 64)
+                    )
+                missing = DispatchKey(key.intent_id, key.purpose, key.slice, key.attempt + 1)
+                with pytest.raises(
+                    RepositoryConflictError, match="PAPER_SYSTEM_ORIGIN_CREATED_REQUIRED"
+                ):
+                    active.case.paper._native_system_origin(writer, missing, checkpoint)
+                assert writer.query("SELECT total_changes()") == changes
+                return result
+
+            observed, origin_text = await active.case.paper.owner.run(read)
+            assert observed == record
+            origin = loads_strict(origin_text.encode("ascii"))
+            assert isinstance(origin, dict)
+            assert origin["phase"] == "TX1"
+            assert origin["record_json"] == canonical_bytes(record.body()).decode("ascii")
+            assert await actor_cases._actual_paper_risk_events(active) == before
+            assert actual.records.dispatch_state(key) == "CREATED"
+            assert not active.case.owner._works
+            assert not active.case.paper._native_commits
+
+    asyncio.run(scenario())

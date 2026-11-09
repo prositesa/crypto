@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-opreader",
+ "label": "PRE-opreader-0260-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-opreader-0260-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/service/test_operating_reader.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T01:12:07Z",
+  "head": "02604c24b806c2d2805347d3bcadebb738043b1e",
+  "tree": "d912e5df89eb02da59fc70e9b6e41c8c6deadb71",
+  "status_porcelain": [],
+  "tracked_files": 2224,
+  "tracked_index_sha256": "478f30a4377b53b380b4d38d156d778edf4ac80f4512c1084cec8fef92d3c0ca"
+ },
+ "after": {
+  "utc": "2026-11-09T01:19:06Z",
+  "head": "02604c24b806c2d2805347d3bcadebb738043b1e",
+  "tree": "d912e5df89eb02da59fc70e9b6e41c8c6deadb71",
+  "status_porcelain": [],
+  "tracked_files": 2224,
+  "tracked_index_sha256": "478f30a4377b53b380b4d38d156d778edf4ac80f4512c1084cec8fef92d3c0ca"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-opreader-0260-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,36 @@
+{
+  "grade": "CLAIM_BEFORE_SOURCE",
+  "owner": "/root/e11_takeover / Codex01a187fc / win-naji",
+  "lease_sha256": "314e925f6cc2677be434cff83ab8f47bd9915ec3a00c5b3c9d138c2f15e6a53c",
+  "base": "0d6b66a5c39aee231b3f3df851f42fee72a95a8c",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-store-health",
+  "branch": "codex/p5-store-health",
+  "source_before": {
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/runtime.py": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031",
+    "src/trader/sys/service/operating_reader.py": "0dd6941c4f67c643071d602fa7e39b35dd6b113c57c5c97f837dbdc18edb632e",
+    "src/trader/sys/service/execution_bootstrap.py": "eecb0ea9d143d36833437a9dc4e0cfdd08df86d3de8dd26aa84e1066fa8b0d32",
+    "src/trader/sys/service/runtime_inputs.py": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d"
+  },
+  "plans": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "constraints": [
+    "No blanket risk/inputs.py lease; current7bb optional guard/two per-use calls/RepositoryClock body and metadata remain exact.",
+    "No in-process integrity recovery/probe/background loop in this slice. Actual close/reopen quick_check+original audit.verify+existing startup grade committed write is the integrity recovery path. Ordinary later append cannot clear known integrity/chain failure.",
+    "Audit write unavailability may clear only after an actual same-owner fixed audit INSERT plus successful physical COMMIT (autocommit preserved). Pending insert, rollback, generic successful SELECT/transaction, prefix availability or a caller staging call is never positive.",
+    "Observe native sqlite_errorcode before swallowed errors; integrity CORRUPT/NOTADB separated from audit write refusal. Auth/constraint/model/owner error never becomes physical db corruption. Unknown remains unknown.",
+    "Do not accept public healthy booleans or a supplied health DTO. Original fixed INSERT and actual held connection/transaction supply outcomes; metadata getter confers no future-write guarantee or financial permission.",
+    "Synchronous operating reader does no SQL/call/run/future wait; short lifetime snapshot retains original Store/Clock/current writer identities. Close/replacement/missing required owner returns unknown or false. Healthy Core alone is not full PAPER default acceptance.",
+    "NativeOperatingReader optional Store owner is authenticated before lookup and again by existing per-use guard. Same real bootstrap Store/Clock/Core repository owner, no arbitrary repository-to-Store callback.",
+    "No changes to Store schema/ledger/math/canonical audit bytes/waits/authorizer/Root holder algorithms/AI policy/default favorable facts.",
+    "Actual control fixture must prove original Store reopening accepts its specific constraint-damaged image before claiming causal baseline; a new extra table could itself trigger original schema refusal. HOST memory SQLite feasibility is not native baseline.",
+    "E11 READ dcd and Root Operating0d6 remain frozen; new claimed worktree only. UID five JOURNAL files and Claude SI9/frozen train untouched."
+  ],
+  "native": "ALL_NEW_UNRUN_ROOT_DISPATCH_ONLY",
+  "READ_dcd": "FROZEN_RUNNING_NATIVE7_IN_OTHER_TREE_NO_EDITS",
+  "preparation": "Unquoted PowerShell ^{commit} read-only git cat-file failed before any mutation; corrected fixed subprocess argv here, no source/path missing inference"
+}

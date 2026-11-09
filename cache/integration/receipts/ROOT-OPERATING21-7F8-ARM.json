@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-operating-consumer",
+ "label": "ROOT-OPERATING21-7F8-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-OPERATING21-7F8-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_operating_composition.py::test_actual_collector_rechecks_reader_before_each_later_consumption",
+  "tests/unit/service/test_native_operating_composition.py::test_actual_absent_source_stays_unknown_after_a_later_shadow",
+  "tests/unit/service/test_operating_reader.py",
+  "tests/unit/service/test_runtime_inputs.py::test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation"
+ ],
+ "before": {
+  "utc": "2026-11-09T00:41:02Z",
+  "head": "7f8f60a5f7c8796b1debb4b45a83ecbab2fbd4b9",
+  "tree": "e43e749c6a6fc0364a6b70ce0028adb82bf4d081",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "87c0b947d951d348ed7d3a484d204d1ebf5850c4125e36ea030c5d9cf68360cc"
+ },
+ "after": {
+  "utc": "2026-11-09T00:41:52Z",
+  "head": "7f8f60a5f7c8796b1debb4b45a83ecbab2fbd4b9",
+  "tree": "e43e749c6a6fc0364a6b70ce0028adb82bf4d081",
+  "status_porcelain": [],
+  "tracked_files": 2537,
+  "tracked_index_sha256": "87c0b947d951d348ed7d3a484d204d1ebf5850c4125e36ea030c5d9cf68360cc"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-OPERATING21-7F8-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 21}; .cache/linux-gate/ROOT-OPERATING21-7F8-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

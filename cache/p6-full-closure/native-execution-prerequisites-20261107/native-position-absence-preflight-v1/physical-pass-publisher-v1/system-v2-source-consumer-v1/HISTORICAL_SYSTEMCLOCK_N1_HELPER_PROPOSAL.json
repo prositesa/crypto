@@ -1,0 +1,144 @@
+{
+  "grade": "READONLY_PRECISE_TEST_HELPER_PROPOSAL_NOT_AUTHORED_NOT_NATIVE",
+  "head": "9a9be43e8eaba608e985809f4638006bdb475673",
+  "product": "4404; no product helper/Clock type/permission/deadline/schema/math change proposed",
+  "effective_scope": "Existing P5 current mixed historical Source156 plus actual SystemClock performance evidence; all current plan/amendment inputs held from current PG. No default/LIVE/phase acceptance.",
+  "original_helper_pins": [
+    {
+      "file": "tests/unit/store/test_order_machine.py",
+      "file_sha256": "7654b0ddad550e2a2fade5ec6a5a15d9b1eb3810d5311ee044d811aa1551086b",
+      "node": "native_machine_risk",
+      "line": 80,
+      "node_ast_sha256": "8bcd8611964d8f14e6f86624320c3d4fa7a4d36183a82ffc02d81278af3a6a59"
+    },
+    {
+      "file": "tests/unit/service/test_binance_capabilities.py",
+      "file_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "node": "_native_parts",
+      "line": 49,
+      "node_ast_sha256": "c1baf43eda9001d3a70f6751c3ecfab3cdfb7d981a81fcf3a1a0e03fd50cf1aa"
+    },
+    {
+      "file": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "file_sha256": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0",
+      "node": "_receiver",
+      "line": 125,
+      "node_ast_sha256": "36b2c0f7767f1a634e5e2b1aee8c650667bcd8d760bca0ff53e7ffedd6cb8156"
+    },
+    {
+      "file": "tests/unit/service/test_native_system_query_receiver.py",
+      "file_sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01",
+      "node": "_seed_native_primary_history",
+      "line": 141,
+      "node_ast_sha256": "4a43f56074785ba51ba1eb7a257a4cf5a1bdb8dc8f0e971c43b422d31736084d"
+    },
+    {
+      "file": "tests/unit/service/test_native_system_query_receiver.py",
+      "file_sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01",
+      "node": "_reopen_native_source_history",
+      "line": 395,
+      "node_ast_sha256": "e9247eb4244e8a40a45d65f248ad07f4dca225fc1be28a8361e1f3c7777e0680"
+    },
+    {
+      "file": "tests/unit/service/test_native_system_query_receiver.py",
+      "file_sha256": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01",
+      "node": "_historical_system_receiver",
+      "line": 443,
+      "node_ast_sha256": "c6a1f757a3be4bf6fc890de93f10108800bfa8dd44e2f259fdca448a67cdb756"
+    },
+    {
+      "file": "tests/unit/binance_read/scripted.py",
+      "file_sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8",
+      "node": "send",
+      "line": 112,
+      "node_ast_sha256": "388332195a46bd272917a9c863ee15d524a982d1086838dd84ff7d6ff7938860"
+    },
+    {
+      "file": "tests/unit/sys/venues/mv21_support.py",
+      "file_sha256": "10502ae0bc522a662e3e1c1d2cc972b4ca959c007c253c1711cfaff2f9fb7bd5",
+      "node": "make_world",
+      "line": 544,
+      "node_ast_sha256": "d8df6d4705c2dbfd3eb302a01e8eb2f07187d858ae1fc1b3a4ef81ac46cfaf78"
+    },
+    {
+      "file": "src/trader/admin/ctl/market_real_wiring.py",
+      "file_sha256": "7da3d5234c2424afe405b9fa729f4f7e554f0a8315ddd9ffdddf5a70cf82e186",
+      "node": "wait_until",
+      "line": 151,
+      "node_ast_sha256": "04122d473c5e504d9ead181ba7065123dd006fb4c6b4cacf7ce047a6ad8c2233"
+    }
+  ],
+  "why_not_clock_swap": [
+    "Original seed opens ManualClock from its first Writer and advances synthetic absolute monotonic origin; persisted history cannot be reinterpreted under SystemClock.",
+    "Original public transport calls ManualClock.advance_ns even for zero link delay; VirtualWaiter needs virtual driving.",
+    "Original receiver make_world advances its supplied clock; a SystemClock must not be passed to that virtual helper.",
+    "Original risk World is fixed 2026-10-10 DATA; fresh test declarations must exist before initial risk/Engine seed rather than restamping durable facts."
+  ],
+  "requested_testonly_nodes": [
+    {
+      "file": "tests/unit/store/test_order_machine.py",
+      "node": "native_machine_risk",
+      "delta": "Optional concrete fixture_clock:SystemClock|None and fixture_world:World|None only. Default None keeps old live_world()/ManualClock exactly. New path starts SAME original store/financial/initial declared-state transition with actual SystemClock from first write. Original establish_restored call occurs once at initial fixture construction only; no restore replay."
+    },
+    {
+      "file": "tests/unit/service/test_binance_capabilities.py",
+      "node": "_native_parts",
+      "delta": "Preserve old ManualClock branch exactly; actual SystemClock branch uses NEW concrete test DATA transport and original AsyncioWaiter. Original restore job/Source/Hub/risk listing/registry/parser/cleanup stay unchanged. No donated clock service, result or owner."
+    },
+    {
+      "file": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "node": "_receiver",
+      "delta": "Preserve old default path. Only preopened actual SystemClock store selects same NEW test transport plus AsyncioWaiter. Virtual stage-spec World remains isolated declared DATA on its own ManualClock (never the real store Clock), registry itself uses actual SystemClock; external VenueStart remains original deny-only. Actual bundle/native TimeService, Source startup/recovery/projection/Guard/private parsing/FULL remain original."
+    },
+    {
+      "file": "tests/support/recon_real_clock.py",
+      "node": "NEW whole concrete test support module",
+      "delta": "SystemClockReadDataTransport: original-shaped business HTTP responses with real send/receive time; .send never advances/steps Clock. No product callback/Owner/Clock approval. NEW _declared_world_at builds all fresh closed timestamped input/Guard declarations before initial Store/Engine use, preserving numeric policy/economics/TTLs/strict codecs. Explicit typed field list required before edit; no generic recursive restamper or existing persisted record rewrite."
+    },
+    {
+      "file": "tests/unit/service/test_native_system_history_real_clock.py",
+      "node": "NEW whole actual-source test module",
+      "delta": "NEW typed SystemClock history/seed/reopen/Source procedure using original native producer operations, not invocation/wrapping of the passed ONE. SAME initial Clock/SQLite/current actual kernel boot through original close/reopen; actual TX1/TX2 and lost original send observation, original query/fill/firstCover/Desk closing/SYSTEM original issuer, prior and current physical FULL."
+    }
+  ],
+  "caller_and_source_budgets": {
+    "entry_seed": "Derive original synthetic helper duration DEADLINE-START_MONO (1s) from actual SystemClock immediately before original submit. Never reuse absolute12e9 and never enlarge to force seed success. If this refuses, preserve fixture frontier; no B3 timing claim.",
+    "source_full": "Original 30s and all retained completion/Writer/audit/guard checks unchanged. Measure actual SystemClock/perf_counter around original FULL; do not freeze or move production Clock.",
+    "journal": "Existing FUNCTIONAL_JOURNAL_WAIT_MS for functional database work, not deadline-subject changes."
+  },
+  "dispatch_order": [
+    "NEW actual whole Source N=1 FIRST ONLY; real prior partial FULL then fresh final FULL/physical B3 once, all original money/custody/fill identities",
+    "Only after N1 genuinely passes: four strict single-field historical reference negatives on actual Source-backed persisted data",
+    "Only after N1/hostile evidence qualifies: explicit16 then128 genuine nonempty SYSTEM query/fill causes; not20k unrelated audit records"
+  ],
+  "hostile_cases": [
+    {
+      "field": "first_full_marker_sequence",
+      "damage": "Actual current marker sequence instead of immutable prior marker",
+      "error": "RECON_HISTORY_CLOSE_PRIOR_INTERVAL_CHANGED"
+    },
+    {
+      "field": "first_full_marker_row_hash",
+      "damage": "Another genuine marker hash only",
+      "error": "RECON_HISTORY_CLOSE_PRIOR_INTERVAL_CHANGED"
+    },
+    {
+      "field": "history.query_row_hash",
+      "damage": "Another actual original audit row hash only",
+      "error": "RECON_HISTORY_CLOSE_PHYSICAL_FILL_CHANGED"
+    },
+    {
+      "field": "reception_sequence",
+      "damage": "Another genuine EARLIER fill note below original event; not current later note that would hit shape refusal",
+      "error": "RECON_HISTORY_CLOSE_FIRST_RECEPTION_CHANGED"
+    }
+  ],
+  "hostile_oracle": "Actual Source-produced baseline accepted first. Real same-Writer original pending reader, exact intended closed guard/site; SQL/audit/head/financial/outbox/total_changes unchanged. No generic raises, new authority, corruption of persisted DB, fake ReadSet or donated callback. Confirm exact original code order before authoring mutation.",
+  "still_open": [
+    "Exact complete fresh test DATA timestamp field census before source claim",
+    "Fresh production-clock seed eligibility and N1 native causal timing",
+    "Scaled actual B3 many-cause consumer cost",
+    "Historical-only/no fresh/different-record/crossboot/default/fullgates/merge/release/phase5+6"
+  ],
+  "authorization": "READONLY while9a9/current7 frozen; author only after Root terminal release and exact helper ownership lease. No native by author."
+}

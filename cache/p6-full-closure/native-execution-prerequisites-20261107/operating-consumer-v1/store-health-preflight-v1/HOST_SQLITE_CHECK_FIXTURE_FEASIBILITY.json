@@ -1,0 +1,24 @@
+{
+  "grade": "HOST_STDLIB_DATA_FEASIBILITY_ONLY_NOT_NATIVE_STORE_OR_CAUSAL_GATE",
+  "python": "3.14.6",
+  "sqlite": "3.50.4",
+  "positive": [
+    [
+      "ok"
+    ]
+  ],
+  "negative": [
+    [
+      "CHECK constraint failed in integrity_probe"
+    ]
+  ],
+  "restored": [
+    [
+      "ok"
+    ]
+  ],
+  "no_product_or_test_imports": true,
+  "database": "private :memory: only",
+  "actual_Store_reopen_original_then_remedy": "UNRUN; must qualify exact native open/migrate/audit before target and original file checks",
+  "purpose": "A real SQLite logical constraint failure can exercise quick_check without relying on a corrupt header that refuses earlier during original open pragmas"
+}

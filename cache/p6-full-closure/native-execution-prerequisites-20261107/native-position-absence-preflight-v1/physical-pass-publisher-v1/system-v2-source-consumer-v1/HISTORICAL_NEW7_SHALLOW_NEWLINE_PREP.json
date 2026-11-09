@@ -1,0 +1,22 @@
+{
+  "grade": "PREPARATION_RED_NOT_NATIVE",
+  "format_exit": 1,
+  "cause": "Windows Path.write_text changed original LF bytes to CRLF; exact newline-only restoration before source freeze; original semantic delta unchanged",
+  "files": {
+    "AGENTS.md": {
+      "before": "ab23f25620086689fa310095b97b628b94758d8314019008a2011efe9d1c7806",
+      "after": "bcea28b387045980a3d2f97ce88d2907baff2caed4cf8c8bf40f4818eb47c67a",
+      "only_crlf_to_lf": true
+    },
+    "docs/HANDOFF.md": {
+      "before": "1626bfe2f936aad1606d73c4860aebc039c266bce57fad260ec2d2b564e3c5ec",
+      "after": "d0cb3cff236e0b57cb24b6f1050e40b998b8abed9763727f85163b30daebb383",
+      "only_crlf_to_lf": true
+    },
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": {
+      "before": "ae00a574ed819c885a734d6f863ac0e75d6c830fafe4e9e41aa1c270c82f4173",
+      "after": "eabcb3673269160104a5d483d0ca592a634f63598a5809b896ea28a2ea8f1ba9",
+      "only_crlf_to_lf": true
+    }
+  }
+}

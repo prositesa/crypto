@@ -1,0 +1,106 @@
+{
+  "kind": "READONLY bounded actual PaperVenue/economic/reopen cofactor; no source/native edits",
+  "head": "522129bed6f08ae5a8c9ffe56c2a49e64613dec0",
+  "goal": "Original same-paper post-GENESIS SUBMIT_ORDER economic FULL, then genuine observed ACK/fill adapter as separately authenticated stage; true SQLite reopen without regenesis",
+  "actual_blocks": [
+    {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "nodes": {
+        "_NoEntryContext": 168,
+        "_NoContractPrice": 173,
+        "_NoEntryWaiter": 178,
+        "NativePaperFinancialSource.bootstrap": 488
+      },
+      "fact": "Original venue is constructed once with explicit unavailable ENTRY context/waiter/contract price. _RuntimeBinding.venue_inputs pins these identities; do not replace them ad hoc."
+    },
+    {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "nodes": {
+        "_task": 1139,
+        "NativePaperFinancialSource.enroll": 600,
+        "NativePaperFinancialSource.prepare_commit": 623,
+        "_pristine_history": 1195
+      },
+      "fact": "Task/cut is bootstrap-only; enrollment accepts GENESIS/GENESIS only. prepare_commit requires exact admitted original transition, pristine history and no existing risk root; inputs use empty intents/empty ReservationLedger/flows/day openings/authorities. NonGENESIS _persist never enrolls at all."
+    },
+    {
+      "file": "src/trader/adapters/paper/venue.py",
+      "nodes": {
+        "_context": 796,
+        "_write": 807,
+        "_persist": 532,
+        "_response": 905
+      },
+      "fact": "Original context is caller provenance only; current _write uses exact original context before VenueCore accept and _persist. Real _persist builds/canonicalizes original state/orders/fills/events and calls actual Store commit. Waiter runs only after FULL. PaperMarket.observation additionally requires an actual contract print, not mark/midpoint."
+    },
+    {
+      "file": "src/trader/adapters/paper/market.py",
+      "nodes": {
+        "capture_clock": 39,
+        "observation": 47
+      },
+      "fact": "Original corrected operation clock and complete original book/mark/top/actual contract-price lineage/age/verdict are mandatory. SymbolSnapshot has no contract trade print (market_models.py726); _NoContractPrice cannot be cured with a mark proxy."
+    }
+  ],
+  "original_reuse": [
+    {
+      "file": "src/trader_domain/paper_ports.py",
+      "nodes": {
+        "PaperIntentContext": 73,
+        "PaperContractPrint": 398
+      },
+      "contract": "Context fields dispatch_key/origin/limit_set_hash/verdict_id/reservation_id/strategy_version_id/decision_id. Print fields actualkey/price/event_ms/received_mono_ns. Neither DATA type is issuance."
+    },
+    {
+      "file": "src/trader_domain/paper_financial.py",
+      "node": "PaperFinancialInputs250",
+      "contract": "Original transition UTC, prices, funding, actual intent stop/fast metadata, exact current original risk reservation ledger, real flows/day openings/registered authorities. Never reuse GENESIS empty ledger after dispatch."
+    },
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "nodes": {
+        "_commit_pending": 2185,
+        "_pair_native_economic": 2180,
+        "commit": 2263
+      },
+      "contract": "Original financial.propose/row differences/audit/outbox/financial publication plus existing sameFULL _pair_native_economic. No new policy/math/ledger/schema."
+    },
+    {
+      "file": "src/trader/store/repos/paper_risk.py",
+      "node": "publish_economic_pending883",
+      "contract": "Existing exact ECONOMIC event, real current risk publication parent +actual economic event/cut, risk_codec UNCHANGED and no fake STEP/records. Preserve it."
+    }
+  ],
+  "proposed_smallest_closed_abi": {
+    "bind_entry": "NativePaperFinancialSource.bind_entry(*, records: NativePaperOrderRecords, plans: NativePaperPlans) -> None, one actual original same-runtime/repository/scope association after original bind_engine; defining original checks before callbacks. No caller callbacks/type registration/ready flag.",
+    "stable_context": "A stable context port installed in original PaperVenue ctor, initially unavailable. context(key)->PaperIntentContext resolves only actual Engine-issued/audited ENTRY+SENT record plus original retained decision/plan and current operation Task; derives provenance fields from those real originals. Data is not permission.",
+    "operation": "Closed private operation loan produced before original native matching; retains actual record/body/actor/Task/venue/lock/Root/config/economic predecessor/original corrected clock/funding and one existing deadline. Original native branch uses this actual clock capture once, never donated UTC or second renewed window. Source enrolls exact original _persist transition before actual commit; no second acquire of PaperVenue._lock.",
+    "inputs": "prepare_commit native postGENESIS branch consumes that issued operation +actual complete history +original current reservation ledger and actual intent metadata. Core generation before/after remains original off-loop; before_full exact original metadata/history/CAS/Clock/config/cut checks. Empty GENESIS path remains unchanged.",
+    "full_accounting": "Actual retained operation work and backend-issued immutable economic receipt at true transaction exit. Account actual committed saved state/economic cut/pair independently of observer cancellation/expiry; no mutable result pointer/type-only witness. Do not rely on caller-only _persist._install after await. Retain original actual lock/resource debt until complete final install/reap, never grant late entry permission.",
+    "original_waiter": "Install original AsyncioWaiter(origin.clock) as the actual stable waiter; no NoEntryWaiter fallback, sleep budget change or invented RTT. Original PaperWire actual measured RestRttWindow/fault selection/counter/matching remain unchanged.",
+    "contract_print": "Need genuine observed contract-price producer from original public trade read/stream +actual receive monotonic timestamp, bound to the actual execution market/clock owner. No mark/kline-close/book proxy or current timestamp restamping."
+  },
+  "ownership_caveat": "Seed/profile origin.market is the pre-GR1 genuine public source; NativePaperPlans requires a poststart native-PAPER market/controller. Actual matching view/contract reader/funding/RTT must have an explicit closed same-owner association; preserve historical seed/profile origin. Do not silently mutate pinned venue.inputs or assert two independent receptions are one cut.",
+  "smallest_node_lease_candidate": [
+    "paper_financial_source.py::_RuntimeBinding; bootstrap constructor inputs; new bind_entry/private operation registry; enroll/capture/prepare_commit/before_full/after_full/finish_commit/install/close; new separate verified restore branch",
+    "paper/venue.py::_write and _persist ONLY additive native operation/enrollment/finalization branches; original matching/reducers/response/fault semantics unchanged",
+    "store/repos/paper.py::commit ONLY actual operation receipt/retained accounting integration if required; preserve original _commit_pending math and sameFULL pairing",
+    "new concrete stable entry-context/contract-price owner module if needed, no generic callback framework"
+  ],
+  "ack_fill_boundary": "Current NativePaperOrderRecords.observed deliberately returns None and preserves SENT/UNKNOWN. Genuine venue economic FULL alone must NOT be labelled ACK/fill risk settlement. Next closed observed receipt must bind exact original PaperSaved/order/fills/dispatch/body and actual same-paper FULL before original apply_evidence/lifecycle; never DTO VenueResult authority, duplicated fill or premature reservation release.",
+  "reopen": {
+    "actual_existing_api": "ExecutionStoreRuntime.open_paper_repository264 is once per actual Store runtime lifetime; original NativePaperRuntime.start opens once, initialize_native_risk1850+ already reuses verified existing native risk root and complete installed machine.",
+    "correct_order": "Quiesce actual market/clock loans then native runtime physical job/work; close old actual Store Writers off-loop; construct new original Store on SAME files/SystemClock, original grade/open_writer/open_paper then fresh original financial source and runtime. No clearing constructor tombstone/reusing closed Source/bypassing one-open guard.",
+    "pristine_distinction": "For pre-write TX1/TX2/O2, economic PaperVenue can still be genuine GENESIS while risk machine is nonempty: bootstrap _pristine_history may allow that. Do not conflate it with post-economic orders/fills, which current helper explicitly refuses.",
+    "calibration_cause": "paper_profiles.py463 sets profile.latency_ns=actual current plan.rtt_ns; financial_source embeds profile into policy+settings. PaperVenue._install197-209 checks original complete GENESIS settings digest. Fresh resampling can change immutable policy/settings even pre-write; source-only causal concern, not measured native failure.",
+    "cofactor": "New original recovery loader must read and verify actual audited saved policy/profile/configuration bytes, compare current governed Core values/versions/source origins with original codecs/compiler, preserve original historical RTT calibration as DATA; actual matching still requires new measured RTT. No normalized policy/hash, no current permission from old samples, no new GENESIS/empty history. Existing postGENESIS history needs explicit complete restore branch, not relaxing _pristine_history."
+  },
+  "controls": [
+    "Actual original MANUAL approval/TX1/TX2 then real PaperVenue matching with genuine contract print/owned market, actual PaperWire RTT and economic FULL/audit/order/fill/fee/PnL replay.",
+    "Unissued/copied/foreign record/context/operation/writer/Task/cut/config refuses before venue action/FULL; exact donor getter0 where interface requires.",
+    "Actual FULL then observer cancel/expiry: economic saved state and actual sameFULL risk/economic pair accounted after true retirement; stale permission remains unavailable.",
+    "Actual same trade/fill observed twice retains exact once-only economics/reservation settlement; no reduction==filled inference.",
+    "Close/reopen SAME SQLite with fresh genuine original owners; preserve SENT/UNKNOWN, CREATED-only original O2, restored economic nonempty state/config/policy/calibration and complete machine; tampered profile/audit/source/version fails."
+  ],
+  "acceptance": "READONLY proposal only. No source/default/native edits. Root owns actual producer. Existing claimed tests522129 and original14 remain frozen; full AI/M78 authority, successful ACK/fill/trade and true SQLite reopen remain OPEN."
+}

@@ -1,0 +1,42 @@
+{
+  "scope": "READONLY controlled E18/M78 positive composition; no AI provider/native approval donation",
+  "head": "6dd5f6d197c138da8b25cf8eb3b7b303ac04eabf",
+  "fixture": "tests/unit/service/test_native_paper_read_data.py::_active_case -> actual_initial_case -> fresh_public_peer_then_quiet -> runtime.restore_initial_risk -> configured.activate_initial_async",
+  "chain": [
+    "original RiskCollector/IntentIntake/RiskEngine actual approval",
+    "NativePaperPlans + NativePaperEntryAdmission",
+    "NativePaperOrderRecords(runtime,admission)",
+    "original ExecEngine same records journal/orders/settlement + plans/admission/Clock",
+    "engine.bind_order_machine(records); records.bind_engine(engine)",
+    "scripted TOOL submission; actual ENTRY FULL/TX1; actual JOURNAL TX2",
+    "original write boundary observer cancellation retains SENT/UNKNOWN; original resume O2/reopen controls"
+  ],
+  "missing_cofactors": [
+    "truthful scripted lifecycle + real DB/audit operating observations; production AAL stays Phase9",
+    "actual PaperVenue entry context/waiter/contract-price integration; current native financial bootstrap installs explicit unavailable ports"
+  ],
+  "anchors": {
+    "src/trader/sys/service/paper_financial_source.py": [
+      168,
+      488,
+      535,
+      975
+    ],
+    "src/trader/adapters/paper/venue.py": [
+      148,
+      796,
+      914
+    ],
+    "src/trader/execution/dispatch.py": [
+      255,
+      282,
+      295
+    ],
+    "src/trader/risk/inputs.py": [
+      1787
+    ]
+  },
+  "boundary": "Dispatch strict _bind precedes async claim; no fake VenueWrites/approval/ready/health. External controlled observations DATA only. Real positive remains OPEN pending cofactors.",
+  "pg": "PREGATE_6dd5f6d197c138da8b25cf8eb3b7b303ac04eabf_RECEIPT.json",
+  "sync": "lock-held; no override; code already pushed"
+}

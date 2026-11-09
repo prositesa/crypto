@@ -1,0 +1,27 @@
+{
+  "prior": "49f5ca9a4855f7e09be566d051365ac10be16d47",
+  "source_proof_sha256": "07b31a1e350887b288833ab155b4a89bee1989b2ec0aa3e74496e77183188526",
+  "changed_original_nodes_only": {
+    "src/trader/store/connection.py": [
+      "WriterConnection._health_snapshot",
+      "WriterConnection._quick_check",
+      "WriterConnection._append_audit",
+      "WriterConnection._health_connection"
+    ],
+    "src/trader/store/writer_thread.py": [
+      "WriterThread._open",
+      "WriterThread._work",
+      "WriterThread.health_snapshot"
+    ],
+    "src/trader/store/audit_db.py": [
+      "AuditLog.append_pending",
+      "AuditLog._verify_after"
+    ],
+    "tests/unit/service/test_native_store_operating.py": [
+      "test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor"
+    ]
+  },
+  "original_DB_tests_snapshot_Runtime_OperatingReader_BYTEEXACT49F": true,
+  "new_cases": 35,
+  "native": "ALL_UNRUN"
+}

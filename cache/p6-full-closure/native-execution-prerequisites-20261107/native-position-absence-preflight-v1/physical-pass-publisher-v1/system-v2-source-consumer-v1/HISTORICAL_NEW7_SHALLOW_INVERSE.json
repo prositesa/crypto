@@ -1,0 +1,18 @@
+{
+  "grade": "TESTONLY_SOURCE_DELTA_NO_NATIVE_CLAIM",
+  "base": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "before_sha256": "2d38ea63991a148607e4904d8831964864feefa7f85501376139d845ddd607b5",
+  "after_sha256": "ae00a574ed819c885a734d6f863ac0e75d6c830fafe4e9e41aa1c270c82f4173",
+  "whole_module_text_and_ast_inverse_after_one_expression": true,
+  "all_assertions_parameter_payloads_budgets_cleanup_exact": true,
+  "all_other_owned_product_and_receiver_shared_fixture_bytes_exact": {
+    "src/trader/store/repos/execution.py": true,
+    "src/trader/store/repos/recon_runtime.py": true,
+    "src/trader/sys/service/recon_runtime.py": true,
+    "tests/unit/service/test_native_system_query_receiver.py": true,
+    "tests/unit/store/test_system_order_snapshots.py": true
+  },
+  "actual_closed_native_fields_from_model_fields_not_recursive_dump": true,
+  "original_strict_validation_and_only_STP_change_retained": true,
+  "native_scope": "Same failed1 + uncollected6; no old ONE or 14 replay; Root dispatch only"
+}

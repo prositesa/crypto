@@ -1,0 +1,318 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_system_history_real_clock.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import asyncio
+14 | | import sys
+15 | | import json
+16 | | from time import perf_counter_ns
+17 | | from contextlib import contextmanager
+18 | | from dataclasses import dataclass, replace
+19 | | from hashlib import sha256
+20 | | from typing import TYPE_CHECKING
+21 | |
+22 | | import pytest
+23 | |
+24 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+25 | | from tests.support.recon_real_clock import declared_world_at
+26 | | from tests.unit.service.test_system_startup_recovery import (
+27 | |     _native_system_actors,
+28 | |     _real_clock_risk,
+29 | |     _system_settings,
+30 | | )
+31 | | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+32 | | from trader.store.audit_db import AuditLog
+33 | | from trader.store.journal_db import DbJournal, system_orders_for
+34 | | from trader.store.repos.recon_runtime import NativeReconRepository
+35 | | from trader_domain.clock import SystemClock
+36 | | from trader_domain.exec_journal import JournalConflictError
+37 | | from trader_domain.exec_machine import OrderState
+38 | | from trader_domain.risk_intent import RiskBook
+39 | | from trader_domain.risk_ports import AuditWriteError
+40 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+41 |
+42 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+13 | import asyncio
+14 + import json
+15 | import sys
+   - import json
+   - from time import perf_counter_ns
+16 | from contextlib import contextmanager
+17 | from dataclasses import dataclass, replace
+18 | from hashlib import sha256
+19 + from time import perf_counter_ns
+20 | from typing import TYPE_CHECKING
+   |
+
+unused-import: [*] `tests.unit.service.test_system_startup_recovery._native_system_actors` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:27:5
+   |
+25 | from tests.support.recon_real_clock import declared_world_at
+26 | from tests.unit.service.test_system_startup_recovery import (
+27 |     _native_system_actors,
+   |     ^^^^^^^^^^^^^^^^^^^^^
+28 |     _real_clock_risk,
+29 |     _system_settings,
+   |
+help: Remove unused import
+   |
+25 | from tests.support.recon_real_clock import declared_world_at
+   - from tests.unit.service.test_system_startup_recovery import (
+   -     _native_system_actors,
+   -     _real_clock_risk,
+   -     _system_settings,
+   - )
+26 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |
+
+unused-import: [*] `tests.unit.service.test_system_startup_recovery._real_clock_risk` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:28:5
+   |
+26 | from tests.unit.service.test_system_startup_recovery import (
+27 |     _native_system_actors,
+28 |     _real_clock_risk,
+   |     ^^^^^^^^^^^^^^^^
+29 |     _system_settings,
+30 | )
+   |
+help: Remove unused import
+   |
+25 | from tests.support.recon_real_clock import declared_world_at
+   - from tests.unit.service.test_system_startup_recovery import (
+   -     _native_system_actors,
+   -     _real_clock_risk,
+   -     _system_settings,
+   - )
+26 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |
+
+unused-import: [*] `tests.unit.service.test_system_startup_recovery._system_settings` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:29:5
+   |
+27 |     _native_system_actors,
+28 |     _real_clock_risk,
+29 |     _system_settings,
+   |     ^^^^^^^^^^^^^^^^
+30 | )
+31 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |
+help: Remove unused import
+   |
+25 | from tests.support.recon_real_clock import declared_world_at
+   - from tests.unit.service.test_system_startup_recovery import (
+   -     _native_system_actors,
+   -     _real_clock_risk,
+   -     _system_settings,
+   - )
+26 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |
+
+unused-import: [*] `tests.unit.store.test_system_order_snapshots.issued_system_actors` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:31:58
+   |
+29 |     _system_settings,
+30 | )
+31 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |                                                          ^^^^^^^^^^^^^^^^^^^^
+32 | from trader.store.audit_db import AuditLog
+33 | from trader.store.journal_db import DbJournal, system_orders_for
+   |
+help: Remove unused import
+   |
+30 | )
+   - from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+31 | from trader.store.audit_db import AuditLog
+   |
+
+unused-import: [*] `tests.unit.store.test_system_order_snapshots.system_record` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:31:80
+   |
+29 |     _system_settings,
+30 | )
+31 | from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+   |                                                                                ^^^^^^^^^^^^^
+32 | from trader.store.audit_db import AuditLog
+33 | from trader.store.journal_db import DbJournal, system_orders_for
+   |
+help: Remove unused import
+   |
+30 | )
+   - from tests.unit.store.test_system_order_snapshots import issued_system_actors, system_record
+31 | from trader.store.audit_db import AuditLog
+   |
+
+unused-import: [*] `trader.store.repos.recon_runtime.NativeReconRepository` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:34:46
+   |
+32 | from trader.store.audit_db import AuditLog
+33 | from trader.store.journal_db import DbJournal, system_orders_for
+34 | from trader.store.repos.recon_runtime import NativeReconRepository
+   |                                              ^^^^^^^^^^^^^^^^^^^^^
+35 | from trader_domain.clock import SystemClock
+36 | from trader_domain.exec_journal import JournalConflictError
+   |
+help: Remove unused import: `trader.store.repos.recon_runtime.NativeReconRepository`
+   |
+33 | from trader.store.journal_db import DbJournal, system_orders_for
+   - from trader.store.repos.recon_runtime import NativeReconRepository
+34 | from trader_domain.clock import SystemClock
+   |
+
+unused-import: [*] `trader_domain.exec_journal.JournalConflictError` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:36:40
+   |
+34 | from trader.store.repos.recon_runtime import NativeReconRepository
+35 | from trader_domain.clock import SystemClock
+36 | from trader_domain.exec_journal import JournalConflictError
+   |                                        ^^^^^^^^^^^^^^^^^^^^
+37 | from trader_domain.exec_machine import OrderState
+38 | from trader_domain.risk_intent import RiskBook
+   |
+help: Remove unused import: `trader_domain.exec_journal.JournalConflictError`
+   |
+35 | from trader_domain.clock import SystemClock
+   - from trader_domain.exec_journal import JournalConflictError
+36 | from trader_domain.exec_machine import OrderState
+   |
+
+unused-import: [*] `trader_domain.risk_intent.RiskBook` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:38:39
+   |
+36 | from trader_domain.exec_journal import JournalConflictError
+37 | from trader_domain.exec_machine import OrderState
+38 | from trader_domain.risk_intent import RiskBook
+   |                                       ^^^^^^^^
+39 | from trader_domain.risk_ports import AuditWriteError
+40 | from trader_domain.venues import VenueId
+   |
+help: Remove unused import: `trader_domain.risk_intent.RiskBook`
+   |
+37 | from trader_domain.exec_machine import OrderState
+   - from trader_domain.risk_intent import RiskBook
+38 | from trader_domain.risk_ports import AuditWriteError
+   |
+
+unused-import: [*] `trader_domain.risk_ports.AuditWriteError` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:39:38
+   |
+37 | from trader_domain.exec_machine import OrderState
+38 | from trader_domain.risk_intent import RiskBook
+39 | from trader_domain.risk_ports import AuditWriteError
+   |                                      ^^^^^^^^^^^^^^^
+40 | from trader_domain.venues import VenueId
+   |
+help: Remove unused import: `trader_domain.risk_ports.AuditWriteError`
+   |
+38 | from trader_domain.risk_intent import RiskBook
+   - from trader_domain.risk_ports import AuditWriteError
+39 | from trader_domain.venues import VenueId
+   |
+
+unused-import: [*] `trader_domain.venues.VenueId` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:40:34
+   |
+38 | from trader_domain.risk_intent import RiskBook
+39 | from trader_domain.risk_ports import AuditWriteError
+40 | from trader_domain.venues import VenueId
+   |                                  ^^^^^^^
+41 |
+42 | if TYPE_CHECKING:
+   |
+help: Remove unused import: `trader_domain.venues.VenueId`
+   |
+39 | from trader_domain.risk_ports import AuditWriteError
+   - from trader_domain.venues import VenueId
+40 |
+   |
+
+unused-import: [*] `trader.execution.protection.Cover` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:50:45
+   |
+48 |     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
+49 |     from trader.adapters.base.sbox_verbs import GateReadRequest
+50 |     from trader.execution.protection import Cover, ProtectionDesk
+   |                                             ^^^^^
+51 |     from trader.store.audit_db import AuditHead
+52 |     from trader.store.connection import WriterConnection
+   |
+help: Remove unused import
+   |
+49 |     from trader.adapters.base.sbox_verbs import GateReadRequest
+   -     from trader.execution.protection import Cover, ProtectionDesk
+50 |     from trader.store.audit_db import AuditHead
+   |
+
+unused-import: [*] `trader.execution.protection.ProtectionDesk` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:50:52
+   |
+48 |     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
+49 |     from trader.adapters.base.sbox_verbs import GateReadRequest
+50 |     from trader.execution.protection import Cover, ProtectionDesk
+   |                                                    ^^^^^^^^^^^^^^
+51 |     from trader.store.audit_db import AuditHead
+52 |     from trader.store.connection import WriterConnection
+   |
+help: Remove unused import
+   |
+49 |     from trader.adapters.base.sbox_verbs import GateReadRequest
+   -     from trader.execution.protection import Cover, ProtectionDesk
+50 |     from trader.store.audit_db import AuditHead
+   |
+
+unused-import: [*] `trader.sys.service.recon_runtime.NativeLocalStateSource` imported but unused
+  --> tests\unit\service\test_native_system_history_real_clock.py:54:50
+   |
+52 |     from trader.store.connection import WriterConnection
+53 |     from trader.store.runtime import ExecutionStoreRuntime
+54 |     from trader.sys.service.recon_runtime import NativeLocalStateSource
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^
+55 |     from trader_domain.exec_journal import DispatchRecord
+56 |     from trader_domain.guard_wire import GateOutcome
+   |
+help: Remove unused import: `trader.sys.service.recon_runtime.NativeLocalStateSource`
+   |
+53 |     from trader.store.runtime import ExecutionStoreRuntime
+   -     from trader.sys.service.recon_runtime import NativeLocalStateSource
+54 |     from trader_domain.exec_journal import DispatchRecord
+   |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\service\test_native_system_history_real_clock.py:145:101
+    |
+144 | …     async def seed() -> _SystemClockSourceHistory:  # noqa: PLR0915 -- One genuine native producer lifetime, with no donated origin.
+145 | …         async with _native_parts(tmp_path / "market", original, prepare_risk=True, fixture_clock=clock) as (
+    |                                                                                                   ^^^^^^^^^^^^
+146 | …             capabilities,
+147 | …             _clock,
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_native_system_history_real_clock.py:337:101
+    |
+336 | @contextmanager
+337 | def _reopen_system_clock_history(history: _SystemClockSourceHistory) -> Iterator[ExecutionStoreRuntime]:
+    |                                                                                                     ^^^^
+338 |     """Open the SAME real SQLite and original Clock, without a state reconstruction."""
+339 |     from trader.store import core_database_settings  # noqa: PLC0415
+    |
+
+line-too-long: Line too long (171 > 100)
+   --> tests\unit\service\test_native_system_history_real_clock.py:766:101
+    |
+764 | …
+765 | …
+766 | …es": 1, "prior_ns": prior_elapsed, "final_ns": final_elapsed, "final_clock_ns": final_real_elapsed}))  # noqa: T201 -- Fixed timing …
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+767 | …l string.
+768 | … adoption
+    |
+
+Found 17 errors.
+[*] 14 fixable with the `--fix` option.

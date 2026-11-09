@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-data",
+ "label": "ROOT-READ-DATA7-DCD-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-READ-DATA7-DCD-ARM",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_committed_read_keeps_data_but_never_rebases_configuration[stable]",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_committed_read_keeps_data_but_never_rebases_configuration[clock]",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_committed_read_keeps_data_but_never_rebases_configuration[market]",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_issued_read_still_refuses_each_changed_financial_component",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_physical_read_return_and_publication_cut_custody_remain_strict",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_clock_successor_does_not_hide_a_foreign_configuration_epoch",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_state_publication_keeps_the_original_full_root_guard"
+ ],
+ "before": {
+  "utc": "2026-11-09T00:44:24Z",
+  "head": "dcd95bd02c5a6f28d24c1ebb14600cd1f959b889",
+  "tree": "2e0c870f262b84e632ffac09ee95a08460b270bf",
+  "status_porcelain": [],
+  "tracked_files": 2538,
+  "tracked_index_sha256": "eb6f16da13587c1c5304306b5e5f645d78b140211f207757597a5a2bcab45a36"
+ },
+ "after": {
+  "utc": "2026-11-09T00:49:15Z",
+  "head": "dcd95bd02c5a6f28d24c1ebb14600cd1f959b889",
+  "tree": "2e0c870f262b84e632ffac09ee95a08460b270bf",
+  "status_porcelain": [],
+  "tracked_files": 2538,
+  "tracked_index_sha256": "eb6f16da13587c1c5304306b5e5f645d78b140211f207757597a5a2bcab45a36"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-READ-DATA7-DCD-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 7}; .cache/linux-gate/ROOT-READ-DATA7-DCD-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

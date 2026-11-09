@@ -1,0 +1,64 @@
+{
+  "grade": "CORRECTED_SAME_FAILED_ONE_AND_UNCOLLECTED_SIX_PREPARED_NOT_DISPATCHED",
+  "head": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "test_files_sha256": {
+    "tests/unit/store/test_native_system_trade_fill_close_history.py": "2d38ea63991a148607e4904d8831964864feefa7f85501376139d845ddd607b5",
+    "tests/unit/service/test_native_system_query_receiver.py": "fd55adb49b9451b2675b19dae3f760b2a604f57b59c7a4bdaacde2744b110e01"
+  },
+  "nodes": [
+    {
+      "file": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "node": "test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+      "line": 104,
+      "cases": 1,
+      "ast_sha256": "895d9c22e966ed93310c6852725cd904aed854a569bf7cbcf7664145a1b3fa03",
+      "parameter_names": []
+    },
+    {
+      "file": "tests/unit/store/test_native_system_trade_fill_close_history.py",
+      "node": "test_actual_system_history_checks_defining_originals_before_constructor_or_getter",
+      "line": 202,
+      "cases": 4,
+      "ast_sha256": "77b3c9ad5ef546ee2b995ab746bd35085a51666c33efac5a6ca80a1a4e5c5510",
+      "parameter_names": [
+        "damage"
+      ]
+    },
+    {
+      "file": "tests/unit/service/test_native_system_query_receiver.py",
+      "node": "test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback",
+      "line": 2239,
+      "cases": 2,
+      "ast_sha256": "9cbd157e6542c1ffcd3f3ffe78f330e57ec261d0da3bc9cd873269a80e7e9e9b",
+      "parameter_names": [
+        "method_name"
+      ]
+    }
+  ],
+  "selectors_in_order": [
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-constructor]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-field]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[history-fold]",
+    "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[supplier-method]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_capture_native_historical_system_trade_fills]",
+    "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_validate_native_historical_system_trade_fills]"
+  ],
+  "case_count": 7,
+  "healthy_first": "Actual Engine/OMS cause+SystemClock public ownership20k retention test first; NO originalONE or old14 replay",
+  "fixture_qualification": [
+    "_real_clock_risk constructed synchronously before asyncio.run (originalSystemClock/Writer/financial owner)",
+    "New test-local request DATA Maker matches original reducing serializer; original Engine-issued identity/Task/journal origin intact; shared fixture bytes unchanged",
+    "Negative4 call defining original pending helper under same actual Writer FULL, zero trap calls, exact closed metadata error and unchanged physical rows/head/total_changes",
+    "Source2 use genuine historical native PRIMARY/reopen/current runtime startup, original Source._check baseline then class swap/trap0; no Source permission fabricated"
+  ],
+  "current_pregate": "historical-new7-fixture-pg/PG_RECEIPT.json (running)",
+  "native_dispatch": "Root only AFTER Operating40 per release; actual pytest collection still authoritative",
+  "producer_limit": "Original historical mixed path1 actualPASS; new7 NOT full B3 causal-note consumer volume nor fullphase acceptance",
+  "old_native_red_preserved": "ROOT-HISTORICAL7-4404-ARM PATH_INVALID/setup20.48s/6uncollected",
+  "fixture_inverse": "HISTORICAL_NEW7_FIXTURE_INVERSE.json",
+  "fixture_inverse_sha256": "9927c0882b3dd9f9f4c447f52df23ad8bbbded95e6d941bf13b07b5ae2a292d6",
+  "new_label_suggested": "ROOT-HISTORICAL7-0B3-ARM",
+  "source_receiver_clock_is_ManualClock": true,
+  "realclock_B3_volume_not_qualified_by_store20k": true
+}

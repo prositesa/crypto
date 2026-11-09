@@ -1,0 +1,34 @@
+{
+  "base": "ae5604af1ac1d96b09eface358858fe420e0b610",
+  "lease": "4add46df",
+  "census": "503e77a0",
+  "nodes": [
+    {
+      "file": "tests/unit/store/test_order_machine.py",
+      "node": "native_machine_risk",
+      "sha256": "7654b0ddad550e2a2fade5ec6a5a15d9b1eb3810d5311ee044d811aa1551086b",
+      "node_ast_sha256": "8bcd8611964d8f14e6f86624320c3d4fa7a4d36183a82ffc02d81278af3a6a59",
+      "before": "0.bin"
+    },
+    {
+      "file": "tests/unit/service/test_binance_capabilities.py",
+      "node": "_native_parts",
+      "sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "node_ast_sha256": "c1baf43eda9001d3a70f6751c3ecfab3cdfb7d981a81fcf3a1a0e03fd50cf1aa",
+      "before": "1.bin"
+    },
+    {
+      "file": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "node": "_receiver",
+      "sha256": "ced13cb257e521193fbcce7467c1fb722a4508b204a3e3ab1625008b1d2601e0",
+      "node_ast_sha256": "36b2c0f7767f1a634e5e2b1aee8c650667bcd8d760bca0ff53e7ffedd6cb8156",
+      "before": "2.bin"
+    }
+  ],
+  "new_files": [
+    "tests/support/recon_real_clock.py",
+    "tests/unit/service/test_native_system_history_real_clock.py"
+  ],
+  "native": "ROOTONLY_UNRUN",
+  "product": "4404 byteexact"
+}

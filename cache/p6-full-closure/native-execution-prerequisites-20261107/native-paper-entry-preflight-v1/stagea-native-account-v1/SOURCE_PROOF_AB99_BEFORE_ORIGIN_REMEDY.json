@@ -1,0 +1,31 @@
+{
+  "grade": "SOURCE_STATIC_ONLY_NATIVE_UNRUN",
+  "base": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "source_sha256": {
+    "src/trader/risk/paper_config.py": "29bb2fcb7721c42e457191b654c0a24987b535f1bffde680e16f8a395103732a",
+    "src/trader/store/repos/paper.py": "ec8889232ed653129164c44c154f50968039ceef269cb9b325b4eea54eecea56",
+    "src/trader/admin/ctl/market_source.py": "6d9990f4852120988091ed404471c4422bc026ca90e2ce16d5abdcbfa4e308a4",
+    "tests/unit/service/test_native_stage_a_account.py": "d2cbde89c2cbf02dd7e472226144979317e21b2474bc5b1b782467310e2954af"
+  },
+  "changed_original_functions": {
+    "src/trader/risk/paper_config.py": [
+      "NativePaperConfigurationOwner.observe_native_read"
+    ],
+    "src/trader/store/repos/paper.py": [
+      "PaperRepository._capture_native_work"
+    ],
+    "src/trader/admin/ctl/market_source.py": [
+      "_required_keys",
+      "_collect_native_stage_a"
+    ]
+  },
+  "legacy_required_keys_and_collector_call_inverse_exact": true,
+  "writer_READ_observation_constructor_inverse_exact": true,
+  "statics": "Ruff/format/mypy4GREEN",
+  "static_log_sha256": "4579c7347a3cea77ab016490d56c9ea93b5f03c6b87a88c9d4202d124a9a8801",
+  "selectors": [
+    "tests/unit/service/test_native_stage_a_account.py::test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_guards",
+    "tests/unit/service/test_native_stage_a_account.py::test_native_account_observation_refuses_copied_source_at_actual_read_return"
+  ],
+  "limits": "Physical flat inventory and restrictive Task/root/epoch/deadline/return-source copy controls authored UNRUN; actual nonempty position+working economic source later producer/control still OPEN. No P4/ENTRY/AI/M78/fill/phase acceptance."
+}

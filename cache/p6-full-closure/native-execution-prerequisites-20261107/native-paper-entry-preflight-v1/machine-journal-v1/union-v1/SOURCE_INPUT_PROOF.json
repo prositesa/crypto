@@ -1,0 +1,35 @@
+{
+  "status": "COHERENT_SOURCE_INPUTS_STATIC12_GREEN_NATIVE_UNRUN",
+  "head": "27227b6156ee5501f0f706080c26ae0b1004edc4",
+  "ordinary_parents": [
+    "1b4c8513af2957236f4b11b1d31113ac2a0a6881",
+    "0d6b66a5c39aee231b3f3df851f42fee72a95a8c"
+  ],
+  "read_proof": "dependency-read-1b4/MERGE_INPUT_PROOF.json",
+  "operating_proof": "dependency-operating-0d6/MERGE_INPUT_PROOF.json",
+  "model_setup_fix": "model-fixture-receipts-v1/SOURCE_PROOF.json",
+  "source_shas": {
+    "src/trader/risk/native_paper.py": "fba253d350ec2fe94a6841e8bab6d81f759fac2907766005a4236c6c3d46b935",
+    "src/trader/sys/service/paper_runtime.py": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+    "src/trader/store/repos/paper.py": "7e52b259a0469ee0cfcccad9e85de944733695ee9615849d4614481ba9be32c8",
+    "src/trader/store/repos/paper_risk.py": "6878f1e95f0df2b490b3599bdb84bd5cb96225bd91b88df2f841eeb5322b256b",
+    "src/trader/sys/service/paper_order_records.py": "16d840dc5746e13384b646c6858aa866746c08afd41008a1708aa0dab4040d57",
+    "tests/unit/service/test_native_paper_order_records.py": "70fadecfd1957f4f01224959edc2c31198b54dbeb459eb0b8f0f819a57e3e08f",
+    "tests/unit/risk/test_native_paper_journal_kernel.py": "e1da68e78ca791672ea70c381eed10b37840dc60bf3d828a9ac0930543e696ff",
+    "src/trader/risk/paper_config.py": "2f7c82bf4a42f41b6264920e0294538ec94f3c86729d5b79daa6747b8ec5c8bd",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d",
+    "tests/unit/service/test_native_operating_composition.py": "9f8d4b804ebbe23b3cd8ea50bffb7732f3b2b765d21ee4211c3f9c5c457cfcb7"
+  },
+  "qualifications": [
+    "all READ-financial-only conditions exact incoming after removing ONLY own JOURNAL closed-loan branch",
+    "all other JOURNAL old/current source retained across merges; fourfinancial encoders/decoder/originalphysicalreceipt and eighteen-keyevent/reducers exact oldbase",
+    "all three Operating source/test files byte-exact qualified0d6; original defining RepositoryClock declaration/codes unchanged except incoming fieldguard consumer",
+    "new helper uses original committed P4 receipts and original Dispatch lifecycle; all5 MODEL bodies/oracles exact419; source five+service8 exact419 except READ clause",
+    "normal sync83806 pending/no lockoverride; allcode committed/pushed; ignoredmirrorstate not claimed"
+  ],
+  "native_debt": "actualMODELsetupRED1 beforemath retained, MODELfailed1+uncollected5 pendingretry; service8 allUNRUN; no operational ENTRY/JOURNAL FULL positive/default/phase acceptance",
+  "statics": "12files Ruff/check/format/mypy PASS; no imports/tests/native executed byauthor",
+  "new_scope_count": 14
+}

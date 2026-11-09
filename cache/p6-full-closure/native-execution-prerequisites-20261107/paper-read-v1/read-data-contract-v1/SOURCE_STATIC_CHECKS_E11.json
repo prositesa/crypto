@@ -1,0 +1,31 @@
+{
+  "grade": "SOURCE_STATIC_ONLY_NATIVE_ALL7_UNRUN",
+  "commands": [
+    {
+      "command": "python -m ruff check src/trader/risk/native_paper.py src/trader/risk/paper_config.py tests/unit/service/test_native_paper_read_data.py",
+      "exit": 0,
+      "observed_output": "All checks passed!"
+    },
+    {
+      "command": "python -m ruff format --check [same three files]",
+      "exit": 0,
+      "observed_output": "3 files already formatted"
+    },
+    {
+      "command": "MYPYPATH=<actual W>/src python -m mypy --strict [same three files]",
+      "exit": 0,
+      "observed_output": "Success: no issues found in 3 source files"
+    },
+    {
+      "command": "python -I -X utf8 prove_read_data_source_e11.py",
+      "exit": 0,
+      "proof_sha256": "34d5ad4c2cb9e67bdafb291c101de9523ed4d358e2c4bb23895a0f506c4cd838"
+    }
+  ],
+  "source_hashes": {
+    "src/trader/risk/native_paper.py": "8f6a7f149572a43a5d2887e4f71f5a127731acc835b8b8622afe07a3ea8b9eb7",
+    "src/trader/risk/paper_config.py": "2f7c82bf4a42f41b6264920e0294538ec94f3c86729d5b79daa6747b8ec5c8bd"
+  },
+  "test_sha256": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+  "no_product_or_test_import_or_execution": true
+}

@@ -1,0 +1,20 @@
+{
+  "status": "ACTUAL_STATIC_PG_GREEN_CLEAN_SOURCE_QUALIFIED",
+  "head": "419a7396a30ed6ad2540e0ad1bef44ea995e05c4",
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\PREGATE_419a7396a30ed6ad2540e0ad1bef44ea995e05c4.log",
+  "log_sha256": "ac9f7e3f8ef31a834116383e281a65b1bc6cd4894da786de9e72ca060aa19ecf",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\PREGATE_419a7396a30ed6ad2540e0ad1bef44ea995e05c4_RECEIPT.json",
+  "receipt_sha256": "8c59e33321007f7adac9215fd85ffbfa4257fa2877cd82912dbbdb6ac45726fd",
+  "all7_working_committed_prelaunch_proof_shas_equal": {
+    "src/trader/risk/native_paper.py": true,
+    "src/trader/sys/service/paper_runtime.py": true,
+    "src/trader/store/repos/paper.py": true,
+    "src/trader/store/repos/paper_risk.py": true,
+    "src/trader/sys/service/paper_order_records.py": true,
+    "tests/unit/service/test_native_paper_order_records.py": true,
+    "tests/unit/risk/test_native_paper_journal_kernel.py": true
+  },
+  "correction": "Earlier chat concern about dirty-after was an incorrect chronology inference, not an actual dirty-after receipt. Actual wrapper reports clean_before/after unchanged HEAD and all current source/test bytes match prelaunch checkpoint. Preserve the concern as withdrawn; do not fabricate a RED or replay passed PG without a changed input.",
+  "native": "ALL14_UNRUN",
+  "review": "integrated source review pending; no operational positive/whole acceptance"
+}

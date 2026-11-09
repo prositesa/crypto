@@ -1,0 +1,29 @@
+{
+  "status": "READONLY_SOURCE_CAUSAL_JOIN_NOT_NATIVE",
+  "source_shas": {
+    "src/trader/execution/oms.py": "0fcb653d3a2275fbdc420be07f9d01ab39afb0014562c44d9347ca7d28918464",
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+    "src/trader_domain/risk_reservations.py": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/risk/native_paper.py": "2a7383321b94789902944d7dd710e02fa18dd2a576b43ab18ac27c2945caa7b8"
+  },
+  "callchain": [
+    "prepare_native_paper_journal -> _transition(ledger,_lifecycle(Terminal(id,event)))",
+    "memory_store._lifecycle -> Terminal(id,_fact(event)); _fact validates exact original ReservationEvent then clones its original fields",
+    "memory_store._transition -> original reservations.lifecycle_transition",
+    "reservations.lifecycle_transition exact Terminal branch -> ORIGINAL domain confirm_terminal(ledger,id,event)",
+    "confirm_terminal -> ORIGINAL _apply(...,ReservationEventKind.TERMINAL)",
+    "_lifecycle_unit builds original bounded financial successor; no copied terminal math"
+  ],
+  "oms_join": {
+    "source": "execution/oms.py::prepare_order_outcome",
+    "cause": "content_hash({dk:key_text(key), evidence:loads_strict(note_payload(key,evidence))})",
+    "current": "same note_payload and exact key-tree canonical bytes; same book/key/spec.original.trade_ref/client binding; original Fraction(updated.cumulative_quantity); same content_hash(note); exact conflicts/known-filled checks",
+    "key_encoding": "journal_db.key_text constructs same four exact fields as exec_journal._key_data, both canonical JSON; integer/string-only tree unchanged by plain_object",
+    "exception_precision": "Memory lifecycle detaches/validates original event and wraps ValueError in InvalidCommit; no changed numerical/result semantics claimed",
+    "direct_domain_result_control": "new MODEL O2 cases compare original apply_evidence + replay/lifecycle STEP, native all UNRUN"
+  },
+  "code_edits": false
+}

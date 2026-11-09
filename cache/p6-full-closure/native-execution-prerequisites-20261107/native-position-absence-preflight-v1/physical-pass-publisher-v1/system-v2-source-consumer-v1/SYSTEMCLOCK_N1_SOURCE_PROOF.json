@@ -1,0 +1,37 @@
+{
+  "grade": "SOURCE_FROZEN_CANDIDATE_NATIVE_UNRUN_NOT_DEFAULT_READY",
+  "lease": "ROOT_SYSTEMCLOCK_N1_TEST_SOURCE_LEASE 4add46df +Root exact _deny_start_ports annotation cofactor",
+  "helper_checkpoint": "f0abc7eac907ac42a74a01fd58257975cbc417a9",
+  "typed_census": "HISTORICAL_SYSTEMCLOCK_TYPED_DATA_CENSUS_V2.json 503e77a0",
+  "file_sha256": {
+    "tests\\unit\\service\\test_native_system_history_real_clock.py": "fe098f1d030cdf3d1a21609001373a60a56a1952b70ef0adb874f9e1577dd73c",
+    "tests\\support\\recon_real_clock.py": "93e7fad4f7848b80e832c217f19aaca0ebb64d961f1c3b37418282e5430706ff",
+    "tests\\unit\\store\\test_order_machine.py": "164138d39c50b9f54a5ce29b4c61912dc9bd4f3f4affeaec8c7930137fa5a609",
+    "tests\\unit\\service\\test_binance_capabilities.py": "f02641357f88cd39139beb372c19f2b211dfe5a4fa6b14a44547552ecd6a8f58",
+    "tests\\unit\\service\\test_native_recon_absence_receiver.py": "e8bfadbead006cb65bd2e0b16490bfba73c5a91b372ff68b6bae050a96ae7b38",
+    "tests\\unit\\service\\test_runtime_inputs.py": "5726babdeaad453c0eb19af8b7dc3a3f98973a8e397236324a83e7c4aef3d4c6"
+  },
+  "all_original_one_113_assertions_exact_in_same_order": true,
+  "new_assertions": "Only actual SystemClock type and positive measured original monotonic elapsed on prior/final FULL",
+  "original_passed_test_body_and_file_byteexact": true,
+  "no_old_test_invocation_no_virtual_advance_no_post_reopen_establish_restored": true,
+  "sync_async_fixture_preflight": [
+    {
+      "line": 304,
+      "sync_owner": "_seed_system_clock_primary_history"
+    },
+    {
+      "line": 887,
+      "sync_owner": "test_actual_system_clock_source_adopts_prior_and_current_system_fills_once"
+    }
+  ],
+  "actual_chain": "Initial original SystemClock/Store/P4 decision/NativeMarketPlans/Engine TX1+TX2 with genuine lost send observation; sameSQLite/Clock/kernelboot originalrestore; originalSource/query/fill/firstCover/Desk genuineSYSTEM closing/priorpartialFULL/currentfinalFULL/B3/physicalreceipt/completion/retirement",
+  "receipt_helper": "Original public frame Receipt two fields sampled from same actual Clock; DATA only, not Source capability. Legacy receipt_at stays untouched, no SystemClock\u2192ManualClock cast.",
+  "deadline": "Original1s seed delta derived immediately at original submit; source30s and all freshness/unknown/financial/custody checks unchanged",
+  "source_measurement": "Only fixed perf_counter/SystemClock before-after on prior and final FULL; request native -s if actual timing must be printed, no broad monitor",
+  "static": "Mypy2/Ruff2/format2 PASS; helper5 source checks retained unchanged except additive public frame DATA helper",
+  "selector": "tests/unit/service/test_native_system_history_real_clock.py::test_actual_system_clock_source_adopts_prior_and_current_system_fills_once",
+  "selector_ast_sha256": "e5127b8ac74fce11726d4d4d6f065d8b68b205555bb0347e1c9d67ca89923cb2",
+  "gate_and_native": "Current defaultPG +one integrated batch source review pending; Root N1 first, no author native",
+  "remaining": "Four intended interval/hash/reception negatives notyet authored/accepted; scale NOTreleased; historical-only/crossboot/otherrecord/default/currentunion/fullgates/merge/release/P5P6 remainOPEN"
+}

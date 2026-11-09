@@ -1,0 +1,31 @@
+{
+  "grade": "READONLY_FIXTURE_CAUSAL_PREREQUISITES_NOT_RUNTIME_FAILURE",
+  "base_proposal": "HISTORICAL_SYSTEMCLOCK_N1_HELPER_PROPOSAL.json",
+  "original_static_time_source": {
+    "file": "tests/unit/execution/test_reservations_handoff.py",
+    "class": "FixtureTime",
+    "method": "server_time_ms",
+    "behavior": "returns immutable ms; native_machine_risk only replacing config.clock would leave this static exchange-time DATA source",
+    "ast_sha256": "309d295e4eefc3d509b9422edd660b58f33ba4a899252720a32586ae3a279f8e"
+  },
+  "original_age_budgets_ns": {
+    "intent_ttl_ns": 60000000000,
+    "verdict_max_age_ns": 5000000000,
+    "max_guard_age_ns": 3000000000
+  },
+  "required_closed_test_data_seams": [
+    "SystemClock starts initial real Store/Clock ownership; original owner state transition only once at initial construction",
+    "Use NEW concrete SystemClockTimeData that samples SAME actual Clock for each declared time response, rather than transplant the legacy immutable FixtureTime; actual original OwnedClock config/probe stays intact",
+    "Build initial RiskState time before Store; construct fresh declared intent/input/Guard timestamps at actual phase before genuine decision. Do not reset native stored RiskState/financial root or renew original context/deadlines",
+    "Listing/registry/clock startup can precede decision fact construction. Preserve actual original age budgets and1s submit duration; any actual timeout/refusal remains causal frontier, not permission to refresh after admission",
+    "Every reference is NEW pre-admission test DATA only; no persisted fill/cause/cover/history UTC or monotonic timestamp is rewritten"
+  ],
+  "not_selected": [
+    "Clock swap after ManualClock seed",
+    "Use original static FixtureTime as a real-time producer",
+    "Extend fixture or Source deadline to pass",
+    "Copy or invoke the previously passed ONE",
+    "Generic recursive restamper for old records"
+  ],
+  "no_product_or_native_evidence": true
+}

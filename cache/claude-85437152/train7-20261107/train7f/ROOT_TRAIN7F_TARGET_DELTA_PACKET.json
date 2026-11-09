@@ -1,0 +1,57 @@
+{
+  "grade": "QUALIFIED_CURRENT_MAIN_DELTA_TARGET_PACKET_NOT_FULLPHASE",
+  "head": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+  "parent_target": "Existing TRAIN7E2ea3 ARM1983 retained; not replayed as current-main proof.",
+  "source_delta": [
+    "src/trader/adapters/base/transport/signing.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/runtime.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/sys/control/actions.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/venues/registry.py",
+    "src/trader/sys/venues/start.py"
+  ],
+  "all_changed_test_inputs": [
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/unit/control/test_desk_authority.py",
+    "tests/unit/ctl/test_risk_engine_native_paper.py",
+    "tests/unit/service/test_admin_controls.py",
+    "tests/unit/store/runtime_support.py",
+    "tests/unit/store/test_configuration_generation.py",
+    "tests/unit/store/test_paper_startup_repository.py",
+    "tests/unit/store/test_runtime_startup_loan.py",
+    "tests/unit/sys/venues/mv21_staged_seed_child.py",
+    "tests/unit/sys/venues/mv21_support.py",
+    "tests/unit/sys/venues/test_mv21_staged_mutations.py",
+    "tests/unit/sys/venues/test_staged.py",
+    "tests/unit/sys/venues/test_staged_seed_kill.py",
+    "tests/unit/transport/test_signing.py"
+  ],
+  "selectors": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/control/test_desk_authority.py",
+    "tests/unit/ctl/test_risk_engine_native_paper.py",
+    "tests/unit/service/test_admin_controls.py",
+    "tests/unit/store/test_configuration_generation.py",
+    "tests/unit/store/test_paper_startup_repository.py",
+    "tests/unit/store/test_runtime_startup_loan.py",
+    "tests/unit/sys/venues/test_mv21_staged_mutations.py",
+    "tests/unit/sys/venues/test_staged.py",
+    "tests/unit/sys/venues/test_staged_seed_kill.py",
+    "tests/unit/transport/test_signing.py"
+  ],
+  "selection": "Complete changed test modules from16 physical test-input files; original ARCH+all H1-H5, helpers/rules included in complete tracked snapshot. Relevant new main behavior all direct test modules selected. Full x86 focused8151 each side already qualified; current whole gate remains required. This target-delta pass is not a whole-phase acceptance.",
+  "focused_receipt_sha256": {
+    "A": "7788becd558d6152558dc68ab22080e1b9e8c04c77fb2e9fd0f5b88c022a9717",
+    "B": "5afd41d8085a7bfa6c2c4c2f26eb1f92e9af4885d044be0bf46bed54d8548b10"
+  },
+  "integrated_review_sha256": "b7e5dec612056fb5aa2ce683d6620d93ca7ba8e55358a5660312b1c6324e9f0b",
+  "doc_note": "Independent verifier disproved lost serial-schedule task: canonical Full gate serial schedule row already carries later qualified source64fe/review/ARM116. No duplicate row or extra test needed.",
+  "operating_supplier": "Claude old026 focusedA already running; let it finish. Do not start isolated old026 B before unrelated TRAIN7F whole gate; current Root Store-health supplier will need coherent qualified A/B later, so carry component debt into that union rather than rerun a soon-changed source.",
+  "merge": "No final per-head ACK until exact current whole gate/native packet/review/actual PR heads. No router production or LIVE authorization."
+}

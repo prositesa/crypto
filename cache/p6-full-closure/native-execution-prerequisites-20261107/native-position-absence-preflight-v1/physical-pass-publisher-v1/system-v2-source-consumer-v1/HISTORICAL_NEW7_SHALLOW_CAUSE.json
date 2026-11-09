@@ -1,0 +1,15 @@
+{
+  "grade": "ACTUAL_FIXTURE_RECONSTRUCTION_SETUP_CAUSE_NOT_PRODUCT",
+  "base": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "actual_native_label": "ROOT-HISTORICAL7-0B3-ARM",
+  "actual_outcome": "1 failed / 0 passed / 6 uncollected / CLEAN / 21.69s; before cause-history subject",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-HISTORICAL7-0B3-ARM\\receipt.json",
+  "receipt_sha256": "10b3eaf6719bd2348dea1fee4b82e393e28d66a9536fa8eb6eecf18f41932c51",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\.cache\\linux-gate\\ROOT-HISTORICAL7-0B3-ARM\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "987528cb25772b30469ec547185988f94aad3cc14a3d16c5055e31a65c51b0cf",
+  "before_test_sha256": "2d38ea63991a148607e4904d8831964864feefa7f85501376139d845ddd607b5",
+  "original_failure": "NEW reducing_request uses model_dump, recursively converting InstrumentKey, DispatchKey and GateEnvelope to dict; original strict OrderRequest refuses all three dataclass_exact_type.",
+  "bounded_fix": "Shallow copy every actual declared field object via type(request).model_fields; replace only stp with EXPIRE_MAKER; retain original strict model_validate.",
+  "product_or_source_or_native_semantics_verdict": "NONE; original history subject not reached",
+  "prior_directory_red_and_all_original_reds_preserved": true
+}

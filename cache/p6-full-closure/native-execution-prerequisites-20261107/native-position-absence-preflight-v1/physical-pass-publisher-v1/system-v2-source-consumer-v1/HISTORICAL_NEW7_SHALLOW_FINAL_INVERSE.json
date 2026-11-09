@@ -1,0 +1,45 @@
+{
+  "grade": "FROZEN_TESTONLY_DELTA_SOURCE_NOT_NATIVE",
+  "base": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "before_test_sha256": "2d38ea63991a148607e4904d8831964864feefa7f85501376139d845ddd607b5",
+  "after_test_sha256": "eabcb3673269160104a5d483d0ca592a634f63598a5809b896ea28a2ea8f1ba9",
+  "whole_module_bytes_and_ast_inverse_exact_after_one_expression": true,
+  "all_assertions_and_other_test_bodies_parameters_budgets_cleanup_exact": true,
+  "actual_native_model_field_declarations": {
+    "_ScopedInstrument": {
+      "scope": "VenueScope",
+      "key": "InstrumentKey"
+    },
+    "_DispatchRequest": {
+      "dispatch_key": "DispatchKey"
+    },
+    "_EnvelopeRequest": {
+      "envelope": "GateEnvelope | None"
+    },
+    "_NewRequest": {
+      "client_id": "Text",
+      "side": "OrderSide",
+      "stp": "StpMode",
+      "resp_type": "RespType"
+    },
+    "OrderRequest": {
+      "order_type": "OrderType",
+      "quantity": "Positive",
+      "price": "Positive | None",
+      "tif": "Tif | None",
+      "good_till_date_ms": "NativeTime | None",
+      "reduce_only": "StrictBool"
+    }
+  },
+  "shallow_all_declared_objects_only_stp_change_original_strict_validation": true,
+  "no_product_or_shared_fixture_change": true,
+  "source_check_observations": {
+    "locked_venv_full_config_ruff_check": "exit0 All checks passed",
+    "locked_venv_mypy": "exit0 Success: no issues found in 1 source file",
+    "format_initial": "exit1 CRLF preparation error; original bytes/log retained",
+    "format_after_exact_newline_restoration": "exit0 1 file already formatted",
+    "line_ending_change_does_not_change_mypy_or_ruff_check_AST": true
+  },
+  "scope": "Same failed1 + uncollected6 only, Root native dispatcher; no original ONE/14 replay",
+  "native_original_0B3_setup_red_retained": true
+}

@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-HISTORICAL7-0B3-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-HISTORICAL7-0B3-ARM",
+  "--",
+  "-x",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-constructor]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-field]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[history-fold]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[supplier-method]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_capture_native_historical_system_trade_fills]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_validate_native_historical_system_trade_fills]"
+ ],
+ "before": {
+  "utc": "2026-11-09T00:53:49Z",
+  "head": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "tree": "b272b5615141e9ee53022e987f9421dd144d1b69",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "42a9ce63436945937fc36ee296c1cea750f99edcbb3117d1a4cfab1022b7ebfe"
+ },
+ "after": {
+  "utc": "2026-11-09T00:55:27Z",
+  "head": "0b3d9e74371abb1ace0b57001efc09d0c847dd17",
+  "tree": "b272b5615141e9ee53022e987f9421dd144d1b69",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "42a9ce63436945937fc36ee296c1cea750f99edcbb3117d1a4cfab1022b7ebfe"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+  "RED ROOT-HISTORICAL7-0B3-ARM: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/ROOT-HISTORICAL7-0B3-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,127 @@
+{
+  "grade": "READ_ONLY_PROPOSAL_NO_SOURCE_LEASE_OR_IMPLEMENTATION_YET",
+  "owner": "Root requested E11 P5 preflight; Root owns subsequent source lease/review/native",
+  "source_head": "dcd95bd02c5a6f28d24c1ebb14600cd1f959b889",
+  "source_sha256": {
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/runtime.py": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031",
+    "src/trader/store/repos/risk.py": "39aa58649e34a57c1ff874b224020d219524d98629c4c0002bc2ea9c6168ee5f",
+    "src/trader/sys/service/operating_reader.py": "0dd6941c4f67c643071d602fa7e39b35dd6b113c57c5c97f837dbdc18edb632e",
+    "src/trader/sys/service/execution_bootstrap.py": "eecb0ea9d143d36833437a9dc4e0cfdd08df86d3de8dd26aa84e1066fa8b0d32",
+    "src/trader/sys/service/app.py": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+    "src/trader/risk/inputs.py": "95e484ede48536c3726a1ca45e57a569cd515b4e0f2c7d8810e80e3e445defab",
+    "src/trader/risk/engine.py": "c9cb9a9a97919c95ec7a4cde3dcb71fcd27ebf416a86b197f4541d615e0d3b59",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+  },
+  "plans": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "effective_clauses": {
+    "P5_S1": "PLAN.md:894 original process/bootstrap/single Writer/PRAGMA quick_check/migrations; failure HALTED emergency configuration + exchange listing only. This is P5 E13, not Phase9 AAL.",
+    "P5_operating": "PLAN.md:940-943 operating db_ok/audit_ok; actual risk_evaluate.py:1305-1306 tests each is True, unknown refuses.",
+    "later": "HO9-05:1841 owns AI available Phase9; no global malformed cycle fact owner invented. Keep both None."
+  },
+  "actual_source_causes": [
+    {
+      "node": "WriterThread._open:97-110",
+      "trace": "Original Store.open_writer -> migrate -> resolve_database_file -> NativeAuditPrefix. No logical quick_check execution. NativeAuditPrefix ctor verifies audit hash chain, not SQLite whole database integrity."
+    },
+    {
+      "node": "ExecutionStoreRuntime.open_writer:307 / open_paper:337",
+      "trace": "Both create original WriterThread and then commit real SQLITE_STARTUP_GRADE through AuditLog.append. That existing physical write is a usable initial audit success observation; no new fabricated health-row success is needed at startup."
+    },
+    {
+      "node": "AuditLog.append_pending:118-207 / append:209-213",
+      "trace": "Original fixed audit INSERT completes before caller transaction COMMIT. NativeAuditPrefix.authored receives candidate before commit; publish validates rolled-back candidate separately. append_pending return or prefix availability alone cannot claim committed audit writability."
+    },
+    {
+      "node": "WriterConnection.transaction:515+",
+      "trace": "Original BEGIN IMMEDIATE/yield/COMMIT/ROLLBACK owns actual physical completion. It is the required committed outcome seam, including COMMIT failure after successful audit INSERT. Observing only AuditLog.append or RiskAuditSink misses repository callers using pending appends and outer transactions."
+    },
+    {
+      "node": "WriterThread._work:112-122",
+      "trace": "All original owned callbacks run here. require_full validates original pragma/file/lock custody; NativeAuditPrefix.publish in finally is an optimization which intentionally suppresses its own observation failures. It is not an audit_ok producer."
+    },
+    {
+      "node": "NativeOperatingReader.operating:35-37",
+      "trace": "Returns None. Real production caller is ProductionExecutionBootstrap._restore_inputs:446-468, composed from actual Store/DurableRiskPublication/Hub/Clock. RiskCollector consumes it through exact OperatingReader ABI; fallback fills unknown facts."
+    },
+    {
+      "node": "RiskEngine.audit_failures:864-869 / _unwritten:1120 / _journaled:1126",
+      "trace": "Cumulative verdict bookkeeping, with no successful recovery decrement/latch and no general Store audit outcomes. Not a health producer."
+    }
+  ],
+  "smallest_coherent_source_contract": {
+    "S1": "On the original Writer thread, immediately after Store.open_writer and BEFORE migrate, execute exactly writer.query(\"PRAGMA quick_check\") and require exact [(\"ok\",)]. Any non-ok/malformed/native SQLite error refuses open through original StoreError startup boundary and closes the real handle. No authorizer change is needed: original writer already permits the read PRAGMA. Do not run on Core loop or replace native file/volume/lock checks.",
+    "health_owner": "Keep bounded tri-state DATA on the actual original WriterConnection/WriterThread lifetime, not a global registry/readiness flag. Start integrity and audit state UNKNOWN. Only actual successful S1 result initializes known integrity. Only actual audit INSERT plus successful physical COMMIT initializes audit writability; no transaction-pending result is healthy.",
+    "actual_failures": "Observe original SQLite failures at query/execute/executemany/transaction error boundaries before an inner caller can consume them. Classify native sqlite_errorcode (primary/extended) instead of string matching: genuine CORRUPT/NOTADB or non-ok quick_check is known integrity failure; AUTH/constraint/model/ownership refusal is not evidence of physical corruption. Ambiguous IO/read/timeout results remain unknown or known unavailable, never positive. Track audit-specific INSERT and COMMIT failures through original pending-audit marker, including rollback and caller cancellation; do not mark every arbitrary callback error as database corruption.",
+    "audit_commit_boundary": "AuditLog.append_pending may stage only the actual fixed INSERT on its own handle, without accepting a caller healthy bool. WriterConnection.transaction finalizes that staged outcome only after original COMMIT returns and in_transaction is false. Preserve autocommit fixed INSERT semantics when append_pending is used outside an explicit transaction. Rollback never publishes a new success or clears prior failure. Generic successful SELECT/unrelated transaction/prefix availability cannot recover audit_ok.",
+    "recovery": "The smallest trustworthy clear is an actual later original committed audit write for write-unavailability, and a fresh original quick_check plus audit.verify and real committed audit write for a known integrity/chain failure. A genuine close/reopen executes S1 and existing startup grade append, so restart recovery already has a real caller and new lifetime. Never clear known integrity corruption from an ordinary later append. If automatic in-process integrity recovery is required in the same batch, lease ONE fixed coalesced recovery operation on the existing Writer executor: BEGIN IMMEDIATE -> quick_check exact-ok -> original AuditLog.verify -> original append_pending(STORE_HEALTH_RECOVERY, fixed SYSTEM context) -> original COMMIT; observer cancellation cannot cancel the started work. Do not silently add periodic probe/writer work to synchronous operating().",
+    "snapshot": "Add metadata-only Runtime snapshot of actual captured Core/Paper Writer health under SHORT _lifetime. No core_writer getter (it waits on Writer), no _lock held over I/O, no query/call/run or future.result in synchronous reader. Closed/replaced/foreign owner/Clock or unconfirmed pending physical recovery yields None/false, not an optimistic old True. Snapshot is current known latch DATA, not proof a future write cannot fail; any live freshness/ongoing probe contract must remain explicit.",
+    "consumer": "Bootstrap passes its SAME ExecutionStoreRuntime to NativeOperatingReader construction. Sys validates concrete original Store, Clock and the repository original owner (Durable publication -> SAME Core writer; future native PAPER -> SAME captured paper owner and original Store-origin witness). Store returns original owner records, never accepts a supplied repository/healthy DTO. operating() projects only known db_ok/audit_ok into OperatingFacts on original RepositoryClock; ai_available and malformed_ai_response stay None. Exact reader MRO/class/instance guard field census must include newly retained original Store/health owners before lookup."
+  },
+  "minimum_exact_lease_proposal": {
+    "src/trader/store/writer_thread.py": [
+      "_open fixed quick_check BEFORE migrate",
+      "__init__ narrow original-health lifetime fields",
+      "_work only required physical outcome publication / fixed metadata health snapshot",
+      "close/_close withdrawal only if needed; no owner algorithm move"
+    ],
+    "src/trader/store/connection.py": [
+      "__init__ tri-state/pending-audit metadata",
+      "query/execute/executemany native error-only observation (original SQL/results/guards untouched)",
+      "transaction exact original COMMIT/rollback outcome observation",
+      "narrow no-caller-positive snapshot/staging helper if needed"
+    ],
+    "src/trader/store/audit_db.py": [
+      "AuditLog.append_pending fixed INSERT attempt/success/failure observation only; no change to canonical bytes/hash/chain/schema/math",
+      "verify failure/valid-original recovery observation only if required for known chain fault"
+    ],
+    "src/trader/store/runtime.py": [
+      "NEW short-lifetime metadata health owner snapshot only, no existing getter waits or Store->Risk import"
+    ],
+    "src/trader/sys/service/operating_reader.py": [
+      "__init__ actual Store/owner binding",
+      "operating partial truthful facts",
+      "existing defining-original field census updated additively"
+    ],
+    "src/trader/sys/service/execution_bootstrap.py": [
+      "_restore_inputs ONE actual store= constructor keyword"
+    ],
+    "src/trader/sys/service/runtime_inputs.py": [
+      "ONLY concrete retained operating-owner field census/join if exact existing guard requires new fields"
+    ],
+    "src/trader/risk/inputs.py": [
+      "ONLY Root-owned current closed Operating guard metadata extension if new native reader fields require it; Root coordinate, no blanket lease"
+    ],
+    "new_tests": [
+      "tests/unit/store/test_native_store_health.py",
+      "tests/unit/service/test_native_store_operating.py"
+    ],
+    "coordination": "No claim to edit these paths now. UID JOURNAL owns separate Store/Runtime nodes on another task branch; Root Operating current7bb/7f8 remains frozen for native. Negotiate exact nodes/ordinary union before any source."
+  },
+  "meaningful_native_control_recipe": [
+    "Actual Linux original Store/new and existing SQLite files: valid quick_check exact-ok permits original migration; real malformed/corrupt SQLite image refuses and closes/releases original Writer. Source-level absence is already measured; do not invent a prior native RED.",
+    "Original actual AuditLog append_pending in held real transaction: observation remains unknown/prior state until COMMIT; actual rollback leaves no new positive. Successful original FULL audited transaction -> actual health true.",
+    "Actual failing audit INSERT via real SQLite trigger or real full/readonly condition and actual deferred COMMIT failure: negative latch, original exception/rollback/accounting preserved; original unrelated successful query cannot clear. Real same-owner committed recovery must qualify explicit contract.",
+    "Actual chain tamper / integrity failure stays false across later ordinary append; real original reopen/recheck+verify+startup commit required. No resetting a counter, prefix.available or model DTO grants recovery.",
+    "Held original Writer with real SystemClock: operating() performs metadata only and remains responsive, no Core SQL/Writer wait; pending worker/observer cancellation does not produce a healthy acknowledgement.",
+    "Real Bootstrap/Store/restored Hub/RepositoryClock composition fixture from test_native_operating_composition._actual_case, with unified functional journal wait for new write tests; constructor/current Store-owner/Clock/closed/stale/forged-source negatives keep getter/donor zero. Existing synthetic external DATA is not native health authority.",
+    "PAPER requires actual paper owner in addition to required Core health; an unopened/replaced Paper owner stays unknown. Current Core bootstrap caller should be proven first, not labelled complete PAPER default composition."
+  ],
+  "reuse_and_remaining": {
+    "reuse": "Existing SQLite/native lock/pragma tests, original audit hash/rollback tests, accepted Operating29/current19 plus remaining21 scope and READ44 evidence remain bounded. Do not replay unchanged old controls unless actual new health hooks affect them.",
+    "checks_needed_after_source": "Exact whole old AST/SQL/hash/math inverse except named hooks, dependency/defining-census qualification, new source statics/current default PG, ONE integrated review, actual native startup/transaction/error/recovery/held-Writer/consumer scope then affected architecture/H1-H5/full train.",
+    "not_closed": [
+      "No implemented health producer yet",
+      "No native quick_check control yet",
+      "In-process integrity recovery requires explicit fixed operation lease if selected",
+      "AAL Phase9/malformed-response producer/approved ENTRY/default/full5/6 remain OPEN"
+    ]
+  },
+  "preparation_note": "A few initial guessed reader/core/test file paths were absent; corrected using rg --files. No project/source capability absence was inferred from those path errors, no source was edited, and no inventory was called empty."
+}

@@ -1,0 +1,40 @@
+{
+  "grade": "TESTONLY_ORIGINAL_DEFECT_WITNESS_NATIVE1_UNRUN_NOT_HEALTH_ACCEPTANCE",
+  "source_base": "0d6b66a5c39aee231b3f3df851f42fee72a95a8c",
+  "claim_head": "b57d447e5f0947e135f03d4ccb5e38d81a1cdbfd",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-store-health-original-control",
+  "branch": "codex/p5-store-health-original-control",
+  "all_original_nonHF_files_BYTE_EXACT": 2536,
+  "all_original_product_BYTE_EXACT": 753,
+  "all_original_test_BYTE_EXACT": 1660,
+  "method": "One git archive0d6 -> raw bytes comparison; no module imports/test execution",
+  "new_whole_test": "tests/unit/store/test_store_s1_original_witness.py",
+  "test_sha256": "a09a24fcef2fd44487f3464b858fbf7c6e1ee93974fe6a036766d108583d9dc7",
+  "selector": "tests/unit/store/test_store_s1_original_witness.py::test_original_s1_reopens_existing_check_violation_without_detecting_it",
+  "imports_original_APIs_only": [
+    "import json",
+    "from pathlib import Path",
+    "from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS",
+    "from trader.store import Store, core_database_settings",
+    "from trader.store.audit_db import AuditContext, AuditHead, AuditLog",
+    "from trader.store.connection import WriterConnection",
+    "from trader.store.migrate import observe_schema, schema_digest",
+    "from trader.store.runtime import ExecutionStoreRuntime",
+    "from trader.store.writer_thread import WriterThread",
+    "from trader_domain.clock import SystemClock"
+  ],
+  "reserved_parametrize": "NONE",
+  "actual_subject": "Actual original ExecutionStoreRuntime.open_writer -> original WriterThread.open/migrate/audit verify -> existing startup grade real COMMIT accepts the same pre-existing event_cursor CHECK violation. Actual quick_check still reports it. Native original outcome is UNRUN, never inferred from HOST.",
+  "fixture": "Same original table, last_seq=-1 only, original valid audit FK, original unchanged schema_digest/observe_schema/AuditLog.verify, no extra table/schema/authorizer change. Synthetic negative DATA only.",
+  "cleanup": "Both actual WriterThreads and Runtime close in finally. A further original native Store reacquires the same real OS writer lock and closes its handle, with CHECK failure still present. Not repaired healthy data.",
+  "checks": {
+    "ruff1": "GREEN",
+    "format1": "GREEN",
+    "strict_mypy1": "GREEN",
+    "native1": "UNRUN",
+    "current_default_PG": "NEXT_ON_CLEAN_FREEZE",
+    "Root_review": "PENDING"
+  },
+  "limits": "A PASS proves ORIGINAL DEFECT only; this deliberate witness branch/test is NEVERMERGE. Corrected current health922 scope22+old1 separate and UNRUN. No old20/44/native/performance/phase acceptance upgrade.",
+  "preparation": "Ruff required explicit bounded diagnostic print annotation; fixed before native. No fabricated product RED/GREEN. Normal sync31257 invoked before code, pending/LOCK_HELD handled without override."
+}

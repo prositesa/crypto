@@ -1,0 +1,124 @@
+{
+  "status": "SOURCE_IMPLEMENTED_NATIVE_UNRUN_REVIEW_PENDING",
+  "lease_sha256": "c0740394f27c8a1040536a84b9d04d0f76f0f25a3082bcbaead03597da3ef8a1",
+  "base": "580ab888ba88e8db6ed0a882062d2b2dbe1e97e6",
+  "development_dependency": "a07aa3a90591dfba68bc38134966cf13c9d7076c",
+  "statics": "Ruff/check/format/mypy7 PASS",
+  "native_launched": false,
+  "sources": {
+    "src/trader/risk/native_paper.py": "2a7383321b94789902944d7dd710e02fa18dd2a576b43ab18ac27c2945caa7b8",
+    "src/trader/sys/service/paper_runtime.py": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+    "src/trader/store/repos/paper.py": "7e52b259a0469ee0cfcccad9e85de944733695ee9615849d4614481ba9be32c8",
+    "src/trader/store/repos/paper_risk.py": "6878f1e95f0df2b490b3599bdb84bd5cb96225bd91b88df2f841eeb5322b256b",
+    "src/trader/sys/service/paper_order_records.py": "16d840dc5746e13384b646c6858aa866746c08afd41008a1708aa0dab4040d57",
+    "tests/unit/service/test_native_paper_order_records.py": "70fadecfd1957f4f01224959edc2c31198b54dbeb459eb0b8f0f819a57e3e08f",
+    "tests/unit/risk/test_native_paper_journal_kernel.py": "e6ea80730ec3f472f18f2a0c2b6d25c377c9d49a1d6b93266a3a5805f327e4b2"
+  },
+  "old_function_ast": {
+    "src/trader/risk/native_paper.py": {
+      "old_count": 82,
+      "exact_count": 70
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "old_count": 22,
+      "exact_count": 20
+    },
+    "src/trader/store/repos/paper.py": {
+      "old_count": 79,
+      "exact_count": 69
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "old_count": 39,
+      "exact_count": 38
+    }
+  },
+  "changed_old_functions": {
+    "src/trader/risk/native_paper.py": [
+      "NativePaperRestoreData.__post_init__",
+      "NativePaperBackend.verify_physical",
+      "NativePaperBackend.publish",
+      "NativePaperPublisher.__init__",
+      "_issue_native_paper_publisher",
+      "NativePaperWork.__init__",
+      "NativePaperWork._issued",
+      "NativePaperWork.check",
+      "NativePaperRiskRepository.__init__",
+      "NativePaperRiskRepository._account_physical",
+      "NativePaperRiskRepository._retire_accounted_work",
+      "NativePaperRiskRepository.capture_source_async"
+    ],
+    "src/trader/sys/service/paper_runtime.py": [
+      "NativePaperRuntime._observe",
+      "NativePaperRuntime._publish"
+    ],
+    "src/trader/store/repos/paper.py": [
+      "PaperRepository.__init__",
+      "PaperRepository._verify_native_commit",
+      "PaperRepository._verify_native_return",
+      "PaperRepository._retire_native_commit",
+      "PaperRepository._publish_native_decision",
+      "PaperRepository._publish_native_decision.publish",
+      "PaperRepository._capture_native_work",
+      "PaperRepository._capture_native_work.read",
+      "PaperRepository.restore_native_risk",
+      "PaperRepository.restore_native_risk.restore"
+    ],
+    "src/trader/store/repos/paper_risk.py": [
+      "PaperRiskRepository._check_risk"
+    ]
+  },
+  "literal_scope": [
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_original_restore_and_retained_read_install_the_complete_machine",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_actual_runtime_cannot_substitute_an_unissued_admission",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_actual_repository_rejects_an_unissued_journal_before_capture_getters",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_original_repository_guard_refuses_descriptor_before_getter_and_restores",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_an_exact_capsule_copy_is_not_a_completed_concrete_issuer",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_tx2_reuses_original_e2_without_a_financial_step",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_o2_replays_original_terminal_without_a_risk_record",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_changed_audited_record_body",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_refuses_a_foreign_financial_predecessor",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_native_paper_journal_kernel.py::test_journal_replay_cannot_pair_tx2_with_an_o2_financial_release",
+      "literal_cases": 1
+    }
+  ],
+  "remaining": [
+    "genuine retained-approved ENTRY/TX2/O2/restart and observer-loss physical positive prerequisites/current G1-S9-ACTIVE/health/face context",
+    "native ACK/fill observed-receipt producer: observed returns UNKNOWN and preserves SENT",
+    "scoped TWAP producer: open schedules remain refused, never fake END",
+    "current pregate and ONE integrated source review",
+    "Root native and whole acceptance, deployment/merge/default remain unqualified"
+  ],
+  "literal_case_count": 14
+}

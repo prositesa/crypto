@@ -1,0 +1,103 @@
+{
+  "grade": "SOURCE_WIP_TEST_HELPER_STATIC_NOT_N1_READY_OR_NATIVE",
+  "lease": "4add46df +Root annotation-only cofactor",
+  "census": "503e77a0",
+  "proof": [
+    {
+      "file": "tests/unit/store/test_order_machine.py",
+      "node": "native_machine_risk",
+      "old_manual_default_function_inverse_exact": true,
+      "whole_other_module_nodes_inverse_exact": true,
+      "all_old_imports_retained": true,
+      "new_imports": [
+        [
+          "tests.unit.risk.test_engine_evaluate",
+          "World",
+          null
+        ],
+        [
+          "trader_domain.clock",
+          "SystemClock",
+          null
+        ]
+      ],
+      "sha256": "164138d39c50b9f54a5ce29b4c61912dc9bd4f3f4affeaec8c7930137fa5a609"
+    },
+    {
+      "file": "tests/unit/service/test_binance_capabilities.py",
+      "node": "_native_parts",
+      "old_manual_default_function_inverse_exact": true,
+      "whole_other_module_nodes_inverse_exact": true,
+      "all_old_imports_retained": true,
+      "new_imports": [
+        [
+          "tests.support.recon_real_clock",
+          "SystemClockReadDataTransport",
+          null
+        ],
+        [
+          "tests.support.recon_real_clock",
+          "UnopenedRealClockStreams",
+          null
+        ],
+        [
+          "trader.admin.ctl.market_real_wiring",
+          "AsyncioWaiter",
+          null
+        ],
+        [
+          "trader_domain.clock",
+          "SystemClock",
+          null
+        ],
+        [
+          "typing",
+          "overload",
+          null
+        ]
+      ],
+      "sha256": "f02641357f88cd39139beb372c19f2b211dfe5a4fa6b14a44547552ecd6a8f58"
+    },
+    {
+      "file": "tests/unit/service/test_native_recon_absence_receiver.py",
+      "node": "_receiver",
+      "old_manual_default_function_inverse_exact": true,
+      "whole_other_module_nodes_inverse_exact": true,
+      "all_old_imports_retained": true,
+      "new_imports": [
+        [
+          "tests.support.recon_real_clock",
+          "SystemClockReadDataTransport",
+          null
+        ],
+        [
+          "tests.support.recon_real_clock",
+          "UnopenedRealClockStreams",
+          null
+        ],
+        [
+          "trader.admin.ctl.market_real_wiring",
+          "AsyncioWaiter",
+          null
+        ],
+        [
+          "trader_domain.clock",
+          "SystemClock",
+          null
+        ]
+      ],
+      "sha256": "e8bfadbead006cb65bd2e0b16490bfba73c5a91b372ff68b6bae050a96ae7b38"
+    },
+    {
+      "file": "tests/unit/service/test_runtime_inputs.py",
+      "node": "_deny_start_ports",
+      "annotation_only_whole_module_inverse_exact": true,
+      "entire_original_body_traps_and_all_tests_exact": true,
+      "sha256": "5726babdeaad453c0eb19af8b7dc3a3f98973a8e397236324a83e7c4aef3d4c6"
+    }
+  ],
+  "product_and_original_113_receiver_bytes_unchanged": true,
+  "static": "Full-config Ruff/check/format5 PASS, strictMypy5 PASS; initial preparation-only type/format errors corrected before any native",
+  "N1_new_test": "NOT_YET_AUTHORED; no native or readiness claim",
+  "systemclock_module_sha256": "2c9bcf77dfdf0013326c819bc03e8d8863c0d8c59ec50bf9c61d2096edc7a70a"
+}

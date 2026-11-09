@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "ROOT-HISTORICAL7-9A9-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-HISTORICAL7-9A9-ARM",
+  "--",
+  "-x",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_fill_history_retains_only_original_nonempty_cause_at_production_volume",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-constructor]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[cause-field]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[history-fold]",
+  "tests/unit/store/test_native_system_trade_fill_close_history.py::test_actual_system_history_checks_defining_originals_before_constructor_or_getter[supplier-method]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_capture_native_historical_system_trade_fills]",
+  "tests/unit/service/test_native_system_query_receiver.py::test_actual_source_historical_fill_methods_refuse_a_class_swap_before_callback[_validate_native_historical_system_trade_fills]"
+ ],
+ "before": {
+  "utc": "2026-11-09T01:12:01Z",
+  "head": "9a9be43e8eaba608e985809f4638006bdb475673",
+  "tree": "3bb82aefcf66d5b545b38afa553854b043c84248",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "98c6b766ab4f7e5494eca9f117dce5f31e0a11ec6aa0fd65b3ee59254ce7a9bf"
+ },
+ "after": {
+  "utc": "2026-11-09T01:14:48Z",
+  "head": "9a9be43e8eaba608e985809f4638006bdb475673",
+  "tree": "3bb82aefcf66d5b545b38afa553854b043c84248",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "98c6b766ab4f7e5494eca9f117dce5f31e0a11ec6aa0fd65b3ee59254ce7a9bf"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-HISTORICAL7-9A9-ARM: router pytest-A: strict checks passed; pytest-A {'passed': 7}; .cache/linux-gate/ROOT-HISTORICAL7-9A9-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

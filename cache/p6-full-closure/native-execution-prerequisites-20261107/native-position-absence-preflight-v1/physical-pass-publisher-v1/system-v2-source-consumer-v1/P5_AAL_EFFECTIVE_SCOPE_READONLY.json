@@ -1,0 +1,61 @@
+{
+  "grade": "READONLY_EFFECTIVE_PHASE_SCOPE_NOT_ACCEPTANCE",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_owner": {
+    "production_AAL": "Phase9; HO9-05",
+    "P5": "Protected default, HO9/E18 intake/decision linkage, controlled genuine P4→Exec→native FULL/order/fill/record proof; authoritative gates/container/deployment remain required"
+  },
+  "finding": "No P5 acceptance clause requiring production AAL-backed approved ENTRY found. Do not relabel Phase9 production AAL as a P5 blocker. No favorable production AI flag/health/approval fabricated; no existing source guard or phase acceptance changed.",
+  "clauses": [
+    {
+      "clause": "protected_default",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 935,
+      "last_line": 938,
+      "text": "- Cancel Orders: our entry types by id only. Never allOpenOrders, never a foreign order.\n- Disable New Orders = STOP LIVE.\n- Provider, Exchange, Network, Data and AI failure modes block entries. Reductions, cancels and protection are still attempted. With no AI, Guard acts alone and HOLD_PROTECTED applies (RD-Q-14).\n- KillCommand (P4): CANCEL_ENTRIES, plus FLATTEN when DRAWDOWN with drawdown_breach_action = FLATTEN. Phase 5 never flattens a book on its own."
+    },
+    {
+      "clause": "early_tool_intake",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 139,
+      "last_line": 141,
+      "text": "C-08 Early brain decisions into PAPER\n- Architecture: SIMULATION only in Phase 5. The user: paper first, automatically.\n- DECISION: task E18 adds a minimal TOOL intake (tool.sock, PAPER and SIMULATION books only, LIVE refused) behind the user's yes (U3, default yes). Without his yes, E18 is skipped and the intake port stays for Phase 6."
+    },
+    {
+      "clause": "controlled_p4_to_execution_and_scripted_agent",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 1716,
+      "last_line": 1739,
+      "text": "E18  Early-brain PAPER intake on tool.sock (size M; container; ONLY with the user's yes to U3)\n------------------------------------------------------------------------\nFiles: src/trader_domain/tool_wire.py; tool.sock server in trader.sys.service (an exact SCOPE-NET row only if the L8 server module cannot be reused); tests/unit/service/test_tool_sock.py; container checks.\n\nBehaviour:\n- uid 1000 only, by SO_PEERCRED.\n- ONE verb, intent.submit: a strict TradeIntent JSON (parse_float=Decimal) for the PAPER or SIMULATION book. Any LIVE book is refused with NTC.LIVE_NOT_AUTHORIZED.\n- Flow: RiskEngine.evaluate, then ExecEngine.\n- It returns the RiskVerdict codes and the ExecutionReport (EXCH codes, UNKNOWN_OUTCOME with the cid; never raw text).\n- No safety_exit, no resume, no NTC clearing, no limit read or write.\n- Rate-limited per minute (exec.intake.ai_max_per_min 10, class H, AI NEVER).\n\nTests:\n- schema strictness;\n- LIVE refused;\n- peers other than 1000 refused;\n- the M§78 scripted agent through tool.sock on PAPER: one order per ti_;\n- container: trader can reach tool.sock and not core.sock.\n\nMutations: LIVE accepted; the peer check removed; a free-text field driving the side.\n\nAcceptance: P5-E18 GREEN; container GREEN.\n\nMust not: call any AI provider; create a path to LIVE; expose any other verb."
+    },
+    {
+      "clause": "final_verifier",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 1816,
+      "last_line": 1830,
+      "text": "- Every M5-01..M5-94 row of the test strategy, F-01..F-07, and every H1-H4 mutation (at least 25 new): one line each with the killing test id.\n- Survivors are fixed in the tests.\n\nV Final verifier (read-only, size S)\n- The strict gate on x86_64, twice; arm64; container.\n- The thorough exit (HYPOTHESIS_PROFILE thorough for the three property files only: about 9-15 min once).\n- Scope scan:\n  - no production write reachable without LiveLockOpen;\n  - WRITE_TABLE exact;\n  - no SCOPE-TRADE row outside the named files;\n  - no withdraw or transfer path;\n  - no OBSERVE/SHADOW, Rung or ISOLATED-constant read.\n- git status and diff read-only: no stray files, caches or secrets.\n- The report matches the code.\n- Then the lead asks the user to run the acceptance checks of section 15 and to approve closing Phase 5."
+    },
+    {
+      "clause": "handoff_ownership",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 1835,
+      "last_line": 1841,
+      "text": "\nTo Phases 6-8 (providers) and 9 (multi-AI routing and ensemble):\n- HO9-01: the TradeIntent intake (IntentIntake origin AI). The TOOL channel: tool.sock from E18 if built, otherwise Phase 6 builds the ToolGateway on the same intake. AI never reaches core.sock.\n- HO9-02: ExecutionReport schema (verified state, null when unknown; tool_status mapping OK, REJECTED_BY_RISK, MODE_BLOCKED, SYMBOL_FROZEN, EXCHANGE_DEGRADED; UNKNOWN_OUTCOME with the cid; never raw exchange text or HTTP codes, RC-U06).\n- HO9-03: decision linkage for M§63: decision_id goes to trade_intent, then the verdict (APPROVED, APPROVED_CLIPPED or REJECTED with codes), then the orders, then the fills, then the trade. A join query gives \"Risk Engine APPROVED, Execution FILLED\". SYSTEM-origin orders carry a SYSTEM decision record (job id, trigger_ref), never null and never mistaken for an AI decision.\n- HO9-04: the audit row fields ai_provider and ai_model are filled by Phases 6+. They are null in Phase 5.\n- HO9-05: the \"AI available\" fact into OperatingFacts. HOLD_PROTECTED is already built; the AAL itself is Phase 9."
+    },
+    {
+      "clause": "deployment_acceptance",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 2022,
+      "last_line": 2028,
+      "text": "Phase 5 acceptance checks for the user (after V):\n- `ssh deploy@172.31.0.2 status` shows core RUNNING with the recon state.\n- The portal shows his real account from the user-data stream (needs U1 and the container key).\n- `trader-ctl core recon` shows MATCH against his real account.\n- STOP LIVE and Emergency Stop answer and write audit rows (no-ops on a flat account).\n- GO LIVE shows the 8 items and answers \"locked until all phases pass\".\n- If U3 is yes: PAPER orders from the early brain appear in `trader-ctl core orders`. The portal never shows a paper balance as his account."
+    },
+    {
+      "clause": "early_brain_seams",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "first_line": 2078,
+      "last_line": 2078,
+      "text": "- Brain hand-off (.cache/brain-design/PLAN.md section 10) is part of this plan: idempotent ingest of the brain journal, decision_id on every order, a minimal internal paper book never displayed as his balance, RiskGate wiring, AdminApi for brain settings, the manual-symbol lock, ai_outage HOLD_PROTECTED. Phase 5 code runs after brain task B12, or serialised with it by the lead."
+    }
+  ],
+  "all_later_debts_and_actual_P5_integration_remain_open": true
+}

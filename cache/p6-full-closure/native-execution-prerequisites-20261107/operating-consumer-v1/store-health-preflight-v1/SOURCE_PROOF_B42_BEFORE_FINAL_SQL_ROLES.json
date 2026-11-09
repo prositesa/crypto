@@ -1,0 +1,494 @@
+{
+  "grade": "SOURCE_STATIC_ONLY_ALL_NATIVE_UNRUN",
+  "base": "0d6b66a5c39aee231b3f3df851f42fee72a95a8c",
+  "claim_head": "266983bd110386b63358346e037ff008e714c744",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-store-health",
+  "branch": "codex/p5-store-health",
+  "lease_sha256": "314e925f6cc2677be434cff83ab8f47bd9915ec3a00c5b3c9d138c2f15e6a53c",
+  "old_test_cofactor_sha256": "de0eff3ca0978595f2f1beaa177c0517ae9c8f728156860b3f10a625cf514a40",
+  "plans": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "modules": {
+    "src/trader/store/connection.py": {
+      "before_sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+      "after_sha256": "c9c55b3875fe949738071767b84498392fef7170c1724d842bfd979368b335da",
+      "changed_original_functions": [
+        "WriterConnection.__init__",
+        "WriterConnection.query",
+        "WriterConnection.execute",
+        "WriterConnection.executemany",
+        "WriterConnection.transaction"
+      ],
+      "all_other_original_function_AST_exact": [
+        "_database_uri",
+        "_scalar",
+        "_require_config_api",
+        "_apply_hardening",
+        "_hardening_problems",
+        "_common_problems",
+        "_writer_problems",
+        "_reader_problems",
+        "_configure_writer",
+        "_configure_reader",
+        "_wrap_open_error",
+        "_sqlite_error_code",
+        "_is_authorization_error",
+        "_in_transaction",
+        "_writer_refusals",
+        "WriterConnection._observe_authorization",
+        "WriterConnection.audit_observer_owned",
+        "WriterConnection.audit_schema_epoch",
+        "WriterConnection.transaction_active",
+        "WriterConnection.config_write_epoch",
+        "WriterConnection._fold_stale_config_flag",
+        "WriterConnection._config_execution",
+        "WriterConnection.configuration_mark",
+        "WriterConnection.open",
+        "WriterConnection.settings",
+        "WriterConnection.previous_exit_unclean",
+        "WriterConnection.lock_acquisition",
+        "WriterConnection.closed",
+        "WriterConnection._connection",
+        "WriterConnection.pragma_problems",
+        "WriterConnection.lock_still_held",
+        "WriterConnection.file_problems",
+        "WriterConnection.checkpoint",
+        "WriterConnection.close",
+        "WriterConnection.__enter__",
+        "WriterConnection.__exit__",
+        "ReaderConnection.__init__",
+        "ReaderConnection.open",
+        "ReaderConnection.snapshot_active",
+        "ReaderConnection.settings",
+        "ReaderConnection.closed",
+        "ReaderConnection._connection",
+        "ReaderConnection.pragma_problems",
+        "ReaderConnection.checkpoint_is_refused",
+        "ReaderConnection.snapshot",
+        "ReaderConnection.snapshot.progress",
+        "ReaderConnection.query",
+        "ReaderConnection.close",
+        "ReaderConnection.__enter__",
+        "ReaderConnection.__exit__"
+      ],
+      "new_named_nodes": [
+        "WriterConnection._append_audit",
+        "WriterConnection._audit_chain_failed",
+        "WriterConnection._health_connection",
+        "WriterConnection._health_error",
+        "WriterConnection._health_snapshot",
+        "WriterConnection._quick_check"
+      ]
+    },
+    "src/trader/store/writer_thread.py": {
+      "before_sha256": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+      "after_sha256": "29ba112fd254a2a15cd9805991213ad760a6b675656f10eda49a3e74156fb8ed",
+      "changed_original_functions": [
+        "WriterThread.__init__",
+        "WriterThread._open",
+        "WriterThread._work",
+        "WriterThread._observe_audit_prefix",
+        "WriterThread._observe_configuration"
+      ],
+      "all_other_original_function_AST_exact": [
+        "WriterThread._make_reader",
+        "WriterThread._make_reader.same_owner",
+        "WriterThread._retire_writer_job",
+        "WriterThread._admitted_work",
+        "WriterThread._canceled_writer_job",
+        "WriterThread._submit_work",
+        "WriterThread.closed",
+        "WriterThread.audit_connection_is_owned",
+        "WriterThread.observe_audit_prefix",
+        "WriterThread.observe_configuration",
+        "WriterThread.call",
+        "WriterThread.run",
+        "WriterThread.read_snapshot",
+        "WriterThread.schema_fact",
+        "WriterThread._close",
+        "WriterThread.close"
+      ],
+      "new_named_nodes": [
+        "WriterThread.health_snapshot"
+      ]
+    },
+    "src/trader/store/audit_db.py": {
+      "before_sha256": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+      "after_sha256": "bf1752b846882e8b1397414163eb71fef3ed27f7b408394cdaf8db3a8626333c",
+      "changed_original_functions": [
+        "AuditLog.append_pending",
+        "AuditLog._verify_after"
+      ],
+      "all_other_original_function_AST_exact": [
+        "AuditContext.__post_init__",
+        "now",
+        "_sha",
+        "_body",
+        "AuditLog.__init__",
+        "AuditLog.head",
+        "AuditLog.append",
+        "AuditLog.verify",
+        "AuditLog.verify_new",
+        "AuditLog._checked_row",
+        "AuditLog.rows_with_prefix",
+        "AuditLog.payload",
+        "NativeAuditPrefix.__init__",
+        "NativeAuditPrefix.owns_writer",
+        "NativeAuditPrefix._data_version",
+        "NativeAuditPrefix.authored",
+        "NativeAuditPrefix.publish",
+        "NativeAuditPrefix.invalidate",
+        "NativeAuditPrefix.offer",
+        "NativeAuditPrefix.observe",
+        "NativeAuditPrefix.confirm",
+        "NativeAuditPrefix.for_reader",
+        "NativeAuditPrefix.release"
+      ],
+      "new_named_nodes": []
+    },
+    "src/trader/store/runtime.py": {
+      "before_sha256": "76f4d7ee066117f1afe86422abdb768285bdfcad9ccb55c05787472e82595031",
+      "after_sha256": "155bfac742c41f5ca429fb672bc8b405af03a56b1714ce1d972b96eb74cb76b8",
+      "changed_original_functions": [],
+      "all_other_original_function_AST_exact": [
+        "_settings",
+        "_require_off_loop",
+        "ExecutionStoreRuntime.startup_refusals",
+        "ExecutionStoreRuntime.__init__",
+        "ExecutionStoreRuntime._core_owner",
+        "ExecutionStoreRuntime.core_writer",
+        "ExecutionStoreRuntime._make_store",
+        "ExecutionStoreRuntime._grade",
+        "ExecutionStoreRuntime.startup_call",
+        "ExecutionStoreRuntime.startup_call.loaned",
+        "ExecutionStoreRuntime.configuration_generation",
+        "ExecutionStoreRuntime._generation_current",
+        "ExecutionStoreRuntime.observe_configuration",
+        "ExecutionStoreRuntime.open_paper_repository",
+        "ExecutionStoreRuntime.open_paper_repository.construct",
+        "ExecutionStoreRuntime.open_writer",
+        "ExecutionStoreRuntime.open_paper",
+        "ExecutionStoreRuntime.grade",
+        "ExecutionStoreRuntime.core_schema_fact",
+        "ExecutionStoreRuntime.paper_schema_fact",
+        "ExecutionStoreRuntime.market_schema_fact",
+        "ExecutionStoreRuntime.amendments",
+        "ExecutionStoreRuntime.journal",
+        "ExecutionStoreRuntime.intents",
+        "ExecutionStoreRuntime.risk",
+        "ExecutionStoreRuntime.risk_audit",
+        "ExecutionStoreRuntime.portfolio",
+        "ExecutionStoreRuntime.reconciliation",
+        "ExecutionStoreRuntime.outbox",
+        "ExecutionStoreRuntime.close"
+      ],
+      "new_named_nodes": [
+        "ExecutionStoreRuntime.health_snapshot"
+      ]
+    },
+    "src/trader/sys/service/operating_reader.py": {
+      "before_sha256": "0dd6941c4f67c643071d602fa7e39b35dd6b113c57c5c97f837dbdc18edb632e",
+      "after_sha256": "ab83fb09edc15768e040732d84298ac60badf6743b4860cfea8554e0dcd6dfca",
+      "changed_original_functions": [
+        "NativeOperatingReader.__init__",
+        "NativeOperatingReader.operating"
+      ],
+      "all_other_original_function_AST_exact": [
+        "NativeOperatingReader.global_quality"
+      ],
+      "new_named_nodes": [
+        "NativeOperatingReader._store_health"
+      ]
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "eecb0ea9d143d36833437a9dc4e0cfdd08df86d3de8dd26aa84e1066fa8b0d32",
+      "after_sha256": "ae194d0259168559dc0ff486b7edd70c95cd56bf216f7a477ca788f4be6c294b",
+      "changed_original_functions": [
+        "ProductionExecutionBootstrap._restore_inputs"
+      ],
+      "all_other_original_function_AST_exact": [
+        "_startup_wait",
+        "_observe_close",
+        "restore_durable_binance_clock_bundle",
+        "restore_durable_binance_clock_bundle.restore",
+        "_VaultState.state",
+        "ProductionExecutionBootstrap.__init__",
+        "ProductionExecutionBootstrap._known_preflight",
+        "ProductionExecutionBootstrap.prepare",
+        "ProductionExecutionBootstrap.closed_now",
+        "ProductionExecutionBootstrap.observation_wait_ms",
+        "ProductionExecutionBootstrap.market_settings",
+        "ProductionExecutionBootstrap.runtime",
+        "ProductionExecutionBootstrap._load_registry_metadata",
+        "ProductionExecutionBootstrap.metadata_publication",
+        "ProductionExecutionBootstrap.open_inputs",
+        "ProductionExecutionBootstrap.start_execution",
+        "ProductionExecutionBootstrap.quiesce_reconciliation",
+        "ProductionExecutionBootstrap.revoke",
+        "ProductionExecutionBootstrap._reap",
+        "ProductionExecutionBootstrap.reap",
+        "ProductionExecutionBootstrap.workers_retired",
+        "ProductionExecutionBootstrap.disposal_ready",
+        "ProductionExecutionBootstrap.non_flat",
+        "ProductionExecutionBootstrap.last_protect_verified_ns"
+      ],
+      "new_named_nodes": []
+    },
+    "src/trader/sys/service/runtime_inputs.py": {
+      "before_sha256": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d",
+      "after_sha256": "0e357b351702c0f004d960827710f474dcf7fbebc1286d5b3e47cbe65be3f979",
+      "changed_original_functions": [
+        "_check_native_operating_reader",
+        "_native_operating_port",
+        "_check_bound_operating_reader",
+        "RuntimeInputs.__init__"
+      ],
+      "all_other_original_function_AST_exact": [
+        "_UnobservedOperating.operating",
+        "_UnobservedOperating.global_quality",
+        "_check_operating_definition",
+        "_origin_json",
+        "NativeMarketPlans.__init__",
+        "NativeMarketPlans._held_result",
+        "NativeMarketPlans.inputs",
+        "NativeMarketPlans._origin_engine",
+        "NativeMarketPlans.retain_dispatch",
+        "NativeMarketPlans.take_dispatch_origin",
+        "NativeBinanceProjection.__init__",
+        "NativeBinanceProjection._check_reader",
+        "NativeBinanceProjection.bind",
+        "NativeBinanceProjection.capture_positions",
+        "NativeBinanceProjection.facts",
+        "NativeBinanceProjection.prepare_native",
+        "NativeBinanceProjection.retained_facts",
+        "NativeBinanceProjection.close",
+        "_native_projection_segment",
+        "_native_working_entries",
+        "RuntimeInputs.native_binance_projection",
+        "RuntimeInputs.execution_inputs",
+        "RuntimeInputs.execution_inputs.build",
+        "RuntimeInputs.start_execution",
+        "RuntimeInputs._start_execution",
+        "RuntimeInputs.quiesce",
+        "RuntimeInputs._quiesce",
+        "RuntimeInputs.reconciliation_retired",
+        "RuntimeInputs.non_flat",
+        "RuntimeInputs.last_protect_verified_ns",
+        "RuntimeInputs.require_entry",
+        "RuntimeInputs.revoke",
+        "NativeClockUncertainty.__init__",
+        "NativeClockUncertainty.uncertainty_ns",
+        "_registered_int",
+        "_observe_lifetime"
+      ],
+      "new_named_nodes": []
+    },
+    "tests/unit/service/test_native_operating_composition.py": {
+      "before_sha256": "9f8d4b804ebbe23b3cd8ea50bffb7732f3b2b765d21ee4211c3f9c5c457cfcb7",
+      "after_sha256": "2bfce6a619a584e7eddb96b996586c70ba7aec04a5d2467e9f9eca52bbd3e403",
+      "changed_original_functions": [
+        "test_actual_bootstrap_composes_same_native_reader_and_observed_quality"
+      ],
+      "all_other_original_function_AST_exact": [
+        "_actual_case",
+        "test_runtime_refuses_a_donated_reader_before_its_fact_getters",
+        "test_runtime_refuses_a_donated_reader_before_its_fact_getters.Donated.hub",
+        "_forbidden_code",
+        "test_native_reader_rejects_donated_methods_before_getters",
+        "test_native_reader_rejects_donated_methods_before_getters.donor",
+        "test_original_definition_is_checked_even_before_first_consumer_import",
+        "test_original_definition_is_checked_even_before_first_consumer_import.Donated.hub",
+        "test_runtime_refuses_a_native_reader_from_changed_owners",
+        "test_actual_collector_rechecks_reader_before_each_later_consumption",
+        "test_actual_collector_rechecks_reader_before_each_later_consumption.donor",
+        "test_actual_absent_source_stays_unknown_after_a_later_shadow",
+        "test_actual_absent_source_stays_unknown_after_a_later_shadow.donor"
+      ],
+      "new_named_nodes": []
+    }
+  },
+  "fixed_SQL_exact_original": true,
+  "fixed_SQL_sha256": "25931258102c0483d9116453e33e1c935614b94827cb3e3996fe9687d22a6210",
+  "fixed_SQL_parameter_tuple_AST_and_entire_append_pending_inverse": "EXACT",
+  "shared_actual_verifier_original_callbacks_queries_checker_hash_scan_anchor_inverse": "EXACT",
+  "bootstrap_whole_node_inverse_except_ONE_actual_store_keyword": "EXACT",
+  "old_whole_test_inverse_except_ONE_final_postclock_assertion": "EXACT",
+  "other_original_files_byte_exact": 2527,
+  "other_original_src_byte_exact": 746,
+  "other_original_tests_byte_exact": 1659,
+  "new_tests": {
+    "tests/unit/store/test_native_store_health.py": "f8b8624705ae1d6b54118adf7641a48ba2a9d009e0879315b4a06a562f857cb1",
+    "tests/unit/service/test_native_store_operating.py": "a55400df798e0d7cc42bd2b8a7883f37a8c65c58bfe9e696202a5e67616bc26d"
+  },
+  "new_native_cases": 35,
+  "new_selectors": [
+    "tests/unit/store/test_native_store_health.py::test_s1_refuses_a_real_existing_table_check_violation_before_migration",
+    "tests/unit/store/test_native_store_health.py::test_only_the_original_completed_audit_insert_supplies_writability[commit]",
+    "tests/unit/store/test_native_store_health.py::test_only_the_original_completed_audit_insert_supplies_writability[autocommit]",
+    "tests/unit/store/test_native_store_health.py::test_only_the_original_completed_audit_insert_supplies_writability[rollback]",
+    "tests/unit/store/test_native_store_health.py::test_pending_actual_insert_stays_unknown_while_the_real_writer_is_held",
+    "tests/unit/store/test_native_store_health.py::test_actual_audit_failure_requires_a_real_committed_audit_recovery[insert]",
+    "tests/unit/store/test_native_store_health.py::test_actual_audit_failure_requires_a_real_committed_audit_recovery[commit]",
+    "tests/unit/store/test_native_store_health.py::test_model_and_constraint_refusals_do_not_claim_database_corruption",
+    "tests/unit/store/test_native_store_health.py::test_known_integrity_failure_cannot_clear_without_original_reopen",
+    "tests/unit/store/test_native_store_health.py::test_abort_callback_with_a_row_error_never_claims_native_chain_corruption",
+    "tests/unit/store/test_native_store_health.py::test_actual_owned_chain_failure_requires_real_repair_and_reopen",
+    "tests/unit/store/test_native_store_health.py::test_closed_writer_withdraws_its_observations",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[quick_check]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[append]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[receiver]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[native_error]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[chain_error]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[transaction_body]",
+    "tests/unit/store/test_native_store_health.py::test_changed_producer_or_observer_code_never_becomes_a_health_source[transaction_wrapper]",
+    "tests/unit/store/test_native_store_health.py::test_actual_begin_failure_is_observed_before_an_inner_caller_consumes_it",
+    "tests/unit/service/test_native_store_operating.py::test_real_bootstrap_exposes_only_actual_known_store_facts",
+    "tests/unit/service/test_native_store_operating.py::test_synchronous_operating_facts_do_not_wait_for_the_held_original_writer",
+    "tests/unit/service/test_native_store_operating.py::test_real_foreign_or_missing_store_cannot_supply_a_health_observation",
+    "tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement",
+    "tests/unit/service/test_native_store_operating.py::test_opened_paper_health_is_not_replaced_by_healthy_core",
+    "tests/unit/service/test_native_store_operating.py::test_actual_store_close_withdraws_partial_operating_facts",
+    "tests/unit/service/test_native_store_operating.py::test_native_financial_member_slot_must_be_original_before_binding[_writer]",
+    "tests/unit/service/test_native_store_operating.py::test_native_financial_member_slot_must_be_original_before_binding[_source]",
+    "tests/unit/service/test_native_store_operating.py::test_missing_store_observation_never_consults_an_owned_clock_getter[no-store]",
+    "tests/unit/service/test_native_store_operating.py::test_missing_store_observation_never_consults_an_owned_clock_getter[closed]",
+    "tests/unit/service/test_native_store_operating.py::test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor[runtime]",
+    "tests/unit/service/test_native_store_operating.py::test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor[writer]",
+    "tests/unit/service/test_native_store_operating.py::test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor[connection]",
+    "tests/unit/service/test_native_store_operating.py::test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor[binding]",
+    "tests/unit/service/test_native_store_operating.py::test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor[connection-alias]"
+  ],
+  "affected_old_selector": "tests/unit/service/test_native_operating_composition.py::test_actual_bootstrap_composes_same_native_reader_and_observed_quality",
+  "checks": {
+    "ruff10": "CURRENT_AFFECTED4_GREEN_PLUS6_BYTEEXACT49F_QUALIFIED_CURRENT7_PRIOR",
+    "format10": "CURRENT_AFFECTED4_GREEN_PLUS6_BYTEEXACT49F_QUALIFIED_CURRENT7_PRIOR",
+    "mypy10": "CURRENT_AFFECTED4_GREEN_PLUS6_BYTEEXACT49F_QUALIFIED_CURRENT7_PRIOR",
+    "native": "ALL_UNRUN",
+    "current_default_PG": "NEXT"
+  },
+  "causal_S1": "Existing event_cursor CHECK last_seq=-1, actual foreign-key-clean audit reference, unchanged schema_digest and original observe_schema/audit.verify accepted before close. No new table/schema or authorizer waiver. Native ORIGINAL Writer reopening acceptance still UNRUN; not called proven baseline until Root actual original run.",
+  "genuine_owners": "New Store tests use actual SystemClock/native Store/SQLite/Writer and functional30s. New Sys fixture uses actual original Core/DurableRiskPublication/Hub/owned Clock with ManualClock for binding only, no RESTORED/health/ENTRY DTO; actual long journal/SQL budgets. Actual original bootstrap consumer and Core/openedPaper join, legacy no-store remains None.",
+  "physical_truth": "Only actual original fixed INSERT+autocommit or successful original COMMIT sets audit success inline. Pending/rollback/model/constraint/abort/prefix are not success. Native original row Code-origin or direct anchor failure latches broken chain; caller abort of same exception remains original and not corruption. Corruption/chain latches cannot clear within lifetime; original close/reopen S1/verify/startup committed grade is clear.",
+  "preparation_failures": [
+    "Initial lint8: private defining refs/return count; fixed before native",
+    "Initial test lint16 and typing5: assertions/import/source/collector narrowings; fixed before native",
+    "Slotted NativeFinancialStore has no dict; source inspection corrected to exact native MemberDescriptorType owner/name before binding; real donated property getter0 cases authored",
+    "No public positive metadata setter; original fixed SQL outcome only",
+    "Normal sync46192 LOCK_HELD after precode invocation, no override/mirror-success claim",
+    "One apply_patch expected pre-format line mismatch stopped; completed intended narrow Writer witness patch after reread",
+    "Post49 source self-preflight added exact defining role identity for imported aliases; four current affected files Ruff/format/strictmypy GREEN, correcting one test private-import export typing assertion before native. No runtime RED invented."
+  ],
+  "limits": [
+    "Current new native/source review/PG/affected checks not yet qualified",
+    "No in-process integrity recovery/probe loop",
+    "AI availability HO9-05 and malformed-response owner remain unknown",
+    "PAPER full default composition/approved ENTRY/final ACTIVE/full5/6/merge/deploy OPEN"
+  ],
+  "review_findings_before_native": {
+    "source": "922ebbc315f8f5276f469561a50b365ca830747e",
+    "OPEN1": "Original native BEGIN/ROLLBACK errors outside handler could be consumed before Writer owner saw them; original statement/error-only wrappers now observe first. Whole transaction inverse EXACT922 after removing only2 wrappers.",
+    "OPEN2": "Original function address alone accepted replaced Code in new snapshot/producer/observer chain. Defining Code/globals checked before every affected trusted call; actual contextmanager generator/closure retained. No broad metadata framework/registration.",
+    "baseline": "No native RED invented for either finding; Root integrated source review remaining pending on remedy."
+  },
+  "current_finite_guard_inventory": {
+    "snapshots": [
+      "ExecutionStoreRuntime.health_snapshot",
+      "WriterThread.health_snapshot",
+      "WriterConnection._health_snapshot"
+    ],
+    "binding": "NativeOperatingReader._store_health before constructor and actual operating call; prior Reader class/Code per-use guard retained",
+    "connection_defining_completion": [
+      "_connection",
+      "query",
+      "execute",
+      "executemany",
+      "transaction wrapper",
+      "transaction actual generator",
+      "_health_connection",
+      "_health_snapshot",
+      "_quick_check",
+      "_append_audit",
+      "_health_error",
+      "_audit_chain_failed"
+    ],
+    "startup": "Actual original Writer._open authenticates finite Code/globals before original quick_check",
+    "work": "Actual original Writer._work authenticates before affected transaction/receiver lookup; original FULL and callback algorithm retained",
+    "audit": "Actual pending fixed INSERT and shared verifier authenticate affected finite Code before producer/observer; row/body/hash values never cached"
+  },
+  "new_controls_since22": [
+    "4actual collector snapshot/binding same-function Code donor0 + constructor refusal + healthy restoration",
+    "7actual original producer/error/chain/receiver/transaction wrapper+generator Code donor0/restored and actual startup guard for quick_check",
+    "Actual foreign SQLite write lock yields real BEGIN SQLITE_BUSY at unchanged functional30s; fixed local Code observer witnesses original error BEFORE inner caller consumes it. No fake exception/authorizer change; original monitoring tool retired."
+  ],
+  "actual_rollback_IO_failure": "UNRUN_NO_GENUINE_BOUNDED_FIXTURE_CLAIMED; Source boundary inverse and original SQL/error precedence qualified only",
+  "old22_function_helper_nodes_inverse": {
+    "tests/unit/store/test_native_store_health.py": [
+      "_append",
+      "_damage_existing_cursor",
+      "_damage_existing_cursor.damage",
+      "_owner",
+      "_repair_cursor",
+      "test_abort_callback_with_a_row_error_never_claims_native_chain_corruption",
+      "test_actual_audit_failure_requires_a_real_committed_audit_recovery",
+      "test_actual_owned_chain_failure_requires_real_repair_and_reopen",
+      "test_closed_writer_withdraws_its_observations",
+      "test_known_integrity_failure_cannot_clear_without_original_reopen",
+      "test_model_and_constraint_refusals_do_not_claim_database_corruption",
+      "test_only_the_original_completed_audit_insert_supplies_writability",
+      "test_pending_actual_insert_stays_unknown_while_the_real_writer_is_held",
+      "test_s1_refuses_a_real_existing_table_check_violation_before_migration"
+    ],
+    "tests/unit/service/test_native_store_operating.py": [
+      "_Case",
+      "_calibrate",
+      "_case",
+      "_facts",
+      "_reader",
+      "test_actual_store_close_withdraws_partial_operating_facts",
+      "test_missing_store_observation_never_consults_an_owned_clock_getter",
+      "test_missing_store_observation_never_consults_an_owned_clock_getter.donated",
+      "test_native_financial_member_slot_must_be_original_before_binding",
+      "test_native_financial_member_slot_must_be_original_before_binding.donated",
+      "test_opened_paper_health_is_not_replaced_by_healthy_core",
+      "test_original_per_use_guard_refuses_a_later_store_replacement",
+      "test_real_bootstrap_exposes_only_actual_known_store_facts",
+      "test_real_foreign_or_missing_store_cannot_supply_a_health_observation",
+      "test_synchronous_operating_facts_do_not_wait_for_the_held_original_writer"
+    ]
+  },
+  "prior_source_gates": [
+    "609 staticGREEN171/CLEAN retained SOURCE_ONLY",
+    "922 staticGREEN171/CLEAN retained SOURCE_ONLY/source reviewOPEN2, no native acceptance"
+  ],
+  "role_identity_addendum": {
+    "prior": "49f5ca9a4855f7e09be566d051365ac10be16d47",
+    "cause": "Defining tuple retained the original function Code but a consumer alias could be a different replacement function if export changed before consumer import. Exact semantic role must match defining original, not just check unrelated original records.",
+    "remedy": "Six finite defining completion role tuples, direct alias-is-original checks at snapshot/startup/fixed append/receiver/error/chain trusted call sites; existing IO Code/globals checks retained. No registry/registration policy or new value cache.",
+    "delta_original_nodes": {
+      "src/trader/store/connection.py": [
+        "WriterConnection._health_snapshot",
+        "WriterConnection._quick_check",
+        "WriterConnection._append_audit",
+        "WriterConnection._health_connection"
+      ],
+      "src/trader/store/writer_thread.py": [
+        "WriterThread._open",
+        "WriterThread._work",
+        "WriterThread.health_snapshot"
+      ],
+      "src/trader/store/audit_db.py": [
+        "AuditLog.append_pending",
+        "AuditLog._verify_after"
+      ],
+      "tests/unit/service/test_native_store_operating.py": [
+        "test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor"
+      ]
+    },
+    "new_case": "Actual collector current Connection snapshot consumer alias replaced with donor function (same original Store/Clock); guard+constructor refuse/getter0, healthy restoration/census retained",
+    "all_DB_test_bytes_and_other_snapshot_sources": "EXACT49F",
+    "prior_gate": "49F CURRENT PG GREEN171/CLEAN terminal before role-identity edits, retained superseded source-only",
+    "native": "ALL35+OLD1_UNRUN_NO_49F_DISPATCH"
+  }
+}

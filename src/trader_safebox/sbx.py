@@ -116,6 +116,7 @@ from trader_safebox.mail.smtp import SmtpError, SmtpTransport
 from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -691,9 +692,18 @@ class _MaintenanceEvents:
 
 
 def serve_unrestored(
-    layout: Layout, *, clock: Clock, stop: threading.Event, import_owner: ImportOwner | None = None
+    layout: Layout,
+    *,
+    clock: Clock,
+    stop: threading.Event,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
 ) -> int:
-    """Run only the native root listener; leave every private state byte alone."""
+    """Run only the native root listener; leave every private state byte alone.
+
+    The explicit Root acts composed here (import, SI9 init) are the only writers, each through
+    its own owner; the status word stays UNRESTORED, never READY.
+    """
     root = Path(layout.root_address)
     if (
         not layout.local_run.is_absolute()
@@ -705,6 +715,8 @@ def serve_unrestored(
         return 78
     if import_owner is not None and type(import_owner) is not ImportOwner:
         return 78
+    if init_owner is not None and type(init_owner) is not InitOwner:
+        return 78
     listener = Listener(
         ROOT_SOCKET,
         layout.root_address,
@@ -714,7 +726,9 @@ def serve_unrestored(
         mode=ROOT_MODE,
     )
     try:
-        if import_owner is None:
+        if init_owner is not None:
+            listener.start_root_maintenance(clock, import_owner=import_owner, init_owner=init_owner)
+        elif import_owner is None:
             listener.start_root_maintenance(clock)
         else:
             listener.start_root_maintenance(clock, import_owner=import_owner)
@@ -728,7 +742,11 @@ def serve_unrestored(
 
 
 def _unrestored_main(
-    layout: Layout, clock: Clock, *, import_owner: ImportOwner | None = None
+    layout: Layout,
+    clock: Clock,
+    *,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
 ) -> int:
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)
@@ -741,6 +759,10 @@ def _unrestored_main(
     previous_term = signal.signal(signal.SIGTERM, terminate)
     previous_int = signal.signal(signal.SIGINT, terminate)
     try:
+        if init_owner is not None:
+            return serve_unrestored(
+                layout, clock=clock, stop=stop, import_owner=import_owner, init_owner=init_owner
+            )
         if import_owner is None:
             return serve_unrestored(layout, clock=clock, stop=stop)
         return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
@@ -749,8 +771,14 @@ def _unrestored_main(
         signal.signal(signal.SIGINT, previous_int)
 
 
-def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
-    """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
+def bootstrap_maintenance(
+    *, import_owner: ImportOwner | None = None, init_owner: InitOwner | None = None
+) -> int:
+    """The existing root-only path, never normal serve (the explicit acts' only listener)."""
+    if init_owner is not None:
+        return _unrestored_main(
+            production_layout(), SystemClock(), import_owner=import_owner, init_owner=init_owner
+        )
     if import_owner is None:
         return _unrestored_main(production_layout(), SystemClock())
     return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)

@@ -17,6 +17,14 @@ Owner documents: .cache/si-design/PLAN.md 4.1 rule SF-P (``trader-safebox init``
   values under format ``trader.sbox-init.v1``; the binding names that row's actual verified hash,
   never the empty-ledger zero sentinel.
 
+The root.sock init exchange (supplement 1c5aa56b C5): the outer frame stays the generic v1
+{payload, v:1, verb:init}; the inner request is exactly {format trader.sbox-init-request.v1,
+state_id, intent_sha256} and the inner result exactly {format trader.sbox-init-result.v1,
+result BOUND, state_id, intent_sha256, sbox_db_genesis_sha256, pins_sha256, vault_generation},
+each at most 1024 canonical bytes. JSON only correlates: the authority is the native Root
+admission and the three Root-held read-only descriptors; the result is a correlation receipt,
+never Root finalization, READY or a slot confirmation.
+
 Effect custody (supplement 1c5aa56b "binding_custody"): the codecs stay DATA. The one effectful
 writer, ``write_binding``, takes the actual original verified ``Ledger`` and the held
 ``InitIntent``; it derives the genesis hash itself from the ledger's first verified row (kind
@@ -53,6 +61,22 @@ GENESIS_KIND: Final = "SBOX_INIT"
 GENESIS_FORMAT: Final = "trader.sbox-init.v1"
 GENESIS_FIELDS: Final = frozenset({"format", "state_id", "basis_sha256", "pins_sha256"})
 MAX_RECORD_BYTES: Final = 1024
+INIT_REQUEST_FORMAT: Final = "trader.sbox-init-request.v1"
+INIT_REQUEST_FIELDS: Final = frozenset({"format", "state_id", "intent_sha256"})
+INIT_RESULT_FORMAT: Final = "trader.sbox-init-result.v1"
+INIT_RESULT_BOUND: Final = "BOUND"
+INIT_RESULT_FIELDS: Final = frozenset(
+    {
+        "format",
+        "result",
+        "state_id",
+        "intent_sha256",
+        "sbox_db_genesis_sha256",
+        "pins_sha256",
+        "vault_generation",
+    }
+)
+MAX_INIT_INNER_BYTES: Final = 1024
 _SHA256: Final = re.compile(r"[0-9a-f]{64}", re.ASCII)
 _STATE_ID: Final = re.compile(r"[0-9a-f]{32}", re.ASCII)
 
@@ -154,6 +178,81 @@ class InitIntent:
             or not _sha256(self.pins_sha256)
         ):
             raise StateBindingError("init intent refused")
+
+
+@dataclass(frozen=True, slots=True)
+class InitRequest:
+    """The inner init request's correlation values (never a path, boolean or permission)."""
+
+    state_id: str
+    intent_sha256: str
+
+    def __post_init__(self) -> None:
+        if not _state_id(self.state_id) or not _sha256(self.intent_sha256):
+            raise StateBindingError("init request refused")
+
+
+@dataclass(frozen=True, slots=True)
+class InitResult:
+    """The BOUND correlation receipt; vault_generation is the binding's actual generation."""
+
+    state_id: str
+    intent_sha256: str
+    sbox_db_genesis_sha256: str
+    pins_sha256: str
+    vault_generation: int
+
+    def __post_init__(self) -> None:
+        if (
+            not _state_id(self.state_id)
+            or not _sha256(self.intent_sha256)
+            or not _sha256(self.sbox_db_genesis_sha256)
+            or self.sbox_db_genesis_sha256 == GENESIS
+            or not _sha256(self.pins_sha256)
+            or type(self.vault_generation) is not int
+            or self.vault_generation < 1
+        ):
+            raise StateBindingError("init result refused")
+
+
+def _inner_bytes(payload: Mapping[str, object]) -> int:
+    try:
+        text = json.dumps(
+            dict(payload), sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+        )
+    except (TypeError, ValueError, RecursionError):
+        raise StateBindingError("init payload refused") from None
+    return len(text.encode("ascii"))
+
+
+def decode_init_request(payload: Mapping[str, object]) -> InitRequest:
+    """The exact inner request of an admitted generic v1 init frame (DATA, at most 1024 bytes)."""
+    if type(payload) is not dict or set(payload) != INIT_REQUEST_FIELDS:
+        raise StateBindingError("init request refused")
+    if _inner_bytes(payload) > MAX_INIT_INNER_BYTES or payload["format"] != INIT_REQUEST_FORMAT:
+        raise StateBindingError("init request refused")
+    state_id, intent_sha256 = payload["state_id"], payload["intent_sha256"]
+    if type(state_id) is not str or type(intent_sha256) is not str:
+        raise StateBindingError("init request refused")
+    return InitRequest(state_id=state_id, intent_sha256=intent_sha256)
+
+
+def encode_init_result(result: InitResult) -> dict[str, object]:
+    """The exact inner BOUND result (at most 1024 canonical bytes)."""
+    if type(result) is not InitResult:
+        raise StateBindingError("init result refused")
+    payload: dict[str, object] = {
+        "format": INIT_RESULT_FORMAT,
+        "intent_sha256": result.intent_sha256,
+        "pins_sha256": result.pins_sha256,
+        "result": INIT_RESULT_BOUND,
+        "sbox_db_genesis_sha256": result.sbox_db_genesis_sha256,
+        "state_id": result.state_id,
+        "vault_generation": result.vault_generation,
+    }
+    if _inner_bytes(payload) > MAX_INIT_INNER_BYTES:
+        raise StateBindingError("init result refused")
+    return payload
 
 
 def encode_binding(binding: StateBinding) -> bytes:

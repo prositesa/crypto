@@ -381,3 +381,122 @@ def test_verified_genesis_takes_only_an_actual_ledger_and_intent(tmp_path: Path)
             verified_genesis(ledger, BINDING)  # type: ignore[arg-type]  # Deliberate DATA.
     finally:
         ledger.close()
+
+
+# --- the root.sock init request and result (supplement C5) -------------------------------------
+
+INTENT_SHA = hashlib.sha256(b"held canonical intent bytes\n").hexdigest()
+
+
+def _request() -> dict[str, object]:
+    return {
+        "format": "trader.sbox-init-request.v1",
+        "intent_sha256": INTENT_SHA,
+        "state_id": STATE_ID,
+    }
+
+
+def test_the_init_exchange_literals_are_the_supplements() -> None:
+    assert sb.INIT_REQUEST_FORMAT == "trader.sbox-init-request.v1"
+    assert {"format", "state_id", "intent_sha256"} == sb.INIT_REQUEST_FIELDS
+    assert sb.INIT_RESULT_FORMAT == "trader.sbox-init-result.v1"
+    assert sb.INIT_RESULT_BOUND == "BOUND"
+    assert {
+        "format",
+        "result",
+        "state_id",
+        "intent_sha256",
+        "sbox_db_genesis_sha256",
+        "pins_sha256",
+        "vault_generation",
+    } == sb.INIT_RESULT_FIELDS
+    assert sb.MAX_INIT_INNER_BYTES == 1024
+
+
+def test_the_exact_init_request_decodes() -> None:
+    assert sb.decode_init_request(_request()) == sb.InitRequest(STATE_ID, INTENT_SHA)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"format": "trader.sbox-init-request.v2"},
+        {"state_id": "0" * 32},
+        {"state_id": STATE_ID.upper()},
+        {"state_id": 7},
+        {"intent_sha256": INTENT_SHA[:-1]},
+        {"intent_sha256": None},
+        {"path": "/data/sb/releases/INIT_INTENT"},
+        {"expected_sha256": PINS_SHA},
+        {"ok": True},
+    ],
+)
+def test_an_init_request_outside_the_closed_form_is_refused(change: dict[str, object]) -> None:
+    payload = {**_request(), **change}
+    with pytest.raises(StateBindingError, match=r"^init request refused$"):
+        sb.decode_init_request(payload)
+
+
+def test_an_init_request_missing_a_field_or_not_a_dict_is_refused() -> None:
+    for name in ("format", "state_id", "intent_sha256"):
+        payload = _request()
+        del payload[name]
+        with pytest.raises(StateBindingError, match=r"^init request refused$"):
+            sb.decode_init_request(payload)
+    with pytest.raises(StateBindingError, match=r"^init request refused$"):
+        sb.decode_init_request(MappingProxyType(_request()))
+
+
+def test_an_oversized_inner_init_request_is_refused() -> None:
+    payload = {**_request(), "intent_sha256": "a" * 2000}
+    with pytest.raises(StateBindingError, match=r"^init request refused$"):
+        sb.decode_init_request(payload)
+
+
+def _result(**change: object) -> sb.InitResult:
+    values: dict[str, object] = {
+        "state_id": STATE_ID,
+        "intent_sha256": INTENT_SHA,
+        "sbox_db_genesis_sha256": GENESIS_SHA,
+        "pins_sha256": PINS_SHA,
+        "vault_generation": 3,
+    }
+    values.update(change)
+    return sb.InitResult(**values)  # type: ignore[arg-type]
+
+
+def test_the_bound_result_is_the_exact_closed_inner_object() -> None:
+    payload = sb.encode_init_result(_result())
+    assert payload == {
+        "format": "trader.sbox-init-result.v1",
+        "intent_sha256": INTENT_SHA,
+        "pins_sha256": PINS_SHA,
+        "result": "BOUND",
+        "sbox_db_genesis_sha256": GENESIS_SHA,
+        "state_id": STATE_ID,
+        "vault_generation": 3,
+    }
+    assert set(payload) == sb.INIT_RESULT_FIELDS
+    assert len(_text(payload)) <= sb.MAX_INIT_INNER_BYTES
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"sbox_db_genesis_sha256": GENESIS},
+        {"sbox_db_genesis_sha256": "x" * 64},
+        {"state_id": "0" * 32},
+        {"pins_sha256": ""},
+        {"vault_generation": 0},
+        {"vault_generation": True},
+        {"vault_generation": 1.0},
+    ],
+)
+def test_a_result_outside_the_closed_form_is_never_built(change: dict[str, object]) -> None:
+    with pytest.raises(StateBindingError, match=r"^init result refused$"):
+        _result(**change)
+
+
+def test_only_an_init_result_is_encoded() -> None:
+    with pytest.raises(StateBindingError, match=r"^init result refused$"):
+        sb.encode_init_result({"result": "BOUND"})  # type: ignore[arg-type]

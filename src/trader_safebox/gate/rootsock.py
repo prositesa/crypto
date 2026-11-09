@@ -157,3 +157,55 @@ def serve_root_import(
         # The listener closes the lease/socket after this ONE import exchange.
 
     return handle
+
+
+RootDescriptorOwner = Callable[
+    [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
+]
+
+
+def serve_root_init(
+    initializer: RootDescriptorOwner,
+    clock: Clock,
+    *,
+    importer: RootDescriptorOwner | None = None,
+) -> ConnectionHandler:
+    """The explicit SI9 init verb (and the import verb when composed); nothing else.
+
+    Exactly one exchange per connection. The first frame of ``init`` must carry exactly three
+    read-only descriptors (INIT_INTENT, pins.json, INIT_BASIS, checked by the init owner); they
+    are closed on every malformed, cancelled or disconnected path, and BEFORE the answer is sent,
+    so a cleanup failure never becomes a clean BOUND receipt. No key descriptor, file service
+    or other verb exists here.
+    """
+    verbs = root_verbs()
+    if "init" not in verbs or (importer is not None and "vault.import_legacy" not in verbs):
+        raise ServerError("root init verb unavailable")
+    owners: dict[str, RootDescriptorOwner] = {"init": initializer}
+    if importer is not None:
+        owners["vault.import_legacy"] = importer
+    table = MappingProxyType(owners)
+    descriptor_verbs = frozenset(table)
+
+    def handle(lease: AcceptedConnection) -> None:
+        owned: tuple[int, ...] = ()
+        try:
+            request, owned = read_import_request(
+                lease, clock=clock, descriptor_verbs=descriptor_verbs
+            )
+            owner = table.get(request.verb)
+            if owner is None:
+                return
+            answer = owner(lease, request.payload, owned)
+            closing, owned = owned, ()
+            close_import_descriptors(closing)
+            send_answer(lease, request.verb, answer)
+        except (OSError, ValueError):
+            return
+        finally:
+            if owned:
+                closing, owned = owned, ()
+                close_import_descriptors(closing)
+        # The listener closes the lease/socket after this ONE exchange.
+
+    return handle

@@ -10,11 +10,16 @@ import asyncio
 import copy
 import json
 import os
+import socket
 import sys
+import threading
+import weakref
+from asyncio import selector_events, transports
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -57,7 +62,7 @@ from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from types import CodeType
+    from types import CodeType, FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader_domain.paper_ports import PaperContractPrint
@@ -172,6 +177,7 @@ class _PeerPrice:
         if self.mode == "quiet":
             return None
         closed = self.mode == "closed"
+        self.mode = "quiet"
         opened = now_ms // MINUTE_MS * MINUTE_MS - (MINUTE_MS if closed else 0)
         event_ms = now_ms if self.frozen_event_ms is None else self.frozen_event_ms
         self.sent_event_ms = event_ms
@@ -201,6 +207,213 @@ class _PeerPrice:
                 },
             }
         )
+
+
+class _TransportWatch:
+    """Two original stdlib Code events; all retained object links are weak."""
+
+    def __init__(self) -> None:
+        namespace = vars(selector_events)
+        socket_kind = namespace.get("_SelectorSocketTransport")
+        base_kind = namespace.get("_SelectorTransport")
+        if type(socket_kind) is not type or type(base_kind) is not type:
+            raise RuntimeError("TRANSPORT_DIAGNOSTIC_ORIGINAL_TYPES_UNAVAILABLE")
+        initialized = vars(socket_kind).get("__init__")
+        deallocated = vars(base_kind).get("__del__")
+        if (
+            type(initialized) is not FunctionType
+            or type(deallocated) is not FunctionType
+            or initialized.__globals__ is not namespace
+            or deallocated.__globals__ is not namespace
+        ):
+            raise RuntimeError("TRANSPORT_DIAGNOSTIC_ORIGINAL_CODES_UNAVAILABLE")
+        self.socket_kind = socket_kind
+        self.init_code = initialized.__code__
+        self.del_code = deallocated.__code__
+        self.contexts: list[
+            tuple[
+                weakref.ReferenceType[object],
+                tuple[tuple[str, str, int], ...],
+                int,
+                int | None,
+                bool,
+            ]
+        ] = []
+        self.rows: list[dict[str, object]] = []
+        self.report: dict[str, object] | None = None
+        self.overflow = False
+        self.incomplete = False
+        self.deallocations = 0
+        self.retired = False
+        self.observer_thread = threading.get_ident()
+        self.lock = threading.Lock()
+        self.loop_storage = vars(transports._FlowControlMixin)["_loop"]
+
+    def state(self, value: object) -> dict[str, bool | int | None]:
+        fields: dict[str, object] = vars(value)
+        sock = fields.get("_sock")
+        loop = self.loop_storage.__get__(value, type(value))
+        loop_closed = None if loop is None else vars(loop).get("_closed")
+        closing = fields.get("_closing")
+        fd = socket.socket.fileno(sock) if type(sock) is socket.socket else None
+        if type(closing) is not bool or (sock is not None and type(loop_closed) is not bool):
+            self.incomplete = True
+        return {
+            "closing": closing if type(closing) is bool else None,
+            "loop_closed": loop_closed if type(loop_closed) is bool else None,
+            "loop_absent": loop is None,
+            "socket_present": sock is not None,
+            "server_accepted": fields.get("_server") is not None,
+            "fd": fd,
+        }
+
+    def add_row(self, event: str, value: object, observed: dict[str, bool | int | None]) -> None:
+        matches = [entry for entry in self.contexts if entry[0]() is value]
+        linked = len(matches) == 1
+        if not linked:
+            self.incomplete = True
+        if len(self.rows) >= 16:
+            self.overflow = True
+            return
+        entry = matches[0] if linked else None
+        self.rows.append(
+            {
+                "event": event,
+                "state": observed,
+                "event_thread": threading.get_ident(),
+                "allocation_linked": linked,
+                "allocation_thread": None if entry is None else entry[2],
+                "allocation_fd": None if entry is None else entry[3],
+                "allocation_frames": []
+                if entry is None
+                else [
+                    {"filename": filename, "function": function, "line": line}
+                    for filename, function, line in entry[1]
+                ],
+            }
+        )
+
+    def initialized(self, code: CodeType, _offset: int, _result: object) -> None:
+        original_frame = sys._getframe(1)
+        frame: FrameType | None = original_frame
+        value: object = None
+        try:
+            if code is not self.init_code or original_frame.f_code is not self.init_code:
+                self.incomplete = True
+                return
+            value = original_frame.f_locals.get("self")
+            if type(value) is not self.socket_kind:
+                self.incomplete = True
+                return
+            frames: list[tuple[str, str, int]] = []
+            while frame is not None and len(frames) < 12:
+                filename = frame.f_code.co_filename.replace("\\", "/")
+                function = frame.f_code.co_name
+                if "://" in filename or len(filename) > 512 or len(function) > 128:
+                    self.incomplete = True
+                    break
+                frames.append((filename, function, frame.f_lineno))
+                frame = frame.f_back
+            observed = self.state(value)
+            entry = (
+                weakref.ref(value),
+                tuple(frames),
+                threading.get_ident(),
+                observed["fd"],
+                observed["server_accepted"] is True,
+            )
+            with self.lock:
+                if self.retired:
+                    return
+                if len(self.contexts) >= 128:
+                    self.overflow = True
+                else:
+                    self.contexts.append(entry)
+        finally:
+            del frame, original_frame, value
+
+    def deallocated(self, code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        value: object = None
+        try:
+            if code is not self.del_code or frame.f_code is not self.del_code:
+                self.incomplete = True
+                return
+            value = frame.f_locals.get("self")
+            if type(value) is not self.socket_kind:
+                return
+            observed = self.state(value)
+            with self.lock:
+                if self.retired:
+                    return
+                self.deallocations += 1
+                # This is the original __del__ warning predicate, not closing=False.
+                if observed["socket_present"]:
+                    self.add_row("original_unclosed_deallocator", value, observed)
+        finally:
+            del frame, value
+
+    def finish(self, *, restored: bool) -> dict[str, object]:
+        open_loop_excluded = 0
+        with self.lock:
+            self.retired = True
+            for reference, _frames, thread, _fd, server_accepted in self.contexts:
+                value = reference()
+                if value is None:
+                    continue
+                observed = self.state(value)
+                if observed["socket_present"]:
+                    if observed["loop_closed"] is True:
+                        self.add_row("postalive_closed_loop", value, observed)
+                    elif observed["loop_closed"] is False:
+                        if server_accepted and thread != self.observer_thread:
+                            open_loop_excluded += 1
+                        else:
+                            self.add_row("postalive_open_nonpeer_loop", value, observed)
+                    else:
+                        self.incomplete = True
+                del value
+            report: dict[str, object] = {
+                "grade": "UNKNOWN"
+                if self.overflow or self.incomplete or not restored or not self.contexts
+                else "METADATA_ONLY",
+                "contexts": len(self.contexts),
+                "unclosed_rows": self.rows.copy(),
+                "deallocator_events": self.deallocations,
+                "alive_open_loop_excluded": open_loop_excluded,
+                "overflow": self.overflow,
+                "incomplete": self.incomplete,
+                "tools_restored": restored,
+            }
+            self.contexts.clear()
+            self.rows.clear()
+        return report
+
+
+@contextmanager
+def _transport_diagnostics(watch: _TransportWatch) -> Iterator[None]:
+    """Observe original TCP lifetime without closing work or changing its exception."""
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    free = [index for index, owner in enumerate(before) if owner is None]
+    if not free:
+        raise RuntimeError("TRANSPORT_DIAGNOSTIC_TOOL_UNAVAILABLE")
+    tool = free[0]
+    monitor.use_tool_id(tool, "native-price-transport-metadata")
+    monitor.register_callback(tool, monitor.events.PY_RETURN, watch.initialized)
+    monitor.register_callback(tool, monitor.events.PY_START, watch.deallocated)
+    monitor.set_local_events(tool, watch.init_code, monitor.events.PY_RETURN)
+    monitor.set_local_events(tool, watch.del_code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        monitor.set_local_events(tool, watch.init_code, 0)
+        monitor.set_local_events(tool, watch.del_code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        restored = tuple(monitor.get_tool(index) for index in range(6)) == before
+        watch.report = watch.finish(restored=restored)
 
 
 @contextmanager
@@ -306,7 +519,9 @@ async def _fresh(
 
 
 def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     async def scenario() -> None:  # noqa: PLR0915 -- One genuine native lifecycle shares setup, before/after witnesses and physical retirement.
         async with actual_initial_case(initial_inputs, monkeypatch) as case:
@@ -595,7 +810,16 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
             case.peer_quiet[0] = False
             case.peer_emitting[0] = True
 
-    run_async(scenario())
+    watch = _TransportWatch()
+    try:
+        with _transport_diagnostics(watch):
+            run_async(scenario())
+    finally:
+        with capsys.disabled():
+            print(  # noqa: T201 -- At most16 rows of weak transport/Code metadata; no values, endpoints or caller payloads.
+                "NATIVE_PRICE_TRANSPORT_DIAG "
+                + json.dumps(watch.report or {"grade": "UNKNOWN"}, sort_keys=True)
+            )
 
 
 _PREIMPORT_CLOCK_CONTROL = r"""

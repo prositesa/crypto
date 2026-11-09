@@ -27,7 +27,9 @@ Custody (literal, never caller input):
   0444, single link, in the Root 0755 si-out mount root under the Root 0755 /data, with no
   replace through the one fixed temporary ``.bench.identity.new``. The key is generated only
   when the export is absent too; an export without the private key freezes
-  (FROZEN_KEY_MISSING) and a different one freezes (FROZEN_KEY_CHANGED), never replaced. A
+  (FROZEN_KEY_MISSING) and a different one freezes (FROZEN_KEY_CHANGED), never replaced: the
+  existing export is the start's expected identity (ROOT_BENCH_REVIEW_ACK c00d7001), compared
+  with the derive before the owner record or anything else is published. A
   wrong-custody si-out (a fresh 0777 mount root included) HOLDs, never chmodded or repaired.
   ``workshop_health`` is its bounded read-only health: the export and the owner's own custody
   only, no derive, generation, probe, key read or effect.
@@ -752,20 +754,28 @@ def ensure_identity(
     peer: str,
     *,
     generate: bool,
+    expected: str | None = None,
 ) -> str:
     """Derive and compare this start's identity of ``peer``; return its public key, else HOLD.
 
     Runs only after the caller observed the owner's private data mount and authenticated the
     image census. ``generate`` allows the one first-start creation (ordinary owner start);
     explicit init step 0 passes False. For sbgk, an existing Root pin table's sbgk row is
-    compared too (a changed or missing-pinned key freezes).
+    compared too (a changed or missing-pinned key freezes). ``expected`` is an already
+    published public identity of the owner (the workshop's existing bench export,
+    ROOT_BENCH_REVIEW_ACK c00d7001 decision1): it plays the pinned row's part, so nothing is
+    generated or created (``generate`` is ignored), a missing key freezes (FROZEN_KEY_MISSING;
+    a missing keys directory or base stays MISSING_IDENTITY) and a derive that differs freezes
+    (FROZEN_KEY_CHANGED) BEFORE the owner record or anything else is published. The default
+    None leaves every original sbgk and bench path unchanged.
     """
     row = owner(peer)
     if row.peer == "bench" and getattr(k, "PRIVATE_READ_FD", None) != PRIVATE_READ_FD:
         raise KeyOwnerHold(HELD_SEAM)  # before any filesystem effect (Q3: no literal FD7 seam)
     owned: list[int] = []
     try:
-        return _ensure(k, state, row, owned, generate=generate)
+        create = generate and expected is None  # a published identity is never generated
+        return _ensure(k, state, row, owned, generate=create, expected=expected)
     except KeyOwnerHold:
         raise
     except FileNotFoundError:
@@ -823,6 +833,7 @@ def _ensure(
     owned: list[int],
     *,
     generate: bool,
+    expected: str | None,
 ) -> str:
     declared = _Declared(k, row)
     base = _hold_dir(None, row.base, (ROOT_UID, ROOT_UID), BASE_MODE)
@@ -841,7 +852,7 @@ def _ensure(
     pinned = _pinned(state, parent, row)
     generated = None
     if row.directory not in entries:
-        if recorded is not None or pinned is not None or started:
+        if recorded is not None or pinned is not None or expected is not None or started:
             raise KeyOwnerHold(FROZEN_KEY_MISSING)  # never regenerate a published key
         if not generate:
             raise KeyOwnerHold(MISSING_IDENTITY)
@@ -859,8 +870,8 @@ def _ensure(
     )
     if generated is not None and derived != generated:
         raise KeyOwnerHold(HELD_PROBE)  # generation stdout alone is never the identity
-    if (recorded is not None and recorded != derived) or (pinned is not None and pinned != derived):
-        raise KeyOwnerHold(FROZEN_KEY_CHANGED)
+    if any(known is not None and known != derived for known in (recorded, pinned, expected)):
+        raise KeyOwnerHold(FROZEN_KEY_CHANGED)  # before the record is published (decision1)
     _key_custody(directory, row)
     if recorded is None:
         _publish_identity(state, parent, row, derived)
@@ -1017,10 +1028,14 @@ def workshop_first_start(
 
     Order: si-out custody and its export leftover, the existing export (read only), then
     ``ensure_identity(bench)``, which may generate ONLY when the export is absent too (ACK
-    Q-B8); an export without the private key is FROZEN_KEY_MISSING, never a new key. Then the
-    export is published, or the existing one must equal the derive (else FROZEN_KEY_CHANGED,
-    never replaced). Returns the exported public key, else one fixed HOLD/FROZEN word. Caller:
-    the image Root after the observed mounts and the census; nothing here is READY or a job.
+    Q-B8); an export without the private key is FROZEN_KEY_MISSING, never a new key. An
+    existing export is passed in as ``expected`` (ROOT_BENCH_REVIEW_ACK c00d7001 decision1,
+    sbgk's pinned-row discipline), so a derive that differs freezes (FROZEN_KEY_CHANGED) before
+    the owner record is published or anything else changes, every byte and inode kept. Then
+    the export is published, or the existing one must equal the derive (else
+    FROZEN_KEY_CHANGED, never replaced). Returns the exported public key, else one fixed
+    HOLD/FROZEN word. Caller: the image Root after the observed mounts and the census; nothing
+    here is READY or a job.
     """
     row = owner("bench")
     owned: list[int] = []
@@ -1029,7 +1044,7 @@ def workshop_first_start(
         _leftover(directory, _temporary(row.identity_name))
         exported = _existing_export(directory, row)
         try:
-            key = ensure_identity(k, state, "bench", generate=exported is None)
+            key = ensure_identity(k, state, "bench", generate=exported is None, expected=exported)
         except KeyOwnerHold as hold:
             if exported is not None and hold.word == MISSING_IDENTITY:
                 raise KeyOwnerHold(FROZEN_KEY_MISSING) from None  # PLAN:369: never a new key

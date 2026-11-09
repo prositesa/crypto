@@ -1737,6 +1737,85 @@ def test_a_different_existing_export_freezes_and_is_never_replaced(workshop: Wor
     assert _names(workshop.si_out) == ["bench.identity"]
 
 
+def _snapshot(root: Path) -> list[tuple[str, tuple[int, ...], bytes | None]]:
+    """Every entry below ``root``: its name, inode/mode/owner/nlink/size/times, a file's bytes."""
+    rows = []
+    for path in sorted(root.rglob("*")):
+        info = path.lstat()
+        data = path.read_bytes() if path.is_file() and not path.is_symlink() else None
+        rows.append((str(path.relative_to(root)), keyowner._identity(info), data))
+    return rows
+
+
+def _replace_export(workshop: Workshop, key: str) -> None:
+    workshop.export.unlink()
+    workshop.export.write_bytes(keyowner.encode_identity(keyowner.owner("bench"), key))
+    workshop.export.chmod(0o444)
+
+
+def test_an_export_of_another_key_without_the_owner_record_freezes_before_any_publication(
+    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ROOT_BENCH_REVIEW_ACK c00d7001 decision1 (review finding 1): export A, key B, no record.
+
+    A mis-restored /data/si: the export holds A, the custody-valid private key is B and the
+    owner record is absent. The existing export is the start's expected identity, compared
+    with the derive (B) BEFORE the owner record is published: FROZEN_KEY_CHANGED, no record of
+    B, and every byte, inode, mode and time below sb, si and si-out unchanged.
+    """
+    first_start()
+    key = public_of(workshop.key.read_bytes())  # B, kept in Root's custody
+    exported = fresh_public()  # A
+    assert exported != key
+    _replace_export(workshop, exported)
+    workshop.identity.unlink()
+    before = _snapshot(tmp_path)
+    renamed = _recording_renames(monkeypatch)
+    kernel = workshop_held(keyowner.FROZEN_KEY_CHANGED)
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["derive"]  # never a generator
+    assert renamed == []  # nothing published: no owner record, no export
+    assert not workshop.identity.exists()  # no immutable record of the changed key B
+    assert _snapshot(tmp_path) == before
+    workshop_held(keyowner.FROZEN_KEY_CHANGED)  # the next start freezes the same way
+
+
+def test_an_export_of_the_same_key_without_the_owner_record_publishes_only_the_record(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Control of decision1: a matching export is accepted; the record is published once."""
+    public = first_start()
+    workshop.identity.unlink()  # power cut before the owner record of a restored export
+    exported = workshop.export.lstat()
+    renamed = _recording_renames(monkeypatch)
+    restart = Kernel()
+    assert first_start(restart) == public
+    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
+    assert renamed == [(".bench.identity.new", "bench.identity")]  # the owner record only
+    assert workshop.identity.read_bytes() == workshop.export.read_bytes()
+    assert keyowner._identity(workshop.export.lstat()) == keyowner._identity(exported)
+
+
+@pytest.mark.parametrize(
+    ("layout", "word"),
+    [("keys-present", keyowner.FROZEN_KEY_MISSING), ("keys-absent", keyowner.MISSING_IDENTITY)],
+)
+def test_an_expected_identity_never_lets_a_missing_key_be_generated(
+    world: World, layout: str, word: str
+) -> None:
+    """decision1: ``expected`` plays the pinned row's part even when generation is allowed."""
+    _bench_base(world)
+    if layout == "keys-present":
+        (world.si / "keys").mkdir()
+        (world.si / "keys").chmod(0o700)
+    before = _tree(world.si)
+    kernel = Kernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        keyowner.ensure_identity(kernel, state, "bench", generate=True, expected=fresh_public())
+    assert excinfo.value.word == word
+    assert (kernel.spawned, kernel.forks) == ([], [])  # no declaration, generator or staging
+    assert _tree(world.si) == before  # no keys directory, key or record was created
+
+
 @pytest.mark.parametrize("kind", ["directory", "file", "dangling-symlink"])
 def test_a_leftover_export_temporary_holds_before_any_probe(workshop: Workshop, kind: str) -> None:
     observe = _plant(workshop.temporary, kind)
@@ -1816,6 +1895,18 @@ def test_a_missing_si_out_holds_and_creates_nothing(workshop: Workshop) -> None:
     assert kernel.spawned == []
     assert not workshop.si_out.exists()  # never created
     assert _names(workshop.si) == []  # no key generated before the transport exists
+
+
+@pytest.mark.parametrize("wrong", [0o777, 0o775], ids=["0777", "0775"])
+def test_a_fresh_wrong_mode_si_root_holds_the_first_start_and_is_never_repaired(
+    workshop: Workshop, wrong: int
+) -> None:
+    """Review finding 4 / ACK Q-B1: an empty 0777 /data/si mount root HOLDs, never chmodded."""
+    workshop.si.chmod(wrong)
+    kernel = workshop_held(keyowner.HELD_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert (mode(workshop.si), _names(workshop.si)) == (wrong, [])  # still empty and wrong-mode
+    assert _names(workshop.si_out) == []  # no export without the owner's custody
 
 
 def _export_damage(workshop: Workshop, tmp_path: Path, damage: str) -> None:
@@ -1948,6 +2039,57 @@ def test_the_export_temporary_is_created_exclusively(workshop: Workshop) -> None
         os.close(directory)
     assert workshop.temporary.read_bytes() == b"racing entry\n"
     assert not workshop.export.exists()
+
+
+@pytest.mark.parametrize("swap", ["another-key", "mode-0644"])
+def test_an_export_that_reads_back_differently_after_its_rename_holds_and_is_kept(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch, swap: str
+) -> None:
+    """Review finding 3: the published export must read back as exactly the derived key."""
+    real = state._rename_owned_entry
+    si_out = workshop.si_out.stat()
+    other = fresh_public()
+
+    def swapping(parent: int, source: str, target: str) -> None:
+        real(parent, source, target)
+        held_at = os.fstat(parent)
+        if (held_at.st_dev, held_at.st_ino) == (si_out.st_dev, si_out.st_ino):
+            if swap == "another-key":
+                _replace_export(workshop, other)  # another valid Root 0444 record
+            else:
+                workshop.export.chmod(0o644)
+
+    monkeypatch.setattr(state, "_rename_owned_entry", swapping)
+    kernel = workshop_held(keyowner.HELD_EXPORT_CUSTODY)
+    assert [kind for _name, kind, _cwd in kernel.spawned] == ["keygen", "derive"]
+    monkeypatch.setattr(state, "_rename_owned_entry", real)
+    kept = (workshop.export.read_bytes(), keyowner._identity(workshop.export.lstat()))
+    assert _names(workshop.si_out) == ["bench.identity"]  # never repaired, replaced or deleted
+    workshop_held(
+        keyowner.FROZEN_KEY_CHANGED if swap == "another-key" else keyowner.HELD_EXPORT_CUSTODY
+    )
+    assert (workshop.export.read_bytes(), keyowner._identity(workshop.export.lstat())) == kept
+
+
+def test_an_export_changed_while_it_is_read_holds_before_any_probe(
+    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review finding 3: the export's identity is re-checked after its read (a race, DATA)."""
+    public = first_start()
+    export = workshop.export.lstat()
+
+    def racing_pread(descriptor: int, length: int, offset: int) -> bytes:
+        data = os.pread(descriptor, length, offset)
+        info = os.fstat(descriptor)
+        if (info.st_dev, info.st_ino) == (export.st_dev, export.st_ino):
+            os.utime(workshop.export, ns=(info.st_atime_ns, info.st_mtime_ns + 1))
+        return data
+
+    monkeypatch.setattr(keyowner, "os", OsView(pread=racing_pread))
+    kernel = workshop_held(keyowner.HELD_EXPORT_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    monkeypatch.setattr(keyowner, "os", os)
+    assert first_start() == public  # the export's bytes were never the problem
 
 
 def test_the_workshop_never_lists_si_out_its_parent_or_the_base(
@@ -2105,6 +2247,8 @@ def _health_damage(workshop: Workshop, tmp_path: Path, damage: str) -> None:  # 
         (workshop.keys / ".bench.identity.new").write_bytes(b"partial")
     elif damage == "identity-missing":
         workshop.identity.unlink()
+    elif damage == "keys-publication-leftover":
+        (workshop.si / ".keys.new").mkdir()
     elif damage == "si-mode":
         workshop.si.chmod(0o777)
     else:
@@ -2126,6 +2270,7 @@ HEALTH_WORDS = {
     "staging-leftover": keyowner.HELD_LEFTOVER,
     "identity-leftover": keyowner.HELD_LEFTOVER,
     "identity-missing": keyowner.MISSING_IDENTITY,
+    "keys-publication-leftover": keyowner.HELD_LEFTOVER,
     "si-mode": keyowner.HELD_CUSTODY,
     "foreign-entry": keyowner.HELD_CUSTODY,
 }

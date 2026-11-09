@@ -5818,10 +5818,13 @@ def _retire_acked_census(retire_dir: Path, census_sha256: str, custody: Mapping[
     _retire_check_census(raw, custody)
 
 
-def _retire_progress(output: str) -> dict[str, Any]:
+def _retire_progress(output: str, *, closed: bool) -> dict[str, Any]:
+    """Removal progress; without a closed refusal word nothing is inferred as untouched."""
     rows = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRE-PROGRESS ")]
+    if not rows and closed:
+        return {"removed": [], "marker": "PRESENT"}  # refuse() reports every removal it made.
     if len(rows) != 1:
-        return {"removed": [], "marker": "PRESENT"}
+        return {"removed": ["UNKNOWN"], "marker": "UNKNOWN"}
     try:
         body = json.loads(rows[0].removeprefix("ROOT-ROLE-RETIRE-PROGRESS "))
     except ValueError:
@@ -5871,7 +5874,7 @@ def _retire_retire_phase(
     word = _retire_router_word(output)
     lines = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRED ")]
     if code != 0 or word is not None or len(lines) != 1:
-        progress = _retire_progress(output)
+        progress = _retire_progress(output, closed=word is not None and word != "OUTPUT")
         report["phase2"] = {"exit": code, **progress, "namespace_census_sha256": None}
         report["refusal"] = word or "OUTPUT"
         report["retained"] = _retire_retained(progress["removed"], progress["marker"])

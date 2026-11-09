@@ -1143,6 +1143,18 @@ def _progress(removed: Sequence[str], marker: str, word: str) -> tuple[int, str]
             ["UNKNOWN"],
             ["LAYOUT", "MARKER", "NAMESPACE"],
         ),
+        (
+            (255, "Connection to 172.31.0.3 closed by remote host.\n"),
+            "OUTPUT",
+            ["UNKNOWN"],
+            ["LAYOUT", "MARKER", "NAMESPACE"],
+        ),
+        (
+            (1, "ROOT_ROLE_RETIRE_REFUSED:ADOPTED\n"),
+            "OUTPUT",
+            ["UNKNOWN"],
+            ["LAYOUT", "MARKER", "NAMESPACE"],
+        ),
     ],
 )
 def test_a_router_retire_refusal_keeps_what_remains_and_never_runs_clean(

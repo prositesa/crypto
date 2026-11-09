@@ -5,18 +5,20 @@ The whole receiver uses historical native TX1/TX2 and the actual current Source;
 its private peer facts are DATA, never Source, financial or LIVE authority.
 Actual SystemClock from first write; original source30s and shared functional seed allowance.
 This is controlled genuine P4/Source proof, never default readiness or AAL.
-N1 is unprofiled FIRST; scale and hostile controls await its real outcome.
+N1 profiles only its original first evaluation; timing overhead is unqualified.
 """
 
 from __future__ import annotations
 
 import asyncio
+import cProfile
 import json
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from time import perf_counter_ns
+from types import CodeType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -31,7 +33,6 @@ from trader_domain.exec_machine import OrderState
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
-    from types import CodeType
 
     from tests.unit.risk.test_engine_evaluate import World
     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
@@ -351,7 +352,84 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                         )
                         live_snapshot = hub.view.symbol(intent.symbol)
                         assert live_snapshot is not None
-                        first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
+
+                        def first_eval_profile_rows(
+                            profile: cProfile.Profile,
+                        ) -> list[dict[str, str | int | float]]:
+                            profile_rows: list[tuple[str, str, int, int, float, float]] = []
+                            for entry in profile.getstats():
+                                original_code = entry.code
+                                if type(original_code) is not CodeType:
+                                    continue
+                                filename = original_code.co_filename.replace("\\", "/")
+                                shown_filename: str | None = None
+                                for marker in ("/src/trader/", "/src/trader_domain/", "/pydantic/"):
+                                    if marker in filename:
+                                        shown_filename = filename[filename.index(marker) + 1 :]
+                                        break
+                                if shown_filename is None:
+                                    leaf = filename.rsplit("/", 1)[-1]
+                                    if leaf in {"typing.py", "typing_extensions.py"}:
+                                        shown_filename = leaf
+                                if shown_filename is None:
+                                    continue
+                                profile_rows.append(
+                                    (
+                                        shown_filename,
+                                        original_code.co_name,
+                                        original_code.co_firstlineno,
+                                        entry.callcount,
+                                        entry.inlinetime,
+                                        entry.totaltime,
+                                    )
+                                )
+                            selected_rows = sorted(
+                                profile_rows, key=lambda row: (-row[5], row[0], row[2], row[1])
+                            )[:10]
+                            for row in sorted(
+                                profile_rows, key=lambda row: (-row[4], row[0], row[2], row[1])
+                            )[:10]:
+                                if row not in selected_rows:
+                                    selected_rows.append(row)
+                            return [
+                                {
+                                    "filename": row[0],
+                                    "function": row[1],
+                                    "line": row[2],
+                                    "callcount": row[3],
+                                    "inlinetime_seconds": row[4],
+                                    "totaltime_seconds": row[5],
+                                }
+                                for row in selected_rows
+                            ]
+
+                        @contextmanager
+                        def profile_first_evaluation() -> Iterator[None]:
+                            first_profile = cProfile.Profile()
+                            first_profile.enable(subcalls=False, builtins=False)
+                            try:
+                                yield
+                            finally:
+                                first_profile.disable()
+                                print(  # noqa: T201 -- At most20 original Code metadata/timing rows; no values, callers or raw profile dump.
+                                    "SYSTEMCLOCK_FIRST_EVAL_PROFILE "
+                                    + json.dumps(
+                                        {
+                                            "profile_overhead_unqualified": True,
+                                            "current_thread_only": True,
+                                            "subcalls": False,
+                                            "builtins": False,
+                                            "selection": "top10 cumulative plus top10 inline",
+                                            "rows": first_eval_profile_rows(first_profile),
+                                        },
+                                        sort_keys=True,
+                                    )
+                                )
+
+                        with profile_first_evaluation():
+                            first_evaluation = await intake.evaluate(
+                                intent, OccupiedInstruments({})
+                            )
                         assert first_evaluation.answer is not None
                         assert first_evaluation.answer.approval is not None
                         retained_selection = intake.latest(intent)

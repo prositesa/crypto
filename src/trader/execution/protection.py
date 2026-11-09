@@ -1087,6 +1087,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ABSENCE_PREPARE_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        prepared_issued = False
         try:
             if (
                 owner is not self._checkpoint_owner
@@ -1099,9 +1100,10 @@ class ProtectionDesk:
                 self, owner, task, lock, cover, _native_recon_cover_image(cover)
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            prepared_issued = True
+        finally:
+            if not prepared_issued:
+                lock.release()
         return prepared
 
     def _check_native_recon_absence(self, prepared: _NativeReconAbsencePreparation) -> None:
@@ -1197,6 +1199,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        prepared_issued = False
         try:
             retired_index = self._native_recon_algo_slot(cover, before)
             if (
@@ -1250,9 +1253,10 @@ class ProtectionDesk:
                 retired_index,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            prepared_issued = True
+        finally:
+            if not prepared_issued:
+                lock.release()
         return prepared
 
     def _native_recon_algo_slot(self, cover: Cover, before: AlgoRecord) -> int | None:
@@ -1295,6 +1299,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ALGO_GROUP_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        prepared_issued = False
         try:
             if (
                 owner is not self._checkpoint_owner
@@ -1349,9 +1354,10 @@ class ProtectionDesk:
                 staged,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            prepared_issued = True
+        finally:
+            if not prepared_issued:
+                lock.release()
         return prepared
 
     def _check_native_recon_algo_group(self, prepared: _NativeReconAlgoGroupPreparation) -> None:
@@ -1439,6 +1445,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_REQUIRED")
         lock = self._lock(identity)
         await lock.acquire()
+        prepared_issued = False
         try:
             if owner is not self._checkpoint_owner or self._covers.get(identity) is not cover:
                 raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_CHANGED")  # noqa: TRY301 -- The original task retires this acquired lock on every failed stage.
@@ -1502,9 +1509,10 @@ class ProtectionDesk:
                 staged,
             )
             self._native_recon_prepared[identity] = prepared
-        except BaseException:
-            lock.release()
-            raise
+            prepared_issued = True
+        finally:
+            if not prepared_issued:
+                lock.release()
         return prepared
 
     def _check_native_recon_algo_chain(self, prepared: _NativeReconAlgoChainPreparation) -> None:
@@ -1667,13 +1675,15 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        checkpoint_complete = False
         try:
             await owner.checkpoint_protection(self, cover.trade.trade_id)
-        except BaseException:
-            # A cancelled/failed observer cannot turn uncertain work into a
-            # durable restoration. Keep the debt; never auto-clear or retry it.
-            self._checkpoint_failed = True
-            raise
+            checkpoint_complete = True
+        finally:
+            if not checkpoint_complete:
+                # A cancelled/failed observer cannot turn uncertain work into a
+                # durable restoration. Keep the debt; never auto-clear or retry it.
+                self._checkpoint_failed = True
 
     async def _checkpoint_adjustment(
         self,
@@ -1688,16 +1698,18 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        checkpoint_complete = False
         try:
             if not isinstance(owner, _AdjustmentCheckpointOwner):
                 raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")  # noqa: TRY301 -- Retain the same failed native owner debt.
             await owner.checkpoint_adjustment(
                 self, before, evidence, moved, deadline_ns=deadline_ns
             )
-        except BaseException:
-            # A persisted preparation is not a placed or verified replacement.
-            self._checkpoint_failed = True
-            raise
+            checkpoint_complete = True
+        finally:
+            if not checkpoint_complete:
+                # A persisted preparation is not a placed or verified replacement.
+                self._checkpoint_failed = True
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:

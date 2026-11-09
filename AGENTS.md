@@ -734,6 +734,12 @@ they stay where Claude Code keeps them and on claude.ai.
   objects through shallow validation, keep unknown facts unknown, and never cast a SystemClock
   to ManualClock or renew persisted history to satisfy a fixture.
 
+- Execution cleanup must satisfy the actual package exception rules before a native gate.
+  Use try/finally when broad exception handlers are forbidden; mark local success only
+  after the original preparation is fully constructed and registered or the original
+  checkpoint await returns. Preserve one lock release, cancellation propagation and
+  sticky uncertainty debt; never weaken a control to accept cleanup syntax.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -13,8 +13,10 @@ from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
+from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.engine_support import entry_case, on_book
+from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.venue import PaperVenue
@@ -671,6 +673,14 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     contract_size=snapshot.record.contract_size,
                     contract_value=None,
                 )
+                # Stop only the declared test peer, then observe its actual
+                # native reception drain. No production Root/clock is frozen.
+                case.peer_quiet[0] = True
+                case.peer_emitting[0] = False
+                await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
+                received = original_bootstrap._actual_native_mark(source)
+                await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
+                assert original_bootstrap._actual_native_mark(source) == received
                 current = case.owner.read(RiskBook.PAPER)
                 assert current is not None
                 source2 = await case.owner.capture_source_async(current.stamp)

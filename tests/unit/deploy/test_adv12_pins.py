@@ -17,6 +17,7 @@ import hashlib
 import os
 import sys
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -26,7 +27,7 @@ from deploy.router import adv12_keyowner as keyowner
 from deploy.router import adv12_pins as pins
 from deploy.router import safebox_state as state
 from deploy.router import supervisor as sup
-from tests.unit.deploy.test_adv12_keyowner import Kernel
+from tests.unit.deploy.test_adv12_keyowner import Kernel, OsView
 
 from trader_safebox.gate import peerauth
 
@@ -344,3 +345,31 @@ def test_a_missing_or_unqualified_bench_identity_holds_and_writes_nothing(
     holds(word)
     _nothing_written(operator)
     assert not (operator.sb / "keys" / "bench").exists()
+
+
+@pytest.mark.parametrize("field", ["st_uid", "st_gid"])
+@pytest.mark.parametrize("directory", ["transport", "si-out"])
+def test_a_transport_directory_alone_owned_by_the_overflow_id_holds_as_pa2(
+    operator: World, monkeypatch: pytest.MonkeyPatch, directory: str, field: str
+) -> None:
+    """Review R4: the directory-level PA-2 branch (the record itself keeps a native owner).
+
+    The 65534 overflow id is a mapped owner a non-root test cannot create: Root's fstat of that
+    one directory reports it (DATA); every other observation is the real one.
+    """
+    target = operator.si_out if directory == "si-out" else operator.si_out.parent
+    wanted = target.stat()
+    assert pins.OVERFLOW_UID == 65534  # the module literal, not patched here
+    assert pins.OVERFLOW_UID not in (operator.export.stat().st_uid, operator.export.stat().st_gid)
+
+    def fstat(descriptor: int) -> object:
+        info = os.fstat(descriptor)
+        if (info.st_dev, info.st_ino) != (wanted.st_dev, wanted.st_ino):
+            return info
+        fields = {item: getattr(info, item) for item in dir(info) if item.startswith("st_")}
+        fields[field] = pins.OVERFLOW_UID
+        return SimpleNamespace(**fields)
+
+    monkeypatch.setattr(pins, "os", OsView(fstat=fstat))
+    holds(pins.HELD_BENCH_PA2)  # never the generic transport word: PA-2 is named as such
+    _nothing_written(operator)

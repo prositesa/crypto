@@ -612,9 +612,6 @@ class _OriginalHttpObservation:
     def returned(self, code: CodeType, _offset: int, value: object) -> None:
         self.record("RETURN", code, value)
 
-    def unwound(self, code: CodeType, _offset: int, _error: object) -> None:
-        self.record("UNWIND", code)
-
     def data(self) -> dict[str, object]:
         return {
             "events": self.events,
@@ -645,14 +642,13 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
     callbacks = (
         (sys.monitoring.events.PY_START, observation.begin),
         (sys.monitoring.events.PY_RETURN, observation.returned),
-        (sys.monitoring.events.PY_UNWIND, observation.unwound),
     )
     timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
     timer.daemon = True
     try:
         for event, callback in callbacks:
             sys.monitoring.register_callback(tool, event, callback)
-        flags = sum(event for event, _callback in callbacks)
+        flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
         for code in codes:
             sys.monitoring.set_local_events(tool, code, flags)
         timer.start()

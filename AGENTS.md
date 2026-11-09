@@ -831,6 +831,21 @@ A new stored-origin reader belongs to the existing concrete issuer's fixed
 method census. Qualify the actual incoming Store/helper bytes first, then bind
 the original before invocation; a tuple captured by its consumer is not origin.
 
+A prospective P4 reservation id is not an installed H1 hold. A pre-entry
+setting's real context retains parent verdict/limits/decision but uses the
+original optional reservation absence; never fabricate a hold or weaken the
+financial settlement validator to accept it.
 Copying a retained operation context to the original Writer transports identity metadata only. It never grants an actor role: require the actual issued work, same pending job/Future, retained physical ownership and original Writer/thread before effects; foreign threads or copied context alone must refuse.
 
+For native SYSTEM workers, preserve caller-loop validation and capture the actual
+issued Work, pending retained Future and original retained/Writer Thread objects
+before effect. A copied Context or metadata tuple alone cannot grant execution.
+Capture finite foreign-worker originals at the original Runtime defining completion;
+freeze nested field identities as well as the outer tuple, before any getter.
+Worker parent DATA uses the original installed configuration record/epoch/body,
+never a worker call to task-scoped ACTIVE capture or a new permission.
 A retained GENESIS reopen compares the original verified Saved event/revision/sequence/audit and transition bytes/UTC; a new bootstrap market cut must not restamp it. Optional expected Saved is test comparison DATA only. Preserve default fresh-start assertions and require no new GENESIS; never reuse initial-S9 issuance on a nonpristine restored risk Root.
+
+A closed function role must preserve original closure cell contents as well as
+Code/globals and cell identities. Transporting Context is not execution authority;
+actual original Work/physical Future/thread ownership must still hold before SQL.

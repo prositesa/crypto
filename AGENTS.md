@@ -829,3 +829,8 @@ one captured deadline; only RESTART_NO_TX2 can consume it, never reconstructed P
 A new stored-origin reader belongs to the existing concrete issuer's fixed
 method census. Qualify the actual incoming Store/helper bytes first, then bind
 the original before invocation; a tuple captured by its consumer is not origin.
+
+A prospective P4 reservation id is not an installed H1 hold. A pre-entry
+setting's real context retains parent verdict/limits/decision but uses the
+original optional reservation absence; never fabricate a hold or weaken the
+financial settlement validator to accept it.

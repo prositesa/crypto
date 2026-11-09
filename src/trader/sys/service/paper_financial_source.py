@@ -814,7 +814,7 @@ class NativePaperFinancialSource:
                 origin=record.origin.value,
                 limit_set_hash=approval.limit_set_hash,
                 verdict_id=approval.verdict_hash,
-                reservation_id=approval.reservation_id,
+                reservation_id=None,
                 strategy_version_id=held.intent.strategy_version_id,
                 decision_id=held.intent.decision_id,
             )

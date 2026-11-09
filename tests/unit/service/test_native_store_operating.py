@@ -27,7 +27,7 @@ from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_ma
 from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
 from trader.risk.durable_repository import NativeFinancialStore
-from trader.risk.inputs import RiskCollector
+from trader.risk.inputs import RepositoryClock, RiskCollector
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
@@ -299,3 +299,28 @@ def test_native_financial_member_slot_must_be_original_before_binding(
         assert called == []
         _calibrate(case)
         assert _facts(_reader(case)).db_ok is True
+
+
+@pytest.mark.parametrize("unavailable", ["no-store", "closed"])
+def test_missing_store_observation_never_consults_an_owned_clock_getter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, unavailable: str
+) -> None:
+    called = []
+
+    def donated(_owned: RepositoryClock) -> object:
+        called.append("clock")
+        pytest.fail("an unavailable Store observation must return before the clock lookup")
+
+    with _case(tmp_path) as case:
+        _calibrate(case)
+        reader = (
+            NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
+            if unavailable == "no-store"
+            else _reader(case)
+        )
+        if unavailable == "closed":
+            case.store.close()
+        with monkeypatch.context() as patch:
+            patch.setattr(RepositoryClock, "now_utc_ns", property(donated))
+            assert reader.operating() is None
+        assert called == []

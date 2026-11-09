@@ -99,8 +99,10 @@ class NativeOperatingReader:
     def operating(self) -> OperatingFacts | None:
         """Known native Store outcomes only; AI and malformed response stay unknown."""
         snapshot = _NATIVE_OPERATING_STORE_BINDING(self)
+        if snapshot is None:
+            return None
         now = self._owned.now_utc_ns()
-        if snapshot is None or now is None:
+        if now is None:
             return None
         statuses = (snapshot[2],) if snapshot[4] is None else (snapshot[2], snapshot[4])
         integrity = tuple(status[0] for status in statuses)

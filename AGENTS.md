@@ -494,6 +494,8 @@ they stay where Claude Code keeps them and on claude.ai.
   Inspect the exact native declaration before reading object storage: frozen slotted dataclasses
   have no instance dict. Authenticate their original member descriptors before binding; never
   invoke a donated property to discover the expected owner or repair a fixture with a fake dict.
+  Preserve an original unknown/absent branch before optional Clock or metadata lookups. A missing
+  or closed owner must not call an enrichment getter just to return the same unknown result.
   When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
   Extend an existing verified replay prefix after its own confirmed FULL append only with the SAME captured trust object, Writer, original fingerprint and unchanged external data_version. Lost/replaced trust or external commits require the original full replay; always retain new-row audit/outbox/configuration/completeness verification.
   A SQLite Connection context manager commits or rolls back but does not close the connection. Test-owned raw adversarial connections require explicit finally/closing retirement and an immediate real-close witness, so a later test cannot inherit their ResourceWarning.

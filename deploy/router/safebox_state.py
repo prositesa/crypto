@@ -61,6 +61,8 @@ INIT_INTENT = "INIT_INTENT"
 INIT_BASIS = "INIT_BASIS"
 INIT_RESULT = "INIT_RESULT"
 INIT_LOCK = ".init.lock"
+INIT_FINALIZED_WORD = "FINALIZED"
+INIT_FINALIZED_EXIT = 78
 PINS = "pins.json"
 INTENT_LIMIT = 1024
 PINS_LIMIT = 16384
@@ -1347,7 +1349,7 @@ def _prepare_init(
         snapshot(info) != snapshot(os.stat(INIT_LOCK, dir_fd=releases, follow_symlinks=False))
         or not stat.S_ISREG(info.st_mode)
         or (info.st_uid, info.st_gid, info.st_nlink, info.st_size, stat.S_IMODE(info.st_mode))
-        != (0, 0, 1, 0, MODE_FILE)
+        != (ROOT_UID, ROOT_UID, 1, 0, MODE_FILE)
     ):
         raise InitControlError("init lock refused")
     _flock(lock, fcntl.LOCK_EX, clock)
@@ -1420,10 +1422,13 @@ def run_init(
     try:
         releases, held, intent, intent_hash, finished = _prepare_init(basis, clock, descriptors)
         if finished is not None:
-            # Root finalization already happened: the identical receipt, never a second init.
+            # Root finalization already happened: its record must still be the identical
+            # receipt of these held records, but the daemon is never re-run (an init exchange is
+            # the effectful transaction) and its binding is proven only by the ordinary start's
+            # verifier. So this reports Root's exact state, never BOUND, and is no success exit.
             init_answer(parse(finished), intent, intent_hash)
-            sys.stdout.write("BOUND\n")
-            return 0
+            sys.stdout.write(INIT_FINALIZED_WORD + "\n")
+            return INIT_FINALIZED_EXIT
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
             channel.settimeout(IDLE_SECONDS)
             channel.connect(ADDRESS)

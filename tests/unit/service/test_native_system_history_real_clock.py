@@ -57,7 +57,7 @@ class _SystemClockSourceHistory:
     audit_row_hash: str
 
 
-def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the original native producer inputs and complete close before reopening its SQLite.
+def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the original native producer inputs and complete close before reopening its SQLite.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> _SystemClockSourceHistory:
     """Use the original fixture593 producer, losing observation only after TX2.
@@ -65,6 +65,8 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     Synthetic market/Guard facts remain explicit DATA. Neither these nor the
     historical producer fixture establish current Source/LIVE readiness.
     """
+    from pydantic import TypeAdapter  # noqa: PLC0415
+
     from tests.support.recon_real_clock import system_clock_projection_data  # noqa: PLC0415
     from tests.unit.execution.test_engine import DEADLINE, START_MONO  # noqa: PLC0415
     from tests.unit.execution.test_reservations_handoff import (  # noqa: PLC0415
@@ -86,7 +88,11 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from trader.store.repos.native import intent_copy  # noqa: PLC0415
     from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
     from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: PLC0415
-    from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
+    from trader.sys.service.runtime_inputs import (  # noqa: PLC0415
+        NativeMarketPlans,
+        RuntimeInputsUnavailableError,
+        _NativeDispatchReads,
+    )
     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
     from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
@@ -94,6 +100,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from trader_domain.risk_inputs import GuardLeverageBound  # noqa: PLC0415
     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
     from trader_domain.risk_records import plain_object  # noqa: PLC0415
+    from trader_domain.venue_models import VenueFill, VenuePosition, VenueResult  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
 
     directory = tmp_path / "history"
@@ -131,7 +138,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
         assert type(clock) is SystemClock
         assert clock is real_clock
 
-        async def seed() -> _SystemClockSourceHistory:  # noqa: PLR0915 -- One genuine native producer lifetime, with no donated origin.
+        async def seed() -> _SystemClockSourceHistory:  # noqa: C901, PLR0915 -- One genuine native producer lifetime, with no donated origin.
             async with _native_parts(
                 tmp_path / "market", original, prepare_risk=True, fixture_clock=clock
             ) as (
@@ -361,10 +368,167 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                                 corrected_before = RepositoryClock(
                                     financial.repository
                                 ).now_utc_ns()
-                                returned = await current.engine.submit(
-                                    intent,
-                                    deadline_ns=submit_deadline,
-                                )
+                                try:
+                                    returned = await current.engine.submit(
+                                        intent,
+                                        deadline_ns=submit_deadline,
+                                    )
+                                except RuntimeInputsUnavailableError as caught_error:
+                                    if caught_error.args == (
+                                        "NATIVE_DISPATCH_REGISTERED_READ_CONTEXT_REQUIRED",
+                                    ):
+                                        # Inspect exact context before Task cleanup.
+                                        # These booleans never enter any product or readiness port.
+                                        context_flags = dict.fromkeys(
+                                            (
+                                                "origin_present",
+                                                "context_exact_type",
+                                                "owner_same",
+                                                "task_same",
+                                                "registered_present",
+                                                "context_identity",
+                                                "seal_equal",
+                                                "positions_identity",
+                                                "fills_identity",
+                                                "position_snapshot_identity",
+                                                "fills_snapshot_identity",
+                                                "position_element_identity",
+                                                "reader_identity",
+                                                "fills_received_in_original_deadline",
+                                                "boot_equal",
+                                                "positions_hash_equal",
+                                                "fills_hash_equal",
+                                                "position_tuple_equal",
+                                                "store_owner_identity",
+                                                "generation_identity",
+                                                "scope_equal",
+                                                "key_equal",
+                                                "record_boot_equal",
+                                                "diagnostic_complete",
+                                            ),
+                                            False,
+                                        )
+                                        task = asyncio.current_task()
+                                        origin = None if task is None else plans._origins.get(task)
+                                        context_flags["origin_present"] = origin is not None
+                                        if origin is not None:
+                                            value = origin.read_context
+                                            context_flags["context_exact_type"] = (
+                                                type(value) is _NativeDispatchReads
+                                            )
+                                            registered = (
+                                                plans._dispatch_reads.get(value.task)
+                                                if type(value) is _NativeDispatchReads
+                                                else None
+                                            )
+                                            context_flags["registered_present"] = (
+                                                registered is not None
+                                            )
+                                            if (
+                                                type(value) is _NativeDispatchReads
+                                                and registered is not None
+                                            ):
+                                                # Sample time before hash cost.
+                                                check_mono = clock.monotonic_ns()
+                                                context_flags[
+                                                    "fills_received_in_original_deadline"
+                                                ] = value.fills_mono <= check_mono < value.deadline
+                                                context_flags["owner_same"] = value.owner is plans
+                                                context_flags["task_same"] = task is value.task
+                                                context_flags["context_identity"] = (
+                                                    registered.context is value
+                                                )
+                                                context_flags["positions_identity"] = (
+                                                    registered.positions is value.positions
+                                                )
+                                                context_flags["fills_identity"] = (
+                                                    registered.fills is value.fills
+                                                )
+                                                context_flags["position_snapshot_identity"] = (
+                                                    value.positions.snapshot
+                                                    is registered.position_snapshot
+                                                )
+                                                context_flags["fills_snapshot_identity"] = (
+                                                    value.fills.snapshot
+                                                    is registered.fills_snapshot
+                                                )
+                                                context_flags["position_element_identity"] = (
+                                                    bool(registered.position_snapshot)
+                                                    and value.position
+                                                    is registered.position_snapshot[0]
+                                                )
+                                                context_flags["position_tuple_equal"] = (
+                                                    value.positions.snapshot == (value.position,)
+                                                )
+                                                context_flags["scope_equal"] = (
+                                                    value.position.scope == plans._scope
+                                                )
+                                                context_flags["key_equal"] = (
+                                                    value.key == origin.record.instrument
+                                                    and value.position.key == value.key
+                                                )
+                                                context_flags["record_boot_equal"] = (
+                                                    origin.record.tx2_boot_id == value.boot_id
+                                                )
+                                                dispatch_store = plans._dispatch_store
+                                                context_flags["store_owner_identity"] = (
+                                                    dispatch_store is not None
+                                                    and dispatch_store._core
+                                                    is plans._dispatch_owner
+                                                )
+                                                context_flags["generation_identity"] = (
+                                                    dispatch_store is not None
+                                                    and dispatch_store._generation
+                                                    is plans._dispatch_generation
+                                                )
+                                                try:
+                                                    context_flags["reader_identity"] = (
+                                                        plans._private_dispatch_reader()
+                                                        is value.reader
+                                                    )
+                                                    context_flags["boot_equal"] = (
+                                                        read_boot_id() == value.boot_id
+                                                    )
+                                                    context_flags["seal_equal"] = (
+                                                        registered.seal
+                                                        == plans._dispatch_read_seal(value)
+                                                    )
+                                                    context_flags["positions_hash_equal"] = (
+                                                        sha256(
+                                                            TypeAdapter(
+                                                                VenueResult[
+                                                                    tuple[VenuePosition, ...]
+                                                                ]
+                                                            ).dump_json(
+                                                                value.positions, warnings="error"
+                                                            )
+                                                        ).hexdigest()
+                                                        == value.positions_sha
+                                                    )
+                                                    context_flags["fills_hash_equal"] = (
+                                                        sha256(
+                                                            TypeAdapter(
+                                                                VenueResult[tuple[VenueFill, ...]]
+                                                            ).dump_json(
+                                                                value.fills, warnings="error"
+                                                            )
+                                                        ).hexdigest()
+                                                        == value.fills_sha
+                                                    )
+                                                    context_flags["diagnostic_complete"] = True
+                                                except (
+                                                    TypeError,
+                                                    ValueError,
+                                                    RuntimeError,
+                                                    OSError,
+                                                ):
+                                                    # Keep original refusal.
+                                                    context_flags["diagnostic_complete"] = False
+                                        print(  # noqa: T201 -- Fixed24 booleans only; no values/IDs/hash strings or authority.
+                                            "SYSTEMCLOCK_REGISTERED_CONTEXT_BOOL "
+                                            + json.dumps(context_flags, sort_keys=True)
+                                        )
+                                    raise
                                 if not reached:
                                     submit_elapsed = perf_counter_ns() - submit_started
                                     submit_after = clock.monotonic_ns()

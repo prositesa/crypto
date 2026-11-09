@@ -520,6 +520,7 @@ they stay where Claude Code keeps them and on claude.ai.
   insufficient: retain the actual underlying generator and closure reference as well. Exercise
   actual post-construction Code replacement with donor0 and healthy restoration; do not add a
   general registration framework or treat current matching owner pointers as the missing proof.
+  Before replacing __code__ in a hostile test, match the original plain/generator/coroutine/async-generator kind and closure-cell count. Under CPython 3.14 warnings-as-errors, a mismatched kind fails before the subject; use a matching donor, never suppress that warning. Preserve the setup failure and rerun only failed or uncollected cases.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,

@@ -6,6 +6,7 @@ import sys
 import threading
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
+from inspect import CO_ASYNC_GENERATOR, CO_COROUTINE, CO_GENERATOR
 from pathlib import Path
 from types import CodeType, FunctionType
 from typing import cast
@@ -32,6 +33,11 @@ _store_health_donor_calls: list[str] = []
 def _producer_donor(_owner: object, *_args: object, **_kwargs: object) -> object:
     _store_health_donor_calls.append("donor")
     return None
+
+
+def _generator_donor(_owner: object, *_args: object, **_kwargs: object) -> Iterator[None]:
+    _store_health_donor_calls.append("donor")
+    yield None
 
 
 def _wrapper_donor(marker: object) -> FunctionType:
@@ -350,8 +356,16 @@ def test_changed_producer_or_observer_code_never_becomes_a_health_source(
             }[node],
         )
         calls: list[str] = []
-        donor = _wrapper_donor(object()) if node == "transaction_wrapper" else _producer_donor
+        donor = (
+            _generator_donor
+            if node == "transaction_body"
+            else _wrapper_donor(object())
+            if node == "transaction_wrapper"
+            else _producer_donor
+        )
         assert len(target.__code__.co_freevars) == len(donor.__code__.co_freevars)
+        kind_mask = CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR
+        assert target.__code__.co_flags & kind_mask == donor.__code__.co_flags & kind_mask
         with monkeypatch.context() as patch:
             patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
             patch.setattr(target, "__code__", donor.__code__)

@@ -1946,6 +1946,16 @@ class NativePaperRiskRepository:
             tuple[_Root, asyncio.Task[object], OwnedClockController, object, object, int],
         ] = {}
         store._bind(self, store)  # noqa: SLF001 -- Exact original native owner/work custody.
+        machine = capture.machine
+        if type(machine) is NativePaperMachineSnapshot:
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+                machine,
+                machine.publication_id,
+                machine.risk_digest,
+                machine.dispatches,
+                machine.orders,
+                machine.dispatch_states,
+            )
 
     @staticmethod
     def _current(root: _Root, book: RiskBook) -> AdmissionStamp:
@@ -2047,9 +2057,26 @@ class NativePaperRiskRepository:
                 raise InvalidCommit("native PAPER original machine root operation changed")
         self._capture_root()
         _journal_data_originals()
-        value = self._machine_snapshot
+        value = object.__getattribute__(self, "__dict__").get("_machine_snapshot")
         if type(value) is not NativePaperMachineSnapshot or value.risk_digest != self._digest:
             raise InvalidCommit("native PAPER complete machine checkpoint unavailable")
+        installed = _NATIVE_PAPER_MACHINE_INSTALLATIONS.get(self)
+        if installed is None or any(
+            current is not original
+            for current, original in zip(
+                (
+                    value,
+                    value.publication_id,
+                    value.risk_digest,
+                    value.dispatches,
+                    value.orders,
+                    value.dispatch_states,
+                ),
+                installed,
+                strict=True,
+            )
+        ):
+            raise InvalidCommit("native PAPER actual installed machine checkpoint changed")
         return value
 
     def lookup(self, request: DecisionRequest) -> DecisionReceipt | None:
@@ -2119,6 +2146,14 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+                machine,
+                machine.publication_id,
+                machine.risk_digest,
+                machine.dispatches,
+                machine.orders,
+                machine.dispatch_states,
+            )
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
     def _account_journal_physical(
@@ -2171,6 +2206,14 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+                machine,
+                machine.publication_id,
+                machine.risk_digest,
+                machine.dispatches,
+                machine.orders,
+                machine.dispatch_states,
+            )
             work._accounted_root = installed  # noqa: SLF001 -- Actual registered FULL, not observer success.
 
     def _retire_journal_physical(
@@ -2515,6 +2558,14 @@ class NativePaperRiskRepository:
             if type(configured) is NativePaperConfigurationOwner:
                 configured.observe_native_read(work, source)
             self._machine_snapshot = machine
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+                machine,
+                machine.publication_id,
+                machine.risk_digest,
+                machine.dispatches,
+                machine.orders,
+                machine.dispatch_states,
+            )
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
             del self._works[work]
@@ -2782,15 +2833,30 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
 # Consumers verify these class slots BEFORE lookup/binding and never adopt a
 # replacement made before their own import. No callback registration or authority.
 _NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
+# The values are pure immutable machine DATA, with no owner/Task back-reference.
+# Only actual restore/READ/FULL installation sites above write this witness.
+_NATIVE_PAPER_MACHINE_INSTALLATIONS: WeakKeyDictionary[
+    NativePaperRiskRepository,
+    tuple[
+        NativePaperMachineSnapshot,
+        str,
+        str,
+        tuple[tuple[DispatchKey, str], ...],
+        tuple[tuple[DispatchKey, str], ...],
+        tuple[tuple[DispatchKey, str], ...],
+    ],
+] = WeakKeyDictionary()
 _NATIVE_PAPER_READ_ORIGINALS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
-    for name in ("read", "capture_source_async", "_capture_root")
+    for name in ("read", "capture_source_async", "_capture_root", "__init__", "_account_physical")
     if type(operation := vars(NativePaperRiskRepository).get(name)) is FunctionType
 )
 if tuple(row[0] for row in _NATIVE_PAPER_READ_ORIGINALS) != (
     "read",
     "capture_source_async",
     "_capture_root",
+    "__init__",
+    "_account_physical",
 ):
     raise InvalidCommit("native PAPER original READ definitions required")
 
@@ -2935,6 +3001,7 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_corrected_sample",
         "_retiring_owned",
         "_cleanup_owned",
+        "_snapshot",
     ):
         operation = namespace.get(name)
         if type(operation) is not FunctionType or operation.__globals__ is not namespace:

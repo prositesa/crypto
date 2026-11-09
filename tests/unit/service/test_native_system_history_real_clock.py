@@ -98,7 +98,9 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
     from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
     from trader_domain.risk_inputs import GuardLeverageBound  # noqa: PLC0415
     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+    from trader_domain.risk_ports import AuditWriteError  # noqa: PLC0415
     from trader_domain.risk_records import plain_object  # noqa: PLC0415
+    from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
     from trader_domain.venue_models import VenueFill, VenuePosition, VenueResult  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
 
@@ -240,6 +242,31 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                     async with compose_records(
                         settings, actual, plans=plans, intake=intake
                     ) as current:
+                        # Original retained decision DATA only; no re-evaluation or renewal.
+                        compose_yield_utc = clock.now_utc_ns()
+                        retained_selection = intake.latest(intent)
+                        retained_answer = (
+                            None if retained_selection is None else retained_selection.answer
+                        )
+                        retained_approval = (
+                            None if retained_answer is None else retained_answer.approval
+                        )
+                        lifetime_values: dict[str, int | bool] = {
+                            "original_inputs_utc_ns": actual.world.inputs.now_utc_ns,
+                            "original_policy_verdict_max_age_ns": policy.verdict_max_age_ns,
+                            "original_approval_valid_until_utc_ns": 0
+                            if type(retained_approval) is not ApprovedOrderIntent
+                            else retained_approval.valid_until_utc_ns,
+                            "compose_yield_utc_ns": compose_yield_utc,
+                            "before_submit_utc_ns": 0,
+                            "audit_failure_utc_ns": 0,
+                            "latest_approval_valid_until_utc_ns": 0,
+                            "latest_approval_is_original": False,
+                            "source_world_same": type(actual.engine._source) is HandoffSource
+                            and actual.engine._source.world is actual.world,
+                            "clock_same_actual_store": clock is actual.runtime.clock,
+                            "diagnostic_complete": type(retained_approval) is ApprovedOrderIntent,
+                        }
                         # The original setup/P4 evaluation has completed. These are NEW
                         # synthetic observations through the original ports; the earlier
                         # immutable records and admitted decision/context remain unchanged.
@@ -370,6 +397,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                     financial.repository
                                 ).now_utc_ns()
                                 try:
+                                    lifetime_values["before_submit_utc_ns"] = clock.now_utc_ns()
                                     returned = await current.engine.submit(
                                         intent,
                                         deadline_ns=submit_deadline,
@@ -529,6 +557,32 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                                             "SYSTEMCLOCK_REGISTERED_CONTEXT_BOOL "
                                             + json.dumps(context_flags, sort_keys=True)
                                         )
+                                    raise
+                                except AuditWriteError:
+                                    # Sample SAME original Clock before metadata reads/cleanup.
+                                    lifetime_values["audit_failure_utc_ns"] = clock.now_utc_ns()
+                                    failure_selection = intake.latest(intent)
+                                    failure_answer = (
+                                        None
+                                        if failure_selection is None
+                                        else failure_selection.answer
+                                    )
+                                    failure_approval = (
+                                        None if failure_answer is None else failure_answer.approval
+                                    )
+                                    lifetime_values["latest_approval_is_original"] = (
+                                        failure_approval is retained_approval
+                                    )
+                                    if type(failure_approval) is ApprovedOrderIntent:
+                                        lifetime_values["latest_approval_valid_until_utc_ns"] = (
+                                            failure_approval.valid_until_utc_ns
+                                        )
+                                    else:
+                                        lifetime_values["diagnostic_complete"] = False
+                                    print(  # noqa: T201 -- Fixed11 numeric/bool lifetime DATA only; no approval renewal/IDs/payload.
+                                        "SYSTEMCLOCK_APPROVAL_LIFETIME_DIAG "
+                                        + json.dumps(lifetime_values, sort_keys=True)
+                                    )
                                     raise
                                 if not reached:
                                     submit_elapsed = perf_counter_ns() - submit_started

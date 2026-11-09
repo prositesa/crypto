@@ -2232,6 +2232,20 @@ class NativePaperRiskRepository:
                 self._digest != previous
                 or installed_machine is None
                 or installed_machine[0] is not prior_machine
+                or any(
+                    original is not current
+                    for original, current in zip(
+                        installed_machine[1:],
+                        (
+                            prior_machine.publication_id,
+                            prior_machine.risk_digest,
+                            prior_machine.dispatches,
+                            prior_machine.orders,
+                            prior_machine.dispatch_states,
+                        ),
+                        strict=True,
+                    )
+                )
                 or latest.head != before.head
                 or latest.books is not before.books
                 or latest.receipts is not before.receipts

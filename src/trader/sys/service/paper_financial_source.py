@@ -2302,6 +2302,9 @@ def _economic_worker_current(
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
     actor_owner, _engine, _methods = _economic_actor(operation.binding, worker=True)
     repository = actor_owner.repository
+    _journal_repository_definition(repository)
+    if repository.machine_snapshot() is not operation.machine_before:
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_INSTALLED_MACHINE_CHANGED")
     if (
         operation.phase.revoked
         or operation.caller.done()

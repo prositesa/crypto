@@ -699,7 +699,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         subscribed = {
                             name: sum(
                                 name in json.loads(message).get("params", ())
-                                for peer in peers
+                                for peer in peers[:8]
                                 for message in peer.received[:100]
                                 if isinstance(message, str)
                                 and json.loads(message).get("method") == "SUBSCRIBE"
@@ -737,7 +737,9 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
                             f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
                             f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
-                            f"peer_ports={tuple(peer.connection.local_address for peer in peers)}"
+                            f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                            f"peer_overflow={len(peers) > 8}; "
+                            f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
                         )
                     await asyncio.sleep(0.002)
                 assert pages, "history must have crossed the real HTTP peer"
@@ -885,6 +887,7 @@ async def _reap_new_market_peers(
             if not peer.finished.is_set():
                 peer.abort()
         await asyncio.gather(*(peer.connection.wait_closed() for peer in peers))
+        await asyncio.gather(*(peer.finished.wait() for peer in peers))
         assert all(peer.finished.is_set() for peer in peers)
 
     physical = asyncio.run_coroutine_threadsafe(close_owned(), loop)

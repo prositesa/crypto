@@ -761,3 +761,5 @@ and original horizon after that await. Defining-module method/code/global pins
 must precede binding; metadata is never native issuance or financial permission.
 
 When a hostile test replaces an inherited method on a real instance, patch its raw namespace and restore its exact prior keys/value identities. pytest setattr can restore an inherited bound method as a new instance shadow; a correct lifetime guard must still reject that shadow. Preserve the refused callback and healthy-restoration oracles.
+
+Controlled scripted-agent test observations must record the actual parsed/running cycle and real committed Store quick_check/audit evidence. Such DATA never mints approval or production AAL health. Before seeding native StageA history, verify its required-key derivation supports the actual financial book: native PAPER has no legacy VirtualGenesis; never manufacture one or donate a StageA callback to hide that missing producer.

@@ -2922,6 +2922,63 @@ class NativePaperRiskRepository:
         else:
             return result.applied
 
+    async def commit_system_async(self, system: object) -> bool:
+        """Retain the actual no-order SYSTEM FULL through the existing publisher."""
+        _journal_repository_definition(self)
+        captured = _check_native_paper_system(system, caller=True)
+        publisher = self._publisher
+        if (
+            captured.repository is not self
+            or self._closed
+            or self._works
+            or type(publisher) is not NativePaperPublisher
+        ):
+            raise InvalidCommit("PAPER_SYSTEM_ACTUAL_PUBLISHER_UNAVAILABLE")
+        publisher.check(self)
+        now = self._clock_controller._clock.monotonic_ns()  # noqa: SLF001 -- Same captured original owner Clock.
+        if type(now) is not int or now < 0 or now >= captured.deadline_ns:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
+        backend = self._store
+        work = NativePaperWork(
+            self,
+            self._current(captured.root, RiskBook.PAPER),
+            None,
+            seal=_NATIVE_PAPER_WORK_SEAL,
+            system=system,
+        )
+        self._works[work] = work._capture  # noqa: SLF001 -- Actual owner-issued physical capture before the existing queue.
+        try:
+            result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.
+            work._issued()  # noqa: SLF001
+            backend._returned(work, result)  # noqa: SLF001 -- Actual backend return registry, never a supplied acknowledgement.
+            work.check(caller=True)
+            publisher.check(self)
+            backend._current(work)  # noqa: SLF001
+            if type(result) is not PaperSystemCalculation or result.before is not captured.root:
+                raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_RESULT_REQUIRED")  # noqa: TRY301 -- Keep original physical retirement failure boundary.
+            receipt = work._physical_commit  # noqa: SLF001
+            if result.applied:
+                _system_receipt_originals()
+                if (
+                    type(receipt) is not NativePaperSystemCommitReceipt
+                    or receipt.calculation is not result
+                    or work._accounted_root is None  # noqa: SLF001
+                    or self._digest != receipt.digest
+                ):
+                    raise InvalidCommit("PAPER_SYSTEM_FULL_NOT_ACCOUNTED")  # noqa: TRY301 -- Same original physical result/retirement boundary.
+                backend.verify_physical(work, receipt)
+            elif receipt is not None:
+                raise InvalidCommit("PAPER_SYSTEM_NO_EFFECT_CANNOT_HIDE_FULL")  # noqa: TRY301
+            work._consumed = True  # noqa: SLF001 -- Same original observing Task consumes one actual return.
+            backend._retire(work, receipt)  # noqa: SLF001
+            _finish_native_paper_system(system)
+            del self._works[work]
+        except BaseException:
+            self._closed = True
+            raise
+        else:
+            return result.applied
+
     async def commit_entry_async(self, entry: object) -> EntryCommitted:
         from trader.risk.paper_prepared import (  # noqa: PLC0415 -- Actual closed Risk loan, no Sys/Store import.
             _check_native_paper_entry,
@@ -3692,6 +3749,14 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_retiring_owned",
         "_cleanup_owned",
         "_snapshot",
+        "_system_ledger_owner",
+        "_setting_plan_methods",
+        "_system_stage",
+        "_system_request",
+        "_system_origin",
+        "_system_capture_current",
+        "_system_outcome_json",
+        "_finish_system_capture",
     ):
         operation = namespace.get(name)
         if type(operation) is not FunctionType or operation.__globals__ is not namespace:
@@ -3897,6 +3962,7 @@ _NATIVE_PAPER_JOURNAL_ORIGINALS = tuple(
     for name in (
         "machine_snapshot",
         "commit_journal_async",
+        "commit_system_async",
         "_account_journal_physical",
         "_retire_journal_physical",
     )
@@ -3972,8 +4038,9 @@ def _account_native_paper_system(
 
 
 def _finish_native_paper_system(value: object) -> None:
-    captured = _check_native_paper_system(value, caller=False, current=False)
-    _system_actor_operation("_finish_system_capture")(captured)
+    if type(value) is not native_paper_system_input_type():
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CAPTURE_REQUIRED")
+    _system_actor_operation("_finish_system_capture")(value)
 
 
 def _retire_native_paper_system(

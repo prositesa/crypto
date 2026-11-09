@@ -799,3 +799,8 @@ For the existing defining-origin rule, authenticate the opaque issued defining
 completion before reading the getter or role declaration; a mutually replaced
 getter and matching tuple are not origin. HOST metadata parity is not native
 SYSTEM authority or proof of an economic/outcome FULL.
+
+When original settlement and SYSTEM protocols use incompatible same-name
+methods, keep their original contracts and use one genuinely issued actor-owned
+SYSTEM port. Authenticate completed issuance before slots/delegation; synchronous
+legacy methods refuse. Never disguise PRIMARY custody as a SYSTEM actor.

@@ -26,7 +26,9 @@ from trader.risk.native_paper import (
     PaperExpiryCalculation,
     PaperJournalCalculation,
     PaperStateCalculation,
+    PaperSystemCalculation,
     _check_native_paper_journal,
+    _check_native_paper_system,
     _issue_native_paper_publisher,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
@@ -429,7 +431,7 @@ class NativePaperRuntime:
         self._current()
         return cast("tuple[RiskState, ...]", result)
 
-    async def _observe(
+    async def _observe(  # noqa: C901 -- Keep original retained-job capture and its single physical failure boundary; SYSTEM adds one typed horizon.
         self,
         operation: Callable[[], object],
         *,
@@ -448,6 +450,9 @@ class NativePaperRuntime:
             deadline = min(
                 deadline, deadline if captured.deadline_ns is None else captured.deadline_ns
             )
+        elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct actual no-order SYSTEM capture.
+            system = _check_native_paper_system(work._capture.system, caller=True)  # noqa: SLF001 -- Authentic original actor capture, not a donated horizon.
+            deadline = min(deadline, system.deadline_ns)
         elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.READ:  # noqa: SLF001 -- Restrictive bound captured in actual registered READ work before queue.
             work._issued()  # noqa: SLF001 -- Supplied fields never select a new observation window.
             bound = work._capture.read_deadline_ns  # noqa: SLF001
@@ -512,7 +517,8 @@ class NativePaperRuntime:
                 | PaperExpiryCalculation
                 | PaperStateCalculation
                 | PaperEntryCalculation
-                | PaperJournalCalculation,
+                | PaperJournalCalculation
+                | PaperSystemCalculation,
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:

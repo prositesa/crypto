@@ -149,6 +149,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- When generating nested Python fixture code, anchor complete lines and derive their
+  existing indentation. Compile without executing or importing and verify each await
+  remains inside its original async owner before declaring the diagnostic ready.
+
 - Before moving a fixture to SystemClock, trace its complete transitive helper call
   chain, clock-bearing ports, request/peer codecs, defaults and cleanup. Preserve
   ManualClock-only helpers and their expiry assertions; add an explicit real-clock

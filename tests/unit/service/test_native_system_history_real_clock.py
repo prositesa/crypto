@@ -79,9 +79,10 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+    from trader.execution.engine import ExecEngine  # noqa: PLC0415
     from trader.marketdata.state import SourceClass  # noqa: PLC0415
     from trader.risk.engine import RiskEngine  # noqa: PLC0415
-    from trader.risk.inputs import GuardSources, OwnedInstruments  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources, OwnedInstruments, RepositoryClock  # noqa: PLC0415
     from trader.store.repos.native import intent_copy  # noqa: PLC0415
     from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
     from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: PLC0415
@@ -89,6 +90,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
     from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+    from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
     from trader_domain.risk_records import plain_object  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
@@ -236,6 +238,33 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                         # No return, signed reply, NOT_SENT or readiness is supplied.
                         code = SignedVenueClient.write.__code__
                         reached: list[CodeType] = []
+                        phase_codes = (
+                            ("PRECONDITIONS", ExecEngine._preconditions.__code__),
+                            ("STORED", ExecEngine._stored.__code__),
+                            ("COMMIT", ExecEngine._commit.__code__),
+                            ("PLAN_INPUTS", NativeMarketPlans.inputs.__code__),
+                        )
+                        phase_returns: list[tuple[str, int, str, str | None]] = []
+                        phase_origin = perf_counter_ns()
+                        phase_overflow = False
+
+                        def phase_return(
+                            actual_code: CodeType, _offset: int, value: object
+                        ) -> None:
+                            nonlocal phase_overflow
+                            if len(phase_returns) == 16:
+                                phase_overflow = True
+                                return
+                            label = next(
+                                label for label, original in phase_codes if actual_code is original
+                            )
+                            kind = "NONE" if value is None else "RETURNED"
+                            risk_code = None
+                            if type(value) is RiskCode:
+                                kind, risk_code = "RISK_CODE", value.value
+                            phase_returns.append(
+                                (label, perf_counter_ns() - phase_origin, kind, risk_code)
+                            )
 
                         def lose_observer(actual_code: CodeType, _offset: int) -> None:
                             assert actual_code is code
@@ -253,15 +282,82 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                             sys.monitoring.set_local_events(
                                 tool, code, sys.monitoring.events.PY_START
                             )
-                            with pytest.raises(asyncio.CancelledError):
-                                await current.engine.submit(
-                                    intent,
-                                    deadline_ns=clock.monotonic_ns() + (DEADLINE - START_MONO),
+                            sys.monitoring.register_callback(
+                                tool, sys.monitoring.events.PY_RETURN, phase_return
+                            )
+                            for _label, original_code in phase_codes:
+                                sys.monitoring.set_local_events(
+                                    tool, original_code, sys.monitoring.events.PY_RETURN
                                 )
+                            with pytest.raises(asyncio.CancelledError):  # noqa: PT012 -- Preserve the original raises predicate and diagnose only an unexpected return.
+                                submit_started = perf_counter_ns()
+                                submit_mono = clock.monotonic_ns()
+                                submit_deadline = submit_mono + (DEADLINE - START_MONO)
+                                corrected_before = RepositoryClock(
+                                    financial.repository
+                                ).now_utc_ns()
+                                returned = await current.engine.submit(
+                                    intent,
+                                    deadline_ns=submit_deadline,
+                                )
+                                if not reached:
+                                    submit_elapsed = perf_counter_ns() - submit_started
+                                    submit_after = clock.monotonic_ns()
+                                    corrected_after = RepositoryClock(
+                                        financial.repository
+                                    ).now_utc_ns()
+                                    latest = intake.latest(intent)
+                                    answer = None if latest is None else latest.answer
+                                    reasons = () if answer is None else answer.verdict.reason_codes
+                                    print(  # noqa: T201 -- Fixed failure-only result/code/timing DATA, no payload.
+                                        "SYSTEMCLOCK_SEED_RETURN_DIAG "
+                                        + json.dumps(
+                                            {
+                                                "status": returned.status.value,
+                                                "code": None
+                                                if returned.code is None
+                                                else returned.code.value,
+                                                "order_state": None
+                                                if returned.order_state is None
+                                                else returned.order_state.value,
+                                                "intake_refusal": None
+                                                if latest is None or latest.refusal is None
+                                                else latest.refusal.value,
+                                                "decision": None
+                                                if answer is None
+                                                else answer.verdict.decision.value,
+                                                "approval_present": answer is not None
+                                                and answer.approval is not None,
+                                                "reason_codes": [
+                                                    item.value for item in reasons[:32]
+                                                ],
+                                                "reason_overflow": len(reasons) > 32,
+                                                "submit_elapsed_ns": submit_elapsed,
+                                                "submit_before_mono_ns": submit_mono,
+                                                "submit_after_mono_ns": submit_after,
+                                                "submit_deadline_ns": submit_deadline,
+                                                "remaining_ns": submit_deadline - submit_after,
+                                                "actual_utc_ns": clock.now_utc_ns(),
+                                                "intent_created_utc_ns": intent.created_utc_ns,
+                                                "declared_inputs_utc_ns": (
+                                                    actual.world.inputs.now_utc_ns
+                                                ),
+                                                "corrected_before_ns": corrected_before,
+                                                "corrected_after_ns": corrected_after,
+                                                "phase_returns": phase_returns,
+                                                "phase_overflow": phase_overflow,
+                                            }
+                                        )
+                                    )
                         finally:
                             sys.monitoring.set_local_events(tool, code, 0)
                             sys.monitoring.register_callback(
                                 tool, sys.monitoring.events.PY_START, None
+                            )
+                            for _label, original_code in phase_codes:
+                                sys.monitoring.set_local_events(tool, original_code, 0)
+                            sys.monitoring.register_callback(
+                                tool, sys.monitoring.events.PY_RETURN, None
                             )
                             sys.monitoring.free_tool_id(tool)
                         assert reached == [code]

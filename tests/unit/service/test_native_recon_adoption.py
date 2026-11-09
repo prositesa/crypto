@@ -187,7 +187,7 @@ def test_actual_native_management_receipt_expires_only_for_new_preparation(
         machine = OrderMachineRepository(
             journal.owner,
             boot_id=read_boot_id(),
-            timeout_ms=500,
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             settle_window_ns=1_000_000_000,
         )
         current.durable._store.bind_order_machine(machine)
@@ -1024,7 +1024,9 @@ def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  
                 try:
                     progress = []
                     for tick in range(5):
-                        await asyncio.sleep(0)
+                        await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                            0
+                        )
                         progress.append(tick)
                     assert progress == list(range(5))
                     assert not task.done()

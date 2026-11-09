@@ -57,7 +57,9 @@ def test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_rele
             timer = asyncio.get_running_loop().call_at(when, expired.set)
             await expired.wait()
             for _ in range(8):
-                await asyncio.sleep(0)  # Exactly finite loop turns, no added grace period.
+                await asyncio.sleep(  # guard-ok: 8 turns; cleanup held
+                    0
+                )  # Exactly finite loop turns, no added grace period.
             assert deadline.expired()
             assert not release.is_set()
             assert disposed == []  # No resource disposal before actual task quiescence.

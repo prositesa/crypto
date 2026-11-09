@@ -94,7 +94,7 @@ else:
 
 
 def observe_guard(mode: str) -> dict[str, object]:
-    result = subprocess.run(
+    result = subprocess.run(  # guard-ok: prctl/resource guard; no descendants
         [sys.executable, "-I", "-B", "-c", _CHILD, str(PROJECT_ROOT / "src"), mode],
         stdin=subprocess.DEVNULL,
         capture_output=True,

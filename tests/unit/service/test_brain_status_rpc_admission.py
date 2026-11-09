@@ -29,7 +29,9 @@ def test_finite_backlog_yields_before_every_busy_peer_is_closed(
 
     async def case() -> None:
         loop = asyncio.get_running_loop()
-        target = rpc.StatusCurrentRpc(current_data[0].runtime, current_data[1], timeout_ms=500)
+        target = rpc.StatusCurrentRpc(  # guard-ok: socket framing deadline
+            current_data[0].runtime, current_data[1], timeout_ms=500
+        )
         with ExitStack() as stack:
             listener = stack.enter_context(socket.socket(socket.AF_UNIX))
             listener.bind(str(current_data[0].root.parent / "backlog"))

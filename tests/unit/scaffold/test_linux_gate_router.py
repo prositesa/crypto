@@ -117,8 +117,8 @@ def test_ssh_and_scp_end_their_options_before_the_host_and_use_the_batch_options
     assert ssh[-3:] == ["--", "root@172.31.0.3", command]
     assert {("-p", "22"), ("-o", "BatchMode=yes"), ("-o", "ConnectTimeout=8")} <= _pairs(ssh)
     assert "-i" not in ssh  # the Windows ssh-agent holds the key
-    keyed = gate.ssh_argv(RouterTarget("trader@r", 2222, "/home/k"), "ssh", "true")
-    assert keyed[1:5] == ["-i", "/home/k", "-p", "2222"]
+    keyed = gate.ssh_argv(RouterTarget("root@172.31.0.3", 22, "/home/k"), "ssh", "true")
+    assert keyed[1:5] == ["-i", "/home/k", "-p", "22"]
     destination = f"root@172.31.0.3:/data/test-runs/{RUN}/router-pack.tar.gz"
     scp = gate.scp_argv(TARGET, "scp.exe", "./router-pack.tar.gz", destination)
     assert scp[0] == "scp.exe"
@@ -361,10 +361,14 @@ def test_the_target_is_the_test_container_never_the_manifests_product_host(
     keyed = RouterTarget("root@172.31.0.3", 22, str(tmp_path / ".ssh" / "k"))
     assert gate.router_target(manifest, home=tmp_path) == keyed  # host and port: the product's
     manifest.write_text(
+        json.dumps({**product, "test_host": "root@172.31.0.3", "test_port": 22}), encoding="utf-8"
+    )
+    assert gate.router_target(manifest, home=tmp_path) == keyed  # an exact default assertion
+    manifest.write_text(
         json.dumps({**product, "test_host": "trader@10.0.0.9", "test_port": 2222}), encoding="utf-8"
     )
-    expected = RouterTarget("trader@10.0.0.9", 2222, str(tmp_path / ".ssh" / "k"))
-    assert gate.router_target(manifest, home=tmp_path) == expected
+    with pytest.raises(gate.InfraError, match="only the fixed default"):
+        gate.router_target(manifest, home=tmp_path)  # never an override
 
 
 @pytest.mark.parametrize(
@@ -2145,7 +2149,7 @@ def test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_
 
     monkeypatch.setattr(gate, "_router_role_run", failed)
     monkeypatch.setattr(gate, "_router_run", ordinary)
-    link = cast("gate.RouterLink", object())
+    link = gate.RouterLink(TARGET, "ssh", "scp", cast("gate.RouterRunner", ordinary))
     code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-role"), link)
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     assert code == gate.EXIT_INFRA
@@ -2157,6 +2161,8 @@ def test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_
         "native_case": "sbox-installed-role",
         "pytest_leg_accepted": False,
         "phase_accepted": False,
+        "head": gate.git_head(),
+        "target": gate.target_record(TARGET),  # an INFRA result names its container
     }
 
 
@@ -2772,7 +2778,7 @@ def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
 
     monkeypatch.setattr(gate, "_router_role_run", failed)
     monkeypatch.setattr(gate, "_router_run", ordinary)
-    link = cast("gate.RouterLink", object())
+    link = gate.RouterLink(TARGET, "ssh", "scp", cast("gate.RouterRunner", ordinary))
     code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-adv12"), link)
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     assert code == gate.EXIT_INFRA
@@ -2784,6 +2790,8 @@ def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
         "native_case": "sbox-installed-adv12",
         "pytest_leg_accepted": False,
         "phase_accepted": False,
+        "head": gate.git_head(),
+        "target": gate.target_record(TARGET),  # an INFRA result names its container
     }
 
 
@@ -2953,9 +2961,7 @@ def test_the_product_container_is_never_a_target_of_any_selector_value(
         gate.target_problems("trader-vps", [], expected="trader-vps")
 
 
-def test_the_manifest_moves_only_the_default_target_and_never_onto_another_container(
-    tmp_path: Path,
-) -> None:
+def test_the_manifest_only_asserts_the_exact_default_and_moves_no_target(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     base = {"format": 1, "host": "trader@172.31.0.2", "port": 2200, "identity": "~/.ssh/k"}
     key = str(tmp_path / ".ssh" / "k")
@@ -2963,32 +2969,41 @@ def test_the_manifest_moves_only_the_default_target_and_never_onto_another_conta
     def write(**fields: object) -> None:
         manifest.write_text(json.dumps({**base, **fields}), encoding="utf-8")
 
-    write()  # the shared identity reaches every target, each at its literal login
-    for name, target in TARGETS.items():
-        assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
-            target, identity=key
-        )
-    write(test_host="trader@10.0.0.9", test_port=2222)  # the default keeps the override's meaning
-    assert gate.router_target(manifest, home=tmp_path) == RouterTarget("trader@10.0.0.9", 2222, key)
-    for fields in ({"test_host": "root@172.31.0.4"}, {"test_port": 22},
-                   {"test_host": "root@172.31.0.5", "test_port": 22}):  # fmt: skip
-        write(**fields)
-        for name in ("test2", "test3"):  # refused, never silently ignored or followed
-            with pytest.raises(gate.InfraError, match="move the default target test only"):
-                gate.router_target(manifest, home=tmp_path, name=name)
-    for host in ("root@172.31.0.2", "root@trader-vps", "root@172.31.0.4", "root@172.31.0.5"):
+    for fields in ({}, {"test_host": "root@172.31.0.3"}, {"test_port": 22},
+                   {"test_host": "root@172.31.0.3", "test_port": 22}):  # fmt: skip
+        write(**fields)  # the shared identity reaches every target, each at its literal login
+        for name, target in TARGETS.items():  # a valid default assertion never refuses test2/3
+            assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
+                target, identity=key
+            )
+    for host in ("trader@10.0.0.9", "root@172.31.0.4", "root@172.31.0.5", "root@172.31.0.2",
+                 "root@trader-vps", "root@trader-test", "root@172.031.0.3", "ROOT@172.31.0.3",
+                 "root@172.31.0.3 ", "trader@172.31.0.3"):  # fmt: skip
         write(test_host=host)
-        with pytest.raises(gate.InfraError, match="test_host is refused"):
-            gate.router_target(manifest, home=tmp_path)
-    for name in ("test2", "test3"):  # no code path moves test2 or test3 either
-        literal = TARGETS[name].host
-        moved = ((literal, 2222), ("root@10.0.0.9", 22), ("root@172.31.0.3", 22),
-                 ("trader@" + literal.split("@")[1], 22))  # fmt: skip
-        for host, port in moved:
-            with pytest.raises(UsageError):
-                RouterTarget(host, port, "", name)
-    with pytest.raises(UsageError, match="may not use test2's"):
-        RouterTarget("root@172.31.0.4")
+        for name in TARGETS:
+            with pytest.raises(gate.InfraError, match="only the fixed default"):
+                gate.router_target(manifest, home=tmp_path, name=name)
+    for port in (2222, "22", True, 0):
+        write(test_port=port)
+        for name in TARGETS:
+            with pytest.raises(gate.InfraError, match="only the fixed default"):
+                gate.router_target(manifest, home=tmp_path, name=name)
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_every_target_is_exactly_its_literal_login_on_port_22(name: str) -> None:
+    literal = TARGETS[name].host
+    address = literal.split("@")[1]
+    assert RouterTarget(literal, 22, "", name) == TARGETS[name]
+    others = [target.host for other, target in TARGETS.items() if other != name]
+    spellings = [literal.upper(), "root@" + address.replace(".31.", ".031."), literal + " ",
+                 "trader@" + address, address, "root@" + HOSTNAMES[name], *others]  # fmt: skip
+    for host in spellings:  # aliases and alternate spellings are refused before any SSH
+        with pytest.raises(UsageError, match="is exactly"):
+            RouterTarget(host, 22, "", name)
+    for port in (2222, 0, True):
+        with pytest.raises(UsageError, match="is exactly"):
+            RouterTarget(literal, port, "", name)
 
 
 @pytest.mark.parametrize("name", list(TARGETS))

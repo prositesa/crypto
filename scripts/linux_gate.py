@@ -367,8 +367,9 @@ ROUTER_TEST_HOSTNAME: Final = "trader-test"
 # The closed target selector (Root's release of 2026-11-09: the user creates two more TEST-ONLY
 # containers from the same image trader-test 0.1.3). Each value names one fixed root login and
 # the host name that container must answer, on the laptop (``check_target``) and on the router
-# (``this_target_problems``). No other host, port or environment variable names a target; only the
-# default may be moved by the deploy manifest's test_host/test_port (``router_target``).
+# (``this_target_problems``). No other host, port, spelling, alias or environment variable names a
+# target (Root, 2026-11-09): the deploy manifest's test_host/test_port, when present, must equal the
+# default's literal login and port exactly (``router_target``) and move nothing.
 ROUTER_DEFAULT_TARGET: Final = "test"
 ROUTER_TEST_TARGETS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
     {
@@ -3054,10 +3055,9 @@ def _address(host: str) -> str:
 class RouterTarget:
     """Where the router runs go: ``user@host``, the SSH port, the key file ("" = the agent) and the
     target's name in the closed selector ``ROUTER_TEST_TARGETS``, whose host name the container
-    must answer (``hostname``). Only the default target may have another host or port than its
-    literal one (the deploy manifest's test_host/test_port, ``router_target``), never the address
-    of another target; ``test2`` and ``test3`` are their literal root login on port 22. No target
-    is the product container (``ROUTER_PRODUCT_HOSTS``)."""
+    must answer (``hostname``). Every target is exactly its fixed literal root login on port 22
+    (Root, 2026-11-09): no other host, port, case, spelling or DNS alias is authority, and no
+    target is the product container (``ROUTER_PRODUCT_HOSTS``)."""
 
     host: str = ROUTER_TEST_HOST
     port: int = ROUTER_DEFAULT_PORT
@@ -3065,19 +3065,16 @@ class RouterTarget:
     name: str = ROUTER_DEFAULT_TARGET
 
     def __post_init__(self) -> None:
-        """Refuse a target outside the closed selector, on the product container or moved."""
+        """Refuse a target outside the closed selector, on the product container or not literal."""
         literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
-        address = _address(self.host)
-        if address in ROUTER_PRODUCT_HOSTS:
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
             raise UsageError(f"{self.host} is the product container: it is never a test target")
-        for other, (host, _hostname) in ROUTER_TEST_TARGETS.items():
-            if other != self.name and address == _address(host):
-                raise UsageError(f"router target {self.name} may not use {other}'s {address}")
-        moved = (self.host, self.port) != (literal, ROUTER_DEFAULT_PORT)
-        if self.name != ROUTER_DEFAULT_TARGET and moved:
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
             raise UsageError(
-                f"router target {self.name} is {literal} on port {ROUTER_DEFAULT_PORT}, never "
-                f"{self.host} on port {self.port}"
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
             )
 
     @property
@@ -3093,14 +3090,12 @@ def router_target(
     name: str = ROUTER_DEFAULT_TARGET,
 ) -> RouterTarget:
     """The test container of target ``name`` (``ROUTER_TEST_TARGETS``) with the shared
-    ``identity`` of the deploy manifest of scripts/sync_state.py. For the default target the
-    manifest's ``test_host`` and ``test_port`` keep their meaning (``ROUTER_TEST_HOST`` on port 22
-    when it names none or there is no manifest). ``test2`` and ``test3`` are their fixed literal
-    login on port 22, and a manifest that names test_host or test_port is REFUSED for them: those
-    keys describe the default container only, and silently ignoring them would hide that the
-    manifest moved the test container. The manifest's ``host`` (the product container) is never
-    read. An invalid manifest is refused, and so is a test_host on the product container or on
-    another target's address."""
+    ``identity`` of the deploy manifest of scripts/sync_state.py. Every target is its fixed
+    literal root login on port 22. The manifest's ``test_host`` and ``test_port``, when present,
+    are exact assertions of the DEFAULT container only (``ROUTER_TEST_HOST``, port 22), checked
+    for every selector value: any other value (another host, port, spelling, alias or type) is
+    refused, never followed, and a valid default assertion never refuses test2 or test3. The
+    manifest's ``host`` (the product container) is never read. An invalid manifest is refused."""
     name = validate_target(name)
     try:
         document = json.loads(manifest.read_text(encoding="utf-8"))
@@ -3110,31 +3105,21 @@ def router_target(
         raise InfraError(f"the router manifest {shown(manifest)} cannot be read: {exc}") from exc
     if not isinstance(document, dict):
         raise InfraError(f"the router manifest {shown(manifest)} is not an object")
-    if name == ROUTER_DEFAULT_TARGET:
-        host = document.get("test_host", ROUTER_TEST_HOST)
-        port = document.get("test_port", ROUTER_DEFAULT_PORT)
-    elif "test_host" in document or "test_port" in document:
-        raise InfraError(
-            f"the router manifest {shown(manifest)} names test_host/test_port, which move the "
-            f"default target {ROUTER_DEFAULT_TARGET} only; the target {name} is the fixed "
-            f"{ROUTER_TEST_TARGETS[name][0]} on port {ROUTER_DEFAULT_PORT} and is refused while "
-            "the manifest names them"
-        )
-    else:
-        host, port = ROUTER_TEST_TARGETS[name][0], ROUTER_DEFAULT_PORT
+    for key, literal in (("test_host", ROUTER_TEST_HOST), ("test_port", ROUTER_DEFAULT_PORT)):
+        if key in document and (
+            type(document[key]) is not type(literal) or document[key] != literal
+        ):
+            raise InfraError(
+                f"the router manifest {shown(manifest)} names {key} {document[key]!r}; only the "
+                f"fixed default {literal!r} is accepted there, and it moves no target"
+            )
+    host, port = ROUTER_TEST_TARGETS[name][0], ROUTER_DEFAULT_PORT
     identity = document.get("identity", "")
-    if not isinstance(host, str) or HOST_RE.fullmatch(host) is None:
-        raise InfraError(f"the router manifest's test_host {host!r} is not user@host")
-    if type(port) is not int or not 0 < port <= MAX_PORT:
-        raise InfraError(f"the router manifest's test_port {port!r} is not a TCP port")
     if not isinstance(identity, str):
         raise InfraError("the router manifest's identity is not a path")
     if identity.startswith("~/"):
         identity = str((home or Path.home()).joinpath(*identity[2:].split("/")))
-    try:
-        return RouterTarget(host, port, identity, name)
-    except UsageError as exc:
-        raise InfraError(f"the router manifest's test_host is refused: {exc}") from exc
+    return RouterTarget(host, port, identity, name)
 
 
 def router_lock(target: RouterTarget) -> str:
@@ -5786,6 +5771,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 "native_case": job.root_control,
                 "pytest_leg_accepted": False,
                 "phase_accepted": False,
+                "head": git_head(),
+                "target": target_record(link.target),
             },
         )
         return EXIT_INFRA

@@ -316,6 +316,7 @@ class NativePaperRuntime:
                     self._starting = True
 
                     def restore() -> NativePaperRiskRepository:
+                        bootstrap_backend: NativePaperBackend | None = None
                         paper = self._paper
                         if paper is None:
                             paper = _OPEN_FROM_STORE(self)
@@ -345,6 +346,12 @@ class NativePaperRuntime:
                                 methods["prepare_runtime"](
                                     self._open_source, self, paper, self._configuration_load
                                 )
+                                # This real binding authenticates only the already
+                                # opened Writer/financial/Clock and original methods.
+                                # Risk, publisher and observed started state remain
+                                # unavailable until the original GENESIS completes.
+                                bootstrap_backend = paper.native_binding()
+                                bootstrap_backend.check_metadata()
                                 physical = asyncio.run_coroutine_threadsafe(
                                     methods["bootstrap"](self._open_source), self._loop
                                 )
@@ -354,6 +361,8 @@ class NativePaperRuntime:
                                 self.require_current_metadata()
                         paper.initialize_native_risk()
                         backend = paper.native_binding()
+                        if bootstrap_backend is not None and backend is not bootstrap_backend:
+                            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_BOOTSTRAP_BACKEND_REQUIRED")
                         repository = NativePaperRiskRepository(
                             backend, clock_config=self._clock_config
                         )

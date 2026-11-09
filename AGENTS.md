@@ -149,6 +149,11 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before moving a fixture to SystemClock, trace its complete transitive helper call
+  chain, clock-bearing ports, request/peer codecs, defaults and cleanup. Preserve
+  ManualClock-only helpers and their expiry assertions; add an explicit real-clock
+  DATA path with the same actual Clock instead of passing it to a virtual-only helper.
+
 - Before reconstructing a validated model, check its original ingress validators.
   TradeIntent money enters as decimal strings: use the original intent_copy/plain_object
   and canonical parse_intent_json path, preserving values and the declared creation time.

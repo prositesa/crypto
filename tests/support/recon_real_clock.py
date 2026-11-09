@@ -7,6 +7,7 @@ receipts and the actual SystemClock are never renewed or rewritten.
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
@@ -25,9 +26,20 @@ from trader_domain.risk_records import plain_object
 from trader_domain.risk_state import RiskState
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    import pytest
+
     from tests.unit.risk.test_engine_evaluate import World
+    from trader.adapters.base.sbox_verbs import GateReadRequest
     from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
+    from trader.config.settings import Settings
+    from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.risk_wiring import DurableRiskPublication
+    from trader.sys.service.runtime_inputs import NativeBinanceProjection
+    from trader_domain.guard_wire import GateOutcome
     from trader_domain.stream_seam import StreamDeadlines, StreamSession, StreamTarget
+    from trader_domain.venues import InstrumentKey
 
 type Handler = Callable[[HttpRequest], HttpResponse | TransportFault]
 _HOUR_MS = 3_600_000
@@ -253,3 +265,64 @@ def declared_world_at(  # noqa: PLR0915 -- One closed explicit declaration, no r
     return replace(
         template, intents=(intent,), inputs=declared_inputs, policy=declared_policy, state=initial
     )
+
+
+@asynccontextmanager
+async def system_clock_projection_data(
+    monkeypatch: pytest.MonkeyPatch,
+    settings: Settings,
+    store: ExecutionStoreRuntime,
+    financial: DurableRiskPublication,
+    key: InstrumentKey,
+) -> AsyncIterator[tuple[NativeBinanceProjection, list[tuple[str, dict[str, str], int]]]]:
+    """Valid-only declared peer DATA over the actual real-clock read/owner graph.
+
+    Original profile, opener, request codec, read parser, observation and cleanup
+    execute. This supplies no peer, Root, financial or signing permission.
+    """
+    from tests.unit.adapters.binance.test_recon_reads import (  # noqa: PLC0415
+        LISTING,
+        _position_facts_body,
+        sent,
+    )
+    from tests.unit.execution import test_venue_models as venue_data  # noqa: PLC0415
+    from trader.adapters.base.sbox_verbs import SboxGateReader, read_request_body  # noqa: PLC0415
+    from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: PLC0415
+    from trader.sys.service.runtime_inputs import NativeBinanceProjection  # noqa: PLC0415
+    from trader.sys.service.sbox_channel import (  # noqa: PLC0415
+        NativeImageChannelProfile,
+        NativeReadOpener,
+    )
+
+    clock = store.clock
+    assert type(clock) is SystemClock
+    profile = NativeImageChannelProfile(settings, clock)
+    opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+    gate = SboxGateReader(opener, clock)
+    scope = venue_data.scope(key.segment)
+    reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+    projection = NativeBinanceProjection(
+        settings, store, financial, book=scope.book, reads={scope.segment: reader}
+    )
+    requests: list[tuple[str, dict[str, str], int]] = []
+
+    async def exchange(request: GateReadRequest, body: bytes, deadline_ns: int) -> GateOutcome:
+        assert body == read_request_body(request)
+        assert clock.monotonic_ns() < deadline_ns
+        requests.append((request.read_id, dict(request.params), deadline_ns))
+        if request.read_id == "BN-UM-R-POSITION-RISK":
+            row = _position_facts_body(key.symbol)
+            row.update(positionAmt="0", entryPrice="0", unRealizedProfit="0", notional="0")
+            return sent(request.request_id, [row])
+        assert request.read_id == "BN-UM-R-USER-TRADES"
+        return sent(request.request_id, [])
+
+    monkeypatch.setattr(gate, "_exchange", exchange)
+    try:
+        yield projection, requests
+    finally:
+        projection.close()
+        await opener.close()
+        await profile.close()
+    assert opener.release_ready
+    assert profile.release_ready

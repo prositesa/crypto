@@ -65,6 +65,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     Synthetic market/Guard facts remain explicit DATA. Neither these nor the
     historical producer fixture establish current Source/LIVE readiness.
     """
+    from tests.support.recon_real_clock import system_clock_projection_data  # noqa: PLC0415
     from tests.unit.execution.test_engine import DEADLINE, START_MONO  # noqa: PLC0415
     from tests.unit.execution.test_reservations_handoff import (  # noqa: PLC0415
         HandoffRig,
@@ -76,7 +77,6 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
     from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
     from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
-    from tests.unit.service.test_runtime_inputs import _predispatch_projection_data  # noqa: PLC0415
     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
     from trader.marketdata.state import SourceClass  # noqa: PLC0415
@@ -208,7 +208,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                 from trader.execution.intake import IntentIntake  # noqa: PLC0415
 
                 intake = IntentIntake(actual.engine)
-                async with _predispatch_projection_data(
+                async with system_clock_projection_data(
                     monkeypatch, settings, actual.runtime, financial, key
                 ) as (projection, _read_calls):
                     plans = NativeMarketPlans(

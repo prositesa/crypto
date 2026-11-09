@@ -1897,7 +1897,13 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         validate_router_pytest_args(self.args)
         if self.root_control and (
-            self.root_control not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata"}
+            self.root_control
+            not in {
+                "si9-fd3",
+                "sbox-installed-role",
+                "sbox-installed-metadata",
+                "sbox-installed-adv12",
+            }
             or self.mode != "pytest"
             or self.args
         ):
@@ -1906,7 +1912,11 @@ class RouterJob:
     @property
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
-        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+        if self.root_control in {
+            "sbox-installed-role",
+            "sbox-installed-metadata",
+            "sbox-installed-adv12",
+        }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
 
@@ -4785,7 +4795,9 @@ def _router_run(
 
 
 class _InstalledRoleControl(Protocol):
-    def run_installed_role(self, *, metadata: bool = False) -> dict[str, Any]: ...
+    def run_installed_role(
+        self, *, metadata: bool = False, adv12: bool = False
+    ) -> dict[str, Any]: ...
 
 
 def _root_role_cache() -> Path:
@@ -5133,7 +5145,8 @@ def router_role_inner_main(run: str) -> int:
         raise InfraError("installed-role target refused: " + "; ".join(problems))
     job, files, _key = load_job(base / "source" / ROUTER_JOB)
     if (
-        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
+        job.root_control
+        not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
         or job.mode != "pytest"
         or job.args
     ):
@@ -5159,6 +5172,8 @@ def router_role_inner_main(run: str) -> int:
         report = (
             module.run_installed_role(metadata=True)
             if job.root_control == "sbox-installed-metadata"
+            else module.run_installed_role(adv12=True)
+            if job.root_control == "sbox-installed-adv12"
             else module.run_installed_role()
         )
         if job.root_control == "sbox-installed-metadata":
@@ -5314,14 +5329,26 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
     return [] if matches else failure
 
 
-def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
-    result: Mapping[str, Any], inputs: Mapping[str, Any], *, metadata: bool = False
+def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar.
+    result: Mapping[str, Any],
+    inputs: Mapping[str, Any],
+    *,
+    metadata: bool = False,
+    adv12: bool = False,
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
     report = result.get("root_control")
+    if metadata and adv12:
+        return failure
     if not isinstance(report, dict) or result.get("complete") is not True:
         return failure
+    if adv12:
+        # The one measured field has a closed domain and is never relabeled; all others are exact.
+        measured = report.get("root_initial_dac_caps")
+        if type(measured) is not str or measured not in {"PRESENT", "ABSENT"}:
+            return failure
+        report = {name: value for name, value in report.items() if name != "root_initial_dac_caps"}
     pid = report.get("root_pid")
     if type(pid) is not int or pid <= 0:
         return failure
@@ -5378,6 +5405,176 @@ def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
+    if adv12:
+        # Route A component only: the exact closed observations of the source-pinned oracle.
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-adv12.v1",
+            case="sbox-installed-adv12",
+            oracle_ast_sha256="ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f",
+            oracle_assertions=51,
+            layout_removed=True,
+            route="A",
+            route_b_claimed=False,
+            controls=[
+                "C-SB-ADV12-1",
+                "C-SB-ADV12-2",
+                "C-SB-ADV12-3",
+                "C-SB-ADV12-4",
+                "C-WS-ADV12-1",
+                "C-WS-ADV12-3",
+                "C-WS-ADV12-5",
+            ],
+            root_init_end_to_end="ROUTE_B_ONLY",
+            observations={
+                "C-SB-ADV12-1": {
+                    "first_start": {
+                        "key": "HEX64_NONZERO",
+                        "spawns": [["sbgk", "keygen"], ["sbgk", "derive"]],
+                        "forks": [["track_pidfd"], ["track_pidfd"]],
+                    },
+                    "custody": {
+                        "sb": [0, 0, 493, ["keys", "trust"]],
+                        "keys": [0, 0, 457, ["sbgk"]],
+                        "keys/sbgk": [0, 1011, 488, ["sbgk.key"]],
+                        "sbgk.key": [1011, 1011, 384, 1, 32],
+                        "trust": [0, 0, 448, ["sbgk.identity"]],
+                        "sbgk.identity": [0, 0, 256, 1, 149, "ENCODED"],
+                    },
+                    "probes": ["open_key", "stat_key", "list_keys", "open_identity"],
+                    "observers": {
+                        "1000": ["EACCES", "EACCES", "EACCES", "EACCES"],
+                        "1010": ["EACCES", "EACCES", "EACCES", "EACCES"],
+                        "1011": ["OK", "OK", "EACCES", "EACCES"],
+                        "1012": ["EACCES", "EACCES", "EACCES", "EACCES"],
+                        "1013": ["EACCES", "EACCES", "EACCES", "EACCES"],
+                    },
+                    "observer_process": [
+                        {
+                            "caps": [0, 0, 0, 0, 0],
+                            "fds": [0, 1, 2, 3, 4],
+                            "groups": [],
+                            "identity": "OBSERVER_UID_GID",
+                            "nnp": 1,
+                        }
+                    ],
+                    "restart": {
+                        "key": "SAME",
+                        "spawns": [["sbgk", "derive"]],
+                        "forks": [["track_pidfd"]],
+                        "key_identity": "UNCHANGED",
+                        "key_directory": "UNCHANGED",
+                        "identity_record": "UNCHANGED",
+                    },
+                },
+                "C-SB-ADV12-2": {
+                    "owner_level": {
+                        "word": "MISSING_IDENTITY",
+                        "spawns": [],
+                        "forks": [],
+                        "data_entries": [],
+                        "data_identity": "UNCHANGED",
+                    },
+                    "serve_sbox": {
+                        "prepare_exit": 0,
+                        "exit": 78,
+                        "stderr": ["SBOX_UNRESTORED_MOUNT", "IMAGE operation refused"],
+                        "fd3": "DEV_NULL_RDONLY",
+                        "literal_data_sb": ["ABSENT", "ABSENT"],
+                    },
+                    "mount_table": "TRADER_TEST_ACTUAL",
+                    "route_b_mounted_contrast": "OPEN",
+                },
+                "C-SB-ADV12-4": {
+                    "spawns": [["bench", "keygen"], ["bench", "derive"]],
+                    "forks": [["track_pidfd"], ["private_read", "track_pidfd"]],
+                    "derive_private_read": "BENCH_KEY_0400",
+                    "custody": {
+                        "keys": [0, 0, 448, ["bench", "bench.identity"]],
+                        "keys/bench": [0, 0, 448, ["bench.key"]],
+                        "bench.key": [0, 0, 256, 1, 32],
+                        "bench.identity": [0, 0, 256, 1, 154, "ENCODED"],
+                    },
+                    "root_open_bench_key": "OK",
+                    "fd7_observer": {
+                        "exit": 0,
+                        "fds": [0, 1, 2, 7],
+                        "fd0": "CHR",
+                        "fd1_fd2": "SAME_FIFO",
+                        "fd7": ["REG", 0, 0, 256, 32, "O_RDONLY", "BENCH_KEY"],
+                        "open_by_name": "EACCES",
+                        "uid": [1210, 1210, 1210],
+                        "gid": [1210, 1210, 1210],
+                        "groups": [],
+                        "caps": [0, 0, 0, 0, 0],
+                        "nnp": 1,
+                    },
+                    "probes": ["open_key", "stat_key", "open_identity"],
+                    "observers": {
+                        "1201": ["EACCES", "EACCES", "EACCES"],
+                        "1202": ["EACCES", "EACCES", "EACCES"],
+                        "1203": ["EACCES", "EACCES", "EACCES"],
+                        "1204": ["EACCES", "EACCES", "EACCES"],
+                        "1205": ["EACCES", "EACCES", "EACCES"],
+                        "1206": ["EACCES", "EACCES", "EACCES"],
+                        "1221": ["EACCES", "EACCES", "EACCES"],
+                        "1222": ["EACCES", "EACCES", "EACCES"],
+                        "1223": ["EACCES", "EACCES", "EACCES"],
+                        "1224": ["EACCES", "EACCES", "EACCES"],
+                        "1225": ["EACCES", "EACCES", "EACCES"],
+                        "1226": ["EACCES", "EACCES", "EACCES"],
+                        "1210": ["EACCES", "EACCES", "EACCES"],
+                    },
+                    "observer_process": [
+                        {
+                            "caps": [0, 0, 0, 0, 0],
+                            "fds": [0, 1, 2, 3, 4],
+                            "groups": [],
+                            "identity": "OBSERVER_UID_GID",
+                            "nnp": 1,
+                        }
+                    ],
+                },
+                "C-WS-ADV12-1": {
+                    "grade": "ROUTE_A_SETUP_COMPONENT_ONLY",
+                    "first_start": {
+                        "key": "HEX64_NONZERO",
+                        "export": [0, 0, 292, 1, 154, "EQUALS_OWNER_RECORD"],
+                        "si_out_entries": ["bench.identity"],
+                    },
+                    "restart": {
+                        "key": "SAME",
+                        "spawns": [["bench", "derive"]],
+                        "forks": [["private_read", "track_pidfd"]],
+                        "key_identity": "UNCHANGED",
+                        "identity_record": "UNCHANGED",
+                        "export": "UNCHANGED",
+                    },
+                },
+                "C-WS-ADV12-3": {
+                    "word": "FROZEN_KEY_MISSING",
+                    "spawns": [],
+                    "forks": [],
+                    "si_entries": [],
+                    "export": "UNCHANGED",
+                    "si_out_entries": ["bench.identity"],
+                },
+                "C-WS-ADV12-5": {
+                    "vault_key": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
+                    "vault_key_next": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
+                    "no_key_counter": [78, ["WORKSHOP_UNRESTORED_MOUNT"]],
+                    "prepare_exits": [0, 0, 0],
+                    "literal_data_si": ["ABSENT", "ABSENT"],
+                    "literal_data_si_out": ["ABSENT", "ABSENT"],
+                    "placeholder_reported": False,
+                },
+                "C-SB-ADV12-3": {
+                    "dropped": ["CAP_DAC_OVERRIDE", "CAP_DAC_READ_SEARCH"],
+                    "after_drop": [0, 0, 0, 0, 0],
+                    "at_end": [0, 0, 0, 0, 0],
+                    "sbgk_key_open": "EACCES",
+                },
+            },
+        )
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -5438,7 +5635,10 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
         )
         return EXIT_INFRA
     findings = root_role_findings(
-        result or {}, counts["role_inputs"], metadata=job.root_control == "sbox-installed-metadata"
+        result or {},
+        counts["role_inputs"],
+        metadata=job.root_control == "sbox-installed-metadata",
+        adv12=job.root_control == "sbox-installed-adv12",
     )
     if not removed:
         findings.append("the owned namespace was not proven retired")
@@ -5453,6 +5653,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             else (
                 "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-metadata"
+                else "INSTALLED_ARM_ADV12_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-adv12"
                 else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
             ),
             "findings": findings,
@@ -5469,7 +5671,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
 
 def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """One router job: run it (``_router_run``) and judge its result strictly."""
-    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+    if job.root_control in {
+        "sbox-installed-role",
+        "sbox-installed-metadata",
+        "sbox-installed-adv12",
+    }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default()
     run_dir = new_run_directory(label)
@@ -5553,7 +5759,12 @@ def _parser() -> argparse.ArgumentParser:
     router_pytest.add_argument("--label", default="adhoc")
     router_pytest.add_argument(
         "--root-control",
-        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata"),
+        choices=(
+            "si9-fd3",
+            "sbox-installed-role",
+            "sbox-installed-metadata",
+            "sbox-installed-adv12",
+        ),
         default="",
     )
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)

@@ -37,6 +37,7 @@ from typing import Any, cast
 
 import pytest
 from scripts import linux_gate as gate
+from scripts import linux_si9_root_control as control
 from scripts import linux_uid_peer_fixture as fixture
 from scripts import sync_state
 from scripts.linux_gate import (
@@ -2706,3 +2707,150 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
     assert gate.root_role_findings(result, inputs)
     report[field] = bad
     assert gate.root_role_findings(result, inputs, metadata=True)
+
+
+def test_adv12_router_job_has_only_closed_distinct_purpose_without_arguments() -> None:
+    parsed = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12"]
+    )
+    job = gate._router_job_of(parsed)
+    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-adv12")
+    assert job.step == "root-control-sbox-installed-adv12"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", ("tests/unit",), "sbox-installed-adv12")
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", (), "sbox-installed-adv12-any-command")
+    with pytest.raises(SystemExit):
+        gate._parser().parse_args(
+            ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12-any-command"]
+        )
+
+
+def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA failure seam exercises the real outer dispatch and summary writer."""
+    directory = tmp_path / "result"
+    directory.mkdir()
+    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
+    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
+    seen: list[str] = []
+
+    def failed(*_args: object) -> Any:
+        seen.append("installed")
+        raise gate.InfraError("DATA unavailable")
+
+    def ordinary(*_args: object) -> Any:
+        pytest.fail("the ADV-12 Root purpose reached the ordinary UID1000 runner")
+
+    monkeypatch.setattr(gate, "_router_role_run", failed)
+    monkeypatch.setattr(gate, "_router_run", ordinary)
+    link = cast("gate.RouterLink", object())
+    code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-adv12"), link)
+    summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+    assert code == gate.EXIT_INFRA
+    assert seen == ["installed"]
+    assert summary == {
+        "verdict": "INFRA",
+        "qualification": "UNQUALIFIED",
+        "error_class": "InfraError",
+        "native_case": "sbox-installed-adv12",
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+    }
+
+
+def _adv12_oracle_observations() -> dict[str, Any]:
+    """The native entry's own closed literals (source DATA), never a native receipt."""
+    tree = ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_root_adv12_controls"
+    )
+    found: dict[str, Any] = {}
+    for node in ast.walk(entry):
+        if (
+            isinstance(node, ast.Assert)
+            and isinstance(node.test, ast.Compare)
+            and isinstance(node.test.left, ast.Subscript)
+            and isinstance(node.test.left.value, ast.Name)
+            and node.test.left.value.id == "observations"
+            and isinstance(node.test.left.slice, ast.Constant)
+        ):
+            found[str(node.test.left.slice.value)] = ast.literal_eval(node.test.comparators[0])
+    assert tuple(sorted(found)) == control.ADV12_CONTROLS
+    return found
+
+
+def _adv12_data_report(dac: str = "PRESENT") -> tuple[dict[str, Any], dict[str, Any]]:
+    """Closed codec DATA on the role report; never a native peer, receipt or route B fact."""
+    result, inputs = _installed_role_data_report()
+    result["root_control"].update(
+        format=control.ADV12_FORMAT,
+        case=control.ADV12_CASE,
+        oracle_ast_sha256=control.ADV12_ORACLE_AST_SHA256,
+        oracle_assertions=control.ADV12_NATIVE_ASSERTIONS,
+        layout_removed=True,
+        route="A",
+        route_b_claimed=False,
+        controls=list(control.ADV12_CONTROLS),
+        root_init_end_to_end="ROUTE_B_ONLY",
+        root_initial_dac_caps=dac,
+        observations=_adv12_oracle_observations(),
+    )
+    return result, inputs
+
+
+_ABSENT_FIELD = object()
+
+
+@pytest.mark.parametrize(
+    ("path", "bad"),
+    [
+        (("case",), "sbox-installed-role"),
+        (("format",), "linux-gate.root-control.sbox-installed-adv12.v2"),
+        (("payload_files",), 8),
+        (("oracle_assertions",), True),
+        (("oracle_assertions",), control.ADV12_NATIVE_ASSERTIONS + 1),
+        (("oracle_ast_sha256",), control.ROLE_ORACLE_AST_SHA256),
+        (("route",), "B"),
+        (("route_b_claimed",), True),
+        (("slot_or_initialization_accepted",), True),
+        (("layout_removed",), False),
+        (("root_init_end_to_end",), "ROUTE_A"),
+        (("controls",), list(control.ADV12_CONTROLS[:-1])),
+        (("root_initial_dac_caps",), "UNKNOWN"),
+        (("root_initial_dac_caps",), True),
+        (("root_initial_dac_caps",), _ABSENT_FIELD),
+        (("approved",), True),
+        (("observations", "C-SB-ADV12-3", "sbgk_key_open"), "OK"),
+        (("observations", "C-SB-ADV12-1", "observers", "1010"), ["OK", "OK", "EACCES", "EACCES"]),
+        (("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb"), ["ABSENT", "PRESENT"]),
+        (("observations", "C-SB-ADV12-4", "fd7_observer", "fds"), [0, 1, 2, 3, 7]),
+        (("observations", "C-WS-ADV12-1", "grade"), "C-WS-ADV12-1_PRODUCTION_ACCEPTED"),
+        (("observations", "C-WS-ADV12-5", "placeholder_reported"), True),
+        (("observations", "ROOT-INIT-E2E"), {"word": "ROUTE_A_ACCEPTED"}),
+    ],
+)
+def test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b(
+    path: tuple[str, ...], bad: object
+) -> None:
+    """Codec DATA conformance only; the native receipt and route B stay separately required."""
+    for dac in ("PRESENT", "ABSENT"):
+        result, inputs = _adv12_data_report(dac)
+        assert gate.root_role_findings(result, inputs, adv12=True) == []
+    result, inputs = _adv12_data_report()
+    assert gate.root_role_findings(result, inputs)
+    assert gate.root_role_findings(result, inputs, metadata=True)
+    assert gate.root_role_findings(result, inputs, metadata=True, adv12=True)
+    role, role_inputs = _installed_role_data_report()
+    assert gate.root_role_findings(role, role_inputs, adv12=True)
+    target = result["root_control"]
+    for key in path[:-1]:
+        target = target[key]
+    if bad is _ABSENT_FIELD:
+        del target[path[-1]]
+    else:
+        target[path[-1]] = bad
+    assert gate.root_role_findings(result, inputs, adv12=True)

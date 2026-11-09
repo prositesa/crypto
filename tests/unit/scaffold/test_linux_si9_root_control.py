@@ -1,13 +1,16 @@
 """Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
 
 import ast
+import builtins
 import copy
 import errno
 import hashlib
+import inspect
 import json
 import os
 import select
 import signal
+import symtable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
@@ -844,3 +847,197 @@ def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_m
     assert modes == control.ROLE_LIBRARY_MODES
     assert {"safebox_state.py", "adv12_keyowner.py", "adv12_pins.py"} <= set(modes)
     assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
+
+
+def _adv12_source_tree() -> ast.Module:
+    return ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
+
+
+def _adv12_oracle_nodes() -> list[ast.FunctionDef]:
+    return [
+        node
+        for node in _adv12_source_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name in control.ADV12_ORACLE_NAMES
+    ]
+
+
+def _ast_digest(nodes: list[ast.FunctionDef]) -> str:
+    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    return hashlib.sha256(ast.dump(module, include_attributes=False).encode()).hexdigest()
+
+
+def test_adv12_oracle_pin_covers_the_complete_native_source_and_old_oracles_stay_exact() -> None:
+    """Static DATA pin of the source-pinned functions; never a native acceptance."""
+    native = {
+        node.name
+        for node in _adv12_source_tree().body
+        if isinstance(node, ast.FunctionDef)
+        and (node.name.startswith("_adv12_") or node.name == "_root_adv12_controls")
+    }
+    assert native == control.ADV12_ORACLE_NAMES  # Every native helper is pinned, none is extra.
+    nodes = _adv12_oracle_nodes()
+    assert len(nodes) == len(control.ADV12_ORACLE_NAMES)
+    assert all(not node.decorator_list for node in nodes)
+    assert _ast_digest(nodes) == control.ADV12_ORACLE_AST_SHA256
+    assert (
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == control.ADV12_NATIVE_ASSERTIONS
+    )
+    role_tree = ast.parse(
+        (gate.ROOT / "tests/unit/deploy/test_safebox_role.py").read_text(encoding="utf-8")
+    )
+    role = [
+        node
+        for node in role_tree.body
+        if isinstance(node, ast.FunctionDef) and node.name in {"kernel", "_root_sbox_role"}
+    ]
+    assert _ast_digest(role) == control.ROLE_ORACLE_AST_SHA256
+    assert control.ROLE_NATIVE_ASSERTIONS == 18
+    assert control.METADATA_NATIVE_ASSERTIONS == 15
+    pins = {
+        control.ADV12_ORACLE_AST_SHA256,
+        control.ROLE_ORACLE_AST_SHA256,
+        control.METADATA_ORACLE_AST_SHA256,
+    }
+    assert len(pins) == 3
+    assert control.ADV12_SOURCE in control.ROLE_REQUIRED_SOURCE
+    assert (gate.ROOT / control.ADV12_SOURCE).is_file()
+
+
+def test_adv12_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    nodes = _adv12_oracle_nodes()
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "adv12-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ADV12_NAMESPACE | set(dir(builtins)) | control.ADV12_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "LAYOUT", "LAYOUT_IDENTITY"} <= loaded  # The supplied layout is consumed.
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(node, imports) for function in nodes for node in ast.walk(function))
+
+
+def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*_args: object) -> object:
+        pytest.fail("the combined purpose must be refused before any native observation")
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", forbidden, raising=False)
+    monkeypatch.setattr(control, "_RoleSignals", forbidden)
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.run_installed_role(metadata=True, adv12=True)
+
+
+def test_adv12_preabsence_names_the_closed_live_uid_set_and_the_default_stays_1010() -> None:
+    default = inspect.signature(control._role_uid_preabsence).parameters["uids"].default
+    assert default == frozenset({control.ROLE_UID}) == frozenset({1010})
+    expected = {1010, 1011, 1012, 1013, 1210, *range(1201, 1207), *range(1221, 1227)}
+    assert expected == control.ADV12_UIDS
+    assert 1000 not in control.ADV12_UIDS  # The runner uid is never a preabsence refusal.
+
+
+def _adv12_receipt_body() -> dict[str, Any]:
+    """Codec DATA only: empty observation objects carry no native fact."""
+    return {
+        "format": control.ADV12_RECEIPT_FORMAT,
+        "root_initial_dac_caps": "ABSENT",
+        "observations": {name: {} for name in control.ADV12_CONTROLS},
+    }
+
+
+def test_adv12_receipt_codec_accepts_only_the_closed_canonical_shape() -> None:
+    body = _adv12_receipt_body()
+    assert control._adv12_receipt(_role_bytes(body)) == body
+    body["root_initial_dac_caps"] = "PRESENT"
+    assert control._adv12_receipt(_role_bytes(body)) == body
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "extra-field",
+        "dac-unknown",
+        "dac-bool",
+        "format",
+        "missing-control",
+        "extra-control",
+        "observation-list",
+        "spaced",
+        "duplicate",
+        "oversize",
+        "empty",
+    ],
+)
+def test_adv12_receipt_codec_refuses_every_open_or_noncanonical_case(change: str) -> None:
+    body = _adv12_receipt_body()
+    if change == "extra-field":
+        body["approved"] = True
+    elif change == "dac-unknown":
+        body["root_initial_dac_caps"] = "UNKNOWN"
+    elif change == "dac-bool":
+        body["root_initial_dac_caps"] = True
+    elif change == "format":
+        body["format"] = "linux-gate.adv12-observations.v2"
+    elif change == "missing-control":
+        del body["observations"]["C-WS-ADV12-5"]
+    elif change == "extra-control":
+        body["observations"]["ROOT-INIT-E2E"] = {}
+    elif change == "observation-list":
+        body["observations"]["C-SB-ADV12-1"] = []
+    raw = _role_bytes(body)
+    if change == "spaced":
+        raw = json.dumps(body, sort_keys=True).encode("ascii")
+    elif change == "duplicate":
+        raw = raw[:-1] + b',"format":"' + control.ADV12_RECEIPT_FORMAT.encode("ascii") + b'"}'
+    elif change == "oversize":
+        raw += b" " * control.ADV12_RECEIPT_LIMIT
+    elif change == "empty":
+        raw = b""
+    with pytest.raises(control.ControlError):
+        control._adv12_receipt(raw)
+
+
+def test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one(
+    tmp_path: Path,
+) -> None:
+    """Real same-uid local files; no Root, foreign owner or native custody fact."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    timer, writer = os.pipe()  # A never-ready stand-in for the unexpired operation timer.
+    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
+    try:
+        layout.create()
+        staging = tmp_path / control.ADV12_LAYOUT / ".sbgk.new"
+        staging.mkdir()
+        (staging / "sbgk.key").write_bytes(b"PUBLIC DATA, NOT A KEY")
+        with pytest.raises(control.ControlError):
+            control._adv12_layout_retire(layout, timer)
+        assert layout.created
+        assert layout.entries is None  # Never sealed: nothing was walked, hashed or adopted.
+        assert (staging / "sbgk.key").read_bytes() == b"PUBLIC DATA, NOT A KEY"
+        failure = control._adv12_layout_cleanup(layout, None, timer)
+        assert isinstance(failure, control.ControlError)
+        assert (staging / "sbgk.key").exists()  # Retained as uncertainty, never recovered.
+    finally:
+        layout.close()
+    layout = control._OwnedPrefix(parent, "adv12-empty")
+    try:
+        layout.create()
+        control._adv12_layout_retire(layout, timer)
+        assert not layout.created
+        assert not (tmp_path / "adv12-empty").exists()
+    finally:
+        layout.close()
+        for fd in (parent, timer, writer):
+            os.close(fd)

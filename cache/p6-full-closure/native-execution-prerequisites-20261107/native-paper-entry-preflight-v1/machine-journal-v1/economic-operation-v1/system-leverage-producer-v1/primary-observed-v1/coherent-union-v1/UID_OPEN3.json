@@ -1,0 +1,91 @@
+{
+  "status": "INDEPENDENT_SOURCE_OPEN3_FIXED_DELTA_AWAITED",
+  "reviewer": "/root/uid_peer_causal_repair",
+  "head": "5755c20f360f37ab953ebf9603b23b977599cffb",
+  "input_sha256": "2b3adcbe45212dc4f394b545952f5e6684b3c513858a91e72cee80739bcdd6fb",
+  "source0_sha256": "ec808f700a1c422ac89801ce757424d133bd721d66c963a9fd3f52eb64d23545",
+  "all_four_archives_verified_and_read": true,
+  "moving_new_test_read": false,
+  "product_imports_tests_native": false,
+  "code_or_peer_HF_edits": false,
+  "scope": "Bounded new service and its three defining provider EOFs; original Runtime/Source/Clock/Wiring APIs read only to assess actual ownership/retirement. No new spec/security expansion.",
+  "findings": [
+    {
+      "id": "SERVICE-OWNED-CALLBACKS-01",
+      "severity": "HIGH",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        65,
+        79,
+        167,
+        182,
+        385,
+        404,
+        457,
+        530,
+        633,
+        686,
+        704
+      ],
+      "cause": "Own service completion pins only _Inputs name identity, not Inputs/Provider ctor/layout/function surfaces before construction/fields. New service also resolves self._current/_prepare before rejecting instance shadows. Real completed owner can execute a donated nested descriptor/constructor or instance callback before later refusal.",
+      "minimum_remedy": "Finite original holder kind/MRO/layout/ctor+function-Code/globals fences before new holder construction/reads/equality/hash, direct original service issuance check at public entry, reject consumed own instance method shadows before binding. No financial permission.",
+      "owner_disposition": "E11 independently self-found instance case and accepted nested holders; coherent remedies authored, not yet independently reviewed."
+    },
+    {
+      "id": "SERVICE-BORROWER-RETIREMENT-02",
+      "severity": "HIGH",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        603,
+        609,
+        618,
+        620
+      ],
+      "cause": "Source is drained correctly, but then clock.quiesce and Runtime.close execute BEFORE owned PAPER Hub/stream contexts.aclose. Original Wiring.paper_runtime275 explicitly borrows Bundle/Runtime until finally hub.stop and streams.aclose. Clock.quiesce675 calls close609/invalidation; Runtime.close737 revokes repository.",
+      "minimum_remedy": "Source.quiesce_economic including pending MARKET -> actual owned Hub/stream context retirement -> clock.quiesce -> original Runtime.close. Unconfirmed context retirement retains its dependencies. Public HTTP/Store remain caller-owned and alive through confirmed service retirement.",
+      "owner_disposition": "E11 accepted and authored this order; fixed delta not yet reviewed.",
+      "native_cause_claim": false
+    },
+    {
+      "id": "SERVICE-DEFINING-CONSUMPTION-03",
+      "severity": "HIGH",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        184,
+        329,
+        492,
+        556,
+        560,
+        564,
+        567,
+        609
+      ],
+      "cause": "Clock construction calls mutable foreign binding._ports before function/Code/closure authentication; returning genuine ports from a donor still executes donor. Later getters/quiesce bind dynamic Clock methods after _current without original Clock method fence. Clock declaring module is only TYPE_CHECKING imported, so _ports can also refuse COMPLETED_MODULE_REQUIRED before constructor. Separately borrowed Source descriptor.__objclass__ is read before a C GetSetDescriptorType check, permitting a donated property callback.",
+      "minimum_remedy": "Load the actual defining Clock module; authenticate original defining-issued getter/canonical and exact ctor/service/current/quiesce chain before binding/calling, not consumer late snapshots. Root precise Clock EOF cofactor required. For Source raw descriptor, check exact C descriptor kind before __objclass__/__get__, preserving actual class relation. This targets explicit newly consumed APIs only.",
+      "owner_disposition": "E11 confirmed Clock seam/declaring import and requested precise two EOF cofactor; Root644d releases it. Source descriptor subcase sent to E11, response/fixed delta pending."
+    }
+  ],
+  "accepted_contract": [
+    "Constructor performs no Store/network I/O; retained actual preparation performs original Store open+Source loader.",
+    "None start is pending, repeat observation uses same original Runtime retained job; original preparation deadline is retained.",
+    "Runtime operations selected from actual defining-issued metadata before their field/method lookup; Source operations selected from canonical Source completion with Code/globals guards.",
+    "Pristine S9 refusal remains explicitly held, no GENESIS/reset/synthetic adapter.",
+    "Source.quiesce_economic is already invoked before closing its dependencies; MARKET supplier extends that same API pending+issued census without Runtime/Store change.",
+    "This service never closes borrowed public HTTP/Store; production caller must retain them through confirmed retirement."
+  ],
+  "unqualified": [
+    "NEW whole service test actively authored: not read, not run. Author statics are not independent execution.",
+    "MARKET0f940 not merged in these four inputs;17 native remain UNRUN. No Source/PAPER operational or phase acceptance inferred.",
+    "Missing real PAPER RiskCollector/VenueSources/status/operating producer and app/bootstrap factory wiring remain Root-owned/open.",
+    "On Runtime.close failure the consumer must retain honest actual pending work/configuration/physical debt; job.empty must not be called health/readiness."
+  ],
+  "root_wiring_requirements": [
+    "One actual Settings/Store/SystemClock/public Source/Parts/Wiring/HTTP/budget graph, no LIVE/Durable financial owner alias.",
+    "Keep same service across pending observations; no repeated constructor or fresh P4 authority on None.",
+    "Start original returned native PAPER Hub and original listing/accepted-watch lifecycle before relying on data; Hub construction is not start/health.",
+    "Wiring.paper_runtime creates original native Source locally; MarketRuntime exposes Hub/rest/Clock, no Source field. Actual Source remains hub._store._source_writer. Price/Plans/collector integration needs a reviewed typed export of that exact owned Source, not borrowed pre-PAPER public_source or fixture adapters.",
+    "No actual PAPER input/health/operating producer means HOLD_PROTECTED; approved10000USD is not a new user decision."
+  ],
+  "anchors": "UID_ANCHORS.json",
+  "workflow_preparation_error": "First longer review filename exceeded Win32 path length before write. No source/output was overwritten; same logical canonical folder uses short UID_OPEN3.json."
+}

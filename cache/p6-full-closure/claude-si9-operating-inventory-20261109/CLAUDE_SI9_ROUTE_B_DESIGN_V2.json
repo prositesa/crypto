@@ -1,0 +1,1249 @@
+{
+ "format": "claude.si9-route-b-design.v2",
+ "status": "DESIGN_ONLY: no source edit, commit, Docker build, ssh, router act or pytest was run",
+ "author": "Claude 85437152 (design agent of the SI9 owner)",
+ "date_utc": "2026-11-10",
+ "supersedes": {
+  "path": "CLAUDE_SI9_ROUTE_B_DESIGN.json",
+  "sha256": "82faa77a8b305e9fda54dd5d0a954b8cb07a529741438942a0a3f10c098d8a21",
+  "kept_unchanged_unless_named_here": "image procedure 1-7 and the record fields, the 3-case harness pattern, the source-pinning pattern, the scope limits"
+ },
+ "critique": {
+  "journal": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_bb68edb5-586/journal.jsonl",
+  "journal_sha256": "6be804d33780a61f5cab36ddf51a85be8f33e33fff304c37173b16d936e2066a",
+  "result_line": 5,
+  "result_line_sha256": "25d23007474c8069109006a50ae2772e02681fcf88f97e85d99e0791e972a617",
+  "verdict": "NEEDS_CHANGES (5 blocking, 6 non-blocking, 1 note)"
+ },
+ "source": {
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+  "branch": "claude/p6-si9-init (PR166 DRAFT)",
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "status": "clean",
+  "origin_main_read": "5d952e8cfdc7ee6f151ac6ea5570732e8580eff8 (docs/HANDOFF.md)"
+ },
+ "inputs_read_sha256": {
+  "deploy/router/Dockerfile": "bbe6a7b02788d2352f4431cec57da8180d4e3477ff23b9efd743808156ce9123",
+  "deploy/router/entrypoint.sh": "eafddeb289b72a83ed8292893969bb9b722a182c2d9adeb148c873b5457eb175",
+  "deploy/router/supervisor.py": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+  "deploy/router/supervisor_image.py": "865e3eaf31e8f6b3932e2e34f312710f624069d16d507c8bca86c8aa29aba02b",
+  "deploy/router/adv12_keyowner.py": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867",
+  "deploy/router/adv12_pins.py": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842",
+  "deploy/router/safebox_state.py": "0f75b3b87a778b52bd09232e7931d779d178e65aede2c04e1d1c44076af6fc7b",
+  "deploy/router/sbox_health.py": "e3fa670ae38628e853f1a89cc760b2b6200d241be598cf59818504bc89a3e947",
+  "deploy/router/README.md": "7de2b6cec493f8b73d7609bf159f5b8bf534996df896f1a5963c4c7ace3c1810",
+  "deploy/router/to_docker_archive.py": "ef79356a1af9d6431f12a508acacc49171ac5a3d18cd0ef5e75f1ac9cb252bc2",
+  "src/trader_safebox/sbx.py": "00d0f1fc786fdcdbf8199d7effac77f4124884cae66a152b80ca12f15a4954e6",
+  "src/trader_safebox/gate/server.py": "3482bacda7753640b6b86267f9d60cce6f2f9c3ea12da639d557e5df8c509905",
+  "src/trader_safebox/bootstrap.py": "207f02e8d980f92c378689964e902b5c1deed6455e6bd4ca7214087560c49cb2",
+  "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+  "scripts/linux_gate.py": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+  "scripts/linux_si9_root_control.py": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1",
+  "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+  "tests/fixtures/vault/linux_vault_v1.json": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+  ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+  ".cache/claude-85437152/router-test-containers/KIT-EXECUTED.md": "971b853c2d9d1202eb3a69bc6166ea34125a2266d1a14fba67ecdbf4a5d60bdc",
+  ".cache/claude-85437152/router-test-containers/KIT-DRAFT.md": "2782c47cef66f2cedf6f1f429f3df250eceaa9fb1563bc96a5cfbdd487dac2e1",
+  ".cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/01-setup.rsc": "a3c70bd66eb5924645b84794e7948450d8f1e6999ac4765f87e431e40064c246",
+  ".cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/02-start-server.rsc": "8d682a949b88307a4bea8fb844b327e864c5478c6e0a20a5515c2b60a152aca3",
+  ".cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/03-start-client.rsc": "111a9e86d324e039bcf709b2b5c8ff3caf871dd0e832b1a59aa103cadc61b6e2",
+  ".cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/04-rollback-stopped.rsc": "25937476ec1a5bcacf9fe19ca7a66ef7f13b47c6cb350ee947abc7af033672ee",
+  ".cache/p6-full-closure/p0-native-router-kit-20261105/hardware-kit/RUNBOOK.txt": "8fb40a7c448a742c1868f974635f5ad519e2ea988531b7e9fdccce7b39b15035",
+  "CLAUDE_SI9_ROUTE_A_DESIGN.json": "b6f2617a61ab0e489b5e314834fd92bd3b44542a16a970ef7f291187e5f722b7",
+  "ROOT_ROUTE_A_DESIGN_ACK.json": "0f7d64318857bec6e613cd51fe7ff175dac020e56ca7b1589905e8cbd26df05b",
+  "ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION.json": "ddd2131765d1d2cb1ceaf1c919415d338d06af43b622e9d49d86b1e7d206545b",
+  "CLAUDE_SI9_BENCH_LEAF_PROPOSAL.md": "a0a1728207b4545db3f7f494d065ad769d6d3a661054202f60553fef050b205a",
+  "ROOT_BENCH_LEAF_ACK.json": "5d2560fb839e9d5efc4148141db831d73e75ee6d9fcb56a2fe53362d5eda7c44",
+  "RECON_ACTUAL_SI9_ADV12_8E96_RESULT.json": "57b64a1d55694a627143b278fabe54f90578b4381571cbf949ba6f86dc6198cc",
+  "HANDOFF commits read (origin)": "38a31a767 (P0 1093ee8b GREEN; parent 0777 restored twice), cc8e44de4 (P0 aab47684 D1-D3)"
+ },
+ "binding_terms_root": [
+  "ANSWER 2026-11-09 09:17 UTC Q2: B is the actual IMAGE/release-stage control and still BLOCKS full 5/6 until native actual mount/workshop/sbox/Root-init controls are GREEN; no x86 IMAGE route, no waiver. Prepare the exact user RouterOS act kit after a validated current ARM context/source/deps/census/rollback; never execute a user act.",
+  "Q3 (09:17): the actual ARM image build may use the existing build procedure; ALL acceptance/runtime controls native only, no emulated ARM tests.",
+  "ANSWER 2026-11-09 20:19 UTC: continue the SAME Route B (frozen ARM image by the existing procedure, source-pinned workshop+sbox real-mount/root.sock 3-FD harness, measured preconditions + rollback, exact USER RouterOS kit); RouterOS mutations stay the USER's act after a reviewed kit; required file deployment only through sync_state.deploy (Route B deploys nothing to trader-vps); make mount/production-absence/caps/prefix-parent questions explicit; keep at most 2 native jobs in total.",
+  "ROOT_ROUTE_A_DESIGN_ACK Q6: only trader-test unmounted behaviour was shown, Route B remains OPEN; Q7: public fixed non-key placeholder with a no-env counter-control; Q14: Root init E2E is ROUTE_B_ONLY; the exact image/mount/init kit remains required before full phase.",
+  "ROOT_PRECONDITION_V2 Q7: the fd3 own census stays a separately leased follow-up; the actual required Route B Root init/3-FD harness is NOT blocked by a new census prerequisite. Q8: Route B real image/mount/init preparation continues.",
+  "ROOT_BENCH_LEAF_ACK Q-B1: HOLD on 0777 or wrong-custody mount roots, no image chmod/chown/repair; Q-B12: workshop export precedes SafeBox init; only the user changes RouterOS."
+ ],
+ "related_work": "The native precondition census S2/S3 (branch claude/p6-precond-s2s3, in implementation under Root's narrow Q8 lease) will run on the si9b root-control cases once it is merged into the packet Root freezes; it is NOT a Route B prerequisite (Root Q7) and no Route B step waits for it.",
+ "measured_facts": [
+  "F1 (v1, unchanged) build_image_context.py admits only --platform manylinux_2_41_aarch64 and the 4 hash-locked ARM wheels of deps/locks/safebox.lock; the 3a37 context is stale against 8e96 and is not reused, its retained wheels are.",
+  "F2 (v1, corrected) Dockerfile 0.2.1: base python:3.14-slim-trixie@sha256:7f47c8ff...; first RUN (packages + trader 1000 + /data trader 0750) is unpinned and must equal the reviewed layer diff_id sha256:606321e1...; the second RUN sets /data root 0755 (Dockerfile:58); users/groups added later: core 1001, portal 1002, deploy 1003, groups coresock 1004 and supctl 1005 (RUN2); group brainrun 1110, attestd 1120, ai-* 1101-1107/1109, brn-* 1131-1137/1139 (RUN3); sbox 1010, sbgk 1011, bench 1210 (RUN4); VOLUME [/home/trader, /home/ai, /home/brn, /data, /etc/ssh/keys]; HEALTHCHECK CMD trader-vps-health (Dockerfile:158); ENTRYPOINT trader-vps-entrypoint.",
+  "F3 (v1) The workshop and sbox entrypoint branches start no sshd; role evidence comes from the shared nvme1 disk (native census), the RouterOS log (logging=yes) and /container/shell.",
+  "F4 (v1) supervisor.workshop_mount_observation (supervisor.py:4197): exactly one rw /data/si and one rw /data/si-out on the single root mount, nothing else at or below /data, disjoint roots on one device; else WORKSHOP_UNRESTORED_MOUNT exit 78 (supervisor_image.py:3846-3849). 'One source for both' and 'nested' are the same whole-component comparison, DATA-covered by tests/unit/deploy/test_supervisor.py:2456.",
+  "F5 (v1) adv12_keyowner.workshop_first_start (1023-1066): si-out custody first (_export_directory 932-944: /data root 0755 and /data/si-out root 0755, else HELD_EXPORT_TRANSPORT_REFUSED), then ensure_identity; an existing export without the key is FROZEN_KEY_MISSING (1049-1050); success prints WORKSHOP_BENCH_EXPORTED (stderr, supervisor_image.py:3855) and idles.",
+  "F6 (v1) _serve_sbox (supervisor_image.py:3765-3802): sbox_mount_observation before any key; a mounted first start makes sbgk custody (keys root 0711, keys/sbgk root:1011 0750, sbgk.key 1011 0600, trust root 0700, trust/sbgk.identity root 0400); without INIT records the daemon serves root.sock maintenance only (status UNRESTORED).",
+  "F7 (v1) trader-safebox init: step 0 adv12_pins.publish_pins (one rw /data/sb, bench export from a READ-ONLY /data/si-out via fstatvfs, adv12_pins.py:162-175; HOLD words printed as SBOX_INIT_PINS_<word>, supervisor_image.py:3260), then safebox_state.run_init over /run/sbox-local/root.sock with the 3-FD exchange; prints BOUND exit 0; a finalized init prints FINALIZED exit 78 (safebox_state.py:64-65, 1424-1430).",
+  "F8 (v1) trader-vault import-legacy /mnt/oldvault: /data/sb rw and /mnt/oldvault ro (exact-path census safebox_state._mounts 187-221, extra mounts elsewhere are ignored), source dir 1001 0700, vault.tv1 1001 0600 single link, vault.lock 1001 0600 empty; 3-FD exchange; prints 'entries: N' (safebox_state.py ~1130).",
+  "F9 (CORRECTED, critique B3) Measured: RouterOS '/file/add type=directory' creates a mount source root:root (inside, PA-1 identical maps) mode 0777 (bench-leaf F8, P0 run aab47684: trader-test saw /data/p0 'drwxrwxrwx 777 root:root'), AND the same act set the PARENT directory to 0777 (measured on both P0 runs; Claude restored trader-test /data to 0750 both times, HANDOFF 38a31a767 and cc8e44de4). NOT measured: whether RouterOS auto-creates an ABSENT mount source at /container add or start, and with which owner/mode (the trader-test2/3 kit created its sources without /file/add, but their vps entrypoint repairs /data on start, so no custody fact follows). PLAN 4.1 (PLAN.md:119, 344): uid map 0->32768 shared (E9, PA-1); mounts take mode rw|ro; U26 (PID namespace of /container/shell and healthcheck-cmd) is unverified.",
+  "F10 (v1) Router: trader-test .3 mounts nvme1/test/{home,data,sshkeys}; trader-test2/.4 and trader-test3/.5 exist since 2026-11-09 with their own nvme1/test2|3/data (they never see nvme1/test/data); the laptop->.2-.5 tcp/22 accept rule needs no change.",
+  "F11 (v1) RECON_ACTUAL_SI9_ADV12_8E96_RESULT: Route A covered C-SB-ADV12-1..4, C-WS-ADV12-1 (setup only), -3 and -5 in a plain-directory layout; route_b_claimed false.",
+  "F12 (v1) tests/fixtures/vault/linux_vault_v1.json is PUBLIC_SYNTHETIC_TEST_VECTORS_ONLY_NEVER_OPERATOR_KEYS: tvk1.text 55 characters [A-Za-z0-9.] (inside the sbox entrypoint's 55-character bound, no RouterOS quoting hazard) and empty_index_file (L6 vault v1, generation 7).",
+  "F13 (v1) Existing static OCI readers: scripts/router_test_image.py (read_blob, scan_layer) and scripts/container_checks.py (_context_baked, scan_image_archive); no arm64 code is run by them.",
+  "F14 (v1) linux_gate on PR166: _router_root_control runs 'ROUTER_PYTHON -I work/scripts/linux_si9_root_control.py <case>' as root on root@172.31.0.3:22; router-pytest requires --leg even for --root-control (Root correction 2026-11-09 13:55); the .4/.5 target selector lives only on claude/p6-router-targets.",
+  "F15 (v1) A layout under trader-test's /data does not touch Route A's installed-role fence (/scratch/linux-gate-installed-role).",
+  "F16 (NEW, critique B1) The bound serve binds /run/trader-sbox/sbox.sock and /run/trader-attest/attest.sock: peers.toml:33 and :101; sbx.production_layout (sbx.py:158-167); gate Listener in sbx._run (~633-646) and the attest Listener in _side_listeners (541-551), both started BEFORE the first _write_status (sbx.py:672); gate/server._bind (976-987) binds without mkdir. Nothing creates /run/trader-sbox or /run/trader-attest: not the Dockerfile, not _serve_sbox (only /run/sbox-local 1010:1010 0700, supervisor_image.py:3779-3790). A missing directory raises FileNotFoundError, which bootstrap.main maps to exit 78 (bootstrap.py:156). PLAN 4.1 (PLAN.md:352-353) mounts link/sbox at /run/trader-sbox and link/attest at /run/trader-attest, writer 'rw sbox' (the server runs as uid 1010 with no capabilities, bootstrap.py:111-115). No test runs bootstrap_bound natively (tests/safebox/test_bound_start.py monkeypatches it).",
+  "F17 (NEW) Listener.stop unlinks its pathname socket on a graceful stop (server.py:1402-1405); the entrypoint sbox branch forwards TERM to the serve child (entrypoint.sh:65-77).",
+  "F18 (NEW, critique B5) Unmounted sbox start: _serve_sbox writes SBOX_UNRESTORED_MOUNT, skips _sbgk_identity, opens no INIT metadata (_sbox_metadata returns None when unmounted, supervisor_image.py:3746-3753) and continues to the maintenance bootstrap (UNRESTORED); with a real FIFO key the container keeps running.",
+  "F19 (NEW, critique B5) The workshop entrypoint refuses any TRADER_VAULT_KEY/TRADER_VAULT_KEY_NEXT name, empty value included, with WORKSHOP_VAULT_KEY_REFUSED before any external command (entrypoint.sh:12-16); _serve_workshop repeats it (supervisor_image.py:3839-3841).",
+  "F20 (NEW, critique N2) import-legacy persists the daemon's SO_PEERCRED stamp (pid, uid 1010, PID namespace) in /data/sb/root-control/import-legacy/<import_id>/intent.json and <attempt>.attempt.json before sending FDs (safebox_state._peer 609-626, _prepare_attempt 924-978), plus control.lock (root 0600 empty), current.json and <attempt>.result.json (COMMITTED) or .refused.json/.unknown.json; records root 0400, public (hashes, identities, pids, no key bytes). init compares its own PID namespace with the daemon's and refuses 'init namespace differs' (safebox_state.py:1435-1438).",
+  "F21 (NEW, note 1) supervisor_image.main prints only 'IMAGE operation refused' and returns 78 for any exception (3922-3924); internal ImageError/InitControlError texts are never printed.",
+  "F22 (NEW, critique N3) trader-sbox-health prints one fresh word and exits 0, or exits 1 silently when status.json is missing, malformed or older than 30 s (sbox_health.py:35, 95-104). /run/sbox-local lives on the container root-dir (PLAN SF-P), so a stopped and restarted container may still hold the previous run's status.json for up to 30 s. README.md:202 measured about 50 s between '*** started' and the first entrypoint line on a first start.",
+  "F23 (NEW) RouterOS accepted 'docker save' OCI tars: 0.1.1 on 7.24.5 (README.md:165-167) and the P0 tar on 7.25 (run 1093ee8b GREEN). deploy/router/to_docker_archive.py is the documented fallback only on refusal.",
+  "F24 (NEW, P0 transport) P0 run 1093ee8b: the tar and kit were copied as trader@trader-test into nvme1/test/data/p0-image and p0-kit, hashed there, the user ran /file/copy to nvme1/<name>.tar, 01-setup.rsc refused unless the copy had the exact byte size, the user ran each .rsc with /import (one {} block per file, finding D1), rollback accepted root-dir/src with or without a leading '/' (finding D3), restart-policy=no privileged=no on each /container/add, unbridged veths, shared layer-dir.",
+  "F25 (NEW) P0 measured on RouterOS 7.25: both containers have uid_map and gid_map '0 32768 1878523903' and separate PID namespaces (peer_pid 0 across containers); README.md:180-183 measured CapEff 0000003fffffffff for container root.",
+  "F26 (NEW) trader-test's /data is uid 1000 mode 0750 (linux_gate.py ROUTER_PRIVATE comment 394-399, Root 19:43), so a uid-1000 process can rename /data/si9b; linux_gate re-creates /data/s and /data/test-runs/<run> per run, so /data's nlink/mtime change with every native run."
+ ],
+ "scope": {
+  "route_b_controls": [
+   "C-WS-ADV12-1 positive workshop first start and restart on real RouterOS mounts (trader-si9b-ws)",
+   "C-WS-ADV12-2 four one-property mount-shape refusals on real RouterOS mount tables (v2a si-out missing, v2b nested source, v2c si-out ro, v2d extra /data/sb)",
+   "C-WS-ADV12-3 a real RouterOS /data/si mount that is empty while the export exists (deferred from Route A)",
+   "C-WS-ADV12-4 sbox step 0 reading the export from the ro mount, with its one-property negative (si-out rw)",
+   "C-WS-ADV12-5 a real RouterOS workshop env list holding a public placeholder TRADER_VAULT_KEY, with its no-key counter-control (deferred from Route A)",
+   "C-WS-ADV12-6 RouterOS /file/add 0777 roots HOLD, one property away from a positive baseline in the same container (trader-si9b-wsx)",
+   "C-SB-ADV12-2 the mounted-versus-unmounted contrast on a real RouterOS mount table (SBOX_UNRESTORED_MOUNT first, then the mounted sbgk creation; deferred from Route A)",
+   "ROOT-INIT-E2E: import-legacy and Root trader-safebox init over root.sock with the 3-FD exchange, the FINALIZED rerun, one restart into the bound default start with the link/sbox and link/attest mounts, and its health word",
+   "U26 measurements (PLAN.md:2169, 3399): id/uid_map/caps/PID namespace of /container/shell, the SO_PEERCRED pid seen on root.sock (import intent.json), and the PID namespace and status string of a RouterOS healthcheck-cmd"
+  ],
+  "not_repeated": "Route A components C-SB-ADV12-1, -3, -4 are not rerun as separate controls; C-SB-ADV12-1's creation happens naturally at the first mounted sbox start (O4).",
+  "reduced_from_v1": [
+   "O0 is the final gather of si9b-prepare (one native run fewer); observes never hash the image tar",
+   "trader-si9b-ws no longer stays running through the sbox phase (no role needs it)",
+   "one shared layer-dir and one run directory nvme1/test/si9b-<R8> (the P0 form) instead of four root/layer pairs",
+   "observes merged where each source is mounted by exactly one run in between (8 native runs instead of 10)",
+   "v1 questions Q6, Q8, Q10, Q15 and the Q9 fallback half are dropped (see open_questions_for_root.dropped)"
+  ],
+  "not_claimed": [
+   "no phase 5/6 acceptance, release, deployment or trader-vps change",
+   "no LIVE, no real vault key, no operator key, no product data, no paid call",
+   "no READY claim for any health word",
+   "no production custody step for mount roots (Q-B1 stays Root's to name)",
+   "no x86 IMAGE route and no emulated ARM test; the x86 bound-serve qualification of step 4 is a DATA precondition (lesson 22), never image acceptance"
+  ]
+ },
+ "image": {
+  "which": "The product IMAGE trader-vps 0.2.1 (deploy/router/Dockerfile through build_image_context), test tag trader-vps:0.2.1-si9b-<h8>; never imported into trader-vps, not a release.",
+  "source": "The SI9 candidate head Root designates (Q1; today 8e96edfe40701ad4d4504073d46d5d563a830023). The build record carries the image-input digest (sha256 of the canonical context file table without context-manifest.json); a later harness-only head reuses the image only while that digest is equal.",
+  "procedure": [
+   "1 Frozen tree (lesson 73): git worktree add --detach C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9b-image-<h8> <head>; clean status; HEAD, tree, tracked count, index digest recorded before and after.",
+   "2 Source census: git ls-files -> C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/si9b-image-<h8>/tracked.txt; copy the tracked files to .../context-input; write .../context-inventory.json {head, files}; record its sha256.",
+   "3 Wheelhouse: copy the 4 retained ARM wheels from .cache/claude-85437152/si9-context-3a37/wheels to .../wheels (no download); sha256 cffi 58acb8ab..., cryptography 87e9ce85..., pycparser b7274141..., websockets c63ff5a2... (v1 full values).",
+   "4 Context: C:/Python314/python.exe -I scripts/deploy/build_image_context.py --source <context-input> --inventory <context-inventory.json> --wheelhouse <wheels> --output C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/si9b-image-<h8>/context --platform manylinux_2_41_aarch64 (from the frozen tree).",
+   "5 Preconditions (recorded): docker buildx ls shows linux/arm64; base digest local or pulled once; no full gate holds the laptop Docker (HANDOFF announcement, at most 2 slots); free disk >= 5 GB.",
+   "6 Build: docker buildx build --platform linux/arm64 --provenance=false --sbom=false --load -t trader-vps:0.2.1-si9b-<h8> <context> (RUN steps execute under the builder's binfmt emulation as BUILD steps only).",
+   "7 Export: docker save trader-vps:0.2.1-si9b-<h8> -o C:/Users/NSDAA/CRYPTO/.cache/router/trader-vps-0.2.1-si9b-<h8>-arm64.tar; sha256 and size with Python hashlib; R8 = the first 8 hex of that sha256; BYTES = its size; a byte-identical copy C:/Users/NSDAA/CRYPTO/.cache/router/si9b-upload/trader-vps-si9b-arm64.tar for the transport.",
+   "8 Fallback only after RouterOS refused the tar in U1 (F23): U9 config rollback, native si9b-retire, then C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I deploy/router/to_docker_archive.py <tar> C:/Users/NSDAA/CRYPTO/.cache/router/trader-vps-0.2.1-si9b-<h8>-arm64-docker-archive.tar trader-vps:0.2.1-si9b-<h8>; its own sha256/size give the new R8/BYTES; the kit is re-rendered and re-ACKed, the transport and si9b-prepare are repeated (a fresh O0), and the run resumes at U1. No other fallback exists; an unreadable xfer tar is a STOP."
+  ],
+  "record": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/IMAGE_BUILD_RECORD.json: v1 fields plus R8, BYTES and the context sha256 of every file the in-container census hashes (deploy/router/*.py copied to /usr/local/lib/trader-vps, entrypoint.sh, wrappers.sh, sbox_health.py, sbox-bootstrap/source.json). Wording fix (critique N1): INIT_BASIS equals sbox-bootstrap/source.json and binds ONLY the trader_safebox source census; the deploy/router code under test is bound by the in-container 'SI9B-SHA' lines (probe, ws and sbox shells) compared with this record, and the RouterOS copy by its exact size guard plus the native sha256 of the transported tar.",
+  "locked_deps": "(v1) 4 ARM wheels and safebox.lock hash-locked; base by digest; the first RUN layer diff_id must equal the reviewed sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63, else STOP before any transport with a static dpkg census for Root (Q2).",
+  "static_census": "Cache producer route-b/si9b_image_census.py (sha256 in the record, one independent review), static readers only, no image code run: config arm64/linux, Entrypoint, Env names (no TRADER_*), the 5 Volumes, Healthcheck, StopSignal, labels; diff_id binding; merged view of every _context_baked path equals the context sha256; /opt/sbox-bootstrap dirs 0555, files 0444, venv python 0555, site-packages bytes equal the wheels' RECORD hashes; no /etc/ssh/ssh_host_*; no setuid/setgid file; no occurrence of the public KAT tvk1 text; tar sha/size. passwd/group (critique note 4): the rows of /etc/passwd and /etc/group in the reviewed package layer (diff_id 606321e1, read statically: Debian base rows, package rows and trader 1000) must appear byte-equal and in order, followed by exactly the Dockerfile's later rows in command order: groups core 1001, portal 1002, deploy 1003, coresock 1004 (members core,portal,deploy), supctl 1005 (member deploy); users core 1001:1001 /home/core nologin, portal 1002:1002 /home/portal nologin, deploy 1003:1003 /home/deploy /bin/sh; group brainrun 1110 (members attestd, core, then ai-<n>, brn-<n> per row), attestd 1120 user and group, ai-<n> 1101-1107,1109 and brn-<n> 1131-1137,1139 users and groups (home /home/ai/<n> resp. /home/brn/<n>, nologin); sbox 1010, sbgk 1011, bench 1210 users and groups (home /, nologin); nothing else. Output route-b/IMAGE_STATIC_CENSUS.json.",
+  "not_run_on_laptop": "(v1) no docker run/create/exec of the arm64 image and no QEMU execution outside the Dockerfile RUN build steps; no container_checks runtime controls; no x86 IMAGE build; no ssh or RouterOS act during the build."
+ },
+ "layout_on_trader_test": {
+  "D": "nvme1/test/data (RouterOS name of trader-test's /data, P-ROS1)",
+  "rows": [
+   {
+    "path": "/data/si9b",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "layout root; ID9-continuous in every observe"
+   },
+   {
+    "path": "/data/si9b/tool",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "mounted ro at /mnt/si9b-tool in EVERY list"
+   },
+   {
+    "path": "/data/si9b/tool/{probe.sh,census.sh,ready.sh,hc.sh}",
+    "type": "file",
+    "owner": "0:0",
+    "mode": "0555",
+    "made_by": "prepare",
+    "note": "exact bytes of tool_scripts (sha256 pinned in source)"
+   },
+   {
+    "path": "/data/si9b/ws-si, ws-si2, ws-out",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "empty; trader-si9b-ws"
+   },
+   {
+    "path": "/data/si9b/wsx-pos-si, wsx-pos-out",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "empty; wsx positive baseline"
+   },
+   {
+    "path": "/data/si9b/wsx-si, wsx-si/nest, wsx-out, wsx-sb",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "variants; wsx-si holds only nest"
+   },
+   {
+    "path": "/data/si9b/fresh",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "empty parent; the user's /file/add creates fresh/si and fresh/out in U1 (its own mode change, F9, stays inside fresh)"
+   },
+   {
+    "path": "/data/si9b/sb",
+    "type": "dir",
+    "owner": "0:0",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "empty; trader-si9b-sbox /data/sb"
+   },
+   {
+    "path": "/data/si9b/oldvault",
+    "type": "dir",
+    "owner": "1001:1001",
+    "mode": "0700",
+    "made_by": "prepare",
+    "note": "KAT legacy source"
+   },
+   {
+    "path": "/data/si9b/oldvault/vault.tv1",
+    "type": "file",
+    "owner": "1001:1001",
+    "mode": "0600",
+    "made_by": "prepare",
+    "note": "bytes.fromhex(empty_index_file.file_hex) of the pinned KAT fixture; single link"
+   },
+   {
+    "path": "/data/si9b/oldvault/vault.lock",
+    "type": "file",
+    "owner": "1001:1001",
+    "mode": "0600",
+    "made_by": "prepare",
+    "note": "empty"
+   },
+   {
+    "path": "/data/si9b/link-sbox, link-attest",
+    "type": "dir",
+    "owner": "1010:1010",
+    "mode": "0755",
+    "made_by": "prepare",
+    "note": "PLAN 4.1 link/sbox and link/attest (writer 'rw sbox': the uid-1010 server must create sockets; others need search only); Q5"
+   },
+   {
+    "path": "/data/si9b-xfer",
+    "type": "dir",
+    "owner": "1000:1000",
+    "mode": "0755",
+    "made_by": "transport (scp as trader)",
+    "note": "P0 transport; ID9-continuous"
+   },
+   {
+    "path": "/data/si9b-xfer/trader-vps-si9b-arm64.tar",
+    "type": "file",
+    "owner": "1000:1000",
+    "mode": "0644",
+    "made_by": "transport",
+    "note": "sha256/size measured natively by prepare = IMAGE_BUILD_RECORD"
+   },
+   {
+    "path": "/data/si9b-xfer/kit/*.rsc",
+    "type": "file",
+    "owner": "1000:1000",
+    "mode": "0644",
+    "made_by": "transport",
+    "note": "the rendered kit; sha256 measured by prepare = KIT.json"
+   }
+  ],
+  "uid_1000_parent_rule": "trader-test /data is uid 1000 0750 (F26). From the observe that precedes a user act until the observe that follows it, no other native job of any uid runs on .3 (a HANDOFF window line 'TRADER-TEST .3 HELD BY ROUTE B' opens before the transport and closes after O6). If Root interleaves a .3 job between an observe and the next user act, one extra si9b-observe runs right before that act. Every observe reports /data ID5, /data/si9b ID9 and /data/si9b-xfer ID9 and the judge requires them continuous (Q3).",
+  "test_only": "TEST-ONLY placement: production rule SF-P (no src under another list's folder) is deliberately not followed so trader-test's governed Root observes natively (Q3)."
+ },
+ "tool_scripts": {
+  "purpose": "Read-only test instrumentation on the ro tool mount. Single-token entrypoint/cmd/healthcheck-cmd values remove v1 risk R6 (RouterOS cmd splitting). No product command is scripted: import and init are typed by the user.",
+  "files": {
+   "probe.sh": {
+    "text": "#!/bin/sh\necho SI9B-PROBE-BEGIN\n/bin/sh /mnt/si9b-tool/census.sh\nsed 's/^/SI9B-MI /' /proc/self/mountinfo\nstat -c 'SI9B-ST %n:%f:%u:%g:%d:%i:%h' /data /data/si /data/si-out /data/sb /mnt/oldvault /mnt/si9b-tool /run /run/trader-sbox /run/trader-attest 2>&1 | sed 's/^stat: /SI9B-ST-ERR /'\necho SI9B-PROBE-END\nexec sleep 60\n",
+    "sha256": "465088cdab43097f1e90a3d0f2bdf6bf9299d82168fefb48e7252f015702e227"
+   },
+   "census.sh": {
+    "text": "#!/bin/sh\necho \"SI9B-ID $(id)\"\nsed 's/^/SI9B-UIDMAP /' /proc/self/uid_map\nsed 's/^/SI9B-GIDMAP /' /proc/self/gid_map\ngrep -E '^(Uid|Gid|Groups|CapInh|CapPrm|CapEff|CapBnd|CapAmb|NoNewPrivs|NSpid):' /proc/self/status | sed 's/^/SI9B-STATUS /'\necho \"SI9B-NS $(readlink /proc/self/ns/pid) $(readlink /proc/1/ns/pid)\"\nsha256sum /usr/local/lib/trader-vps/*.py /usr/local/sbin/trader-vps-entrypoint /usr/local/sbin/trader-safebox /usr/local/sbin/trader-vault /usr/local/bin/trader-sbox-health /opt/sbox-bootstrap/source.json | sed 's/^/SI9B-SHA /'\n",
+    "sha256": "87c6eabcd9e0528c2532abc065febb7adad69ad82677774faa77eb6ddc591ce5"
+   },
+   "ready.sh": {
+    "text": "#!/bin/sh\nwant=$1\nsleep 35\nn=0\nwhile [ \"$n\" -lt 60 ]; do\n  if got=$(/usr/local/bin/trader-sbox-health); then\n    echo \"SI9B-READY $got $n\"\n    [ \"$got\" = \"$want\" ] && exit 0\n    exit 76\n  fi\n  n=$((n + 1))\n  sleep 2\ndone\necho \"SI9B-READY-TIMEOUT $want\"\nexit 75\n",
+    "sha256": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a"
+   },
+   "hc.sh": {
+    "text": "#!/bin/sh\necho \"SI9B-HC $(id -u):$(id -g) $(readlink /proc/self/ns/pid) $(readlink /proc/1/ns/pid)\"\nexit 0\n",
+    "sha256": "c9f8011cb803cdd17617b4c38c8375323e88ec8109ffa9d56a4be9dee5a09824"
+   }
+  },
+  "census_lines": "SI9B-ID, SI9B-UIDMAP, SI9B-GIDMAP, SI9B-STATUS (Uid, Gid, Groups, CapInh, CapPrm, CapEff, CapBnd, CapAmb, NoNewPrivs, NSpid), SI9B-NS <self> <pid1>, SI9B-SHA <sha256> <path> for the 14 /usr/local/lib/trader-vps/*.py files, trader-vps-entrypoint, trader-safebox, trader-vault, trader-sbox-health and /opt/sbox-bootstrap/source.json",
+  "ready_exits": "0 = a fresh word equal to the argument; 76 = a fresh different word (RED); 75 = no fresh word within 35 s + 60 polls (INFRA). The first 35 s skip a stale status.json of the previous run (F22)."
+ },
+ "routeros_kit": {
+  "style": "The P0-proven form (F24): one {} block per .rsc file, run by the user with '/import file-name=nvme1/test/data/si9b-xfer/kit/<file> verbose=yes'; slash command form; every file renders from the templates below by plain token substitution and is listed with its sha256 in route-b/kit/KIT.json; Root ACKs the rendered kit before the transport. Claude has no RouterOS access; every line is the user's act.",
+  "tokens": {
+   "{R8}": "first 8 hex of the image tar sha256 (IMAGE_BUILD_RECORD)",
+   "{BYTES}": "exact tar size in bytes (IMAGE_BUILD_RECORD)",
+   "{KAT}": "tvk1.text of tests/fixtures/vault/linux_vault_v1.json (public synthetic, sha256 e96062b0...)",
+   "{W_BOUND}": "the health word pinned by the step-4 DATA qualification of bootstrap_bound (closed set KEY_MISSING|LIVE_OFF|HALT, never READY)",
+   "{V_STOPPED}": "VERIFY from U0: the boolean expression on $c that is true only for a stopped container (e.g. ([/container/get $c status] = \"stopped\")); '{V_STOPPED for $s}' is the same with $s",
+   "{V_HC_PROPS}": "VERIFY from U0 /console/inspect of container,add: healthcheck-cmd=\"/mnt/si9b-tool/hc.sh\" with interval 10s, timeout 5s, retries 3, start-period 0s and stop-on-unhealthy=no in the exact 7.25 property names",
+   "{V_HC_SHOW}": "VERIFY from U0 '/container/print detail where name=trader-test': the getter of the healthcheck status/output field (if none exists, the U26 healthcheck half stays OPEN, never RED)",
+   "{V_SHELL}": "VERIFY from U0 /console/inspect of container,shell: the exact shell form"
+  },
+  "macros": [
+   "POLL(c, W, TAG): ':local n0 [:len [/log/find where message~\"W\"]]' ; ':log info \"SI9B-MARK {R8} TAG\"' ; '/container/start $c' ; ':local ok false' ; ':for i from=1 to=24 do={ :if ($ok = false) do={ :delay 5s; :if ([:len [/log/find where message~\"W\"]] > $n0) do={ :set ok true } } }' ; ':if ($ok = false) do={ :error \"SI9B_READY_TIMEOUT TAG\" }'  (bounded 120 s, read only; a timeout is INFRA)",
+   "WAITSTOP(c, TAG, N): ':local st false' ; ':for i from=1 to=N do={ :if ($st = false) do={ :delay 5s; :if ({V_STOPPED}) do={ :set st true } } }' ; ':if ($st = false) do={ :error \"SI9B_STOP_TIMEOUT TAG\" }'  (N=12 for a role container, 30 for the probe)",
+   "STOP(c, TAG): ':log info \"SI9B-MARK {R8} stop TAG\"' ; '/container/stop $c' ; WAITSTOP(c, TAG, 12)",
+   "FIND(c, NAME): ':local c [/container/find where name=\"NAME\"]' ; ':if ([:len $c] != 1) do={ :error \"SI9B_NOT_UNIQUE NAME\" }' ; ':if (!({V_STOPPED})) do={ :error \"SI9B_NOT_STOPPED NAME\" }'",
+   "Every POLL, WAITSTOP and STOP expansion is wrapped in its own { } block so its :local names never collide (P0 finding D1: scope matters); the parameter c names the container variable ($c or $s) and {V_STOPPED} is rendered against that same variable; outer :local variables stay visible inside."
+  ],
+  "LOGPRINT": "/log/print where message~\"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-\"   (narrowed by message prefix: role words, tool lines and the run markers only; no other container's lines are saved, critique note 5)",
+  "files": {
+   "01-setup.rsc (U1, after the /file/copy line)": [
+    "{",
+    "# SI9 ROUTE B TEST ONLY, run {R8}. HUMAN execution. Never trader-vps, trader-test(2/3), br-vps, firewall or scripts.",
+    ":foreach n in={\"trader-si9b-ws\";\"trader-si9b-wsx\";\"trader-si9b-sbox\";\"trader-si9b-probe\"} do={ :if ([:len [/container/find where name=$n]] != 0) do={ :error (\"SI9B_NAME_COLLISION \" . $n) } }",
+    ":foreach n in={\"veth-si9b-ws\";\"veth-si9b-wsx\";\"veth-si9b-sbox\";\"veth-si9b-probe\"} do={ :if ([:len [/interface/find where name=$n]] != 0) do={ :error (\"SI9B_IFACE_COLLISION \" . $n) } }",
+    ":if ([:len [/interface/veth/find where address~\"^172\\\\.31\\\\.8\\\\.\"]] != 0) do={ :error \"SI9B_SUBNET_COLLISION\" }",
+    ":if ([:len [/container/mounts/find where list~\"^si9b-\"]] != 0) do={ :error \"SI9B_MOUNT_COLLISION\" }",
+    ":if ([:len [/container/envs/find where list~\"^si9b-\"]] != 0) do={ :error \"SI9B_ENV_COLLISION\" }",
+    ":if ([:len [/file/find where (name=\"nvme1/test/si9b-{R8}\" or name=\"/nvme1/test/si9b-{R8}\")]] != 0) do={ :error \"SI9B_RUN_DIR_EXISTS_PRESERVE_IT\" }",
+    ":foreach n in={\"si\";\"out\"} do={ :if ([:len [/file/find where (name=(\"nvme1/test/data/si9b/fresh/\" . $n) or name=(\"/nvme1/test/data/si9b/fresh/\" . $n))]] != 0) do={ :error \"SI9B_FRESH_EXISTS_PRESERVE_IT\" } }",
+    ":local tar [/file/find where (name=\"nvme1/trader-vps-si9b-{R8}-arm64.tar\" or name=\"/nvme1/trader-vps-si9b-{R8}-arm64.tar\")]",
+    ":if ([:len $tar] != 1) do={ :error \"SI9B_COPY_EXACT_IMAGE_FIRST\" }",
+    ":if ([/file/get $tar size] != {BYTES}) do={ :error \"SI9B_IMAGE_SIZE_REFUSED\" }",
+    "/file/add name=\"nvme1/test/data/si9b/fresh/si\" type=directory",
+    "/file/add name=\"nvme1/test/data/si9b/fresh/out\" type=directory",
+    "/file/add name=\"nvme1/test/si9b-{R8}\" type=directory",
+    "/interface/veth/add name=veth-si9b-ws address=172.31.8.2/24 gateway=172.31.8.1 comment=\"trader:SI9B:{R8}:ws\"",
+    "/interface/veth/add name=veth-si9b-wsx address=172.31.8.3/24 gateway=172.31.8.1 comment=\"trader:SI9B:{R8}:wsx\"",
+    "/interface/veth/add name=veth-si9b-sbox address=172.31.8.4/24 gateway=172.31.8.1 comment=\"trader:SI9B:{R8}:sbox\"",
+    "/interface/veth/add name=veth-si9b-probe address=172.31.8.5/24 gateway=172.31.8.1 comment=\"trader:SI9B:{R8}:probe\"",
+    "/container/envs/add list=si9b-ws key=ROLE value=workshop",
+    "/container/envs/add list=si9b-wsk key=ROLE value=workshop",
+    "/container/envs/add list=si9b-wsk key=TRADER_VAULT_KEY value=\"PUBLIC-SI9-ROUTE-B-NOT-A-KEY\"",
+    "/container/envs/add list=si9b-sbox key=ROLE value=sbox",
+    "/container/envs/add list=si9b-sbox key=TRADER_VAULT_KEY value=\"{KAT}\"",
+    "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/ws-si2 dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/wsx-pos-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/wsx-pos-out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-v2a src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-v2a src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/wsx-si/nest dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/wsx-out dst=/data/si-out mode=ro",
+    "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-sb dst=/data/sb mode=rw",
+    "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/fresh/si dst=/data/si mode=rw",
+    "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/fresh/out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=ro",
+    "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+    "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+    "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+    "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/sb dst=/data/sb mode=rw",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+    "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/sb dst=/data/sb mode=rw",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=ro",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+    "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+    "/container/add file=nvme1/trader-vps-si9b-{R8}-arm64.tar interface=veth-si9b-ws envlists=si9b-ws mountlists=si9b-ws root-dir=nvme1/test/si9b-{R8}/ws layer-dir=nvme1/test/si9b-{R8}/layers name=trader-si9b-ws hostname=trader-si9b-ws logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G",
+    "/container/add file=nvme1/trader-vps-si9b-{R8}-arm64.tar interface=veth-si9b-wsx envlists=si9b-ws mountlists=si9b-wsxpos root-dir=nvme1/test/si9b-{R8}/wsx layer-dir=nvme1/test/si9b-{R8}/layers name=trader-si9b-wsx hostname=trader-si9b-wsx logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G",
+    "/container/add file=nvme1/trader-vps-si9b-{R8}-arm64.tar interface=veth-si9b-sbox envlists=si9b-sbox mountlists=si9b-sbun root-dir=nvme1/test/si9b-{R8}/sbox layer-dir=nvme1/test/si9b-{R8}/layers name=trader-si9b-sbox hostname=trader-si9b-sbox logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G",
+    "/container/add file=nvme1/trader-vps-si9b-{R8}-arm64.tar interface=veth-si9b-probe mountlists=si9b-ws root-dir=nvme1/test/si9b-{R8}/probe layer-dir=nvme1/test/si9b-{R8}/layers name=trader-si9b-probe hostname=trader-si9b-probe logging=yes start-on-boot=no restart-policy=no privileged=no entrypoint=\"/bin/sh\" cmd=\"/mnt/si9b-tool/probe.sh\" {V_HC_PROPS} memory-high=192M memory-max=256M",
+    ":log info \"SI9B-MARK {R8} U1 created\"",
+    ":put \"SI9B_CREATED_NOT_STARTED run {R8}: wait until all four trader-si9b containers show stopped, then send the transcript\"",
+    "}"
+   ],
+   "02-probe.rsc (U2)": [
+    "{",
+    ":local c [/container/find where name=\"trader-si9b-probe\"]",
+    ":if ([:len $c] != 1) do={ :error \"SI9B_NOT_UNIQUE probe\" }",
+    ":foreach L in={\"si9b-ws\";\"si9b-ws3\";\"si9b-wsxpos\";\"si9b-v2a\";\"si9b-v2b\";\"si9b-v2c\";\"si9b-v2d\";\"si9b-fresh\";\"si9b-sbun\";\"si9b-sbrw\";\"si9b-sb\"} do={",
+    "  :if (!({V_STOPPED})) do={ :error (\"SI9B_NOT_STOPPED probe \" . $L) }",
+    "  /container/set $c mountlists=$L",
+    "  :log info (\"SI9B-MARK {R8} U2 \" . $L)",
+    "  /container/start $c",
+    "  :delay 40s",
+    "  :put (\"SI9B-HCSHOW \" . $L . \" \" . [{V_HC_SHOW}])",
+    "  WAITSTOP(c, probe, 30)",
+    "}",
+    ":put \"SI9B_U2_DONE: now run LOGPRINT and send the whole transcript\"",
+    "}"
+   ],
+   "03-ws-first.rsc (U3)": [
+    "{",
+    "FIND(c, trader-si9b-ws)",
+    "/container/set $c mountlists=si9b-ws envlists=si9b-ws",
+    "POLL(c, WORKSHOP_BENCH_EXPORTED, U3 ws-first)",
+    ":put \"SI9B_WS_EXPORTED: open the shell now (shell lines U3)\"",
+    "}"
+   ],
+   "S-ws.rsc / S-wsx.rsc / S-sbox.rsc (stop helpers)": [
+    "{",
+    ":local c [/container/find where name=\"trader-si9b-<n>\"]",
+    ":if ([:len $c] != 1) do={ :error \"SI9B_NOT_UNIQUE <n>\" }",
+    "STOP(c, <n>)",
+    ":put \"SI9B_STOPPED <n>\"",
+    "}"
+   ],
+   "04-ws-restart-ws3.rsc (U4)": [
+    "{",
+    "FIND(c, trader-si9b-ws)",
+    "/container/set $c mountlists=si9b-ws",
+    "POLL(c, WORKSHOP_BENCH_EXPORTED, U4 ws-restart)",
+    "STOP(c, ws)",
+    "/container/set $c mountlists=si9b-ws3",
+    "POLL(c, WORKSHOP_BENCH_FROZEN_KEY_MISSING, U4 ws3)",
+    "WAITSTOP(c, ws3, 12)",
+    ":put \"SI9B_U4_DONE: run LOGPRINT and send\"",
+    "}"
+   ],
+   "05-wsx-fresh-sbun.rsc (U5)": [
+    "{",
+    "FIND(c, trader-si9b-wsx)",
+    "/container/set $c mountlists=si9b-wsxpos envlists=si9b-ws",
+    "POLL(c, WORKSHOP_BENCH_EXPORTED, U5 wsx-baseline)",
+    "STOP(c, wsx)",
+    "/container/set $c mountlists=si9b-v2a envlists=si9b-wsk",
+    "POLL(c, WORKSHOP_VAULT_KEY_REFUSED, U5 wsx-placeholder)",
+    "WAITSTOP(c, wsx-placeholder, 12)",
+    "/container/set $c envlists=si9b-ws",
+    "POLL(c, WORKSHOP_UNRESTORED_MOUNT, U5 v2a)",
+    "WAITSTOP(c, v2a, 12)",
+    "/container/set $c mountlists=si9b-v2b",
+    "POLL(c, WORKSHOP_UNRESTORED_MOUNT, U5 v2b)",
+    "WAITSTOP(c, v2b, 12)",
+    "/container/set $c mountlists=si9b-v2c",
+    "POLL(c, WORKSHOP_UNRESTORED_MOUNT, U5 v2c)",
+    "WAITSTOP(c, v2c, 12)",
+    "/container/set $c mountlists=si9b-v2d",
+    "POLL(c, WORKSHOP_UNRESTORED_MOUNT, U5 v2d)",
+    "WAITSTOP(c, v2d, 12)",
+    "/container/set $c mountlists=si9b-fresh",
+    "POLL(c, WORKSHOP_BENCH_HELD_EXPORT_TRANSPORT_REFUSED, U5 fresh)",
+    "WAITSTOP(c, fresh, 12)",
+    "FIND(s, trader-si9b-sbox)",
+    "/container/set $s mountlists=si9b-sbun",
+    "POLL(s, SBOX_UNRESTORED_MOUNT, U5 sbun)",
+    ":delay 60s",
+    ":if ({V_STOPPED for $s}) do={ :error \"SI9B_SBUN_NOT_RUNNING\" }",
+    "STOP(s, sbun)",
+    ":put \"SI9B_U5_DONE: run LOGPRINT and send\"",
+    "}"
+   ],
+   "06-sbox-neg.rsc (U6)": [
+    "{",
+    "FIND(c, trader-si9b-sbox)",
+    "/container/set $c mountlists=si9b-sbrw",
+    ":log info \"SI9B-MARK {R8} U6 sbrw\"",
+    "/container/start $c",
+    ":put \"SI9B_SBOX_STARTED sbrw: open the shell now (shell lines U6)\"",
+    "}"
+   ],
+   "07-sbox-pos.rsc (U7)": [
+    "{",
+    "FIND(c, trader-si9b-sbox)",
+    "/container/set $c mountlists=si9b-sb",
+    ":log info \"SI9B-MARK {R8} U7 sb\"",
+    "/container/start $c",
+    ":put \"SI9B_SBOX_STARTED sb: open the shell now (shell lines U7)\"",
+    "}"
+   ],
+   "08-sbox-restart.rsc (U8)": [
+    "{",
+    "FIND(c, trader-si9b-sbox)",
+    "/container/set $c mountlists=si9b-sb",
+    ":log info \"SI9B-MARK {R8} U8 restart\"",
+    "/container/start $c",
+    ":put \"SI9B_SBOX_RESTARTED: open the shell now (shell lines U8)\"",
+    "}"
+   ],
+   "09-rollback.rsc (U9, after Root's disposition; also the rollback at any point once evidence is saved)": [
+    "{",
+    "# HUMAN rollback. Never force-stops: a running trader-si9b container refuses. RouterOS may report paths with or without a leading \"/\" (P0 D3).",
+    ":foreach n in={\"ws\";\"wsx\";\"sbox\";\"probe\"} do={ :local c [/container/find where name=(\"trader-si9b-\" . $n)]; :if ([:len $c] > 1) do={ :error (\"SI9B_NOT_UNIQUE \" . $n) }; :if ([:len $c] = 1) do={ :local r [/container/get $c root-dir]; :if (($r != (\"nvme1/test/si9b-{R8}/\" . $n)) && ($r != (\"/nvme1/test/si9b-{R8}/\" . $n))) do={ :error (\"SI9B_FOREIGN_ROOT \" . $n) }; :if (!({V_STOPPED})) do={ :error (\"SI9B_NOT_STOPPED \" . $n) }; /container/remove $c } }",
+    ":if ([:len [/container/find where name~\"^trader-si9b-\"]] != 0) do={ :error \"SI9B_WAIT_FOR_OWN_CONTAINER_REMOVAL_THEN_REPEAT\" }",
+    ":if ([:len [/container/find where mountlists~\"si9b-\"]] != 0) do={ :error \"SI9B_MOUNT_STILL_REFERENCED\" }",
+    ":foreach n in={\"ws\";\"wsx\";\"sbox\";\"probe\"} do={ :local v [/interface/veth/find where name=(\"veth-si9b-\" . $n)]; :if ([:len $v] > 1) do={ :error (\"SI9B_IFACE_NOT_UNIQUE \" . $n) }; :if ([:len $v] = 1) do={ :if ([/interface/veth/get $v comment] != (\"trader:SI9B:{R8}:\" . $n)) do={ :error (\"SI9B_FOREIGN_INTERFACE \" . $n) }; /interface/veth/remove $v } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-si\") && ($s != \"/nvme1/test/data/si9b/ws-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-out\") && ($s != \"/nvme1/test/data/si9b/ws-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws3\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws3 /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-si2\") && ($s != \"/nvme1/test/data/si9b/ws-si2\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws3 /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws3\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws3 /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-out\") && ($s != \"/nvme1/test/data/si9b/ws-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws3 /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-ws3\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-ws3 /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-ws3 /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-wsxpos\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-wsxpos /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-pos-si\") && ($s != \"/nvme1/test/data/si9b/wsx-pos-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-wsxpos /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-wsxpos\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-wsxpos /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-pos-out\") && ($s != \"/nvme1/test/data/si9b/wsx-pos-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-wsxpos /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-wsxpos\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-wsxpos /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-wsxpos /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2a\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2a /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-si\") && ($s != \"/nvme1/test/data/si9b/wsx-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2a /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2a\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2a /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2a /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2b\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2b /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-si\") && ($s != \"/nvme1/test/data/si9b/wsx-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2b /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2b\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2b /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-si/nest\") && ($s != \"/nvme1/test/data/si9b/wsx-si/nest\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2b /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2b\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2b /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2b /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2c\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2c /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-si\") && ($s != \"/nvme1/test/data/si9b/wsx-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2c /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2c\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2c /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-out\") && ($s != \"/nvme1/test/data/si9b/wsx-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2c /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2c\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2c /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2c /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2d\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2d /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-si\") && ($s != \"/nvme1/test/data/si9b/wsx-si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2d /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2d\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2d /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-out\") && ($s != \"/nvme1/test/data/si9b/wsx-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2d /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2d\" and dst=\"/data/sb\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2d /data/sb\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/wsx-sb\") && ($s != \"/nvme1/test/data/si9b/wsx-sb\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2d /data/sb\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-v2d\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-v2d /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-v2d /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-fresh\" and dst=\"/data/si\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-fresh /data/si\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/fresh/si\") && ($s != \"/nvme1/test/data/si9b/fresh/si\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-fresh /data/si\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-fresh\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-fresh /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/fresh/out\") && ($s != \"/nvme1/test/data/si9b/fresh/out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-fresh /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-fresh\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-fresh /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-fresh /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbun\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbun /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-out\") && ($s != \"/nvme1/test/data/si9b/ws-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbun /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbun\" and dst=\"/mnt/oldvault\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbun /mnt/oldvault\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/oldvault\") && ($s != \"/nvme1/test/data/si9b/oldvault\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbun /mnt/oldvault\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbun\" and dst=\"/run/trader-sbox\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbun /run/trader-sbox\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-sbox\") && ($s != \"/nvme1/test/data/si9b/link-sbox\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbun /run/trader-sbox\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbun\" and dst=\"/run/trader-attest\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbun /run/trader-attest\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-attest\") && ($s != \"/nvme1/test/data/si9b/link-attest\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbun /run/trader-attest\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbun\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbun /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbun /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/data/sb\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /data/sb\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/sb\") && ($s != \"/nvme1/test/data/si9b/sb\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /data/sb\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-out\") && ($s != \"/nvme1/test/data/si9b/ws-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/mnt/oldvault\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /mnt/oldvault\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/oldvault\") && ($s != \"/nvme1/test/data/si9b/oldvault\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /mnt/oldvault\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/run/trader-sbox\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /run/trader-sbox\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-sbox\") && ($s != \"/nvme1/test/data/si9b/link-sbox\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /run/trader-sbox\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/run/trader-attest\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /run/trader-attest\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-attest\") && ($s != \"/nvme1/test/data/si9b/link-attest\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /run/trader-attest\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sbrw\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sbrw /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sbrw /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/data/sb\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /data/sb\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/sb\") && ($s != \"/nvme1/test/data/si9b/sb\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /data/sb\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/data/si-out\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /data/si-out\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/ws-out\") && ($s != \"/nvme1/test/data/si9b/ws-out\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /data/si-out\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/mnt/oldvault\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /mnt/oldvault\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/oldvault\") && ($s != \"/nvme1/test/data/si9b/oldvault\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /mnt/oldvault\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/run/trader-sbox\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /run/trader-sbox\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-sbox\") && ($s != \"/nvme1/test/data/si9b/link-sbox\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /run/trader-sbox\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/run/trader-attest\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /run/trader-attest\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/link-attest\") && ($s != \"/nvme1/test/data/si9b/link-attest\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /run/trader-attest\" }; /container/mounts/remove $m } }",
+    "{ :local m [/container/mounts/find where list=\"si9b-sb\" and dst=\"/mnt/si9b-tool\"]; :if ([:len $m] > 1) do={ :error \"SI9B_MOUNT_NOT_UNIQUE si9b-sb /mnt/si9b-tool\" }; :if ([:len $m] = 1) do={ :local s [/container/mounts/get $m src]; :if (($s != \"nvme1/test/data/si9b/tool\") && ($s != \"/nvme1/test/data/si9b/tool\")) do={ :error \"SI9B_FOREIGN_MOUNT si9b-sb /mnt/si9b-tool\" }; /container/mounts/remove $m } }",
+    ":if ([:len [/container/mounts/find where list~\"^si9b-\"]] != 0) do={ :error \"SI9B_UNEXPECTED_MOUNT_LEFT_PRESERVED\" }",
+    ":foreach r in={\"si9b-ws,ROLE\";\"si9b-wsk,ROLE\";\"si9b-wsk,TRADER_VAULT_KEY\";\"si9b-sbox,ROLE\";\"si9b-sbox,TRADER_VAULT_KEY\"} do={ :local p [:find $r \",\"]; :local l [:pick $r 0 $p]; :local k [:pick $r ($p + 1) [:len $r]]; :local e [/container/envs/find where list=$l and key=$k]; :if ([:len $e] > 1) do={ :error (\"SI9B_ENV_NOT_UNIQUE \" . $r) }; :if ([:len $e] = 1) do={ /container/envs/remove $e } }",
+    ":if ([:len [/container/envs/find where list~\"^si9b-\"]] != 0) do={ :error \"SI9B_UNEXPECTED_ENV_LEFT_PRESERVED\" }",
+    ":put \"SI9B_OWN_CONFIG_REMOVED run {R8}\"",
+    "}"
+   ],
+   "10-files.rsc (U9 second file, only after 09 printed SI9B_OWN_CONFIG_REMOVED)": [
+    "{",
+    ":if ([:len [/container/find where name~\"^trader-si9b-\"]] != 0) do={ :error \"SI9B_CONTAINERS_STILL_PRESENT\" }",
+    ":local t [/file/find where (name=\"nvme1/trader-vps-si9b-{R8}-arm64.tar\" or name=\"/nvme1/trader-vps-si9b-{R8}-arm64.tar\")]",
+    ":if ([:len $t] > 1) do={ :error \"SI9B_TAR_NOT_UNIQUE\" }",
+    ":if ([:len $t] = 1) do={ :if ([/file/get $t size] != {BYTES}) do={ :error \"SI9B_FOREIGN_TAR\" }; /file/remove $t }",
+    ":local d [/file/find where (name=\"nvme1/test/si9b-{R8}\" or name=\"/nvme1/test/si9b-{R8}\")]",
+    ":if ([:len $d] > 1) do={ :error \"SI9B_RUN_DIR_NOT_UNIQUE\" }",
+    ":if ([:len $d] = 1) do={ /file/remove $d }",
+    ":put \"SI9B_FILES_REMOVED run {R8}: the data-side layout is removed only by Root native si9b-retire\"",
+    "}"
+   ]
+  },
+  "shell_lines": {
+   "U3 (trader-si9b-ws, after SI9B_WS_EXPORTED)": [
+    "{V_SHELL} trader-si9b-ws",
+    "sh /mnt/si9b-tool/census.sh",
+    "exit",
+    "then: /import file-name=nvme1/test/data/si9b-xfer/kit/S-ws.rsc ; then LOGPRINT"
+   ],
+   "U6 (trader-si9b-sbox on si9b-sbrw)": [
+    "{V_SHELL} trader-si9b-sbox",
+    "sh /mnt/si9b-tool/census.sh",
+    "sh /mnt/si9b-tool/ready.sh UNRESTORED; echo \"SI9B-EXIT ready $?\"     (continue ONLY after SI9B-EXIT ready 0)",
+    "/usr/local/sbin/trader-safebox init; echo \"SI9B-EXIT init $?\"",
+    "exit",
+    "then: /import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc ; then LOGPRINT"
+   ],
+   "U7 (trader-si9b-sbox on si9b-sb)": [
+    "{V_SHELL} trader-si9b-sbox",
+    "sh /mnt/si9b-tool/census.sh",
+    "sh /mnt/si9b-tool/ready.sh UNRESTORED; echo \"SI9B-EXIT ready $?\"     (continue ONLY after SI9B-EXIT ready 0)",
+    "/usr/local/sbin/trader-vault import-legacy /mnt/oldvault; echo \"SI9B-EXIT import $?\"     (continue ONLY after the pinned import line and SI9B-EXIT import 0)",
+    "/usr/local/sbin/trader-safebox init; echo \"SI9B-EXIT init $?\"     (continue ONLY after BOUND and SI9B-EXIT init 0)",
+    "/usr/local/sbin/trader-safebox init; echo \"SI9B-EXIT init2 $?\"",
+    "exit",
+    "then: /import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc ; then LOGPRINT"
+   ],
+   "U8 (trader-si9b-sbox restarted on si9b-sb)": [
+    "{V_SHELL} trader-si9b-sbox",
+    "sh /mnt/si9b-tool/census.sh",
+    "sh /mnt/si9b-tool/ready.sh {W_BOUND}; echo \"SI9B-EXIT ready $?\"",
+    "exit",
+    "then: LOGPRINT ; then /import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc"
+   ]
+  },
+  "u1_copy_line": "/file/copy [find where (name=\"nvme1/test/data/si9b-xfer/trader-vps-si9b-arm64.tar\" or name=\"/nvme1/test/data/si9b-xfer/trader-vps-si9b-arm64.tar\")] name=\"nvme1/trader-vps-si9b-{R8}-arm64.tar\"   (the P0 RUNBOOK step-0 form; then wait until '/file/print where name~\"trader-vps-si9b-{R8}\"' shows {BYTES} bytes, then /import 01-setup.rsc)",
+  "U0_read_only": [
+   "/system/resource/print",
+   "/disk/print detail   (cross-check only; the binding free-space bound is prepare's statvfs, critique note 2)",
+   "/system/script/print detail where name=start-trader-vps",
+   "/system/scheduler/print detail",
+   "/container/print detail where name=trader-test",
+   "/container/mounts/print detail where dst=\"/data\"",
+   "/container/config/print",
+   "/interface/veth/print detail",
+   "/ip/address/print where address~\"172.31.8.\"",
+   "/ip/route/print where dst-address~\"172.31.8.\"",
+   "/container/print where name~\"si9b\"",
+   "/container/mounts/print where list~\"si9b\"",
+   "/container/envs/print where list~\"si9b\"",
+   "/file/print where name~\"si9b\"",
+   "/console/inspect request=syntax path=container,add",
+   "/console/inspect request=syntax path=container,set",
+   "/console/inspect request=syntax path=container,mounts,add",
+   "/console/inspect request=syntax path=container,shell",
+   "/console/inspect request=syntax path=file,copy",
+   "/console/inspect request=syntax path=file,add"
+  ],
+  "preconditions_from_U0": [
+   "P-ROS1 trader-test's /data mount src is nvme1/test/data (with or without a leading '/'); nvme1/test/data/si9b, nvme1/test/data/si9b-xfer, nvme1/test/si9b-*, nvme1/trader-vps-si9b-* absent",
+   "P-ROS2 7.25 syntax: container add has entrypoint, cmd, envlists, mountlists, root-dir, layer-dir, logging, start-on-boot, restart-policy (value no), privileged, memory-high, memory-max and the healthcheck-* names; container set accepts mountlists and envlists; mounts add has mode with rw and ro; the container shell form; file copy and file add forms",
+   "P-ROS3 172.31.8.0/24 and the veth-si9b-* names unused",
+   "P-ROS4 start-trader-vps and every scheduler start only named containers (never [find] all), so start-on-boot=no trader-si9b-* stay untouched",
+   "P-ROS7 trader-test's print detail shows whether RouterOS adopts an image HEALTHCHECK for a container created without healthcheck-cmd; if it does, STOP and ask Root (the workshop health dispatcher prints the same role words, supervisor_image.py:3636-3662)",
+   "P-ROS8 the stopped-state test and the healthcheck output field exist ({V_STOPPED}, {V_HC_SHOW})",
+   "(v1 P-ROS5 moved to prepare's statvfs bound; v1 P-ROS6 log attribution is measured on the first U2 probe lines, one si9b container runs at a time and every run is bracketed by SI9B-MARK lines)"
+  ],
+  "resources": "ws, wsx, sbox memory-high 768M memory-max 1G; probe 192M/256M; one shared layer-dir nvme1/test/si9b-{R8}/layers and root-dirs nvme1/test/si9b-{R8}/{ws,wsx,sbox,probe} (P0 form, not visible to trader-test); start-on-boot=no; restart-policy=no; privileged=no; logging=yes; at most one trader-si9b container runs at any time.",
+  "interfaces": "veth-si9b-ws 172.31.8.2/24, -wsx .3, -sbox .4, -probe .5, gateway 172.31.8.1, comment trader:SI9B:{R8}:<n>; NOT bridged, no router-side address (the P0 form, F24); the roles need no network.",
+  "firewall": "No change.",
+  "containers": {
+   "trader-si9b-ws": "ROLE=workshop; C-WS-ADV12-1 (si9b-ws) and C-WS-ADV12-3 (si9b-ws3)",
+   "trader-si9b-wsx": "ROLE=workshop; positive baseline (si9b-wsxpos), C-WS-ADV12-5 (env si9b-wsk on si9b-v2a), C-WS-ADV12-2 (v2a-v2d), C-WS-ADV12-6 (si9b-fresh)",
+   "trader-si9b-sbox": "ROLE=sbox with the KAT tvk1; C-SB-ADV12-2 unmounted (si9b-sbun), C-WS-ADV12-4 negative (si9b-sbrw), import/init and restart (si9b-sb)",
+   "trader-si9b-probe": "entrypoint /bin/sh cmd /mnt/si9b-tool/probe.sh, healthcheck-cmd /mnt/si9b-tool/hc.sh; one run per list before any role start"
+  },
+  "mount_lists": {
+   "si9b-ws": [
+    "ws-si -> /data/si (rw)",
+    "ws-out -> /data/si-out (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-ws3": [
+    "ws-si2 -> /data/si (rw)",
+    "ws-out -> /data/si-out (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-wsxpos": [
+    "wsx-pos-si -> /data/si (rw)",
+    "wsx-pos-out -> /data/si-out (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-v2a": [
+    "wsx-si -> /data/si (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-v2b": [
+    "wsx-si -> /data/si (rw)",
+    "wsx-si/nest -> /data/si-out (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-v2c": [
+    "wsx-si -> /data/si (rw)",
+    "wsx-out -> /data/si-out (ro)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-v2d": [
+    "wsx-si -> /data/si (rw)",
+    "wsx-out -> /data/si-out (rw)",
+    "wsx-sb -> /data/sb (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-fresh": [
+    "fresh/si -> /data/si (rw)",
+    "fresh/out -> /data/si-out (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-sbun": [
+    "ws-out -> /data/si-out (ro)",
+    "oldvault -> /mnt/oldvault (ro)",
+    "link-sbox -> /run/trader-sbox (rw)",
+    "link-attest -> /run/trader-attest (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-sbrw": [
+    "sb -> /data/sb (rw)",
+    "ws-out -> /data/si-out (rw)",
+    "oldvault -> /mnt/oldvault (ro)",
+    "link-sbox -> /run/trader-sbox (rw)",
+    "link-attest -> /run/trader-attest (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ],
+   "si9b-sb": [
+    "sb -> /data/sb (rw)",
+    "ws-out -> /data/si-out (ro)",
+    "oldvault -> /mnt/oldvault (ro)",
+    "link-sbox -> /run/trader-sbox (rw)",
+    "link-attest -> /run/trader-attest (rw)",
+    "tool -> /mnt/si9b-tool (ro)"
+   ]
+  },
+  "envs": {
+   "si9b-ws": "ROLE=workshop",
+   "si9b-wsk": "ROLE=workshop, TRADER_VAULT_KEY=PUBLIC-SI9-ROUTE-B-NOT-A-KEY (public fixed non-key placeholder, Route A ACK Q7 form)",
+   "si9b-sbox": "ROLE=sbox, TRADER_VAULT_KEY={KAT}"
+  },
+  "transcripts": "The user pastes each terminal output; Claude (or Root) saves it verbatim, UTF-8, LF, as route-b/ros/U<n>.txt and records its sha256 in route-b/ros/INDEX.json before judging. No transcript contains a secret (the KAT and the placeholder are public; env values are never printed by these prints).",
+  "rollback": "09-rollback.rsc at any point once the failed step's evidence is saved (transcripts, one si9b-observe), then native si9b-retire. trader-vps, trader-test(2/3), br-vps, the firewall and the scripts are never touched."
+ },
+ "native_harness": {
+  "where": "trader-test (root@172.31.0.3:22) only, through the existing governed simple root-control path; Root's router queue; at most 2 native jobs in total (Root 20:19) and Route B's own runs one at a time.",
+  "command": "From a detached clean frozen worktree W of the frozen source (lessons 12, 69, 73): C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> <LABEL> router-pytest --leg A --root-control <case> --label <LABEL>; LABEL = ROOT-SI9-ROUTEB-<PREP|O1..O6|RETIRE>-<h4>-ARM-A; the receipt lands in .cache/integration/receipts/<LABEL>.json; the report JSON is copied to route-b/native/<LABEL>.json with its sha256.",
+  "cases": {
+   "si9b-prepare": "Preconditions measured read-only BEFORE any effect: uid (0,0,0); python 3.14.8; /proc/self/uid_map; MemAvailable; /data ID5 (uid 1000, mode 0750); /data/si9b absent; /data/si9b-xfer exactly {trader-vps-si9b-arm64.tar, kit/} owned 1000:1000, regular single-link files, no symlink, tar size <= TAR_LIMIT_BYTES (1 GiB), kit names exactly the KIT.json name set; statvfs free bytes of /data >= 10 x tar size + 4 GiB; streaming sha256 of the tar with a measured projection guard (after the first 32 MiB: projected total <= 240 s, else SI9B_PREPARE_REFUSED as INFRA before any effect, the measured MiB/s reported) and sha256 of each kit file. Effects only inside /data/si9b, exactly the layout rows (O_EXCL creates, explicit fchown/fchmod, fsync each, every 9-field identity recorded). Final gather = O0 (the same function as si9b-observe). A failure unwinds only its own recorded names and reports SI9B_PREPARE_REFUSED.",
+   "si9b-observe": "Read only, stage-free, no caller input, no tar hashing. lstat/fstat through O_RDONLY|O_DIRECTORY|O_NOFOLLOW dirfds by exact names; 9-field identity (dev, ino, mode, uid, gid, nlink, size, mtime_ns, ctime_ns). Reads ONLY the closed public set with size bounds: tool/* (sha256), oldvault/vault.tv1 (sha256), ws-si/keys/bench.identity, ws-out/bench.identity, wsx-pos-si/keys/bench.identity, wsx-pos-out/bench.identity, sb/trust/sbgk.identity, sb/trust/pins.json, sb/releases/{INIT_INTENT, INIT_BASIS, INIT_RESULT}, sb/root-control/import-legacy/current.json and <import_id>/{intent.json, <attempt>.attempt.json, <attempt>.result.json} (and .refused.json/.unknown.json only to classify a failure). Never opens bench.key, sbgk.key, control.lock, .init.lock or anything under sb/state (stat only). Classifies each subtree into exactly one closed state word (classifier below); anything else, a fixed temporary name or an ambiguous classification refuses SI9B_STATE_UNCLASSIFIED. Host facts: /data ID5, /data/si9b ID9, /data/si9b-xfer ID9, uid_map, MemAvailable.",
+   "si9b-retire": "After 09-rollback printed SI9B_OWN_CONFIG_REMOVED (transcript U9). Classifies like observe (states of O6 or of the failed step), then unlinks/rmdirs bottom-up only names inside the classified closed sets, including fresh/si and fresh/out, link sockets left by a killed serve, sb/state names of the closed post-serve set, and /data/si9b-xfer with its tar and kit; each 9-field identity is rechecked immediately before its unlink; never reads private bytes. Any unclassified or changed entry is RETAINED and the run reports SI9B_RETIRE_RETAINED (INFRA, uncertainty kept). Success requires /data/si9b and /data/si9b-xfer absent."
+  },
+  "budgets": {
+   "rule": "Each case has its own literal timer (critique note 3), never enlarged without a measurement; each report records its elapsed ns.",
+   "si9b-prepare": "600 s: tar <= 1 GiB hashed under the measured projection guard (<= 240 s) + <= 40 creates/fsyncs + the gather",
+   "si9b-observe": "90 s: <= 200 stat calls and <= 20 public reads of <= 64 KiB; no tar hashing",
+   "si9b-retire": "180 s: <= 200 unlink/rmdir with identity rechecks, one tar unlink"
+  },
+  "classifier": {
+   "ws, wsx-pos": "EMPTY | EXPORTED (si root entries [keys]; keys root:root 0700 entries [bench, bench.identity]; keys/bench root:root 0700 entries [bench.key]; bench.key root:root 0400 regular nlink 1 size 32 never opened; keys/bench.identity root:root 0400 nlink 1 closed record {container trader-workshop, format trader.adv12-identity.v1, id bench, key 64 lowerhex nonzero} + LF; out entries [bench.identity] root:root 0444 nlink 1 bytes equal keys/bench.identity)",
+   "ws-si2": "EMPTY",
+   "wsx variants (wsx-si with nest, wsx-out, wsx-sb)": "PREPARED_EMPTY",
+   "fresh": "PREPARED_EMPTY (0755, []) | ROS_FRESH (entries [out, si], each a directory with mode and owner as measured, expected 0777 root:root per F9, empty; the fresh dir keeps dev, ino, uid, gid and its mode is recorded)",
+   "sb": "EMPTY | SBGK_READY (entries [keys, trust] per F6; no pins.json, releases, state or root-control) | INIT_BOUND (adds trust/pins.json, releases {INIT_BASIS, INIT_INTENT, INIT_RESULT, .init.lock}, root-control/import-legacy {control.lock, current.json, <id>/{intent.json, <A>.attempt.json, <A>.result.json}}, state 1010 0700 with names exactly the post-init set pinned in step 4) | BOUND_SERVED (as INIT_BOUND, state names exactly the post-serve set pinned in step 4)",
+   "oldvault": "KAT_FIXTURE",
+   "link-sbox, link-attest": "EMPTY | SOCKET_LEFT (exactly sbox.sock resp. attest.sock, S_ISSOCK, 1010:1010, mode 0666)",
+   "tool": "TOOL (exactly the 4 scripts, root 0555, sha256 equal the pinned values)",
+   "xfer": "TRANSFER (exactly the tar and kit/ with the KIT.json names, 1000:1000)"
+  },
+  "source_pinning": "(v1 pattern) native FunctionDefs in the NEW tests/unit/deploy/test_si9_route_b_controls.py executed in a closed exec namespace in a forked child under the case timer; linux_si9_root_control.py pins ROUTE_B_ORACLE_NAMES, ROUTE_B_ORACLE_AST_SHA256, ROUTE_B_NATIVE_ASSERTIONS, the KAT fixture sha256, ROUTE_B_TOOL_SHA256 (the 4 scripts) and the step-4 DATA pins (W_BOUND, import line, post-init and post-serve state name sets, socket names); protected_hash before/after; the report travels through a pipe drained concurrently within ROUTE_B_RECEIPT_LIMIT (Route A ACK Q4), canonical JSON re-encoding must equal the received bytes.",
+  "identities": "Root (0,0,0) in trader-test with its full capability set (the observer needs DAC search into root 0700 and root:1011 0750 directories); identical uid maps (PA-1, '0 32768 1878523903', F25) are checked against the probe's SI9B-UIDMAP lines and against role-created owners 0/1010/1011/1001 (never 65534).",
+  "refusal_words": [
+   "SI9B_PREPARE_REFUSED",
+   "SI9B_STATE_UNCLASSIFIED",
+   "SI9B_PRIVATE_READ_REFUSED",
+   "SI9B_RETIRE_RETAINED",
+   "SI9B_RECEIPT_INVALID",
+   "SI9_ROOT_CONTROL_REFUSED (existing generic)"
+  ]
+ },
+ "continuity_rules": {
+  "ID5": "(dev, ino, mode, uid, gid)",
+  "ID9": "(dev, ino, mode, uid, gid, nlink, size, mtime_ns, ctime_ns)",
+  "default": "Every entry not named as changed in a transition must be ID9-equal to the previous observe; every observe: /data ID5 and /data/si9b, /data/si9b-xfer (with its files) ID9 continuous from O0 (critique N6).",
+  "O0->O1": "ws-si and ws-out ROOTS ID5 only (the first start adds keys/ and bench.identity, so nlink/mtime/ctime change, critique B4) and new children per EXPORTED; fresh dir (dev, ino, uid, gid) equal with its mode recorded, entries [out, si] new (ROS_FRESH); every other source (each mounted by the U2 probe only) ID9: this measures that a RouterOS mount start writes nothing to a source (a difference is a STOP to measure, never an oracle relaxation)",
+  "O1->O2": "ws-si and ws-out roots AND children ID9 (restart and C-WS-ADV12-3 publish nothing); ws-si2 ID9 equal O0 (EMPTY)",
+  "O2->O3": "wsx-pos roots ID5 and new EXPORTED children; wsx variants ID9 equal O0 (nothing created by the placeholder or the four refusals); fresh dir and fresh/si, fresh/out ID9 equal O1 (no chmod/chown/creation by the HOLD); sb ID9 equal O0 (EMPTY: the unmounted sbox wrote nothing); link dirs ID9 equal O0",
+  "O3->O4": "sb root ID5 with entries [keys, trust] new (SBGK_READY); ws-out ID9 equal O2 (mounted rw in si9b-sbrw: the refused step 0 wrote nothing); oldvault, link dirs ID9",
+  "O4->O5": "sb root ID5, entries = O4 + {state, root-control, releases}; keys subtree ID9; trust dir ID5, entries = O4 + {pins.json} exactly (critique B4); trust/sbgk.identity ID9; ws-out ID9 equal O2; oldvault ID9 equal O0 (the import reads only); link dirs ID9 (maintenance never touches them)",
+  "O5->O6": "every entry outside sb/state ID9 (keys, trust incl. pins.json, releases, root-control, sb root); state dir ID5 with names exactly the post-serve set and its children allowed to change only as pinned in step 4; link-sbox and link-attest dirs ID5 with mtime_ns CHANGED (the bound serve created and removed its socket) and entries [] or the exact socket (SOCKET_LEFT after a non-graceful stop)"
+ },
+ "controls": [
+  {
+   "id": "C-WS-ADV12-1",
+   "runs": "trader-si9b-ws on si9b-ws: U3 first start, O1, U4 restart, O2",
+   "preconditions": "U2 table GREEN for si9b-ws: exactly /data/si rw and /data/si-out rw on the single root mount, disjoint roots, no mount at /data (VOLUME not materialised) or below it besides those, /mnt/si9b-tool ro; probe SI9B-ST rows /data 0:0 0755, /data/si and /data/si-out 0:0 0755 with (dev, ino) equal O0's ws-si/ws-out; uid_map PA-1",
+   "oracle": "U3: exactly one WORKSHOP_BENCH_EXPORTED between the U3 markers and no other role word; container running until STOP; ws shell census: SI9B-SHA lines equal IMAGE_BUILD_RECORD; O1 ws EXPORTED with roots ID5 (continuity O0->O1). U4: a second WORKSHOP_BENCH_EXPORTED; O2 ws subtrees ID9 equal O1 (nothing regenerated or republished).",
+   "refusal_words_not_expected": "WORKSHOP_UNRESTORED_MOUNT, WORKSHOP_BENCH_<any>, IMAGE operation refused"
+  },
+  {
+   "id": "C-WS-ADV12-2",
+   "runs": "trader-si9b-wsx on si9b-v2a (si-out missing), si9b-v2b (si-out source nested in the si source), si9b-v2c (si-out mode=ro), si9b-v2d (extra /data/sb); each one property away from si9b-wsxpos",
+   "preconditions": "U2 table per list shows exactly that one property; O0 wsx variants PREPARED_EMPTY; the wsx baseline EXPORTED earlier in U5",
+   "oracle": "each run: exactly WORKSHOP_UNRESTORED_MOUNT and no WORKSHOP_BENCH_* line, container stopped by itself; O3 wsx variants ID9 equal O0",
+   "refusal_word": "WORKSHOP_UNRESTORED_MOUNT (exit 78)"
+  },
+  {
+   "id": "C-WS-ADV12-3 (real RouterOS mount, deferred from Route A)",
+   "runs": "trader-si9b-ws on si9b-ws3 (prepared empty ws-si2 at /data/si + the exported ws-out) in U4 after the restart",
+   "preconditions": "U2 table for si9b-ws3 (two rw leaves, /data/si 0:0 0755 with (dev, ino) of ws-si2); ws-out EXPORTED (O1)",
+   "oracle": "exactly WORKSHOP_BENCH_FROZEN_KEY_MISSING, container stopped by itself; O2 ws-si2 ID9 equal O0 (EMPTY: no new key), ws-out ID9 equal O1",
+   "refusal_word": "WORKSHOP_BENCH_FROZEN_KEY_MISSING (exit 78)"
+  },
+  {
+   "id": "C-WS-ADV12-5 (real RouterOS env list, deferred from Route A)",
+   "runs": "trader-si9b-wsx with envlists=si9b-wsk on si9b-v2a, immediately followed by the same list with envlists=si9b-ws (the no-key counter-control = the C-WS-ADV12-2 v2a run)",
+   "preconditions": "si9b-wsk holds ROLE=workshop and the public placeholder only; U2 table for si9b-v2a",
+   "oracle": "placeholder run: exactly WORKSHOP_VAULT_KEY_REFUSED (entrypoint.sh:12-16, before any external command), container stopped; counter-control: WORKSHOP_UNRESTORED_MOUNT. Same container and list, only the env name differs, different word: the env refusal precedes every mount, kernel or effect step. Nothing created: O3 wsx-si (with nest) ID9 equal O0. The placeholder never appears in a log or report line.",
+   "refusal_word": "WORKSHOP_VAULT_KEY_REFUSED (exit 78)"
+  },
+  {
+   "id": "C-WS-ADV12-6",
+   "runs": "U1 /file/add creates fresh/si and fresh/out (the measured production mechanism, critique B3); U2 probe on si9b-fresh; trader-si9b-wsx on si9b-fresh in U5 after the wsx baseline",
+   "preconditions": "O0 fresh PREPARED_EMPTY (si and out ABSENT); U2 probe on si9b-fresh: two separate rw leaves (so the HOLD is custody, not mount shape), /data/si and /data/si-out 0777 (owner as measured); O1 fresh ROS_FRESH with (dev, ino) equal the probe's; the wsx baseline on si9b-wsxpos printed WORKSHOP_BENCH_EXPORTED in the SAME container (critique B2), so the HOLD differs from the baseline only in the root custody",
+   "oracle": "exactly WORKSHOP_BENCH_HELD_EXPORT_TRANSPORT_REFUSED (si-out custody is checked first), container stopped by itself; O3 fresh ID9 equal O1 (mode still 0777, entries [], ctime unchanged: no chmod/chown/creation)",
+   "refusal_word": "WORKSHOP_BENCH_HELD_EXPORT_TRANSPORT_REFUSED (exit 78)"
+  },
+  {
+   "id": "C-SB-ADV12-2 (real RouterOS contrast, deferred from Route A)",
+   "runs": "trader-si9b-sbox on si9b-sbun (the positive list without /data/sb) in U5; then the first mounted start on si9b-sbrw in U6",
+   "preconditions": "U2 tables for si9b-sbun (no /data/sb row; ws-out ro, oldvault ro, both link dirs rw 1010:1010 0755) and si9b-sbrw",
+   "oracle": "unmounted: exactly SBOX_UNRESTORED_MOUNT and no SBOX_SBGK_* line (F18), the container still running 60 s later (maintenance), then STOP; O3 sb ID9 equal O0 (EMPTY). Mounted (U6): no SBOX_UNRESTORED_MOUNT and no SBOX_SBGK_* line; O4 sb SBGK_READY. The pair is the contrast.",
+   "refusal_word": "SBOX_UNRESTORED_MOUNT (unmounted run only)"
+  },
+  {
+   "id": "C-WS-ADV12-4",
+   "runs": "trader-si9b-sbox: negative on si9b-sbrw (U6), positive on si9b-sb (U7); step 0 runs inside '/usr/local/sbin/trader-safebox init' typed by the user",
+   "preconditions": "U2 tables: /data/sb rw, /mnt/oldvault ro, /data/si-out rw (sbrw) resp. ro (sb), /data 0:0 0755; U6/U7 census: uid 0, SI9B-NS pair equal; ready.sh UNRESTORED exit 0; ws-out EXPORTED (O2)",
+   "oracle": "negative: stderr exactly SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED then IMAGE operation refused, SI9B-EXIT init 78; O4 SBGK_READY with no pins.json, releases, state or root-control; ws-out ID9 equal O2. Positive: BOUND (below) and O5 trust/pins.json root:root 0400 nlink 1, bytes exactly the canonical format-1 table {format 1, pins {bench {container trader-workshop, key K_bench}, sbgk {container trader-sbox, key K_sbgk}}, seq 1} (no LF), K_bench equal the ws-out export key, K_sbgk equal trust/sbgk.identity; ws-out ID9 equal O2.",
+   "refusal_word": "SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED (negative only)"
+  },
+  {
+   "id": "ROOT-INIT-E2E",
+   "runs": "U7 shell: import-legacy, init, init again; U8: restart (start after U7's stop) on si9b-sb with the link mounts, readiness to the pinned word",
+   "preconditions": "step-4 x86 DATA qualification GREEN: the KAT legacy file imported and initialised by the ORIGINAL owners, and the ORIGINAL sbx.bootstrap_bound reaching _write_status with W_BOUND under a tmp layout (critique B1; lessons 22, 75); U2 tables for si9b-sb incl. /run/trader-sbox and /run/trader-attest 1010:1010 0755 rw; O4 SBGK_READY; oldvault KAT_FIXTURE",
+   "oracle": "U7: census uid 0 and NS pair equal; ready UNRESTORED exit 0; import prints exactly the pinned line ('entries: 0') and SI9B-EXIT import 0; init prints BOUND and SI9B-EXIT init 0; rerun prints FINALIZED and SI9B-EXIT init2 78; no IMAGE operation refused. O5 INIT_BOUND: INIT_INTENT pins/basis hashes equal sha256(pins.json) and sha256(INIT_BASIS); INIT_BASIS bytes equal the record's sbox-bootstrap/source.json (binds the trader_safebox census only); INIT_RESULT is the closed trader.sbox-init-result.v1 answer correlating state_id and intent_sha256; import intent.json and attempt record name the daemon with pid > 0, uid 1010 and a PID namespace equal to the U7 SI9B-NS value (the SO_PEERCRED pid seen on root.sock, U26); result record COMMITTED with entry_count 0 and cipher_sha256 = sha256(KAT vault.tv1); oldvault ID9 equal O0. U8: census; ready.sh {W_BOUND} exit 0; LOGPRINT between the U8 markers shows none of SBOX_INIT_METADATA_REFUSED, SBOX_UNRESTORED_MOUNT, SBOX_SBGK_*, SELFTEST_FAILED, CONSENT_UNATTESTED, IMAGE operation refused; O6 BOUND_SERVED with the O5->O6 continuity (link dirs changed: sockets were bound).",
+   "judging": "Printed words and exit codes only (critique note 1); internal exception texts are never expected or searched."
+  },
+  {
+   "id": "U26 measurements (PLAN.md:2169, 3399)",
+   "runs": "census.sh in the probe (every list), the ws shell (U3) and every sbox shell (U6, U7, U8); hc.sh as the probe's healthcheck-cmd; import intent.json",
+   "oracle": "Shell: id, uid_map, gid_map, the status capability lines and the NS pair recorded; the init and import paths additionally require uid 0 and an equal NS pair (R4). Healthcheck: SI9B-HCSHOW lines record the healthcheck uid/gid, its PID namespace against PID 1's and the status string RouterOS shows; a measurement only, never RED (trader-sbox-health opens no socket, PLAN.md:314). SO_PEERCRED: the daemon stamp of intent.json."
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "actor": "CLAUDE",
+   "what": "Publish this v2; HANDOFF in one exact-match commit (lesson 34): claim row 'P6 SI9 route B'; TO ROOT notice with path and sha256; the PARALLEL WORK LAW 4 shared-infrastructure notice (reason: three closed root-control cases) naming scripts/linux_gate.py nodes RouterJob.__post_init__ root_control set, _parser router-pytest --root-control choices and root_control_findings (Route B branch), tests/unit/scaffold/test_linux_gate_router.py (new tests only), scripts/linux_si9_root_control.py and tests/unit/scaffold/test_linux_si9_root_control.py; the coming laptop Docker image build (at most 2 slots).",
+   "inputs": "this file",
+   "command": "edit docs/HANDOFF.md on main; C:/Python314/python.exe -I scripts/sync_state.py sync",
+   "outputs": "HANDOFF commit on main"
+  },
+  {
+   "n": 2,
+   "actor": "ROOT",
+   "what": "Design ACK and answers Q1-Q15; RELEASED TO CLAUDE: (a) Route B additions to scripts/linux_si9_root_control.py and new tests in tests/unit/scaffold/test_linux_si9_root_control.py; (b) the three named scripts/linux_gate.py nodes; (c) new tests only in tests/unit/scaffold/test_linux_gate_router.py. Nothing else.",
+   "inputs": "this file, step-1 notice",
+   "command": "Root's ACK record",
+   "outputs": "ROOT_ROUTE_B_DESIGN_ACK.json in the evidence folder + HANDOFF answer line"
+  },
+  {
+   "n": 3,
+   "actor": "CLAUDE",
+   "what": "ARM image build (image.procedure 1-7) and the static census; parallel with step 4.",
+   "inputs": "head Root designates (Q1); retained wheels",
+   "command": "image.procedure 1-7; C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/si9b_image_census.py --tar <tar> --context <context> --record C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/IMAGE_BUILD_RECORD.json --out C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/IMAGE_STATIC_CENSUS.json",
+   "outputs": "IMAGE_BUILD_RECORD.json (R8, BYTES, per-file context sha256), IMAGE_STATIC_CENSUS.json, the tar and its upload copy",
+   "on_failure": "package layer diff_id differs: STOP with the dpkg census (Q2)"
+  },
+  {
+   "n": 4,
+   "actor": "CLAUDE",
+   "what": "Source on PR166 (source_delta), x86 DATA qualification FIRST: (a) the KAT legacy file through the ORIGINAL import and init owners (pins the import line and the post-init state name set); (b) the ORIGINAL sbx.bootstrap_bound(bound) in a forked child with sbx.production_layout replaced by a tmp Layout (state/trust in tmp; gate/attest addresses in tmp link-sbox/link-attest dirs owned like the layout; root/web in a tmp local-run dir): wait up to 60 s for status.json, record the word, the socket names in the two link dirs and the state names, SIGTERM, record the exit and the dirs after the stop; pins W_BOUND, the post-serve state set and the socket names (critique B1). If (b) ends before status.json (for example CONSENT_UNATTESTED, SELFTEST_FAILED or a bind refusal), Route B STOPS before any router act and the measured cause is fixed under the SI9 lease (Q11). Then harness cases, judge, scaffold and linux_gate tests; pregate; x86 focused legs A/B with receipts (lesson 74); one independent review.",
+   "inputs": "8e96 tree; KAT fixture e96062b0",
+   "command": "C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <W>; run_with_receipt.py <W> PRE-SI9B-<h4>-A pytest --leg A -- <affected set>; same for leg B",
+   "outputs": "commit(s) on PR166, DATA pins, PRE receipts, review JSON",
+   "on_failure": "fix with measured cause (NO GUESSING rule); a product defect is a separate SI9 commit"
+  },
+  {
+   "n": 5,
+   "actor": "ROOT",
+   "what": "Qualify and freeze the exact source/packet; any native DATA packet of the new test files Root requires.",
+   "inputs": "step-4 head, receipts, review",
+   "command": "Root's packet procedure",
+   "outputs": "frozen head <h4>, Root packet/receipt"
+  },
+  {
+   "n": 6,
+   "actor": "USER (Claude or Root prepares)",
+   "what": "U0 read-only prints (routeros_kit.U0_read_only).",
+   "inputs": "the list",
+   "command": "the user pastes them in the RouterOS terminal",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U0.txt (verbatim, sha256 in ros/INDEX.json)"
+  },
+  {
+   "n": 7,
+   "actor": "CLAUDE (or ROOT)",
+   "what": "Check P-ROS1..P-ROS8 against U0 (any miss: STOP); render the kit from routeros_kit by token substitution; write the shell lines and LOGPRINT into KIT-SI9-ROUTE-B.md.",
+   "inputs": "U0.txt, IMAGE_BUILD_RECORD (R8, BYTES), DATA pins (W_BOUND, import line), KAT fixture",
+   "command": "token substitution only (no new logic)",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/kit/*.rsc, kit/KIT-SI9-ROUTE-B.md, kit/KIT.json (sha256 of every file)"
+  },
+  {
+   "n": 8,
+   "actor": "ROOT",
+   "what": "Review and ACK the rendered kit.",
+   "inputs": "kit/ + KIT.json",
+   "command": "Root review",
+   "outputs": "ROOT_ROUTE_B_KIT_ACK.json"
+  },
+  {
+   "n": 9,
+   "actor": "CLAUDE (or ROOT)",
+   "what": "P0 transport (F24) and opening of the .3 window (HANDOFF line 'TRADER-TEST .3 HELD BY ROUTE B').",
+   "inputs": "upload copy of the tar, kit/*.rsc",
+   "command": "C:/Windows/System32/OpenSSH/ssh.exe -o BatchMode=yes trader@172.31.0.3 \"mkdir -m 0755 /data/si9b-xfer /data/si9b-xfer/kit\"; C:/Windows/System32/OpenSSH/scp.exe -o BatchMode=yes C:/Users/NSDAA/CRYPTO/.cache/router/si9b-upload/trader-vps-si9b-arm64.tar trader@172.31.0.3:/data/si9b-xfer/; C:/Windows/System32/OpenSSH/scp.exe -o BatchMode=yes C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/kit/*.rsc trader@172.31.0.3:/data/si9b-xfer/kit/",
+   "outputs": "transfer log in C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/transport.txt",
+   "on_failure": "remove nothing; report; retry only the failed copy after the cause is measured"
+  },
+  {
+   "n": 10,
+   "actor": "ROOT",
+   "what": "Native si9b-prepare (its final gather is O0).",
+   "inputs": "W, the window",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-PREP-<h4>-ARM-A router-pytest --leg A --root-control si9b-prepare --label ROOT-SI9-ROUTEB-PREP-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-PREP-<h4>-ARM-A.json + receipt; laptop check: tar sha256/size equal IMAGE_BUILD_RECORD, kit sha256 equal KIT.json, measured hash MiB/s recorded",
+   "expect": "all layout rows; fresh PREPARED_EMPTY; sb EMPTY; link EMPTY; oldvault KAT_FIXTURE; tool TOOL; xfer TRANSFER",
+   "on_failure": "failure_rule; an unreadable xfer tar is a STOP"
+  },
+  {
+   "n": 11,
+   "actor": "USER",
+   "what": "U1: the copy line, then /import 01-setup.rsc.",
+   "inputs": "kit",
+   "command": "routeros_kit.u1_copy_line; /import file-name=nvme1/test/data/si9b-xfer/kit/01-setup.rsc verbose=yes",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U1.txt (SI9B_CREATED_NOT_STARTED; all four stopped)",
+   "on_failure": "RouterOS refuses the tar: image.procedure 8 (fallback path); any :error: nothing after it ran, save the transcript, 09-rollback"
+  },
+  {
+   "n": 12,
+   "actor": "USER",
+   "what": "U2: /import 02-probe.rsc (11 lists, about 25-35 min), then LOGPRINT.",
+   "inputs": "kit",
+   "command": "/import file-name=nvme1/test/data/si9b-xfer/kit/02-probe.rsc verbose=yes; LOGPRINT",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U2.txt"
+  },
+  {
+   "n": 13,
+   "actor": "CLAUDE (or ROOT)",
+   "what": "Laptop table judge over U2.txt and O0 (_si9b_table_findings): per list the exact mount rows (dst, rw/ro, parent = root mount, no /data mount, tool ro), the SI9B-ST owner/mode rows (/data 0:0 0755; leaves per list; fresh 0777; oldvault 1001:1001 0700; link dirs 1010:1010 0755), (dev, ino) of each prepared leaf equal O0's source, SI9B-UIDMAP PA-1, SI9B-SHA equal IMAGE_BUILD_RECORD, SI9B-HCSHOW recorded. MUST be GREEN before any role start (critique B2).",
+   "inputs": "U2.txt, O0 report",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/si9b_judge.py tables --frozen <W> --u2 C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U2.txt --o0 <O0 json>",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/U2_TABLES.json"
+  },
+  {
+   "n": 14,
+   "actor": "USER",
+   "what": "U3: /import 03-ws-first.rsc; shell lines U3 (census); /import S-ws.rsc; LOGPRINT.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 03 + shell_lines U3",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U3.txt"
+  },
+  {
+   "n": 15,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O1 after U1 /file/add, U2 probes and U3.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O1-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O1-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O1-<h4>-ARM-A.json + receipt; laptop judge of the O0->O1 transition (continuity_rules) GREEN before the next user act",
+   "expect": "ws EXPORTED (roots ID5); fresh ROS_FRESH; every other source ID9 equal O0; then the fresh (dev, ino) cross-binding with U2",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 16,
+   "actor": "USER",
+   "what": "U4: /import 04-ws-restart-ws3.rsc; LOGPRINT.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 04",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U4.txt"
+  },
+  {
+   "n": 17,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O2 after U4.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O2-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O2-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O2-<h4>-ARM-A.json + receipt; laptop judge of the O1->O2 transition (continuity_rules) GREEN before the next user act",
+   "expect": "ws subtrees ID9 equal O1; ws-si2 ID9 equal O0",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 18,
+   "actor": "USER",
+   "what": "U5: /import 05-wsx-fresh-sbun.rsc; LOGPRINT.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 05",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U5.txt"
+  },
+  {
+   "n": 19,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O3 after U5.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O3-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O3-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O3-<h4>-ARM-A.json + receipt; laptop judge of the O2->O3 transition (continuity_rules) GREEN before the next user act",
+   "expect": "wsx-pos EXPORTED; wsx variants ID9 equal O0; fresh ID9 equal O1; sb EMPTY ID9 equal O0; link EMPTY",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 20,
+   "actor": "USER",
+   "what": "U6: /import 06-sbox-neg.rsc; shell lines U6; /import S-sbox.rsc; LOGPRINT.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 06 + shell_lines U6",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U6.txt"
+  },
+  {
+   "n": 21,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O4 after U6.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O4-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O4-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O4-<h4>-ARM-A.json + receipt; laptop judge of the O3->O4 transition (continuity_rules) GREEN before the next user act",
+   "expect": "sb SBGK_READY; ws-out ID9 equal O2; no pins.json/releases/state/root-control",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 22,
+   "actor": "USER",
+   "what": "U7: /import 07-sbox-pos.rsc; shell lines U7; /import S-sbox.rsc; LOGPRINT.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 07 + shell_lines U7",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U7.txt"
+  },
+  {
+   "n": 23,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O5 after U7.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O5-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O5-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O5-<h4>-ARM-A.json + receipt; laptop judge of the O4->O5 transition (continuity_rules) GREEN before the next user act",
+   "expect": "sb INIT_BOUND; trust gains exactly pins.json; records as in ROOT-INIT-E2E",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 24,
+   "actor": "USER",
+   "what": "U8: /import 08-sbox-restart.rsc; shell lines U8; LOGPRINT; /import S-sbox.rsc.",
+   "inputs": "kit",
+   "command": "routeros_kit.files 08 + shell_lines U8",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U8.txt"
+  },
+  {
+   "n": 25,
+   "actor": "ROOT",
+   "what": "Native si9b-observe O6 after U8.",
+   "inputs": "frozen worktree W of the step-5 source; trader-test .3 window held",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-O6-<h4>-ARM-A router-pytest --leg A --root-control si9b-observe --label ROOT-SI9-ROUTEB-O6-<h4>-ARM-A",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/native/ROOT-SI9-ROUTEB-O6-<h4>-ARM-A.json + receipt; laptop judge of the O5->O6 transition (continuity_rules) GREEN before the next user act",
+   "expect": "sb BOUND_SERVED; everything outside sb/state ID9 equal O5; link dirs mtime changed; then the .3 window closes (HANDOFF)",
+   "on_failure": "failure_rule"
+  },
+  {
+   "n": 26,
+   "actor": "CLAUDE (or ROOT)",
+   "what": "Judge everything: _si9b_judge over O0-O6, U0-U8, IMAGE_BUILD_RECORD, IMAGE_STATIC_CENSUS, U2_TABLES, KIT.json; printed words and exit codes only; ROUTE_B_RESULT.json with every count and verdict word; one independent review (Recon).",
+   "inputs": "all evidence above",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/si9b_judge.py result --frozen <W> --evidence C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ROUTE_B_RESULT.json + review JSON"
+  },
+  {
+   "n": 27,
+   "actor": "ROOT",
+   "what": "Native acceptance disposition of ROUTE_B_RESULT (critique N5), before any HANDOFF verdict.",
+   "inputs": "ROUTE_B_RESULT.json + review",
+   "command": "Root review",
+   "outputs": "ROOT_ROUTE_B_NATIVE_ACCEPTANCE.json"
+  },
+  {
+   "n": 28,
+   "actor": "CLAUDE",
+   "what": "HANDOFF: verdict and counts copied from ROUTE_B_RESULT and Root's disposition (lesson 55).",
+   "inputs": "the two files",
+   "command": "exact-match HANDOFF edit; sync",
+   "outputs": "HANDOFF commit"
+  },
+  {
+   "n": 29,
+   "actor": "USER",
+   "what": "U9: /import 09-rollback.rsc, then /import 10-files.rsc.",
+   "inputs": "kit",
+   "command": "/import file-name=nvme1/test/data/si9b-xfer/kit/09-rollback.rsc verbose=yes; /import file-name=nvme1/test/data/si9b-xfer/kit/10-files.rsc verbose=yes",
+   "outputs": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ros/U9.txt (SI9B_OWN_CONFIG_REMOVED, SI9B_FILES_REMOVED)",
+   "on_failure": "a refused removal stays as is and is recorded; no forced or regex removal"
+  },
+  {
+   "n": 30,
+   "actor": "ROOT",
+   "what": "Native si9b-retire (data side: /data/si9b and /data/si9b-xfer).",
+   "inputs": "W, U9.txt",
+   "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py <W> ROOT-SI9-ROUTEB-RETIRE-<h4>-ARM-A router-pytest --leg A --root-control si9b-retire --label ROOT-SI9-ROUTEB-RETIRE-<h4>-ARM-A",
+   "outputs": "retire report + receipt; both paths absent, else SI9B_RETIRE_RETAINED (INFRA, uncertainty kept, no recursive delete)"
+  },
+  {
+   "n": 31,
+   "actor": "CLAUDE",
+   "what": "Final HANDOFF row update; optional removal of the local test tag (tar and records kept).",
+   "inputs": "-",
+   "command": "exact-match HANDOFF edit; sync",
+   "outputs": "HANDOFF commit"
+  }
+ ],
+ "readiness_rule": "Before any shell oracle and any log judgement a bounded read-only readiness wait runs: workshop and the unmounted sbox by POLL on the expected word (24 x 5 s); the sbox shells by ready.sh (35 s stale guard, then at most 60 polls of trader-sbox-health). A timeout is INFRA (exit 75 / SI9B_READY_TIMEOUT), never a retry; a fresh different word is RED (exit 76) (critique N3).",
+ "failure_rule": "Any unexpected word, state, identity, exit or :error: stop typing, stop the running container with its S-*.rsc (never remove it first), save every transcript, run one si9b-observe, preserve the RED or INFRA, measure the cause (lesson 8) before any change or rerun; no retry, budget change or guard relaxation; Route B stays OPEN and keeps blocking full 5/6.",
+ "window_rule": "trader-test /data is uid 1000 0750 (F26). From the observe that precedes a user act until the observe that follows it, no other native job of any uid runs on .3 (a HANDOFF window line 'TRADER-TEST .3 HELD BY ROUTE B' opens before the transport and closes after O6). If Root interleaves a .3 job between an observe and the next user act, one extra si9b-observe runs right before that act. Every observe reports /data ID5, /data/si9b ID9 and /data/si9b-xfer ID9 and the judge requires them continuous (Q3).",
+ "cleanup": "U9 09-rollback removes containers, veths, the 41 mount rows and the 5 env rows by identity; 10-files removes the RouterOS tar copy (exact size) and the run directory (root/layer dirs) by exact name, retained if RouterOS refuses; native si9b-retire removes /data/si9b and /data/si9b-xfer by exact classified names; the laptop keeps the tar, records, receipts and transcripts under .cache; trader-vps, trader-test(2/3), the firewall and the scripts are never touched.",
+ "source_delta": [
+  {
+   "path": "tests/unit/deploy/test_si9_route_b_controls.py",
+   "change": "NEW. Native FunctionDefs (_si9b_stat, _si9b_entries, _si9b_dir, _si9b_public, _si9b_hash, _si9b_gather, _si9b_classify, _si9b_prepare, _si9b_retire, _root_si9b_prepare, _root_si9b_observe, _root_si9b_retire) with literal tables (layout rows, ROUTE_B_TOOL texts, closed name sets, the step-4 DATA pins); laptop judge (_si9b_table_findings, _si9b_transition_findings, _si9b_judge, ROUTE_B_STEPS); DATA tests: literal parity with adv12_keyowner/adv12_pins/safebox_state/supervisor_image words and modes, classifier over producer-shaped observations, mountinfo judge parity with supervisor.workshop_mount_observation and sbox_mount_observation on synthetic tables, the KAT import/init acceptance and the bootstrap_bound serve qualification (critique B1), plain/uncollected/AST-pin/free-name checks. Imports deploy.router modules so pregate selects it when a producer changes.",
+   "owner": "Claude 85437152 (SI9 source, PR166 one writer)",
+   "root_release_needed": false
+  },
+  {
+   "path": "scripts/linux_si9_root_control.py",
+   "change": "ROUTE_B_CASES, ROUTE_B_SOURCE, ROUTE_B_ORACLE_NAMES, ROUTE_B_ORACLE_AST_SHA256, ROUTE_B_NATIVE_ASSERTIONS, ROUTE_B_LAYOUT ('/data/si9b', '/data/si9b-xfer'), ROUTE_B_SECONDS per case {prepare 600, observe 90, retire 180}, ROUTE_B_RECEIPT_LIMIT, KAT path/sha, ROUTE_B_TOOL_SHA256, the DATA pins; run_route_b(case) on the existing simple run() skeleton (timer, fork, report pipe with concurrent bounded drain, _wait, _retire, protected_hash before/after); main() accepts [CASE] unchanged or exactly one ROUTE_B case.",
+   "owner": "Root lease",
+   "root_release_needed": true
+  },
+  {
+   "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "change": "New tests only: Route B AST pin, assertion count, free names, main() closed argv, receipt codec refusals, tool sha pins.",
+   "owner": "Root lease",
+   "root_release_needed": true
+  },
+  {
+   "path": "scripts/linux_gate.py",
+   "change": "Exact nodes only: RouterJob.__post_init__ closed root_control set + the 3 cases; _parser router-pytest --root-control choices + the 3 cases; root_control_findings: closed branch keyed by report case/format (steps, exits, report key set, two script pins, python 3.14.8, root uid, observation schema; qualification ROUTE_B_NATIVE_OBSERVATION_ONLY). Not changed: _router_root_control, router_main, RouterJob.step, role/installed paths.",
+   "owner": "Root (shared infrastructure; step-1 notice, step-2 release)",
+   "root_release_needed": true
+  },
+  {
+   "path": "tests/unit/scaffold/test_linux_gate_router.py",
+   "change": "New tests only: the 3 cases accepted only with --leg and without pytest args; findings accept the exact closed report and refuse each one-field change.",
+   "owner": "Root (step-2 release)",
+   "root_release_needed": true
+  },
+  {
+   "path": "deploy/router/**, src/trader_safebox/**, MANIFEST.toml, KERNEL_SHA, hardening pins",
+   "change": "NONE. A product defect found by the step-4 qualification or by Route B is fixed separately under the SI9 lease with its measured cause.",
+   "owner": "-",
+   "root_release_needed": false
+  },
+  {
+   "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/ (si9b_image_census.py, si9b_judge.py driver, IMAGE_BUILD_RECORD.json, IMAGE_STATIC_CENSUS.json, kit/, ros/, native/, U2_TABLES.json, ROUTE_B_RESULT.json)",
+   "change": "Cache evidence, the census producer and a thin judge driver that only imports the frozen test module's judge functions; sha256-announced in HANDOFF (lesson 15)",
+   "owner": "Claude",
+   "root_release_needed": false
+  },
+  {
+   "path": "docs/HANDOFF.md",
+   "change": "Claim, notices, window lines, each result in the same commit as the step it records",
+   "owner": "shared, exact-match edits (lesson 34)",
+   "root_release_needed": false
+  }
+ ],
+ "risks": [
+  "R1 RouterOS may materialise the image VOLUME /data as a mount: every workshop start would refuse by design; U2 measures it before any role start; if present, STOP and ask Root about the Dockerfile VOLUME (no workaround).",
+  "R2 RouterOS may refuse the OCI tar (F23 says it accepted two before): the fallback path of image.procedure 8 (+2 native runs, +2 user acts); an unreadable xfer tar is a STOP.",
+  "R3 uid-1000-writable parent (F26): the window rule and the ID9 continuity of /data/si9b and /data/si9b-xfer (Q3).",
+  "R4 /container/shell outside the container PID namespace (U26) would make root.sock refuse import/init: the census NS pair is read first; unequal = STOP before import.",
+  "R5 unpinned Debian packages if the buildx cache lost the reviewed layer: STOP (Q2).",
+  "R6 RouterOS /file/add sets the parent directory 0777 (F9, measured twice): the fresh roots sit under the prepared fresh/ parent; any change of /data/si9b or trader-test /data at O1 is a STOP (Q10).",
+  "R7 the bound serve may stop before its first status (consent, selftest, bind): the step-4 DATA qualification measures the ORIGINAL path first; a failure is a product defect, not a narrowed oracle (Q11).",
+  "R8 a stale status.json on the persistent root-dir after a restart (F22): ready.sh waits 35 s first; the probe records whether /run is a separate mount.",
+  "R9 RouterOS may adopt the image HEALTHCHECK by default: P-ROS7 measures it in U0; if so, STOP and ask Root.",
+  "R10 RouterOS might alter a mount source when it mounts it: the O0->O1 ID9 rule over the probe-only sources measures it; a difference is a STOP to measure.",
+  "R11 PR166 and claude/p6-router-targets both edit linux_gate.py; Route B uses only the default .3 target and disjoint nodes; merge order is Root's (Q14).",
+  "R12 .3 is held during the window; other native jobs wait or use .4/.5 once the selector is merged, within Root's at most 2 total (Q13).",
+  "R13 RouterOS may refuse /file/remove of a non-empty run directory: retained and recorded, no recursive alternative is invented."
+ ],
+ "open_questions_for_root": {
+  "final": [
+   "Q1 Image source: build the Route B IMAGE now from 8e96edfe4 (image inputs frozen; harness commits do not change them) as trader-vps:0.2.1-si9b-<h8>, or from a later SI9 candidate head you name?",
+   "Q2 If the laptop buildx cache no longer holds the reviewed package layer (diff_id 606321e1), confirm STOP with a static dpkg census for you and no current-package substitute.",
+   "Q3 (prefix-parent, explicit) The layout lives under trader-test's /data, which is uid 1000 0750 and therefore lets a uid-1000 process rename /data/si9b. Accept the window rule (no other native job of any uid on .3 from the observe before a user act to the observe after it; an extra observe if you interleave) plus ID5 /data and ID9 /data/si9b and /data/si9b-xfer continuity in every observe, knowingly not following production SF-P (test-only)?",
+   "Q4 ACK the positive mount roots prepared root:root 0755 by the native si9b-prepare as a test fixture only, while the production custody step for fresh 0777 roots (Q-B1) stays yours to name?",
+   "Q5 PLAN 4.1 (PLAN.md:352-353) names only the writer of link/sbox and link/attest ('rw sbox'). ACK 1010:1010 0755 for the test sources (the uid-1010 server creates its sockets, other containers need search only), or name another owner/mode?",
+   "Q6 ACK three closed cases: si9b-prepare (effects + final gather = O0; the only tar hash, under a measured projection guard; budget 600 s), si9b-observe (stage-free, no tar hash, 90 s), si9b-retire (180 s), plus the laptop judge over archived reports and transcripts?",
+   "Q7 ACK the ro tool mount /mnt/si9b-tool (four read-only scripts written by prepare from source-pinned bytes) in EVERY Route B mount list, role lists included, so each probe measures exactly the list its role uses; the probe as entrypoint=/bin/sh cmd=/mnt/si9b-tool/probe.sh; the RouterOS healthcheck only on the probe (U26 measurement) and none on the sbox?",
+   "Q8 ACK the public KAT tvk1 as TRADER_VAULT_KEY in env list si9b-sbox, the KAT empty-index file as the 1001-owned legacy source, and 'PUBLIC-SI9-ROUTE-B-NOT-A-KEY' as the workshop placeholder, all removed in U9?",
+   "Q9 ACK the P0 transport (scp as trader into /data/si9b-xfer, native sha256 in prepare, the user's /file/copy guarded by the exact size, the in-container SI9B-SHA lines against the build record) with an unreadable tar as a STOP; and the user's verbatim log/shell transcripts (sha256-indexed) together with the native census as the evidence of the real containers' words and exits?",
+   "Q10 If O1 shows that the U1 /file/add also changed /data/si9b or trader-test's /data (P0 saw the parent become 0777 and Claude restored /data to 0750 by hand twice): STOP and you restore through your governed path (recommended), or the owner uid 1000 restores mode 0750 as in P0?",
+   "Q11 If the step-4 x86 DATA qualification shows that the ORIGINAL bootstrap_bound serve ends before its first status (for example CONSENT_UNATTESTED), confirm it is a product defect fixed under the SI9 lease before any router act, with no narrowed restart oracle; and that W_BOUND is pinned from that qualification (KEY_MISSING expected for the empty KAT vault), reported as an observation and never as READY?",
+   "Q12 ACK unbridged veths on 172.31.8.0/24 with no firewall change (the P0 form) for these test containers?",
+   "Q13 ACK memory 1G max for ws, wsx and sbox and 256M for the probe with at most one trader-si9b container running at a time; may .4/.5 native jobs run during the role runs within your at-most-2 total?",
+   "Q14 linux_gate.py: the Route B nodes on PR166 while claude/p6-router-targets carries the target selector; which merges first?",
+   "Q15 ACK retention: the RouterOS tar copy and the run directory are removed in U9 (10-files.rsc, exact names) only after your native acceptance disposition; the data side only by si9b-retire?"
+  ],
+  "dropped": [
+   "v1 Q6 (is the per-list probe required): now required by critique B2 and lesson 75; designed in.",
+   "v1 Q8 (include the step-0 negative): kept as the design default (the critique accepted it); no question needed.",
+   "v1 Q9 second half (tar fallback via layer digests and INIT_BASIS): removed by critique N1; an unreadable tar is a STOP (now part of Q9).",
+   "v1 Q10 (who runs the native runs): answered by practice, Root runs them from its queue (Route A ROOT-SI9-ADV12-8E96-ARM-A).",
+   "v1 Q15 (more C-WS-ADV12-2 variants): kept v2a-v2d; 'one source for both' is the equality branch of the same whole-component comparison and is DATA-covered (tests/unit/deploy/test_supervisor.py:2456)."
+  ]
+ },
+ "counts": {
+  "user_acts": "10: U0 read-only prints, U1 copy + setup, U2 probes, U3 ws first start, U4 ws restart + ws3, U5 wsx + fresh + unmounted sbox, U6 sbox negative, U7 import/init, U8 restart, U9 rollback + file removal (each a short series of /import lines and, for U3/U6/U7/U8, typed shell lines)",
+  "native_router_runs": "8 on trader-test .3: si9b-prepare (with O0), si9b-observe O1-O6, si9b-retire",
+  "fallback_only": "+2 user acts (rollback, new setup) and +2 native runs (retire, prepare) if RouterOS refuses the OCI tar",
+  "laptop": "one ARM image build + static census; x86 legs A/B of the new tests with the DATA qualification; laptop judge runs (no router cost)"
+ },
+ "critique_disposition": [
+  {
+   "finding": "B1 restart oracle unreachable without /run/trader-sbox and /run/trader-attest",
+   "disposition": "CHANGED",
+   "why": "Verified (F16): production_layout binds peers.toml:33/:101 paths before the first _write_status, _bind makes no directory, nothing in the image creates them, bootstrap maps the FileNotFoundError to 78. Change: link-sbox and link-attest sources 1010:1010 0755 (PLAN 4.1 writer 'rw sbox', Q5) made by si9b-prepare, mounted in si9b-sbun/sbrw/sb so the post-init restart has them, measured by the U2 probe stat rows, classified by observe (EMPTY | SOCKET_LEFT) with the O5->O6 mtime change as native evidence that the bound serve bound its sockets, removed by si9b-retire; plus the step-4 x86 DATA qualification of the ORIGINAL bootstrap_bound->serve path that pins W_BOUND, the post-serve state set and the socket names; a failure there stops Route B as a product defect (Q11), no narrowed oracle."
+  },
+  {
+   "finding": "B2 custody of /data and the mount roots inside the role containers assumed",
+   "disposition": "CHANGED",
+   "why": "Verified: _export_directory (adv12_keyowner.py:932-944) needs /data and /data/si-out root 0755 and adv12_pins._root_directory needs root without group/other write; the v1 probe only printed /proc. Change: every list (si9b-fresh included) is probed by probe.sh with SI9B-ST stat rows (owner, mode, dev, ino, nlink) of /data, /data/si, /data/si-out, /data/sb, /mnt/oldvault, /run, /run/trader-sbox, /run/trader-attest, /mnt/si9b-tool and a (dev, ino) cross-binding to the native sources; the U2 table judge (step 13) must be GREEN before any role start; trader-si9b-wsx runs its own positive baseline (si9b-wsxpos, WORKSHOP_BENCH_EXPORTED) before the variants and the fresh HOLD, so C-WS-ADV12-6 differs from it only in root custody."
+  },
+  {
+   "finding": "B3 fresh roots assumed auto-created; F9 miscited",
+   "disposition": "CHANGED",
+   "why": "Verified: bench-leaf F8 and both kits use /file/add. Also found and added: the same act set the PARENT to 0777 on both P0 runs (HANDOFF 38a31a767, cc8e44de4). The trader-test2/3 kit created sources without /file/add, but their vps entrypoint repairs /data, so auto-creation custody stays unmeasured; F9 corrected. Change: U1 runs '/file/add type=directory' for fresh/si and fresh/out under a prepared fresh/ parent (isolating the parent side effect); O0 classifies fresh PREPARED_EMPTY (si/out ABSENT), O1 ROS_FRESH (0777, owner as measured); any change of /data/si9b or /data is a STOP (Q10)."
+  },
+  {
+   "finding": "B4 O0->O1 9-field root identity breaks the healthy positive",
+   "disposition": "CHANGED",
+   "why": "Verified: the first start adds keys/ to /data/si and bench.identity to /data/si-out. Change: continuity_rules: O0->O1 roots ID5 (dev, ino, mode, uid, gid); O1->O2 restart ID9 for roots and children; unchanged children ID9; trust dir O4->O5 ID5 with exactly one new entry pins.json and sbgk.identity ID9; sb root ID5 with named new entries; link dirs O5->O6 ID5 with mtime change."
+  },
+  {
+   "finding": "B5 real-RouterOS halves deferred by Route A dropped",
+   "disposition": "CHANGED",
+   "why": "Verified against CLAUDE_SI9_ROUTE_A_DESIGN blockers and ROOT_ROUTE_A_DESIGN_ACK Q6/Q14. Added: (a) C-SB-ADV12-2 unmounted run on si9b-sbun (SBOX_UNRESTORED_MOUNT, no SBOX_SBGK_*, still running after 60 s, O3 sb EMPTY) before the first mounted start that creates SBGK_READY (O4); (b) C-WS-ADV12-5: wsx with env list si9b-wsk (public placeholder) on si9b-v2a -> WORKSHOP_VAULT_KEY_REFUSED, then the same list without it -> WORKSHOP_UNRESTORED_MOUNT (Route A ACK Q7 counter-control), nothing created; (c) C-WS-ADV12-3: ws on si9b-ws3 (prepared empty ws-si2 + exported ws-out) -> WORKSHOP_BENCH_FROZEN_KEY_MISSING, no new key."
+  },
+  {
+   "finding": "N1 unreadable-tar fallback weaker; INIT_BASIS overclaimed",
+   "disposition": "CHANGED",
+   "why": "Verified (_sbox_program census covers trader_safebox only). Change: no fallback evidence: the P0 transport (F24) with the native sha256 in prepare, the user's size-guarded /file/copy, and census.sh SI9B-SHA lines in the probe, ws and sbox shells compared with the build record; an unreadable tar is a STOP; the record wording now says INIT_BASIS binds only the trader_safebox census; the docker-archive conversion only after a RouterOS refusal, via retire and a fresh prepare."
+  },
+  {
+   "finding": "N2 U26 partial; healthcheck PID ns and SO_PEERCRED pid missing",
+   "disposition": "CHANGED",
+   "why": "Verified PLAN.md:2169/3399 and safebox_state._peer/_prepare_attempt. Change: census.sh (id, uid_map, gid_map, status capability lines incl. NoNewPrivs and NSpid, NS pair) in every shell; the probe's healthcheck-cmd hc.sh records uid/gid and the PID namespace (measurement only); intent.json, the attempt and result records added to the observe public set and the daemon namespace bound to the U7 shell NS value."
+  },
+  {
+   "finding": "N3 no readiness gate before shell commands",
+   "disposition": "CHANGED",
+   "why": "Verified sbox_health exit 1 on missing/stale status and README's 50 s first start. Change: readiness_rule: POLL (24 x 5 s) on the expected log word; ready.sh (35 s stale guard + 60 polls) before import, init and the health oracles; a timeout is INFRA, a fresh different word RED."
+  },
+  {
+   "finding": "N4 kit less defensive than P0",
+   "disposition": "CHANGED",
+   "why": "Verified P0 01-setup and 04-rollback. Change: restart-policy=no and privileged=no on every /container/add; collision :error guards (names, interfaces, subnet, lists, run dir, fresh names); exact size guard of the copied tar; P0-04-style identity-checked removal of containers (root-dir), veths (comment), each of the 41 mount rows (src with or without '/', dst) and the 5 env rows, leftovers preserved; the fallback archive path in image.procedure 8."
+  },
+  {
+   "finding": "N5 verdict and shared-infrastructure steps without Root",
+   "disposition": "CHANGED",
+   "why": "Step 1 carries the PARALLEL WORK LAW 4 notice; step 2 releases the three named linux_gate.py nodes and tests/unit/scaffold/test_linux_gate_router.py; step 27 is Root's native acceptance disposition before the HANDOFF verdict (step 28)."
+  },
+  {
+   "finding": "N6 uid-1000-writable parent",
+   "disposition": "CHANGED",
+   "why": "Verified F26. Change: explicit Q3; window_rule (no other .3 job from the observe before a user act to the observe after it, extra observe if interleaved); every observe reports /data ID5 and /data/si9b and /data/si9b-xfer ID9 and the judge requires continuity."
+  },
+  {
+   "finding": "Note (1)-(5) smaller oracle and measurement inaccuracies",
+   "disposition": "CHANGED",
+   "why": "(1) Verified main prints only 'IMAGE operation refused' (F21): oracles judge printed words and exit codes only. (2) Prepare's statvfs bound (free >= 10 x tar + 4 GiB) binds; /disk print detail in U0 is a cross-check. (3) Per-case budgets; observe no longer hashes the tar; prepare measures throughput on the first 32 MiB and refuses as INFRA if the projection exceeds 240 s. (4) passwd/group from the reviewed package layer plus the exact Dockerfile rows, brainrun 1110 included, groups 1004/1005 as groups. (5) LOGPRINT narrowed by message prefixes plus SI9B-MARK run markers."
+  }
+ ]
+}

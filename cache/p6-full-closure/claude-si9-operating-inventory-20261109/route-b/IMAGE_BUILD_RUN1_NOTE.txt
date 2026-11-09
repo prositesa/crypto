@@ -1,0 +1,9 @@
+Run 1 (2026-11-09 21:47-21:50 UTC) built trader-vps:0.2.1-si9b-8e96edfe (tar sha256 52a28134..., 168735744 bytes,
+first RUN layer = reviewed 606321e1) but its record says STOP "W changed during the build": only the W index file digest
+changed (182b2eea -> 6424aa78); head 8e96edfe4, tree 348a3c40, clean status and 2506 tracked files were unchanged and
+`git diff-index --cached --quiet HEAD` holds. MEASURED CAUSE: the build script's own identity probe ran a plain
+`git status`, which refreshes and rewrites the index stat cache; with GIT_OPTIONAL_LOCKS=0 the same probe leaves the
+index bytes unchanged (measured 7992815d == 7992815d; a plain status after a stat change rewrote 6424aa78 -> 7992815d).
+The build input came from `git archive HEAD` (inventory 4f052f5e...), not the index. Run 1 stays UNQUALIFIED (record and
+tar kept in .cache/claude-85437152/si9b-image-8e96edfe-run1-UNQUALIFIED); run 2 repeats the whole procedure with
+GIT_OPTIONAL_LOCKS=0 for every git call.

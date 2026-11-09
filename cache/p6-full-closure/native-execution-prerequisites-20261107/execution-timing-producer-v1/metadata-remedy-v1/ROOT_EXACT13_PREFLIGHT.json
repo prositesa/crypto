@@ -1,0 +1,29 @@
+{
+  "head": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timing-metadata-9eef-x86",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-TIMING-METADATA-9EEF-X86-A",
+    "--",
+    "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+    "tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+    "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]",
+    "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[exec.recv_window_write_ms]",
+    "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[exec.acceptance_margin_ms]",
+    "tests/unit/config/test_properties.py::test_a_value_is_accepted_only_if_it_has_the_documented_type_of_the_key"
+  ],
+  "scope": "EXACTfailed10+new2defaultcases+affectedindependenttypeproperty, no unchanged3457replay",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "architecture": "Separate actualRED config/native_runtime import boundary remainsOPEN, no skip/exemption/wholeGREEN",
+  "product": "Exact9e32; metadata/codeoracles originalbodiesunchanged"
+}

@@ -1,0 +1,23 @@
+{
+  "owner": "E11 /root/e11_takeover /win-naji",
+  "head_before": "e4f134681b6c05096d3de5d80ded3a379ed59f5a",
+  "Root_release": "644d5fc0d exact2EOF; no oldbody/tuple/semantics changes",
+  "nodes": {
+    "binding": "original _ports +_canonical/_CANONICAL bindings Code/globals/closure BEFORE getter",
+    "nativeClock": "original metadata/service getter +quiesce/close/_ensure_quiesce/_drain/_retire_completed/_observe and actualclassguard; EOF only"
+  },
+  "originals": [
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "e7c613fb9cfcb89cb0b7b83ae27fd8cca2bbc05e92e4d8a4d45b2d32a59d2160",
+      "archive": "SERVICE_CLOCK_ORIGINAL_0.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "6c81bdc64b5a0bea5b896444c2c20816547dbf4b4e1836366bfba639494d96b9",
+      "archive": "SERVICE_CLOCK_ORIGINAL_1.py"
+    }
+  ],
+  "scope": "No Source/StoreRepo/Runtime/App changes. No newgrant/registryframework. OwnNEWmodule/wholeNEWtest consumes finite declaration and adds cold/restoration controls.",
+  "status": "CLAIM_BEFORE_EDIT; native/PG all HOLD"
+}

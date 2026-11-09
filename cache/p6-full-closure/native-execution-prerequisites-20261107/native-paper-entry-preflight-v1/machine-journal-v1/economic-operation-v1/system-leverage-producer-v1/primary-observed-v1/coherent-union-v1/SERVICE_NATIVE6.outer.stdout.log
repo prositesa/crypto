@@ -1,0 +1,17 @@
+enexpr>
+    |     _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 334, in _forecast
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+    | GENESIS-FUNDING-PAIR-DIAGNOSTIC {"conditions": {"mark_in_period": true, "monotonic_fresh": false, "next_is_future": true, "observed_page_order": true, "ordered_settlements": true, "regular_types": true, "row_count": true, "same_next_funding": true, "same_observed_period": true, "same_symbol": true, "same_venue": true, "utc_fresh": false}, "false_conditions": ["monotonic_fresh", "utc_fresh"], "matched_original_frame": true, "maximum_age_ns": 4000000000, "monotonic_age_ns": -139073704, "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0", "row_count": 2, "utc_age_ns": -126238217}
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+1 failed, 5 passed in 27.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T21:33:53.584428+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244860, "steps": {"snapshot": {"exit": 0, "seconds": 48.4, "tail": "{\"files\": 2557, \"directories\": 203, \"skipped\": 0}", "files": 2557, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 30.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph", "kind": "failed", "fingerprint": "d71b5b244e8a672ac566d8dbfdd3ea6701e3db5fa6a80dc097027618f6aff2e2", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E           GENESIS-FUNDING-PAIR-DIAGNOSTIC {\"conditions\": {\"mark_in_period\": true, \"monotonic_fresh\": false, \"next_is_future\": true, \"observed_page_order\": true, \"ordered_settlements\": true, \"regular_types\": true, \"row_count\": true, \"same_next_funding\": true, \"same_observed_period\": true, \"same_symbol\": true, \"same_venue\": true, \"utc_fresh\": false}, \"false_conditions\": [\"monotonic_fresh\", \"utc_fr"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+RED E11-PAPER-SERVICE6-6905-X86-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 6905c1d2d E11-PAPER-SERVICE6-6905-X86-A (DIAGNOSTIC, not qualifying)

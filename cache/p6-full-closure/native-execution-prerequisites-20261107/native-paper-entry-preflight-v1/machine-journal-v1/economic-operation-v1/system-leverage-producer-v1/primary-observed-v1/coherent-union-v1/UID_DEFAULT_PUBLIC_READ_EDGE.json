@@ -1,0 +1,8 @@
+{
+  "status": "READONLY_ORIGINAL_PUBLIC_READ_PREREQUISITE",
+  "parent": "UID_DEFAULT_PAPER_CONSUMER.json SHA8974adbc",
+  "source_anchor": "risk/inputs.py OwnedInstruments.instrument2123-2135: market.observations.risk_listings.get(key.segment)",
+  "missing_default_call": "execution_bootstrap.runtime builds/binds public Source but never calls original retained bundle.market.fetch_instrument_risk(USD_M)",
+  "required_edge": "Invoke existing original native unsigned fetch_instrument_risk on retained actual bundle/client before Service profile load; strict Source Root CAS/currentness must remain. Hub.listing is universe DATA only, not the risk-filter receipt. No Source/quality/cfg edits or retry waiver proposed.",
+  "scope": "Cache-only correction; no source/test/HF/native actions"
+}

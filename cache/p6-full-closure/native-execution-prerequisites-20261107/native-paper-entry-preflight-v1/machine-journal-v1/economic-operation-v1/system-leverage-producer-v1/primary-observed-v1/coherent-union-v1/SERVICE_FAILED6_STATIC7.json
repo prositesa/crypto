@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py"
+    ],
+    "exit": 0,
+    "stdout": "7 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--config-file",
+      "pyproject.toml",
+      "--follow-imports=silent",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/store/runtime.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/sys/service/paper_clock.py",
+      "tests/unit/service/test_native_paper_service.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 7 source files\n",
+    "stderr": ""
+  }
+]

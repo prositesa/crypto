@@ -1,0 +1,868 @@
+"""Owned, keyless PAPER startup; successful construction grants no entry.
+
+The service borrows the original public graph and Store.  It retains those
+references while its original startup workers, native clock and PAPER market
+are alive.  The production caller must retire this owner before disposing its
+borrowed public context or Store.  No test owner, callback or ready flag enters
+this interface.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import weakref
+from contextlib import AsyncExitStack
+from dataclasses import dataclass
+from types import FunctionType, GetSetDescriptorType, MappingProxyType
+from typing import TYPE_CHECKING, cast
+
+from trader.admin.ctl import clock_service, market_real_wiring, market_source, paper_clock_binding
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
+from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.config.keys import EXEC_REPORT_WAIT_MS, RUNTIME_DB_BUSY_TIMEOUT_MS
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.risk.paper_prepared import _RuntimeMetadata
+from trader.store import runtime as store_runtime
+from trader.store.migrate import paper_database_settings
+from trader.store.repos.paper import (
+    _NATIVE_FLAT_PORTS_CANONICAL,
+)
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_clock, paper_financial_source, paper_runtime
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
+    NativePaperFinancialUnavailableError,
+)
+from trader.sys.service.retained_job import RetainedJob
+from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_config import PaperConfigAvailability
+from trader_domain.paper_financial import PaperFinancialPolicy
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable, Mapping
+    from contextlib import AbstractAsyncContextManager
+
+    from trader.admin.ctl.market_wiring import MarketRuntime
+    from trader.config.settings import Settings
+    from trader.risk.clock_source import OwnedClockConfig
+    from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader_domain.clock_service import OwnedClockService
+
+
+class NativePaperServiceUnavailableError(ValueError):
+    """A real startup dependency or current owner is unavailable."""
+
+
+class NativePaperServiceRecoveryHeldError(NativePaperServiceUnavailableError):
+    """The original pristine adapter cannot qualify this persisted history."""
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _Inputs:
+    settings: Settings
+    store: ExecutionStoreRuntime
+    public_source: BinanceMarketSource
+    public_parts: BinanceNativeClockParts
+    wiring: BinanceMarketWiring
+    keys: tuple[InstrumentKey, ...]
+    clock: SystemClock
+    loop: asyncio.AbstractEventLoop
+    values: object
+    versions: object
+
+
+@dataclass(frozen=True, slots=True)
+class _Provider:
+    declaration: object
+    operations: dict[str, Callable[..., object]]
+
+
+def _check_function_role(role: object) -> FunctionType:
+    width = len(("operation", "code", "namespace", "cells", "values"))
+    if type(role) is not tuple or len(role) != width:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
+    operation, code, namespace, cells, values = role
+    if (
+        type(operation) is not FunctionType
+        or operation.__code__ is not code
+        or operation.__globals__ is not namespace
+        or operation.__closure__ is not cells
+        or type(values) is not tuple
+        or len(operation.__closure__ or ()) != len(values)
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(operation.__closure__ or (), values, strict=True)
+        )
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
+    return operation
+
+
+def _providers() -> tuple[_Provider, _Provider, _Provider]:
+    """Three fixed defining completions; no caller registration or class resolver."""
+    _service_holders_current()
+    raw_declarations = (
+        store_runtime._PAPER_SERVICE_OPEN_ORIGINALS,  # noqa: SLF001
+        clock_service._PAPER_SERVICE_PARTS_ORIGINALS,  # noqa: SLF001
+        market_real_wiring._PAPER_SERVICE_WIRING_ORIGINALS,  # noqa: SLF001
+    )
+    kind = store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
+    width = len(("tag", "namespace", "exported", "image", "definitions", "operations", "checker"))
+    if any(
+        type(declaration) is not kind or tuple.__len__(declaration) != width
+        for declaration in raw_declarations
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    declarations = cast("tuple[tuple[object, ...], ...]", raw_declarations)
+    checkers = tuple(
+        _check_function_role(tuple.__getitem__(declaration, 6)) for declaration in declarations
+    )
+    checker = checkers[0]
+    if (
+        any(other is not checker for other in checkers)
+        or store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL is not checker  # noqa: SLF001
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    completed = []
+    for declaration in declarations:
+        # Check every finite nested helper before the checker can execute it.
+        # Identity of a function alone does not freeze its mutable __code__.
+        definitions = tuple.__getitem__(declaration, 4)
+        operation_rows = tuple.__getitem__(declaration, 5)
+        if type(definitions) is not tuple or type(operation_rows) is not tuple:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        if any(
+            type(row) is not tuple or len(row) != len(("name", "role")) for row in operation_rows
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        rows = cast("tuple[tuple[str, object], ...]", operation_rows)
+        for role in definitions:
+            _check_function_role(role)
+        for _name, role in rows:
+            _check_function_role(role)
+        checker(declaration)
+        operations = {
+            name: cast("Callable[..., object]", _check_function_role(role)) for name, role in rows
+        }
+        completed.append(_Provider(declaration, operations))
+    return completed[0], completed[1], completed[2]
+
+
+def _raw_storage(owner: object) -> dict[str, object]:
+    descriptor = vars(type(owner)).get("__dict__")
+    if type(descriptor) is not GetSetDescriptorType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_STORAGE_REQUIRED")
+    raw: object = descriptor.__get__(owner, type(owner))
+    if type(raw) is not dict:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_STORAGE_REQUIRED")
+    return cast("dict[str, object]", raw)
+
+
+def _transport_current(transport: object, clock: SystemClock) -> None:
+    from trader.adapters.base.transport import httpx2_transport as transport_package  # noqa: PLC0415 -- Defining transport-owned readonly role; no concrete transport class is imported or named here.
+
+    role = transport_package._PAPER_FUNDING_TRANSPORT_STATE_ROLE  # noqa: SLF001
+    if type(role) is not tuple or len(role) != len(("operation", "code", "namespace")):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_TRANSPORT_REQUIRED")
+    operation, code, namespace = role
+    if (
+        type(operation) is not FunctionType
+        or operation.__code__ is not code
+        or operation.__globals__ is not namespace
+        or type(namespace) is not dict
+        or namespace.get("_original_paper_funding_transport_state") is not operation
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_TRANSPORT_REQUIRED")
+    actual_clock, closed = operation(transport)
+    if actual_clock is not clock or closed is not False:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PUBLIC_TRANSPORT_CHANGED")
+
+
+def _borrowed_current(inputs: _Inputs) -> OwnedClockConfig:
+    store, parts, wiring = _providers()
+    store_raw = store.operations["fields"](store.declaration, inputs.store)
+    configuration, parts_raw = cast(
+        "tuple[object, dict[str, object]]",
+        parts.operations["parts"](parts.declaration, inputs.public_parts),
+    )
+    wiring_raw = cast(
+        "dict[str, object]", wiring.operations["fields"](wiring.declaration, inputs.wiring)
+    )
+    source_descriptor = market_source._NQ_SOURCE_DICT  # noqa: SLF001 -- Original C storage descriptor; a donated property is never read.
+    if (
+        type(source_descriptor) is not GetSetDescriptorType
+        or type(inputs.public_source) is not source_descriptor.__objclass__
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED")
+    source_raw = source_descriptor.__get__(inputs.public_source, source_descriptor.__objclass__)
+    bundle, hub = source_raw.get("_bundle"), source_raw.get("_hub")
+    bundle_raw, hub_raw = _raw_storage(bundle), _raw_storage(hub)
+    if (
+        type(store_raw) is not dict
+        or store_raw.get("clock") is not inputs.clock
+        or parts_raw.get("_clock") is not inputs.clock
+        or bundle_raw.get("_clock") is not inputs.clock
+        or hub_raw.get("_clock") is not inputs.clock
+        or parts_raw.get("_transport") is not bundle_raw.get("_transport")
+        or parts_raw.get("_settings") != bundle_raw.get("_settings")
+        or wiring_raw.get("_read") != bundle_raw.get("_settings")
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PUBLIC_GRAPH_CHANGED")
+    left, right = parts_raw.get("_budgets"), bundle_raw.get("_budgets")
+    if type(left) not in (dict, MappingProxyType) or type(right) not in (dict, MappingProxyType):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PUBLIC_BUDGETS_CHANGED")
+    left = cast("Mapping[object, object]", left)
+    right = cast("Mapping[object, object]", right)
+    if left.keys() != right.keys() or any(left[host] is not right[host] for host in left):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PUBLIC_BUDGETS_CHANGED")
+    _transport_current(parts_raw["_transport"], inputs.clock)
+    return cast("OwnedClockConfig", configuration)
+
+
+_PRISTINE_HOLDS = frozenset(
+    {
+        "PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE",
+        "PAPER_FINANCIAL_PRISTINE_GENESIS_REQUIRED",
+        "PAPER_FINANCIAL_EXISTING_OBLIGATIONS_REQUIRE_ORIGINAL_ADAPTER",
+        "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED",
+    }
+)
+
+
+def _runtime_metadata() -> _RuntimeMetadata:
+    metadata = paper_runtime._NATIVE_PAPER_PREPARATION_METADATA  # noqa: SLF001 -- Defining-module issued completion, checked before fields.
+    _RuntimeMetadata.check(metadata)
+    if metadata.system_worker is not None:
+        for surface in metadata.system_worker:
+            surface.check()
+        if metadata.system_worker[0].cls is not RetainedJob:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_JOB_REQUIRED")
+    return metadata
+
+
+def _runtime_operation(runtime: NativePaperRuntime, name: str) -> FunctionType:
+    metadata = _runtime_metadata()
+    if type(runtime) is not metadata.runtime.cls:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    storage = metadata.storage.__get__(runtime, metadata.runtime.cls)
+    original = dict(metadata.runtime.slots).get(name)
+    if type(original) is not FunctionType or name in storage:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    return original
+
+
+def _source_operation(selected: str) -> FunctionType:
+    ports = paper_financial_source._NATIVE_FLAT_SOURCE_PORTS  # noqa: SLF001 -- Existing closed, issued declaration; never caller DATA.
+    _NATIVE_FLAT_PORTS_CANONICAL(ports)
+    source_kind = tuple.__getitem__(ports, 0)
+    if any(name in vars(source_kind) for name in ("_origin", "__getattr__", "__getattribute__")):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_SOURCE_STORAGE_REQUIRED")
+    roles = tuple.__getitem__(ports, 4)
+    for name, operation, code, namespace, bound in roles:
+        if (
+            type(operation) is not FunctionType
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+            or (vars(source_kind).get(name) if bound else namespace.get(name)) is not operation
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_LOADER_REQUIRED")
+    for name, operation, _code, _namespace, _bound in roles:
+        if name == selected:
+            return cast("FunctionType", operation)
+    raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_LOADER_REQUIRED")
+
+
+def _source_load() -> Callable[..., NativePaperFinancialSource]:
+    return cast(
+        "Callable[..., NativePaperFinancialSource]",
+        _source_operation("load_native_flat_financial_source"),
+    )
+
+
+def _financial_policy(financial: NativePaperFinancialSource) -> PaperFinancialPolicy:
+    _source_load()
+    for name, kind, surface in paper_financial_source._ECONOMIC_HOLDERS:  # noqa: SLF001 -- Existing defining surfaces; never caller metadata.
+        if name != "NativePaperFinancialSource" or type(financial) is not kind:
+            continue
+        property_ = dict(surface.slots).get("policy")
+        if type(property_) is not property or type(property_.fget) is not FunctionType:
+            break
+        for function, code, namespace in surface.functions:
+            if function is property_.fget:
+                if function.__code__ is not code or function.__globals__ is not namespace:
+                    break
+                policy = function(financial)
+                if type(policy) is not PaperFinancialPolicy:
+                    break
+                return policy
+    raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_POLICY_GETTER_REQUIRED")
+
+
+def _runtime_construct(
+    inputs: _Inputs, financial: NativePaperFinancialSource
+) -> NativePaperRuntime:
+    metadata = _runtime_metadata()
+    constructor = dict(metadata.runtime.slots).get("__init__")
+    if type(constructor) is not FunctionType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    configuration = _borrowed_current(inputs)
+    policy = _financial_policy(financial)
+    runtime_kind = cast("type[NativePaperRuntime]", metadata.runtime.cls)
+    runtime = runtime_kind(
+        inputs.settings,
+        inputs.store,
+        configuration,
+        financial_policy=policy,
+        financial_source=financial,
+    )
+    if type(runtime) is not metadata.runtime.cls:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    raw = metadata.storage.__get__(runtime, metadata.runtime.cls)
+    if (
+        raw.get("_store") is not inputs.store
+        or raw.get("_clock") is not inputs.clock
+        or raw.get("_open_source") is not financial
+        or raw.get("_open_policy") is not policy
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    return runtime
+
+
+def _clock_provider() -> tuple[_Provider, tuple[object, ...]]:
+    """Authenticate the defining pair before even the original ports getter."""
+    _service_holders_current()
+    raw = (
+        paper_clock_binding._PAPER_SERVICE_CLOCK_BINDING,  # noqa: SLF001
+        paper_clock._PAPER_SERVICE_CLOCK_ORIGINALS,  # noqa: SLF001
+    )
+    kind = paper_clock_binding._PaperServiceClockCompletion  # noqa: SLF001
+    width = len(("tag", "namespace", "export", "bindings", "roles", "operations", "checker"))
+    if any(type(value) is not kind or tuple.__len__(value) != width for value in raw):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    declarations = cast("tuple[tuple[object, ...], ...]", raw)
+    checkers = tuple(_check_function_role(tuple.__getitem__(value, 6)) for value in declarations)
+    checker = checkers[0]
+    if (
+        checkers[1] is not checker
+        or paper_clock_binding._PAPER_SERVICE_CLOCK_CANONICAL is not checker  # noqa: SLF001
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    completed = []
+    for declaration in declarations:
+        definitions = tuple.__getitem__(declaration, 4)
+        operations = tuple.__getitem__(declaration, 5)
+        if type(definitions) is not tuple or type(operations) is not tuple:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        if any(type(row) is not tuple or len(row) != len(("name", "role")) for row in operations):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        rows = cast("tuple[tuple[str, object], ...]", operations)
+        for role in definitions:
+            _check_function_role(role)
+        for _name, role in rows:
+            _check_function_role(role)
+        checker(declaration)
+        completed.append(
+            _Provider(
+                declaration,
+                {
+                    name: cast("Callable[..., object]", _check_function_role(role))
+                    for name, role in rows
+                },
+            )
+        )
+    ports = completed[0].operations["ports"]()
+    if type(ports) is not paper_clock_binding._NativeClockPorts:  # noqa: SLF001
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    completed[1].operations["class_check"]()
+    return completed[1], cast("tuple[object, ...]", ports)
+
+
+def _clock_operation(clock: NativePaperClockBundle, name: str) -> Callable[..., object]:
+    provider, ports = _clock_provider()
+    kind = tuple.__getitem__(ports, 0)
+    if type(clock) is not kind:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    originals = cast("tuple[tuple[str, object], ...]", tuple.__getitem__(ports, 3))
+    storage = dict(originals)["_CLOCK_STORAGE"]
+    if type(storage) is not GetSetDescriptorType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    raw = storage.__get__(clock, kind)
+    if type(raw) is not dict or name in raw:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    return provider.operations[name]
+
+
+def _clock_construct(inputs: _Inputs, runtime: NativePaperRuntime) -> NativePaperClockBundle:
+    _provider, ports = _clock_provider()
+    constructor = tuple.__getitem__(ports, 1)
+    kind = tuple.__getitem__(ports, 0)
+    if type(constructor) is not FunctionType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    owner_kind = cast("type[NativePaperClockBundle]", kind)
+    return owner_kind(parts=inputs.public_parts, runtime=runtime)
+
+
+def _observed[T](task: asyncio.Task[T]) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
+class NativePaperService:
+    """One service lifetime over real producers, with retained startup and close."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        *,
+        public_source: BinanceMarketSource,
+        public_parts: BinanceNativeClockParts,
+        wiring: BinanceMarketWiring,
+        keys: tuple[InstrumentKey, ...],
+    ) -> None:
+        _service_inputs(self, constructing=True)
+        metadata = _runtime_metadata()
+        if (
+            type(settings) is not metadata.settings.cls
+            or type(store) is not ExecutionStoreRuntime
+            or type(public_source) is not BinanceMarketSource
+            or type(public_parts) is not BinanceNativeClockParts
+            or type(wiring) is not BinanceMarketWiring
+            or type(keys) is not tuple
+            or not keys
+            or any(type(key) is not InstrumentKey for key in keys)
+            or len(set(keys)) != len(keys)
+            or any(key.segment is not ContractVenue.USD_M for key in keys)
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+        provider = _providers()[0]
+        _clock_provider()  # Metadata only: the actual defining module must be completed first.
+        raw = provider.operations["fields"](provider.declaration, store)
+        if type(raw) is not dict or type(clock := raw.get("clock")) is not SystemClock:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+        self._inputs = _Inputs(
+            settings,
+            store,
+            public_source,
+            public_parts,
+            wiring,
+            keys,
+            clock,
+            asyncio.get_running_loop(),
+            settings.values,
+            settings.versions,
+        )
+        _borrowed_current(self._inputs)
+        self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
+        if type(self._report_wait) is not int or self._report_wait <= 0:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_REGISTERED_WAIT_REQUIRED")
+        self._preparation: RetainedJob[NativePaperFinancialSource] = RetainedJob(
+            self._inputs.clock, wait_ms=self._report_wait
+        )
+        self._financial: NativePaperFinancialSource | None = None
+        self._runtime: NativePaperRuntime | None = None
+        self._clock: NativePaperClockBundle | None = None
+        self._market: MarketRuntime | None = None
+        self._contexts = AsyncExitStack()
+        self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
+        self._retirement: asyncio.Task[None] | None = None
+        self._closed = False
+        self._preparation_deadline: int | None = None
+        self._runtime_job: object | None = None
+        _register_service(self, self._inputs)
+
+    def _current(self) -> _Inputs:
+        inputs = _service_inputs(self)
+        if type(inputs) is not _Inputs:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
+        _runtime_metadata()
+        if (
+            self._closed
+            or asyncio.get_running_loop() is not inputs.loop
+            or inputs.settings.values is not inputs.values
+            or inputs.settings.versions is not inputs.versions
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_LIFETIME_CHANGED")
+        _clock_provider()  # The constructor's check is not a later startup/physical-effect lease.
+        _borrowed_current(inputs)
+        return inputs
+
+    def _prepare(self) -> NativePaperFinancialSource:
+        """The original same Store opens paper.db before its once-only repository."""
+        inputs = self._inputs
+        if self._closed:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_STARTUP_REVOKED")
+        _borrowed_current(inputs)
+        store, _parts, _wiring = _providers()
+        store.operations["open"](
+            store.declaration,
+            inputs.store,
+            paper_database_settings(
+                inputs.settings.bootstrap.data_path(),
+                busy_timeout_ms=inputs.settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+            ),
+        )
+        if self._closed:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_STARTUP_REVOKED")
+        deadline = self._preparation_deadline
+        if deadline is None:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_DEADLINE_REQUIRED")
+        return _source_load()(
+            inputs.settings,
+            inputs.store,
+            inputs.public_source,
+            inputs.keys,
+            deadline_ns=deadline,
+        )
+
+    async def _start(self) -> NativePaperRuntime | None:  # noqa: C901 -- One original preparation/runtime/S9/activation lifetime; no retry or alternate authority path.
+        inputs = self._current()
+        if self._financial is None:
+            if not self._preparation.uncollected:
+                self._preparation_deadline = (
+                    inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+                )
+                self._preparation.start(
+                    self._prepare,
+                    deadline_ns=self._preparation_deadline,
+                )
+            financial = await self._preparation.quiesce()
+            if type(financial) is not NativePaperFinancialSource:
+                raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_SOURCE_REQUIRED")
+            self._financial = financial
+        self._current()
+        if self._runtime is None:
+            self._runtime = _runtime_construct(inputs, self._financial)
+            metadata = _runtime_metadata()
+            storage = metadata.storage.__get__(self._runtime, metadata.runtime.cls)
+            self._runtime_job = storage["_job"]
+        runtime = self._runtime
+        metadata = _runtime_metadata()
+        storage = metadata.storage.__get__(runtime, metadata.runtime.cls)
+        if storage.get("_job") is not self._runtime_job:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_JOB_REQUIRED")
+        repository = await _runtime_operation(runtime, "start")(runtime)
+        self._current()
+        if repository is None:
+            return None
+        if type(repository) is not NativePaperRiskRepository:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_REPOSITORY_REQUIRED")
+        if self._clock is None:
+            self._clock = _clock_construct(inputs, runtime)
+            clock_service = cast(
+                "OwnedClockService", _clock_operation(self._clock, "service")(self._clock)
+            )
+            await clock_service.calibrate_adapter()
+        self._current()
+        try:
+            await _runtime_operation(runtime, "restore_initial_risk")(runtime)
+        except NativePaperFinancialUnavailableError as failure:
+            if str(failure) not in _PRISTINE_HOLDS:
+                raise
+            # Preserve the original refusal and stored history. No alternate
+            # restore, GENESIS, reset, synthetic facts or old approval is issued.
+            raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+        self._current()
+        configuration = repository.paper_configuration(RiskBook.PAPER)
+        if type(configuration) is not NativePaperConfigurationOwner:
+            raise NativePaperServiceUnavailableError(
+                "PAPER_SERVICE_ORIGINAL_CONFIGURATION_REQUIRED"
+            )
+        activated = await configuration.activate_initial_async()
+        self._current()
+        if activated.availability is not PaperConfigAvailability.ACTIVE:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONFIGURATION_HELD")
+        _store, _parts, wiring = _providers()
+        self._market = await self._contexts.enter_async_context(
+            cast(
+                "AbstractAsyncContextManager[MarketRuntime]",
+                wiring.operations["market"](wiring.declaration, inputs.wiring, self._clock),
+            )
+        )
+        self._current()
+        # Starting/watching the actual native Hub belongs to the production
+        # caller's original public-data ordering, not an invented readiness loop.
+        return runtime
+
+    async def start(self) -> NativePaperRuntime | None:
+        """Observe one retained owner; None never means READY or another constructor."""
+        _service_inputs(self)  # Refuse an instance callback before self._current can bind it.
+        self._current()
+        task = self._startup
+        observe_pending = (
+            task is not None
+            and task.done()
+            and not task.cancelled()
+            and task.exception() is None
+            and task.result() is None
+        )
+        if task is None or observe_pending:
+            task = asyncio.create_task(self._start())
+            task.add_done_callback(_observed)
+            self._startup = task
+        try:
+            async with asyncio.timeout(self._report_wait * NS_PER_MS / 1_000_000_000):
+                return await asyncio.shield(task)
+        except TimeoutError:
+            if task.done():
+                return task.result()
+            return None
+
+    @property
+    def runtime(self) -> NativePaperRuntime | None:
+        _service_inputs(self)
+        self._current()
+        if self._market is None:
+            return None  # Keep the actual pending constructor retained, without exposing it.
+        runtime = self._runtime
+        if runtime is not None:
+            _runtime_operation(runtime, "require_current_metadata")(runtime)
+        return runtime
+
+    @property
+    def clock_bundle(self) -> NativePaperClockBundle | None:
+        _service_inputs(self)
+        self._current()
+        if self._market is None:
+            return None
+        clock = self._clock
+        if clock is not None:
+            _clock_operation(clock, "require_current_metadata")(clock)
+        return clock
+
+    @property
+    def market_runtime(self) -> MarketRuntime | None:
+        _service_inputs(self)
+        self._current()
+        if self._clock is not None:
+            _clock_operation(self._clock, "require_current_metadata")(self._clock)
+        return self._market
+
+    async def _close_runtime(self, errors: list[BaseException]) -> None:
+        runtime = self._runtime
+        if runtime is None:
+            if self._financial is not None:
+                _source_operation("close")(self._financial)
+            return
+        try:
+            await _runtime_operation(runtime, "close")(runtime)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve actual retirement failure while checking physical reap before releasing borrowers.
+            errors.append(failure)
+        metadata = _runtime_metadata()
+        storage = metadata.storage.__get__(runtime, metadata.runtime.cls)
+        if storage.get("_job") is not self._runtime_job:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_JOB_REQUIRED")
+        if type(self._runtime_job) is not RetainedJob or not self._runtime_job.physical_reaped:
+            errors.append(RuntimeError("PAPER_SERVICE_PHYSICAL_WORKER_UNRETIRED"))
+            raise BaseExceptionGroup("PAPER service worker retirement unconfirmed", errors)
+
+    async def _close(self) -> None:
+        errors: list[BaseException] = []
+        task = self._startup
+        if task is not None:
+            try:
+                await asyncio.shield(task)
+            except BaseException as failure:  # noqa: BLE001 -- Startup failure remains observable while its physical preparation is drained.
+                errors.append(failure)
+        try:
+            financial = await self._preparation.quiesce()
+            if financial is not None and self._financial is None:
+                self._financial = financial
+        except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.
+            errors.append(failure)
+        await self._preparation.reap()
+        if self._financial is not None:
+            # The Source owns retained work before Runtime._job exists too.
+            # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
+            await _source_operation("quiesce_economic")(self._financial)
+        try:
+            # This context owns Hub/streams and borrows the native Clock/Runtime.
+            # Retire those consumers before their borrowed providers.
+            await self._contexts.aclose()
+        except BaseException as failure:
+            errors.append(failure)
+            raise BaseExceptionGroup(
+                "PAPER service market retirement unconfirmed", errors
+            ) from failure
+        if self._clock is not None:
+            try:
+                quiesce = cast(
+                    "Callable[[NativePaperClockBundle], Awaitable[None]]",
+                    _clock_operation(self._clock, "quiesce"),
+                )
+                await quiesce(self._clock)
+            except BaseException as failure:
+                errors.append(failure)
+                # An unretired clock loan still borrows Runtime/HTTP. Keeping
+                # this failed retirement and its references is physical debt.
+                raise BaseExceptionGroup(
+                    "PAPER service clock retirement unconfirmed", errors
+                ) from failure
+        # A failure never permits premature release of borrowed Store/HTTP. The
+        # native Runtime.close itself retains and joins its actual physical job.
+        await self._close_runtime(errors)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("PAPER service retirement failures", errors)
+
+    async def close(self) -> None:
+        """Retain actual retirement when its observer is cancelled."""
+        inputs = _service_inputs(self)
+        if type(inputs) is not _Inputs:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
+        if asyncio.get_running_loop() is not inputs.loop:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_LOOP_CHANGED")
+        self._closed = True
+        if self._retirement is None:
+            self._retirement = asyncio.create_task(self._close())
+            self._retirement.add_done_callback(_observed)
+        await asyncio.shield(self._retirement)
+
+
+def _complete_service_lifetime() -> tuple[
+    Callable[[NativePaperService, _Inputs], None],
+    Callable[..., _Inputs | None],
+    Callable[[], None],
+]:
+    """This class's constructor identity; it confers no financial permission."""
+    kind = NativePaperService
+    namespace = globals()
+    absent = object()
+    fields = (
+        "_inputs",
+        "_report_wait",
+        "_preparation",
+        "_financial",
+        "_runtime",
+        "_clock",
+        "_market",
+        "_contexts",
+        "_startup",
+        "_retirement",
+        "_closed",
+        "_preparation_deadline",
+        "_runtime_job",
+        "__getattribute__",
+        "__getattr__",
+        "__new__",
+        "__setattr__",
+        "__delattr__",
+        "__hash__",
+        "__eq__",
+    )
+    slots = tuple((name, vars(kind).get(name, absent)) for name in (*tuple(vars(kind)), *fields))
+    mro = kind.__mro__
+    inputs_kind = _Inputs
+    holders = tuple(
+        (
+            name,
+            holder,
+            holder.__mro__,
+            tuple(vars(holder).items())
+            + tuple(
+                (slot, vars(holder).get(slot, absent))
+                for slot in (
+                    "__getattribute__",
+                    "__getattr__",
+                    "__new__",
+                    "__setattr__",
+                    "__delattr__",
+                    "__hash__",
+                    "__eq__",
+                )
+            ),
+            tuple(
+                (
+                    fn,
+                    fn.__code__,
+                    fn.__globals__,
+                    fn.__closure__,
+                    tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                )
+                for fn in vars(holder).values()
+                if type(fn) is FunctionType
+            ),
+        )
+        for name, holder in (("_Inputs", _Inputs), ("_Provider", _Provider))
+    )
+    descriptor = vars(kind)["__dict__"]
+    methods = tuple(
+        (method, method.__code__, method.__globals__)
+        for value in vars(kind).values()
+        for method in (value.fget if type(value) is property else value,)
+        if type(method) is FunctionType
+    )
+    origins: weakref.WeakKeyDictionary[NativePaperService, weakref.ReferenceType[_Inputs]] = (
+        weakref.WeakKeyDictionary()
+    )
+    attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
+
+    def holders_current() -> None:
+        current = all(
+            namespace.get(name) is holder
+            and holder.__mro__ == holder_mro
+            and all(vars(holder).get(slot, absent) is value for slot, value in layout)
+            and all(
+                fn.__code__ is code
+                and fn.__globals__ is ns
+                and fn.__closure__ is cells
+                and len(fn.__closure__ or ()) == len(values)
+                and all(
+                    cell.cell_contents is value
+                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, ns, cells, values in functions
+            )
+            for name, holder, holder_mro, layout, functions in holders
+        )
+        if not current:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HOLDER_REQUIRED")
+
+    def original(owner: NativePaperService) -> dict[str, object]:
+        holders_current()
+        if (
+            namespace.get("NativePaperService") is not kind
+            or namespace.get("_Inputs") is not inputs_kind
+            or type(owner) is not kind
+            or kind.__mro__ != mro
+            or any(vars(kind).get(name, absent) is not value for name, value in slots)
+            or any(fn.__code__ is not code or fn.__globals__ is not ns for fn, code, ns in methods)
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_DEFINITION_REQUIRED")
+        raw = cast("dict[str, object]", descriptor.__get__(owner, kind))
+        if any(
+            name in raw and isinstance(value, (FunctionType, property)) for name, value in slots
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_INSTANCE_METHOD_CHANGED")
+        return raw
+
+    def register(owner: NativePaperService, inputs: _Inputs) -> None:
+        raw = original(owner)
+        if owner not in attempted or owner in origins or raw.get("_inputs") is not inputs:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
+        origins[owner] = weakref.ref(inputs)
+
+    def owned(owner: NativePaperService, *, constructing: bool = False) -> _Inputs | None:
+        raw = original(owner)
+        if constructing:
+            if owner in attempted:
+                raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONSTRUCTION_ONCE")
+            attempted.add(owner)
+            return None
+        reference = origins.get(owner)
+        inputs = None if reference is None else reference()
+        if type(inputs) is not inputs_kind or raw.get("_inputs") is not inputs:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
+        return inputs
+
+    return register, owned, holders_current
+
+
+_register_service, _service_inputs, _service_holders_current = _complete_service_lifetime()

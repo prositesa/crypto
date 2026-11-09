@@ -1,0 +1,38 @@
+{
+  "base": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "target_inputs": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "class": null,
+      "function": "_copy_market_value",
+      "line": 262,
+      "end": 265,
+      "file_sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "ast_sha256": "5d52e415b254790b107ccfefb4a5852db720ed7551372358305494a0f5115940",
+      "await_yield_count": 0
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "class": "OwnedMarketController",
+      "function": "_publish",
+      "line": 473,
+      "end": 550,
+      "file_sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "ast_sha256": "7d7585e05865fe72e9f76e8007eb61145ff969ae4c033fa2f98a09cca9a04277",
+      "await_yield_count": 0
+    },
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "class": "VerdictPublisher",
+      "function": "run_pass",
+      "line": 423,
+      "end": 494,
+      "file_sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+      "ast_sha256": "f8ae12d8c18b4923057fcab9962381a66899a322203fb610c6a6b119058daf7c",
+      "await_yield_count": 0
+    }
+  ],
+  "semantics": "Three fixed synchronous Code windows; no await/yield. This qualifies timing boundaries only, not product authority/performance.",
+  "sync97015": "LOCK_HELD exit1; no intervention",
+  "direct_push": "SUCCESS"
+}

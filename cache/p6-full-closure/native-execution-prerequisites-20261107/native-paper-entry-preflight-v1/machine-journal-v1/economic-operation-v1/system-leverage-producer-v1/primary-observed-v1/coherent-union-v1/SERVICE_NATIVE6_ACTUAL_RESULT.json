@@ -1,0 +1,98 @@
+{
+  "head": "6905c1d2d87f5230e298580f84f6715db4dd7c49",
+  "exit": 1,
+  "seconds": 126.78089213371277,
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-6905-a",
+    "label": "E11-PAPER-SERVICE6-6905-X86-A",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "E11-PAPER-SERVICE6-6905-X86-A",
+      "--",
+      "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]"
+    ],
+    "before": {
+      "utc": "2026-11-09T21:33:09Z",
+      "head": "6905c1d2d87f5230e298580f84f6715db4dd7c49",
+      "tree": "fe62ec3341fe6f7ea7464ab11cf9c440866e293c",
+      "status_porcelain": [],
+      "tracked_files": 2556,
+      "tracked_index_sha256": "44d3b3b2dc285b3e582e70a7e01a46aba3315ca27d07899b355f819af8b72250"
+    },
+    "after": {
+      "utc": "2026-11-09T21:35:15Z",
+      "head": "6905c1d2d87f5230e298580f84f6715db4dd7c49",
+      "tree": "fe62ec3341fe6f7ea7464ab11cf9c440866e293c",
+      "status_porcelain": [],
+      "tracked_files": 2556,
+      "tracked_index_sha256": "44d3b3b2dc285b3e582e70a7e01a46aba3315ca27d07899b355f819af8b72250"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "exit": 1,
+    "result_lines": [
+      "  - step pytest-A failed with exit 1",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "RED E11-PAPER-SERVICE6-6905-X86-A: pytest-A: 2 finding(s)"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-6905-a\\.cache\\linux-gate\\E11-PAPER-SERVICE6-6905-X86-A\\run-0001\\pytest-A.log",
+      "archive": "SERVICE_NATIVE6.pytest-A.log",
+      "sha256": "61eccea1b7ba5527f06039f2b21f99661737a2ea5e29372c677588bd5a057cf1"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-6905-a\\.cache\\linux-gate\\E11-PAPER-SERVICE6-6905-X86-A\\run-0001\\summary.json",
+      "archive": "SERVICE_NATIVE6.summary.json",
+      "sha256": "7e3ba8be6932b76b36528c640542d511178a9f7688bbf8b1dd411215485349e0"
+    }
+  ],
+  "scope": "failed6 only; retained29 distinct pass from0012, not replayed",
+  "acceptance": "DIAGNOSTIC_NOT_QUALIFYING",
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 5
+  },
+  "skip": 0,
+  "deselected": 0,
+  "diagnostic": {
+    "conditions": {
+      "mark_in_period": true,
+      "monotonic_fresh": false,
+      "next_is_future": true,
+      "observed_page_order": true,
+      "ordered_settlements": true,
+      "regular_types": true,
+      "row_count": true,
+      "same_next_funding": true,
+      "same_observed_period": true,
+      "same_symbol": true,
+      "same_venue": true,
+      "utc_fresh": false
+    },
+    "false_conditions": [
+      "monotonic_fresh",
+      "utc_fresh"
+    ],
+    "matched_original_frame": true,
+    "maximum_age_ns": 4000000000,
+    "monotonic_age_ns": -139073704,
+    "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0",
+    "row_count": 2,
+    "utc_age_ns": -126238217
+  },
+  "retained_distinct_dev_passes": 34,
+  "genuine_service": "NO PASS before GENESIS FULL; do not call module ready",
+  "architecture": "x86_64",
+  "python": "3.14.8"
+}

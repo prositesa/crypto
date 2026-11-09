@@ -1,0 +1,279 @@
+{
+  "format": "recon.native-precondition-design-review.v2",
+  "status": "NEEDS_CHANGES_SOURCE_DESIGN_OPEN2_NO_NATIVE_CLAIM",
+  "reviewer": "/root/recon_takeover (nonauthor)",
+  "scope": "Full immutable V2 design, its exact V1 critique, actual 8e96 runner/bootstrap/control readers. No implementation, test execution, imports, native run, census, SSH, deletion, source or HANDOFF edits.",
+  "inputs": {
+    "design": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_NATIVE_PRECONDITION_CENSUS_DESIGN_V2.json",
+      "bytes": 128720,
+      "sha256": "97dc493c2fc8483592751eef39aabea6a2b780326a130fdb7af033c20a1ee54e"
+    },
+    "v1_critique": {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_529099f6-210/journal.jsonl",
+      "line": 5,
+      "sha256": "27fb571d96ee41f310469b3512142d0deda7c846c8b6b7e060c26ff6ceb7719e",
+      "read_scope": "Only the exact review-result line; no transcript copied"
+    },
+    "actual_source_head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "actual_source_tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+    "source": {
+      "scripts/linux_gate.py": {
+        "sha256": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+        "bytes": 308509
+      },
+      "scripts/linux_si9_root_control.py": {
+        "sha256": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1",
+        "bytes": 83987
+      }
+    },
+    "inbox": "Canonical _wf/codex-01a187fc/inbox/inbox_new.txt read in full, not acknowledged"
+  },
+  "reviewed_draft": {
+    "census_lines": 316,
+    "census_sha256": "90ce350bed556c7328d7cbde287fd87614ee465b17954c9bc900f5882cf2b656",
+    "host_lines": 597,
+    "host_sha256": "db0917ec67df6905d2e6760e676fcb4871c92511b916f6dc88598b7b5760d50f",
+    "host_defined_nodes": [
+      {
+        "name": "PreconditionRefusedError",
+        "lines": [
+          99,
+          104
+        ]
+      },
+      {
+        "name": "target_census_command",
+        "lines": [
+          107,
+          113
+        ]
+      },
+      {
+        "name": "precondition_census_problems",
+        "lines": [
+          116,
+          139
+        ]
+      },
+      {
+        "name": "target_census_answer",
+        "lines": [
+          142,
+          152
+        ]
+      },
+      {
+        "name": "precondition_refusals",
+        "lines": [
+          155,
+          166
+        ]
+      },
+      {
+        "name": "_precondition_combined",
+        "lines": [
+          169,
+          174
+        ]
+      },
+      {
+        "name": "_precondition_table",
+        "lines": [
+          177,
+          200
+        ]
+      },
+      {
+        "name": "_precondition_declaration_sha256",
+        "lines": [
+          203,
+          209
+        ]
+      },
+      {
+        "name": "_precondition_declaration",
+        "lines": [
+          212,
+          233
+        ]
+      },
+      {
+        "name": "_precondition_declared_run",
+        "lines": [
+          236,
+          238
+        ]
+      },
+      {
+        "name": "_precondition_declared_role",
+        "lines": [
+          241,
+          250
+        ]
+      },
+      {
+        "name": "_precondition_write",
+        "lines": [
+          253,
+          263
+        ]
+      },
+      {
+        "name": "remote_precondition_census",
+        "lines": [
+          266,
+          323
+        ]
+      },
+      {
+        "name": "_precondition_binding_run",
+        "lines": [
+          326,
+          339
+        ]
+      },
+      {
+        "name": "_precondition_binding_role",
+        "lines": [
+          342,
+          355
+        ]
+      },
+      {
+        "name": "_root_role_native_words",
+        "lines": [
+          358,
+          392
+        ]
+      },
+      {
+        "name": "_root_role_precondition_census",
+        "lines": [
+          395,
+          482
+        ]
+      },
+      {
+        "name": "_precondition_summary",
+        "lines": [
+          485,
+          500
+        ]
+      },
+      {
+        "name": "_precondition_control_line",
+        "lines": [
+          503,
+          517
+        ]
+      },
+      {
+        "name": "_precondition_findings",
+        "lines": [
+          520,
+          556
+        ]
+      }
+    ],
+    "control_module_text_sha256": "0939bd3f855f6cd586ad2f8398503c37748066a7058b067200639b6e8dde11b9",
+    "proposed_test_rows": 26,
+    "all_sections_read": true
+  },
+  "findings": [
+    {
+      "id": "V2-R1",
+      "priority": "HIGH",
+      "status": "OPEN_SOURCE_DESIGN",
+      "title": "An early close failure can lose mandatory FD-retirement refusal",
+      "anchors": [
+        "census_program.draft_source_function:62-64 close_owned",
+        "same:95-106 proc",
+        "same:133-140 child/base closure",
+        "same:299-301 errno folding; also boot/caps/UID callers",
+        "same:308-316 final FD cleanup",
+        "source_delta.draft_laptop_code:448-467 S3 error disposition"
+      ],
+      "cause": "close_owned removes the descriptor from owned before os.close. If close raises OSError, surrounding proc/scan callers can fold it into an ordinary errno census word; the finally loop no longer knows that descriptor. Its RuntimeError(FD_RETIREMENT) only covers failures in the remaining owned list. With S3 program words RECORD_ONLY, an unknown early close outcome can therefore be merely recorded and the fence can follow.",
+      "limit": "This is a source-only propagation defect; no actual descriptor leak or native failure is asserted. A failed close can already have closed its FD, so blindly re-closing it is not a safe remedy.",
+      "minimum_fix": "Preserve a distinct retirement-failure outcome across early proc/scan close and errno folding, complete all other known cleanup, then propagate FD_RETIREMENT before the fence even in RECORD_ONLY. Preserve the original error as cause. Avoid retrying an ambiguous FD number.",
+      "required_control": "Inject an early proc close, child close and base close failure as well as final-list close failure; each must produce the retirement refusal with no fence/prefix call, including simultaneous reader failure."
+    },
+    {
+      "id": "V2-R2",
+      "priority": "HIGH",
+      "status": "OPEN_SOURCE_DESIGN",
+      "title": "RECORD_ONLY optional failures become new post-effect verdict failures",
+      "anchors": [
+        "source_delta.draft_laptop_code:266-323 remote_precondition_census",
+        "same:520-556 _precondition_findings",
+        "same:587-588 unconditional findings append",
+        "tests WIRING S2 row explicitly expects malformed declaration to yield a later findings failure"
+      ],
+      "cause": "RECORD_ONLY BINDING or DECLARATION failure returns ADMITTED with binding/declaration_sha256 possibly None. _precondition_findings subsequently indexes binding or requires a non-None equal declaration hash; it returns a failure after the original native control and cleanup have run. The later census=None bypass is reached too late. This contradicts always-ADMITTED/unchanged original verdict and the stated rule that recorded-only failures are not findings.",
+      "minimum_fix": "Choose explicit semantics before implementation. Under the proposed RECORD_ONLY rollout, retain optional binding/declaration/program/compare failures as diagnostic UNKNOWN/recorded_refusals and do not grade the original successful component RED for them. Keep genuine native hard refusals (the original readers, DECLARATION/FD retirement when explicitly authorized) separate and before effects. If post-run binding failures are instead a new hard gate, change the rollout claim and obtain an explicit scoped decision rather than calling it RECORD_ONLY.",
+      "required_control": "Successful original role result with S2 record-only BINDING and DECLARATION failures remains successful and visibly unqualified for census promotion; no new after-prefix error. Enforcing or explicitly mandatory evidence integrity must have distinct tests/labels."
+    }
+  ],
+  "qualified_design_points": [
+    {
+      "topic": "Actual source/pack and import binding",
+      "disposition": "SUPPORTED_BY_EXISTING_BOOTSTRAP",
+      "evidence": "8e96 _ROOT_ROLE_START verifies binding.json SHA, exact source/payload pack digests, every tar member size/hash, writes the source, and execs fixed work/scripts/linux_gate.py (program lines382-418). _root_role_module at6171-6180 imports exactly ROOT/scripts/linux_si9_root_control.py. S2 reads the exact packed control declaration by AST. Moving this pure definitions module load before the fence preserves that source chain. No arbitrary different-import bypass is established."
+    },
+    {
+      "topic": "S3 placement and original readers",
+      "disposition": "ACCEPT_CONDITIONALLY",
+      "evidence": "After RouterLock.acquire and before _RootRoleFence is the right point for the same protected-run process. Keep source-bound original _role_parent/_role_close, _role_uid_preabsence and _adv12_production_words, and retain their original post-fence checks. Any loaded declaration/source mismatch intended to be hard must be resolved before the fence, not introduced only by final findings. Do not add a generic callback or registration framework."
+    },
+    {
+      "topic": "Purpose/capability split",
+      "disposition": "ACCEPT",
+      "evidence": "Ordinary run declares only container/credentials/markers; its eventual pytest uid1000 is not required to have Root CHOWN/KILL. Required CHOWN/KILL are control purposes; SETGID/SETUID/SETPCAP drops apply only to role and ADV12 where used. Preserve the existing Root SSH target probe versus dropped test-process distinction."
+    },
+    {
+      "topic": "Absence and permission words",
+      "disposition": "SUPPORTED",
+      "evidence": "Only FileNotFoundError becomes ABSENT; errno words remain unmeasured, marker lstat never reads marker contents, mountinfo uses the closed paths/escapes, and original uncapped absence versus capped EACCES oracles stay untouched."
+    },
+    {
+      "topic": "Bounds and strict parsing",
+      "disposition": "SUPPORTED_WITH_R1_REQUIRED",
+      "evidence": "Closed purpose, duplicate-key rejection, canonical bytes, fixed field sets, <=4096 census and <=8192 record, fixed proc limits/timer and bounded summary. FD failure propagation remains R1. Raw metadata is diagnostic, not an authority grant."
+    },
+    {
+      "topic": "Ancestry read scope",
+      "disposition": "NONBLOCKING_PRECISION",
+      "evidence": "Program lstat loop samples all descendant absolute paths before checking unsafe parent rows. Intermediate symlinks can therefore be traversed for metadata despite the comment, although no ROOT_SAFE word follows and the original descriptor-based S3 reader still refuses. Either stop descendant sampling after an unsafe/unmeasured ancestor or narrow that claim; never equate unreadable with empty."
+    }
+  ],
+  "question_answers": {
+    "Q1": "Yes conditionally: lock then same-source reader/declaration/census then fence; fix R1 and resolve any mandatory binding/declaration refusal before effects. Existing owner bookkeeping is unchanged, marker-free residue remains a recorded residue.",
+    "Q2": "Accept the second read-only call after unchanged target check and exact laptop pack creation. It preserves old probe/CLEAN/RETIRE coupling. Its latency is unqualified and it must not be added to current E2E reruns silently.",
+    "Q3": "Keep installed-role S2 on the exact authorized Root .3/22 path. S1 must preserve the current reviewed closed target selector (including any separately qualified test targets), not widen to arbitrary manifest host/port and not force every ordinary run to .3. The old8e96 program hardcodes trader-test, so qualify that word against the actual current S1 selector before broad adoption.",
+    "Q4": "Record marker-free residues/counts; do not invent a new blanket NAMESPACE_FOREIGN refusal. Preserve existing unsafe ancestry, unreadable marker and original uncertainty guards. A count is not an empty namespace or retirement proof.",
+    "Q5": "A Root-ACKed healthy native record is first functionality evidence, not blanket qualification of every case/field/target. Promote only explicitly reviewed purpose/site/case/current-target words with their hostile controls; separate reviewed switch. Reuse actual RouteA8e96 evidence and do not rerun it merely to populate records.",
+    "Q6": "Yes, the per-purpose/per-case capability split is accurate; ordinary pytest1000 must not inherit control-only requirements.",
+    "Q7": "Keep fd3 own control-purpose admission as a separate explicitly leased followup; do not expand the present census into it without its actual producer preflight.",
+    "Q8": "Conditional narrow lease only after R1/R2 are corrected in the design. First protect RouteB installed-control S2/S3 with exact constant/pin/test cofactors. S1 touches every router run and should be a separately qualified shared-runner integration; no CLEAN/RETIRE/nonce/source binding rewrites or broad gate introduction. Root decides scheduling; this infrastructure must not block actual RouteB/image/init delivery on new record collection."
+  },
+  "smallest_delivery_conditions": [
+    "Resolve the two exact source-design defects; no second broad design required.",
+    "One fixed census producer, literal per-case declaration, source-bound S2/S3 wiring and narrowly affected tests/pins; preserve original oracle/runner cleanup code.",
+    "RECORD_ONLY observational results cannot silently become new component grading. Mandatory existing native reader failures and FD retirement remain before-fence refusals.",
+    "No phase/RouteB/image/init/ordinary native acceptance follows from a source review or a census record."
+  ],
+  "preserved_debts": [
+    "Census program and new tests have not run natively.",
+    "RouteB actual mounted Root init/image/default/full P5/P6 acceptance remain OPEN.",
+    "RouteA8e96 GREEN/CLEAN is bounded existing evidence; original d856 failure remains preserved."
+  ],
+  "review_execution": {
+    "source_imports": 0,
+    "tests_run": 0,
+    "native_runs": 0,
+    "router_effects": 0,
+    "tracked_edits": 0,
+    "notes": "One static AnnAssign literal extraction rejected a concatenated expression before any write; replaced with pure AST Constant/Name/Add resolution. No source executed."
+  }
+}

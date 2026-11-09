@@ -1,0 +1,234 @@
+{
+  "grade": "ACTUAL_CURRENT_NATIVE_ARM_RED_CALL_AND_TEARDOWN_CLEAN",
+  "head": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "tree": "9fbb87238057c940039ff9519166a0c75412f74f",
+  "run_removed": true,
+  "pytest_seconds": 100.9,
+  "before_P4_and_new_PRIMARY_code": true,
+  "failure_prefix": "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=2; state=UNKNOWN; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=('MD-20.NO_PRICE_YET', 'MD-30.BOOK_SYNCING', 'MD-13.CANDLES_MISSING', 'MD-10.HEARTBEAT_MISSING'); codes=('NTC.STALE_MARKET_DATA', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY');",
+  "paired_quality": {
+    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+    "same_stored_symbol": true,
+    "same_pass": true,
+    "global_state": "UNKNOWN",
+    "global_reasons": [
+      "MD-04.RESYNC_PENDING",
+      "MD-52.BREADTH_NO_SYMBOLS",
+      "MD-05.LAG_ABOVE_MAX",
+      "MD-06.LAG_EXCESS_WARN",
+      "MD-08.LOOP_LAG_FAIL",
+      "MD-07.REST_RTT_WARN"
+    ],
+    "global_codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "global_inputs": [
+      [
+        "LATENCY",
+        "STALE",
+        "FAIL",
+        [
+          "MD-05.LAG_ABOVE_MAX",
+          "MD-06.LAG_EXCESS_WARN"
+        ],
+        [
+          [
+            "samples",
+            197
+          ],
+          [
+            "lag_p95_ms",
+            5600
+          ],
+          [
+            "excess_ms",
+            2112
+          ],
+          [
+            "lag_plus_uncertainty_ms",
+            5604
+          ]
+        ]
+      ],
+      [
+        "REST_RTT",
+        "LAGGING",
+        "WARN",
+        [
+          "MD-07.REST_RTT_WARN"
+        ],
+        [
+          [
+            "rtt_fapi_ms",
+            1728
+          ]
+        ]
+      ],
+      [
+        "LOOP_LAG",
+        "STALE",
+        "FAIL",
+        [
+          "MD-08.LOOP_LAG_FAIL"
+        ],
+        [
+          [
+            "samples",
+            15
+          ],
+          [
+            "loop_p99_ms",
+            8964
+          ]
+        ]
+      ],
+      [
+        "RECONNECTS",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "reconnects",
+            0
+          ],
+          [
+            "storm_n",
+            5
+          ]
+        ]
+      ],
+      [
+        "RESUME",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-04.RESYNC_PENDING"
+        ],
+        []
+      ],
+      [
+        "BREADTH",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-52.BREADTH_NO_SYMBOLS"
+        ],
+        [
+          [
+            "scored",
+            61
+          ]
+        ]
+      ]
+    ],
+    "symbol_inputs": [
+      [
+        "CONNECTION",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "silence_ms",
+            14
+          ],
+          [
+            "limit_ms",
+            3000
+          ]
+        ]
+      ],
+      [
+        "MARK",
+        "STALE",
+        "FAIL",
+        [
+          "MD-10.HEARTBEAT_MISSING"
+        ],
+        [
+          [
+            "limit_ms",
+            4000
+          ]
+        ]
+      ],
+      [
+        "BOOK_TOP",
+        "STALE",
+        "FAIL",
+        [
+          "MD-10.HEARTBEAT_MISSING"
+        ],
+        []
+      ],
+      [
+        "PRICE",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-20.NO_PRICE_YET"
+        ],
+        []
+      ],
+      [
+        "BOOK",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-30.BOOK_SYNCING"
+        ],
+        [
+          [
+            "resyncs",
+            0
+          ],
+          [
+            "mismatch_streak",
+            0
+          ]
+        ]
+      ],
+      [
+        "CANDLES",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-13.CANDLES_MISSING"
+        ],
+        [
+          [
+            "frames",
+            3
+          ]
+        ]
+      ]
+    ]
+  },
+  "original_trace_costs": {
+    "COST_TYPED_COPY": [
+      4041,
+      17271868776,
+      238976993
+    ],
+    "COST_RISK_PUBLISH": [
+      3971,
+      17967985246,
+      239141112
+    ],
+    "COST_QUALITY_PASS": [
+      20,
+      5874332550,
+      532329407
+    ]
+  },
+  "trace_overflow": true,
+  "cost_open": [],
+  "cost_overlap": false,
+  "limit": "Inclusive timings/observer overhead not separately qualified. Do not sum nested costs or attribute all TCP/loop latency to these totals. Profiled current control only; old6ec OFF case has different inputs.",
+  "teardown": "Strict socket/SelectorTransport unclosed resource warnings remain actual ERROR; no warning suppression.",
+  "frontier": "No new nativeP4/acceptedPRIMARY/durable result/restart/default/fullphase. Older8d7P4 then firstorderREFUSED remains furthest accepted boundary.",
+  "raw_sha256": "f11bc67de68f682b63474e7056f0b7e3735af797d94b498dbf24cbbba68e1d6f",
+  "receipt_sha256": "71fcc65d777bb462105678aa2644fb0689219492f83714bc9e3eb7a592e11b1e"
+}

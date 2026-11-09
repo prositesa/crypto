@@ -1,0 +1,252 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 10.73kB 0.0s done
+#1 DONE 0.3s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 DONE 2.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 851B done
+#3 DONE 0.3s
+
+#4 [ 1/28] FROM docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#4 resolve docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604 0.1s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 8.63MB 0.3s done
+#5 DONE 0.6s
+
+#6 [ 2/28] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get upgrade -y --no-install-recommends;     apt-get install -y --no-install-recommends         systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata         sqlite3 git curl procps less nano tmux;     rm -rf /var/lib/apt/lists/*;     rm -f /etc/ssh/ssh_host_*;     ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime;     echo Etc/UTC > /etc/timezone;     useradd --uid 1000 --user-group --create-home --shell /bin/bash trader;     usermod --password '*' trader;     passwd --lock root;     find / -xdev -perm /6000 -type f -exec chmod a-s {} +;     install -d -m 0700 -o root -g root /etc/ssh/keys;     install -d -m 0755 -o root -g root /etc/ssh/authorized_keys /run/sshd;     install -d -m 0750 -o trader -g trader /data
+#6 CACHED
+
+#7 [ 3/28] RUN set -eux;     chown 0:0 /data; chmod 0755 /data;     groupadd --gid 1001 core; groupadd --gid 1002 portal; groupadd --gid 1003 deploy;     groupadd --gid 1004 coresock; groupadd --gid 1005 supctl;     useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core;     useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal;     useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy;     usermod --password '*' core; usermod --password '*' portal; usermod --password '*' deploy;     usermod --append --groups coresock core; usermod --append --groups coresock portal;     usermod --append --groups coresock,supctl deploy;     install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader;     install -d -m 0700 -o core -g core /home/core;     install -d -m 0700 -o portal -g portal /home/portal;     install -d -m 0700 -o deploy -g deploy /home/deploy
+#7 CACHED
+
+#8 [ 4/28] COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+#8 DONE 0.5s
+
+#9 [ 5/28] RUN set -eux;     groupadd --gid 1110 brainrun;     groupadd --gid 1120 attestd;     useradd --uid 1120 --gid 1120 --home-dir /home/attestd --shell /usr/sbin/nologin attestd;     usermod --password '*' attestd;     usermod --append --groups brainrun attestd;     usermod --append --groups brainrun core;     install -d -m 0755 -o root -g root /home/ai /home/brn /opt/brain-sb;     install -d -m 0700 -o attestd -g attestd /home/attestd;     for row in claude:1101 agy:1102 codex:1103 grok:1104 copilot:1105 kimi:1106 vibe:1107 ollama:1109; do         name=${row%:*}; uid=${row#*:}; runner=$((uid + 30));         groupadd --gid "$uid" "ai-$name";         groupadd --gid "$runner" "brn-$name";         useradd --uid "$uid" --gid "$uid" --home-dir "/home/ai/$name" --shell /usr/sbin/nologin "ai-$name";         useradd --uid "$runner" --gid "$runner" --home-dir "/home/brn/$name" --shell /usr/sbin/nologin "brn-$name";         usermod --password '*' "ai-$name"; usermod --password '*' "brn-$name";         usermod --append --groups brainrun "ai-$name"; usermod --append --groups brainrun "brn-$name";         install -d -m 0700 -o "$uid" -g "$uid" "/home/ai/$name";         install -d -m 0700 -o "$runner" -g "$runner" "/home/brn/$name";     done
+#9 0.478 + groupadd --gid 1110 brainrun
+#9 0.707 + groupadd --gid 1120 attestd
+#9 0.865 + useradd --uid 1120 --gid 1120 --home-dir /home/attestd --shell /usr/sbin/nologin attestd
+#9 1.283 + usermod --password * attestd
+#9 1.521 + usermod --append --groups brainrun attestd
+#9 1.699 + usermod --append --groups brainrun core
+#9 1.904 + install -d -m 0755 -o root -g root /home/ai /home/brn /opt/brain-sb
+#9 1.955 + install -d -m 0700 -o attestd -g attestd /home/attestd
+#9 2.002 + name=claude
+#9 2.002 + uid=1101
+#9 2.003 + runner=1131
+#9 2.003 + groupadd --gid 1101 ai-claude
+#9 2.149 + groupadd --gid 1131 brn-claude
+#9 2.281 + useradd --uid 1101 --gid 1101 --home-dir /home/ai/claude --shell /usr/sbin/nologin ai-claude
+#9 2.514 + useradd --uid 1131 --gid 1131 --home-dir /home/brn/claude --shell /usr/sbin/nologin brn-claude
+#9 2.813 + usermod --password * ai-claude
+#9 3.019 + usermod --password * brn-claude
+#9 3.202 + usermod --append --groups brainrun ai-claude
+#9 3.403 + usermod --append --groups brainrun brn-claude
+#9 3.573 + install -d -m 0700 -o 1101 -g 1101 /home/ai/claude
+#9 3.626 + install -d -m 0700 -o 1131 -g 1131 /home/brn/claude
+#9 3.676 + name=agy
+#9 3.676 + uid=1102
+#9 3.676 + runner=1132
+#9 3.676 + groupadd --gid 1102 ai-agy
+#9 3.820 + groupadd --gid 1132 brn-agy
+#9 3.990 + useradd --uid 1102 --gid 1102 --home-dir /home/ai/agy --shell /usr/sbin/nologin ai-agy
+#9 4.388 + useradd --uid 1132 --gid 1132 --home-dir /home/brn/agy --shell /usr/sbin/nologin brn-agy
+#9 4.642 + usermod --password * ai-agy
+#9 4.798 + usermod --password * brn-agy
+#9 4.946 + usermod --append --groups brainrun ai-agy
+#9 5.137 + usermod --append --groups brainrun brn-agy
+#9 5.331 + install -d -m 0700 -o 1102 -g 1102 /home/ai/agy
+#9 5.382 + install -d -m 0700 -o 1132 -g 1132 /home/brn/agy
+#9 5.435 + name=codex
+#9 5.435 + uid=1103
+#9 5.435 + runner=1133
+#9 5.435 + groupadd --gid 1103 ai-codex
+#9 5.573 + groupadd --gid 1133 brn-codex
+#9 5.730 + useradd --uid 1103 --gid 1103 --home-dir /home/ai/codex --shell /usr/sbin/nologin ai-codex
+#9 5.932 + useradd --uid 1133 --gid 1133 --home-dir /home/brn/codex --shell /usr/sbin/nologin brn-codex
+#9 6.280 + usermod --password * ai-codex
+#9 6.431 + usermod --password * brn-codex
+#9 6.581 + usermod --append --groups brainrun ai-codex
+#9 6.776 + usermod --append --groups brainrun brn-codex
+#9 6.972 + install -d -m 0700 -o 1103 -g 1103 /home/ai/codex
+#9 7.023 + install -d -m 0700 -o 1133 -g 1133 /home/brn/codex
+#9 7.071 + name=grok
+#9 7.071 + uid=1104
+#9 7.071 + runner=1134
+#9 7.071 + groupadd --gid 1104 ai-grok
+#9 7.216 + groupadd --gid 1134 brn-grok
+#9 7.361 + useradd --uid 1104 --gid 1104 --home-dir /home/ai/grok --shell /usr/sbin/nologin ai-grok
+#9 7.624 + useradd --uid 1134 --gid 1134 --home-dir /home/brn/grok --shell /usr/sbin/nologin brn-grok
+#9 7.913 + usermod --password * ai-grok
+#9 8.380 + usermod --password * brn-grok
+#9 8.656 + usermod --append --groups brainrun ai-grok
+#9 8.923 + usermod --append --groups brainrun brn-grok
+#9 9.180 + install -d -m 0700 -o 1104 -g 1104 /home/ai/grok
+#9 9.238 + install -d -m 0700 -o 1134 -g 1134 /home/brn/grok
+#9 9.296 + name=copilot
+#9 9.296 + uid=1105
+#9 9.296 + runner=1135
+#9 9.296 + groupadd --gid 1105 ai-copilot
+#9 9.526 + groupadd --gid 1135 brn-copilot
+#9 9.857 + useradd --uid 1105 --gid 1105 --home-dir /home/ai/copilot --shell /usr/sbin/nologin ai-copilot
+#9 10.17 + useradd --uid 1135 --gid 1135 --home-dir /home/brn/copilot --shell /usr/sbin/nologin brn-copilot
+#9 10.51 + usermod --password * ai-copilot
+#9 10.71 + usermod --password * brn-copilot
+#9 10.90 + usermod --append --groups brainrun ai-copilot
+#9 11.11 + usermod --append --groups brainrun brn-copilot
+#9 11.29 + install -d -m 0700 -o 1105 -g 1105 /home/ai/copilot
+#9 11.34 + install -d -m 0700 -o 1135 -g 1135 /home/brn/copilot
+#9 11.39 + name=kimi
+#9 11.39 + uid=1106
+#9 11.39 + runner=1136
+#9 11.39 + groupadd --gid 1106 ai-kimi
+#9 11.56 + groupadd --gid 1136 brn-kimi
+#9 11.77 + useradd --uid 1106 --gid 1106 --home-dir /home/ai/kimi --shell /usr/sbin/nologin ai-kimi
+#9 12.04 + useradd --uid 1136 --gid 1136 --home-dir /home/brn/kimi --shell /usr/sbin/nologin brn-kimi
+#9 12.26 + usermod --password * ai-kimi
+#9 12.39 + usermod --password * brn-kimi
+#9 12.55 + usermod --append --groups brainrun ai-kimi
+#9 12.75 + usermod --append --groups brainrun brn-kimi
+#9 12.91 + install -d -m 0700 -o 1106 -g 1106 /home/ai/kimi
+#9 12.96 + install -d -m 0700 -o 1136 -g 1136 /home/brn/kimi
+#9 13.02 + name=vibe
+#9 13.02 + uid=1107
+#9 13.02 + runner=1137
+#9 13.02 + groupadd --gid 1107 ai-vibe
+#9 13.24 + groupadd --gid 1137 brn-vibe
+#9 13.42 + useradd --uid 1107 --gid 1107 --home-dir /home/ai/vibe --shell /usr/sbin/nologin ai-vibe
+#9 13.67 + useradd --uid 1137 --gid 1137 --home-dir /home/brn/vibe --shell /usr/sbin/nologin brn-vibe
+#9 13.89 + usermod --password * ai-vibe
+#9 14.05 + usermod --password * brn-vibe
+#9 14.21 + usermod --append --groups brainrun ai-vibe
+#9 14.43 + usermod --append --groups brainrun brn-vibe
+#9 14.62 + install -d -m 0700 -o 1107 -g 1107 /home/ai/vibe
+#9 14.67 + install -d -m 0700 -o 1137 -g 1137 /home/brn/vibe
+#9 14.72 + name=ollama
+#9 14.72 + uid=1109
+#9 14.72 + runner=1139
+#9 14.72 + groupadd --gid 1109 ai-ollama
+#9 14.87 + groupadd --gid 1139 brn-ollama
+#9 15.03 + useradd --uid 1109 --gid 1109 --home-dir /home/ai/ollama --shell /usr/sbin/nologin ai-ollama
+#9 15.29 + useradd --uid 1139 --gid 1139 --home-dir /home/brn/ollama --shell /usr/sbin/nologin brn-ollama
+#9 15.57 + usermod --password * ai-ollama
+#9 15.76 + usermod --password * brn-ollama
+#9 15.91 + usermod --append --groups brainrun ai-ollama
+#9 16.08 + usermod --append --groups brainrun brn-ollama
+#9 16.23 + install -d -m 0700 -o 1109 -g 1109 /home/ai/ollama
+#9 16.27 + install -d -m 0700 -o 1139 -g 1139 /home/brn/ollama
+#9 DONE 16.4s
+
+#10 [ 6/28] COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
+#10 DONE 0.3s
+
+#11 [ 7/28] COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
+#11 DONE 0.2s
+
+#12 [ 8/28] COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/
+#12 DONE 0.2s
+
+#13 [ 9/28] COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
+#13 DONE 0.2s
+
+#14 [10/28] COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
+#14 DONE 0.3s
+
+#15 [11/28] COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
+#15 DONE 0.3s
+
+#16 [12/28] COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
+#16 DONE 0.4s
+
+#17 [13/28] COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
+#17 DONE 0.2s
+
+#18 [14/28] COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+#18 DONE 0.2s
+
+#19 [15/28] COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+#19 DONE 0.2s
+
+#20 [16/28] COPY --chown=0:0 --chmod=0444 core-builder-subsets.json /opt/sbox-bootstrap/core-builder-subsets.json
+#20 DONE 0.2s
+
+#21 [17/28] RUN set -eux;     groupadd --gid 1010 sbox;     useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox;     usermod --password '*' sbox;     groupadd --gid 1011 sbgk;     useradd --uid 1011 --gid 1011 --home-dir / --no-create-home --shell /usr/sbin/nologin sbgk;     usermod --password '*' sbgk;     groupadd --gid 1210 bench;     useradd --uid 1210 --gid 1210 --home-dir / --no-create-home --shell /usr/sbin/nologin bench;     usermod --password '*' bench;     python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv;     python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated         --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox         -r /opt/wheels/safebox.lock;     python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated         --no-index --no-deps --no-compile /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl;     find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +;     find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +;     chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
+#21 0.408 + groupadd --gid 1010 sbox
+#21 0.555 + useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox
+#21 0.911 + usermod --password * sbox
+#21 1.057 + groupadd --gid 1011 sbgk
+#21 1.215 + useradd --uid 1011 --gid 1011 --home-dir / --no-create-home --shell /usr/sbin/nologin sbgk
+#21 1.456 + usermod --password * sbgk
+#21 1.606 + groupadd --gid 1210 bench
+#21 1.773 + useradd --uid 1210 --gid 1210 --home-dir / --no-create-home --shell /usr/sbin/nologin bench
+#21 2.124 + usermod --password * bench
+#21 2.282 + python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv
+#21 7.261 + python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox -r /opt/wheels/safebox.lock
+#21 44.79 Looking in links: /opt/wheels/safebox
+#21 44.93 Processing ./opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /opt/wheels/safebox.lock (line 18))
+#21 45.05 Processing ./opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /opt/wheels/safebox.lock (line 23))
+#21 45.19 Processing ./opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+#21 45.23 Processing ./opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /opt/wheels/safebox.lock (line 31))
+#21 46.51 Installing collected packages: websockets, pycparser, cryptography, cffi
+#21 47.38 
+#21 47.40 Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
+#21 48.05 + python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated --no-index --no-deps --no-compile /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+#21 54.47 Processing ./opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+#21 54.72 Installing collected packages: trader-safebox-bootstrap
+#21 55.05 Successfully installed trader-safebox-bootstrap-0
+#21 55.57 + find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +
+#21 55.66 + find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +
+#21 55.78 + chmod 0555 /opt/sbox-bootstrap/venv/bin/python /opt/sbox-bootstrap/venv/bin/python3 /opt/sbox-bootstrap/venv/bin/python3.14
+#21 DONE 55.9s
+
+#22 [18/28] COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
+#22 DONE 0.2s
+
+#23 [19/28] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+#23 DONE 0.2s
+
+#24 [20/28] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+#24 DONE 0.2s
+
+#25 [21/28] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
+#25 DONE 0.2s
+
+#26 [22/28] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
+#26 DONE 0.2s
+
+#27 [23/28] COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+#27 DONE 0.2s
+
+#28 [24/28] COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
+#28 DONE 0.2s
+
+#29 [25/28] COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+#29 DONE 0.2s
+
+#30 [26/28] COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
+#30 DONE 0.2s
+
+#31 [27/28] COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
+#31 DONE 0.2s
+
+#32 [28/28] COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
+#32 DONE 0.2s
+
+#33 exporting to image
+#33 exporting layers
+#33 exporting layers 6.1s done
+#33 exporting manifest sha256:1c1df600865d4244fbf0c7d9676a1a91700eb4b0942209ed9c4f511a9fb23964 0.1s done
+#33 exporting config sha256:c896324f7fe0aed5c19b22678f8f484ea75dc355a08174e61c463143e5a78a55 0.1s done
+#33 naming to docker.io/library/trader-vps:0.2.1-si9b-8e96edfe
+#33 naming to docker.io/library/trader-vps:0.2.1-si9b-8e96edfe 0.0s done
+#33 DONE 6.4s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/z33yzvhxk4scotk43pvyox5tn

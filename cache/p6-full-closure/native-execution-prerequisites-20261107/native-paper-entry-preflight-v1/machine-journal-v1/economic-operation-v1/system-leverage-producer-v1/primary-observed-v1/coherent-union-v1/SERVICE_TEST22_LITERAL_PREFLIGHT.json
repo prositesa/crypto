@@ -1,0 +1,100 @@
+{
+  "head": "5755c20f360f37ab953ebf9603b23b977599cffb",
+  "source_status": "WIP pending Root exact2 EOF clock cofactor; no readiness",
+  "tests_sha256": "0c839f1d3ef0bb9a84ffbe6df98dd6de3991da603bb2ce98629d886919b00c3f",
+  "tests_native_status": "22 ALL_UNRUN; source-only authored, no Pytest import/collection/native",
+  "literal_selector_checks": [
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "expected_cases": 1,
+      "literal_params": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release",
+      "expected_cases": 1,
+      "literal_params": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_real_borrowed_graph_changes_refuse_before_paper_open",
+      "expected_cases": 3,
+      "literal_params": [
+        {
+          "name": "damage",
+          "values": [
+            "foreign_clock",
+            "budgets",
+            "closed_http"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_unissued_service_cannot_start_or_close_an_actual_borrowed_graph",
+      "expected_cases": 2,
+      "literal_params": [
+        {
+          "name": "damage",
+          "values": [
+            "shell",
+            "copy"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_same_owner_callback_or_field_descriptor_never_executes_and_restores",
+      "expected_cases": 3,
+      "literal_params": [
+        {
+          "name": "slot",
+          "values": [
+            "_current",
+            "_prepare",
+            "_inputs"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_nested_holder_constructor_descriptor_and_code_refuse_before_getter",
+      "expected_cases": 4,
+      "literal_params": [
+        {
+          "name": "damage",
+          "values": [
+            "inputs_ctor",
+            "inputs_field",
+            "provider_field",
+            "inputs_code"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner",
+      "expected_cases": 8,
+      "literal_params": [
+        {
+          "name": "phase",
+          "values": [
+            "cold",
+            "bound"
+          ]
+        },
+        {
+          "name": "damage",
+          "values": [
+            "store_open",
+            "parts_property",
+            "wiring_wrapper",
+            "generator_code"
+          ]
+        }
+      ]
+    }
+  ],
+  "reserved_request": false,
+  "child_syntax": "stdlib compile only; no execution",
+  "known_review_findings": "own shadow/holder/order fixed; remaining getter and Clock lifecycle origin cofactor requested",
+  "genuine_existing_nonempty_positive": "OPEN; no fabricated Saved/facts/root as positive"
+}

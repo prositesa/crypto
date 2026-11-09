@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-native-history-1cf-x86",
+ "label": "DIAG-NATIVE-HISTORY-1CF-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-NATIVE-HISTORY-1CF-X86-A",
+  "--",
+  "tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]",
+  "tests/unit/config/test_native_history_architecture.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T21:02:22Z",
+  "head": "1cf1227753b5e257951f1f6b42b13f15c16c5ee6",
+  "tree": "15cc2d3cf5b774835c4488f4fbfdd06fe6a34b06",
+  "status_porcelain": [],
+  "tracked_files": 2557,
+  "tracked_index_sha256": "840db8f5e97d5c88ee5d128019cef30b5395a17399ce983c0b8b95736b854ff0"
+ },
+ "after": {
+  "utc": "2026-11-09T21:04:12Z",
+  "head": "1cf1227753b5e257951f1f6b42b13f15c16c5ee6",
+  "tree": "15cc2d3cf5b774835c4488f4fbfdd06fe6a34b06",
+  "status_porcelain": [],
+  "tracked_files": 2557,
+  "tracked_index_sha256": "840db8f5e97d5c88ee5d128019cef30b5395a17399ce983c0b8b95736b854ff0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-NATIVE-HISTORY-1CF-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

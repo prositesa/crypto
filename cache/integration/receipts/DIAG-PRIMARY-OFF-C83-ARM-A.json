@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-off-c83-arm",
+ "label": "DIAG-PRIMARY-OFF-C83-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-OFF-C83-ARM-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+ ],
+ "before": {
+  "utc": "2026-11-09T21:16:39Z",
+  "head": "c83aa54d6e5aafdc1c7b772d2a558946f0f032f7",
+  "tree": "497a2b10e552a3e2dd5034c7c7197423cf8e2811",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "71eb25ab930b45ff4b7e404ebbf27c049f44db6b8a44bbf95a8156fb52bf2acb"
+ },
+ "after": {
+  "utc": "2026-11-09T21:19:38Z",
+  "head": "c83aa54d6e5aafdc1c7b772d2a558946f0f032f7",
+  "tree": "497a2b10e552a3e2dd5034c7c7197423cf8e2811",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "71eb25ab930b45ff4b7e404ebbf27c049f44db6b8a44bbf95a8156fb52bf2acb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "RED DIAG-PRIMARY-OFF-C83-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PRIMARY-OFF-C83-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

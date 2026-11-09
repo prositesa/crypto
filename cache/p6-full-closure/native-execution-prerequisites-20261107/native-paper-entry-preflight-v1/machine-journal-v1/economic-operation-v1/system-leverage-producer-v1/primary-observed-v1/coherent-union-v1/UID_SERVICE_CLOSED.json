@@ -1,0 +1,82 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "head": "0012bdc2f444af42ae5917443317fc89a83e271c",
+  "same_batch": "UID_OPEN3.json retained; three source findings remedied, no new scoped finding",
+  "inputs": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "a85ca63ebdd373c69ee12a4e9f7d5526ac46b9eaa91b3f18affa310c5151f689",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "321f5a689f40a45f64464af467d0680e62faba908bff60ff1ca7eed490eb8d21",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "sha256": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "0ff95eb4be3c5c51f9835863df22e02a4c2a0f1c22f630f4f9c87675bb3bf15d",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+      "frozen_git_normalized_exact": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "2381085b6f88b9a3dc3c839d876eb9f57d2c12cd7f1b2117d2b84413b9ce5c17",
+      "frozen_git_normalized_exact": true
+    }
+  ],
+  "independent_inverse": [
+    {
+      "path": "src/trader/store/runtime.py",
+      "old_nodes_exact": 31,
+      "old_prefix_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "old_nodes_exact": 44,
+      "old_prefix_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "old_nodes_exact": 43,
+      "old_prefix_exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "old_nodes_exact": 37,
+      "old_prefix_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "old_nodes_exact": 54,
+      "old_prefix_exact": true
+    }
+  ],
+  "findings_closed": {
+    "SERVICE-OWNED-CALLBACKS-01": "holder kind/MRO/slots/function Code/globals/closure contents and service class/instance shadow guards precede owned construction, fields and weak registry access; public entry authenticates before method binding",
+    "SERVICE-BORROWER-RETIREMENT-02": "Source drain precedes actual owned contexts, then native clock quiesce, then Runtime close; context/clock failure raises before provider retirement; shielded close task retains owner references",
+    "SERVICE-DEFINING-CONSUMPTION-03": "fixed issued defining completions fence binding ports/canonical and native metadata/service/retirement methods before callbacks; actual declaring module imported; exact GetSetDescriptorType precedes objclass access"
+  },
+  "test_read": "whole immutable new test read; 35 mechanism/functional cases source-qualified only, no execution; donor0/restoration, held preparation and original lifecycle order assertions retained",
+  "limits": [
+    "No imports, pytest, native, PG, code/HF edits performed",
+    "Author static7 GREEN reused, not independently rerun",
+    "All35 native UNRUN at candidate freeze; no startup/default/ENTRY/economic/effects/recovery/phase acceptance",
+    "MARKET0f pending ABI not integrated: later ordinary dependency union must requalify Source drain before provider teardown",
+    "Root owns final integrated carrier/gates/consumer wiring; current production adapters and operating prerequisites remain OPEN"
+  ]
+}

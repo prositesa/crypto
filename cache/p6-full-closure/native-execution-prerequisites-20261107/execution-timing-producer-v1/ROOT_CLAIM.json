@@ -1,0 +1,36 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "branch": "codex/p5-execution-timing",
+  "base": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-execution-timing",
+  "effective_P5_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "scope": "Actual missing native execution timing producer; P5 C04/E03 planned write3000+acceptance1000 and cross-rule write<=read. Real clock uncertainty cap comes from original active typed clock policy, not an unregistered invented timing key.",
+  "leased": [
+    "src/trader/config/keys.py planned2 only",
+    "src/trader/config/consistency.py existing execution-window rule add write<=read only",
+    "src/trader/sys/service/runtime_inputs.py original timing constructor max_clock_uncertainty input only",
+    "tests/unit/service/test_native_paper_order_records.py::_registered_timing only",
+    "config/settings/defaults.export.toml generated",
+    "docs/GLOSSARY.md planned key entries",
+    "NEW whole focused configuration/timing contract test",
+    "AGENTS/HANDOFF/dev-error-protection/mistakes-ledger samefix"
+  ],
+  "unchanged": "No timing/clockpolicy/defaultgate/horizon/math/factory/H3/source/runtime/order/evidence code relaxed; product cap actual existing policy.",
+  "actual_failure": {
+    "grade": "ACTUAL_X86_PRIMARY_DIAGNOSTIC_RED_CLEAN_BEFORE_ENGINE_P4",
+    "head": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+    "pytest": "1FAILED23.17s/no skip/deselect/teardown error",
+    "failure": "Engine construction calls _registered_timing; unknown actual registry name exec.recv_window_write_ms causes StopIteration. Real runtime_inputs independently assumes same names.",
+    "positive_boundary": "Actual original history/quality/watch and genuine financial DATA preparation reached original ExecEngine construction; this path passed prior readiness loop, not full P4/order/native acceptance.",
+    "not_proved": [
+      "No accepted order",
+      "No new scalar/economic FULL",
+      "No nativeARM currentcase",
+      "No defaultservice/restart/wholephase"
+    ],
+    "raw_sha256": "23f5289036f5c45aa6c998f5dbe74bab6ec7d0ea370309864ba5d64a7898793c",
+    "source_unchanged": true,
+    "previous_5b_history_RED_preserved": true
+  },
+  "status": "CLAIM_BEFORE_SOURCE_EDITS; NO_TESTS_LAUNCHED"
+}

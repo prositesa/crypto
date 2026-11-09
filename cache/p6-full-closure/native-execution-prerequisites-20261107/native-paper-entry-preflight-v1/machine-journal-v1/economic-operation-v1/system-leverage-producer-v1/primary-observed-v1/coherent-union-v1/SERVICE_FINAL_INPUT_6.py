@@ -1,0 +1,764 @@
+"""A fresh actual Core/public graph, never an already opened PAPER fixture.
+
+The external HTTP/WS peer supplies DATA. Only the real Store, original loader,
+Runtime, clock, S9 and activation may build the native owner. These functional
+waits do not qualify the product's default performance or ENTRY composition.
+"""
+
+from __future__ import annotations
+
+# The tests inspect their actual owners, not a structural substitute.
+import asyncio
+import copy
+import json
+import os
+import sys
+import threading
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass, field
+from types import FunctionType
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.conftest import PROJECT_ROOT
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as peer
+from tests.unit.marketdata.support import run_async
+from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service.test_native_paper_financial_source import (
+    actual_core,
+    actual_unstarted_public_source,
+    core_census,
+)
+from trader.adapters.base.transport.httpx2_transport import (
+    _original_paper_funding_transport_state,
+)
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
+from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.marketdata.session import MarketHub
+from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
+from trader.store.audit_db import AuditLog
+from trader.store.repos.paper import PaperRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_financial_source, paper_service
+from trader.sys.service.paper_clock import NativePaperClockBundle
+from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader.sys.service.paper_service import (
+    NativePaperService,
+    NativePaperServiceUnavailableError,
+)
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_config import PaperConfigAvailability
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import StateStatus
+from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from pathlib import Path
+    from types import CodeType
+
+
+BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+_SERVICE_HOLDER_DONOR: list[object] = []
+
+
+def _parts(source: BinanceMarketSource) -> BinanceNativeClockParts:
+    bundle = source._bundle
+    return BinanceNativeClockParts(
+        settings=bundle._settings,
+        transport=bundle._transport,
+        clock=bundle._clock,
+        budgets=bundle._budgets,
+    )
+
+
+@asynccontextmanager
+async def _public(
+    rig: object, streams: peer.LoopbackStreams, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[tuple[BinanceMarketSource, BinanceNativeClockParts, BinanceMarketWiring]]:
+    """Real unsigned owners; the only changed callable is the external peer."""
+    from tests.unit.binance_read.rig import LoopbackRig  # noqa: PLC0415
+
+    assert type(rig) is LoopbackRig
+    peer.serve_rest(rig)
+    anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
+    period = peer.HOUR_MS  # Explicit synthetic settlement period, not a product default.
+    rig.futures.respond(
+        "/fapi/v1/fundingRate",
+        [
+            {
+                "symbol": BTC.symbol,
+                "fundingTime": anchor - period,
+                "fundingRate": "0.0003000",
+                "rateType": "Regular",
+            },
+            {
+                "symbol": BTC.symbol,
+                "fundingTime": anchor,
+                "fundingRate": "-0.0002500",
+                "rateType": "Regular",
+            },
+        ],
+    )
+    original = peer.synthetic_frame
+
+    def external_frame(name: str, now_ms: int, counter: int) -> str | None:
+        raw = original(name, now_ms, counter)
+        if raw is None or name != "!markPrice@arr@1s":
+            return raw
+        document = json.loads(raw)
+        for mark in document["data"]:
+            mark["T"], mark["r"] = anchor + period, "0.00010000"
+        return json.dumps(document)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(peer, "synthetic_frame", external_frame)
+        wiring = BinanceMarketWiring(
+            production_market_config(),
+            rig.settings(),
+            stream_origins=streams.origins,
+            allow_plaintext_loopback=True,
+        )
+        async with wiring.runtime(rig.clock) as public:
+            source = public.hub._store._source_operations._sink
+            assert type(source) is BinanceMarketSource
+            assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
+            # Preserve the original strict risk-listing Root CAS.
+            await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+            await public.hub.start()
+            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
+            while public.hub.listing(ContractVenue.USD_M) is None:
+                assert rig.clock.monotonic_ns() < deadline, "original listing unavailable"
+                await asyncio.sleep(0.02)
+            watched = public.hub.watch((BTC.symbol,))
+            assert BTC.symbol in (*watched.added, *watched.already)
+            assert not watched.unknown
+            assert not watched.not_trading
+            assert not watched.over_limit
+            await source._bundle.metered_rest.fetch_server_time()
+            warm = NativePaperFunding(source, (BTC,))
+            try:
+                while True:
+                    try:
+                        await warm.refresh(BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+                    except PaperFundingUnavailableError:
+                        if rig.clock.monotonic_ns() >= deadline:
+                            raise
+                        await asyncio.sleep(0.02)
+                    else:
+                        break
+                yield source, _parts(source), wiring
+            finally:
+                warm.close()
+
+
+@dataclass
+class _Calls:
+    rows: list[tuple[str, int]] = field(default_factory=list)
+    loaded: threading.Event = field(default_factory=threading.Event)
+
+    def enter(self, code: CodeType, _offset: int) -> None:
+        self.rows.append((code.co_name, threading.get_ident()))
+        if code is paper_financial_source.load_native_flat_financial_source.__code__:
+            self.loaded.set()
+        assert len(self.rows) <= 16, "unexpected lifecycle constructor repetitions"
+
+
+@contextmanager
+def _original_starts(calls: _Calls, *, closing: bool = False) -> Iterator[None]:
+    codes = (
+        (
+            paper_financial_source.NativePaperFinancialSource.quiesce_economic.__code__,
+            MarketHub.stop.__code__,
+            NativePaperClockBundle.quiesce.__code__,
+            NativePaperRuntime.close.__code__,
+        )
+        if closing
+        else (
+            ExecutionStoreRuntime.open_paper.__code__,
+            paper_financial_source.load_native_flat_financial_source.__code__,
+            NativePaperRuntime.__init__.__code__,
+        )
+    )
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    monitor.use_tool_id(tool, "paper-service-original-starts")
+    monitor.register_callback(tool, monitor.events.PY_START, calls.enter)
+    for code in codes:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph(  # noqa: PLR0915 -- One fresh Core/public/actual native startup, persisted GENESIS/S9/config and physical retirement lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        assert type(rig.clock) is SystemClock
+        with actual_core(tmp_path, rig.clock) as (settings, store, core):
+            before = core_census(core)
+            home = settings.bootstrap.data_path()
+            assert not (home / "paper.db").exists()
+            assert vars(store)["_paper"] is None
+            calls = _Calls()
+            retirement = _Calls()
+
+            async def scenario() -> None:  # noqa: PLR0915 -- Keep startup result and unconditional original retirement together.
+                async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
+                    transport = source._bundle._transport
+                    service = NativePaperService(
+                        settings,
+                        store,
+                        public_source=source,
+                        public_parts=parts,
+                        wiring=wiring,
+                        keys=(BTC,),
+                    )
+                    initial_runtime, initial_clock = service.runtime, service.clock_bundle
+                    assert initial_runtime is None
+                    assert initial_clock is None
+                    assert vars(store)["_paper"] is None
+                    try:
+                        with _original_starts(calls):
+                            runtime = await service.start()
+                            assert type(runtime) is NativePaperRuntime
+                            assert await service.start() is runtime
+                        assert service.runtime is runtime
+                        repository = runtime.require_started_repository()
+                        assert type(repository) is NativePaperRiskRepository
+                        paper = runtime._paper
+                        assert type(paper) is PaperRepository
+                        assert paper.owner is store._paper
+                        history = await paper.native_flat_history()
+                        assert len(history.latest) == 1
+                        saved = history.latest[0]
+                        assert saved is not None
+                        assert saved.transition.operation == "GENESIS"
+                        assert saved.revision == 1
+                        snapshot = repository.read(RiskBook.PAPER)
+                        assert snapshot is not None
+                        assert all(
+                            state.status is StateStatus.RESTORED for state in snapshot.states
+                        )
+                        current_read = await repository.capture_source_async(snapshot.stamp)
+                        assert current_read.reservation_ledger == snapshot.ledger
+                        configuration = repository.paper_configuration(RiskBook.PAPER)
+                        assert type(configuration) is NativePaperConfigurationOwner
+                        assert (
+                            configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                        )
+                        clock = service.clock_bundle
+                        assert clock is not None
+                        assert clock.repository is repository
+                        values = native_paper_market_bundle_values(clock)
+                        assert values["_clock"] is rig.clock
+                        assert values["_transport"] is transport
+                        market = service.market_runtime
+                        assert market is not None
+                        assert market.clock is rig.clock
+                        # Consumer must perform its original listing/watch order.
+                        assert not market.hub.running
+                        census = await paper.owner.run(
+                            lambda writer: (
+                                AuditLog(writer, rig.clock).verify(),
+                                writer.query("SELECT kind FROM event_outbox ORDER BY seq"),
+                                writer.query("SELECT * FROM paper_order"),
+                                writer.query("SELECT * FROM paper_fill"),
+                            )
+                        )
+                        assert census[1].count(("PAPER_TRANSITION_V1",)) == 1
+                        assert not census[2]
+                        assert not census[3]
+                    finally:
+                        with _original_starts(retirement, closing=True):
+                            await service.close()
+                    assert runtime._job.physical_reaped
+                    # Borrowed graph remains in its original owner's lifetime.
+                    assert _original_paper_funding_transport_state(transport) == (rig.clock, False)
+                    assert source._hub is not None
+                    assert source._hub.running
+                    with pytest.raises(
+                        NativePaperServiceUnavailableError,
+                        match=r"^PAPER_SERVICE_LIFETIME_CHANGED$",
+                    ):
+                        await service.start()
+
+            run_async(scenario())
+            assert [name for name, _thread in calls.rows] == ["open_paper", "load", "__init__"]
+            assert calls.rows[0][1] != calls.rows[2][1]
+            assert [name for name, _thread in retirement.rows] == [
+                "quiesce_economic",
+                "stop",
+                "quiesce",
+                "close",
+            ]
+            assert core_census(core) == before
+
+
+def test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release(
+    tmp_path: Path,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, owner):
+        entered, release = threading.Event(), threading.Event()
+
+        def held(_writer: object) -> None:
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                wiring = BinanceMarketWiring.production()
+                service = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=_parts(source),
+                    wiring=wiring,
+                    keys=(BTC,),
+                )
+                blocker = asyncio.create_task(asyncio.to_thread(owner.call, held))
+                observer = None
+                closing = None
+                calls = _Calls()
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    with _original_starts(calls):
+                        observer = asyncio.create_task(service.start())
+                        assert await asyncio.to_thread(
+                            calls.loaded.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        observer.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await observer
+                    closing = asyncio.create_task(service.close())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+                    assert _original_paper_funding_transport_state(source._bundle._transport) == (
+                        clock,
+                        False,
+                    )
+                finally:
+                    release.set()
+                    await blocker
+                    if observer is not None and not observer.done():
+                        await observer
+                    # The actual unstarted Source must refuse absent instrument DATA.
+                    # Close preserves that failure after joining the retained work.
+                    if closing is None:
+                        closing = asyncio.create_task(service.close())
+                    with pytest.raises(
+                        PaperConfigurationUnavailable,
+                        match=r"^PAPER_PROFILE_FUNDED_USDM_FILTERS_UNAVAILABLE$",
+                    ):
+                        await closing
+                assert service._preparation.physical_reaped
+                assert _original_paper_funding_transport_state(source._bundle._transport) == (
+                    clock,
+                    False,
+                )
+
+        run_async(scenario())
+
+
+@pytest.mark.parametrize("damage", ["foreign_clock", "budgets", "closed_http"])
+def test_real_borrowed_graph_changes_refuse_before_paper_open(tmp_path: Path, damage: str) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, owner):
+        before = core_census(owner)
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                parts = _parts(source)
+                if damage == "foreign_clock":
+                    parts = BinanceNativeClockParts(
+                        settings=source._bundle._settings,
+                        transport=source._bundle._transport,
+                        clock=SystemClock(),
+                        budgets=source._bundle._budgets,
+                    )
+                elif damage == "budgets":
+                    parts = BinanceNativeClockParts(
+                        settings=source._bundle._settings,
+                        transport=source._bundle._transport,
+                        clock=clock,
+                        budgets=default_budgets(source._bundle._settings, clock),
+                    )
+                else:
+                    await source._bundle._transport.aclose()
+                expected = "PAPER_SERVICE_PUBLIC_GRAPH_CHANGED"
+                if damage == "budgets":
+                    expected = "PAPER_SERVICE_PUBLIC_BUDGETS_CHANGED"
+                if damage == "closed_http":
+                    expected = "PAPER_SERVICE_PUBLIC_TRANSPORT_CHANGED"
+                with pytest.raises(NativePaperServiceUnavailableError, match="^" + expected + "$"):
+                    NativePaperService(
+                        settings,
+                        store,
+                        public_source=source,
+                        public_parts=parts,
+                        wiring=BinanceMarketWiring.production(),
+                        keys=(BTC,),
+                    )
+
+        run_async(scenario())
+        assert core_census(owner) == before
+        assert vars(store)["_paper"] is None
+
+
+@pytest.mark.parametrize("damage", ["shell", "copy"])
+def test_unissued_service_cannot_start_or_close_an_actual_borrowed_graph(
+    tmp_path: Path, damage: str
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, _owner):
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                original = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=_parts(source),
+                    wiring=BinanceMarketWiring.production(),
+                    keys=(BTC,),
+                )
+                try:
+                    offered = (
+                        object.__new__(NativePaperService)
+                        if damage == "shell"
+                        else copy.copy(original)
+                    )
+                    for method in (NativePaperService.start, NativePaperService.close):
+                        with pytest.raises(
+                            NativePaperServiceUnavailableError,
+                            match=r"^PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED$",
+                        ):
+                            await method(offered)
+                    assert vars(store)["_paper"] is None
+                    assert _original_paper_funding_transport_state(source._bundle._transport) == (
+                        clock,
+                        False,
+                    )
+                finally:
+                    await original.close()
+
+        run_async(scenario())
+
+
+@pytest.mark.parametrize("slot", ["_current", "_prepare", "_inputs"])
+def test_same_owner_callback_or_field_descriptor_never_executes_and_restores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, _owner):
+        called: list[str] = []
+
+        def donor(*_args: object, **_kwargs: object) -> None:
+            called.append(slot)
+            raise AssertionError("a donated service callback or field getter executed")
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                original = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=_parts(source),
+                    wiring=BinanceMarketWiring.production(),
+                    keys=(BTC,),
+                )
+                try:
+                    with monkeypatch.context() as patch:
+                        if slot == "_inputs":
+                            patch.setattr(NativePaperService, slot, property(donor), raising=False)
+                            expected = "PAPER_SERVICE_ORIGINAL_DEFINITION_REQUIRED"
+                        else:
+                            patch.setitem(vars(original), slot, donor)
+                            expected = "PAPER_SERVICE_INSTANCE_METHOD_CHANGED"
+                        with pytest.raises(
+                            NativePaperServiceUnavailableError, match="^" + expected + "$"
+                        ):
+                            await original.start()
+                        assert called == []
+                        assert vars(store)["_paper"] is None
+                    assert original.runtime is None
+                finally:
+                    await original.close()
+                assert called == []
+
+        run_async(scenario())
+
+
+@pytest.mark.parametrize(
+    "damage", ["inputs_ctor", "inputs_field", "provider_field", "inputs_code", "inputs_closure"]
+)
+def test_nested_holder_constructor_descriptor_and_code_refuse_before_getter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, _owner):
+        called: list[str] = []
+
+        def donor(*_args: object, **_kwargs: object) -> None:
+            called.append(damage)
+            raise AssertionError("a donated nested holder executed")
+
+        def code_donor() -> FunctionType:
+            # The original frozen dataclass constructor has one object cell.
+            marker = object()
+
+            def changed(_owner: object, *_args: object, **_kwargs: object) -> None:
+                _SERVICE_HOLDER_DONOR.append(True)
+                if marker:
+                    raise AssertionError("donated original holder Code executed")
+
+            assert type(changed) is FunctionType
+            return changed
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                parts = _parts(source)
+                wiring = BinanceMarketWiring.production()
+                with monkeypatch.context() as patch:
+                    if damage == "inputs_ctor":
+                        patch.setattr(paper_service._Inputs, "__init__", donor)
+                    elif damage == "inputs_field":
+                        patch.setattr(paper_service._Inputs, "settings", property(donor))
+                    elif damage == "provider_field":
+                        patch.setattr(paper_service._Provider, "operations", property(donor))
+                    elif damage == "inputs_code":
+                        original = vars(paper_service._Inputs)["__init__"]
+                        offered = code_donor()
+                        assert len(original.__closure__ or ()) == len(offered.__closure__ or ())
+                        patch.setitem(original.__globals__, "_SERVICE_HOLDER_DONOR", called)
+                        patch.setattr(original, "__code__", offered.__code__)
+                    else:
+                        original = vars(paper_service._Inputs)["__init__"]
+                        assert type(original) is FunctionType
+                        cells = original.__closure__ or ()
+                        assert len(cells) == 1
+
+                        class DonorObject:
+                            @staticmethod
+                            def __setattr__(*_args: object) -> None:
+                                called.append(damage)
+                                raise AssertionError("donated dataclass object cell executed")
+
+                        patch.setattr(cells[0], "cell_contents", DonorObject)
+                    with pytest.raises(
+                        NativePaperServiceUnavailableError,
+                        match=r"^PAPER_SERVICE_ORIGINAL_HOLDER_REQUIRED$",
+                    ):
+                        NativePaperService(
+                            settings,
+                            store,
+                            public_source=source,
+                            public_parts=parts,
+                            wiring=wiring,
+                            keys=(BTC,),
+                        )
+                    assert called == []
+                    assert vars(store)["_paper"] is None
+                healthy = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=parts,
+                    wiring=wiring,
+                    keys=(BTC,),
+                )
+                await healthy.close()
+                assert called == []
+
+        run_async(scenario())
+
+
+_COLD_PROVIDER = r"""
+import asyncio
+import importlib
+from pathlib import Path
+import sys
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
+from tests.unit.service.test_native_paper_financial_source import (
+    actual_core, actual_unstarted_public_source)
+from trader.admin.ctl import clock_service, market_real_wiring, paper_clock_binding, market_source
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_clock as native_clock
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import InstrumentKey
+
+damage, phase = sys.argv[3:5]
+called = []
+clock = SystemClock()
+assert 'trader.sys.service.paper_service' not in sys.modules
+def donor(*args, **kwargs):
+    called.append(True)
+    raise AssertionError('donated provider ran')
+
+with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
+    async def scenario():
+        async with actual_unstarted_public_source(clock) as source:
+            parts = clock_service.BinanceNativeClockParts(settings=source._bundle._settings,
+                transport=source._bundle._transport, clock=clock, budgets=source._bundle._budgets)
+            wiring = market_real_wiring.BinanceMarketWiring.production()
+            def construct(service):
+                return service.NativePaperService(settings,store,public_source=source,
+                    public_parts=parts,wiring=wiring,keys=(InstrumentKey(ContractVenue.USD_M,'BTCUSDT'),))
+            original_owner = None
+            service = None
+            if phase == 'bound':
+                service = importlib.import_module('trader.sys.service.paper_service')
+                original_owner = construct(service)
+            if damage == 'store_open':
+                kind,name = ExecutionStoreRuntime,'open_paper'
+            elif damage == 'parts_property':
+                kind,name = clock_service.BinanceNativeClockParts,'clock_config'
+            elif damage == 'binding_ports':
+                kind,name = paper_clock_binding,'_ports'
+            elif damage == 'binding_canonical':
+                kind,name = paper_clock_binding,'_CANONICAL'
+            elif damage == 'clock_metadata':
+                kind,name = native_clock.NativePaperClockBundle,'require_current_metadata'
+            elif damage == 'clock_quiesce_code':
+                kind,name = native_clock.NativePaperClockBundle,'quiesce'
+            elif damage == 'clock_service_code':
+                kind,name = native_clock.NativePaperClockBundle,'service'
+            elif damage == 'source_descriptor':
+                kind,name = market_source,'_NQ_SOURCE_DICT'
+            else:
+                kind,name = market_real_wiring.BinanceMarketWiring,'paper_runtime'
+            original = vars(kind)[name]
+            changed_code = damage in ('generator_code','clock_quiesce_code','clock_service_code')
+            expected = 'PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED'
+            if changed_code:
+                target = (original.__wrapped__ if damage == 'generator_code' else
+                          original.fget if damage == 'clock_service_code' else original)
+                assert target.__closure__ is None
+                before_code = target.__code__
+                namespace = target.__globals__
+                namespace['_SERVICE_TEST_CALLS'] = called
+                async def async_generator_donor(self,bundle):
+                    _SERVICE_TEST_CALLS.append(True)
+                    raise AssertionError('donated generator ran')
+                    yield None
+                async def coroutine_donor(self):
+                    _SERVICE_TEST_CALLS.append(True)
+                    raise AssertionError('donated coroutine ran')
+                def getter_donor(self):
+                    _SERVICE_TEST_CALLS.append(True)
+                    raise AssertionError('donated getter ran')
+                offered = (async_generator_donor if damage == 'generator_code' else
+                           getter_donor if damage == 'clock_service_code' else coroutine_donor)
+                target.__code__ = offered.__code__
+                expected = 'PAPER_SERVICE_PROVIDER_OPERATION_CHANGED'
+            elif damage == 'binding_ports':
+                actual_ports = original()
+                def ports_donor():
+                    called.append(True)
+                    return actual_ports
+                setattr(kind,name,ports_donor)
+                expected = 'PAPER_SERVICE_CLOCK_DEFINITION_CHANGED'
+            elif damage == 'binding_canonical':
+                setattr(kind,name,donor)
+                expected = 'PAPER_SERVICE_CLOCK_DEFINITION_CHANGED'
+            elif damage == 'source_descriptor':
+                class DescriptorDonor:
+                    @property
+                    def __objclass__(self):
+                        called.append(True)
+                        raise AssertionError('donated descriptor attribute ran')
+                setattr(kind,name,DescriptorDonor())
+                expected = 'PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED'
+            else:
+                setattr(kind,name,property(donor) if damage != 'wiring_wrapper' else donor)
+                if damage == 'clock_metadata':
+                    expected = 'PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED'
+            try:
+                if service is None:
+                    service = importlib.import_module('trader.sys.service.paper_service')
+                try:
+                    if original_owner is None:
+                        construct(service)
+                    else:
+                        await original_owner.start()
+                except (ValueError,RuntimeError) as failure:
+                    assert str(failure) == expected, (type(failure),str(failure))
+                else:
+                    raise AssertionError('changed defining provider was adopted')
+                assert called == []
+                assert vars(store)["_paper"] is None
+                assert not source._bundle._transport._closed
+            finally:
+                if changed_code:
+                    target.__code__ = before_code
+                    del namespace['_SERVICE_TEST_CALLS']
+                else:
+                    setattr(kind,name,original)
+                if original_owner is not None:
+                    await original_owner.close()
+            healthy = construct(service)
+            await healthy.close()
+            assert vars(store)["_paper"] is None
+            assert not source._bundle._transport._closed
+    asyncio.run(scenario())
+"""
+
+
+@pytest.mark.parametrize("phase", ["cold", "bound"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "store_open",
+        "parts_property",
+        "wiring_wrapper",
+        "generator_code",
+        "binding_ports",
+        "binding_canonical",
+        "clock_metadata",
+        "clock_quiesce_code",
+        "clock_service_code",
+        "source_descriptor",
+    ],
+)
+def test_defining_provider_changes_refuse_before_binding_and_restore_original_owner(
+    tmp_path: Path, damage: str, phase: str
+) -> None:
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-X",
+            "utf8",
+            "-W",
+            "error",
+            "-c",
+            _COLD_PROVIDER,
+            str(PROJECT_ROOT),
+            str(tmp_path / "child"),
+            damage,
+            phase,
+        ],
+        cwd=PROJECT_ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)

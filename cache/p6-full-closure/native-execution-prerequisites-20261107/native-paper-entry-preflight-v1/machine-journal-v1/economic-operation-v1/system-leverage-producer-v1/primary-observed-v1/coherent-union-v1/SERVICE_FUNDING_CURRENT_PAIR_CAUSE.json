@@ -1,0 +1,60 @@
+{
+  "status": "SOURCE_BOUND_CAUSAL_PREFLIGHT_NOT_REPAIR",
+  "head": "6905c1d2d87f5230e298580f84f6715db4dd7c49",
+  "matched_original_diagnostic": {
+    "conditions": {
+      "mark_in_period": true,
+      "monotonic_fresh": false,
+      "next_is_future": true,
+      "observed_page_order": true,
+      "ordered_settlements": true,
+      "regular_types": true,
+      "row_count": true,
+      "same_next_funding": true,
+      "same_observed_period": true,
+      "same_symbol": true,
+      "same_venue": true,
+      "utc_fresh": false
+    },
+    "false_conditions": [
+      "monotonic_fresh",
+      "utc_fresh"
+    ],
+    "matched_original_frame": true,
+    "maximum_age_ns": 4000000000,
+    "monotonic_age_ns": -139073704,
+    "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0",
+    "row_count": 2,
+    "utc_age_ns": -126238217
+  },
+  "exact_chain": [
+    "Source.bootstrap captures ONE fundingcut after refresh and BEFORE original actor construction+await paper.owner.run(construct)",
+    "Original Venue._genesis awaits Source.latest before building a transition at the alreadypassed cutUTC",
+    "Source.enroll authenticates actualGENESIS/venue/task/transitionUTC then calls original funding.validate(cut)",
+    "validate obtains current=_point, validates _forecast(current) independently first; this passed",
+    "validate recomputes _forecast with replace(issued.point,source_root=current.source_root): oldUTC/mono plus latercurrentmark",
+    "_snapshot obtains mark+mark_received from that newroot and checks exactcurrent nativeHub record/mark/reception; no historical DTO",
+    "actualselected mark time/reception is later than oldcut; two nonnegative-age conditions fail while all10 other pair conditions pass"
+  ],
+  "call_order_limit": [
+    "Moving cut after actor constructors alone is insufficient: original _genesis still awaits latest and original commit/preparation/Writer before_full awaits/turns follow; cannot claim no mark publication interleaving",
+    "A frozen external testpeer may prove a controlled lifecycle but is not a production remedy",
+    "Do not rebase oldcut/time, restamp mark, widen4s, invent SourceRoot grant, retry another constructor or bypass funding/source guards"
+  ],
+  "smallest_semantic_candidate_REQUIRES_ROOT_LEASE": {
+    "path": "src/trader/sys/service/paper_funding.py",
+    "nodes": [
+      "private _Issued capture provenance if needed",
+      "NativePaperFunding.capture",
+      "NativePaperFunding.validate"
+    ],
+    "idea": "Keep originalcut body/UTC/mono/4s/Clock/source/owner/connection and current NOW pair validation exact. Compare current material FUNDING pair against actual issued pair provenance instead of feeding a later STREAM mark into the oldpoint. Pin issued observed settlement period/nextfunding/native key and original forecast fields so equal rates across changed period cannot pass. NewE/receive for unchanged estimate need not be forged into pastUTC. No price/H5/ENTRY/currentRoot relaxations inferred; Root must qualify exact financial/source read-set before source edit.",
+    "missing_proof": "Existing controls/spec must establish whether latest whole mark-body identity or material funding estimate+period defines cut currentness; no selected implementation or authority claim."
+  },
+  "future_scope": "genuinefirst unchangedoracles; unchanged34 passes retained; changed funding affected controls required ifRoot releases; no authorSource/Funding edit",
+  "actual_source_sha256": {
+    "src/trader/sys/service/paper_funding.py": "3c38865034b042d71a26bbe9cf4f242e99e6ce6b4c48c4c47bb9aebc6507081d",
+    "src/trader/sys/service/paper_financial_source.py": "17eec90e0d3bff978058445c027465f9cf6b65b2995130a55cd226158d54b799",
+    "src/trader/adapters/paper/venue.py": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b"
+  }
+}

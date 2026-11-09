@@ -1,0 +1,220 @@
+{
+  "grade": "ACTUAL_MATCHED_CURRENT_NATIVE_OFF_RED_CALL_TEARDOWN_CLEAN",
+  "head": "c83aa54d6e5aafdc1c7b772d2a558946f0f032f7",
+  "base_product": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "seconds": 100.2,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "run_removed": true,
+  "before_P4_and_PRIMARY": true,
+  "paired_quality": {
+    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+    "same_stored_symbol": true,
+    "same_pass": true,
+    "global_state": "UNKNOWN",
+    "global_reasons": [
+      "MD-05.CLOCK_UNUSABLE",
+      "MD-06.LAG_EXCESS_FAIL",
+      "MD-04.RESYNC_PENDING",
+      "MD-04.CLOCK_INVALIDATED",
+      "MD-52.BREADTH_NO_SYMBOLS",
+      "MD-08.LOOP_LAG_FAIL",
+      "MD-07.REST_RTT_WARN"
+    ],
+    "global_codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "global_inputs": [
+      [
+        "LATENCY",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-05.CLOCK_UNUSABLE",
+          "MD-06.LAG_EXCESS_FAIL"
+        ],
+        [
+          [
+            "samples",
+            197
+          ],
+          [
+            "lag_p95_ms",
+            5003
+          ],
+          [
+            "excess_ms",
+            2734
+          ]
+        ]
+      ],
+      [
+        "REST_RTT",
+        "LAGGING",
+        "WARN",
+        [
+          "MD-07.REST_RTT_WARN"
+        ],
+        [
+          [
+            "rtt_fapi_ms",
+            1153
+          ]
+        ]
+      ],
+      [
+        "LOOP_LAG",
+        "STALE",
+        "FAIL",
+        [
+          "MD-08.LOOP_LAG_FAIL"
+        ],
+        [
+          [
+            "samples",
+            12
+          ],
+          [
+            "loop_p99_ms",
+            7777
+          ]
+        ]
+      ],
+      [
+        "RECONNECTS",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "reconnects",
+            0
+          ],
+          [
+            "storm_n",
+            5
+          ]
+        ]
+      ],
+      [
+        "RESUME",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-04.RESYNC_PENDING",
+          "MD-04.CLOCK_INVALIDATED"
+        ],
+        []
+      ],
+      [
+        "BREADTH",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-52.BREADTH_NO_SYMBOLS"
+        ],
+        [
+          [
+            "scored",
+            61
+          ]
+        ]
+      ]
+    ],
+    "symbol_inputs": [
+      [
+        "CONNECTION",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-01.CONNECTION_SILENT"
+        ],
+        [
+          [
+            "silence_ms",
+            4779
+          ],
+          [
+            "limit_ms",
+            3000
+          ]
+        ]
+      ],
+      [
+        "MARK",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        []
+      ],
+      [
+        "BOOK_TOP",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        []
+      ],
+      [
+        "PRICE",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-20.NO_PRICE_YET"
+        ],
+        []
+      ],
+      [
+        "BOOK",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-30.BOOK_SYNCING"
+        ],
+        [
+          [
+            "resyncs",
+            0
+          ],
+          [
+            "mismatch_streak",
+            0
+          ]
+        ]
+      ],
+      [
+        "CANDLES",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-13.CANDLES_MISSING"
+        ],
+        [
+          [
+            "frames",
+            3
+          ]
+        ]
+      ]
+    ]
+  },
+  "trace": {
+    "grade": "UNMEASURED",
+    "reason": "PROFILE_DISABLED",
+    "events": null,
+    "faults": null,
+    "overflow": null,
+    "in_flight_at_entry": 0,
+    "max_concurrent": 4,
+    "cost_count_total_max_ns": null,
+    "cost_open": null,
+    "cost_overlap": null
+  },
+  "raw_sha256": "c3a1f8d9812e1265d9a46353f7ba5d39156ae31b033732f8036adfc9263e0857",
+  "interpretation": "CurrentON andmatchedOFF both fail preparation; removing profiling is not sufficient to restore current path. This does not quantify overhead, rule it out entirely, prove a sole CPU/TCP cause or qualify performance.",
+  "next": "Exact bounded typed-return-kind/caller collector c703 source review+stdlibmonitor smoke before protectednative; no productoptimization yet.",
+  "remaining": "FirstacceptedPRIMARY/durable/fullrestart/default/fullP5P6 remainOPEN; unclosedsocket strictteardown failure remainsreal."
+}

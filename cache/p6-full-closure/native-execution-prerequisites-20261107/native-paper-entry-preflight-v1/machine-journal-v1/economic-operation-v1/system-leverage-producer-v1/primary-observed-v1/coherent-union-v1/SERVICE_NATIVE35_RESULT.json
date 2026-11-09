@@ -1,0 +1,64 @@
+{
+  "status": "TERMINAL_DEV_DIAGNOSTIC",
+  "exit": 1,
+  "seconds": 201.1324520111084,
+  "head": "0012bdc2f444af42ae5917443317fc89a83e271c",
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-0012-a",
+    "label": "E11-PAPER-SERVICE35-0012-X86-A",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "E11-PAPER-SERVICE35-0012-X86-A",
+      "--",
+      "tests/unit/service/test_native_paper_service.py"
+    ],
+    "before": {
+      "utc": "2026-11-09T20:58:44Z",
+      "head": "0012bdc2f444af42ae5917443317fc89a83e271c",
+      "tree": "9df4040b79df273b33922bcff828312106b2ca07",
+      "status_porcelain": [],
+      "tracked_files": 2556,
+      "tracked_index_sha256": "04f77e77f674a0bca632afea43a83bf43417db473272544fa5efedbee7d9c737"
+    },
+    "after": {
+      "utc": "2026-11-09T21:02:03Z",
+      "head": "0012bdc2f444af42ae5917443317fc89a83e271c",
+      "tree": "9df4040b79df273b33922bcff828312106b2ca07",
+      "status_porcelain": [],
+      "tracked_files": 2556,
+      "tracked_index_sha256": "04f77e77f674a0bca632afea43a83bf43417db473272544fa5efedbee7d9c737"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "exit": 1,
+    "result_lines": [
+      "  - step pytest-A failed with exit 1",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+      "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+      "RED E11-PAPER-SERVICE35-0012-X86-A: pytest-A: 7 finding(s)"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "archives": [
+    {
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-0012-a\\.cache\\linux-gate\\E11-PAPER-SERVICE35-0012-X86-A\\run-0001\\pytest-A.log",
+      "archive": "SERVICE_NATIVE35.pytest-A.log",
+      "sha256": "1e939a5cfb54d35e4806a5089f9c3c808d4bd9c4a0a198bf39b61f91bfcfa9a5"
+    },
+    {
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-service-0012-a\\.cache\\linux-gate\\E11-PAPER-SERVICE35-0012-X86-A\\run-0001\\summary.json",
+      "archive": "SERVICE_NATIVE35.summary.json",
+      "sha256": "da52938bc92c4185856e2aec1756a32e55dc78f495d678bcb235ac98f94c11fd"
+    }
+  ],
+  "scope": "whole35 selected; read actual pytest counts below, never inferpasscount",
+  "acceptance": "DIAGNOSTIC_NOT_QUALIFYING",
+  "author_source_unchanged": true
+}

@@ -1,0 +1,27 @@
+{
+  "src/trader/config/consistency.py": {
+    "only_changed_function": "_execution_windows",
+    "old_functions": 15,
+    "all_others_ast_exact": true
+  },
+  "src/trader/sys/service/runtime_inputs.py": {
+    "only_changed_function": "RuntimeInputs.execution_inputs",
+    "old_functions": 39,
+    "all_others_ast_exact": true
+  },
+  "tests/unit/service/test_native_paper_order_records.py": {
+    "only_changed_function": "_registered_timing",
+    "old_functions": 52,
+    "all_others_ast_exact": true
+  },
+  "keys": "Only two new declarations/group/REGISTERED_KEYS expansion; all original functions AST exact.",
+  "source_sha256": {
+    "src/trader/config/keys.py": "d141ba529a5a129cf1c8614e39a26bb04bd6accce5b8e1e00c826e546efa8f7b",
+    "src/trader/config/consistency.py": "b677e21c9ee3f91497cd63a10db210cd9f2bf0821ef0582951b892395f378361",
+    "src/trader/sys/service/runtime_inputs.py": "8e27f6a4693b90709c5746afd4a54fa5a5dd28bfc89d68a153ab793bd2c285c0",
+    "tests/unit/service/test_native_paper_order_records.py": "ab1c3d13666b99c9df922ef2ac4ad159dc64cc11c77b4d237dd09bb07d10e914",
+    "tests/unit/config/test_execution_timing_keys.py": "4a57a87ad061a6c8b8e0c1c23712aab0b483e9acfe333191db241c64b750a3d8"
+  },
+  "status": "SOURCE_STATIC_ONLY_WHOLE16_AND_ACTUAL_FAILED_CASE_UNRUN",
+  "prior_prep_checks": "Whole5 strictmypy GREEN on original author bytes; Ruff combined-import/split-assert findings corrected automatically before current newtest strictmypy. No tests launched then."
+}

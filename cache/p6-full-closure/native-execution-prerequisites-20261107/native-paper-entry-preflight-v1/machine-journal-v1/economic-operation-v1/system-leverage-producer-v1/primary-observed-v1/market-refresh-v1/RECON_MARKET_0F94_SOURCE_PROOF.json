@@ -1,0 +1,147 @@
+{
+  "format": "recon-market0f94-independent-source-proof.v1",
+  "head": "0f94080048c0c1721972eb054847a375ba295dde",
+  "base": "9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1",
+  "source_packet_sha256": "4738016f12cbe7fde1bccef89666dbe7857ab14ad6897e411820879078dc9c05",
+  "all4_packet_blobs_and_hashes_exact": [
+    {
+      "path": "src/trader/adapters/paper/state.py",
+      "sha256": "78566ce1a6a031fe69f659b1c4afdc0ea808e702b5f3052038e9d37c7135277f",
+      "git_blob": "33f04450d51d08218b20d541725c17d3bace4327"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "a2946f93be5afe35e7c2393503696f56c72b84f48b63669ccd272b24e0a98ed0",
+      "git_blob": "cf5c09805ca92e58bc77763e6c2fa8fe91d99c74"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "f1a9f1c0ee51625eb3a01cc5bd2aee7d1810a5be7f2137f9c0ee38856d6ef113",
+      "git_blob": "d35d361c223232ea9dab04c0a19b75677ea15fa6"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "bdec4d5d9e5ecadb06e2d52289435940e46cb052954ee00ebf6a43b36ff2b254",
+      "git_blob": "cfdf281eea982c18b31e32490d9f945a75b1899c"
+    }
+  ],
+  "independent_module_inverses": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "old_function_count": 118,
+      "unchanged_old_functions": 102,
+      "changed_original_functions": [
+        "NativePaperFinancialSource.economic_in_task",
+        "NativePaperFinancialSource.check_economic_lock",
+        "NativePaperFinancialSource._economic_contract_price",
+        "NativePaperFinancialSource.economic_operation",
+        "NativePaperFinancialSource.economic_installed",
+        "NativePaperFinancialSource.enroll_economic",
+        "NativePaperFinancialSource.economic_commit_operation",
+        "NativePaperFinancialSource._prepare_economic_commit",
+        "NativePaperFinancialSource.capture",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.quiesce_economic",
+        "NativePaperFinancialSource.close",
+        "_economic_task_operation",
+        "_economic_transition_operation",
+        "_economic_issued",
+        "_economic_worker_current"
+      ],
+      "whole_module_ast_inverse_exact": true,
+      "removed_new_top_nodes": [
+        "_MarketPending",
+        "_MarketOperation",
+        "_MARKET_OPERATION_FIELDS",
+        "_MARKET_PENDING_FIELDS",
+        "_MARKET_PENDING_ORIGINS",
+        "_MARKET_ORIGINS",
+        "_market_pending_issued",
+        "_market_pending_permission",
+        "_market_pending_current",
+        "_market_task_operation",
+        "_market_issued",
+        "_market_clock_definition",
+        "_market_current",
+        "_physical_operation_current"
+      ],
+      "function_count_basis": "Direct module functions plus direct class methods; nested closures are covered inside their unchanged/inverted enclosing full AST.",
+      "old_function_nodes_including_nested_closures": 128
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "old_function_count": 82,
+      "unchanged_old_functions": 80,
+      "changed_original_functions": [
+        "PaperVenue._clock",
+        "PaperVenue.refresh"
+      ],
+      "whole_module_ast_inverse_exact": true,
+      "removed_new_top_nodes": [],
+      "function_count_basis": "Direct module functions plus direct class methods; nested closures are covered inside their unchanged/inverted enclosing full AST.",
+      "old_function_nodes_including_nested_closures": 84
+    },
+    "src/trader/adapters/paper/state.py": {
+      "whole_original_byte_prefix_exact": true,
+      "appended_bytes": 2977
+    }
+  },
+  "other_old_src_test_blobs_exact": 2423,
+  "source_graph_identity_helpers_unchanged": [
+    "src/trader/store/repos/paper.py::verify_economic_commit",
+    "src/trader/risk/native_paper.py::_account_economic_physical"
+  ],
+  "new_test_cases": 17,
+  "selectors": [
+    {
+      "name": "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "cases": 1,
+      "line": 131
+    },
+    {
+      "name": "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "cases": 1,
+      "line": 243
+    },
+    {
+      "name": "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "cases": 1,
+      "line": 265
+    },
+    {
+      "name": "test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+      "cases": 8,
+      "line": 347
+    },
+    {
+      "name": "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "cases": 1,
+      "line": 469
+    },
+    {
+      "name": "test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+      "cases": 4,
+      "line": 499
+    },
+    {
+      "name": "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "cases": 1,
+      "line": 601
+    }
+  ],
+  "new_test_assertion_nodes": 108,
+  "current_official_tool_sha256": "89cf17391b5eeea56fe4048ea70eb0e6573f6a5931ac1d6677b5d24cafa6da3b",
+  "new_literal_guard_call": {
+    "file": "tests/unit/service/test_native_paper_market_refresh.py",
+    "line": 552,
+    "callee": "subprocess.run",
+    "keywords": [
+      "capture_output",
+      "check",
+      "encoding",
+      "text",
+      "timeout"
+    ],
+    "current_official_rule": "pregate.py383-387: captured pipes + timeout requires bounded own-session runner",
+    "no_guard_exemption": true
+  },
+  "imports_tests_native_or_pregate_run": false
+}

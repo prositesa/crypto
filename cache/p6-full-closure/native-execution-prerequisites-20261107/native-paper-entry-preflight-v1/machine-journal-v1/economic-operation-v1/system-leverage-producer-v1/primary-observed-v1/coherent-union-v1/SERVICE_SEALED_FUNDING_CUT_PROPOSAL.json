@@ -1,0 +1,77 @@
+{
+  "status": "PROPOSAL_ONLY_NO_PRODUCT_REPAIR",
+  "source_head": "6905c1d2d87f5230e298580f84f6715db4dd7c49",
+  "actual_result": "SERVICE_NATIVE6_ACTUAL_RESULT.json",
+  "actual_negative_ages_ns": [
+    -139073704,
+    -126238217
+  ],
+  "old_failure_preserved": true,
+  "source_anchors": {
+    "paper_funding.py": {
+      "issued_body_and_owner": "495-509",
+      "actual_now_point_and_pair": "510-515",
+      "original_cut_age_and_clock_snapshot": "517-518",
+      "mixed_point_and_root": "520",
+      "current_root_hub_internal_join": "263-299",
+      "pair_conditions": "303-341",
+      "capture": "467-483"
+    },
+    "paper_financial_source.py": {
+      "bootstrap_cut_before_transition": "2360",
+      "enroll_and_input_time_join": "2870-2926"
+    },
+    "paper_financial.py": "689 forecast.utc_ns equals inputs.utc_ns"
+  },
+  "spec": {
+    "p5_plan": ".cache/p5-design/PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "anchors": [
+      "448",
+      "450-452",
+      "961",
+      "980"
+    ],
+    "master": [
+      "M55:169",
+      "M73:223"
+    ]
+  },
+  "finding": "Current validate first validates actual NOW pair, then forecasts selected current mark at issued old UTC/MONO; new original mark receipt after cut yields negative ages. Original return type equality never compared full mark identity.",
+  "typed_candidate": {
+    "issued_pair": [
+      "exact InstrumentKey and record",
+      "actual mark_connection and same generation identity",
+      "original History/REST observation retained",
+      "predicted_rate",
+      "two settlement times/rates/types",
+      "next_funding_ms"
+    ],
+    "issued_cut": "Keep exact original object/body/UTC/MONO and forecasts; never replace or retimestamp.",
+    "validate": "Keep original issuance/body/owner/Clock snapshot/cut4s +ALL real NOW _point/_forecast checks. Compare NOW material and SAME selected original connection/generation/record provenance; do not forecast Root1 at point0.",
+    "capture": "Preserve original _forecast/capture consistency checks; capture issued provenance from same authenticated original observation."
+  },
+  "unchanged_native_authority": [
+    "FundingCut is DATA only, not an operation or new Root permission",
+    "Source.enroll original actualVenue/Task/config/history and transitionUTC equals cutUTC",
+    "Original Source.before_full/current native issued operation/caller and physicalWriter guards",
+    "Price/ENTRY/H5 and financial math not changed"
+  ],
+  "must_test": [
+    "new actual STREAM E/reception after cut with unchanged funding material and same lineage succeeds without modifying cut0",
+    "predicted or settled rate change refuses",
+    "period or nextFunding change with equal rates refuses",
+    "new connection generation or record/source lineage refuses",
+    "NOW stale/future or settlement boundary refuses",
+    "Clock snapshot change, owner/transport closure, copied/tampered cut refuse",
+    "unchanged genuine service firstcase retains original oracles"
+  ],
+  "scope_not_granted": [
+    "no Source or Funding edits by E11",
+    "no quietpeer production remedy",
+    "no Root rebase/new cut replacement/age or epoch waiver",
+    "no native or wholephase acceptance"
+  ],
+  "existing_test_limit": "test_paper_funding305-326 quiets mark then changes unrelatedtop; no continuous newmark assertion exists.",
+  "archive_correction": "Initial BASE_1/2 early archive was taken after uncommitted EOF edits; preserved as EARLY_ARCHIVE and BASE corrected from exact claim git object before proof."
+}

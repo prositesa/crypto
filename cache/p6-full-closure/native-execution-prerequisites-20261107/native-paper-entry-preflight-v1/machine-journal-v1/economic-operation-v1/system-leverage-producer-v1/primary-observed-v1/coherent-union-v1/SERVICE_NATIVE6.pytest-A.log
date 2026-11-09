@@ -1,0 +1,262 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound] tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound] tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound] tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound] tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]
+F.....                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph _
+
+self = <trader.sys.service.paper_service.NativePaperService object at 0x75e0c85f81a0>
+errors = [PaperFundingUnavailableError('PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE'), PaperFundingUnavailableError('PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE')]
+
+    async def _close_runtime(self, errors: list[BaseException]) -> None:
+        runtime = self._runtime
+        if runtime is None:
+            if self._financial is not None:
+                _source_operation("close")(self._financial)
+            return
+        try:
+>           await _runtime_operation(runtime, "close")(runtime)
+
+src/trader/sys/service/paper_service.py:654: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/paper_runtime.py:743: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:670: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:550: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:425: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:595: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:361: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:2418: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:330: in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3145: in commit
+    await methods["after_full"](source, proposed)
+src/trader/sys/service/paper_financial_source.py:2991: in after_full
+    _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:519: in validate
+    or tuple(
+       ^^^^^
+src/trader/sys/service/paper_funding.py:520: in <genexpr>
+    _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+origin = _Origin(source=<trader.admin.ctl.market_source.BinanceMarketSource object at 0x75e0c8b52510>, bundle=<trader.admin.ctl...n(), next_funding_ms=1794263634122)}, active={}, loop=[<_UnixSelectorEventLoop running=False closed=True debug=False>])
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+point = _Point(utc_ns=1794260096623761783, mono_ns=101451157443, clock_snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(s...ation=_NativeQualityHistory(tracks=(), seen=(), backward_steps=0, resume_epoch=0, resume_since_ns=None, symbols=())))))
+max_age_ns = 4000000000
+
+    def _forecast(
+        origin: _Origin, key: InstrumentKey, point: _Point, max_age_ns: int
+    ) -> PaperFundingForecast:
+        snapshot = _snapshot(origin, key, point)
+        mark, received = snapshot.mark, snapshot.mark_received_mono_ns
+        if mark is None or received is None or mark.funding_rate is None:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED")
+        history = origin.history.get(key)
+        if history is None:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_SETTLEMENT_READ_REQUIRED")
+        observation = history.observation
+        if type(observation) is not UsdFundingHistoryObservation:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_OBSERVATION_REQUIRED")
+        rows = observation.page.rows
+        if (
+            len(rows) != _HISTORY_ROWS
+            or rows[0].funding_time_ms >= rows[1].funding_time_ms
+            or any(row.rate_type not in (None, "Regular") for row in rows)
+            or history.next_funding_ms != mark.next_funding_ms
+            or mark.next_funding_ms - rows[1].funding_time_ms
+            != rows[1].funding_time_ms - rows[0].funding_time_ms
+            or not rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms
+            or mark.next_funding_ms * NS_PER_MS <= point.utc_ns
+            or not 0 <= point.mono_ns - received <= max_age_ns
+            or not 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= max_age_ns
+            or not observation.body_available_mono_ns
+            <= observation.page_accepted_mono_ns
+            <= point.mono_ns
+            or observation.page.request.symbol != key.symbol
+            or observation.page.request.venue is not key.segment
+        ):
+>           raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+E           GENESIS-FUNDING-PAIR-DIAGNOSTIC {"conditions": {"mark_in_period": true, "monotonic_fresh": false, "next_is_future": true, "observed_page_order": true, "ordered_settlements": true, "regular_types": true, "row_count": true, "same_next_funding": true, "same_observed_period": true, "same_symbol": true, "same_venue": true, "utc_fresh": false}, "false_conditions": ["monotonic_fresh", "utc_fresh"], "matched_original_frame": true, "maximum_age_ns": 4000000000, "monotonic_age_ns": -139073704, "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0", "row_count": 2, "utc_age_ns": -126238217}
+
+src/trader/sys/service/paper_funding.py:334: PaperFundingUnavailableError
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 654, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 743, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 670, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 550, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 425, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 595, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 361, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2418, in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+  File "/work/src/trader/adapters/paper/venue.py", line 330, in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 3145, in commit
+    await methods["after_full"](source, proposed)
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2991, in after_full
+    _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 519, in validate
+    or tuple(
+       ^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 520, in <genexpr>
+    _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 334, in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+GENESIS-FUNDING-PAIR-DIAGNOSTIC {"conditions": {"mark_in_period": true, "monotonic_fresh": false, "next_is_future": true, "observed_page_order": true, "ordered_settlements": true, "regular_types": true, "row_count": true, "same_next_funding": true, "same_observed_period": true, "same_symbol": true, "same_venue": true, "utc_fresh": false}, "false_conditions": ["monotonic_fresh", "utc_fresh"], "matched_original_frame": true, "maximum_age_ns": 4000000000, "monotonic_age_ns": -139073704, "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0", "row_count": 2, "utc_age_ns": -126238217}
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 307, in test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 295, in scenario
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 726, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 713, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 743, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 670, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 550, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 425, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 595, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 361, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2418, in bootstrap
+    |     await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+    |   File "/work/src/trader/adapters/paper/venue.py", line 330, in _genesis
+    |     saved = await self.store.commit(transition)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3145, in commit
+    |     await methods["after_full"](source, proposed)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2991, in after_full
+    |     _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 519, in validate
+    |     or tuple(
+    |        ^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 520, in <genexpr>
+    |     _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 334, in _forecast
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+    | GENESIS-FUNDING-PAIR-DIAGNOSTIC {"conditions": {"mark_in_period": true, "monotonic_fresh": false, "next_is_future": true, "observed_page_order": true, "ordered_settlements": true, "regular_types": true, "row_count": true, "same_next_funding": true, "same_observed_period": true, "same_symbol": true, "same_venue": true, "utc_fresh": false}, "false_conditions": ["monotonic_fresh", "utc_fresh"], "matched_original_frame": true, "maximum_age_ns": 4000000000, "monotonic_age_ns": -139073704, "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0", "row_count": 2, "utc_age_ns": -126238217}
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 743, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 670, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 550, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 425, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 595, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 361, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2418, in bootstrap
+    |     await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+    |   File "/work/src/trader/adapters/paper/venue.py", line 330, in _genesis
+    |     saved = await self.store.commit(transition)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3145, in commit
+    |     await methods["after_full"](source, proposed)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2991, in after_full
+    |     _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 519, in validate
+    |     or tuple(
+    |        ^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 520, in <genexpr>
+    |     _forecast(origin, key, replace(issued.point, source_root=current.source_root), age)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 334, in _forecast
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+    | GENESIS-FUNDING-PAIR-DIAGNOSTIC {"conditions": {"mark_in_period": true, "monotonic_fresh": false, "next_is_future": true, "observed_page_order": true, "ordered_settlements": true, "regular_types": true, "row_count": true, "same_next_funding": true, "same_observed_period": true, "same_symbol": true, "same_venue": true, "utc_fresh": false}, "false_conditions": ["monotonic_fresh", "utc_fresh"], "matched_original_frame": true, "maximum_age_ns": 4000000000, "monotonic_age_ns": -139073704, "original_code_sha256": "2226c19679b4f7f566547f1212b5ca59a4b156ae452102f46a934b51e011e2f0", "row_count": 2, "utc_age_ns": -126238217}
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+1 failed, 5 passed in 27.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T21:33:53.584428+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244860, "steps": {"snapshot": {"exit": 0, "seconds": 48.4, "tail": "{\"files\": 2557, \"directories\": 203, \"skipped\": 0}", "files": 2557, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 30.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph", "kind": "failed", "fingerprint": "d71b5b244e8a672ac566d8dbfdd3ea6701e3db5fa6a80dc097027618f6aff2e2", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E           GENESIS-FUNDING-PAIR-DIAGNOSTIC {\"conditions\": {\"mark_in_period\": true, \"monotonic_fresh\": false, \"next_is_future\": true, \"observed_page_order\": true, \"ordered_settlements\": true, \"regular_types\": true, \"row_count\": true, \"same_next_funding\": true, \"same_observed_period\": true, \"same_symbol\": true, \"same_venue\": true, \"utc_fresh\": false}, \"false_conditions\": [\"monotonic_fresh\", \"utc_fr"]}], "skips": {}, "skip_ids": {}}}}}

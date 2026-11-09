@@ -1,0 +1,41 @@
+{
+  "base": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "changed_files": [
+    "AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/HANDOFF.md",
+    "docs/spec/dev-error-protection.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/config/test_static_rules.py"
+  ],
+  "all_product_bytes_exact": true,
+  "old_static_rule_functions_exact_except_named": [
+    "parse",
+    "test_the_package_has_sources_to_check",
+    "test_the_environment_is_never_read",
+    "test_every_text_file_access_names_its_encoding",
+    "test_decoding_names_its_codec",
+    "test_no_import_time_side_effects",
+    "_is_type_alias",
+    "test_no_mutable_global_state",
+    "test_no_float_for_money_or_quantities",
+    "test_the_only_float_key_is_a_ratio_not_money",
+    "test_the_package_never_reads_a_clock",
+    "test_no_yaml_parser_is_declared_locked_or_present_in_the_configuration_tree",
+    "test_the_only_file_reader_is_the_bootstrap_loader"
+  ],
+  "static_logs": {
+    "RUFF": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "FORMAT": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "MYPY": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  },
+  "selectors": [
+    "tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]",
+    "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "new_literal_cases": 23,
+  "expected_total": 24,
+  "scope": "original failed architecture selector +whole new23; no3457 replay",
+  "import_count_correction": "11 exact statements (10module/1TYPE), no invented12th",
+  "original_failures": "f6c whole3457PASS11FAIL/CLEAN; metadata13PASS separate; initial Ruff prep8 then1/style corrected; Python314 lacksruff (rerouted actual existing projectvenv); no pytest yet"
+}

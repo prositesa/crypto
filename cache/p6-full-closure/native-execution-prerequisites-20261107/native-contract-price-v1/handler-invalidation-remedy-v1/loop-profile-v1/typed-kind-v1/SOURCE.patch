@@ -1,0 +1,330 @@
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index a74fa9f47..07fdd8103 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -65,6 +65,7 @@ from trader.sys.service.paper_entry_publication import NativePaperEntryPublicati
+ from trader.sys.service.paper_funding import NativePaperFunding
+ from trader.sys.service.paper_order_records import NativePaperOrderRecords
+ from trader.sys.service.paper_plans import NativePaperPlans
++from trader_domain import market_source as original_market_values
+ from trader_domain.candles import Timeframe, parse_timeframe
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+@@ -832,6 +833,184 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
+         assert controlled_peer.synthetic_frames is original_frames
+ 
+ 
++@dataclass(slots=True)
++class _TypedMarketCostFrame:
++    code: CodeType
++    name: str
++    started_ns: int
++    children_ns: int = 0
++    copy_calls: int = 0
++    kind: str = "NO_COPY"
++    publisher_linked: bool = False
++
++
++@dataclass(slots=True)
++class _TypedMarketCopyObservation:
++    codes: tuple[tuple[CodeType, str], ...]
++    kinds: tuple[tuple[type[object], str], ...]
++    clock: SystemClock
++    get_thread: Callable[[], int]
++    thread_id: int
++    stack: list[_TypedMarketCostFrame] = field(default_factory=list)
++    rows: dict[tuple[str, str], tuple[int, int, int, int, int, int, int, int]] = field(
++        default_factory=dict
++    )
++    skipped_depth: int = 0
++    overflow: bool = False
++    thread_mismatch: bool = False
++    incomplete: bool = False
++    bindings_changed: bool = False
++    retired: bool = False
++
++    def _name(self, code: CodeType) -> str | None:
++        return next((name for original, name in self.codes if code is original), None)
++
++    def _same_thread(self) -> bool:
++        if self.get_thread() != self.thread_id:
++            self.thread_mismatch = True
++            return False
++        return True
++
++    def _kind(self, value: object) -> str:
++        actual = type(value)
++        return next((name for original, name in self.kinds if actual is original), "OTHER_DIRECT")
++
++    def start(self, code: CodeType) -> None:
++        name = self._name(code)
++        if name is None or not self._same_thread():
++            return
++        if self.skipped_depth:
++            self.skipped_depth = min(self.skipped_depth + 1, (1 << 63) - 1)
++            return
++        if len(self.stack) == 8:
++            self.overflow = True
++            self.skipped_depth = 1
++            return
++        self.stack.append(
++            _TypedMarketCostFrame(
++                code, name, self.clock.monotonic_ns(), copy_calls=int(name == "COST_TYPED_COPY")
++            )
++        )
++
++    def _link_copy(self, kind: str) -> None:
++        publisher = next(
++            (row for row in reversed(self.stack) if row.name == "COST_RISK_PUBLISH"), None
++        )
++        if publisher is None:
++            return
++        if kind in {"OTHER_DIRECT", "UNWOUND", "UNKNOWN"}:
++            publisher.kind = "UNKNOWN"
++            self.incomplete = True
++        elif publisher.kind == "NO_COPY":
++            publisher.kind = kind
++        elif publisher.kind not in {kind, "UNKNOWN"}:
++            publisher.kind = "MIXED"
++
++    def _add(
++        self, frame: _TypedMarketCostFrame, kind: str, elapsed: int, residual: int, *, unwound: bool
++    ) -> None:
++        family = {
++            "COST_TYPED_COPY": "COPY",
++            "COST_RISK_PUBLISH": "PUBLISH",
++            "COST_QUALITY_PASS": "QUALITY",
++        }[frame.name]
++        key = family, kind
++        if key not in self.rows and len(self.rows) == 40:
++            self.overflow = True
++            return
++        row = self.rows.get(key, (0, 0, 0, 0, 0, 0, 0, 0))
++        after = (
++            row[0] + 1,
++            row[1] + int(not unwound),
++            row[2] + int(unwound),
++            row[3] + elapsed,
++            max(row[4], elapsed),
++            row[5] + residual,
++            max(row[6], residual),
++            row[7] + (int(frame.publisher_linked) if family == "COPY" else frame.copy_calls),
++        )
++        if any(value > (1 << 63) - 1 for value in after):
++            self.overflow = True
++            return
++        self.rows[key] = after
++
++    def finish(self, code: CodeType, value: object = None, *, unwound: bool = False) -> None:
++        name = self._name(code)
++        if name is None or not self._same_thread():
++            return
++        if self.skipped_depth:
++            self.skipped_depth -= 1
++            return
++        if not self.stack or self.stack[-1].code is not code:
++            self.incomplete = True
++            self.stack.clear()
++            return
++        frame = self.stack.pop()
++        elapsed = self.clock.monotonic_ns() - frame.started_ns
++        residual = elapsed - frame.children_ns
++        if elapsed < 0 or residual < 0:
++            self.incomplete = True
++            return
++        if unwound:
++            self.incomplete = True
++        if name == "COST_TYPED_COPY":
++            frame.publisher_linked = any(row.name == "COST_RISK_PUBLISH" for row in self.stack)
++            kind = "UNWOUND" if unwound else self._kind(value)
++            if frame.publisher_linked and kind == "OTHER_DIRECT":
++                kind = "UNKNOWN"
++            self._link_copy(kind)
++        elif name == "COST_RISK_PUBLISH":
++            kind = "UNWOUND" if unwound else frame.kind
++        else:
++            kind = "QUALITY"
++        self._add(frame, kind, elapsed, residual, unwound=unwound)
++        if self.stack:
++            self.stack[-1].children_ns += elapsed
++            self.stack[-1].copy_calls += frame.copy_calls
++
++    def retire(self) -> None:
++        if self.stack or self.skipped_depth:
++            self.incomplete = True
++        self.stack.clear()
++        self.skipped_depth = 0
++        self.retired = True
++
++    def data(self) -> dict[str, object]:
++        complete = not (
++            self.overflow
++            or self.thread_mismatch
++            or self.incomplete
++            or self.bindings_changed
++            or self.stack
++            or self.skipped_depth
++        )
++        return {
++            "grade": "BOUNDED_SYNC_WINDOWS" if complete else "UNKNOWN",
++            "complete_to_snapshot": complete,
++            "scope_retired": self.retired,
++            "overflow": self.overflow,
++            "thread_mismatch": self.thread_mismatch,
++            "bindings_changed": self.bindings_changed,
++            "active_depth": len(self.stack),
++            "measurement": "elapsed; exclusive excludes nested tracked windows, not CPU self time",
++            "rows": tuple(
++                {
++                    "family": family,
++                    "kind": kind,
++                    "calls": row[0],
++                    "returned": row[1],
++                    "unwound": row[2],
++                    "inclusive_total_ns": row[3],
++                    "inclusive_max_ns": row[4],
++                    "exclusive_of_nested_tracked_cost_total_ns": row[5],
++                    "exclusive_of_nested_tracked_cost_max_ns": row[6],
++                    "linked_copy_calls": row[7],
++                }
++                for (family, kind), row in sorted(self.rows.items())
++            ),
++        }
++
++
+ @dataclass(slots=True)
+ class _OriginalHttpObservation:
+     codes: dict[CodeType, str]
+@@ -845,6 +1024,7 @@ class _OriginalHttpObservation:
+     costs: dict[str, tuple[int, int, int]] = field(default_factory=dict)
+     cost_open: dict[CodeType, int] = field(default_factory=dict)
+     cost_overlap: bool = False
++    typed_kind_cost: _TypedMarketCopyObservation | None = None
+ 
+     def record_cost(self, edge: str, code: CodeType) -> None:
+         now = perf_counter_ns()
+@@ -896,9 +1076,21 @@ class _OriginalHttpObservation:
+ 
+     def begin(self, code: CodeType, _offset: int) -> None:
+         self.record("START", code)
++        if self.typed_kind_cost is not None:
++            self.typed_kind_cost.start(code)
+ 
+     def returned(self, code: CodeType, _offset: int, value: object) -> None:
+         self.record("RETURN", code, value)
++        if self.typed_kind_cost is not None:
++            self.typed_kind_cost.finish(code, value)
++
++    def unwound(self, code: CodeType, _offset: int, _error: BaseException) -> None:
++        typed = self.typed_kind_cost
++        if typed is None or typed._name(code) is None:
++            return
++        self.cost_open.pop(code, None)
++        self.cost_overlap = True
++        typed.finish(code, unwound=True)
+ 
+     def data(self) -> dict[str, object]:
+         return {
+@@ -910,6 +1102,9 @@ class _OriginalHttpObservation:
+             "cost_count_total_max_ns": self.costs,
+             "cost_open": tuple(self.codes[code] for code in self.cost_open),
+             "cost_overlap": self.cost_overlap,
++            "typed_kind_cost": None
++            if self.typed_kind_cost is None
++            else self.typed_kind_cost.data(),
+         }
+ 
+ 
+@@ -926,8 +1121,42 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
+         OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
+         _copy_market_value.__code__: "COST_TYPED_COPY",
+     }
++
++    def _kind_types() -> tuple[tuple[type[object], str], ...]:
++        return (
++            (original_market_values._ListingUpdate, "LISTING"),
++            (original_market_values._RiskListingUpdate, "RISK_LISTING"),
++            (original_market_values._ScheduleUpdate, "SCHEDULE"),
++            (original_market_values._InstrumentUpdate, "INSTRUMENT"),
++            (original_market_values._ConnectionUpdate, "CONNECTION"),
++            (original_market_values._BookUpdate, "BOOK"),
++            (original_market_values._SeriesUpdate, "SERIES"),
++            (original_market_values._SeriesContractPriceUpdate, "SERIES_CONTRACT_PRICE"),
++            (original_market_values._WatchUpdate, "WATCH"),
++            (original_market_values._SeriesBindingUpdate, "SERIES_BINDING"),
++            (original_market_values._QualityUpdate, "QUALITY"),
++            (original_market_values._NativeQualityUpdate, "NATIVE_QUALITY"),
++            (original_market_values._InvalidationUpdate, "INVALIDATION"),
++        )
++
++    functions = (VerdictPublisher.run_pass, OwnedMarketController._publish, _copy_market_value)
++    originals = tuple((function, function.__code__) for function in functions)
++    kind_types = _kind_types()
++    get_thread = threading.get_ident
++    typed = _TypedMarketCopyObservation(
++        tuple((code, codes[code]) for _function, code in originals),
++        kind_types,
++        SystemClock(),
++        get_thread,
++        get_thread(),
++    )
++    assert all(function.__code__ is code for function, code in originals)
+     observation = _OriginalHttpObservation(
+-        codes, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests
++        codes,
++        perf_counter_ns(),
++        transport._in_flight,
++        transport._settings.max_concurrent_requests,
++        typed_kind_cost=typed,
+     )
+     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+     assert available
+@@ -936,12 +1165,14 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
+     callbacks = (
+         (sys.monitoring.events.PY_START, observation.begin),
+         (sys.monitoring.events.PY_RETURN, observation.returned),
++        (sys.monitoring.events.PY_UNWIND, observation.unwound),
+     )
+     timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
+     timer.daemon = True
+     try:
+         for event, callback in callbacks:
+             sys.monitoring.register_callback(tool, event, callback)
++        sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
+         flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+         for code in codes:
+             sys.monitoring.set_local_events(tool, code, flags)
+@@ -951,11 +1182,33 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
+         timer.cancel()
+         if timer.ident is not None:
+             timer.join(timeout=1)
++        sys.monitoring.set_events(tool, 0)
+         for code in codes:
+             sys.monitoring.set_local_events(tool, code, 0)
+         for event, _callback in callbacks:
+             sys.monitoring.register_callback(tool, event, None)
+         sys.monitoring.free_tool_id(tool)
++        try:
++            current_functions = (
++                VerdictPublisher.run_pass,
++                OwnedMarketController._publish,
++                _copy_market_value,
++            )
++            typed.bindings_changed = (
++                any(
++                    actual is not held
++                    for actual, held in zip(current_functions, functions, strict=True)
++                )
++                or any(function.__code__ is not code for function, code in originals)
++                or any(
++                    actual is not held
++                    for (actual, _), (held, _) in zip(_kind_types(), kind_types, strict=True)
++                )
++                or threading.get_ident is not get_thread
++            )
++        except (AttributeError, TypeError, ValueError):
++            typed.bindings_changed = True
++        typed.retire()
+         assert not timer.is_alive()
+         assert sys.monitoring.get_tool(tool) is None
+ 

@@ -1,0 +1,33 @@
+line-too-long: Line too long (101 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1101:101
+     |
+1099 |             "cost_open": tuple(self.codes[code] for code in self.cost_open),
+1100 |             "cost_overlap": self.cost_overlap,
+1101 |             "typed_kind_cost": None if self.typed_kind_cost is None else self.typed_kind_cost.data(),
+     |                                                                                                     ^
+1102 |         }
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1182:101
+     |
+1180 |         sys.monitoring.free_tool_id(tool)
+1181 |         if (
+1182 |             functions != (VerdictPublisher.run_pass, OwnedMarketController._publish, _copy_market_value)
+     |                                                                                                     ^^^^
+1183 |             or any(function.__code__ is not code for function, code in originals)
+1184 |             or any(actual is not held for (actual, _), (held, _) in zip(_kind_types(), kind_types, strict=True))
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1184:101
+     |
+1182 |             functions != (VerdictPublisher.run_pass, OwnedMarketController._publish, _copy_market_value)
+1183 |             or any(function.__code__ is not code for function, code in originals)
+1184 |             or any(actual is not held for (actual, _), (held, _) in zip(_kind_types(), kind_types, strict=True))
+     |                                                                                                     ^^^^^^^^^^^^
+1185 |             or threading.get_ident is not get_thread
+1186 |         ):
+     |
+
+Found 3 errors.

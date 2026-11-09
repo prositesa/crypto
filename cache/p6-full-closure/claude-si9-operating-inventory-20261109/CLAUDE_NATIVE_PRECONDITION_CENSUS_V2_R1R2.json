@@ -1,0 +1,116 @@
+{
+ "format": "claude.native-precondition-census-v2-r1r2-addendum.v1",
+ "status": "CORRECTION_ADDENDUM_TO_V2_NOT_A_NEW_DESIGN_NO_NATIVE_CLAIM",
+ "author": "Claude 85437152 (workflow subagent, branch claude/p6-precond-s2s3 from 8e96edfe4)",
+ "date": "2026-11-10",
+ "base": {
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+  "scripts/linux_gate.py": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+  "scripts/linux_si9_root_control.py": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1"
+ },
+ "inputs": {
+  "design_v2": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_NATIVE_PRECONDITION_CENSUS_DESIGN_V2.json",
+   "sha256": "97dc493c2fc8483592751eef39aabea6a2b780326a130fdb7af033c20a1ee54e"
+  },
+  "recon_review": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_PRECONDITION_V2_REVIEW.json",
+   "sha256": "6fba9d9c019b96da7367274130d142aaa084b719465f2df4ea9ac7717873b9a0",
+   "findings": [
+    "V2-R1",
+    "V2-R2"
+   ]
+  },
+  "root_disposition": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION.json",
+   "sha256": "ddd2131765d1d2cb1ceaf1c919415d338d06af43b622e9d49d86b1e7d206545b"
+  }
+ },
+ "scope": "Only the corrections Root required before the narrow source lease (R1, R2) and the binding answers Q1-Q8 as they change v2. Everything of v2 not named here stays as v2 states it (closed word grammar, field vocabularies, refusal map, declarations, capability split, size bounds), restricted to S2 and S3.",
+ "R1_fd_retirement": {
+  "finding": "V2-R1: close_owned removed the descriptor before os.close, and an errno-folding caller could turn the close failure into an observation word while the final loop no longer knew the descriptor, so a RECORD_ONLY run could reach the fence.",
+  "corrected_semantics": [
+   "The census program defines CensusUnretired(Exception) beside CensusExpired; neither is an OSError, ValueError, LookupError or TypeError, so no errno-folding handler (except (OSError, ValueError) and the others) can catch it.",
+   "A list retired keeps every close failure. close_owned(fd) removes fd from owned BEFORE os.close (an ambiguous descriptor number is never closed again), appends the OSError to retired and raises CensusUnretired from that original error.",
+   "Every owned descriptor is closed in its own finally: the early /proc record (proc: boot_id, /proc/self/status, /proc/<pid>/status, /proc/self/mountinfo), the nonce child directory and the role-run base directory (scan). A reader failure (read, listdir, lstat errno) never skips the close; a close failure during a reader failure replaces the reader errno, which stays only as __context__.",
+   "The shared namespace observer (_ROOT_NATIVE_NAMESPACE_SOURCE, unchanged) reports its own close failure as ValueError(NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED); the census maps exactly that word to a retired failure, never to container REFUSED.",
+   "The final finally closes every remaining owned descriptor (the timer included), each removed before its close, and continues after a failure, so all other known closes still complete. If retired is non-empty it raises CensusUnretired(FD_RETIREMENT) from the FIRST original error. FD_RETIREMENT wins over TIMER, REFUSED and every errno word.",
+   "ssh tail (S2): CensusUnretired -> LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT, checked before TIMER and REFUSED.",
+   "S2 (_router_role_run, before root_role_mkrun_command): the program word FD_RETIREMENT is a refusal even in RECORD_ONLY. The record is written (verdict REFUSED, refusals [FD_RETIREMENT]) and PreconditionRefusedError follows: no mkrun, upload, START, fence, prefix, CLEAN, creation.json or source-guard.json.",
+   "S3 (router_role_inner_main, after RouterLock.acquire, before _RootRoleFence): CensusUnretired of the in-process census, a ControlError SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED of module._role_parent/module._role_close, refuse even in RECORD_ONLY: the record line is printed, PreconditionRefusedError (FD_RETIREMENT) is raised from the original chain (CensusUnretired -> OSError), the fence is never constructed, run_installed_role (prefixes) never runs, and the unchanged finally releases the lock."
+  ],
+  "limits": [
+   "The module's own _role_uid_preabsence reads through pathlib; a close failure there surfaces as its OSError and becomes an errno word, which still refuses before the fence as UNMEASURED:<uids field> because that reader is mandatory. The reader stays byte-identical.",
+   "A descriptor whose close failed is never retried (Linux closes it even on EIO; any other outcome stays an unproven retirement and refuses)."
+  ],
+  "controls": [
+   "early proc close, child close, base close and final-list (timer) close failure, each also with a simultaneous reader failure, plus the namespace observer close failure: FD_RETIREMENT, the original OSError in the cause chain, each descriptor closed exactly once, no mkrun (S2) and no fence and no prefix call (S3)"
+  ]
+ },
+ "R2_record_only": {
+  "finding": "V2-R2: RECORD_ONLY binding/declaration failures admitted the run but _precondition_findings later turned the original successful verdict RED after effects.",
+  "corrected_semantics": [
+   "Each record keeps two lists: refusals (hard, before the effect; verdict REFUSED iff non-empty) and recorded_refusals (diagnostic only).",
+   "S2 hard in the shipped mode: TARGET (Root Q3, the census is never sent to another target) and FD_RETIREMENT (R1). S2 recorded only: BINDING, DECLARATION, TRANSPORT, OUTPUT, TIMER, SIZE, REFUSED, ARGUMENTS and every census-field word (UNMEASURED:<f>, MARKER, PREFIX_PRESENT, UID_LIVE, ANCESTOR, DATA_METADATA, MISMATCH, TARGET:container, CREDENTIALS). A failure to write the O_EXCL record raises as _retire_write does today (still before mkrun).",
+   "S3 hard from the start (already mandatory, Root Q1): DECLARATION of the loaded ROLE_PRECONDITIONS, FD_RETIREMENT, and the module readers of the DECLARED native fields (prefix_parents via _role_parent/_role_close, uids_role and uids_adv12 via _role_uid_preabsence, adv12_production via _adv12_production_words), plus REFUSED for any unexpected exception before the fence. Each refuses only a state the unchanged post-fence call of the same reader would fail later. S3 recorded only: BINDING (source sha reads), OUTPUT, TIMER, SIZE, REFUSED of the census program and every census-program field word.",
+   "router_role_main adds NO finding. The verdict, qualification and findings of root_role_findings are unchanged. The summary gains DATA keys only when a record exists: precondition_census_before_mkrun (S2 summary: file, sha256, mode, verdict, refusals, recorded_refusals) and precondition_census_comparison {state, reasons}; the INFRA summary gains precondition_census_before_mkrun, precondition_refusals and precondition_control_sha256 when present (an INFRA without any record is byte-identical to today's).",
+   "precondition_census_comparison.state is UNQUALIFIED whenever any optional piece is missing, recorded, refused or unequal (closed reasons S2_RECORD, S3_RECORD, S2_RECORDED, S3_RECORDED, BINDING, DECLARATION, PROGRAM, CONTAINER, GRAMMAR), else CONSISTENT_FOR_ROOT_REVIEW, which is review evidence only and never enforcement.",
+   "No hidden new gate: the hard words above are the complete list; every other outcome is visible in the records and the summary only."
+  ],
+  "controls": [
+   "a successful role result with S2 record-only BINDING and DECLARATION failures stays GREEN with unchanged findings and shows precondition_census_comparison UNQUALIFIED",
+   "enforcing paths are exercised only by patching the switch, under their own labels"
+  ]
+ },
+ "root_answers_binding": {
+  "Q1": "S3 sits after RouterLock.acquire and before _RootRoleFence in the same protected process; _root_role_module() moves above it (definitions only). The original readers, the mandatory declaration and FD retirement finish before the fence; their original post-fence calls in run_installed_role stay byte-identical.",
+  "Q2": "check_target and the exact pack are unchanged; S2 is a second read-only ssh call after them. The added round trip is unqualified latency; it reaches only runs of this new head (a fresh packet), never a silent change of current 8e96 reruns.",
+  "Q3": "S2 sends the census only to the literal root@172.31.0.3 on int port 22 (type int, never bool), else the hard word TARGET before mkrun. S1 (any ordinary run) is not touched.",
+  "Q4": "Marker-free nonce namespaces are recorded as counts (role_runs: nonces, marked, residue, foreign), never a NAMESPACE_FOREIGN refusal. A closed literal is sampled only below measured ancestors: every proper ancestor but the parent is a root:root directory without group/other write and the parent a measured directory, else its row is UNSAMPLED (unmeasured, never absence); unsafe ancestry and an unreadable marker stay uncertainty words.",
+  "Q5": "No automatic enforcement. _PRECONDITION_ENFORCED stays an EMPTY frozenset of (purpose, case, field) triples; promotion is only a separate reviewed change with its hostile controls. A healthy record is review evidence, never a switch.",
+  "Q6": "Per-purpose caps: caps_required (CHOWN, KILL) for all three installed cases, caps_drop (SETGID, SETUID, SETPCAP) for role and ADV12 only; ordinary runs get none.",
+  "Q7": "fd3 (si9-fd3) gets no census now; its own census is a separately leased follow-up and does not block route B.",
+  "Q8": "The lease is the installed-control S2/S3 producer, its constants, pins and affected tests only."
+ },
+ "lease_applied": {
+  "scripts/linux_gate.py": {
+   "changed_nodes": [
+    "_InstalledRoleControl (Protocol members of the loaded control)",
+    "_router_role_run (one call after validate_root_role_run, before the try)",
+    "router_role_inner_main (module load above the census, census before the fence, result key precondition_census)",
+    "router_role_main (summary DATA keys only, no finding)"
+   ],
+   "new_nodes": "PRECONDITION_*/_PRECONDITION_* constants, _PRECONDITION_CENSUS_SOURCE, _PRECONDITION_CENSUS_TEXT, _PRECONDITION_CENSUS_PROGRAM, PRECONDITION_CENSUS_SHA256, PreconditionRefusedError and the S2/S3 helper functions",
+   "purposes": "role (S2 ssh) and control (S3 in-process) only; the program refuses run"
+  },
+  "scripts/linux_si9_root_control.py": "ROLE_PRECONDITIONS only (pure DATA after ADV12_NAMESPACE)",
+  "tests/unit/scaffold/test_linux_gate_retire.py": "UNCHANGED digests of _router_role_run and router_role_inner_main only",
+  "tests/unit/scaffold/test_linux_gate_precondition.py": "new host DATA tests"
+ },
+ "unchanged": [
+  "_router_run, router_main, target_command, target_answer_problems, check_target (S1 is not part of this lease)",
+  "_ROOT_NATIVE_NAMESPACE_SOURCE, _ROOT_ROLE_MKRUN/START/CLEAN/RETIRE and their command builders, RouterLock, _RootRoleFence, _RootRoleScope, nonce handling, _root_role_uncertain/_release/_inner_retire, _root_role_host_cleanup, _root_role_fetch, root_role_findings",
+  "run_installed_role and every control reader body; tests/unit/deploy/test_si9_native_controls.py (the adv12 oracle) and its pins"
+ ],
+ "implementation": {
+  "branch": "claude/p6-precond-s2s3",
+  "commit": "5036a7ce7d3bed637825dace424e48cff70f4002",
+  "tree": "d6d3ecefb7f6f1fe3f8ca49355c2892cb9fa0bb2",
+  "files_sha256": {
+   "scripts/linux_gate.py": "f55d5c99f31e4107b901fc744388259363687b8d8a6e5e938a28b5d32f50d2cc",
+   "scripts/linux_si9_root_control.py": "a1e7a464651463970a17fca1b750cc56b099b768f6a1f9704a987c96c4851edb",
+   "tests/unit/scaffold/test_linux_gate_retire.py": "68bc006a74fb17da9bd4e33eb7a8fde58f8d6d778fb29f9db4d22fe526fe47fe",
+   "tests/unit/scaffold/test_linux_gate_precondition.py": "df3cdae1085401fb49909d961a35f6ce7dce244e96d691dc109fe321c0ebe1e8"
+  },
+  "PRECONDITION_CENSUS_SHA256": "9a3f02a58549170ca09efbc31aa434b984d52d4dca9f57df60456716a3b632ed",
+  "declaration_sha256": "82434ad6ca6bda27bcbbb1db8920b4d09205a000cc8a970462eb6af0d1e62eb8",
+  "program_characters": 23792,
+  "windows_command_line_characters": 24683,
+  "host_checks_only": "ruff, ruff format, mypy --strict, lint-imports 32/32, pregate GREEN (static), host pytest; no Docker, router or native leg"
+ },
+ "not_claimed": [
+  "No native run, census record, router contact or phase/RouteB acceptance follows from this addendum or its host tests.",
+  "The census program and its records have never run natively; the first native records need a fresh packet on the new head and Root review before any promotion."
+ ]
+}

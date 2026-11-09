@@ -1,0 +1,165 @@
+{
+  "status": "READONLY_ARCHITECTURE_DISPOSITION_NO_EDIT_OR_TEST",
+  "source_head": "f6c90f3ce09acd3903e74bce2904bdc52832aa04",
+  "actual_raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-execution-timing-f6c-config-x86\\.cache\\linux-gate\\DIAG-EXEC-TIMING-F6C-CONFIG-X86-A\\run-0001\\pytest-A.log",
+  "raw_sha256": "dce6db0fd896d61aa46d94f9d840746efcaee0cadb04f896246a8e41fc180dfd",
+  "actual_result": "11FAIL/3457PASS/CLEAN; current16 not among failure IDs; no new whole GREEN",
+  "all11_failure_ids": [
+    "FAILED tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+    "FAILED tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+    "FAILED tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]",
+    "FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]",
+    "FAILED tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]"
+  ],
+  "finding": "test_no_banned_import[native_runtime.py] is a conflict between Step1b package-wide purity tripwire and an explicitly retained later E17 native-history runtime owner placement. There is no evidence to blindly move the unchanged module or simply exempt its filename.",
+  "retained_placement": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\runtime-composition-next\\implementation-inputs\\SUPPLEMENTAL_LOWER_CONFIG_OWNER_LEASE.json",
+    "sha256": "d8f81d5908e6f8a2a1d6eaa345eb31cb2ae83c97911f7a9df8909262e9f46cf1",
+    "base": "db97ba4a6b29edabc83cfb970d64294d6b7d0415",
+    "exact_decision": "Root_ACK: New config/native_runtime.py authorized Nov7 to remove actual Sys/admin sibling cycle; only own new unaccepted owner moved",
+    "boundaries": [
+      "No config->Sys/admin or TYPE_CHECKING/late-import back edge",
+      "No schema/model/verb/actor expansion",
+      "Service lifetime remains separate",
+      "Affected actual AR-D-01/import contracts required before expensive gates"
+    ],
+    "acyclic_evidence": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\runtime-composition-next\\implementation-inputs\\AR_D_01_ACYC_attempt0001.json",
+      "sha256": "036f4567602f83b8deb0a9d6571cbdebb0c3c188063eac08bc3ea8461f243332",
+      "result": "exit0,682files/6150dependencies, AR-D-01-ACYC KEPT; historical exact scope only"
+    }
+  },
+  "authoritative_docs": [
+    {
+      "file": "docs/ARCHITECTURE.md",
+      "lines": [
+        70,
+        212,
+        215,
+        226,
+        234
+      ],
+      "meaning": "Downward layers/process boundary/SQL-in-Store; config placement described as placeholder Q-AR-04, schema/registry/loader package. No explicit later native-runtime role row found; this documentation gap must be reconciled, not treated as silent permission."
+    },
+    {
+      "file": "pyproject.toml",
+      "lines": [
+        390,
+        393,
+        395,
+        396
+      ],
+      "meaning": "AR-R-01-SQL forbids SQL libraries outside Store but allow_indirect_imports=true; Store repository access itself is allowed, unlike raw sqlite. Global architecture contracts do not impose Step1b all-project-import ban on config."
+    },
+    {
+      "file": "tests/architecture/test_import_contracts.py",
+      "lines": [
+        58,
+        139
+      ],
+      "meaning": "Enforced contracts cannot be removed/narrowed/ignored without documented decision and independent contract fixture parity."
+    },
+    {
+      "file": "tests/unit/config/test_static_rules.py",
+      "lines": [
+        1,
+        16,
+        20,
+        32,
+        56,
+        72
+      ],
+      "meaning": "Explicit Step1b configuration-package purity tripwire; glob all future *.py includes later runtime owner; asyncio labelled network although this owner only checks get_running_loop to refuse loop-side construction."
+    },
+    {
+      "file": "C:/Users/NSDAA/CRYPTO/.cache/p5-design/PLAN.md",
+      "lines": [
+        1682,
+        1687,
+        1699,
+        1713,
+        2282
+      ],
+      "meaning": "E17 composes actual service/Store/Risk/authority; no general configuration ingress/manual order/leverage/credential verb. Historical native loader is not permission to add those."
+    }
+  ],
+  "current_module": {
+    "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "unchanged_git_blob_since": "4f772dbde",
+    "imports": [
+      {
+        "line": 9,
+        "module": "__future__"
+      },
+      {
+        "line": 12,
+        "module": "asyncio"
+      },
+      {
+        "line": 13,
+        "module": "typing"
+      },
+      {
+        "line": 15,
+        "module": "trader.config.rows"
+      },
+      {
+        "line": 16,
+        "module": "trader.config.settings"
+      },
+      {
+        "line": 17,
+        "module": "trader.risk.durable_repository"
+      },
+      {
+        "line": 18,
+        "module": "trader.store.repos.configuration"
+      },
+      {
+        "line": 22,
+        "module": "trader.store.runtime"
+      },
+      {
+        "line": 23,
+        "module": "trader_domain.risk_intent"
+      },
+      {
+        "line": 24,
+        "module": "trader_domain.risk_limits"
+      },
+      {
+        "line": 27,
+        "module": "trader.risk.memory_store"
+      }
+    ],
+    "body_roles": [
+      "Actual Store-owned NativeConfigurationRepository.capture reads verified historical rows off-loop",
+      "build_settings validates captured ConfigRows; historical_settings is DATA",
+      "bind requires same actual DurableRiskRepository/Writer/Clock",
+      "read_for always raises CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE; no current-LIVE grant or HUMAN/governance write ingress",
+      "asyncio used only get_running_loop guard, not network/worker scheduling"
+    ],
+    "consumers": [
+      "admin/ctl/market_source.py227,451-455,1612-1617",
+      "sys/service/execution_bootstrap.py50",
+      "runtime_inputs composes NativeRuntimeConfiguration wrapper; no RiskEngine->config import cycle permitted"
+    ]
+  },
+  "preferred_minimal_lawful_fix": [
+    "Keep existing authorized lower owner placement initially; do NOT relocate or split before mandatory H1-H5 baseline/impact qualification.",
+    "Record the already-retained E17 native-history owner role explicitly in architecture/decision evidence, distinguishing pure schema/registry/loader from this narrow Store-backed runtime coordinator. Root lease is engineering scope evidence, not a GREEN/acceptance or blanket architecture waiver.",
+    "Retain default whole-package bans for all other/new config modules. For the one documented native-history role, add a positively specified finite architecture contract: exact existing repository/owner imports and TYPE_CHECKING _Root; asyncio ONLY original loop-presence refusal; raw SQL/network/process/credentials/provider/other service or admin imports stay forbidden. Enforce through AST plus representative violating fixtures, not bare if filename continue or ignore_imports.",
+    "Keep original pure config environment/file/typing/default/clock tripwires; do not relax model/registry/money/authority behavior. Qualify relevant architecture contracts and repaired failed selectors only under Root queue, preserving existing3457passes.",
+    "If Root rejects retained placement and chooses a different layer, first run/report actual H1-H5 on exact source, then ordinary move with import-cycle/consumer/metadata inverses and affected gates; no move authorized by this readonly report."
+  ],
+  "related_review_limit": "Targeted retained E17 dossier contains explicit placement lease/current16 statics and measured ACYC; no separate native_runtime-specific CLOSED0 review artifact was found there. Do not promote that WIP/static evidence into whole native or phase acceptance.",
+  "separate_root_findings": "New2 timing rows/glossary/default/type tables and old5 PAPER default/type gaps are separate Root-owned failures, not caused by native_runtime placement and not modified here.",
+  "no_code_test_HF_changes": true,
+  "PG_native_runs": false
+}

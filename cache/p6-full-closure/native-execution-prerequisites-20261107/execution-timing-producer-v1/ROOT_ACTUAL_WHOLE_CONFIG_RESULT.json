@@ -1,0 +1,213 @@
+{
+  "grade": "ACTUAL_WHOLE_CONFIG_3457PASS_11FAIL_CLEAN_NOT_QUALIFYING",
+  "head": "f6c90f3ce09acd3903e74bce2904bdc52832aa04",
+  "whole_new16_included": "All16 passed within3457, no skip/deselect/collection failure; no separate fresh16 run.",
+  "failures": [
+    {
+      "id": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+      "kind": "failed",
+      "fingerprint": "e268b0e8722481f11910f3c64473cb3c0faaa02c5b126c717b5e16b1936c30c5",
+      "lines": [
+        "E       AssertionError: assert {'exec.recv_window_write_ms', 'exec.acceptance_margin_ms'} == set()",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'exec.recv_window_write_ms'",
+        "E         'exec.acceptance_margin_ms'",
+        "E",
+        "E         Full diff:",
+        "E         - set()",
+        "E         + {",
+        "E         +     'exec.acceptance_margin_ms',",
+        "E         +     'exec.recv_window_write_ms',",
+        "E         + }"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+      "kind": "failed",
+      "fingerprint": "ddaf1515b9f641f2b8db14d10b996051e34278f028681c2ee6dcfa2edbdc793b",
+      "lines": [
+        "E       AssertionError: a GL 2.14 row has no rule in the registry",
+        "E       assert {'exec.recv_window_write_ms', 'exec.acceptance_margin_ms'} == set()",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'exec.recv_window_write_ms'",
+        "E         'exec.acceptance_margin_ms'",
+        "E",
+        "E         Full diff:",
+        "E         - set()",
+        "E         + {",
+        "E         +     'exec.acceptance_margin_ms',",
+        "E         +     'exec.recv_window_write_ms',",
+        "E         + }"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+      "kind": "failed",
+      "fingerprint": "929d9d9ed6167b8779341b3edc5c076ec56683e1849279fdb4e9780ae48d2c50",
+      "lines": [
+        "E       AssertionError: assert {'risk.guard.facts_max_age_ms', 'notify.toast.enabled', 'risk.limits.data_outage_trip_episodes', 'risk.limits.family.tradifi_perpetual.max_risk_fraction', 'book.verify_max_age_s', 'risk.inv.kelly_confidence', 'paper.starting_equity_usd', 'data.lag_window_s', 'sec.gov.loosen_min_interval_s', 'sec.lockdown.max_violations', 'provider.agy_cli.enabled', 'budget.ollama.max",
+        "E",
+        "E         Extra items in the right set:",
+        "E         'paper.queue.ahead_factor'",
+        "E         'paper.latency.source'",
+        "E         'paper.fault.rate'",
+        "E         'exec.acceptance_margin_ms'",
+        "E         'paper.seed'",
+        "E         'exec.recv_window_write_ms'",
+        "E         'paper.impact.coefficient'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               'ai.early.cadence_s',",
+        "E               'ai.early.cycle_offset_s',",
+        "E               'ai.early.enabled',",
+        "E               'ai.early.forecast_deadline_s',",
+        "E               'ai.early.horizons_s',",
+        "E               'ai.early.symbols',",
+        "E               'ai.journal.pack_retention_days',",
+        "E               'ai.max_concurrent_calls',",
+        "E               'ai.pack.bars.15m',",
+        "E               'ai.pack.bars.1d',",
+        "E               'ai.pack.bars.1h',",
+        "E               'ai.pack.bars.4h',",
+        "E               'ai.pack.bars.5m',",
+        "E               'ai.plan_class.agy_cli',",
+        "E               'ai.plan_class.claude_cli',",
+        "E               'ai.plan_class.codex_cli',",
+        "E               'ai_outage.flatten_after_s',",
+        "E               'ai_outage.position_policy',",
+        "E               'book.align_deadline_s',",
+        "E               'book.max_resyncs_per_hour',",
+        "E               'book.max_symbols',",
+        "E               'book.min_levels',",
+        "E               'book.resync_cooloff_s',",
+        "E               'book.snapshot_limit',",
+        "E               'book.verify_max_age_s',",
+        "E               'book.watch_symbols',",
+        "E               'budget.agy_cli.max_calls_5h',",
+        "E               'budget.agy_cli.max_calls_day',",
+        "E               'budget.agy_cli.max_calls_hour',",
+        "E               'budget.agy_cli.max_calls_week',",
+        "E               'budget.agy_cli.max_parallel',",
+        "E               'budget.agy_cli.min_gap_s',",
+        "E               'budget.agy_cli.ramp',",
+        "E               'budget.claude_cli.max_calls_5h',",
+        "E               'budget.claude_cli.max_calls_day',",
+        "E               'budget.claude_cli.max_calls_hour',",
+        "E               'budget.claude_cli.max_calls_week',",
+        "E               'budget.claude_cli.max_parallel',",
+        "E               'budget.claude_cli.min_gap_s',",
+        "E               'budget.claude_cli.ramp',",
+        "E               'budget.codex_cli.max_calls_5h',",
+        "E               'budget.codex_cli.max_calls_day',",
+        "E               'budget.codex_cli.max_calls_hour',",
+        "E               'budget.codex_cli.max_calls_week',",
+        "E               'budget.codex_cli.max_parallel',",
+        "E               'budget.codex_cli.min_gap_s',",
+        "E               'budget.codex_cli.ramp',",
+        "E               'budget.copilot_cli.max_calls_5h',",
+        "E               'budget.copilot_cli.max_calls_day',",
+        "E               'budget.copilot_cli.max_calls_hour',",
+        "E               'budget.copilot_cli.max_calls_week',",
+        "E               'budget.copilot_cli.max_parallel',",
+        "E               'budget.copilot_cli.min_gap_s',",
+        "E               'budget.copilot_cli.ramp',",
+        "E               'budget.grok_cli.max_calls_5h',",
+        "E               'budget.grok_cli.max_calls_day',",
+        "E               'budget.grok_cli.max_calls_hour',",
+        "E               'budget.grok_cli.max_calls_week',",
+        "E               'budget.grok_cli.max_parallel',",
+        "E               'budget.grok_cli.min_gap_s',",
+        "E               'budget.grok_cli.ramp',",
+        "E               'budget.kimi_cli.max_calls_5h',",
+        "E               'budget.kimi_cli.max_calls_day',",
+        "E               'budget.kimi_cli.max_calls_hour',",
+        "E               'budget.kimi_cli.max_calls_week',",
+        "E               'budget.kimi_cli.max_parallel',",
+        "E               'budget.kimi_cli.min_gap_s',"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]",
+      "kind": "failed",
+      "fingerprint": "eb1a8537c9f37b4f598f76909c00e78717d97b14d3f0ca7f30ff44c7b501a5fa",
+      "lines": [
+        "E       KeyError: 'exec.recv_window_write_ms'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]",
+      "kind": "failed",
+      "fingerprint": "83b15ab23b83093f5b5516a7d66e8addab4c6a11b5aa8e166a15766e5f85c780",
+      "lines": [
+        "E       KeyError: 'exec.acceptance_margin_ms'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]",
+      "kind": "failed",
+      "fingerprint": "484a2447051ce6c531a3dccd0cff95d28ef9ad6cd0d206232f692f4d9345e267",
+      "lines": [
+        "E       KeyError: 'paper.latency.source'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]",
+      "kind": "failed",
+      "fingerprint": "952ba453e79d51488f3e7d10ac004cfcb05ff199eb595f7e53a7f64b61611d1d",
+      "lines": [
+        "E       KeyError: 'paper.impact.coefficient'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]",
+      "kind": "failed",
+      "fingerprint": "5e570e885b0b871ce45792a17b1b6a800955fed0cd4edd927c0a4e64820cfb77",
+      "lines": [
+        "E       KeyError: 'paper.queue.ahead_factor'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]",
+      "kind": "failed",
+      "fingerprint": "1fa9a119d7e8ea40d36871bc5a2cf7d04d7718b4804feff9d216bf91c52f6dbb",
+      "lines": [
+        "E       KeyError: 'paper.fault.rate'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]",
+      "kind": "failed",
+      "fingerprint": "92f1b1fd036782cecac848388a35bbbe202f45792852b31b3d7aff9e313dbcf5",
+      "lines": [
+        "E       KeyError: 'paper.seed'"
+      ]
+    },
+    {
+      "id": "tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]",
+      "kind": "failed",
+      "fingerprint": "89135186fa1cddde161e5f39b53af18b62695f1b287bca27101109df6fe3fc2e",
+      "lines": [
+        "E       AssertionError: assert ['asyncio', 'trader.risk.durable_repository', 'trader.store.repos.configuration', 'trader.store.runtime', 'trader.risk.memory_store'] == []",
+        "E",
+        "E         Left contains 5 more items, first extra item: 'asyncio'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'asyncio',",
+        "E         +     'trader.risk.durable_repository',",
+        "E         +     'trader.store.repos.configuration',",
+        "E         +     'trader.store.runtime',",
+        "E         +     'trader.risk.memory_store',",
+        "E         + ]"
+      ]
+    }
+  ],
+  "metadata_scope": "10failures: Root2 new key decision/type metadata and glossary table shape, plus existing5PAPER keys absent from independent type oracle. Product timing/schema/loader boundaries did not fail.",
+  "separate_architecture": "native_runtime.py forbidden config-package imports remains measured RED, independent UID scope audit; no exception, skip, move or source weakening.",
+  "raw_sha256": "dce6db0fd896d61aa46d94f9d840746efcaee0cadb04f896246a8e41fc180dfd",
+  "whole_gate_green": false
+}

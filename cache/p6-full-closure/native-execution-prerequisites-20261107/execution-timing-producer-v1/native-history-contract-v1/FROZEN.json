@@ -1,0 +1,23 @@
+{
+  "head": "1cf1227753b5e257951f1f6b42b13f15c16c5ee6",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-native-history-1cf-x86",
+    "DIAG-NATIVE-HISTORY-1CF-X86-A",
+    "--diagnostic",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-NATIVE-HISTORY-1CF-X86-A",
+    "--",
+    "tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]",
+    "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "expected_cases": 24,
+  "all_product_9eef_exact": true,
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_proof_sha256": "76211f4bf21d3275152e1380d34a744ec0a7669c84089382d3fdb8380f9f4017"
+}

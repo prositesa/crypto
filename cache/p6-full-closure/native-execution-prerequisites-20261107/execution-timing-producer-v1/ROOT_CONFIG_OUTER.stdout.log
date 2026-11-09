@@ -1,0 +1,15 @@
+/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]", "kind": "failed", "fingerprint": "5e570e885b0b871ce45792a17b1b6a800955fed0cd4edd927c0a4e64820cfb77", "lines": ["E       KeyError: 'paper.queue.ahead_factor'"]}, {"id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]", "kind": "failed", "fingerprint": "1fa9a119d7e8ea40d36871bc5a2cf7d04d7718b4804feff9d216bf91c52f6dbb", "lines": ["E       KeyError: 'paper.fault.rate'"]}, {"id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]", "kind": "failed", "fingerprint": "92f1b1fd036782cecac848388a35bbbe202f45792852b31b3d7aff9e313dbcf5", "lines": ["E       KeyError: 'paper.seed'"]}, {"id": "tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]", "kind": "failed", "fingerprint": "89135186fa1cddde161e5f39b53af18b62695f1b287bca27101109df6fe3fc2e", "lines": ["E       AssertionError: assert ['asyncio', 'trader.risk.durable_repository', 'trader.store.repos.configuration', 'trader.store.runtime', 'trader.risk.memory_store'] == []", "E", "E         Left contains 5 more items, first extra item: 'asyncio'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'asyncio',", "E         +     'trader.risk.durable_repository',", "E         +     'trader.store.repos.configuration',", "E         +     'trader.store.runtime',", "E         +     'trader.risk.memory_store',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+  - failed: tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry
+  - failed: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]
+  - failed: tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]
+RED DIAG-EXEC-TIMING-F6C-CONFIG-X86-A: pytest-A: 12 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f6c90f3ce DIAG-EXEC-TIMING-F6C-CONFIG-X86-A (DIAGNOSTIC, not qualifying)

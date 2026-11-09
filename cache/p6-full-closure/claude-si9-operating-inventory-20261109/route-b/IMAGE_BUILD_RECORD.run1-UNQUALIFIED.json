@@ -1,0 +1,137 @@
+{
+ "format": "claude.si9-route-b-image-build.v1",
+ "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+ "scope": "BUILD ONLY (Root 2026-11-09 09:17 Q3 and 20:19): no image code run, no emulated test, no transport, no router act, no acceptance. Route B native controls remain OPEN and BLOCK full 5/6.",
+ "steps": {
+  "1_frozen_w": {
+   "before": {
+    "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "index_sha256": "182b2eea6bb56c9c60abd68d699a23abb50d23d56c2c9a7f528ef4dbc6c150cc",
+    "status": "",
+    "tracked": 2506,
+    "tree": "348a3c40b7dbecfc4414b638536aff17c461129b"
+   },
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9b-image-8e96edfe"
+  },
+  "2_source_census": {
+   "archive_files": 2506,
+   "inventory_sha256": "4f052f5e6b639c229dfacb8a9edd22e7689e41960e15ada785db6035941b0f85",
+   "tracked": 2506,
+   "tracked_not_in_archive": []
+  },
+  "3_wheels": {
+   "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+   "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+   "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+   "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+  },
+  "4_context": {
+   "context_files": [
+    ".dockerignore",
+    "Dockerfile",
+    "adv12_keyowner.py",
+    "adv12_pins.py",
+    "bootstrap.example.toml",
+    "brain_account_homes.py",
+    "brain_account_operations.py",
+    "brain_clock_probe.py",
+    "brain_release.py",
+    "brain_root_policy.py",
+    "brain_runtime_policy.py",
+    "brain_spawn_helper.py",
+    "brain_startup.py",
+    "brain_startup_coordinator.py",
+    "context-manifest.json",
+    "core-builder-subsets.json",
+    "entrypoint.sh",
+    "health.sh",
+    "profile.sh",
+    "release_manifest.py",
+    "safe-box-wheels",
+    "safebox_state.py",
+    "sbox-bootstrap",
+    "sbox_health.py",
+    "sshd_config",
+    "supervisor.py",
+    "supervisor_image.py",
+    "wrappers.sh"
+   ],
+   "context_manifest_sha256": "63d572737d5896a52e9d50acc84901fc9c2b5de5f4fa222c613e158be5bd2bd9",
+   "stdout_tail": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9b-image-8e96edfe\\context\n",
+   "tool_sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+  },
+  "5_preconditions": {
+   "buildx_arm64": true,
+   "free_bytes": 366964285440
+  },
+  "6_build": {
+   "architecture": "arm64",
+   "entrypoint": [
+    "/usr/local/sbin/trader-vps-entrypoint"
+   ],
+   "exit": 0,
+   "image_id": "sha256:1c1df600865d4244fbf0c7d9676a1a91700eb4b0942209ed9c4f511a9fb23964",
+   "layers": [
+    "sha256:258ba1f62b513e7bb7492d3cc8ce445e4ef176a14980f193f789b6d7270ae61c",
+    "sha256:0d28c26ef7cf7daacc169805bfd261c0d18106a4388ccc6b91f79fdc47c38828",
+    "sha256:54d103c61570dcb43cbb7f20991a504ec35d806ec1cbb544d0ba472e888a5775",
+    "sha256:c98323d9894a33597651071801dfd1f045981fece77bea5118e89efaa5ca6d2b",
+    "sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63",
+    "sha256:b897b04af8666d81f3d7a5771af51a817286a7c64df870a500c175a74ee59901",
+    "sha256:f69aeac84c9dacf3a8ce19d424dae9eb27bf69ecb60bc0f058799aa60a974b16",
+    "sha256:0827fee0cf0f2c5df61252df83578111088691fa766f1d0385e2ea605a2ae205",
+    "sha256:891539fb4040d3665d606c3c457b17ca7c31f220ebc4c8caa007a55108e6da3e",
+    "sha256:a453595b32643a1837720b07bee8e45d1ba39e943a66f4639ac3c8d65119bd2e",
+    "sha256:1cad781325d330df15f97faeb6c00501f8bc99ceac35f86f8041514728ef04c6",
+    "sha256:bfbf29bf13db5363ac3f75898701210d5ef63f3c04a5cf006592fc95c4dd94cb",
+    "sha256:61162ffa33561c4ceb7db90d6b7a1462bda145941f6c267890106b3c5a071c50",
+    "sha256:4c3ab06d4f9f0274d0bb19899aaf4c2a92ffa70c81fb522f9ed1f7a973be0795",
+    "sha256:29b2a266d066b732e38f615bd0b389d4efe0ded1036f4b2aaf6c7d2cdea56ac8",
+    "sha256:d3c2f050f7ba074d398010475fc04e6b21a389c0806c8155f204a63a4a378760",
+    "sha256:cfba1944b8fe19b05395db45d4f5dd8f7c9dfc2148e2d2909c16f651819a2e92",
+    "sha256:7e924a20f08410b676fbe6d480fff4dfd8ff62806105e22e38ca7f23b23603cc",
+    "sha256:34955a25577876524827db08caaef56fd457b1c4da9d426024c6a0ca35e9050f",
+    "sha256:d49320bbee7ae01f6a4553240432445bae70a258e077a01a1411f704e4f90820",
+    "sha256:48cfe01d748ec16cf4d08ed12820da28f8a0b8c2497b53832233a6209ded4209",
+    "sha256:e1a80a20604e44d0c067c968fea64293b75802abd137d6cec1f09984189b42b2",
+    "sha256:c9722e9ef87ebc7bef0bf589dc82c38b494ccc7e5d9a780030fb85ce24a077ad",
+    "sha256:02b84da9a8f3be2993b0343f6ca5b87e9b1ef3720f03f6307a983ad5d6aa94e5",
+    "sha256:02b83777b482027a452402d8379d9b9f0c0955be078572c5e39058ae32e40a38",
+    "sha256:db28b84daf08cb7705232a94cd7aeffd05a9350a8443a0be396c2d468c654673",
+    "sha256:73d281a9bbdf3eb55e7bb90b657f20c06ee7f54e9907f0a4e1144e35a608017c",
+    "sha256:9117cf2b10038a5fea9571673a049c67797336d0396bddd414e841c45eac9d69",
+    "sha256:7b8db29616cc986503224daf07ff5b9eab232c30bf28da811beb91e00a60a9bf",
+    "sha256:08cb51a1365d2bd70705a729e5cbda12108fc02216f6d55af50cf516fa17e0ae",
+    "sha256:c331c95b4433d2f5d625ca7fe813825a7ca0d341b56ce97456fa6e845a622cf4"
+   ],
+   "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9b-image-8e96edfe\\build.log",
+   "log_sha256": "cd2af5d21411296dfeaf29075709d110bcbd1090f863e0e29fdab56b8b20adfb",
+   "os": "linux",
+   "seconds": 90.7,
+   "volumes": [
+    "/data",
+    "/etc/ssh/keys",
+    "/home/ai",
+    "/home/brn",
+    "/home/trader"
+   ]
+  },
+  "7_export": {
+   "R8": "52a28134",
+   "bytes": 168735744,
+   "sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+   "tar": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-vps-0.2.1-si9b-8e96edfe-arm64.tar",
+   "upload_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\si9b-upload\\trader-vps-si9b-arm64.tar"
+  }
+ },
+ "stop": "W changed during the build",
+ "tag": "trader-vps:0.2.1-si9b-8e96edfe",
+ "w_after": {
+  "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "index_sha256": "6424aa78b9c67743eda6059830ba1776b5b1e80f6c8324e892ece6123b9fe0a9",
+  "status": "",
+  "tracked": 2506,
+  "tree": "348a3c40b7dbecfc4414b638536aff17c461129b"
+ },
+ "w_unchanged": false
+}

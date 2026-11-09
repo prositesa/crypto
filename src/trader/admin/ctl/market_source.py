@@ -2993,6 +2993,17 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
         for row in _CONTRACT_CLOCK_ROLES
         if row[0] == "_original_is_native_paper_market_bundle"
     )
+    clock_aliases = (
+        ("is_native_paper_market_bundle", native_predicate),
+        (
+            "native_paper_market_bundle_values",
+            next(
+                row[1]
+                for row in _CONTRACT_CLOCK_ROLES
+                if row[0] == "_original_native_paper_market_bundle_values"
+            ),
+        ),
+    )
     compact = next(
         operation
         for name, operation, _code, _owner in _CONTRACT_REDUCER_ROLES
@@ -3023,6 +3034,7 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
                 )
                 for name, operation, code, owner, closure, contents in _CONTRACT_CLOCK_ROLES
             )
+            or any(namespace.get(name) is not original for name, original in clock_aliases)
             or any(
                 kind.__mro__ != mro
                 or any(vars(base).get(name) is not item for base, name, item in rows)

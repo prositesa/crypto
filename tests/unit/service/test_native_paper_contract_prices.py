@@ -22,13 +22,14 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
-from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.scaffold.test_hypothesis import SEEDED_RUN_TIMEOUT_S, run_bounded
 from tests.unit.service.test_native_paper_initial_state import (
     actual_initial_case,
     initial_inputs,
     physical_census,
 )
 from trader.adapters.paper.market import PaperMarket
+from trader.admin.ctl import market_source as original_market_source
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.paper_clock_binding import _NATIVE_PAPER_MARKET_WRAPPERS
 from trader.config.keys import DATA_MAX_AGE_MARK_MS
@@ -50,7 +51,7 @@ from trader_domain.market_source import OwnedContractPrice, OwnedSeries, _Source
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -132,6 +133,27 @@ def _closed_reader_controls(
             namespace[name] = original_wrapper
         assert _DONATIONS == []
         assert prices.latest(BTC) == original
+    _admin_alias_controls(prices, monkeypatch)
+
+
+def _admin_alias_controls(
+    prices: NativePaperContractPrices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    actual = prices.latest(BTC)
+    assert actual is not None
+    for alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values"):
+        original: Callable[[object], object] = vars(original_market_source)[alias]
+
+        def donated(value: object, prior: Callable[[object], object] = original) -> object:
+            _DONATIONS.append(True)
+            return prior(value)
+
+        with monkeypatch.context() as changed:
+            changed.setattr(original_market_source, alias, donated)
+            with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
+                prices.latest(BTC)
+        assert _DONATIONS == []
+        assert prices.latest(BTC) == actual
 
 
 @dataclass
@@ -630,4 +652,109 @@ def test_defining_private_clock_operations_refuse_changes_before_first_price_imp
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert result.stdout.splitlines() == [
         "NATIVE_CONTRACT_PREIMPORT_REFUSED_DONOR_ZERO_AND_RESTORED"
+    ]
+
+
+_PREIMPORT_ADMIN_ALIAS_CONTROL = r"""
+import asyncio
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
+import pytest
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+from tests.unit.service.test_native_paper_financial_source import actual_core
+from tests.unit.service.test_native_paper_initial_state import actual_initial_case
+from trader.admin.ctl import market_source as admin
+from trader.store.migrate import paper_database_settings
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import InstrumentKey
+
+alias = sys.argv[3]
+assert alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values")
+directory = Path(sys.argv[2])
+directory.mkdir()
+calls = []
+
+with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+    assert type(rig.clock) is SystemClock
+    with actual_core(directory, rig.clock) as (settings, store, core):
+        store.open_paper(paper_database_settings(
+            Path(settings.bootstrap.paths.data_dir),
+            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ))
+        with pytest.MonkeyPatch.context() as patch:
+            async def scenario():
+                async with actual_initial_case((rig, streams, settings, store), patch) as case:
+                    async with case.wiring.paper_runtime(case.clock) as runtime:
+                        source = runtime.hub._store._source_operations._sink
+                        assert type(source) is admin.BinanceMarketSource
+                        assert source._bundle is case.clock
+                        assert "trader.sys.service.paper_contract_prices" not in sys.modules
+                        original = vars(admin)[alias]
+                        def donated(value):
+                            calls.append(True)
+                            return original(value)
+                        setattr(admin, alias, donated)
+                        try:
+                            from trader.sys.service.paper_contract_prices import (
+                                NativePaperContractPrices,
+                            )
+                            try:
+                                NativePaperContractPrices(source, clock_bundle=case.clock)
+                            except ValueError as error:
+                                assert str(error) == "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+                            else:
+                                raise AssertionError(
+                                    "an admin alias authenticated itself before first import"
+                                )
+                            assert calls == []
+                        finally:
+                            setattr(admin, alias, original)
+                        # SAME actual GR1/Clock/Source graph, never a constructor-shaped shell.
+                        healthy = NativePaperContractPrices(source, clock_bundle=case.clock)
+                        try:
+                            healthy.require_source(source, clock_bundle=case.clock)
+                            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                            assert healthy.latest(key) is None
+                            assert calls == []
+                        finally:
+                            healthy.close()
+            asyncio.run(scenario())
+assert calls == []
+print("NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED")
+"""
+
+
+@pytest.mark.parametrize(
+    "replacement", ["is_native_paper_market_bundle", "native_paper_market_bundle_values"]
+)
+def test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph(
+    tmp_path: Path, replacement: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-W",
+            "error",
+            "-c",
+            _PREIMPORT_ADMIN_ALIAS_CONTROL,
+            str(root),
+            str(tmp_path / "child"),
+            replacement,
+        ],
+        cwd=root,
+        env=dict(os.environ),
+        # Original shared whole-process bound covers real GR1 setup, not a price deadline.
+        # Every original Writer/async observation call keeps its own functional 30s wait.
+        timeout_s=SEEDED_RUN_TIMEOUT_S,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == [
+        "NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED"
     ]

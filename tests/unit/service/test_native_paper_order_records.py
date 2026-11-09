@@ -77,7 +77,7 @@ from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator, Mapping
+    from collections.abc import AsyncIterator, Callable, Iterator, Mapping
     from types import CodeType
     from typing import NoReturn
 
@@ -809,6 +809,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
             _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
+            _assert_actor_helper_origins(chain, after, key, monkeypatch)
             assert not active.case.owner._works
             repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
             assert repeated.status is ExecStatus.DUPLICATE
@@ -1061,3 +1062,76 @@ async def _submit_or_preserve_refusal(
         f"status={report.status.value}; code={code}; order_state={state}; "
         f"boundary_calls={len(calls)}"
     )
+
+
+_SNAPSHOT_DONOR_CALLS: list[str] = []
+_SNAPSHOT_DONOR_VALUE: native_module.NativePaperMachineSnapshot | None = None
+
+
+def _donated_actual_snapshot(_actor: object) -> native_module.NativePaperMachineSnapshot:
+    _SNAPSHOT_DONOR_CALLS.append("snapshot")
+    assert _SNAPSHOT_DONOR_VALUE is not None
+    return _SNAPSHOT_DONOR_VALUE
+
+
+def _assert_actor_helper_origins(
+    chain: _ControlledManualChain,
+    checkpoint: native_module.NativePaperMachineSnapshot,
+    key: DispatchKey,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = chain.active.case.owner
+    root = repository._capture_root()
+    calls: list[str] = []
+    methods: tuple[Callable[[], object], ...] = (
+        chain.records.load_keys,
+        lambda: chain.records.record(key),
+        lambda: chain.records.order(key),
+        lambda: chain.records.dispatch_state(key),
+    )
+    before = tuple(method() for method in methods)
+    assert before[3] == "SENT"
+    original = records_module._snapshot
+    assert original.__code__.co_freevars == ()
+    assert _donated_actual_snapshot.__code__.co_freevars == ()
+    for mutation in ("alias", "code"):
+        with monkeypatch.context() as patch:
+            # The alias donor uses test globals; the SAME-original-function
+            # Code donor uses its original module globals. Both return the real
+            # checkpoint if wrongly executed, so failure cannot hide in NameError.
+            for module in (sys.modules[__name__], records_module):
+                patch.setattr(module, "_SNAPSHOT_DONOR_CALLS", calls, raising=False)
+                patch.setattr(module, "_SNAPSHOT_DONOR_VALUE", checkpoint, raising=False)
+            if mutation == "alias":
+                patch.setattr(records_module, "_snapshot", _donated_actual_snapshot)
+            else:
+                patch.setattr(original, "__code__", _donated_actual_snapshot.__code__)
+            for method in methods:
+                with pytest.raises(InvalidCommit):
+                    method()
+            assert calls == []
+        assert tuple(method() for method in methods) == before
+        assert repository.machine_snapshot() is checkpoint
+        assert repository._capture_root() is root
+
+    class ForeignIssuer:
+        @property
+        def check(self) -> NoReturn:
+            calls.append("issuer.check")
+            raise AssertionError("issuer getter must not execute")
+
+    issued = records_module._NATIVE_PAPER_JOURNAL_ISSUER
+    copied = native_module._NativePaperJournalIssuer(
+        issued.module, issued.actor, issued.namespace, issued.operations
+    )
+    for unissued in (ForeignIssuer(), copied):
+        with monkeypatch.context() as patch:
+            patch.setattr(records_module, "_NATIVE_PAPER_JOURNAL_ISSUER", unissued)
+            for method in methods:
+                with pytest.raises(InvalidCommit):
+                    method()
+            assert calls == []
+        assert tuple(method() for method in methods) == before
+        assert repository.machine_snapshot() is checkpoint
+        assert repository._capture_root() is root
+    assert not repository._works

@@ -218,6 +218,13 @@ class PaperVenue:
         raise KeyError("instrument not configured")
 
     def _clock(self) -> PaperOperationClock:
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            captured = methods["market_operation_clock"](source, self)
+            if captured is not None:
+                if type(captured) is not PaperOperationClock:
+                    raise ValueError("PAPER_MARKET_ORIGINAL_CLOCK_REQUIRED")
+                return captured
         return self.market.capture_clock()
 
     def _install(self, saved: PaperSaved) -> None:
@@ -690,7 +697,7 @@ class PaperVenue:
         stays with the next committed operation. With a financial owner every refresh still
         commits: it is that owner's clock tick.
         """
-        async with self._lock:
+        async with _economic_lock(self):
             clock = self._clock()
             before = await self._genesis(clock)
             plan = self._plan(before, clock)

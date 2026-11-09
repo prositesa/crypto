@@ -47,7 +47,12 @@ from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlineBar
-from trader_domain.market_source import OwnedContractPrice, OwnedSeries, _SourceFamily
+from trader_domain.market_source import (
+    MarketSeriesSource,
+    OwnedContractPrice,
+    OwnedSeries,
+    _SourceFamily,
+)
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -477,8 +482,28 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             runtime.hub._store._kline_handler = handler
                         assert prices.latest(BTC) == before_direct_change
                         runtime.hub.set_kline_handler(None)
+                        missing_market = source._controller._capture().market
+                        assert missing_market is not None
+                        assert (
+                            missing_market.observations.series_source
+                            is MarketSeriesSource.DIAGNOSTIC_ONLY
+                        )
                         assert prices.latest(BTC) is None
                         runtime.hub.set_kline_handler(handler)
+                        restored_market = source._controller._capture().market
+                        assert restored_market is not None
+                        assert (
+                            restored_market.observations.series_source is MarketSeriesSource.NATIVE
+                        )
+                        assert prices.latest(BTC) is None
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
                         assert prices.latest(BTC) is None
                         peer.mode = "forming"
                         recovered = await _fresh(clock, prices, original.event_ms)

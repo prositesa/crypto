@@ -28,6 +28,33 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
    assistant or machine has claimed; ask the user instead.
 
+## 1b. The eight golden rules (user 2026-11-09, readme-answers AUTO-GUARDS-20261109)
+
+Each rule answers one recurring pattern of `docs/spec/mistakes-ledger.md`. Check them before every commit, run,
+merge and message. Where a tool enforces a rule, the tool's refusal wins over any argument.
+
+1. MEASURE BEFORE YOU ACT. Every assumption about an environment, kernel, fake, contract, carrier or base is
+   measured or read from the real source before code or a run depends on it. A refusal word (EACCES, REFUSED) is
+   never absence; a fix without a measured cause is forbidden (NO GUESSING; lessons 8, 70-72, 75).
+2. THE TOOL CHOOSES THE SCOPE. Focused legs are the pre-gate's import-graph affected set plus every importer of a
+   changed script (and tests/hardening when named), never a hand-picked or packet list (lessons 17, 74).
+3. TESTS NEVER BORROW PRODUCTION CLOCKS. Functional waits use FUNCTIONAL_JOURNAL_WAIT_MS; no real-clock deadline
+   that is not the subject; no busy spin; nested processes run in their own bounded session (lessons 1, 4-6, 49).
+4. RUN ONLY FROM A FROZEN TREE. Every receipt or native run uses its own detached, clean worktree that nothing
+   touches until its terminal; receipts are written before and after, never afterwards (lessons 12, 69, 73).
+5. READ THE CONTRACT BEFORE THE FIXTURE. Validators, constructors, codecs, enum values, getters, parser defaults
+   and report schemas are read from the source before a fixture or proof is written (lessons 18-24, 42-43, 58, 62).
+6. PINS MOVE WITH THEIR FILES. MANIFEST rows, sha pins, censuses and hardening anchors change in the same commit as
+   their file (lessons 33, 48, 53); the pre-gate checks them.
+7. COORDINATE, DO NOT WAIT. A tracked inbox watcher, an answer at once, outputs at their canonical path, rules on
+   main, anchored HANDOFF edits, finished rows removed with the merge (lessons 15, 16, 30, 34, 68, 77).
+8. REUSE, DO NOT REPEAT. No passed check is replayed without a changed input; one final train; no agent for a
+   trivial step; no question whose answer is already recorded or delegated (FINAL TRAIN, lesson 66, Lean agent use).
+
+META RULE: a mistake class seen twice gets an AUTOMATED GUARD in the tools (pre-gate, receipt wrapper, linux_gate,
+sync), not another text lesson; text stays only for what cannot be checked mechanically. Every new mistake gets its
+ledger entry in the same commit as its fix.
+
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
 - Current ownership (user 2026-10-31 to 2026-11-07; readme-answers "Claude and Codex take turns

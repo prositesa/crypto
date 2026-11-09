@@ -740,6 +740,8 @@ they stay where Claude Code keeps them and on claude.ai.
   checkpoint await returns. Preserve one lock release, cancellation propagation and
   sticky uncertainty debt; never weaken a control to accept cleanup syntax.
 
+- Qualify repository-wide unchanged inputs with a batched Git diff/tree/index operation. Do not spawn a process per file for whole-tree blob comparison; preserve an interrupted slow preparation as unqualified and replace only that preparation, not passed tests.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

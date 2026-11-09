@@ -36,11 +36,14 @@ if TYPE_CHECKING:
     from tests.unit.risk.test_engine_evaluate import World
     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
     from trader.adapters.base.sbox_verbs import GateReadRequest
+    from trader.risk.engine import PreviewPacket
+    from trader.risk.memory_store import AdmissionStamp
     from trader.store.audit_db import AuditHead
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.guard_wire import GateOutcome
+    from trader_domain.risk_intent import TradeIntent
 
 
 @dataclass(frozen=True)
@@ -171,12 +174,48 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                         }
                     ),
                 )
+
+                class FirstSystemClockHandoffSource(HandoffSource):
+                    """One NEW pre-decision observation, never a retained-context refresh."""
+
+                    observed_world: World | None = None
+
+                    async def collect(
+                        self, selected_intent: TradeIntent, expected: AdmissionStamp
+                    ) -> PreviewPacket:
+                        if self.observed_world is None:
+                            assert not self.calls
+                            assert intake.latest(selected_intent) is None
+                            assert self.world is consumed_world
+                            first = declared_world_at(real_clock, state=consumed_world.state)
+                            native_fields = {
+                                name: getattr(first.inputs, name)
+                                for name in type(first.inputs).model_fields
+                            }
+                            native_fields["instruments"] = tuple(
+                                native_spec if item.key == key else item
+                                for item in first.inputs.instruments
+                            )
+                            first_inputs = type(first.inputs).model_validate(
+                                native_fields, strict=True
+                            )
+                            observed_world = replace(
+                                first, intents=consumed_world.intents, inputs=first_inputs
+                            )
+                            assert observed_world.intents is consumed_world.intents
+                            assert observed_world.state is consumed_world.state
+                            assert observed_world.limits == consumed_world.limits
+                            assert observed_world.derived == consumed_world.derived
+                            self.world, self.observed_world = observed_world, observed_world
+                        return await super().collect(selected_intent, expected)
+
+                handoff_source = FirstSystemClockHandoffSource(consumed_world, bundle.repository)
                 actual = HandoffRig(
                     original.runtime,
                     financial,
                     RiskEngine(
                         bundle.repository,
-                        HandoffSource(consumed_world, bundle.repository),
+                        handoff_source,
                         release_sha256=RELEASE,
                     ),
                     consumed_world,
@@ -217,7 +256,10 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                 registry_source = capabilities._registry.source
                 assert type(registry_source) is NativeImageRegistry
                 settings = registry_source._settings
-                from trader.execution.intake import IntentIntake  # noqa: PLC0415
+                from trader.execution.intake import (  # noqa: PLC0415
+                    IntentIntake,
+                    OccupiedInstruments,
+                )
 
                 intake = IntentIntake(actual.engine)
                 async with system_clock_projection_data(
@@ -240,34 +282,11 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                         projection=projection,
                     )
                     async with compose_records(
-                        settings, actual, plans=plans, intake=intake
+                        settings, actual, plans=plans, intake=intake, evaluate=False
                     ) as current:
-                        # Original retained decision DATA only; no re-evaluation or renewal.
+                        # Graph setup completes before the FIRST original P4 evaluation.
                         compose_yield_utc = clock.now_utc_ns()
-                        retained_selection = intake.latest(intent)
-                        retained_answer = (
-                            None if retained_selection is None else retained_selection.answer
-                        )
-                        retained_approval = (
-                            None if retained_answer is None else retained_answer.approval
-                        )
-                        lifetime_values: dict[str, int | bool] = {
-                            "original_inputs_utc_ns": actual.world.inputs.now_utc_ns,
-                            "original_policy_verdict_max_age_ns": policy.verdict_max_age_ns,
-                            "original_approval_valid_until_utc_ns": 0
-                            if type(retained_approval) is not ApprovedOrderIntent
-                            else retained_approval.valid_until_utc_ns,
-                            "compose_yield_utc_ns": compose_yield_utc,
-                            "before_submit_utc_ns": 0,
-                            "audit_failure_utc_ns": 0,
-                            "latest_approval_valid_until_utc_ns": 0,
-                            "latest_approval_is_original": False,
-                            "source_world_same": type(actual.engine._source) is HandoffSource
-                            and actual.engine._source.world is actual.world,
-                            "clock_same_actual_store": clock is actual.runtime.clock,
-                            "diagnostic_complete": type(retained_approval) is ApprovedOrderIntent,
-                        }
-                        # The original setup/P4 evaluation has completed. These are NEW
+                        # No original decision exists yet. These are NEW
                         # synthetic observations through the original ports; the earlier
                         # immutable records and admitted decision/context remain unchanged.
                         live_observed_utc = clock.now_utc_ns()
@@ -332,6 +351,37 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                         )
                         live_snapshot = hub.view.symbol(intent.symbol)
                         assert live_snapshot is not None
+                        first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
+                        assert first_evaluation.answer is not None
+                        assert first_evaluation.answer.approval is not None
+                        retained_selection = intake.latest(intent)
+                        retained_answer = (
+                            None if retained_selection is None else retained_selection.answer
+                        )
+                        retained_approval = (
+                            None if retained_answer is None else retained_answer.approval
+                        )
+                        lifetime_values: dict[str, int | bool] = {
+                            "original_inputs_utc_ns": handoff_source.world.inputs.now_utc_ns,
+                            "original_policy_verdict_max_age_ns": (
+                                handoff_source.world.policy_of(intent).verdict_max_age_ns
+                            ),
+                            "original_approval_valid_until_utc_ns": 0
+                            if type(retained_approval) is not ApprovedOrderIntent
+                            else retained_approval.valid_until_utc_ns,
+                            "compose_yield_utc_ns": compose_yield_utc,
+                            "before_submit_utc_ns": 0,
+                            "audit_failure_utc_ns": 0,
+                            "latest_approval_valid_until_utc_ns": 0,
+                            "latest_approval_is_original": False,
+                            "source_world_same": (
+                                type(actual.engine._source) is FirstSystemClockHandoffSource
+                                and actual.engine._source is handoff_source
+                                and handoff_source.world is handoff_source.observed_world
+                            ),
+                            "clock_same_actual_store": clock is actual.runtime.clock,
+                            "diagnostic_complete": type(retained_approval) is ApprovedOrderIntent,
+                        }
                         # Observe the original send coroutine AFTER real TX2.
                         # No return, signed reply, NOT_SENT or readiness is supplied.
                         code = SignedVenueClient.write.__code__
@@ -680,7 +730,7 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                         return _SystemClockSourceHistory(
                             directory,
                             clock,
-                            consumed_world,
+                            handoff_source.world,
                             record.tx2_boot_id,
                             record,
                             sha256(raw).hexdigest(),

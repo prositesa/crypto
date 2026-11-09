@@ -791,7 +791,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert chain.records.record(key) is None
             deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
             with _cancel_original_write_after_tx2() as calls, pytest.raises(asyncio.CancelledError):
-                await chain.engine.submit(chain.intent, deadline_ns=deadline)
+                await _submit_or_preserve_refusal(chain, deadline, calls)
             assert len(calls) == 1
             held = chain.intake.latest(chain.intent)
             assert held is not None
@@ -940,7 +940,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
                 _cancel_original_handoff_after_tx1() as calls,
                 pytest.raises(asyncio.CancelledError),
             ):
-                await chain.engine.submit(chain.intent, deadline_ns=deadline)
+                await _submit_or_preserve_refusal(chain, deadline, calls)
             assert len(calls) == 1
             record = chain.records.record(key)
             assert record is not None
@@ -1048,3 +1048,16 @@ def _assert_installed_checkpoint_origin(
     assert chain.records.dispatch_state(key) == "SENT"
     assert chain.records.order(key) == order
     assert chain.active.case.owner._capture_root() is root
+
+
+async def _submit_or_preserve_refusal(
+    chain: _ControlledManualChain, deadline: int, calls: list[int]
+) -> NoReturn:
+    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+    state = None if report.order_state is None else report.order_state.value
+    code = None if report.code is None else report.code.value
+    pytest.fail(
+        "original submission returned before required cancellation boundary: "
+        f"status={report.status.value}; code={code}; order_state={state}; "
+        f"boundary_calls={len(calls)}"
+    )

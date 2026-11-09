@@ -1,6 +1,7 @@
 """MODEL JOURNAL crossjoins over original E2/H1 algorithms; never native issuance."""
 
 from dataclasses import replace
+from functools import lru_cache
 from hashlib import sha256
 
 import pytest
@@ -39,7 +40,10 @@ from trader_domain.risk_reservations import (
 )
 
 
+@lru_cache(maxsize=1)
 def _journal_data() -> tuple[_Root, NativePaperMachineSnapshot, DispatchRecord, OrderRecord]:
+    # These E2/O2 controls share immutable MODEL DATA within this process; the
+    # original P4 calculation still runs once. No native owner or grant is cached.
     # Reuse the original P4 calculation's actual committed receipt/context/Root.
     # It is MODEL DATA, not a native approved lease or physical ENTRY witness.
     before, known, record, event, _source, _parent = _entry_data()

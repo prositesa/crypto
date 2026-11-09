@@ -578,9 +578,10 @@ class NativePaperOrderRecords:
             or self.dispatch_state(record.key) != "SENT"
         ):
             raise InvalidCommit("PAPER_RECORDS_ORIGINAL_SENT_OBSERVATION_REQUIRED")
-        # No native receipt authenticates this result DATA as an owned account
-        # observation. Preserve SENT for its real observer; report only UNKNOWN.
-        return None
+        # The retained Source publishes original receptions before physical
+        # retirement. This is only its authenticated completed-state read.
+        source, original = _setting_source_method(owner, "primary_observed_state")
+        return cast("OrderState | None", original(source, self, record, evidence))
 
     async def finish_recovery_async(self, engine: ExecEngine) -> None:
         owner = _cleanup_owned(self)

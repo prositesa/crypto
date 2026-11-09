@@ -749,6 +749,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Trace the original Store Writer call before assuming a caller scope crosses that boundary;
   preserve independent full checks and prove each native scope retires before publication.
 
+- Read ASCII-only kernel metadata as bytes and decode it strictly as ASCII before the original
+  strip/split parsing. Project text still uses UTF-8; do not introduce an ASCII text-open exception
+  or change a scanner, root path, privilege guard or cleanup rule to accept a metadata reader.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

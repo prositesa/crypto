@@ -604,7 +604,7 @@ class _RoleChildren:
 
     def children(self) -> set[int]:
         require(os.getpid() == self.pid)
-        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
+        raw = Path(f"/proc/self/task/{self.pid}/children").read_bytes().decode("ascii")
         words = raw.split()
         require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
         require(len(words) == len(set(words)))
@@ -1029,7 +1029,7 @@ def _role_uid_preabsence() -> None:
         if not path.name.isdecimal():
             continue
         try:
-            lines = (path / "status").read_text(encoding="ascii").splitlines()
+            lines = (path / "status").read_bytes().decode("ascii").splitlines()
         except FileNotFoundError:
             continue  # A native process exited; no inferred owner or numeric kill.
         rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]

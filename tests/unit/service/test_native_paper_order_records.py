@@ -171,7 +171,7 @@ def test_unissued_actor_refuses_before_donated_record_access(operation: str) -> 
             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
                 await actor.claim_sent_async(record, deadline_ns=0)
         elif operation == "never_sent":
-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
+            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_RETIREMENT_OWNER"):
                 await actor.never_sent(record, 0)
         else:
             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):

@@ -517,6 +517,7 @@ they stay where Claude Code keeps them and on claude.ai.
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
   Verify the actual monitoring API first: Python3.14 PY_UNWIND is not local. Preserve local-only scope and report unmatched starts UNKNOWN. Inclusive nested durations overlap; cold-setup totals cannot prove activation cost. Classify a same-thread publication bucket only after the exact original interval returns without recursion/ambiguity; an open interval remains UNKNOWN.
   Monitoring diagnostics must preflight the exact supported event mask on the same Python version before native dispatch. sys.monitoring PY_UNWIND is global-only; never pass it to set_local_events. Prefer only the required local START/RETURN events, prove callback cleanup with a standalone no-product sample, and preserve any failed probe separately from the original product failure.
+  Before asserting a native negative error, trace the actual ownership boundary used by that operation. Execution and retirement may intentionally have distinct exact refusal codes; update only the mismatched test literal and retain every before-getter/no-effect oracle instead of broadening the exception or regex.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
